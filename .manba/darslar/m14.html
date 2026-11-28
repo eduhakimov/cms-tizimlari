@@ -1,0 +1,720 @@
+<!--meta
+{
+  "lead": "kun.uz’dagi yangilik bir vaqtning o‘zida saytda, mobil ilovada va Telegram kanalida paydo bo‘ladi. Uzum’da buyurtma bersangiz — telefoningizga SMS keladi, Payme to‘lovni tasdiqlaydi, kuryer xizmati esa xabar oladi. Bularning barchasini <b>API</b>, <b>integratsiya</b> va <b>webhook</b>lar bog‘laydi. Bu darsda WordPress REST API’ni brauzerdagi konsol-simulyatorda «so‘roq qilasiz», GraphQL bilan solishtirasiz, SMS va to‘lov integratsiyasini loyihalaysiz hamda webhook imzosini tekshirasiz.",
+  "goals": [
+    "API, REST, endpoint, HTTP metodlari va status kodlarini WordPress REST API misolida tushuntira olasiz",
+    "WordPress REST API’ga GET, POST va DELETE so‘rovlarini to‘g‘ri tuzib, javobdagi JSON va sarlavhalarni (X-WP-Total) o‘qiy olasiz",
+    "REST va GraphQL yondashuvlarini ma’lumot hajmi va so‘rovlar soni bo‘yicha qiyoslay olasiz",
+    "SMS, email, to‘lov tizimlari va ijtimoiy tarmoqlarni CMS bilan integratsiya qilish sxemasini loyihalay olasiz",
+    "API kalitlarini xavfsiz saqlash (wp-config.php) va wp_remote_post() bilan tashqi xizmatga murojaat qilishni tushuntira olasiz",
+    "webhook va so‘rov yuborib turish (polling) farqini bilib, webhook imzosini (HMAC) tekshira olasiz"
+  ],
+  "z": "Saytlar bir-biri bilan gaplashadi",
+  "pyto": "Bugungi qoida: <b>API — bu restoran menyusi</b>. Siz oshxonaga kirmaysiz, menyudagi taomni (endpoint) buyurtma qilasiz va ofitsiant (HTTP) olib keladi. Simulyatorlarda bemalol xato qiling — 401 va 404 ham juda foydali saboq."
+}
+-->
+<div class="hook"><b class="q">Bitta yangilik qanday qilib bir zumda uch joyda paydo bo‘ladi?</b><p>Muharrir WordPress’da «Nashr qilish» tugmasini bosdi. Bir soniyadan so‘ng xuddi shu maqola saytda, iPhone ilovasida va Telegram kanalida turibdi. Ilova dasturchisi WordPress bazasiga to‘g‘ridan-to‘g‘ri kirmaydi, Telegram ham saytingizning PHP kodini bilmaydi. Ular o‘zaro <b>API</b> orqali, kelishilgan «til» — JSON va HTTP bilan gaplashadi. Bugun aynan shu «til»ni o‘rganamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lug‘at">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"API (Application Programming Interface)","d":"Dasturlarning bir-biri bilan muloqot qilish qoidalari: qanday so‘rov yuboriladi va qanday javob qaytadi."},
+   {"t":"REST","d":"Resurslarni URL bilan nomlab, ular ustida HTTP metodlari (GET, POST, PUT/PATCH, DELETE) orqali amal bajaradigan arxitektura uslubi."},
+   {"t":"Endpoint (so‘nggi nuqta)","d":"API’dagi aniq manzil: masalan, <code>/wp-json/wp/v2/posts</code> — postlar ro‘yxati."},
+   {"t":"JSON","d":"Ma’lumotni <code>{\"kalit\": \"qiymat\"}</code> ko‘rinishida uzatuvchi matnli format. REST API javoblari odatda JSON’da bo‘ladi."},
+   {"t":"HTTP status kodi","d":"Javob natijasini bildiruvchi uch xonali son: 200 — muvaffaqiyat, 201 — yaratildi, 401 — avtorizatsiya yo‘q, 404 — topilmadi, 500 — server xatosi."},
+   {"t":"GraphQL","d":"Mijoz aynan qaysi maydonlar kerakligini so‘rovda o‘zi ko‘rsatadigan so‘rovlar tili. Odatda bitta endpoint (<code>/graphql</code>) ishlatiladi."},
+   {"t":"Application Password","d":"WordPress 5.6 dan boshlab yadroga qo‘shilgan, faqat API uchun beriladigan alohida parol. Uni istalgan vaqtda bekor qilish mumkin."},
+   {"t":"Integratsiya","d":"CMS’ni tashqi xizmat (SMS shlyuz, email, to‘lov tizimi, ijtimoiy tarmoq) bilan bog‘lash."},
+   {"t":"Webhook","d":"Hodisa yuz berganda bir tizim boshqa tizimning URL manziliga o‘zi HTTP POST yuboradi. «Menga qo‘ng‘iroq qilma, o‘zim xabar beraman» tamoyili."},
+   {"t":"HMAC imzo","d":"Maxfiy kalit va xabar matnidan hisoblanadigan nazorat qiymati. Qabul qiluvchi xabar yo‘lda o‘zgartirilmaganini va haqiqiy manbadan kelganini tekshiradi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="REST API, GraphQL" data-sub="14.1-mavzu">
+  <h2>REST API, GraphQL</h2>
+  <p class="lead-p">Klassik WordPress sayt HTML sahifa qaytaradi — uni inson o‘qiydi. API esa <b>dastur o‘qiydigan</b> ma’lumot qaytaradi. Bitta kontent bazasi bir nechta «iste’molchi»ga xizmat qila boshlaydi: sayt, mobil ilova, Telegram bot, hatto aqlli televizor.</p>
+
+  <figure class="fig">
+    <svg viewBox="0 0 680 230" role="img" aria-label="WordPress REST API orqali turli mijozlarga xizmat qiladi">
+      <defs><marker id="m14ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3858E9"/></marker></defs>
+      <g font-family="Inter, sans-serif" font-size="13">
+        <rect x="14" y="70" width="150" height="90" rx="14" fill="#EEF2FF" stroke="#3858E9" stroke-width="2"/>
+        <text x="89" y="100" text-anchor="middle" font-weight="700" fill="#1E2A78">WordPress</text>
+        <text x="89" y="120" text-anchor="middle" fill="#424A66">PHP + MySQL</text>
+        <text x="89" y="140" text-anchor="middle" fill="#424A66">wp_posts, wp_terms…</text>
+        <rect x="230" y="85" width="170" height="60" rx="12" fill="#3858E9"/>
+        <text x="315" y="111" text-anchor="middle" font-weight="700" fill="#fff">REST API</text>
+        <text x="315" y="130" text-anchor="middle" fill="#DCE3FF" font-family="JetBrains Mono, monospace" font-size="11">/wp-json/wp/v2/</text>
+        <line x1="164" y1="115" x2="226" y2="115" stroke="#3858E9" stroke-width="2" marker-end="url(#m14ar)"/>
+        <rect x="480" y="14" width="186" height="46" rx="10" fill="#FFF7ED" stroke="#EA580C"/>
+        <text x="573" y="42" text-anchor="middle" fill="#7C2D12">Mobil ilova (iOS/Android)</text>
+        <rect x="480" y="72" width="186" height="46" rx="10" fill="#ECFDF5" stroke="#059669"/>
+        <text x="573" y="100" text-anchor="middle" fill="#064E3B">React/Vue sayt (headless)</text>
+        <rect x="480" y="130" width="186" height="46" rx="10" fill="#EFF6FF" stroke="#2563EB"/>
+        <text x="573" y="158" text-anchor="middle" fill="#1E3A8A">Telegram bot</text>
+        <rect x="480" y="188" width="186" height="34" rx="10" fill="#F5F3FF" stroke="#7C3AED"/>
+        <text x="573" y="210" text-anchor="middle" fill="#4C1D95">Hamkor sayt / CRM</text>
+        <path d="M400,105 C440,90 450,40 476,37" fill="none" stroke="#3858E9" stroke-width="1.6" marker-end="url(#m14ar)"/>
+        <path d="M400,112 C440,105 450,95 476,95" fill="none" stroke="#3858E9" stroke-width="1.6" marker-end="url(#m14ar)"/>
+        <path d="M400,120 C440,130 450,153 476,153" fill="none" stroke="#3858E9" stroke-width="1.6" marker-end="url(#m14ar)"/>
+        <path d="M400,128 C440,150 450,205 476,205" fill="none" stroke="#3858E9" stroke-width="1.6" marker-end="url(#m14ar)"/>
+        <text x="315" y="185" text-anchor="middle" fill="#767C94" font-size="12">JSON javob · HTTP so‘rov</text>
+      </g>
+    </svg>
+    <figcaption><b>14.1-rasm.</b> Bitta kontent bazasi — ko‘p mijoz: REST API «tarjimon» vazifasini bajaradi</figcaption>
+  </figure>
+
+  <h3>REST: resurs + metod + status</h3>
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>REST API</strong> (Representational State Transfer) — ma’lumotlarni <b>resurs</b>lar ko‘rinishida (post, sahifa, foydalanuvchi) URL orqali nomlab, ular ustidagi amallarni HTTP <b>metodlari</b> bilan bajaradigan va natijani <b>status kodi</b> hamda odatda JSON tanasi bilan qaytaradigan interfeys.</p></div>
+  <div class="table-wrap"><div class="cap">14.1-jadval. HTTP metodlari va CRUD amallari</div>
+  <table><thead><tr><th>Metod</th><th>CRUD</th><th>WordPress misoli</th><th>Muvaffaqiyatli javob</th></tr></thead><tbody>
+    <tr><td><code>GET</code></td><td>Read (o‘qish)</td><td><code>GET /wp-json/wp/v2/posts?per_page=5</code></td><td>200 OK</td></tr>
+    <tr><td><code>POST</code></td><td>Create (yaratish)</td><td><code>POST /wp-json/wp/v2/posts</code> + JSON tana</td><td>201 Created</td></tr>
+    <tr><td><code>POST / PUT / PATCH</code></td><td>Update (yangilash)</td><td><code>POST /wp-json/wp/v2/posts/38</code></td><td>200 OK</td></tr>
+    <tr><td><code>DELETE</code></td><td>Delete (o‘chirish)</td><td><code>DELETE /wp-json/wp/v2/posts/38</code> (savatga) yoki <code>?force=true</code></td><td>200 OK</td></tr>
+  </tbody></table></div>
+
+  <h3>WordPress REST API xaritasi</h3>
+  <p>WordPress’da REST API infratuzilmasi 4.4 versiyada, kontent endpoint’lari esa 4.7 versiyada yadroga qo‘shilgan. Ya’ni hech qanday plagin o‘rnatmasdan ham har bir zamonaviy WordPress saytida <code>/wp-json/</code> manzili ishlaydi. Agar sozlamalarda «oddiy» doimiy havolalar tanlangan bo‘lsa, xuddi shu manzil <code>?rest_route=/wp/v2/posts</code> ko‘rinishida chaqiriladi.</p>
+  <div class="table-wrap"><div class="cap">14.2-jadval. Eng ko‘p ishlatiladigan endpoint’lar va parametrlar</div>
+  <table><thead><tr><th>Endpoint / parametr</th><th>Nima qaytaradi</th></tr></thead><tbody>
+    <tr><td><code>/wp/v2/posts</code>, <code>/wp/v2/pages</code></td><td>Postlar / sahifalar ro‘yxati (sukut bo‘yicha 10 ta, faqat nashr qilinganlari)</td></tr>
+    <tr><td><code>/wp/v2/posts/38</code></td><td>ID si 38 bo‘lgan bitta post</td></tr>
+    <tr><td><code>/wp/v2/categories</code>, <code>/wp/v2/tags</code></td><td>Taksonomiya atamalari (id, name, slug, count)</td></tr>
+    <tr><td><code>/wp/v2/media</code>, <code>/wp/v2/users</code>, <code>/wp/v2/comments</code></td><td>Media fayllar, mualliflar, izohlar</td></tr>
+    <tr><td><code>?per_page=3&amp;page=2</code></td><td>Sahifalash: har sahifada 3 ta, 2-sahifa (per_page maksimal 100)</td></tr>
+    <tr><td><code>?search=stipendiya</code></td><td>Matn bo‘yicha qidiruv</td></tr>
+    <tr><td><code>?categories=5</code></td><td>Kategoriya ID si bo‘yicha filtr (nomi bo‘yicha emas!)</td></tr>
+    <tr><td><code>?_fields=id,title</code></td><td>Faqat kerakli maydonlar — javob yengillashadi</td></tr>
+    <tr><td><code>?_embed</code></td><td>Muallif, rasm, atamalarni ham javobga «joylab» beradi</td></tr>
+  </tbody></table></div>
+  <div class="callout info"><span class="ct">Sarlavhalar ham ma’lumot</span><p>Ro‘yxat so‘ralganda WordPress javob <b>sarlavhalarida</b> umumiy sonni ham qaytaradi: <code>X-WP-Total</code> (jami yozuvlar) va <code>X-WP-TotalPages</code> (jami sahifalar). Sahifalash tugmalarini («1 2 3 … Keyingi») aynan shular asosida chizasiz.</p></div>
+
+  <h3>Laboratoriya: REST API konsoli</h3>
+  <p>Quyida xayoliy «Andijon yangiliklari» saytining API’si. Haqiqiy Postman yoki brauzer konsolidagi kabi metodni tanlang, manzilni yozing va «Yuborish»ni bosing. 8 ta missiyani bajaring — har biri avtomatik tekshiriladi.</p>
+  <div class="card" id="m14-api">
+    <style>
+      #m14-api .m14-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+      #m14-api select,#m14-api input[type=text],#m14-api textarea{font:600 .9rem var(--f-mono);padding:8px 10px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface);color:var(--text)}
+      #m14-api input[type=text]{flex:1;min-width:180px}
+      #m14-api .m14-pre{font:.85rem var(--f-mono);color:var(--muted)}
+      #m14-api textarea{width:100%;box-sizing:border-box;min-height:58px;margin-top:8px}
+      #m14-api .m14-out{margin-top:10px;background:var(--code-bg);color:#E2E8F0;border-radius:12px;padding:12px 14px;font:.82rem/1.5 var(--f-mono);white-space:pre-wrap;max-height:330px;overflow:auto;word-break:break-word}
+      #m14-api .m14-st{display:inline-block;padding:2px 10px;border-radius:999px;font-weight:700;margin-bottom:6px}
+      #m14-api .s2{background:#065F46;color:#D1FAE5}#m14-api .s4{background:#7F1D1D;color:#FEE2E2}
+      #m14-api .m14-h{color:#93C5FD}
+      #m14-api .m14-ms{list-style:none;padding:0;margin:10px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+      @media (max-width:640px){#m14-api .m14-ms{grid-template-columns:1fr}}
+      #m14-api .m14-ms li{padding:7px 10px;border-radius:10px;background:var(--surface-2);font-size:.88rem;border:1px solid transparent}
+      #m14-api .m14-ms li.ok{border-color:var(--ok);background:rgba(16,185,129,.1)}
+      #m14-api .m14-q{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+      #m14-api .m14-q button{font:.78rem var(--f-mono)}
+      #m14-api label{font-size:.9rem;display:flex;gap:6px;align-items:center}
+    </style>
+    <h4 style="margin-top:0">:ik-terminal: REST API konsoli — andijon-news.test</h4>
+    <div class="m14-bar">
+      <select class="m14-m" aria-label="HTTP metodi"><option>GET</option><option>POST</option><option>DELETE</option></select>
+      <span class="m14-pre">/wp-json/wp/v2/</span>
+      <input type="text" class="m14-u" value="posts" aria-label="Endpoint">
+      <button class="btn sm primary m14-go" type="button">:ik-yuborish: Yuborish</button>
+    </div>
+    <div class="m14-bar" style="margin-top:8px">
+      <label><input type="checkbox" class="m14-auth"> Authorization: Basic (Application Password)</label>
+    </div>
+    <textarea class="m14-body" aria-label="So‘rov tanasi (JSON)" placeholder='POST uchun JSON tana, masalan: {"title":"Yangi xabar","content":"Matn"}'></textarea>
+    <div class="m14-q"><span class="m14-pre">Tezkor:</span>
+      <button class="btn sm" type="button" data-q="GET|posts?per_page=3">posts?per_page=3</button>
+      <button class="btn sm" type="button" data-q="GET|categories">categories</button>
+      <button class="btn sm" type="button" data-q="GET|posts?_fields=id,title">_fields</button>
+      <button class="btn sm" type="button" data-q="GET|posts/999">posts/999</button>
+    </div>
+    <div class="m14-out">So‘rov yuboring — javob shu yerda chiqadi.</div>
+    <ol class="m14-ms">
+      <li data-m="1">1. Oxirgi 3 ta yangilikni oling</li>
+      <li data-m="2">2. «stipendiya» so‘zi bo‘yicha qidiring</li>
+      <li data-m="3">3. Faqat «Sport» kategoriyasidagi postlar (ID ni avval toping)</li>
+      <li data-m="4">4. ID si 38 bo‘lgan postni oling</li>
+      <li data-m="5">5. Mavjud bo‘lmagan postni so‘rab, 404 oling</li>
+      <li data-m="6">6. Avtorizatsiyasiz post yaratishga urinib, 401 oling</li>
+      <li data-m="7">7. Avtorizatsiya bilan yangi post yarating (201)</li>
+      <li data-m="8">8. Biror postni savatga o‘tkazing (DELETE)</li>
+    </ol>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m14-api'); if(!w) return;
+    var q=function(s){return w.querySelector(s);};
+    var CATS=[{id:3,name:"Texnologiya",slug:"texnologiya",count:3},{id:4,name:"Ta’lim",slug:"talim",count:1},{id:5,name:"Sport",slug:"sport",count:1},{id:6,name:"Ob-havo",slug:"ob-havo",count:1}];
+    var POSTS=[
+      {id:41,date:"2026-11-20T10:15:00",slug:"adu-xakaton",status:"publish",title:"ADU talabalari xakatonda g‘olib bo‘ldi",excerpt:"Kompyuter injiniringi talabalari mobil ilova bilan birinchi o‘rinni egalladi.",categories:[3],author:2},
+      {id:40,date:"2026-11-18T09:00:00",slug:"it-park-filial",status:"publish",title:"Andijonda IT-park filiali kengaytirildi",excerpt:"Yangi ofislarda 200 dan ortiq ish o‘rni yaratiladi.",categories:[3],author:1},
+      {id:38,date:"2026-11-15T19:40:00",slug:"futbol-galaba",status:"publish",title:"Futbol: «Andijon» klubi uyda g‘alaba qozondi",excerpt:"Hal qiluvchi gol 89-daqiqada urildi.",categories:[5],author:3},
+      {id:37,date:"2026-11-12T08:30:00",slug:"stipendiya-kartaga",status:"publish",title:"Stipendiya to‘lovlari kartalarga o‘tkazildi",excerpt:"Talabalar stipendiyani Payme va Click ilovalarida tekshirishi mumkin.",categories:[4],author:1},
+      {id:35,date:"2026-11-08T14:00:00",slug:"wordpress-master-klass",status:"publish",title:"WordPress bo‘yicha bepul master-klass",excerpt:"Shanba kuni universitetda ochiq dars bo‘lib o‘tadi.",categories:[3],author:2},
+      {id:33,date:"2026-11-05T07:10:00",slug:"ob-havo-yomgir",status:"publish",title:"Ob-havo: hafta oxiri yomg‘ir kutilmoqda",excerpt:"Harorat 8–12 daraja atrofida bo‘ladi.",categories:[6],author:3}
+    ];
+    var nextId=42, done={};
+    function full(p){return {id:p.id,date:p.date,slug:p.slug,status:p.status,link:"https://andijon-news.test/"+p.slug+"/",title:{rendered:p.title},excerpt:{rendered:"<p>"+p.excerpt+"</p>"},author:p.author,categories:p.categories,tags:[]};}
+    function pick(o,f){ if(!f) return o; var r={}; f.split(',').forEach(function(k){k=k.trim(); if(k in o) r[k]=o[k];}); return r; }
+    function err(st,code,msg){ return {st:st,body:{code:code,message:msg,data:{status:st}}}; }
+    function ms(n){ if(done[n]) return; done[n]=1; var li=w.querySelector('.m14-ms li[data-m="'+n+'"]'); if(li){li.className='ok'; li.textContent=':ik-ok: '+li.textContent;} var c=Object.keys(done).length; if(window.KG&&window.KG.setScore) window.KG.setScore('m14-api',c,8,'REST API konsoli missiyalari'); if(c===8&&window.KG&&window.KG.toast) window.KG.toast(':ik-kubok: Barcha 8 missiya bajarildi!'); }
+    function handle(m,url,auth,bodyTxt){
+      var parts=url.replace(/^\/+/,'').split('?'), path=parts[0].replace(/\/+$/,''), qs={};
+      (parts[1]||'').split('&').forEach(function(kv){ if(!kv) return; var a=kv.split('='); qs[decodeURIComponent(a[0])]=decodeURIComponent((a[1]||'').replace(/\+/g,' ')); });
+      var seg=path.split('/');
+      if(seg[0]==='categories' && seg.length===1 && m==='GET'){ return {st:200,h:{'X-WP-Total':CATS.length,'X-WP-TotalPages':1},body:CATS.map(function(c){return pick(c,qs._fields);})}; }
+      if(seg[0]==='tags' && seg.length===1 && m==='GET'){ return {st:200,h:{'X-WP-Total':0,'X-WP-TotalPages':0},body:[]}; }
+      if(seg[0]!=='posts') return err(404,'rest_no_route','No route was found matching the URL and request method.');
+      if(seg.length===1){
+        if(m==='GET'){
+          var list=POSTS.filter(function(p){return p.status==='publish';});
+          if(qs.search){ var s=qs.search.toLowerCase(); list=list.filter(function(p){return (p.title+' '+p.excerpt).toLowerCase().indexOf(s)>=0;}); }
+          if(qs.categories){ var ids=qs.categories.split(',').map(Number); list=list.filter(function(p){return p.categories.some(function(c){return ids.indexOf(c)>=0;});}); }
+          var pp=qs.per_page?parseInt(qs.per_page,10):10, pg=qs.page?parseInt(qs.page,10):1;
+          if(isNaN(pp)||pp<1||pp>100) return err(400,'rest_invalid_param','Invalid parameter(s): per_page');
+          var total=list.length, pages=Math.ceil(total/pp)||0;
+          if(pg>1 && pg>pages) return err(400,'rest_post_invalid_page_number','The page number requested is larger than the number of pages available.');
+          var out=list.slice((pg-1)*pp,pg*pp).map(function(p){return pick(full(p),qs._fields);});
+          if(pp===3 && !qs.search && !qs.categories && pg===1) ms(1);
+          if(qs.search && qs.search.toLowerCase().indexOf('stipendiya')>=0) ms(2);
+          if(qs.categories==='5') ms(3);
+          return {st:200,h:{'X-WP-Total':total,'X-WP-TotalPages':pages},body:out};
+        }
+        if(m==='POST'){
+          if(!auth){ ms(6); return err(401,'rest_cannot_create','Sorry, you are not allowed to create posts as this user.'); }
+          var d; try{ d=bodyTxt.trim()?JSON.parse(bodyTxt):{}; }catch(e){ return err(400,'rest_invalid_json','Invalid JSON body passed.'); }
+          if(!d.title && !d.content) return err(400,'empty_content','Content, title, and excerpt are empty.');
+          var np={id:nextId++,date:"2026-11-28T12:00:00",slug:String(d.title||'post').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),status:d.status||'draft',title:String(d.title||''),excerpt:String(d.content||'').slice(0,80),categories:d.categories||[1],author:1};
+          POSTS.unshift(np); ms(7); return {st:201,h:{'Location':'/wp-json/wp/v2/posts/'+np.id},body:full(np)};
+        }
+        return err(404,'rest_no_route','No route was found matching the URL and request method.');
+      }
+      var id=parseInt(seg[1],10), p=null; POSTS.forEach(function(x){ if(x.id===id) p=x; });
+      if(!p || (p.status==='trash' && m==='GET')){ if(m==='GET') ms(5); return err(404,'rest_post_invalid_id','Invalid post ID.'); }
+      if(m==='GET'){ if(id===38) ms(4); return {st:200,h:{},body:pick(full(p),qs._fields)}; }
+      if(m==='DELETE'){
+        if(!auth) return err(401,'rest_cannot_delete','Sorry, you are not allowed to delete this post.');
+        if(qs.force==='true'){ POSTS=POSTS.filter(function(x){return x.id!==id;}); ms(8); return {st:200,h:{},body:{deleted:true,previous:full(p)}}; }
+        if(p.status==='trash') return err(410,'rest_already_trashed','The post has already been deleted.');
+        p.status='trash'; ms(8); return {st:200,h:{},body:full(p)};
+      }
+      if(m==='POST'){
+        if(!auth) return err(401,'rest_cannot_edit','Sorry, you are not allowed to edit this post.');
+        var u; try{ u=bodyTxt.trim()?JSON.parse(bodyTxt):{}; }catch(e){ return err(400,'rest_invalid_json','Invalid JSON body passed.'); }
+        if(u.title) p.title=String(u.title); if(u.status) p.status=String(u.status); return {st:200,h:{},body:full(p)};
+      }
+    }
+    function send(){
+      var m=q('.m14-m').value, url=q('.m14-u').value.trim(), r=handle(m,url,q('.m14-auth').checked,q('.m14-body').value)||err(404,'rest_no_route','No route');
+      var h='HTTP/1.1 '+r.st+'\nContent-Type: application/json; charset=UTF-8\n'; Object.keys(r.h||{}).forEach(function(k){h+=k+': '+r.h[k]+'\n';});
+      var o=q('.m14-out'); o.innerHTML='';
+      var st=document.createElement('span'); st.className='m14-st '+(r.st<300?'s2':'s4'); st.textContent=m+' /wp-json/wp/v2/'+url+'  →  '+r.st; o.appendChild(st);
+      var hh=document.createElement('div'); hh.className='m14-h'; hh.textContent=h; o.appendChild(hh);
+      var b=document.createElement('div'); b.textContent=JSON.stringify(r.body,null,2); o.appendChild(b);
+    }
+    q('.m14-go').addEventListener('click',send);
+    q('.m14-u').addEventListener('keydown',function(e){ if(e.key==='Enter') send(); });
+    w.querySelectorAll('.m14-q button').forEach(function(b){ b.addEventListener('click',function(){ var a=b.getAttribute('data-q').split('|'); q('.m14-m').value=a[0]; q('.m14-u').value=a[1]; send(); }); });
+  })();
+  </script>
+
+  <h3>Yozish uchun avtorizatsiya kerak</h3>
+  <p>O‘qish (GET) ochiq kontent uchun hammaga ruxsat. Yaratish, tahrirlash va o‘chirish esa foydalanuvchi kim ekanini bilishni talab qiladi. WordPress’da uchta asosiy usul bor:</p>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">1</div><h4>Cookie + nonce</h4><p>Admin panelga kirgan foydalanuvchining sahifadagi JS kodi uchun. So‘rovga <code>X-WP-Nonce</code> sarlavhasi qo‘shiladi.</p></div>
+    <div class="feature"><div class="ic">2</div><h4>Application Passwords</h4><p>Tashqi dastur (mobil ilova, skript) uchun. <b>Foydalanuvchilar → Profil</b> bo‘limida yaratiladi, HTTPS orqali Basic avtorizatsiya bilan yuboriladi.</p></div>
+    <div class="feature"><div class="ic">3</div><h4>JWT / OAuth</h4><p>Plaginlar orqali qo‘shiladigan token usullari. Katta loyihalar va ko‘p mijozli tizimlarda qulay.</p></div>
+  </div>
+  <pre class="code"><span class="code-cap">terminal: curl bilan post yaratish</span>curl -X POST https://andijon-news.test/wp-json/wp/v2/posts \
+  -u <span class="ts">"muharrir:abcd EFGH 1234 ijkl MNOP 5678"</span> \
+  -H <span class="ts">"Content-Type: application/json"</span> \
+  -d <span class="ts">'{"title":"Yangi xabar","content":"Matn","status":"draft"}'</span>
+<span class="tc"># javob: HTTP 201 Created + yangi postning JSON ko‘rinishi</span></pre>
+
+  <h3>O‘z endpoint’ingizni yaratish</h3>
+  <p>Tayyor endpoint’lar yetmasa, plagin yoki mavzuning <code>functions.php</code> faylida o‘z marshrutingizni ro‘yxatdan o‘tkazasiz. Masalan, fakultet saytida «bugungi dars jadvali» uchun:</p>
+  <pre class="code"><span class="code-cap">PHP: register_rest_route</span><span class="tb">add_action</span>( <span class="ts">'rest_api_init'</span>, <span class="tk">function</span> () {
+    <span class="tb">register_rest_route</span>( <span class="ts">'adu/v1'</span>, <span class="ts">'/jadval/(?P&lt;guruh&gt;[a-z0-9-]+)'</span>, <span class="tb">array</span>(
+        <span class="ts">'methods'</span>             =&gt; <span class="ts">'GET'</span>,
+        <span class="ts">'callback'</span>            =&gt; <span class="ts">'adu_jadval_qaytar'</span>,
+        <span class="ts">'permission_callback'</span> =&gt; <span class="ts">'__return_true'</span>,   <span class="tc">// ochiq ma’lumot</span>
+    ) );
+} );
+
+<span class="tk">function</span> <span class="tb">adu_jadval_qaytar</span>( <span class="tn">WP_REST_Request</span> $request ) {
+    $guruh = <span class="tb">sanitize_title</span>( $request[<span class="ts">'guruh'</span>] );
+    $darslar = <span class="tb">get_option</span>( <span class="ts">'jadval_'</span> . $guruh, <span class="tb">array</span>() );
+    <span class="tk">return</span> <span class="tb">rest_ensure_response</span>( $darslar );   <span class="tc">// avtomatik JSON + 200</span>
+}
+<span class="tc">// Natija: GET /wp-json/adu/v1/jadval/ki-21</span></pre>
+  <div class="callout warn"><span class="ct">Diqqat</span><p><code>permission_callback</code> ni hech qachon tashlab ketmang: WordPress 5.5 dan beri u yo‘q bo‘lsa ogohlantirish chiqaradi, yozuvchi marshrutlarda esa u <code>current_user_can()</code> bilan tekshirilishi shart.</p></div>
+
+  <h3>GraphQL: «menga faqat shu maydonlar kerak»</h3>
+  <p>REST’da har bir resursning o‘z URL manzili bor va server <b>tayyor to‘plam</b>ni qaytaradi. Mobil ilovaga faqat sarlavha va sana kerak bo‘lsa ham, javobda excerpt, link, kategoriyalar va boshqalar keladi (<b>over-fetching</b> — ortiqcha yuklash). Muallif ismi kerak bo‘lsa, yana bitta so‘rov yuborish yoki <code>_embed</code> qo‘shish kerak (<b>under-fetching</b> — yetishmovchilik). <b>GraphQL</b> esa so‘rovni mijozning o‘zi «chizadi». WordPress’da u <b>WPGraphQL</b> plagini orqali <code>/graphql</code> manzilida ishlaydi.</p>
+  <pre class="code"><span class="code-cap">GraphQL so‘rovi (WPGraphQL)</span>{
+  posts(first: <span class="tn">3</span>) {
+    nodes {
+      title
+      date
+      author { node { name } }
+    }
+  }
+}</pre>
+  <p>Quyidagi qiyoslagichda mobil ilova ekraniga kerakli maydonlarni belgilang va REST bilan GraphQL qancha ma’lumot va nechta so‘rov talab qilishini solishtiring.</p>
+  <div class="card" id="m14-gql">
+    <style>
+      #m14-gql .m14g-f{display:flex;flex-wrap:wrap;gap:8px 16px;margin:6px 0 10px}
+      #m14-gql label{font-size:.9rem;display:flex;gap:6px;align-items:center}
+      #m14-gql .m14g-g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+      @media (max-width:640px){#m14-gql .m14g-g{grid-template-columns:1fr}}
+      #m14-gql pre{margin:0;background:var(--code-bg);color:#E2E8F0;border-radius:10px;padding:10px;font:.78rem/1.45 var(--f-mono);white-space:pre-wrap;max-height:220px;overflow:auto}
+      #m14-gql .m14g-n{font:700 1rem var(--f-mono);margin:8px 0}
+      #m14-gql .m14g-bar{height:12px;border-radius:6px;background:var(--accent);transition:width .3s}
+      #m14-gql .m14g-bar.o{background:var(--accent-2)}
+    </style>
+    <h4 style="margin-top:0">:ik-tarozi: REST va GraphQL qiyoslagichi (3 ta post)</h4>
+    <div class="m14g-f">
+      <label><input type="checkbox" value="title" checked> sarlavha</label>
+      <label><input type="checkbox" value="date" checked> sana</label>
+      <label><input type="checkbox" value="excerpt"> qisqa matn</label>
+      <label><input type="checkbox" value="author"> muallif ismi</label>
+      <label><input type="checkbox" value="image"> asosiy rasm URL</label>
+      <label><input type="checkbox" value="cats"> kategoriya nomlari</label>
+    </div>
+    <div class="m14g-g">
+      <div><b>REST</b><div class="m14g-n m14g-rn"></div><div class="m14g-bar o m14g-rb"></div><pre class="m14g-rq"></pre></div>
+      <div><b>GraphQL</b><div class="m14g-n m14g-gn"></div><div class="m14g-bar m14g-gb"></div><pre class="m14g-gq"></pre></div>
+    </div>
+    <p class="m14g-x" style="margin:10px 0 0"></p>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m14-gql'); if(!w) return;
+    var q=function(s){return w.querySelector(s);};
+    var P=[{t:"ADU talabalari xakatonda g‘olib bo‘ldi",d:"2026-11-20",e:"Kompyuter injiniringi talabalari mobil ilova bilan birinchi o‘rinni egalladi.",a:"Dilnoza Karimova",i:"https://andijon-news.test/wp-content/uploads/2026/11/xakaton.jpg",c:"Texnologiya"},{t:"Andijonda IT-park filiali kengaytirildi",d:"2026-11-18",e:"Yangi ofislarda 200 dan ortiq ish o‘rni yaratiladi.",a:"Sardor Aliyev",i:"https://andijon-news.test/wp-content/uploads/2026/11/it-park.jpg",c:"Texnologiya"},{t:"Futbol: «Andijon» klubi uyda g‘alaba qozondi",d:"2026-11-15",e:"Hal qiluvchi gol 89-daqiqada urildi.",a:"Jasur Qodirov",i:"https://andijon-news.test/wp-content/uploads/2026/11/futbol.jpg",c:"Sport"}];
+    function restObj(p,k){return {id:41-k,date:p.d+"T10:00:00",date_gmt:p.d+"T05:00:00",guid:{rendered:"https://andijon-news.test/?p="+(41-k)},modified:p.d+"T10:00:00",slug:"post-"+(41-k),status:"publish",type:"post",link:"https://andijon-news.test/post-"+(41-k)+"/",title:{rendered:p.t},content:{rendered:"<p>"+p.e+" To‘liq matn bu yerda bir necha abzas davom etadi…</p>",protected:false},excerpt:{rendered:"<p>"+p.e+"</p>",protected:false},author:2,featured_media:120+k,comment_status:"open",ping_status:"open",sticky:false,template:"",format:"standard",meta:[],categories:[3],tags:[7,9]};}
+    function upd(){
+      var f={}; w.querySelectorAll('input:checked').forEach(function(c){f[c.value]=1;});
+      var restBody=JSON.stringify(P.map(restObj)), reqs=1, extra=[];
+      if(f.author){reqs+=1; extra.push('/wp/v2/users/2');}
+      if(f.image){reqs+=3; extra.push('/wp/v2/media/120..122');}
+      if(f.cats){reqs+=1; extra.push('/wp/v2/categories?include=3');}
+      var restBytes=restBody.length+(f.author?420:0)+(f.image?3*900:0)+(f.cats?260:0);
+      var lines=[]; Object.keys(f).forEach(function(k){ lines.push({title:'      title',date:'      date',excerpt:'      excerpt',author:'      author { node { name } }',image:'      featuredImage { node { sourceUrl } }',cats:'      categories { nodes { name } }'}[k]); });
+      var gq='{\n  posts(first: 3) {\n    nodes {\n'+lines.join('\n')+'\n    }\n  }\n}';
+      var gres={data:{posts:{nodes:P.map(function(p){var o={}; if(f.title)o.title=p.t; if(f.date)o.date=p.d; if(f.excerpt)o.excerpt=p.e; if(f.author)o.author={node:{name:p.a}}; if(f.image)o.featuredImage={node:{sourceUrl:p.i}}; if(f.cats)o.categories={nodes:[{name:p.c}]}; return o;})}}};
+      var gBytes=JSON.stringify(gres).length+gq.length;
+      q('.m14g-rn').textContent=reqs+' ta so‘rov · ~'+restBytes+' bayt';
+      q('.m14g-gn').textContent='1 ta so‘rov · ~'+gBytes+' bayt';
+      var mx=Math.max(restBytes,gBytes); q('.m14g-rb').style.width=(restBytes/mx*100)+'%'; q('.m14g-gb').style.width=(gBytes/mx*100)+'%';
+      q('.m14g-rq').textContent='GET /wp-json/wp/v2/posts?per_page=3\n'+extra.map(function(e){return 'GET /wp-json'+e;}).join('\n')+(extra.length?'\n':'')+'\n'+JSON.stringify(restObj(P[0],0),null,1).slice(0,700)+'\n…';
+      q('.m14g-gq').textContent='POST /graphql\n'+gq+'\n\n'+JSON.stringify(gres,null,1).slice(0,600);
+      q('.m14g-x').innerHTML=Object.keys(f).length? ':ik-info: GraphQL bu holatda taxminan <b>'+Math.round(restBytes/gBytes)+' baravar</b> kam ma’lumot uzatadi. REST’da so‘rovlar sonini <code>_embed</code> va <code>_fields</code> bilan ham kamaytirish mumkin — lekin GraphQL’da bu tabiiy holat.' : 'Kamida bitta maydonni belgilang.';
+    }
+    w.querySelectorAll('input').forEach(function(c){c.addEventListener('change',upd);}); upd();
+  })();
+  </script>
+
+  <div class="table-wrap"><div class="cap">14.3-jadval. REST va GraphQL — qachon qaysi biri?</div>
+  <table><thead><tr><th>Mezon</th><th>REST (WP yadrosida)</th><th>GraphQL (WPGraphQL plagini)</th></tr></thead><tbody>
+    <tr><td>Endpoint’lar</td><td>Ko‘p: har resursga alohida URL</td><td>Odatda bitta: <code>/graphql</code></td></tr>
+    <tr><td>Javob tarkibi</td><td>Server belgilaydi (<code>_fields</code> bilan qisqartirish mumkin)</td><td>Mijoz so‘rovda belgilaydi</td></tr>
+    <tr><td>Bog‘liq ma’lumot</td><td>Qo‘shimcha so‘rov yoki <code>_embed</code></td><td>Bitta so‘rovda ichma-ich</td></tr>
+    <tr><td>Keshlash</td><td>Oson: har URL — alohida kesh kaliti</td><td>Murakkabroq (odatda POST so‘rov)</td></tr>
+    <tr><td>Qachon tanlash kerak</td><td>Oddiy integratsiya, hamkor xizmatlar, tez boshlash</td><td>Headless sayt (Next.js, Gatsby), murakkab ekranlar, mobil ilova</td></tr>
+  </tbody></table></div>
+  <div class="callout note"><span class="ct">Joomla va Drupal’da ham</span><p>Joomla 4 dan boshlab yadroda <b>Web Services</b> API bor (<code>/api/index.php/v1/content/articles</code>, API token bilan). Drupal yadrosida <b>JSON:API</b> moduli mavjud (<code>/jsonapi/node/article</code>), GraphQL esa qo‘shimcha modul orqali qo‘shiladi. Ya’ni API — zamonaviy CMS’ning standart imkoniyati.</p></div>
+
+  <h3>Amaliyot: API javobini sahifada ko‘rsatish</h3>
+  <p>Endi API javobini <b>iste’mol qiluvchi</b> tomonda bo‘lamiz. Quyidagi muharrirda <code>wpFetch()</code> — haqiqiy <code>fetch()</code> ning o‘quv nusxasi (internetga chiqmaydi, ichida tayyor JSON bor). <code>render()</code> funksiyasini to‘ldiring: har bir post uchun <code>&lt;article class="yangilik"&gt;</code> yarating, ichiga sarlavha (<code>h3</code>) va sanani (<code>time</code>) qo‘ying.</p>
+  <div class="w-web" data-title="Yangiliklar lentasi (REST API iste’molchisi)" data-height="300">
+  <script type="text/plain" class="html">
+<h2>Andijon yangiliklari</h2>
+<div id="lenta">Yuklanmoqda...</div>
+  </script>
+  <script type="text/plain" class="css">
+body{font-family:system-ui;background:#FBF9F4}
+h2{color:#3858E9;margin:0 0 10px}
+.yangilik{background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 14px;margin-bottom:8px}
+.yangilik h3{margin:0 0 4px;font-size:1rem}
+.yangilik time{color:#64748B;font-size:.85rem}
+  </script>
+  <script type="text/plain" class="js">
+// O‘quv "API": haqiqiy fetch() kabi Promise qaytaradi
+function wpFetch(url) {
+  const DATA = [
+    { id: 41, date: "2026-11-20T10:15:00", title: { rendered: "ADU talabalari xakatonda g‘olib bo‘ldi" } },
+    { id: 40, date: "2026-11-18T09:00:00", title: { rendered: "Andijonda IT-park filiali kengaytirildi" } },
+    { id: 38, date: "2026-11-15T19:40:00", title: { rendered: "Futbol: «Andijon» klubi g‘alaba qozondi" } }
+  ];
+  return new Promise(ok => setTimeout(() => ok({ ok: true, status: 200, json: () => Promise.resolve(DATA) }), 50));
+}
+
+function render(posts) {
+  const lenta = document.getElementById("lenta");
+  lenta.innerHTML = "";
+  // TODO: har bir post uchun <article class="yangilik"><h3>…</h3><time>…</time></article>
+}
+
+wpFetch("/wp-json/wp/v2/posts?per_page=3")
+  .then(javob => javob.json())
+  .then(render);
+  </script>
+  <script type="application/json" class="talablar">[
+    {"sel":"#lenta article.yangilik","min":3,"nom":"3 ta article.yangilik yaratilgan"},
+    {"js":"var h=document.querySelector('.yangilik h3'); return !!h && h.textContent.indexOf('xakaton')>=0","nom":"Birinchi sarlavha — title.rendered dan olingan"},
+    {"js":"var t=document.querySelectorAll('.yangilik time'); return t.length>=3 && t[2].textContent.indexOf('2026-11-15')>=0","nom":"Har bir postda sana (time) bor, YYYY-MM-DD ko‘rinishida"}
+  ]</script>
+  <script type="text/plain" class="yechim-js">
+function wpFetch(url) {
+  const DATA = [
+    { id: 41, date: "2026-11-20T10:15:00", title: { rendered: "ADU talabalari xakatonda g‘olib bo‘ldi" } },
+    { id: 40, date: "2026-11-18T09:00:00", title: { rendered: "Andijonda IT-park filiali kengaytirildi" } },
+    { id: 38, date: "2026-11-15T19:40:00", title: { rendered: "Futbol: «Andijon» klubi g‘alaba qozondi" } }
+  ];
+  return new Promise(ok => setTimeout(() => ok({ ok: true, status: 200, json: () => Promise.resolve(DATA) }), 50));
+}
+
+function render(posts) {
+  const lenta = document.getElementById("lenta");
+  lenta.innerHTML = "";
+  posts.forEach(p => {
+    const a = document.createElement("article");
+    a.className = "yangilik";
+    const h = document.createElement("h3");
+    h.textContent = p.title.rendered;
+    const t = document.createElement("time");
+    t.textContent = p.date.slice(0, 10);
+    a.append(h, t);
+    lenta.append(a);
+  });
+}
+
+wpFetch("/wp-json/wp/v2/posts?per_page=3")
+  .then(javob => javob.json())
+  .then(render);
+  </script></div>
+  <div class="callout tip"><span class="ct">Maslahat</span><p><code>title.rendered</code> ichida HTML bo‘lishi mumkin (masalan, <code>&amp;#8211;</code> kabi belgilar). Ishonchli manbadan kelganini bilsangiz <code>innerHTML</code>, bilmasangiz <code>textContent</code> ishlating — bu XSS’dan himoyaning eng oddiy usuli.</p></div>
+
+  <div class="w-tf" data-title="Tez tekshiruv: 14.1-mavzu"><script type="application/json">
+  [{"s":"<code>GET /wp-json/wp/v2/posts</code> sukut bo‘yicha barcha postlarni (masalan, 5000 tasini) bitta javobda qaytaradi.","a":false,"e":"Sukut bo‘yicha 10 ta qaytaradi; <code>per_page</code> ko‘pi bilan 100. Qolganlari <code>page</code> parametri bilan olinadi, jami soni <code>X-WP-Total</code> sarlavhasida."},
+   {"s":"REST API orqali yangi post yaratish uchun avtorizatsiya talab qilinadi.","a":true,"e":"Aks holda 401 <code>rest_cannot_create</code> xatosi qaytadi."},
+   {"s":"<code>?categories=Sport</code> yozilsa, Sport kategoriyasidagi postlar keladi.","a":false,"e":"Filtr kategoriya <b>ID</b>si bo‘yicha ishlaydi: avval <code>/wp/v2/categories</code> dan ID ni topasiz, keyin <code>?categories=5</code>."},
+   {"s":"GraphQL’da mijoz qaysi maydonlar kerakligini so‘rovning o‘zida belgilaydi.","a":true,"e":"Shuning uchun ortiqcha ma’lumot uzatilmaydi va bog‘liq ma’lumotni bitta so‘rovda olish mumkin."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Uchinchi tomon xizmatlari" data-sub="14.2-mavzu">
+  <h2>Uchinchi tomon xizmatlarini integratsiya qilish (SMS, email, to‘lov tizimlari, social media)</h2>
+  <p class="lead-p">Hech bir sayt yolg‘iz yashamaydi. Onlayn do‘kon SMS yuboradi, universitet sayti abituriyentga email jo‘natadi, restoran sayti Click orqali to‘lov qabul qiladi, yangiliklar sayti esa har bir maqolani Telegram kanaliga chiqaradi. Bularning barchasi — <b>integratsiya</b>.</p>
+
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-telefon: SMS</h4><p>Buyurtma holati, tasdiqlash kodi (OTP), eslatma. O‘zbekistonda Eskiz, Play Mobile kabi SMS shlyuz (gateway) provayderlari bor: sayt ularning API’siga matn va raqamni yuboradi, provayder operatorlarga yetkazadi.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-xat: Email</h4><p>WordPress’da <code>wp_mail()</code> funksiyasi bor (ichida PHPMailer). Xatlar spam’ga tushmasligi uchun SMTP plagini (masalan, WP Mail SMTP) yoki tranzaksion xizmat (SendGrid, Mailgun, Amazon SES) ulanadi.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-karta: To‘lov tizimlari</h4><p>Payme, Click, Uzum (mahalliy), PayPal, Stripe (xalqaro). Odatda tayyor plagin (WooCommerce to‘lov shlyuzi) orqali ulanadi. Karta ma’lumoti saytingizda emas, <b>to‘lov tizimi sahifasida</b> kiritiladi.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-chat: Social media</h4><p>Open Graph meta teglari (havola chiroyli ko‘rinishi uchun), kanalga avtomatik e’lon (Telegram Bot API), «Ulashish» tugmalari, Instagram lentasini saytga joylash.</p></div>
+  </div>
+
+  <h3>Integratsiyaning umumiy sxemasi</h3>
+  <p>Deyarli har qanday integratsiya bitta qolipga tushadi: <b>hodisa</b> (event) → <b>hook</b> → <b>tashqi API’ga HTTP so‘rov</b> → <b>javobni tekshirish va log</b>. WordPress’da tashqi so‘rovlar uchun <code>wp_remote_get()</code> va <code>wp_remote_post()</code> funksiyalari ishlatiladi (ular serverdagi cURL yoki boshqa transportni o‘zi tanlaydi).</p>
+  <pre class="code"><span class="code-cap">PHP: yangi post nashr qilinganda Telegram kanalga e’lon</span><span class="tb">add_action</span>( <span class="ts">'transition_post_status'</span>, <span class="ts">'adu_telegramga_yubor'</span>, <span class="tn">10</span>, <span class="tn">3</span> );
+
+<span class="tk">function</span> <span class="tb">adu_telegramga_yubor</span>( $yangi, $eski, $post ) {
+    <span class="tk">if</span> ( $yangi !== <span class="ts">'publish'</span> || $eski === <span class="ts">'publish'</span> || $post-&gt;post_type !== <span class="ts">'post'</span> ) {
+        <span class="tk">return</span>;   <span class="tc">// faqat birinchi marta nashr qilinganda</span>
+    }
+    $url = <span class="ts">'https://api.telegram.org/bot'</span> . ADU_TG_TOKEN . <span class="ts">'/sendMessage'</span>;
+    $javob = <span class="tb">wp_remote_post</span>( $url, <span class="tb">array</span>(
+        <span class="ts">'timeout'</span> =&gt; <span class="tn">10</span>,
+        <span class="ts">'body'</span>    =&gt; <span class="tb">array</span>(
+            <span class="ts">'chat_id'</span> =&gt; ADU_TG_KANAL,
+            <span class="ts">'text'</span>    =&gt; <span class="tb">get_the_title</span>( $post ) . <span class="ts">"\n"</span> . <span class="tb">get_permalink</span>( $post ),
+        ),
+    ) );
+    <span class="tk">if</span> ( <span class="tb">is_wp_error</span>( $javob ) || <span class="tb">wp_remote_retrieve_response_code</span>( $javob ) !== <span class="tn">200</span> ) {
+        <span class="tb">error_log</span>( <span class="ts">'Telegram xatosi: '</span> . <span class="tb">wp_json_encode</span>( $javob ) );
+    }
+}</pre>
+  <div class="callout bad"><span class="ct">Kalitlar kodda emas!</span><p><code>ADU_TG_TOKEN</code> — bu <b>konstanta</b>. U <code>wp-config.php</code> da (Git’ga yuklanmaydigan faylda) yoki server muhit o‘zgaruvchisida saqlanadi: <code>define( 'ADU_TG_TOKEN', '…' );</code>. Token, API kalit yoki SMS parolini mavzu faylida, JS kodda yoki GitHub’da qoldirish — eng ko‘p uchraydigan va eng qimmatga tushadigan xato.</p></div>
+
+  <h3>To‘lov integratsiyasi qanday ishlaydi?</h3>
+  <p>Payme, Click, PayPal yoki Stripe — texnik tafsilotlar farq qiladi, lekin mantiq bir xil. Masalan, Payme’ning merchant API’sida to‘lov tizimi saytingizdagi maxsus manzilga JSON-RPC so‘rovlar yuboradi (<code>CheckPerformTransaction</code>, <code>CreateTransaction</code>, <code>PerformTransaction</code> va boshqalar), Click esa <code>Prepare</code> va <code>Complete</code> so‘rovlarini yuboradi. Qadamlarni to‘g‘ri tartibga keltiring:</p>
+  <div class="w-order" data-title="Onlayn to‘lov oqimi" data-desc="Uzum’ga o‘xshash do‘konda xaridor Payme orqali to‘lamoqda. Qadamlarni to‘g‘ri tartibga keltiring."><script type="application/json">
+  ["Xaridor savatda «To‘lash»ni bosib, Payme’ni tanlaydi","Sayt buyurtmani «to‘lov kutilmoqda» holatida saqlab, xaridorni to‘lov tizimi sahifasiga yo‘naltiradi","Xaridor karta ma’lumoti va SMS kodni to‘lov tizimi sahifasida kiritadi (sayt karta raqamini ko‘rmaydi)","To‘lov tizimi saytning callback manziliga server-server so‘rov yuboradi","Sayt so‘rovning haqiqiyligini (kalit/imzo) va summani tekshirib, buyurtmani «to‘landi» holatiga o‘tkazadi","Xaridorga SMS va email orqali tasdiq yuboriladi"]
+  </script></div>
+
+  <h3>SMS: har bir belgi pul turadi</h3>
+  <p>SMS provayderlari odatda <b>segment</b> uchun haq oladi. Faqat lotin harflari, raqamlar va oddiy belgilardan iborat xabar <b>GSM-7</b> kodlashda ketadi: bitta SMS’ga 160 belgi sig‘adi, uzun xabar bo‘laklarga bo‘linganda har bo‘lakka 153 belgi. Matnda bitta bo‘lsa ham GSM-7’da yo‘q belgi (masalan, o‘zbekcha <code>‘</code>, <code>№</code>, kirill harfi) uchrasa, butun xabar <b>UCS-2</b> (Unicode) kodlashga o‘tadi: 70 belgi, bo‘laklarda 67 belgi. Ya’ni «to‘lov» o‘rniga «to'lov» yozish SMS narxini ikki baravar kamaytirishi mumkin!</p>
+  <div class="w-py" data-title="SMS segment kalkulyatori" data-desc="Bir qator matn kiritiladi. Soddalashtirilgan qoida: barcha belgilar ASCII (ord(c) &lt; 128) bo‘lsa — GSM-7 (160 / 153), aks holda — UCS-2 (70 / 67). «TUR: N belgi, K SMS» ko‘rinishida chiqaring." data-stdin="Buyurtmangiz yo‘lda">
+  <script type="text/plain" class="kod">
+matn = input()
+# 1) kodlash turini aniqlang (all() va ord() yordam beradi)
+# 2) belgilar sonini sanang
+# 3) SMS sonini hisoblang: bitta sig‘sa 1, aks holda bo‘lak hajmiga bo‘lib, yuqoriga yaxlitlang
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Buyurtmangiz qabul qilindi. Rahmat!","out":"GSM-7: 35 belgi, 1 SMS","nom":"qisqa lotin matn"},{"in":"Buyurtmangiz yo‘lda","out":"UCS-2: 19 belgi, 1 SMS","nom":"‘ belgisi bor"},{"in":"Hurmatli mijoz! Buyurtmangiz qabul qilindi va to'lov tasdiqlandi. Kuryer bugun soat 18:00 gacha yetkazadi. Savollar bo'lsa, qo'ng'iroq qiling: +998 74 223 00 00. Rahmat!","out":"GSM-7: 169 belgi, 2 SMS","nom":"160 dan uzun (GSM-7)"},{"in":"Hurmatli mijoz! Buyurtmangiz qabul qilindi va to‘lov tasdiqlandi. Kuryer bugun soat 18:00 gacha yetkazadi.","out":"UCS-2: 106 belgi, 2 SMS","nom":"70 dan uzun (UCS-2)"},{"in":"Kod: 4821","out":"GSM-7: 9 belgi, 1 SMS","nom":"OTP kod"}]</script>
+  <script type="text/plain" class="yechim">
+matn = input()
+if all(ord(c) < 128 for c in matn):
+    tur, bitta, bolak = "GSM-7", 160, 153
+else:
+    tur, bitta, bolak = "UCS-2", 70, 67
+n = len(matn)
+if n <= bitta:
+    sms = 1
+else:
+    sms = (n + bolak - 1) // bolak
+print(f"{tur}: {n} belgi, {sms} SMS")
+  </script></div>
+
+  <div class="w-match" data-title="Vazifa va integratsiya vositasi"><script type="application/json">
+  [["Buyurtma tasdiqini telefonga yuborish","SMS shlyuz API (Eskiz, Play Mobile)"],["Ro‘yxatdan o‘tganga xush kelibsiz xati","wp_mail() + SMTP plagini"],["Karta orqali to‘lov qabul qilish","Payme / Click / Stripe to‘lov shlyuzi"],["Maqolani kanalga avtomatik chiqarish","Telegram Bot API (sendMessage)"],["Havola ulashilganda rasm va sarlavha chiqishi","Open Graph meta teglari"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Webhook’lar" data-sub="14.3-mavzu">
+  <h2>Webhook’lar</h2>
+  <p class="lead-p">Tasavvur qiling: kuryerdan «buyurtma keldimi?» deb har 5 daqiqada qo‘ng‘iroq qilasiz. Bu — <b>polling</b> (so‘rab turish). Yoki kuryer buyurtma kelishi bilan o‘zi qo‘ng‘iroq qiladi. Bu — <b>webhook</b>. Ikkinchisi tezroq va hech kimning vaqtini olmaydi.</p>
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Webhook</strong> — tizimda biror hodisa yuz berganda (buyurtma yaratildi, to‘lov o‘tdi, post nashr qilindi) shu tizim oldindan berilgan URL manziliga hodisa ma’lumotlari (<b>payload</b>) bilan HTTP POST so‘rov yuborishi. Uni ba’zan «teskari API» yoki «HTTP callback» deyishadi.</p></div>
+
+  <h3>Simulyator: polling yoki webhook?</h3>
+  <p>Bir soat ichida do‘konga 5 ta buyurtma keldi (vaqt shkalasidagi belgilar). Ombor tizimi ularni polling bilan bilib oladimi yoki webhook bilan? Slayderni suring: so‘rov oralig‘i qisqarsa, kechikish kamayadi, lekin keraksiz so‘rovlar ko‘payadi.</p>
+  <div class="card" id="m14-wh">
+    <style>
+      #m14-wh .m14w-tl{position:relative;height:56px;background:var(--surface-2);border-radius:10px;margin:8px 0 4px;overflow:hidden}
+      #m14-wh .m14w-o{position:absolute;top:6px;width:4px;height:44px;background:var(--accent-2);border-radius:2px}
+      #m14-wh .m14w-p{position:absolute;top:18px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--muted)}
+      #m14-wh .m14w-p.hit{background:var(--ok);width:12px;height:12px;margin-left:-6px;top:16px}
+      #m14-wh .m14w-g{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+      @media (max-width:640px){#m14-wh .m14w-g{grid-template-columns:1fr}}
+      #m14-wh .m14w-k{padding:10px 12px;border-radius:12px;background:var(--surface-2)}
+      #m14-wh .m14w-k b{font:700 1.3rem var(--f-mono);color:var(--accent)}
+      #m14-wh input[type=range]{width:100%;accent-color:var(--accent)}
+      #m14-wh .m14w-ax{display:flex;justify-content:space-between;font:.75rem var(--f-mono);color:var(--muted)}
+    </style>
+    <h4 style="margin-top:0">:ik-vaqt: 60 daqiqa: buyurtmalar (to‘q sariq) va polling so‘rovlari (nuqtalar)</h4>
+    <div>So‘rov oralig‘i: <b class="m14w-v">10</b> daqiqa</div>
+    <input type="range" min="1" max="30" value="10" aria-label="Polling oralig‘i">
+    <div class="m14w-tl"></div>
+    <div class="m14w-ax"><span>0</span><span>15</span><span>30</span><span>45</span><span>60 daq.</span></div>
+    <div class="m14w-g">
+      <div class="m14w-k">Polling<br>so‘rovlar: <b class="m14w-pr"></b> · foydali: <b class="m14w-pu"></b><br>o‘rtacha kechikish: <b class="m14w-pd"></b></div>
+      <div class="m14w-k">Webhook<br>so‘rovlar: <b>5</b> · foydali: <b>5</b><br>o‘rtacha kechikish: <b>~0</b> daq.</div>
+    </div>
+    <p class="m14w-x" style="margin:10px 0 0"></p>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m14-wh'); if(!w) return;
+    var O=[7,19,22,41,53], sl=w.querySelector('input'), tl=w.querySelector('.m14w-tl');
+    function upd(){
+      var k=parseInt(sl.value,10), html='', polls=[], useful=0, delay=0;
+      O.forEach(function(t){ html+='<div class="m14w-o" style="left:'+(t/60*100)+'%" title="buyurtma '+t+'-daqiqada"></div>'; });
+      for(var t=k;t<=60;t+=k) polls.push(t);
+      var last=0;
+      polls.forEach(function(p){ var nw=O.filter(function(o){return o>last && o<=p;}); if(nw.length){useful++; nw.forEach(function(o){delay+=p-o;});} html+='<div class="m14w-p'+(nw.length?' hit':'')+'" style="left:'+(p/60*100)+'%"></div>'; last=p; });
+      var missed=O.filter(function(o){return o>last;});
+      missed.forEach(function(o){ delay+=(Math.ceil(o/k)*k)-o; });
+      tl.innerHTML=html;
+      w.querySelector('.m14w-v').textContent=k;
+      w.querySelector('.m14w-pr').textContent=polls.length;
+      w.querySelector('.m14w-pu').textContent=useful;
+      w.querySelector('.m14w-pd').textContent=(delay/O.length).toFixed(1)+' daq.';
+      w.querySelector('.m14w-x').innerHTML=':ik-info: '+(polls.length-useful)+' ta so‘rov «bo‘sh qaytdi» (yangi buyurtma yo‘q edi). Kuniga 24 soat, 100 ta mijoz tizimi bilan hisoblang — server behuda '+((polls.length-useful)*24*100)+' ta so‘rovga javob beradi.'+(missed.length?' Shu oraliqda soat oxirigacha '+missed.length+' ta buyurtma hali ko‘rilmagan ham!':'');
+    }
+    sl.addEventListener('input',upd); upd();
+  })();
+  </script>
+
+  <h3>WooCommerce webhook’lari</h3>
+  <p>WooCommerce’da webhook <b>WooCommerce → Sozlamalar → Kengaytirilgan → Webhooks</b> bo‘limida yaratiladi: nomi, holati (faol/to‘xtatilgan), <b>mavzu</b> (topic, masalan <code>order.created</code>, <code>order.updated</code>, <code>product.created</code>, <code>customer.created</code>), <b>yetkazish URL</b> va <b>maxfiy kalit</b> (secret) ko‘rsatiladi. Har bir yetkazishda WooCommerce quyidagi sarlavhalarni qo‘shadi:</p>
+  <div class="table-wrap"><div class="cap">14.4-jadval. WooCommerce webhook sarlavhalari</div>
+  <table><thead><tr><th>Sarlavha</th><th>Ma’nosi</th></tr></thead><tbody>
+    <tr><td><code>X-WC-Webhook-Topic</code></td><td>Hodisa mavzusi, masalan <code>order.created</code></td></tr>
+    <tr><td><code>X-WC-Webhook-Resource</code> / <code>-Event</code></td><td>Resurs (order) va hodisa (created)</td></tr>
+    <tr><td><code>X-WC-Webhook-Signature</code></td><td>Tananing maxfiy kalit bilan hisoblangan HMAC-SHA256 imzosi (base64)</td></tr>
+    <tr><td><code>X-WC-Webhook-Delivery-ID</code>, <code>X-WC-Webhook-Source</code></td><td>Yetkazish raqami va manba sayt manzili</td></tr>
+  </tbody></table></div>
+  <figure class="fig">
+    <svg viewBox="0 0 680 150" role="img" aria-label="Webhook imzosini tekshirish sxemasi">
+      <defs><marker id="m14ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3858E9"/></marker></defs>
+      <g font-family="Inter, sans-serif" font-size="12.5">
+        <rect x="10" y="30" width="170" height="80" rx="12" fill="#EEF2FF" stroke="#3858E9"/>
+        <text x="95" y="58" text-anchor="middle" font-weight="700" fill="#1E2A78">WooCommerce</text>
+        <text x="95" y="78" text-anchor="middle" fill="#424A66">imzo = HMAC(kalit, tana)</text>
+        <text x="95" y="96" text-anchor="middle" fill="#424A66">base64</text>
+        <line x1="180" y1="70" x2="300" y2="70" stroke="#3858E9" stroke-width="2" marker-end="url(#m14ar2)"/>
+        <text x="240" y="60" text-anchor="middle" fill="#767C94">POST + imzo</text>
+        <rect x="304" y="30" width="190" height="80" rx="12" fill="#FFF7ED" stroke="#EA580C"/>
+        <text x="399" y="58" text-anchor="middle" font-weight="700" fill="#7C2D12">Ombor / CRM tizimi</text>
+        <text x="399" y="78" text-anchor="middle" fill="#7C2D12">o‘zi hisoblaydi:</text>
+        <text x="399" y="96" text-anchor="middle" fill="#7C2D12">HMAC(kalit, tana)</text>
+        <line x1="494" y1="70" x2="540" y2="70" stroke="#3858E9" stroke-width="2" marker-end="url(#m14ar2)"/>
+        <rect x="544" y="18" width="126" height="44" rx="10" fill="#ECFDF5" stroke="#059669"/>
+        <text x="607" y="45" text-anchor="middle" fill="#064E3B">mos → qabul</text>
+        <rect x="544" y="80" width="126" height="44" rx="10" fill="#FEF2F2" stroke="#DC2626"/>
+        <text x="607" y="107" text-anchor="middle" fill="#7F1D1D">mos emas → rad</text>
+      </g>
+    </svg>
+    <figcaption><b>14.2-rasm.</b> Imzo: kalitni bilmagan buzg‘unchi soxta «to‘landi» xabarini yubora olmaydi</figcaption>
+  </figure>
+  <p>Qabul qiluvchi tomon xuddi shu kalit bilan imzoni o‘zi hisoblab, kelgan imzo bilan solishtiradi. Endi buni o‘zingiz yozing. Python’ning <code>hmac</code>, <code>hashlib</code> va <code>base64</code> modullari WordPress/PHP’dagi <code>hash_hmac( 'sha256', $tana, $kalit, true )</code> + <code>base64_encode()</code> bilan aynan bir xil natija beradi.</p>
+  <div class="w-py" data-title="Webhook imzosini tekshirish" data-desc="Uch qator kiritiladi: maxfiy kalit, so‘rov tanasi (JSON matni) va kelgan imzo. Imzoni HMAC-SHA256 + base64 bilan hisoblang. Mos kelsa «Imzo to‘g‘ri», aks holda «Soxta so‘rov» deb chiqaring. Taqqoslash uchun hmac.compare_digest() ishlating." data-stdin="adu-sirli-kalit\n{&quot;id&quot;:1045,&quot;status&quot;:&quot;processing&quot;,&quot;total&quot;:&quot;250000&quot;}\n+FoFK576DDGlFV5djPT5idQfNGy2R/kdzBaIA7tkBKw=">
+  <script type="text/plain" class="kod">
+import hmac, hashlib, base64
+
+kalit = input()
+tana = input()
+kelgan = input()
+# hisoblangan = base64.b64encode(hmac.new(?, ?, hashlib.sha256).digest()).decode()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"adu-sirli-kalit\n{\"id\":1045,\"status\":\"processing\",\"total\":\"250000\"}\n+FoFK576DDGlFV5djPT5idQfNGy2R/kdzBaIA7tkBKw=","out":"Imzo to‘g‘ri","nom":"haqiqiy so‘rov"},{"in":"adu-sirli-kalit\n{\"id\":1045,\"status\":\"completed\",\"total\":\"250000\"}\n+FoFK576DDGlFV5djPT5idQfNGy2R/kdzBaIA7tkBKw=","out":"Soxta so‘rov","nom":"tana yo‘lda o‘zgartirilgan"},{"in":"boshqa-kalit\n{\"id\":7,\"status\":\"processing\"}\nE46MJLixBopQbnnIaRwdCgjCNiVhag/G2zLHHFzWgXs=","out":"Imzo to‘g‘ri","nom":"boshqa kalit"},{"in":"notogri-kalit\n{\"id\":7,\"status\":\"processing\"}\nE46MJLixBopQbnnIaRwdCgjCNiVhag/G2zLHHFzWgXs=","out":"Soxta so‘rov","nom":"kalit noto‘g‘ri"}]</script>
+  <script type="text/plain" class="yechim">
+import hmac, hashlib, base64
+
+kalit = input()
+tana = input()
+kelgan = input()
+hisoblangan = base64.b64encode(hmac.new(kalit.encode(), tana.encode(), hashlib.sha256).digest()).decode()
+if hmac.compare_digest(hisoblangan, kelgan):
+    print("Imzo to‘g‘ri")
+else:
+    print("Soxta so‘rov")
+  </script></div>
+
+  <h3>Webhook’ni qabul qiluvchi WordPress tomoni</h3>
+  <p>WordPress’ning o‘zi ham webhook qabul qila oladi — buning uchun yuqorida o‘rgangan <code>register_rest_route</code> yetarli. Masalan, SMS provayderi «xabar yetkazildi» hisobotini yuboradigan manzil:</p>
+  <pre class="code"><span class="code-cap">PHP: webhook qabul qiluvchi endpoint</span><span class="tb">register_rest_route</span>( <span class="ts">'adu/v1'</span>, <span class="ts">'/sms-hisobot'</span>, <span class="tb">array</span>(
+    <span class="ts">'methods'</span>             =&gt; <span class="ts">'POST'</span>,
+    <span class="ts">'permission_callback'</span> =&gt; <span class="ts">'__return_true'</span>,          <span class="tc">// tekshiruv callback ichida</span>
+    <span class="ts">'callback'</span>            =&gt; <span class="tk">function</span> ( $req ) {
+        $tana  = $req-&gt;<span class="tb">get_body</span>();
+        $imzo  = <span class="tb">base64_encode</span>( <span class="tb">hash_hmac</span>( <span class="ts">'sha256'</span>, $tana, ADU_WEBHOOK_KALIT, <span class="tk">true</span> ) );
+        <span class="tk">if</span> ( ! <span class="tb">hash_equals</span>( $imzo, (<span class="tn">string</span>) $req-&gt;<span class="tb">get_header</span>( <span class="ts">'x-signature'</span> ) ) ) {
+            <span class="tk">return new</span> <span class="tn">WP_Error</span>( <span class="ts">'imzo_xato'</span>, <span class="ts">'Soxta so‘rov'</span>, <span class="tb">array</span>( <span class="ts">'status'</span> =&gt; <span class="tn">401</span> ) );
+        }
+        $d = <span class="tb">json_decode</span>( $tana, <span class="tk">true</span> );
+        <span class="tb">update_post_meta</span>( (<span class="tn">int</span>) $d[<span class="ts">'order_id'</span>], <span class="ts">'_sms_holati'</span>, <span class="tb">sanitize_text_field</span>( $d[<span class="ts">'status'</span>] ) );
+        <span class="tk">return</span> <span class="tb">array</span>( <span class="ts">'ok'</span> =&gt; <span class="tk">true</span> );                    <span class="tc">// 200 — «qabul qildim»</span>
+    },
+) );</pre>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">1</div><h4>Tez javob bering</h4><p>Webhook’ga bir necha soniyada 2xx qaytaring. Og‘ir ishni (PDF, email) navbatga qo‘ying — aks holda jo‘natuvchi timeout deb qayta yuboradi.</p></div>
+    <div class="feature"><div class="ic">2</div><h4>Idempotentlik</h4><p>Bir xil xabar ikki marta kelishi mumkin. Delivery ID yoki tranzaksiya ID ni saqlang va takrorini qayta ishlamang (ikki marta «to‘landi» bo‘lmasin).</p></div>
+    <div class="feature"><div class="ic">3</div><h4>Faqat HTTPS + imzo</h4><p>Webhook URL’i ochiq internetda. Imzo, maxfiy kalit va HTTPS’siz u har kimga «eshik»dir.</p></div>
+  </div>
+
+  <div class="w-trials" data-title="Bashorat qiling, keyin tekshiring"><script type="application/json">
+  [{"t":"Kalitsiz POST","task":"<p>Yuqoridagi REST API konsolida «Authorization» belgisini olib tashlang va <code>POST posts</code> yuboring.</p>","predict":{"q":"Qaysi status kodi qaytadi?","o":["200","401","404","500"],"a":1},"result":"<code>401</code> · <code>rest_cannot_create</code>","why":"Resurs mavjud (404 emas), server ham sog‘ (500 emas). Muammo — kim ekaningiz noma’lum, ya’ni avtorizatsiya yo‘q.","more":"403 esa «kimligingiz ma’lum, lekin huquqingiz yo‘q» degani (masalan, obunachi post yaratmoqchi)."},
+   {"t":"Katta per_page","task":"<p>Konsolda <code>GET posts?per_page=500</code> yuboring.</p>","predict":{"q":"Nima bo‘ladi?","o":["500 ta post keladi","Barcha 6 ta post keladi","400 xato: per_page noto‘g‘ri","Sayt qotib qoladi"],"a":2},"result":"<code>400</code> · <code>rest_invalid_param</code>","why":"WordPress <code>per_page</code> ni 1–100 oralig‘ida qabul qiladi. Bu serverni ortiqcha yukdan himoya qiladi.","more":"Ko‘p ma’lumot kerak bo‘lsa — <code>page=1,2,3…</code> bilan sahifalab oling, jami sahifalar soni <code>X-WP-TotalPages</code> da."},
+   {"t":"Ikki marta DELETE","task":"<p>Avtorizatsiya bilan <code>DELETE posts/33</code> ni ikki marta ketma-ket yuboring.</p>","predict":{"q":"Ikkinchi javob qanday?","o":["200 — yana o‘chirildi","410 — allaqachon savatda","404","201"],"a":1},"result":"<code>410</code> · <code>rest_already_trashed</code>","why":"Birinchi DELETE postni savatga (trash) o‘tkazdi. Butunlay o‘chirish uchun <code>?force=true</code> kerak.","more":"Savatdagi post GET bilan ochiq so‘rovda ko‘rinmaydi — simulyatorda 404 qaytadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>API kaliti / bot tokeni mavzu faylida yoki JS’da</td><td>GitHub yoki brauzer orqali o‘g‘irlanadi, hisobingizdan SMS yuboriladi</td><td><code>wp-config.php</code> dagi konstanta yoki muhit o‘zgaruvchisi; faqat server tomonda</td></tr>
+    <tr><td>Application Password’ni HTTP (SSL’siz) orqali yuborish</td><td>Basic avtorizatsiya ochiq matnda tarmoqda ketadi</td><td>Faqat HTTPS</td></tr>
+    <tr><td><code>?categories=Sport</code></td><td>Filtr ishlamaydi</td><td>Avval ID ni oling: <code>/wp/v2/categories?slug=sport</code></td></tr>
+    <tr><td>Webhook imzosini tekshirmaslik</td><td>Har kim soxta «to‘landi» xabarini yuborib, mahsulotni tekin oladi</td><td>HMAC imzo + <code>hash_equals()</code></td></tr>
+    <tr><td>Webhook ichida 30 soniyalik og‘ir ish</td><td>Timeout, takroriy yetkazish, dublikat buyurtmalar</td><td>Tez 200 qaytarish, og‘ir ishni navbatga (WP-Cron, Action Scheduler)</td></tr>
+    <tr><td><code>wp_remote_post()</code> natijasini tekshirmaslik</td><td>SMS ketmaganini hech kim bilmaydi</td><td><code>is_wp_error()</code> + status kodi + log</td></tr>
+    <tr><td><code>register_rest_route</code> da <code>permission_callback</code> yo‘q</td><td>Ogohlantirish; yozuvchi marshrut hammaga ochiq qolishi mumkin</td><td><code>current_user_can( 'edit_posts' )</code> kabi tekshiruv</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>REST = resurs (URL) + metod (GET/POST/DELETE) + status kodi + JSON. WordPress’da: <code>/wp-json/wp/v2/…</code></li>
+    <li>Ro‘yxat sukut bo‘yicha 10 ta, <code>per_page</code> ≤ 100; jami soni — <code>X-WP-Total</code> sarlavhasida.</li>
+    <li>Yozish uchun avtorizatsiya: cookie + nonce, Application Passwords (HTTPS!), JWT/OAuth.</li>
+    <li>GraphQL — bitta endpoint, mijoz maydonlarni o‘zi tanlaydi (WPGraphQL).</li>
+    <li>Integratsiya: hodisa → hook → <code>wp_remote_post()</code> → javob va log. Kalitlar — <code>wp-config.php</code> da.</li>
+    <li>Webhook — hodisa bo‘lganda POST «o‘zi keladi»; imzo (HMAC) va idempotentlik shart.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-telefon:</span><b>Mobil ilova</b>Yangiliklar ilovasi saytdagi maqolalarni <code>/wp-json/wp/v2/posts</code> orqali oladi — muharrir ikki joyga yozmaydi.</div>
+    <div><span class="e">:ik-savat:</span><b>Onlayn do‘kon</b>Buyurtma → SMS (shlyuz API) → to‘lov (Payme callback) → ombor (WooCommerce webhook).</div>
+    <div><span class="e">:ik-bino:</span><b>Universitet sayti</b>Dars jadvali o‘z endpoint’i orqali Telegram botga beriladi: <code>/wp-json/adu/v1/jadval/ki-21</code>.</div>
+  </div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"Webhook’da qabul qiluvchi tizim ma’lumotni o‘zi vaqti-vaqti bilan so‘rab turadi.","a":false,"e":"Bu polling. Webhook’da jo‘natuvchi hodisa bo‘lishi bilan o‘zi POST yuboradi."},
+   {"s":"201 Created status kodi yangi resurs muvaffaqiyatli yaratilganini bildiradi.","a":true,"e":"Masalan, <code>POST /wp/v2/posts</code> dan keyin."},
+   {"s":"Matnda bitta «‘» belgisi bo‘lsa ham SMS UCS-2 kodlashga o‘tib, bitta segmentga kamroq belgi sig‘adi.","a":true,"e":"GSM-7’da 160, UCS-2’da 70 belgi."},
+   {"s":"To‘lov tizimi integratsiyasida xaridorning karta raqami WordPress bazasida saqlanadi.","a":false,"e":"Karta ma’lumotlari to‘lov tizimi tomonida kiritiladi va saqlanadi; sayt faqat tranzaksiya natijasini oladi."},
+   {"s":"<code>wp_remote_post()</code> — WordPress’da tashqi API’ga POST so‘rov yuborish uchun tavsiya etilgan funksiya.","a":true,"e":"U transportni o‘zi tanlaydi, <code>WP_Error</code> yoki javob massivini qaytaradi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="14-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"WordPress REST API’da postlar ro‘yxatining standart manzili qaysi?","o":["<code>/wp-json/wp/v2/posts</code>","<code>/wp-admin/posts.php</code>","<code>/api/posts.json</code>","<code>/wp-content/posts</code>"],"a":0,"e":"Nomlar fazosi <code>wp/v2</code>, resurs <code>posts</code>."},
+   {"q":"Ro‘yxatdagi jami yozuvlar soni javobning qayerida qaytariladi?","o":["<code>X-WP-Total</code> sarlavhasida","JSON’ning birinchi elementida","URL’da","Hech qayerda"],"a":0,"e":"<code>X-WP-Total</code> va <code>X-WP-TotalPages</code> sarlavhalari."},
+   {"q":"Avtorizatsiyasiz <code>POST /wp/v2/posts</code> qanday javob beradi?","o":["401","201","404","302"],"a":0,"e":"<code>rest_cannot_create</code> — foydalanuvchi aniqlanmagan."},
+   {"q":"Tashqi mobil ilova WordPress’ga post yozishi uchun yadroning o‘zidagi eng qulay usul?","o":["Application Passwords (HTTPS orqali)","Admin parolini ilova kodiga yozish","wp-config.php ni ilovaga berish","FTP orqali"],"a":0,"e":"WordPress 5.6 dan yadroda; har bir ilovaga alohida va bekor qilinadigan parol."},
+   {"q":"GraphQL’ning REST’dan asosiy farqi nimada?","o":["Mijoz kerakli maydonlarni so‘rovda o‘zi belgilaydi","Faqat XML qaytaradi","HTTP ishlatmaydi","Faqat GET metodini qo‘llaydi"],"a":0,"e":"Bitta endpoint, aniq maydonlar, ichma-ich bog‘liq ma’lumotlar."},
+   {"q":"WordPress’da tashqi SMS API’ga so‘rov yuborish uchun qaysi funksiya ishlatiladi?","o":["<code>wp_remote_post()</code>","<code>wp_mail()</code>","<code>add_shortcode()</code>","<code>get_option()</code>"],"a":0,"e":"HTTP so‘rovlar uchun <code>wp_remote_get/post</code>."},
+   {"q":"API kalitlarini saqlash uchun eng to‘g‘ri joy?","o":["<code>wp-config.php</code> dagi konstanta yoki muhit o‘zgaruvchisi","Mavzuning <code>header.php</code> fayli","Sahifadagi JavaScript","Post matni"],"a":0,"e":"Faqat serverda, versiya nazoratiga tushmaydigan joyda."},
+   {"q":"Webhook nima?","o":["Hodisa yuz berganda tizim berilgan URL’ga o‘zi HTTP POST yuborishi","Har 5 daqiqada API’ni so‘rab turish","Sahifa keshini tozalash","Plagin turi"],"a":0,"e":"«Biz sizga o‘zimiz xabar beramiz» tamoyili."},
+   {"q":"WooCommerce webhook’ining haqiqiyligi qaysi sarlavha orqali tekshiriladi?","o":["<code>X-WC-Webhook-Signature</code>","<code>X-WP-Total</code>","<code>Content-Length</code>","<code>X-WP-Nonce</code>"],"a":0,"e":"Tananing maxfiy kalit bilan HMAC-SHA256 imzosi, base64 ko‘rinishida."},
+   {"q":"Bir xil webhook ikki marta kelsa, nima qilish kerak?","o":["Delivery/tranzaksiya ID bo‘yicha takrorni aniqlab, qayta ishlamaslik","Har safar buyurtmani qayta yaratish","Saytni o‘chirib yoqish","Webhook’ni butunlay o‘chirish"],"a":0,"e":"Bu idempotentlik: bir xil xabar natijani ikki marta o‘zgartirmasligi kerak."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>API nima va u CMS uchun nega muhim?</summary><p>Dasturlarning o‘zaro muloqot qoidalari. CMS kontentini sayt, mobil ilova, bot va hamkor tizimlar bir manbadan olishi uchun kerak.</p></details>
+    <details class="qa"><summary>REST arxitekturasining asosiy tamoyillarini ayting.</summary><p>Resurslar URL bilan nomlanadi, amallar HTTP metodlari bilan bajariladi, natija status kodi va (odatda JSON) tana bilan qaytadi, har bir so‘rov mustaqil (holatsiz).</p></details>
+    <details class="qa"><summary>WordPress REST API qachon yadroga kirgan va qaysi manzilda ishlaydi?</summary><p>Infratuzilma — 4.4, kontent endpoint’lari — 4.7 versiyada. Manzil: <code>/wp-json/wp/v2/</code> (oddiy havolalarda <code>?rest_route=</code>).</p></details>
+    <details class="qa"><summary>200, 201, 400, 401, 403, 404 status kodlarining farqi?</summary><p>200 — muvaffaqiyat; 201 — yaratildi; 400 — so‘rov noto‘g‘ri (parametr xato); 401 — avtorizatsiya yo‘q; 403 — huquq yetarli emas; 404 — resurs yoki marshrut topilmadi.</p></details>
+    <details class="qa"><summary>Over-fetching va under-fetching nima? GraphQL ularni qanday hal qiladi?</summary><p>Over-fetching — keraksiz maydonlar ham kelishi, under-fetching — kerakli ma’lumot uchun qo‘shimcha so‘rovlar. GraphQL’da mijoz maydonlarni va bog‘liq obyektlarni bitta so‘rovda o‘zi belgilaydi.</p></details>
+    <details class="qa"><summary>WordPress REST API’da avtorizatsiyaning qanday usullari bor?</summary><p>Cookie + <code>X-WP-Nonce</code> (sayt ichidagi JS), Application Passwords (tashqi ilovalar, HTTPS orqali Basic), plaginlar orqali JWT yoki OAuth.</p></details>
+    <details class="qa"><summary>Telegram kanaliga avtomatik e’lonni qanday tashkil qilasiz?</summary><p><code>transition_post_status</code> hook’ida yangi nashrni aniqlab, <code>wp_remote_post()</code> bilan Bot API’ning <code>sendMessage</code> metodiga chat_id va matn yuboriladi; token <code>wp-config.php</code> da saqlanadi.</p></details>
+    <details class="qa"><summary>Onlayn to‘lov integratsiyasida sayt nima uchun karta ma’lumotlarini saqlamaydi?</summary><p>Karta ma’lumotlari to‘lov tizimi tomonida kiritiladi; bu xavfsizlik standartlari talabi va xavfni kamaytiradi. Sayt faqat callback orqali tranzaksiya natijasini oladi.</p></details>
+    <details class="qa"><summary>Webhook va polling’ni solishtiring.</summary><p>Polling — mijoz vaqti-vaqti bilan so‘raydi: kechikish va keraksiz so‘rovlar bor. Webhook — hodisa bo‘lishi bilan jo‘natuvchi o‘zi xabar beradi: tez va tejamli, lekin qabul qiluvchi URL ochiq bo‘lishi va himoyalanishi kerak.</p></details>
+    <details class="qa"><summary>Webhook qabul qiluvchi endpoint’ni xavfsiz qilish uchun 3 ta chora ayting.</summary><p>HTTPS; HMAC imzoni <code>hash_equals()</code> bilan tekshirish; idempotentlik (takror ID’larni e’tiborsiz qoldirish), shuningdek tez 2xx javob va og‘ir ishni navbatga qo‘yish.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«CMS REST API va GraphQL dan foydalanish»</b> (6 soat). Variantingiz bo‘yicha mahalliy WordPress’da (LocalWP yoki XAMPP) ishlang va quyidagilarni bajaring:</p>
+  <ol class="num-list">
+    <li>Variantdagi sayt uchun kamida 6 ta post (2–3 kategoriya bilan) yarating va brauzerda <code>/wp-json/wp/v2/posts</code>, <code>?per_page=</code>, <code>?search=</code>, <code>?categories=</code>, <code>?_fields=</code> so‘rovlarining natijasini ekran rasmi bilan qayd eting.</li>
+    <li>Postman, Insomnia yoki <code>curl</code> bilan Application Password orqali bitta post yarating (201) va o‘chiring; so‘rov va javobni hisobotga qo‘shing.</li>
+    <li>WPGraphQL plaginini o‘rnatib, xuddi shu ma’lumotni GraphQL so‘rovi bilan oling; REST va GraphQL javob hajmini solishtiring.</li>
+    <li>Variantdagi integratsiya uchun «hodisa → hook → API → javob» sxemasini chizing.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Yangiliklar sayti: «Sport» kategoriyasidagi oxirgi 5 ta postni oluvchi so‘rov; integratsiya — yangi postni Telegram kanalga e’lon qilish.","Fakultet sayti: o‘z endpoint’i /adu/v1/jadval/{guruh} sxemasi; integratsiya — talabaga dars o‘zgarishi haqida SMS.","Restoran sayti: «taomlar» uchun ?_fields=id,title,link so‘rovi; integratsiya — yangi buyurtma haqida email.","Sayohat agentligi: tur paketlarini qidirish (?search=) va sahifalash; integratsiya — Click orqali oldindan to‘lov sxemasi.","Onlayn kitob do‘koni: REST va GraphQL bilan kitob sarlavhasi + muallif ismini olish solishtiruvi; integratsiya — buyurtma SMS’i.","Avtosalon sayti: avtomobillar ro‘yxati, X-WP-Total asosida sahifalash; integratsiya — test-drayv so‘rovini CRM’ga webhook bilan yuborish.","Tibbiyot klinikasi: shifokorlar sahifalarini olish; integratsiya — qabul vaqti eslatmasi (SMS, GSM-7 da 160 belgidan oshmasin).","Sport zali: mashg‘ulot jadvali endpoint’i; integratsiya — yangi a’zoga xush kelibsiz emaili (wp_mail + SMTP).","Universitet kutubxonasi: yangi kelgan kitoblar (oxirgi 10 ta); integratsiya — Telegram botga e’lon.","Kafe-qahvaxona: menyu postlari (kategoriya bo‘yicha); integratsiya — Payme to‘lovidan keyin webhook bilan oshxona ekraniga buyurtma.","Ko‘chmas mulk agentligi: e’lonlarni qidirish; integratsiya — yangi e’lon haqida obunachilarga email.","IT-kurslar markazi: kurslar ro‘yxati GraphQL’da (nomi, narxi, o‘qituvchi); integratsiya — ro‘yxatdan o‘tganga SMS-tasdiq kodi."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>REST so‘rovlari to‘g‘ri tuzilgan, natijalar (status, sarlavha, JSON) ekran rasmlari bilan</td><td>2</td></tr>
+    <tr><td>Application Password bilan yaratish/o‘chirish bajarilgan, xavfsizlik qoidalariga rioya qilingan</td><td>1</td></tr>
+    <tr><td>REST va GraphQL qiyosi (hajm, so‘rovlar soni) asoslangan</td><td>1</td></tr>
+    <tr><td>Integratsiya sxemasi to‘liq (hodisa, hook, API, xatoni qayta ishlash, kalit saqlash joyi)</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>API</b>CMS kontentini dasturlarga JSON ko‘rinishida beradi — bitta baza, ko‘p mijoz.</div>
+    <div><b>REST</b>Resurs URL + HTTP metod + status kod. WordPress’da <code>/wp-json/wp/v2/</code>, 4.7 versiyadan yadroda.</div>
+    <div><b>Parametrlar</b>per_page (≤100), page, search, categories (ID!), _fields, _embed; jami — X-WP-Total.</div>
+    <div><b>Avtorizatsiya</b>Yozish uchun shart: nonce, Application Passwords, JWT/OAuth — faqat HTTPS.</div>
+    <div><b>GraphQL</b>Bitta endpoint, mijoz maydonlarni tanlaydi; WordPress’da WPGraphQL plagini.</div>
+    <div><b>Integratsiya</b>Hodisa → hook → wp_remote_post() → javob/log. Kalitlar wp-config.php da.</div>
+    <div><b>To‘lov va SMS</b>Karta ma’lumoti saytda emas; SMS narxi segmentga bog‘liq (GSM-7 160, UCS-2 70).</div>
+    <div><b>Webhook</b>Hodisa POST bilan o‘zi keladi; HMAC imzo, tez 2xx javob va idempotentlik shart.</div>
+  </div>
+</section>

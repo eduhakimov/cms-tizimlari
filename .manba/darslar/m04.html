@@ -1,0 +1,624 @@
+<!--meta
+{
+  "lead": "Saytingiz kompyuteringizda ajoyib ishlayapti. Endi uni butun O‘zbekiston ko‘rishi kerak: buning uchun <b>domen</b> (manzil), <b>DNS</b> (manzilni IP’ga aylantiruvchi «telefon kitobi») va <b>hosting</b> (sayt yashaydigan server) kerak. Bu darsda DNS so‘rovini bosqichma-bosqich kuzatasiz, domen zonasini o‘zingiz sozlaysiz, shared, VPS va dedicated hostinglarni «qo‘shni shovqini» simulyatorida sinaysiz hamda WordPress’ni AWS, Azure va Google Cloud’da joylashtirish arxitekturasini o‘rganasiz.",
+  "goals": [
+    "domen nomi tuzilishini (subdomen, ikkinchi daraja, TLD) va ro‘yxatdan o‘tkazish jarayonini tushuntira olasiz",
+    "DNS so‘rovi qaysi serverlardan o‘tishini va TTL keshlash qanday ishlashini bosqichma-bosqich ayta olasiz",
+    "A, AAAA, CNAME, MX, TXT, NS yozuvlarini farqlab, sayt uchun DNS zonasini to‘g‘ri sozlay olasiz",
+    "shared, VPS, dedicated va bulutli hostingni resurs, izolyatsiya, narx va boshqaruv mas’uliyati bo‘yicha taqqoslay olasiz",
+    "loyiha talablariga qarab (trafik, byudjet, ko‘nikma) mos hosting turini asoslab tanlay olasiz",
+    "WordPress’ni AWS, Azure va Google Cloud’da joylashtirishning asosiy xizmatlari va arxitekturasini tushuntira olasiz"
+  ],
+  "z": "Manzil, telefon kitobi va uy",
+  "pyto": "Bu darsdagi IP manzillar (203.0.113.x va 198.51.100.x) — hujjatlar va o‘quv misollari uchun maxsus ajratilgan diapazonlar. Ular internetda hech kimga tegishli emas, shuning uchun bemalol tajriba qiling."
+}
+-->
+<div class="hook"><b class="q">Brauzerga «adu.uz» deb yozganingizda, kompyuter uni qayerdan topadi?</b><p>Kompyuterlar bir-birini nom bilan emas, <b>IP manzil</b> (masalan, <code>203.0.113.10</code>) bilan taniydi. Siz esa raqamlarni emas, nomlarni eslaysiz. Telefoningizdagi kontaktlar ro‘yxati «Onam» degan nomni raqamga aylantirgani kabi, internetda bu ishni <b>DNS</b> bajaradi — va u buni ko‘pincha bir soniyaning o‘ndan biridan ham tezroq qiladi. Bugun shu «sehr»ning ichiga kiramiz, keyin saytimiz yashaydigan «uy» — hostingni tanlaymiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lug‘at">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Domen nomi (domain name)","d":"Saytning odam o‘qiy oladigan manzili: <code>kafedra.adu.uz</code>. O‘ngdan chapga o‘qiladi: TLD → ikkinchi daraja → subdomen."},
+   {"t":"TLD (top-level domain)","d":"Yuqori darajali domen — nuqtadan keyingi oxirgi qism: <code>.uz</code>, <code>.com</code>, <code>.org</code>. Davlat domenlari ccTLD deyiladi (.uz, .ru, .kz)."},
+   {"t":"Registrator","d":"Domenlarni ro‘yxatdan o‘tkazuvchi akkreditatsiyalangan tashkilot. Domen sotib olinmaydi — ma’lum muddatga (odatda yillab) ijaraga olinadi va uzaytiriladi."},
+   {"t":"DNS (Domain Name System)","d":"Domen nomlarini IP manzillarga aylantiruvchi taqsimlangan tizim — internetning «telefon kitobi»."},
+   {"t":"DNS yozuvi (record)","d":"Zonadagi bitta qator: turi (A, CNAME, MX…), nomi, qiymati va TTL. Masalan: <code>www CNAME kafedra.uz</code>."},
+   {"t":"TTL (time to live)","d":"DNS javobini keshda necha soniya saqlash mumkinligi. TTL katta — tez, lekin o‘zgarishlar sekin tarqaladi."},
+   {"t":"Veb-hosting","d":"Sayt fayllari va ma’lumotlar bazasini 24/7 internetga ulangan serverda saqlash va ishlatish xizmati."},
+   {"t":"VPS (virtual private server)","d":"Bitta jismoniy server virtualizatsiya orqali bir nechta izolyatsiyalangan «mini-server»ga bo‘linadi; har biriga kafolatlangan resurs va root huquqi beriladi."},
+   {"t":"Dedicated server","d":"Butun jismoniy server faqat bitta mijozga ijaraga beriladi: maksimal quvvat va nazorat, lekin eng qimmat va boshqarish eng murakkab."},
+   {"t":"Bulutli hosting (cloud)","d":"Resurslar provayderning ko‘plab serverlaridan talab bo‘yicha olinadi, ishlatilgancha to‘lanadi va avtomatik masshtablanadi (AWS, Azure, Google Cloud)."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Domen, DNS, hosting" data-sub="4.1-mavzu">
+  <h2>Domen nomlari, DNS, veb-hosting turlari (shared, VPS, dedicated)</h2>
+  <p class="lead-p">Saytni internetga chiqarishni uy qurishga o‘xshatamiz: <b>domen</b> — pochta manzili, <b>DNS</b> — manzilni xaritadagi koordinataga aylantiruvchi xizmat, <b>hosting</b> — uyning o‘zi (yer va devorlar). Uchalasi alohida xizmatlar va ko‘pincha turli kompaniyalardan olinadi.</p>
+
+  <h3>Domen nomining tuzilishi</h3>
+  <figure class="fig">
+    <svg viewBox="0 0 660 190" role="img" aria-label="Domen nomining tuzilishi">
+      <g font-family="JetBrains Mono, monospace" font-size="26" text-anchor="middle">
+        <text x="110" y="70" fill="#EA580C">https://</text>
+        <text x="250" y="70" fill="#7C3AED">kafedra</text>
+        <text x="320" y="70" fill="#64748B">.</text>
+        <text x="378" y="70" fill="#3858E9">adu</text>
+        <text x="425" y="70" fill="#64748B">.</text>
+        <text x="460" y="70" fill="#059669">uz</text>
+        <text x="555" y="70" fill="#64748B">/aloqa</text>
+      </g>
+      <g font-family="Inter, sans-serif" font-size="13" text-anchor="middle">
+        <path d="M60 85 h100" stroke="#EA580C" stroke-width="3"/><text x="110" y="108" fill="#EA580C">protokol</text>
+        <path d="M200 85 h100" stroke="#7C3AED" stroke-width="3"/><text x="250" y="108" fill="#7C3AED">subdomen</text>
+        <path d="M352 85 h52" stroke="#3858E9" stroke-width="3"/><text x="378" y="108" fill="#3858E9">2-daraja domen</text>
+        <path d="M442 85 h36" stroke="#059669" stroke-width="3"/><text x="462" y="128" fill="#059669">TLD (ccTLD)</text>
+        <path d="M515 85 h85" stroke="#64748B" stroke-width="3"/><text x="557" y="108" fill="#64748B">yo‘l (path)</text>
+        <text x="330" y="170" fill="#64748B">DNS faqat «kafedra.adu.uz» qismi bilan ishlaydi; protokol va yo‘l — veb-server ishi</text>
+      </g>
+    </svg>
+    <figcaption><b>4.1-rasm.</b> URL ichidagi domen nomi qismlari. DNS uni o‘ngdan chapga o‘qiydi: <code>.</code> (ildiz) → <code>uz</code> → <code>adu</code> → <code>kafedra</code></figcaption>
+  </figure>
+  <p>Domenning eng o‘ng qismi — <b>TLD</b>. Ular ikki xil: umumiy (gTLD: <code>.com</code>, <code>.org</code>, <code>.net</code>, <code>.shop</code>) va davlat (ccTLD: <code>.uz</code>, <code>.kz</code>, <code>.de</code>). O‘zbekistonning milliy <code>.uz</code> zonasini Uzinfocom markazi boshqaradi, domenni esa akkreditatsiyalangan registratorlar orqali ro‘yxatdan o‘tkazasiz. Ikkinchi daraja domen (<code>adu</code>) — siz tanlagan nom; undan chapdagi hamma narsa (<code>kafedra</code>, <code>www</code>, <code>shop</code>) — <b>subdomenlar</b>, ularni domen egasi bepul va xohlagancha yaratadi.</p>
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>DNS (Domain Name System)</strong> — domen nomlarini IP manzillarga (va boshqa ma’lumotlarga) aylantiruvchi, butun dunyo bo‘ylab taqsimlangan ierarxik ma’lumotlar bazasi. Hech bir server barcha domenlarni bilmaydi: har bir daraja faqat keyingi darajaga «yo‘l ko‘rsatadi».</p></div>
+
+  <h3>DNS so‘rovi qanday yuradi?</h3>
+  <p>Brauzer avval o‘z <b>keshidan</b> qidiradi, keyin operatsion tizimdan (u <code>hosts</code> faylini va o‘z keshini tekshiradi). Topilmasa, so‘rov internet provayderingiz yoki ochiq <b>rekursiv resolver</b>ga ketadi. Resolver esa ierarxiya bo‘ylab yuradi: <b>ildiz (root)</b> serverlar «.uz ni ana u serverlardan so‘ra» deydi, <b>TLD</b> serverlar «adu.uz ning avtoritativ serverlari mana bular» deydi, <b>avtoritativ</b> server esa yakuniy javobni — IP manzilni beradi. Javob yo‘l-yo‘lakay TTL muddatiga keshlanadi.</p>
+
+  <div class="card" id="m04-dns">
+    <style>
+      #m04-dns .m04-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+      #m04-dns input[type=text]{flex:1;min-width:180px;padding:8px 10px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);font:600 .95rem var(--f-mono)}
+      #m04-dns select{padding:7px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface);color:var(--text)}
+      #m04-dns .m04-path{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:12px 0}
+      @media (max-width:700px){#m04-dns .m04-path{grid-template-columns:repeat(3,1fr)}}
+      #m04-dns .m04-n{border:2px solid var(--line-2);border-radius:12px;padding:8px 6px;text-align:center;font-size:.8rem;background:var(--surface);transition:all .25s;min-height:74px}
+      #m04-dns .m04-n b{display:block;font-size:.86rem;margin-bottom:3px}
+      #m04-dns .m04-n small{color:var(--muted);font-family:var(--f-mono);font-size:.72rem;display:block}
+      #m04-dns .m04-n.on{border-color:var(--accent);box-shadow:0 0 0 4px rgba(var(--accent-rgb),.18);transform:translateY(-2px)}
+      #m04-dns .m04-n.hit{border-color:var(--ok);background:rgba(5,150,105,.09)}
+      #m04-dns .m04-n.miss{border-color:var(--warn)}
+      #m04-dns .m04-n.err{border-color:var(--bad);background:rgba(220,38,38,.08)}
+      #m04-dns .m04-log{font:.84rem/1.55 var(--f-mono);background:var(--code-bg);color:#E2E8F0;border-radius:12px;padding:10px 12px;min-height:120px;max-height:260px;overflow:auto;white-space:pre-wrap}
+      #m04-dns .m04-log .g{color:#6EE7B7}#m04-dns .m04-log .y{color:#FDE68A}#m04-dns .m04-log .r{color:#FCA5A5}#m04-dns .m04-log .c{color:#93C5FD}
+      #m04-dns .m04-st{display:flex;gap:14px;flex-wrap:wrap;font-size:.88rem;margin-top:8px}
+      #m04-dns .m04-st span b{font-family:var(--f-mono);color:var(--accent)}
+    </style>
+    <h4 style="margin-top:0">:ik-globus: DNS sayohati simulyatori</h4>
+    <p style="margin:0 0 6px">Domen kiriting va «So‘rov» bosing. Keyin yana bir marta bosing — kesh qanday ishlashini ko‘ring. «Vaqtni surish» TTL tugashini, «Brauzer keshini tozalash» esa boshqa qurilmadan kirishni taqlid qiladi.</p>
+    <div class="m04-row">
+      <input type="text" class="m04-dom" value="kafedra.adu.uz" aria-label="Domen nomi">
+      <label>TTL: <select class="m04-ttl"><option value="60">60 s</option><option value="300">300 s</option><option value="3600" selected>3600 s</option><option value="86400">86400 s</option></select></label>
+    </div>
+    <div class="m04-row">
+      <button class="btn sm primary m04-go" type="button">:ik-qidiruv: So‘rov yuborish</button>
+      <button class="btn sm m04-time" type="button">:ik-soat: Vaqtni 10 daqiqa surish</button>
+      <button class="btn sm m04-clr" type="button">:ik-axlat: Brauzer keshini tozalash</button>
+    </div>
+    <div class="m04-path">
+      <div class="m04-n" data-k="br"><b>Brauzer keshi</b><small>Chrome / Edge</small></div>
+      <div class="m04-n" data-k="os"><b>OS resolver</b><small>hosts + kesh</small></div>
+      <div class="m04-n" data-k="rr"><b>Rekursiv resolver</b><small>provayder DNS</small></div>
+      <div class="m04-n" data-k="root"><b>Ildiz server</b><small>« . »</small></div>
+      <div class="m04-n" data-k="tld"><b>TLD server</b><small class="m04-tldn">.uz</small></div>
+      <div class="m04-n" data-k="auth"><b>Avtoritativ NS</b><small class="m04-authn">adu.uz</small></div>
+    </div>
+    <div class="m04-log" aria-live="polite">Hali so‘rov yuborilmadi.</div>
+    <div class="m04-st"><span>Javob vaqti: <b class="m04-ms">—</b></span><span>Soat: <b class="m04-clock">00:00</b></span><span>So‘rovlar: <b class="m04-cnt">0</b></span></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m04-dns'); if(!w) return;
+    var log=w.querySelector('.m04-log'), now=0, cnt=0, busy=false;
+    var bCache={}, rCache={};
+    var tlds={uz:1,com:1,org:1,net:1,ru:1,kz:1,io:1,edu:1,shop:1,dev:1};
+    function ip(d){ var h=0; for(var i=0;i<d.length;i++){ h=(h*31+d.charCodeAt(i))%9973; } return (h%2?'203.0.113.':'198.51.100.')+(10+h%240); }
+    function node(k){ return w.querySelector('.m04-n[data-k="'+k+'"]'); }
+    function reset(){ [].forEach.call(w.querySelectorAll('.m04-n'),function(n){ n.className='m04-n'; }); }
+    function line(t,c){ log.innerHTML+= (c?'<span class="'+c+'">':'')+t.replace(/</g,'&lt;')+(c?'</span>':'')+'\n'; log.scrollTop=log.scrollHeight; }
+    function fmt(s){ var m=Math.floor(s/60), h=Math.floor(m/60); return (h<10?'0':'')+h+':'+((m%60)<10?'0':'')+(m%60); }
+    function valid(d){ return /^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/.test(d); }
+    function run(){
+      if(busy) return;
+      var d=w.querySelector('.m04-dom').value.trim().toLowerCase().replace(/^https?:\/\//,'').replace(/\/.*$/,'').replace(/\.$/,'');
+      var ttl=+w.querySelector('.m04-ttl').value;
+      reset(); log.innerHTML=''; cnt++; w.querySelector('.m04-cnt').textContent=cnt;
+      if(!valid(d)){ line('✗ «'+d+'» — domen nomi noto‘g‘ri yozilgan (faqat lotin harflari, raqam, «-» va nuqta).','r'); w.querySelector('.m04-ms').textContent='—'; return; }
+      var parts=d.split('.'), tld=parts[parts.length-1], sld=parts.slice(-2).join('.');
+      w.querySelector('.m04-tldn').textContent='.'+tld; w.querySelector('.m04-authn').textContent=sld;
+      var steps=[], ms=0;
+      var bc=bCache[d], rc=rCache[d];
+      line('$ so‘rov: '+d+'  (A yozuvi)','c');
+      if(bc && bc.exp>now){ steps.push(['br','hit','Brauzer keshida bor: '+bc.ip+'  (qolgan TTL '+(bc.exp-now)+' s)',1]); ms=1; }
+      else {
+        steps.push(['br','miss','Brauzer keshida yo‘q',1]);
+        steps.push(['os','miss','OS keshida va hosts faylida yo‘q',2]);
+        if(rc && rc.exp>now){ steps.push(['rr','hit','Resolver keshida bor: '+rc.ip+'  (qolgan TTL '+(rc.exp-now)+' s)',18]); ms=21; }
+        else {
+          steps.push(['rr','miss','Resolver keshida yo‘q — ierarxiya bo‘ylab qidiramiz',18]);
+          if(!tlds[tld]){ steps.push(['root','err','Ildiz: «.'+tld+'» degan TLD mavjud emas → NXDOMAIN',28]); ms=-1; }
+          else {
+            steps.push(['root','hit','Ildiz: «.'+tld+' ni TLD serverlardan so‘rang» (yo‘llanma, referral)',28]);
+            steps.push(['tld','hit','TLD .'+tld+': «'+sld+' uchun NS: ns1.'+sld+', ns2.'+sld+'»',30]);
+            steps.push(['auth','hit','Avtoritativ: '+d+'  A  '+ip(d)+'  TTL='+ttl,32]);
+            ms=1+2+18+28+30+32;
+          }
+        }
+      }
+      busy=true; var i=0, acc=0;
+      (function next(){
+        if(i>=steps.length){
+          busy=false;
+          if(ms<0){ line('✗ Javob: NXDOMAIN (bunday domen yo‘q). Brauzer «Sayt topilmadi» deydi.','r'); w.querySelector('.m04-ms').textContent='xato'; return; }
+          var res=ip(d);
+          if(!(bc && bc.exp>now)){ bCache[d]={ip:res,exp:now+ttl}; if(!(rc && rc.exp>now)) rCache[d]={ip:res,exp:now+ttl}; }
+          line('✓ Natija: '+d+' → '+res+'   jami ≈ '+ms+' ms','g');
+          if(ms<=1) line('Kesh ishladi: tarmoqqa umuman chiqilmadi.','y');
+          w.querySelector('.m04-ms').textContent='≈ '+ms+' ms';
+          return;
+        }
+        var s=steps[i]; var n=node(s[0]); n.className='m04-n on';
+        setTimeout(function(){ n.className='m04-n '+s[1]; acc+=s[3]; line('['+s[0].toUpperCase()+'] '+s[2]+'   +'+s[3]+' ms', s[1]==='hit'?'g':(s[1]==='err'?'r':'y')); i++; next(); },420);
+      })();
+    }
+    w.querySelector('.m04-go').addEventListener('click',run);
+    w.querySelector('.m04-dom').addEventListener('keydown',function(e){ if(e.key==='Enter') run(); });
+    w.querySelector('.m04-time').addEventListener('click',function(){ now+=600; w.querySelector('.m04-clock').textContent=fmt(now); line('… 10 daqiqa o‘tdi (soat '+fmt(now)+'). TTL’i tugagan yozuvlar keshdan o‘chadi.','y'); });
+    w.querySelector('.m04-clr').addEventListener('click',function(){ bCache={}; reset(); line('Brauzer keshi tozalandi (resolver keshi joyida qoldi).','y'); });
+  })();
+  </script>
+
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>cmd — o‘z kompyuteringizda sinab ko‘ring</span></div><pre>C:\&gt; nslookup wordpress.org
+Server:  router.local
+Address:  192.168.1.1
+
+Non-authoritative answer:
+Name:    wordpress.org
+Addresses:  ...                  &lt;- haqiqiy IP manzillar shu yerda chiqadi
+
+C:\&gt; ipconfig /displaydns         &lt;- Windows DNS keshini ko‘rish
+C:\&gt; ipconfig /flushdns           &lt;- keshni tozalash</pre></div>
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p>«Non-authoritative answer» degani — javob avtoritativ serverdan emas, resolverning <b>keshidan</b> keldi. Simulyatordagi ikkinchi so‘rov aynan shunday bo‘ladi. Linux va macOS’da batafsilroq ma’lumot uchun <code>dig kafedra.adu.uz</code> buyrug‘i ishlatiladi.</p></div>
+
+  <h3>DNS yozuvlari turlari</h3>
+  <div class="table-wrap"><div class="cap">4.1-jadval. Sayt egasi eng ko‘p ishlatadigan DNS yozuvlari</div>
+  <table><thead><tr><th>Turi</th><th>Vazifasi</th><th>Misol (zona: <code>talaba-blog.uz</code>)</th></tr></thead><tbody>
+    <tr><td><b>A</b></td><td>Nomni IPv4 manzilga bog‘laydi</td><td><code>@  A  203.0.113.25</code></td></tr>
+    <tr><td><b>AAAA</b></td><td>Nomni IPv6 manzilga bog‘laydi</td><td><code>@  AAAA  2001:db8::25</code></td></tr>
+    <tr><td><b>CNAME</b></td><td>Taxallus: bir nom boshqa nomga «yo‘naltiriladi»</td><td><code>www  CNAME  talaba-blog.uz.</code></td></tr>
+    <tr><td><b>MX</b></td><td>Domen pochtasini qabul qiluvchi server (ustuvorlik raqami bilan)</td><td><code>@  MX  10 mail.talaba-blog.uz.</code></td></tr>
+    <tr><td><b>TXT</b></td><td>Erkin matn: domen egaligini tasdiqlash, SPF/DKIM (spamga qarshi)</td><td><code>@  TXT  "v=spf1 mx -all"</code></td></tr>
+    <tr><td><b>NS</b></td><td>Zonani qaysi avtoritativ serverlar boshqarishi</td><td><code>@  NS  ns1.hosting.uz.</code></td></tr>
+  </tbody></table></div>
+  <div class="callout warn"><span class="ct">Diqqat</span><p><code>@</code> belgisi — zonaning o‘zi (ildiz domen, «apex»). DNS standartiga ko‘ra <b>CNAME yozuvi bor nomda boshqa yozuv bo‘lishi mumkin emas</b>. Ildiz domenda esa har doim NS (va SOA) bor — shuning uchun <code>@</code> ga CNAME qo‘yib bo‘lmaydi; unga A/AAAA yoziladi, <code>www</code> ga esa CNAME qulay.</p></div>
+
+  <p>Endi amaliyot. Talaba blogi arzon shared hostingdan yangi VPS’ga ko‘chdi. Domen zonasini yangilang — har bir missiya bajarilishi bilan yashil bo‘ladi. Pastdagi «dig» qatorida natijani tekshirib ko‘ring.</p>
+  <div class="card" id="m04-zone">
+    <style>
+      #m04-zone table{width:100%;border-collapse:collapse;font-size:.86rem}
+      #m04-zone th,#m04-zone td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+      #m04-zone td code{font-size:.84rem}
+      #m04-zone .m04-f{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+      #m04-zone .m04-f input,#m04-zone .m04-f select{padding:7px 8px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);font:.88rem var(--f-mono)}
+      #m04-zone .m04-f input.v{flex:1;min-width:160px}
+      #m04-zone .m04-f input.n{width:90px}#m04-zone .m04-f input.t{width:80px}
+      #m04-zone .m04-msg{min-height:1.4em;font-size:.88rem;margin:4px 0}
+      #m04-zone .m04-msg.r{color:var(--bad)}#m04-zone .m04-msg.g{color:var(--ok)}
+      #m04-zone ul.m04-ms{list-style:none;padding:0;margin:10px 0;display:grid;gap:4px}
+      #m04-zone ul.m04-ms li{padding:6px 10px;border-radius:9px;background:var(--surface-2);font-size:.88rem}
+      #m04-zone ul.m04-ms li.ok{background:rgba(5,150,105,.12);color:var(--ok);font-weight:600}
+      #m04-zone .m04-dig{font:.84rem/1.5 var(--f-mono);background:var(--code-bg);color:#E2E8F0;border-radius:10px;padding:8px 10px;white-space:pre-wrap;min-height:44px}
+      #m04-zone .m04-x{background:none;border:0;color:var(--bad);cursor:pointer;font-weight:700}
+    </style>
+    <h4 style="margin-top:0">:ik-sozlama: DNS zona muharriri: talaba-blog.uz</h4>
+    <p style="margin:0">Yangi VPS IP manzili: <code>203.0.113.25</code>, pochta serveri: <code>203.0.113.30</code>. Nomga <code>@</code> (ildiz) yoki subdomen (<code>www</code>, <code>mail</code>) yozing.</p>
+    <div class="table-wrap" style="margin:10px 0"><table><thead><tr><th>Nom</th><th>Turi</th><th>Qiymat</th><th>TTL</th><th></th></tr></thead><tbody class="m04-rows"></tbody></table></div>
+    <div class="m04-f">
+      <input class="n" placeholder="nom" aria-label="Nom" value="@">
+      <select class="ty" aria-label="Turi"><option>A</option><option>AAAA</option><option>CNAME</option><option>MX</option><option>TXT</option><option>NS</option></select>
+      <input class="v" placeholder="qiymat (MX uchun: 10 mail.talaba-blog.uz)" aria-label="Qiymat">
+      <input class="t" value="3600" aria-label="TTL">
+      <button class="btn sm primary m04-add" type="button">:ik-plus: Qo‘shish</button>
+    </div>
+    <div class="m04-msg"></div>
+    <ul class="m04-ms">
+      <li data-m="1">1. Eski A yozuvi (198.51.100.7) o‘chirilgan</li>
+      <li data-m="2">2. Ildiz (@) A yozuvi yangi VPS’ga: 203.0.113.25</li>
+      <li data-m="3">3. www — CNAME orqali ildiz domenga yo‘naltirilgan</li>
+      <li data-m="4">4. mail subdomeni uchun A yozuvi: 203.0.113.30</li>
+      <li data-m="5">5. MX yozuvi mail.talaba-blog.uz ga (ustuvorlik raqami bilan)</li>
+      <li data-m="6">6. SPF uchun TXT yozuvi («v=spf1» bilan boshlanadi)</li>
+    </ul>
+    <div class="m04-f"><span style="align-self:center;font-family:var(--f-mono)">dig</span><input class="v m04-q" value="www.talaba-blog.uz" aria-label="Tekshiriladigan nom"><select class="m04-qt" aria-label="So‘rov turi"><option>A</option><option>MX</option><option>TXT</option><option>CNAME</option></select><button class="btn sm m04-run" type="button">:ik-ijro: Tekshirish</button></div>
+    <div class="m04-dig">;; javob shu yerda chiqadi</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m04-zone'); if(!w) return;
+    var Z='talaba-blog.uz';
+    var rows=[{n:'@',t:'NS',v:'ns1.hosting.uz.',ttl:86400,fix:1},{n:'@',t:'NS',v:'ns2.hosting.uz.',ttl:86400,fix:1},{n:'@',t:'A',v:'198.51.100.7',ttl:3600},{n:'www',t:'A',v:'198.51.100.7',ttl:3600}];
+    var msg=w.querySelector('.m04-msg');
+    function say(t,c){ msg.textContent=t; msg.className='m04-msg '+(c||''); }
+    function isIp(v){ var p=v.split('.'); return p.length===4&&p.every(function(x){return /^\d{1,3}$/.test(x)&&+x<=255;}); }
+    function strip(v){ return v.replace(/\.$/,'').toLowerCase(); }
+    function full(n){ return n==='@'?Z:n+'.'+Z; }
+    function draw(){
+      var tb=w.querySelector('.m04-rows'); tb.innerHTML='';
+      rows.forEach(function(r,i){
+        var tr=document.createElement('tr');
+        tr.innerHTML='<td><code>'+r.n+'</code></td><td><b>'+r.t+'</b></td><td><code>'+r.v.replace(/</g,'&lt;')+'</code></td><td>'+r.ttl+'</td><td>'+(r.fix?'':'<button class="m04-x" type="button" data-i="'+i+'" title="O‘chirish">✕</button>')+'</td>';
+        tb.appendChild(tr);
+      });
+      [].forEach.call(tb.querySelectorAll('.m04-x'),function(b){ b.addEventListener('click',function(){ rows.splice(+b.dataset.i,1); draw(); say('Yozuv o‘chirildi.'); }); });
+      check();
+    }
+    function has(f){ return rows.some(f); }
+    function check(){
+      var m={
+        1:!has(function(r){return r.v==='198.51.100.7';}),
+        2:has(function(r){return r.n==='@'&&r.t==='A'&&r.v==='203.0.113.25';})&&!has(function(r){return r.n==='@'&&r.t==='A'&&r.v!=='203.0.113.25';}),
+        3:has(function(r){return r.n==='www'&&r.t==='CNAME'&&(strip(r.v)===Z||r.v==='@');}),
+        4:has(function(r){return r.n==='mail'&&r.t==='A'&&r.v==='203.0.113.30';}),
+        5:has(function(r){return r.n==='@'&&r.t==='MX'&&/^\d+\s+mail\.talaba-blog\.uz\.?$/i.test(r.v);}),
+        6:has(function(r){return r.n==='@'&&r.t==='TXT'&&/^"?v=spf1/i.test(r.v);})
+      }, all=true;
+      Object.keys(m).forEach(function(k){ var li=w.querySelector('li[data-m="'+k+'"]'); li.className=m[k]?'ok':''; if(!m[k]) all=false; li.textContent=li.textContent.replace(/^✓ /,''); if(m[k]) li.textContent='✓ '+li.textContent; });
+      if(all) say('Barcha 6 missiya bajarildi! Zona tayyor — endi TTL tugaguncha kuting: eski IP ba’zi keshlarda hali yashashi mumkin.','g');
+    }
+    w.querySelector('.m04-add').addEventListener('click',function(){
+      var n=w.querySelector('.m04-f .n').value.trim().toLowerCase()||'@', t=w.querySelector('.m04-f .ty').value, v=w.querySelector('.m04-f .v').value.trim(), ttl=parseInt(w.querySelector('.m04-f .t').value,10)||3600;
+      if(n.endsWith('.'+Z)) n=n.slice(0,-(Z.length+1)); if(n===Z) n='@';
+      if(!/^(@|[a-z0-9]([a-z0-9-]*[a-z0-9])?)$/.test(n)) return say('✗ Nom noto‘g‘ri: faqat @ yoki lotin harfli subdomen (masalan, www).','r');
+      if(!v) return say('✗ Qiymat bo‘sh.','r');
+      if(t==='A'&&!isIp(v)) return say('✗ A yozuvi qiymati IPv4 bo‘lishi kerak (masalan, 203.0.113.25).','r');
+      if(t==='AAAA'&&v.indexOf(':')<0) return say('✗ AAAA yozuvi uchun IPv6 manzil kerak (masalan, 2001:db8::25).','r');
+      if(t==='CNAME'&&isIp(v)) return say('✗ CNAME IP manzilga emas, boshqa NOMga ko‘rsatadi. IP uchun A yozuvini ishlating.','r');
+      if(t==='CNAME'&&n==='@') return say('✗ Ildiz (@) ga CNAME qo‘yib bo‘lmaydi: unda NS yozuvlari bor, CNAME esa boshqa yozuvlar bilan birga yashamaydi.','r');
+      if(t==='CNAME'&&has(function(r){return r.n===n;})) return say('✗ «'+n+'» nomida boshqa yozuv bor. CNAME bo‘lgan nomda faqat CNAME bo‘ladi — avval eskisini o‘chiring.','r');
+      if(t!=='CNAME'&&has(function(r){return r.n===n&&r.t==='CNAME';})) return say('✗ «'+n+'» — CNAME taxallus. Unga boshqa turdagi yozuv qo‘shib bo‘lmaydi.','r');
+      if(t==='MX'&&!/^\d+\s+\S+$/.test(v)) return say('✗ MX formati: «ustuvorlik server», masalan «10 mail.talaba-blog.uz».','r');
+      if(t==='MX'&&isIp(v.split(/\s+/)[1])) return say('✗ MX qiymati IP emas, server NOMI bo‘lishi kerak (o‘sha nomga alohida A yozuvi beriladi).','r');
+      rows.push({n:n,t:t,v:v,ttl:ttl}); say('✓ Qo‘shildi: '+n+' '+t+' '+v,'g'); w.querySelector('.m04-f .v').value=''; draw();
+    });
+    function resolve(name,type,depth){
+      var n=strip(name); var rel=n===Z?'@':(n.slice(-(Z.length+1))==='.'+Z?n.slice(0,-(Z.length+1)):null);
+      if(rel===null) return [';; '+name+' bu zonaga tegishli emas'];
+      var c=rows.filter(function(r){return r.n===rel&&r.t==='CNAME';});
+      if(c.length&&type!=='CNAME'){ if(depth>4) return [';; CNAME halqasi!']; var t=c[0].v; if(t==='@') t=Z; return [full(rel)+'.  '+c[0].ttl+'  IN CNAME  '+c[0].v].concat(resolve(t,type,depth+1)); }
+      var f=rows.filter(function(r){return r.n===rel&&r.t===type;});
+      if(!f.length) return [';; '+full(rel)+' uchun '+type+' yozuvi yo‘q (NOERROR, javob bo‘sh)'];
+      return f.map(function(r){return full(rel)+'.  '+r.ttl+'  IN '+type+'  '+r.v;});
+    }
+    w.querySelector('.m04-run').addEventListener('click',function(){
+      var q=w.querySelector('.m04-q').value.trim(), t=w.querySelector('.m04-qt').value;
+      w.querySelector('.m04-dig').textContent=';; QUESTION: '+q+' '+t+'\n;; ANSWER:\n'+resolve(q,t,0).join('\n');
+    });
+    draw();
+  })();
+  </script>
+
+  <div class="w-tf" data-title="Tez tekshiruv: domen va DNS"><script type="application/json">
+  [{"s":"Domen nomi bir marta sotib olinadi va umrbod sizniki bo‘ladi.","a":false,"e":"Domen muddatli ro‘yxatdan o‘tkaziladi (masalan, 1 yilga) va uzaytirib turiladi. Muddati o‘tsa, uni boshqa odam egallashi mumkin."},
+   {"s":"<code>www.talaba-blog.uz</code> va <code>talaba-blog.uz</code> DNS uchun ikki xil nom.","a":true,"e":"www — subdomen. Shuning uchun ikkalasi uchun ham yozuv kerak (odatda www — CNAME, ildiz — A)."},
+   {"s":"TTL ni 86400 qilib qo‘ysak, IP o‘zgarganda hamma foydalanuvchilar yangi IP’ni darhol ko‘radi.","a":false,"e":"Aksincha: eski javob keshlarda bir sutkagacha yashashi mumkin. Ko‘chishdan oldin TTL ni vaqtincha kamaytirish tavsiya etiladi."},
+   {"s":"MX yozuvi qiymati sifatida IP manzil yozish to‘g‘ri.","a":false,"e":"MX server NOMIga ko‘rsatadi (masalan, mail.talaba-blog.uz), bu nomning IP manzili esa alohida A yozuvida beriladi."}]
+  </script></div>
+
+  <h3>Veb-hosting turlari</h3>
+  <p>Domen va DNS «manzil»ni hal qildi. Endi sayt fayllari (PHP, rasmlar) va MySQL bazasi yashaydigan serverni tanlaymiz. Hostingni <b>yotoqxona, ijaradagi kvartira va xususiy uy</b>ga o‘xshatish mumkin: hamma narsa umumiy va arzon → o‘z eshigingiz, lekin bino umumiy → hammasi sizniki, lekin ta’mirlash ham sizning zimmangizda.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 680 230" role="img" aria-label="Shared, VPS va dedicated hosting">
+      <g font-family="Inter, sans-serif" font-size="13" text-anchor="middle">
+        <rect x="20" y="30" width="190" height="160" rx="14" fill="none" stroke="#94A3B8" stroke-width="2"/>
+        <text x="115" y="22" fill="#64748B" font-weight="700">Shared</text>
+        <g fill="#3858E9" fill-opacity=".18" stroke="#3858E9"><rect x="34" y="44" width="50" height="40" rx="6"/><rect x="90" y="44" width="50" height="40" rx="6"/><rect x="146" y="44" width="50" height="40" rx="6"/><rect x="34" y="92" width="50" height="40" rx="6"/><rect x="90" y="92" width="50" height="40" rx="6"/><rect x="146" y="92" width="50" height="40" rx="6"/></g>
+        <text x="115" y="160" fill="#64748B">yuzlab sayt — bitta OS,</text><text x="115" y="176" fill="#64748B">umumiy CPU/RAM</text>
+        <rect x="245" y="30" width="190" height="160" rx="14" fill="none" stroke="#94A3B8" stroke-width="2"/>
+        <text x="340" y="22" fill="#64748B" font-weight="700">VPS</text>
+        <g stroke="#EA580C" fill="#EA580C" fill-opacity=".14"><rect x="258" y="44" width="78" height="88" rx="8"/><rect x="344" y="44" width="78" height="88" rx="8"/></g>
+        <text x="297" y="92" fill="#EA580C">VM 1</text><text x="383" y="92" fill="#EA580C">VM 2</text>
+        <text x="340" y="160" fill="#64748B">gipervizor: har VM’ga</text><text x="340" y="176" fill="#64748B">kafolatli resurs + root</text>
+        <rect x="470" y="30" width="190" height="160" rx="14" fill="#059669" fill-opacity=".12" stroke="#059669" stroke-width="2"/>
+        <text x="565" y="22" fill="#64748B" font-weight="700">Dedicated</text>
+        <text x="565" y="92" fill="#059669" font-size="15" font-weight="700">butun server</text><text x="565" y="112" fill="#059669">faqat sizniki</text>
+        <text x="565" y="160" fill="#64748B">maksimal quvvat,</text><text x="565" y="176" fill="#64748B">to‘liq mas’uliyat</text>
+        <text x="340" y="218" fill="#64748B">← arzonroq, oddiyroq · · · · · · · · · · · · · · · · qimmatroq, kuchliroq, murakkabroq →</text>
+      </g>
+    </svg>
+    <figcaption><b>4.2-rasm.</b> Uch an’anaviy hosting turi: resurslar qanday bo‘linadi</figcaption>
+  </figure>
+  <div class="table-wrap"><div class="cap">4.2-jadval. Hosting turlarini taqqoslash</div>
+  <table><thead><tr><th>Mezon</th><th>Shared</th><th>VPS</th><th>Dedicated</th><th>Bulut (cloud)</th></tr></thead><tbody>
+    <tr><td>Resurslar</td><td>Ko‘plab saytlar bilan umumiy</td><td>Kafolatlangan ulush (vCPU, RAM)</td><td>Butun jismoniy server</td><td>Talab bo‘yicha, istalgancha</td></tr>
+    <tr><td>Izolyatsiya</td><td>Past: «qo‘shni» sekinlashtirishi mumkin</td><td>Yaxshi (virtual mashina)</td><td>To‘liq</td><td>Yaxshi, sozlamaga bog‘liq</td></tr>
+    <tr><td>Boshqaruv</td><td>cPanel kabi panel, root yo‘q</td><td>root/SSH, OS’ni o‘zingiz sozlaysiz</td><td>Hammasini o‘zingiz</td><td>Konsol, API, avtomatlashtirish</td></tr>
+    <tr><td>Narx</td><td>Eng arzon</td><td>O‘rtacha</td><td>Yuqori</td><td>Ishlatilgancha to‘lov</td></tr>
+    <tr><td>Kimga mos</td><td>Vizitka, blog, kichik firma</td><td>O‘sib borayotgan sayt, do‘kon, bir nechta loyiha</td><td>Katta portal, maxsus talablar</td><td>O‘zgaruvchan trafik, katta loyihalar</td></tr>
+    <tr><td>CMS misoli</td><td>WordPress «1 klikda» (Softaculous)</td><td>WooCommerce do‘kon + Redis</td><td>Yangiliklar portali yuqori trafik bilan</td><td>Avtomasshtablanuvchi WordPress klasteri</td></tr>
+  </tbody></table></div>
+  <div class="callout tip"><span class="ct">Managed WordPress hosting</span><p>Alohida toifa ham bor: <b>boshqariladigan (managed) WordPress hosting</b>. Unda provayder WordPress yangilanishlari, kesh, zaxira nusxa va xavfsizlikni o‘z zimmasiga oladi — siz faqat kontent bilan shug‘ullanasiz. Qulay, lekin oddiy shared’dan qimmatroq va ba’zi plaginlarga cheklov qo‘yilishi mumkin.</p></div>
+
+  <p>Quyidagi simulyatorda bitta sayt — «Andijon Tour» sayohat agentligining WordPress sayti turli hostinglarda qanday ishlashini sinang. Navro‘z arafasida trafikni oshiring, keyin «qo‘shni»ning aksiyasini yoqing.</p>
+  <div class="card" id="m04-host">
+    <style>
+      #m04-host .m04-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+      #m04-host .m04-g{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+      @media (max-width:700px){#m04-host .m04-g{grid-template-columns:1fr}}
+      #m04-host input[type=range]{width:100%;accent-color:var(--accent)}
+      #m04-host .m04-bar{height:22px;border-radius:8px;background:var(--surface-2);overflow:hidden;display:flex;margin:4px 0 10px;border:1px solid var(--line)}
+      #m04-host .m04-bar i{display:block;height:100%;transition:width .4s}
+      #m04-host .m04-big{font:800 1.8rem var(--f-display)}
+      #m04-host .m04-note{font-size:.88rem;padding:8px 10px;border-radius:10px;background:var(--surface-2);margin-top:8px;min-height:3em}
+      #m04-host .m04-leg{display:flex;gap:10px;flex-wrap:wrap;font-size:.78rem;color:var(--muted)}
+      #m04-host .m04-leg span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;background:var(--c)}
+    </style>
+    <h4 style="margin-top:0">:ik-server: Hosting stress-testi: «qo‘shni shovqini»</h4>
+    <div class="m04-tabs">
+      <button class="btn sm primary" type="button" data-h="shared">Shared</button>
+      <button class="btn sm" type="button" data-h="vps">VPS</button>
+      <button class="btn sm" type="button" data-h="ded">Dedicated</button>
+      <button class="btn sm" type="button" data-h="cloud">Bulut (avtomasshtab)</button>
+    </div>
+    <div class="m04-g">
+      <div>
+        <label>Sizning saytingizga tashrif: <b class="m04-tv">40</b> so‘rov/s</label>
+        <input type="range" class="m04-tr" min="5" max="300" value="40" aria-label="Trafik">
+        <label style="display:block;margin-top:6px"><input type="checkbox" class="m04-nb"> Qo‘shni saytda «Black Friday» aksiyasi (katta yuk)</label>
+        <div style="margin-top:10px">Server yuklanishi (CPU):</div>
+        <div class="m04-bar"><i class="m04-me" style="background:var(--accent)"></i><i class="m04-ot" style="background:#94A3B8"></i></div>
+        <div class="m04-leg"><span style="--c:var(--accent)">sizning sayt</span><span style="--c:#94A3B8">boshqalar</span></div>
+      </div>
+      <div>
+        <div>Sahifa javob vaqti:</div>
+        <div class="m04-big m04-rt">—</div>
+        <div>Nisbiy oylik xarajat: <b class="m04-cost"></b></div>
+        <div class="m04-note"></div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m04-host'); if(!w) return;
+    var mode='shared';
+    var cfg={
+      shared:{cap:100,mine:null,cost:1,txt:'Bitta server ~100 «quvvat birligi», unda sizdan tashqari yana o‘nlab sayt. Resurs kafolatlanmagan.'},
+      vps:{cap:100,mine:35,cost:3,txt:'Gipervizor sizga 35 birlik kafolatlaydi. Qo‘shni VM qancha yuklansa ham sizning ulushingizni ololmaydi.'},
+      ded:{cap:100,mine:100,cost:8,txt:'Butun server — 100 birlik — faqat sizniki. Lekin trafik bundan oshsa, yangi server sotib olish kunlar talab qiladi.'},
+      cloud:{cap:100,mine:40,cost:0,txt:'Yuklanish 70% dan oshsa, avtomatik yangi nusxa (instance) qo‘shiladi; trafik tushsa, olib tashlanadi. To‘lov — ishlatilgan vaqtga.'}
+    };
+    function upd(){
+      var tr=+w.querySelector('.m04-tr').value, nb=w.querySelector('.m04-nb').checked, c=cfg[mode];
+      w.querySelector('.m04-tv').textContent=tr;
+      var need=tr*0.4, others=0, cap, util, note='', cost=c.cost, inst=1;
+      if(mode==='shared'){ others=nb?78:45; cap=c.cap; util=(need+others)/cap; }
+      else if(mode==='vps'){ others=nb?60:40; cap=c.mine; util=need/cap; }
+      else if(mode==='ded'){ others=0; cap=100; util=need/cap; }
+      else { inst=Math.max(1,Math.ceil(need/(c.mine*0.7))); cap=c.mine*inst; util=need/cap; cost=inst*1.2; others=0; }
+      var pctMe, pctOt;
+      if(mode==='shared'){ pctMe=Math.min(100,need); pctOt=Math.max(0,Math.min(100-pctMe,others)); }
+      else if(mode==='vps'){ pctMe=Math.min(c.mine,need); pctOt=others; }
+      else { pctMe=Math.min(100,util*100); pctOt=0; }
+      w.querySelector('.m04-me').style.width=Math.min(100,pctMe)+'%';
+      w.querySelector('.m04-ot').style.width=Math.max(0,pctOt)+'%';
+      var rt, rtEl=w.querySelector('.m04-rt');
+      if(util>1.15){ rt='503 / timeout'; rtEl.style.color='var(--bad)'; }
+      else { rt=Math.round(180*(1+Math.max(0,util-0.65)*9)); rtEl.style.color=rt<400?'var(--ok)':(rt<1200?'var(--warn)':'var(--bad)'); rt=rt+' ms'; }
+      rtEl.textContent=rt;
+      var coins=''; var cc=Math.max(1,Math.round(cost)); for(var i=0;i<Math.min(cc,12);i++) coins+=':ik-tanga:'; if(cc>12) coins+=' ×'+cc;
+      w.querySelector('.m04-cost').innerHTML=coins+(mode==='cloud'?' ('+inst+' ta nusxa)':'');
+      if(mode==='shared'&&nb) note='Qo‘shni aksiyasi umumiy CPU’ni yeb qo‘ydi — sizning kodingiz o‘zgarmagan bo‘lsa ham sayt sekinlashdi. Bu «noisy neighbor» muammosi.';
+      else if(mode==='vps'&&nb) note='Qo‘shni yuklangan, lekin sizning 35 birligingiz daxlsiz — javob vaqti o‘zgarmadi. Izolyatsiya shuning uchun kerak.';
+      else if(util>1.15) note='Server quvvati yetmadi. Yechim: yuqoriroq tarifga o‘tish, keshlash (12-ma’ruza) yoki bulutga ko‘chish.';
+      else if(mode==='cloud') note='Bulut '+inst+' ta nusxa bilan ishlayapti. Trafikni tushiring — nusxalar va xarajat kamayadi.';
+      w.querySelector('.m04-note').textContent=c.txt+(note?' '+note:'');
+    }
+    [].forEach.call(w.querySelectorAll('[data-h]'),function(b){ b.addEventListener('click',function(){ mode=b.dataset.h; [].forEach.call(w.querySelectorAll('[data-h]'),function(x){x.classList.toggle('primary',x===b);}); upd(); }); });
+    w.querySelector('.m04-tr').addEventListener('input',upd);
+    w.querySelector('.m04-nb').addEventListener('change',upd);
+    upd();
+  })();
+  </script>
+  <p>Simulyatordagi raqamlar shartli, lekin qonuniyatlar haqiqiy. Hosting tanlashda yana bir muhim ko‘rsatkich — <b>uptime</b> (ishlash vaqti foizi). Provayderlar «99,9% uptime» kafolatini (SLA) va’da qiladi. Bu qancha uzilish degani? Hisoblaymiz: 30 kunlik oyda 30 × 24 × 60 = 43 200 daqiqa bor.</p>
+  <div class="w-py" data-title="SLA kalkulyatori: 99,9% qancha uzilish?" data-stdin="99.9" data-desc="Uptime foizini kiriting (masalan, 99.9). Dastur 30 kunlik oyda ruxsat etilgan uzilish daqiqalarini bitta kasr xonasi bilan chiqarsin: «Uzilish: 43.2 daqiqa/oy». Kodni yozing va Tekshirish tugmasini bosing.">
+  <script type="text/plain" class="kod">
+u = float(input())
+# 30 kunlik oyda necha daqiqa bor? Shundan necha foizi uzilish bo‘lishi mumkin?
+  </script>
+  <script type="application/json" class="testlar">[{"in":"99.9","out":"Uzilish: 43.2 daqiqa/oy","nom":"99,9% (uch to‘qqiz)"},{"in":"99","out":"Uzilish: 432.0 daqiqa/oy","nom":"99%"},{"in":"99.99","out":"Uzilish: 4.3 daqiqa/oy","nom":"99,99% (to‘rt to‘qqiz)"},{"in":"99.5","out":"Uzilish: 216.0 daqiqa/oy","nom":"99,5%"}]</script>
+  <script type="text/plain" class="yechim">
+u = float(input())
+jami = 30 * 24 * 60
+uzilish = jami * (100 - u) / 100
+print(f"Uzilish: {uzilish:.1f} daqiqa/oy")
+  </script></div>
+  <p>Natijaga qarang: «99%» chiroyli eshitiladi, lekin bu oyiga 7 soatdan ortiq ishlamaslik! Onlayn do‘kon uchun bu jiddiy yo‘qotish. Shu sabab arzon hosting tanlashda SLA shartlarini albatta o‘qing.</p>
+
+  <div class="w-quiz" data-title="Qaysi hosting mos?"><script type="application/json">
+  [{"q":"Fakultet o‘qituvchisi shaxsiy blog ochmoqchi: oyiga bir necha yuz o‘quvchi, byudjet minimal, server sozlashni bilmaydi.","o":["Shared hosting (WordPress 1 klikda)","Dedicated server","Uch zonali bulut klasteri","O‘z uyidagi kompyuter"],"a":0,"e":"Kichik trafik va texnik bilimsiz foydalanuvchi uchun shared yoki managed hosting yetarli va eng arzon."},
+   {"q":"Onlayn do‘kon (WooCommerce) o‘sib bormoqda, shared’da sahifalar sekinlashdi, Redis kesh o‘rnatish uchun root huquqi kerak.","o":["VPS","Shared’ning yana bir akkaunti","Bepul hosting","Statik sayt generatori"],"a":0,"e":"VPS kafolatlangan resurs va root (SSH) beradi — Redis, PHP sozlamalari va boshqalarni o‘zingiz o‘rnatasiz."},
+   {"q":"Imtihon natijalari e’lon qilinadigan kuni trafik 50 barobar oshadi, qolgan kunlari kam. Qaysi yondashuv tejamli?","o":["Avtomasshtablanuvchi bulut","Eng kuchli dedicated serverni yil bo‘yi ijaraga olish","Shared hosting","Saytni o‘sha kuni o‘chirib qo‘yish"],"a":0,"e":"Bulutda cho‘qqi kunida qo‘shimcha nusxalar ishga tushadi va keyin o‘chadi — faqat ishlatilgan vaqt uchun to‘lanadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Bulutli CMS" data-sub="4.2-mavzu">
+  <h2>Bulutga asoslangan CMS yechimlari (AWS, Azure, Google Cloud da CMS joylashtirish)</h2>
+  <p class="lead-p">Bulut (cloud) — bu «boshqa birovning kompyuteri», lekin juda ko‘p, juda ishonchli va bir necha soniyada ijaraga beriladigan kompyuterlar. Dunyodagi uchta yirik bulut provayderi — Amazon Web Services (AWS), Microsoft Azure va Google Cloud — WordPress, Drupal, Joomla kabi CMS’larni joylashtirish uchun tayyor yechimlar taklif qiladi.</p>
+
+  <h3>Xizmat modellari: IaaS, PaaS, SaaS</h3>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">I</div><h4>IaaS — infratuzilma</h4><p>Virtual server, disk, tarmoq ijaraga olinadi. OS, veb-server, PHP, MySQL, WordPress — hammasini o‘zingiz o‘rnatasiz. <b>Misol:</b> AWS EC2, Azure Virtual Machines, Google Compute Engine.</p></div>
+    <div class="feature"><div class="ic">P</div><h4>PaaS — platforma</h4><p>Provayder server va runtime’ni boshqaradi, siz faqat ilova kodi va sozlamalarni berasiz. <b>Misol:</b> Azure App Service, AWS Elastic Beanstalk, Google App Engine / Cloud Run.</p></div>
+    <div class="feature"><div class="ic">S</div><h4>SaaS — tayyor xizmat</h4><p>Hech narsa o‘rnatmaysiz: ro‘yxatdan o‘tasiz va sayt tayyor. <b>Misol:</b> WordPress.com, Wix, Shopify. Qulay, lekin kod va plaginlar ustidan nazorat cheklangan.</p></div>
+  </div>
+  <div class="callout note"><span class="ct">WordPress.org va WordPress.com</span><p><b>WordPress.org</b> — ochiq kodli dasturning o‘zi: yuklab olib, istalgan hostingga o‘rnatasiz (self-hosted). <b>WordPress.com</b> — Automattic kompaniyasining shu dastur asosidagi SaaS xizmati. Kursimizdagi laboratoriyalar WordPress.org bilan bajariladi.</p></div>
+
+  <h3>Bitta serverdan bulut arxitekturasigacha</h3>
+  <p>Eng oddiy bulutli joylashtirish — bitta virtual mashinada hamma narsa (veb-server + PHP + MySQL). Bu VPS’dan deyarli farq qilmaydi. Haqiqiy bulut afzalliklari esa sayt <b>komponentlarga ajratilganda</b> ochiladi:</p>
+  <figure class="fig">
+    <svg viewBox="0 0 700 270" role="img" aria-label="Bulutdagi WordPress arxitekturasi">
+      <defs><marker id="m04ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#64748B"/></marker></defs>
+      <g font-family="Inter, sans-serif" font-size="12" text-anchor="middle">
+        <rect x="10" y="110" width="90" height="50" rx="10" fill="#3858E9" fill-opacity=".12" stroke="#3858E9"/><text x="55" y="132" fill="#3858E9" font-weight="700">Foydalanuvchi</text><text x="55" y="148" fill="#64748B">brauzer</text>
+        <rect x="130" y="110" width="90" height="50" rx="10" fill="#EA580C" fill-opacity=".12" stroke="#EA580C"/><text x="175" y="132" fill="#EA580C" font-weight="700">CDN</text><text x="175" y="148" fill="#64748B">statik fayllar</text>
+        <rect x="250" y="110" width="100" height="50" rx="10" fill="#7C3AED" fill-opacity=".12" stroke="#7C3AED"/><text x="300" y="132" fill="#7C3AED" font-weight="700">Load balancer</text><text x="300" y="148" fill="#64748B">yukni taqsimlash</text>
+        <rect x="390" y="40" width="120" height="44" rx="10" fill="#059669" fill-opacity=".12" stroke="#059669"/><text x="450" y="60" fill="#059669" font-weight="700">WordPress #1</text><text x="450" y="75" fill="#64748B">PHP + veb-server</text>
+        <rect x="390" y="113" width="120" height="44" rx="10" fill="#059669" fill-opacity=".12" stroke="#059669"/><text x="450" y="133" fill="#059669" font-weight="700">WordPress #2</text><text x="450" y="148" fill="#64748B">PHP + veb-server</text>
+        <rect x="390" y="186" width="120" height="44" rx="10" fill="#059669" fill-opacity=".06" stroke="#059669" stroke-dasharray="5 4"/><text x="450" y="206" fill="#059669">#3 (avtomasshtab)</text><text x="450" y="221" fill="#64748B">yuk oshganda</text>
+        <rect x="560" y="60" width="125" height="50" rx="10" fill="#DB2777" fill-opacity=".12" stroke="#DB2777"/><text x="622" y="82" fill="#DB2777" font-weight="700">Boshqariladigan DB</text><text x="622" y="98" fill="#64748B">MySQL / MariaDB</text>
+        <rect x="560" y="160" width="125" height="50" rx="10" fill="#B45309" fill-opacity=".12" stroke="#B45309"/><text x="622" y="182" fill="#B45309" font-weight="700">Obyekt xotira</text><text x="622" y="198" fill="#64748B">wp-content/uploads</text>
+        <g stroke="#64748B" stroke-width="1.6" fill="none" marker-end="url(#m04ar)"><path d="M100 135H128"/><path d="M220 135H248"/><path d="M350 128L388 64"/><path d="M350 135H388"/><path d="M350 142L388 206"/><path d="M510 70L558 82"/><path d="M510 135L558 92"/><path d="M510 145L558 180"/><path d="M510 208L558 190"/></g>
+        <text x="350" y="262" fill="#64748B">WordPress serverlari «holatsiz» (stateless): baza va yuklangan fayllar ulardan tashqarida saqlanadi</text>
+      </g>
+    </svg>
+    <figcaption><b>4.3-rasm.</b> Masshtablanuvchi WordPress’ning tipik bulut arxitekturasi</figcaption>
+  </figure>
+  <div class="callout warn"><span class="ct">Muhim tushuncha: «holatsiz» server</span><p>Agar ikki WordPress serveri bo‘lsa va rasm faqat #1 ning diskiga yuklansa, #2 dan sahifa ochgan foydalanuvchi «buzilgan rasm» ko‘radi. Shuning uchun bulutda media fayllar umumiy <b>obyekt xotira</b>ga (S3, Blob Storage, Cloud Storage) yoki umumiy fayl tizimiga yoziladi (buning uchun maxsus plaginlar bor), baza esa alohida <b>boshqariladigan DB</b> xizmatida turadi.</p></div>
+
+  <h3>Uch provayder — bir xil g‘oya, turli nomlar</h3>
+  <div class="table-wrap"><div class="cap">4.3-jadval. WordPress joylashtirish uchun asosiy bulut xizmatlari</div>
+  <table><thead><tr><th>Vazifa</th><th>AWS</th><th>Microsoft Azure</th><th>Google Cloud</th></tr></thead><tbody>
+    <tr><td>Tez start (tayyor WordPress)</td><td>Lightsail (WordPress «blueprint»)</td><td>WordPress on App Service</td><td>Marketplace’dagi WordPress (Compute Engine)</td></tr>
+    <tr><td>Virtual server (IaaS)</td><td>EC2</td><td>Virtual Machines</td><td>Compute Engine</td></tr>
+    <tr><td>Boshqariladigan MySQL</td><td>RDS / Aurora</td><td>Azure Database for MySQL</td><td>Cloud SQL for MySQL</td></tr>
+    <tr><td>Media uchun obyekt xotira</td><td>S3</td><td>Blob Storage</td><td>Cloud Storage</td></tr>
+    <tr><td>CDN</td><td>CloudFront</td><td>Azure Front Door / CDN</td><td>Cloud CDN</td></tr>
+    <tr><td>Yukni taqsimlash</td><td>Elastic Load Balancing</td><td>Load Balancer / Application Gateway</td><td>Cloud Load Balancing</td></tr>
+    <tr><td>DNS xizmati</td><td>Route 53</td><td>Azure DNS</td><td>Cloud DNS</td></tr>
+  </tbody></table></div>
+  <div class="w-match" data-title="Xizmat va vazifasini moslang"><script type="application/json">
+  [["Amazon S3","Yuklangan rasm va fayllar uchun obyekt xotira"],["Amazon RDS","Boshqariladigan MySQL ma’lumotlar bazasi"],["Azure App Service","Kodni joylashtiradigan PaaS platforma"],["Google Cloud CDN","Statik fayllarni foydalanuvchiga yaqin nuqtadan berish"],["AWS Lightsail","Oldindan sozlangan WordPress bilan oddiy virtual server"],["Amazon Route 53","Domen zonasini boshqarish (DNS)"]]
+  </script></div>
+
+  <h3>Amaliy yo‘riqnoma: AWS Lightsail’da WordPress</h3>
+  <p>Kursdagi eng oddiy bulut yo‘li — Lightsail. U oddiy VPS kabi ishlaydi, lekin WordPress (Bitnami paketi) oldindan o‘rnatilgan holda keladi. Bu qadamlarni o‘z hisobingiz bilan takrorlash mumkin (yangi hisoblar uchun sinov imkoniyatlari bor, ammo shartlari vaqti-vaqti bilan o‘zgaradi — boshlashdan oldin provayder sahifasini o‘qing va keraksiz resurslarni o‘chirishni unutmang).</p>
+  <ol class="steps">
+    <li><div class="st-title">Instance yaratish</div><p>Lightsail konsoli → <b>Create instance</b> → foydalanuvchilarga yaqin hudud (region) → platforma <b>Linux/Unix</b> → blueprint <b>WordPress</b> → tarif rejasi → nom (masalan, <code>andijon-tour</code>).</p></li>
+    <li><div class="st-title">Statik IP biriktirish</div><p><b>Networking → Create static IP</b> va uni instance’ga biriktiring. Aks holda server to‘xtatib-yoqilganda ochiq IP o‘zgarib, DNS yozuvi «eskirib» qoladi.</p></li>
+    <li><div class="st-title">Admin parolini olish</div><p>Brauzerdagi SSH orqali ulanib, Bitnami parol faylini o‘qiysiz: <code>cat bitnami_application_password</code>. Kirish manzili: <code>http://STATIK_IP/wp-admin</code>.</p></li>
+    <li><div class="st-title">Domenni ulash</div><p>Registratoringizdagi (yoki Lightsail DNS zonasidagi) <code>@</code> A yozuvini statik IP’ga, <code>www</code> ni CNAME orqali ildiz domenga yo‘naltiring — 4.1-mavzudagi zona muharririda qilgan ishingiz aynan shu.</p></li>
+    <li><div class="st-title">HTTPS yoqish</div><p>Bitnami vositasi Let’s Encrypt sertifikatini o‘rnatadi: <code>sudo /opt/bitnami/bncert-tool</code>. So‘ng WordPress sozlamalaridagi manzillarni <code>https://</code> ga o‘tkazing.</p></li>
+    <li><div class="st-title">Zaxira va monitoring</div><p>Avtomatik snapshot’larni yoqing va keraksiz instance’larni o‘chiring — bulutda yoqilgan har bir resurs pul sarflaydi.</p></li>
+  </ol>
+  <div class="w-order" data-title="Azure’da WordPress: qadamlarni tartiblang" data-desc="WordPress on App Service orqali joylashtirishning mantiqiy tartibini tiklang."><script type="application/json">
+  ["Azure portalida obuna (subscription) va resurslar guruhini (resource group) tanlash","«WordPress on App Service» yechimini ochib, hudud va tarif rejasini belgilash","Sayt nomi, administrator logini va parolini kiritish","Joylashtirish (deploy) tugashini kutish — App Service va MySQL bazasi avtomatik yaratiladi","Maxsus domenni ulash va TLS sertifikatini sozlash","wp-admin’ga kirib, mavzu, plaginlar va zaxira nusxani sozlash"]
+  </script></div>
+
+  <h3>Bulutda nimalarga e’tibor berish kerak?</h3>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--ok)">:ik-ok: Afzalliklar</h4><ul><li>Avtomasshtablash: cho‘qqi trafikda serverlar qo‘shiladi.</li><li>Yuqori ishonchlilik: bir nechta ma’lumot markazi (availability zone).</li><li>Boshqariladigan DB: zaxira, yangilanish, replikatsiya provayderda.</li><li>Global CDN va xavfsizlik vositalari (WAF, DDoS himoya).</li></ul></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--bad)">:ik-ogoh: Xavf va kamchiliklar</h4><ul><li>Narx oldindan aniq emas: «unutilgan» resurs hisobni oshiradi — byudjet ogohlantirishlarini yoqing.</li><li>Murakkablik: tarmoq, IAM, xavfsizlik guruhlarini tushunish kerak.</li><li>Provayderga bog‘lanib qolish (vendor lock-in).</li><li>Huquqiy talablar: O‘zbekistonda fuqarolarning shaxsga doir ma’lumotlarini mamlakat hududidagi serverlarda saqlash talabi bor — davlat va moliya loyihalarida buni hisobga oling.</li></ul></div>
+  </div>
+  <div class="callout info"><span class="ct">Keyingi qadam: headless va JAMstack</span><p>Bulut davrida yana bir yondashuv ommalashdi: CMS faqat kontentni API orqali beradi (headless), sahifalar esa oldindan statik fayllarga yig‘ilib, CDN orqali tarqatiladi (JAMstack). Bu haqda 14-ma’ruzada (REST API) batafsil gaplashamiz.</p></div>
+
+  <div class="w-trials" data-title="Bashorat qiling: bulutdagi WordPress"><script type="application/json">
+  [{"t":"Ikkinchi server qo‘shildi","task":"<p>WordPress ikki EC2 serverda load balancer orqasida ishlayapti. Media fayllar har bir serverning o‘z diskida (<code>wp-content/uploads</code>). Muharrir #1 serverga ulanib rasm yukladi.</p>","predict":{"q":"Keyingi foydalanuvchilar nimani ko‘radi?","o":["Hamma rasmni ko‘radi","Taxminan yarmi rasmni ko‘radi, qolganlari «buzilgan rasm»","Hech kim ko‘rmaydi","Sayt to‘xtaydi"],"a":1},"result":"So‘rovlarning bir qismi #2 serverga tushadi — u yerda fayl yo‘q.","why":"Load balancer so‘rovlarni navbat bilan taqsimlaydi. Serverlar «holatsiz» bo‘lishi uchun media umumiy obyekt xotiraga (S3) chiqarilishi kerak.","more":"Xuddi shu muammo sessiyalar va keshda ham uchraydi — ular ham umumiy xizmatda (masalan, Redis) saqlanadi."},
+   {"t":"Statik IP’siz Lightsail","task":"<p>Lightsail instance’iga statik IP biriktirilmagan. DNS’da <code>@ A</code> joriy ochiq IP’ga yozilgan. Administrator serverni texnik ish uchun to‘xtatib, qayta yoqdi.</p>","predict":{"q":"Nima bo‘ladi?","o":["Hech narsa o‘zgarmaydi","Sayt domen orqali ochilmay qolishi mumkin","Domen avtomatik yangilanadi","Sertifikat yangilanadi"],"a":1},"result":"Instance yangi ochiq IP oldi, DNS esa eskisiga ko‘rsatyapti.","why":"Dinamik ochiq IP to‘xtatish/yoqishda o‘zgarishi mumkin. Statik IP aynan shu muammoni hal qiladi.","more":"AWS EC2’da buning muqobili — Elastic IP."},
+   {"t":"Bazaga ochiq port","task":"<p>Talaba RDS MySQL bazasiga uyidan ulanish uchun xavfsizlik guruhida 3306-portni <code>0.0.0.0/0</code> (butun internet) uchun ochdi va shunday qoldirdi.</p>","predict":{"q":"Bu qanchalik xavfli?","o":["Xavfsiz, chunki parol bor","Juda xavfli: bazaga butun dunyodan parol tanlash hujumi mumkin","Faqat sekinlashadi","AWS buni avtomatik yopadi"],"a":1},"result":"Ochiq ma’lumotlar bazasi porti avtomatlashtirilgan skanerlar tomonidan tezda topiladi.","why":"Eng kam huquq tamoyili: 3306 faqat WordPress serverlarining xavfsizlik guruhi uchun ochiladi. Masofadan boshqarish — VPN yoki SSH tunnel orqali.","more":"Xavfsizlik mavzusi 11-ma’ruzada davom etadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘ri yo‘l</th></tr></thead><tbody>
+    <tr><td>Domenning avtomatik uzaytirilishi o‘chiq, muddat unutildi</td><td>Sayt va pochta to‘xtaydi, domenni boshqalar egallashi mumkin</td><td>Avto-uzaytirish, ishonchli e-mail’ni kontakt sifatida ko‘rsatish</td></tr>
+    <tr><td>Ko‘chishdan oldin TTL kamaytirilmagan</td><td>Foydalanuvchilarning bir qismi soatlab eski serverga tushadi</td><td>Ko‘chishdan 1–2 kun oldin TTL ni 300 s ga tushirish</td></tr>
+    <tr><td>Ildiz domenga (@) CNAME qo‘yishga urinish</td><td>Panel xato beradi yoki pochta (MX) buziladi</td><td>@ — A/AAAA, www — CNAME</td></tr>
+    <tr><td>MX yozuviga IP manzil yozish</td><td>Pochta kelmaydi</td><td>MX → server nomi, nomga alohida A yozuvi</td></tr>
+    <tr><td>Katta do‘konni eng arzon shared’da yuritish</td><td>Aksiya kuni sekinlik, 503 xatolar</td><td>Trafikka mos VPS/bulut + keshlash</td></tr>
+    <tr><td>Bulutda media faylni server diskida saqlash</td><td>Masshtablashda «buzilgan rasmlar»</td><td>Obyekt xotira (S3 / Blob / Cloud Storage)</td></tr>
+    <tr><td>Keraksiz bulut resurslarini o‘chirmaslik</td><td>Kutilmagan hisob</td><td>Byudjet ogohlantirishi, teglar, muntazam tozalash</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Domen o‘ngdan chapga: TLD (.uz) → 2-daraja (adu) → subdomen (kafedra). Domen ijaraga olinadi, uzaytiriladi.</li>
+    <li>DNS yo‘li: brauzer keshi → OS → rekursiv resolver → ildiz → TLD → avtoritativ NS. Javob TTL bo‘yicha keshlanadi.</li>
+    <li>A — IPv4, AAAA — IPv6, CNAME — taxallus (@ ga emas!), MX — pochta, TXT — tasdiq/SPF, NS — zona serverlari.</li>
+    <li>Shared — arzon, umumiy; VPS — kafolatli ulush + root; dedicated — butun server; bulut — talab bo‘yicha, ishlatilgancha to‘lov.</li>
+    <li>Bulutda WordPress: holatsiz serverlar + boshqariladigan DB + obyekt xotira + CDN + load balancer.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-sumka:</span><b>Uzum’ga o‘xshash do‘kon</b>Millionlab tashrif, aksiyalar — bulut, avtomasshtab, CDN va alohida DB klasterlari.</div>
+    <div><span class="e">:ik-bino:</span><b>Fakultet sayti</b>O‘rtacha trafik, imtihon kunlari cho‘qqi — VPS yoki kichik bulut instance + kesh.</div>
+    <div><span class="e">:ik-qalam:</span><b>Talaba blogi</b>Shared yoki managed hosting, bepul SSL, «1 klikda» WordPress.</div>
+  </div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"Ildiz DNS serverlari har bir domenning IP manzilini biladi.","a":false,"e":"Ildiz faqat TLD serverlariga yo‘llanma beradi. Yakuniy javobni avtoritativ server beradi."},
+   {"s":"VPS’da qo‘shni virtual mashinaning yuklanishi sizning kafolatlangan resurslaringizni olib qo‘ymaydi.","a":true,"e":"Gipervizor har VM’ga ajratilgan ulushni kafolatlaydi (lekin ba’zi arzon tariflarda CPU ham «bo‘lishiladi» — shartlarni o‘qing)."},
+   {"s":"PaaS modelida operatsion tizimni yangilash odatda provayder zimmasida.","a":true,"e":"PaaS’da OS, veb-server va runtime’ni provayder boshqaradi; siz ilova kodi, kontent va sozlamalarga javobgarsiz. IaaS’da esa OS yangilanishlari sizning zimmangizda."},
+   {"s":"Bulutda WordPress’ni ko‘p serverga masshtablash uchun media fayllar umumiy xotirada bo‘lishi kerak.","a":true,"e":"Aks holda har server faqat o‘ziga yuklangan fayllarni ko‘radi."},
+   {"s":"WordPress.com va WordPress.org — bir xil xizmat.","a":false,"e":".org — o‘zingiz o‘rnatadigan ochiq kodli dastur, .com — shu dastur asosidagi SaaS xizmat."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="4-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"<code>kafedra.adu.uz</code> nomidagi TLD qaysi?","o":["uz","kafedra","adu","adu.uz"],"a":0,"e":"Eng o‘ngdagi qism — yuqori darajali domen (ccTLD)."},
+   {"q":"DNS so‘rovida birinchi bo‘lib qayer tekshiriladi?","o":["Brauzer va OS keshi","Ildiz server","TLD server","Avtoritativ server"],"a":0,"e":"Avval mahalliy keshlar; topilmasa, rekursiv resolverga so‘rov ketadi."},
+   {"q":"Saytni IPv4 manzilga bog‘laydigan yozuv turi?","o":["A","MX","CNAME","TXT"],"a":0,"e":"A — address (IPv4). IPv6 uchun AAAA."},
+   {"q":"<code>www</code> ni ildiz domenga yo‘naltirish uchun qulay yozuv?","o":["CNAME","MX","NS","AAAA"],"a":0,"e":"CNAME — taxallus. IP o‘zgarsa, faqat ildizdagi A yozuvini yangilash yetadi."},
+   {"q":"TTL nima?","o":["DNS javobi keshda saqlanadigan vaqt (soniya)","Domenning amal qilish muddati","Sahifa yuklanish vaqti","Server uptime foizi"],"a":0,"e":"Time to live — keshda yashash muddati."},
+   {"q":"Qaysi hosting turida boshqa saytlar resurslarni eng ko‘p bo‘lishadi?","o":["Shared","VPS","Dedicated","Hech birida"],"a":0,"e":"Shared’da bitta server va OS yuzlab sayt orasida taqsimlanadi."},
+   {"q":"Root (SSH) huquqi va kafolatlangan resurs kerak, lekin butun server qimmat. Tanlov?","o":["VPS","Shared","Dedicated","SaaS konstruktor"],"a":0,"e":"VPS — narx va nazorat o‘rtasidagi muvozanat."},
+   {"q":"99,9% uptime 30 kunlik oyda taxminan qancha uzilishga ruxsat beradi?","o":["≈ 43 daqiqa","≈ 4 daqiqa","≈ 7 soat","≈ 1 sutka"],"a":0,"e":"43 200 × 0,001 = 43,2 daqiqa."},
+   {"q":"AWS’da WordPress media fayllarini saqlash uchun mos xizmat?","o":["Amazon S3","Amazon RDS","Route 53","Elastic Load Balancing"],"a":0,"e":"S3 — obyekt xotira. RDS — baza, Route 53 — DNS, ELB — yukni taqsimlash."},
+   {"q":"Azure App Service qaysi xizmat modeliga kiradi?","o":["PaaS","IaaS","SaaS","On-premise"],"a":0,"e":"Server va runtime’ni provayder boshqaradi, siz ilovani joylashtirasiz — PaaS."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Domen nomi qanday qismlardan iborat? Misolda ko‘rsating.</summary><p><code>kafedra.adu.uz</code>: <code>uz</code> — TLD (ccTLD), <code>adu</code> — ikkinchi daraja domen, <code>kafedra</code> — subdomen. DNS ularni o‘ngdan chapga, ildizdan boshlab o‘qiydi.</p></details>
+    <details class="qa"><summary>Domen qanday ro‘yxatdan o‘tkaziladi va nega uni «uzaytirish» kerak?</summary><p>Akkreditatsiyalangan registrator orqali bo‘sh nom tanlanadi, egasining ma’lumotlari kiritiladi va muddat uchun to‘lanadi. Domen muddatli ijaraga beriladi — vaqtida uzaytirilmasa, bo‘shatiladi.</p></details>
+    <details class="qa"><summary>DNS so‘rovi qaysi bosqichlardan o‘tadi?</summary><p>Brauzer keshi → OS (hosts, kesh) → rekursiv resolver → ildiz server → TLD server → avtoritativ NS → javob resolver va brauzerda TTL bo‘yicha keshlanadi.</p></details>
+    <details class="qa"><summary>A, CNAME, MX va TXT yozuvlarining farqi nimada?</summary><p>A — nom → IPv4; CNAME — nom → boshqa nom (taxallus); MX — pochta serveri nomi va ustuvorligi; TXT — erkin matn (domen tasdig‘i, SPF, DKIM).</p></details>
+    <details class="qa"><summary>Nega ildiz domenga CNAME qo‘yib bo‘lmaydi?</summary><p>CNAME bor nomda boshqa yozuv bo‘lishi mumkin emas, ildizda esa doim NS va SOA yozuvlari bor.</p></details>
+    <details class="qa"><summary>TTL ning sayt ko‘chirishdagi ahamiyati qanday?</summary><p>TTL katta bo‘lsa, eski IP keshlarda uzoq yashaydi. Ko‘chishdan oldin TTL ni kamaytirib, o‘zgarishlar tez tarqalishiga erishiladi.</p></details>
+    <details class="qa"><summary>Shared, VPS va dedicated hostingni taqqoslang.</summary><p>Shared — umumiy resurs, arzon, root yo‘q; VPS — virtual mashina, kafolatli ulush va root; dedicated — butun jismoniy server, maksimal quvvat va mas’uliyat, eng qimmat.</p></details>
+    <details class="qa"><summary>«Noisy neighbor» muammosi nima?</summary><p>Shared hostingda boshqa saytning yuklanishi umumiy resurslarni egallab, sizning saytingizni sekinlashtirishi.</p></details>
+    <details class="qa"><summary>IaaS, PaaS va SaaS’ga WordPress joylashtirishdan misol keltiring.</summary><p>IaaS — EC2/Compute Engine’da o‘zingiz o‘rnatasiz; PaaS — Azure App Service’dagi WordPress; SaaS — WordPress.com.</p></details>
+    <details class="qa"><summary>Masshtablanuvchi bulut arxitekturasida WordPress qanday komponentlarga ajratiladi?</summary><p>CDN, load balancer, bir nechta holatsiz WordPress serveri, boshqariladigan MySQL bazasi, media uchun obyekt xotira (va kesh uchun Redis kabi xizmat).</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Veb-hosting va domen xizmatlarini tahlil qilish, bulutli hosting taqqoslash»</b> (6 soat). Variantingizdagi loyiha uchun hosting tanlovi bo‘yicha qisqa texnik-iqtisodiy asoslash tayyorlang.</p>
+  <ol class="num-list">
+    <li>Loyiha talablarini yozing: kutilgan oylik tashrif, cho‘qqi kunlar, kontent hajmi (rasm/video), xavfsizlik va huquqiy talablar.</li>
+    <li>Kamida 2 ta mahalliy va 2 ta xalqaro provayderning shared/VPS tariflarini hamda bitta bulut variantini (AWS, Azure yoki Google Cloud) jadvalda taqqoslang: resurslar, SLA, zaxira, SSL, narx (sana bilan, rasmiy saytdan).</li>
+    <li>Domen uchun DNS zonasini loyihalang: kamida A, CNAME (www), MX va TXT yozuvlari.</li>
+    <li><code>nslookup</code> yoki <code>dig</code> bilan 3 ta real sayt yozuvlarini tekshirib, ekran rasmini ilova qiling.</li>
+    <li>Tanlovingizni 1 sahifada asoslang va arxitektura sxemasini chizing.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Andijondagi kichik kafe sayti: menyu, manzil, bron formasi.","Universitet kafedrasi sayti: yangiliklar, o‘qituvchilar, imtihon kunlari cho‘qqi trafik.","Sayohat agentligi: turlar katalogi, ko‘p rasm, Navro‘z va yozgi mavsumda cho‘qqi.","Yangiliklar portali (kun.uz uslubida): kuniga o‘nlab maqola, katta trafik.","Onlayn kiyim do‘koni (WooCommerce): 500 mahsulot, to‘lov tizimlari.","IT o‘quv markazi: kurslar, video darslar, ro‘yxatdan o‘tish.","Xususiy klinika: shifokorlar, qabulga yozilish, shaxsiy ma’lumotlar himoyasi.","Fotograf portfoliosi: yuqori sifatli rasm galereyalari.","Mahalla fuqarolar yig‘ini sayti: e’lonlar, kam trafik, minimal byudjet.","Respublika olimpiadasi sayti: natijalar e’lon qilinadigan kuni juda katta cho‘qqi.","Avtosalon: mashinalar katalogi, 360° rasm, kredit kalkulyatori.","Talabalar podkasti: audio fayllar, RSS, oyiga bir necha ming tinglovchi."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Loyiha talablari aniq va o‘lchanadigan ko‘rsatkichlar bilan yozilgan</td><td>1</td></tr>
+    <tr><td>Provayderlar taqqoslash jadvali to‘liq, manba va sana ko‘rsatilgan</td><td>1</td></tr>
+    <tr><td>DNS zonasi to‘g‘ri (A, CNAME, MX, TXT), nslookup/dig ekran rasmlari</td><td>1</td></tr>
+    <tr><td>Arxitektura sxemasi va hosting tanlovining asoslanishi</td><td>2</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Domen</b>O‘ngdan chapga o‘qiladi: TLD → 2-daraja → subdomen. Ijaraga olinadi va uzaytiriladi.</div>
+    <div><b>DNS</b>Taqsimlangan «telefon kitobi»: ildiz → TLD → avtoritativ, javob TTL bo‘yicha keshlanadi.</div>
+    <div><b>Yozuvlar</b>A/AAAA — IP, CNAME — taxallus, MX — pochta, TXT — tasdiq/SPF, NS — zona serverlari.</div>
+    <div><b>Shared</b>Arzon va oddiy, lekin resurs umumiy — «qo‘shni shovqini».</div>
+    <div><b>VPS va dedicated</b>Kafolatli resurs va root; dedicated — butun server, eng katta mas’uliyat.</div>
+    <div><b>SLA</b>99% va 99,9% orasidagi farq — oyiga 7 soat va 43 daqiqa uzilish.</div>
+    <div><b>Bulut</b>IaaS/PaaS/SaaS; AWS, Azure, Google Cloud’da bir xil g‘oya — turli nomlar.</div>
+    <div><b>Holatsiz WordPress</b>Masshtablash uchun DB va media serverdan tashqarida: RDS/Cloud SQL, S3/Blob/Cloud Storage.</div>
+  </div>
+</section>

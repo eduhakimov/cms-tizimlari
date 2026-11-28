@@ -1,0 +1,831 @@
+<!--meta
+{
+  "lead": "Admin panel juda ko‘p ishni tugmalar bilan bajaradi. Lekin bosh sahifada «eng ko‘p o‘qilgan 5 ta sport yangiligi» blokini chiqarish, har bir maqola oxiriga «O‘qish vaqti: 3 daqiqa» qo‘shish yoki saytni boshqa tizim bilan bog‘lash uchun <b>kod</b> kerak. Bu darsda WordPress’ning ichki «motori»ga kiramiz: <b>WP_Query</b> va <b>$wpdb</b> bilan so‘rovlar, ma’lumotlar ustida <b>CRUD</b> amallari, <b>hook’lar</b> (actions va filters) va Joomla hamda Drupal’ning shunga o‘xshash API’lari. SQL so‘rovlarni shu sahifadagi haqiqiy SQLite bazasida bajarasiz.",
+  "goals": [
+    "WP_Query argumentlari (post_type, category_name, posts_per_page, orderby, meta_key, tax_query) bilan maxsus so‘rov tuza olasiz",
+    "The Loop sikli va wp_reset_postdata() vazifasini tushuntira olasiz",
+    "$wpdb obyekti va prepare() orqali xavfsiz SQL so‘rov yoza olasiz",
+    "WordPress jadvallari (wp_posts, wp_postmeta, wp_terms, wp_term_taxonomy, wp_term_relationships) ustida SELECT, INSERT, UPDATE, DELETE bajara olasiz",
+    "CRUD amallariga mos WordPress funksiyalarini (wp_insert_post, wp_update_post, update_post_meta, wp_delete_post) tanlay olasiz",
+    "action va filter hook’larining farqini, ustuvorlik (priority) va bajarilish tartibini tushuntira olasiz",
+    "Joomla Database API va Drupal Entity/Database API’sini WordPress bilan solishtira olasiz"
+  ],
+  "z": "Admin paneldan — kodga",
+  "pyto": "Qoida: avval <b>WordPress funksiyasini</b> qidiring (WP_Query, get_posts, wp_insert_post), u yetmasa — <b>$wpdb</b>. Foydalanuvchidan kelgan har qanday qiymat SQL’ga faqat <code>$wpdb-&gt;prepare()</code> orqali kiradi. Bu qoidani buzish — 11-ma’ruzadagi SQL injection’ga ochiq eshik."
+}
+-->
+<div class="hook"><b class="q">Bosh sahifadagi «Eng ko‘p o‘qilgan» bloki qayerdan biladi?</b><p>Kun.uz yoki Daryo.uz bosh sahifasini oching: «So‘nggi yangiliklar», «Ko‘p o‘qilganlar», «Sport» bloklari bor. Muharrir ularni qo‘lda tuzmaydi — har bir blok bazaga yuboriladigan <b>so‘rov</b>: «sport kategoriyasidagi, nashr qilingan, ko‘rishlar soni bo‘yicha kamayish tartibida, 5 ta maqola». WordPress’da bu so‘rov bir necha qator PHP bilan yoziladi. Bugun shu qatorlarni o‘zingiz yozasiz va ular ortidagi SQL’ni ham ko‘rasiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lug‘at">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Atamani eslab ko‘ring, keyin kartani bosing.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"WP_Query","d":"WordPress’ning so‘rov klassi: argumentlar massivini oladi, SQL’ni o‘zi tuzadi va natijani <code>WP_Post</code> obyektlari sifatida qaytaradi."},
+   {"t":"The Loop (sikl)","d":"Postlarni birma-bir chiqaruvchi sikl: <code>while ( have_posts() ) : the_post(); … endwhile;</code>"},
+   {"t":"$wpdb","d":"Ma’lumotlar bazasi bilan bevosita ishlash uchun global obyekt (<code>wpdb</code> klassi): <code>get_results</code>, <code>get_var</code>, <code>insert</code>, <code>prepare</code>…"},
+   {"t":"prepare()","d":"SQL so‘rovga qiymatlarni xavfsiz qo‘yish usuli: <code>%s</code> — satr, <code>%d</code> — butun son, <code>%f</code> — kasr. SQL injection’dan himoya qiladi."},
+   {"t":"CRUD","d":"Create, Read, Update, Delete — ma’lumot ustidagi 4 asosiy amal. SQL’da: INSERT, SELECT, UPDATE, DELETE."},
+   {"t":"Post meta","d":"Postga biriktirilgan qo‘shimcha «kalit → qiymat» ma’lumot (<code>wp_postmeta</code>): ko‘rishlar soni, narx, tadbir sanasi."},
+   {"t":"Hook (ilmoq)","d":"WordPress kodidagi «ulanish nuqtasi»: shu joyda sizning funksiyangiz chaqiriladi. Ikki turi bor — action va filter."},
+   {"t":"Action","d":"Ma’lum voqea sodir bo‘lganda biror ish bajaradi: <code>add_action( 'init', 'funksiya' )</code>. Qiymat qaytarmaydi."},
+   {"t":"Filter","d":"Qiymatni qabul qilib, o‘zgartirib, <b>qaytaradi</b>: <code>add_filter( 'the_content', 'funksiya' )</code>."},
+   {"t":"Priority (ustuvorlik)","d":"Bir hook’dagi funksiyalar tartibi. Sukut bo‘yicha 10; <b>kichik son — oldinroq</b> bajariladi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="WP_Query va $wpdb" data-sub="10.1-mavzu">
+  <h2>Maxsus so‘rovlar (WP_Query, $wpdb)</h2>
+  <p class="lead-p">WordPress har bir sahifa ochilganda <b>asosiy so‘rov</b>ni (main query) o‘zi bajaradi: bosh sahifada — oxirgi postlar, kategoriya sahifasida — shu kategoriya postlari. Agar sahifaga qo‘shimcha blok kerak bo‘lsa, siz <b>maxsus so‘rov</b> yozasiz.</p>
+
+  <figure class="fig">
+    <svg viewBox="0 0 700 190" role="img" aria-label="So‘rov qatlamlari">
+      <g font-family="Inter, sans-serif" font-size="13">
+        <rect x="10" y="20" width="150" height="70" rx="12" fill="#3858E9" fill-opacity=".12" stroke="#3858E9"/>
+        <text x="85" y="48" text-anchor="middle" font-weight="700" fill="#1E3A8A">Mavzu / plagin</text><text x="85" y="68" text-anchor="middle" fill="#475569" font-size="12">PHP kodi</text>
+        <rect x="200" y="10" width="170" height="44" rx="10" fill="#059669" fill-opacity=".12" stroke="#059669"/>
+        <text x="285" y="37" text-anchor="middle" font-weight="700" fill="#065F46">WP_Query / get_posts</text>
+        <rect x="200" y="62" width="170" height="44" rx="10" fill="#EA580C" fill-opacity=".12" stroke="#EA580C"/>
+        <text x="285" y="89" text-anchor="middle" font-weight="700" fill="#9A3412">$wpdb (xom SQL)</text>
+        <rect x="410" y="20" width="120" height="70" rx="12" fill="#64748B" fill-opacity=".12" stroke="#64748B"/>
+        <text x="470" y="50" text-anchor="middle" font-weight="700" fill="#334155">wpdb klassi</text><text x="470" y="70" text-anchor="middle" fill="#475569" font-size="12">mysqli</text>
+        <rect x="570" y="20" width="120" height="70" rx="12" fill="#0F172A" fill-opacity=".08" stroke="#0F172A"/>
+        <text x="630" y="50" text-anchor="middle" font-weight="700" fill="#0F172A">MySQL /</text><text x="630" y="70" text-anchor="middle" font-weight="700" fill="#0F172A">MariaDB</text>
+        <path d="M160 50 L198 32 M160 60 L198 84 M370 32 L408 50 M370 84 L408 64 M530 55 L568 55" stroke="#94A3B8" stroke-width="2"/>
+        <text x="200" y="140" fill="#065F46" font-size="12">● Tavsiya: kesh, filtrlar, xavfsizlik — hammasi avtomatik</text>
+        <text x="200" y="162" fill="#9A3412" font-size="12">● Murakkab hisobot, maxsus jadval — faqat prepare() bilan</text>
+      </g>
+    </svg>
+    <figcaption><b>10.1-rasm.</b> Kod bazaga ikki yo‘l bilan murojaat qiladi: yuqori darajali WP_Query yoki past darajali $wpdb</figcaption>
+  </figure>
+
+  <h3>WP_Query: argumentlar massivi</h3>
+  <pre class="code"><span class="code-cap">front-page.php — «Sport» bloki</span><span class="tn">$sport</span> = <span class="tk">new</span> <span class="tb">WP_Query</span>( [
+    <span class="ts">'post_type'</span>      =&gt; <span class="ts">'post'</span>,
+    <span class="ts">'category_name'</span>  =&gt; <span class="ts">'sport'</span>,        <span class="tc">// kategoriya slug’i</span>
+    <span class="ts">'posts_per_page'</span> =&gt; <span class="tn">3</span>,
+    <span class="ts">'orderby'</span>        =&gt; <span class="ts">'date'</span>,
+    <span class="ts">'order'</span>          =&gt; <span class="ts">'DESC'</span>,
+] );
+
+<span class="tk">if</span> ( <span class="tn">$sport</span>-&gt;<span class="tb">have_posts</span>() ) :
+    <span class="tk">while</span> ( <span class="tn">$sport</span>-&gt;<span class="tb">have_posts</span>() ) : <span class="tn">$sport</span>-&gt;<span class="tb">the_post</span>(); <span class="tc">// $post global’ini o‘rnatadi</span>
+        <span class="tb">the_title</span>( <span class="ts">'&lt;h3&gt;'</span>, <span class="ts">'&lt;/h3&gt;'</span> );
+        <span class="tb">the_excerpt</span>();
+    <span class="tk">endwhile</span>;
+    <span class="tb">wp_reset_postdata</span>();   <span class="tc">// asosiy so‘rovning $post’ini qaytarish — MAJBURIY</span>
+<span class="tk">endif</span>;</pre>
+
+  <div class="table-wrap"><div class="cap">10.1-jadval. Eng ko‘p ishlatiladigan WP_Query argumentlari</div>
+  <table><thead><tr><th>Argument</th><th>Vazifasi</th><th>Misol</th></tr></thead><tbody>
+    <tr><td><code>post_type</code></td><td>Kontent turi</td><td><code>'post'</code>, <code>'page'</code>, <code>'event'</code>, <code>['post','event']</code></td></tr>
+    <tr><td><code>post_status</code></td><td>Holat (sukut — publish)</td><td><code>'publish'</code>, <code>'draft'</code>, <code>'any'</code></td></tr>
+    <tr><td><code>posts_per_page</code></td><td>Nechta post; <code>-1</code> — hammasi</td><td><code>5</code></td></tr>
+    <tr><td><code>category_name</code>, <code>tag</code></td><td>Kategoriya / teg slug’i</td><td><code>'sport'</code>, <code>'andijon'</code></td></tr>
+    <tr><td><code>tax_query</code></td><td>Istalgan taksonomiya bo‘yicha murakkab shart</td><td><code>[['taxonomy'=&gt;'genre','field'=&gt;'slug','terms'=&gt;'drama']]</code></td></tr>
+    <tr><td><code>meta_key</code> + <code>orderby =&gt; 'meta_value_num'</code></td><td>Meta maydon bo‘yicha saralash</td><td>ko‘rishlar soni bo‘yicha</td></tr>
+    <tr><td><code>meta_query</code></td><td>Meta maydon bo‘yicha shart</td><td><code>[['key'=&gt;'narx','value'=&gt;100000,'compare'=&gt;'&lt;','type'=&gt;'NUMERIC']]</code></td></tr>
+    <tr><td><code>orderby</code>, <code>order</code></td><td>Saralash</td><td><code>'date'</code>, <code>'title'</code>, <code>'comment_count'</code>, <code>'rand'</code>; <code>'ASC'</code>/<code>'DESC'</code></td></tr>
+    <tr><td><code>author</code>, <code>s</code>, <code>paged</code></td><td>Muallif ID, qidiruv so‘zi, sahifa raqami</td><td><code>'s' =&gt; 'Payme'</code></td></tr>
+  </tbody></table></div>
+
+  <h3>Simulyator: WP_Query konstruktori</h3>
+  <p>«Andijon Yangiliklari» bazasida 10 ta maqola, 2 ta sahifa va 3 ta tadbir (<code>event</code> — maxsus kontent turi) bor. Argumentlarni tanlang: vidjet PHP kodini, uning ortidagi soddalashtirilgan SQL’ni va natijani ko‘rsatadi. Uchta missiyani bajaring.</p>
+
+  <div class="card" id="m10-wpq">
+    <style>
+      #m10-wpq .m10q-g{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+      @media (max-width:820px){#m10-wpq .m10q-g{grid-template-columns:1fr 1fr}}
+      #m10-wpq label{display:block;font-size:.78rem;color:var(--text-2);margin-bottom:2px}
+      #m10-wpq select{width:100%;font:inherit;font-size:.88rem;padding:5px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface);color:var(--text)}
+      #m10-wpq .m10q-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+      @media (max-width:820px){#m10-wpq .m10q-2{grid-template-columns:1fr}}
+      #m10-wpq pre{margin:0;font-size:.78rem;white-space:pre-wrap;min-height:120px}
+      #m10-wpq .m10q-res{margin-top:10px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+      #m10-wpq .m10q-res div{padding:6px 10px;border-bottom:1px solid var(--line);font-size:.88rem;display:flex;gap:8px}
+      #m10-wpq .m10q-res div:nth-child(odd){background:var(--surface-2)}
+      #m10-wpq .m10q-res small{color:var(--muted);margin-left:auto;font-family:var(--f-mono)}
+      #m10-wpq .m10q-mis li.done{color:var(--ok)}#m10-wpq .m10q-mis li.done:before{content:"✓ "}
+    </style>
+    <h4 style="margin-top:0">:ik-qidiruv: WP_Query konstruktori</h4>
+    <div class="m10q-g">
+      <div><label>post_type</label><select data-k="pt"><option>post</option><option>page</option><option>event</option></select></div>
+      <div><label>category_name</label><select data-k="cat"><option value="">(hammasi)</option><option>sport</option><option>iqtisod</option><option>talim</option></select></div>
+      <div><label>posts_per_page</label><select data-k="ppp"><option>-1</option><option>3</option><option selected>5</option><option>10</option></select></div>
+      <div><label>orderby</label><select data-k="ob"><option>date</option><option>title</option><option value="views">meta_value_num (views)</option><option>comment_count</option></select></div>
+      <div><label>order</label><select data-k="or"><option>DESC</option><option>ASC</option></select></div>
+    </div>
+    <div class="m10q-2">
+      <div><b style="font-size:.85rem">PHP</b><pre class="code m10q-php"></pre></div>
+      <div><b style="font-size:.85rem">SQL (soddalashtirilgan)</b><pre class="code m10q-sql"></pre></div>
+    </div>
+    <div class="m10q-res"></div>
+    <div class="m10q-mis" style="margin-top:10px"><b>:ik-maqsad: Missiyalar</b> <span class="m10q-sc" style="font-family:var(--f-mono);color:var(--accent)"></span>
+      <ol style="margin:4px 0 0"><li data-m="0">Bosh sahifa uchun <b>oxirgi 3 ta sport</b> yangiligi</li><li data-m="1">«Ko‘p o‘qilganlar»: <b>ko‘rishlar soni bo‘yicha 5 ta</b> maqola (barcha kategoriyalardan)</li><li data-m="2">«Afisha»: <b>barcha tadbirlar</b> nomi bo‘yicha A dan Z gacha</li></ol></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m10-wpq'); if(!w) return;
+    var P=[
+      {id:101,t:'Andijon «Navbahor»ni mag‘lub etdi',ty:'post',c:'sport',d:'2026-04-10',v:5400,cc:34,s:'publish'},
+      {id:102,t:'Dollar kursi: haftalik sharh',ty:'post',c:'iqtisod',d:'2026-04-11',v:8800,cc:12,s:'publish'},
+      {id:103,t:'Universitetda IT-hakaton',ty:'post',c:'talim',d:'2026-04-09',v:2300,cc:8,s:'publish'},
+      {id:104,t:'Futzal: viloyat chempionati boshlandi',ty:'post',c:'sport',d:'2026-04-12 18',v:1900,cc:5,s:'publish'},
+      {id:105,t:'Payme orqali kommunal to‘lov',ty:'post',c:'iqtisod',d:'2026-04-08',v:12100,cc:41,s:'publish'},
+      {id:106,t:'Kurash bo‘yicha xalqaro turnir',ty:'post',c:'sport',d:'2026-04-07',v:3100,cc:9,s:'publish'},
+      {id:107,t:'Grant dasturlari: talabalar uchun',ty:'post',c:'talim',d:'2026-04-12 09',v:6700,cc:22,s:'publish'},
+      {id:108,t:'Boks: yosh iste’dodlar',ty:'post',c:'sport',d:'2026-04-05',v:4200,cc:15,s:'publish'},
+      {id:109,t:'Stadion ta’miri boshlanadi',ty:'post',c:'sport',d:'2026-04-13',v:0,cc:0,s:'draft'},
+      {id:110,t:'Bahorgi yarmarka',ty:'post',c:'iqtisod',d:'2026-04-06',v:950,cc:2,s:'publish'},
+      {id:201,t:'Biz haqimizda',ty:'page',c:'',d:'2025-09-01',v:0,cc:0,s:'publish'},
+      {id:202,t:'Aloqa',ty:'page',c:'',d:'2025-09-02',v:0,cc:0,s:'publish'},
+      {id:301,t:'Navro‘z konserti',ty:'event',c:'',d:'2026-03-01',v:0,cc:0,s:'publish'},
+      {id:302,t:'Kitob festivali',ty:'event',c:'',d:'2026-03-05',v:0,cc:0,s:'publish'},
+      {id:303,t:'Ochiq eshiklar kuni',ty:'event',c:'',d:'2026-03-10',v:0,cc:0,s:'publish'}];
+    var TT={sport:1,iqtisod:2,talim:3}, M=[[104,101,106],[105,102,107,101,108],[302,301,303]], done=[0,0,0];
+    function g(k){ return w.querySelector('[data-k="'+k+'"]').value; }
+    function run(){
+      var pt=g('pt'),cat=g('cat'),ppp=+g('ppp'),ob=g('ob'),or=g('or');
+      if(pt!=='post') cat='';
+      var r=P.filter(function(p){ return p.ty===pt && p.s==='publish' && (!cat||p.c===cat); });
+      r.sort(function(a,b){ var x;
+        if(ob==='title') x=a.t.localeCompare(b.t,'uz'); else if(ob==='views') x=a.v-b.v; else if(ob==='comment_count') x=a.cc-b.cc; else x=a.d<b.d?-1:a.d>b.d?1:0;
+        return or==='ASC'?x:-x; });
+      if(ppp>0) r=r.slice(0,ppp);
+      var php="$q = new WP_Query( [\n    'post_type'      => '"+pt+"',\n"+(cat?"    'category_name'  => '"+cat+"',\n":"")+"    'posts_per_page' => "+ppp+",\n"+(ob==='views'?"    'meta_key'       => 'views',\n    'orderby'        => 'meta_value_num',\n":"    'orderby'        => '"+ob+"',\n")+"    'order'          => '"+or+"',\n] );";
+      var col={date:'p.post_date',title:'p.post_title',views:'CAST(pm.meta_value AS UNSIGNED)',comment_count:'p.comment_count'}[ob];
+      var sql="SELECT p.* FROM wp_posts p\n"+(cat?"INNER JOIN wp_term_relationships tr\n  ON tr.object_id = p.ID\n":"")+(ob==='views'?"INNER JOIN wp_postmeta pm\n  ON pm.post_id = p.ID AND pm.meta_key = 'views'\n":"")+"WHERE p.post_type = '"+pt+"'\n  AND p.post_status = 'publish'\n"+(cat?"  AND tr.term_taxonomy_id = "+TT[cat]+"\n":"")+"ORDER BY "+col+" "+or+(ppp>0?"\nLIMIT 0, "+ppp:"");
+      w.querySelector('.m10q-php').textContent=php; w.querySelector('.m10q-sql').textContent=sql;
+      var box=w.querySelector('.m10q-res'); box.innerHTML='';
+      if(!r.length){ box.innerHTML='<div>Hech narsa topilmadi — have_posts() false qaytaradi.</div>'; }
+      r.forEach(function(p){ var d=document.createElement('div'); d.innerHTML='<b>#'+p.id+'</b> <span></span><small>'+(ob==='views'?p.v+' ko‘rish':ob==='comment_count'?p.cc+' izoh':p.d.slice(0,10))+'</small>'; d.querySelector('span').textContent=p.t; box.appendChild(d); });
+      var ids=r.map(function(p){return p.id;}).join(',');
+      M.forEach(function(m,i){ if(m.join(',')===ids) done[i]=1; });
+      var n=0; w.querySelectorAll('.m10q-mis li').forEach(function(li,i){ li.className=done[i]?'done':''; n+=done[i]; });
+      w.querySelector('.m10q-sc').textContent=n+' / 3'+(n===3?' — ajoyib, siz so‘rovlar ustasisiz!':'');
+    }
+    w.querySelectorAll('select').forEach(function(s){ s.addEventListener('change',run); }); run();
+  })();
+  </script>
+
+  <div class="callout warn"><span class="ct">Diqqat</span><p><code>query_posts()</code> funksiyasini ishlatmang — u asosiy so‘rovni almashtirib, sahifalash (pagination) va shartli teglarni buzadi. Asosiy so‘rovni o‘zgartirish kerak bo‘lsa — <code>pre_get_posts</code> action’i, qo‘shimcha blok kerak bo‘lsa — <code>new WP_Query</code> yoki <code>get_posts()</code>.</p></div>
+
+  <h3>$wpdb: bazaga bevosita murojaat</h3>
+  <p>WP_Query faqat postlar bilan ishlaydi. Statistika, maxsus jadval (masalan, <code>wp_bron</code> — restoran bronlari) yoki murakkab hisobot kerak bo‘lsa, global <code>$wpdb</code> obyekti ishlatiladi. Jadval nomlarini qo‘lda yozmang: <code>$wpdb-&gt;posts</code>, <code>$wpdb-&gt;postmeta</code>, <code>$wpdb-&gt;prefix . 'bron'</code> — prefiks <code>wp_</code> bo‘lmasligi mumkin.</p>
+  <div class="table-wrap"><div class="cap">10.2-jadval. $wpdb metodlari</div>
+  <table><thead><tr><th>Metod</th><th>Nima qaytaradi</th><th>Misol</th></tr></thead><tbody>
+    <tr><td><code>get_results( $sql )</code></td><td>Qatorlar massivi (obyektlar)</td><td>Ro‘yxatlar</td></tr>
+    <tr><td><code>get_row( $sql )</code></td><td>Bitta qator</td><td>Bitta bron</td></tr>
+    <tr><td><code>get_var( $sql )</code></td><td>Bitta qiymat</td><td><code>COUNT(*)</code></td></tr>
+    <tr><td><code>get_col( $sql )</code></td><td>Bitta ustun massivi</td><td>Barcha ID’lar</td></tr>
+    <tr><td><code>insert( $jadval, $data, $format )</code></td><td>Qo‘shilgan qatorlar soni; <code>$wpdb-&gt;insert_id</code></td><td>Yangi bron</td></tr>
+    <tr><td><code>update()</code>, <code>delete()</code></td><td>O‘zgargan qatorlar soni yoki false</td><td>Holatni o‘zgartirish</td></tr>
+    <tr><td><code>prepare( $sql, ...$qiymatlar )</code></td><td>Xavfsiz SQL satri</td><td><code>%s</code>, <code>%d</code>, <code>%f</code></td></tr>
+  </tbody></table></div>
+  <pre class="code"><span class="code-cap">eng ko‘p ko‘rilgan 5 ta maqola — $wpdb bilan</span><span class="tk">global</span> <span class="tn">$wpdb</span>;
+<span class="tn">$limit</span> = <span class="tn">5</span>;
+<span class="tn">$sql</span> = <span class="tn">$wpdb</span>-&gt;<span class="tb">prepare</span>(
+    <span class="ts">"SELECT p.ID, p.post_title, CAST(pm.meta_value AS UNSIGNED) AS views
+       FROM {$wpdb-&gt;posts} p
+       JOIN {$wpdb-&gt;postmeta} pm ON pm.post_id = p.ID AND pm.meta_key = %s
+      WHERE p.post_type = %s AND p.post_status = %s
+      ORDER BY views DESC
+      LIMIT %d"</span>,
+    <span class="ts">'views'</span>, <span class="ts">'post'</span>, <span class="ts">'publish'</span>, <span class="tn">$limit</span>
+);
+<span class="tn">$top</span> = <span class="tn">$wpdb</span>-&gt;<span class="tb">get_results</span>( <span class="tn">$sql</span> );
+<span class="tk">foreach</span> ( <span class="tn">$top</span> <span class="tk">as</span> <span class="tn">$row</span> ) {
+    <span class="tk">echo</span> <span class="tb">esc_html</span>( <span class="tn">$row</span>-&gt;post_title ) . <span class="ts">' — '</span> . (<span class="tk">int</span>) <span class="tn">$row</span>-&gt;views;
+}</pre>
+
+  <h3>SQL laboratoriyasi: WordPress jadvallari</h3>
+  <p>Quyidagi vidjetlarda WordPress jadvallarining soddalashtirilgan nusxasi bor (<code>wp_posts</code>, <code>wp_postmeta</code>, <code>wp_terms</code>, <code>wp_term_taxonomy</code>, <code>wp_term_relationships</code>). Postning kategoriyasi to‘g‘ridan-to‘g‘ri <code>wp_posts</code> da emas — u <b>uchta jadval</b> orqali bog‘lanadi: post → <code>wp_term_relationships</code> → <code>wp_term_taxonomy</code> → <code>wp_terms</code>.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 700 170" role="img" aria-label="Taksonomiya jadvallari bog‘lanishi">
+      <g font-family="JetBrains Mono, monospace" font-size="12">
+        <rect x="10" y="30" width="140" height="100" rx="10" fill="#3858E9" fill-opacity=".10" stroke="#3858E9"/><text x="80" y="50" text-anchor="middle" font-weight="700" fill="#1E3A8A">wp_posts</text><text x="22" y="74" fill="#334155">ID (PK)</text><text x="22" y="92" fill="#334155">post_title</text><text x="22" y="110" fill="#334155">post_status</text>
+        <rect x="185" y="30" width="160" height="100" rx="10" fill="#EA580C" fill-opacity=".10" stroke="#EA580C"/><text x="265" y="50" text-anchor="middle" font-weight="700" fill="#9A3412">wp_term_relationships</text><text x="197" y="74" fill="#334155">object_id → ID</text><text x="197" y="92" fill="#334155">term_taxonomy_id</text>
+        <rect x="380" y="30" width="150" height="100" rx="10" fill="#059669" fill-opacity=".10" stroke="#059669"/><text x="455" y="50" text-anchor="middle" font-weight="700" fill="#065F46">wp_term_taxonomy</text><text x="392" y="74" fill="#334155">term_taxonomy_id</text><text x="392" y="92" fill="#334155">term_id</text><text x="392" y="110" fill="#334155">taxonomy</text>
+        <rect x="565" y="30" width="125" height="100" rx="10" fill="#7C3AED" fill-opacity=".10" stroke="#7C3AED"/><text x="627" y="50" text-anchor="middle" font-weight="700" fill="#5B21B6">wp_terms</text><text x="577" y="74" fill="#334155">term_id</text><text x="577" y="92" fill="#334155">name</text><text x="577" y="110" fill="#334155">slug</text>
+        <path d="M150 74 L185 74 M345 92 L380 74 M530 92 L565 74" stroke="#94A3B8" stroke-width="2"/>
+        <text x="10" y="160" fill="#64748B" font-family="Inter, sans-serif">Ko‘p-ko‘pga (many-to-many): bitta post bir nechta kategoriya/tegda, bitta kategoriyada ko‘p post.</text>
+      </g>
+    </svg>
+    <figcaption><b>10.2-rasm.</b> Post va kategoriya o‘rtasidagi bog‘lanish</figcaption>
+  </figure>
+
+  <div class="w-sql" data-title="1. Oxirgi 3 ta nashr qilingan maqola" data-desc="Faqat post turidagi va publish holatidagi yozuvlarning ID, post_title va post_date ustunlarini sana bo‘yicha kamayish tartibida, 3 tasini chiqaring.">
+  <script type="text/plain" class="baza">
+CREATE TABLE wp_posts (ID INTEGER PRIMARY KEY, post_author INTEGER, post_date TEXT, post_title TEXT, post_status TEXT, post_type TEXT, post_name TEXT, comment_count INTEGER);
+INSERT INTO wp_posts VALUES
+(101,3,'2026-04-10 09:00:00','Andijon «Navbahor»ni mag‘lub etdi','publish','post','andijon-navbahor',34),
+(102,2,'2026-04-11 08:30:00','Dollar kursi: haftalik sharh','publish','post','dollar-kursi',12),
+(103,3,'2026-04-09 15:00:00','Universitetda IT-hakaton','publish','post','it-hakaton',8),
+(104,3,'2026-04-12 18:20:00','Futzal: viloyat chempionati boshlandi','publish','post','futzal-chempionat',5),
+(105,2,'2026-04-08 11:00:00','Payme orqali kommunal to‘lov','publish','post','payme-kommunal',41),
+(106,4,'2026-04-07 10:10:00','Kurash bo‘yicha xalqaro turnir','publish','post','kurash-turnir',9),
+(107,3,'2026-04-12 09:45:00','Grant dasturlari: talabalar uchun','publish','post','grant-dasturlari',22),
+(108,4,'2026-04-05 16:00:00','Boks: yosh iste’dodlar','publish','post','boks-yosh',15),
+(109,4,'2026-04-13 12:00:00','Stadion ta’miri boshlanadi','draft','post','stadion-tamiri',0),
+(110,2,'2026-03-02 10:00:00','Eski e’lon','trash','post','eski-elon',0),
+(201,1,'2025-09-01 10:00:00','Biz haqimizda','publish','page','biz-haqimizda',0),
+(202,1,'2025-09-01 10:05:00','Aloqa','publish','page','aloqa',0);
+  </script>
+  <script type="text/plain" class="kod">
+SELECT ID, post_title, post_date
+FROM wp_posts
+-- WHERE, ORDER BY va LIMIT ni yozing
+;
+  </script>
+  <script type="text/plain" class="yechim">
+SELECT ID, post_title, post_date
+FROM wp_posts
+WHERE post_type = 'post' AND post_status = 'publish'
+ORDER BY post_date DESC
+LIMIT 3;
+  </script></div>
+
+  <div class="w-sql" data-title="2. Sport kategoriyasidagi maqolalar" data-desc="Slug’i sport bo‘lgan kategoriyaga tegishli, nashr qilingan postlarning ID va post_title ini sana bo‘yicha kamayish tartibida chiqaring (4 ta jadvalni JOIN qiling).">
+  <script type="text/plain" class="baza">
+CREATE TABLE wp_posts (ID INTEGER PRIMARY KEY, post_author INTEGER, post_date TEXT, post_title TEXT, post_status TEXT, post_type TEXT, post_name TEXT, comment_count INTEGER);
+INSERT INTO wp_posts VALUES
+(101,3,'2026-04-10 09:00:00','Andijon «Navbahor»ni mag‘lub etdi','publish','post','andijon-navbahor',34),
+(102,2,'2026-04-11 08:30:00','Dollar kursi: haftalik sharh','publish','post','dollar-kursi',12),
+(103,3,'2026-04-09 15:00:00','Universitetda IT-hakaton','publish','post','it-hakaton',8),
+(104,3,'2026-04-12 18:20:00','Futzal: viloyat chempionati boshlandi','publish','post','futzal-chempionat',5),
+(105,2,'2026-04-08 11:00:00','Payme orqali kommunal to‘lov','publish','post','payme-kommunal',41),
+(106,4,'2026-04-07 10:10:00','Kurash bo‘yicha xalqaro turnir','publish','post','kurash-turnir',9),
+(107,3,'2026-04-12 09:45:00','Grant dasturlari: talabalar uchun','publish','post','grant-dasturlari',22),
+(108,4,'2026-04-05 16:00:00','Boks: yosh iste’dodlar','publish','post','boks-yosh',15),
+(109,4,'2026-04-13 12:00:00','Stadion ta’miri boshlanadi','draft','post','stadion-tamiri',0);
+CREATE TABLE wp_terms (term_id INTEGER PRIMARY KEY, name TEXT, slug TEXT);
+INSERT INTO wp_terms VALUES (1,'Sport','sport'),(2,'Iqtisod','iqtisod'),(3,'Ta’lim','talim'),(4,'Andijon','andijon');
+CREATE TABLE wp_term_taxonomy (term_taxonomy_id INTEGER PRIMARY KEY, term_id INTEGER, taxonomy TEXT, count INTEGER);
+INSERT INTO wp_term_taxonomy VALUES (1,1,'category',4),(2,2,'category',2),(3,3,'category',2),(4,4,'post_tag',2);
+CREATE TABLE wp_term_relationships (object_id INTEGER, term_taxonomy_id INTEGER);
+INSERT INTO wp_term_relationships VALUES (101,1),(104,1),(106,1),(108,1),(109,1),(102,2),(105,2),(103,3),(107,3),(101,4),(103,4);
+  </script>
+  <script type="text/plain" class="kod">
+SELECT p.ID, p.post_title
+FROM wp_posts p
+JOIN wp_term_relationships tr ON tr.object_id = p.ID
+-- yana ikkita JOIN va WHERE shartlari
+ORDER BY p.post_date DESC;
+  </script>
+  <script type="text/plain" class="yechim">
+SELECT p.ID, p.post_title
+FROM wp_posts p
+JOIN wp_term_relationships tr ON tr.object_id = p.ID
+JOIN wp_term_taxonomy tt ON tt.term_taxonomy_id = tr.term_taxonomy_id
+JOIN wp_terms t ON t.term_id = tt.term_id
+WHERE tt.taxonomy = 'category' AND t.slug = 'sport'
+  AND p.post_type = 'post' AND p.post_status = 'publish'
+ORDER BY p.post_date DESC;
+  </script></div>
+
+  <div class="w-sql" data-title="3. Ko‘p o‘qilganlar TOP-5" data-desc="wp_postmeta dagi views kaliti bo‘yicha eng ko‘p ko‘rilgan 5 ta nashr qilingan postning post_title va ko‘rishlar sonini (views nomli ustun, son sifatida) chiqaring.">
+  <script type="text/plain" class="baza">
+CREATE TABLE wp_posts (ID INTEGER PRIMARY KEY, post_author INTEGER, post_date TEXT, post_title TEXT, post_status TEXT, post_type TEXT, post_name TEXT, comment_count INTEGER);
+INSERT INTO wp_posts VALUES
+(101,3,'2026-04-10 09:00:00','Andijon «Navbahor»ni mag‘lub etdi','publish','post','andijon-navbahor',34),
+(102,2,'2026-04-11 08:30:00','Dollar kursi: haftalik sharh','publish','post','dollar-kursi',12),
+(103,3,'2026-04-09 15:00:00','Universitetda IT-hakaton','publish','post','it-hakaton',8),
+(104,3,'2026-04-12 18:20:00','Futzal: viloyat chempionati boshlandi','publish','post','futzal-chempionat',5),
+(105,2,'2026-04-08 11:00:00','Payme orqali kommunal to‘lov','publish','post','payme-kommunal',41),
+(106,4,'2026-04-07 10:10:00','Kurash bo‘yicha xalqaro turnir','publish','post','kurash-turnir',9),
+(107,3,'2026-04-12 09:45:00','Grant dasturlari: talabalar uchun','publish','post','grant-dasturlari',22),
+(108,4,'2026-04-05 16:00:00','Boks: yosh iste’dodlar','publish','post','boks-yosh',15),
+(110,2,'2026-03-02 10:00:00','Eski e’lon','trash','post','eski-elon',0);
+CREATE TABLE wp_postmeta (meta_id INTEGER PRIMARY KEY, post_id INTEGER, meta_key TEXT, meta_value TEXT);
+INSERT INTO wp_postmeta (post_id, meta_key, meta_value) VALUES
+(101,'views','5400'),(102,'views','8800'),(103,'views','2300'),(104,'views','1900'),(105,'views','12100'),
+(106,'views','3100'),(107,'views','6700'),(108,'views','4200'),(110,'views','99999'),(101,'_thumbnail_id','501');
+  </script>
+  <script type="text/plain" class="kod">
+SELECT p.post_title, pm.meta_value AS views
+FROM wp_posts p
+JOIN wp_postmeta pm ON pm.post_id = p.ID
+WHERE pm.meta_key = 'views'
+ORDER BY views DESC
+LIMIT 5;
+  </script>
+  <script type="text/plain" class="yechim">
+SELECT p.post_title, CAST(pm.meta_value AS INTEGER) AS views
+FROM wp_posts p
+JOIN wp_postmeta pm ON pm.post_id = p.ID
+WHERE pm.meta_key = 'views' AND p.post_status = 'publish'
+ORDER BY views DESC
+LIMIT 5;
+  </script></div>
+  <div class="callout tip"><span class="ct">Nega boshlang‘ich so‘rov noto‘g‘ri?</span><p>Ikki tuzoq bor. Birinchisi: <code>meta_value</code> — <b>matn</b> ustuni, matn sifatida «9» &gt; «12100» (alifbo tartibi). Shuning uchun WP_Query’da <code>meta_value_num</code>, SQL’da <code>CAST(… AS …)</code> ishlatiladi. Ikkinchisi: savatdagi (<code>trash</code>) maqola ham hisobga kirib ketadi.</p></div>
+</section>
+
+<section class="sec" data-toc="CRUD amallari" data-sub="10.2-mavzu">
+  <h2>Ma’lumotlar bilan ishlash (CRUD)</h2>
+  <p class="lead-p">Har qanday ilova — Instagram, Uzum, kun.uz — ma’lumot ustida to‘rt amal bajaradi: <b>yaratadi, o‘qiydi, yangilaydi, o‘chiradi</b>. WordPress’da har bir amal uchun tayyor, xavfsiz funksiya bor — ular kesh, hook’lar va tekshiruvlarni o‘zi bajaradi.</p>
+
+  <div class="table-wrap"><div class="cap">10.3-jadval. CRUD: SQL va WordPress funksiyalari</div>
+  <table><thead><tr><th>Amal</th><th>SQL</th><th>Postlar uchun</th><th>Meta uchun</th><th>Sozlamalar uchun</th></tr></thead><tbody>
+    <tr><td><b>C</b>reate</td><td><code>INSERT</code></td><td><code>wp_insert_post()</code></td><td><code>add_post_meta()</code></td><td><code>add_option()</code></td></tr>
+    <tr><td><b>R</b>ead</td><td><code>SELECT</code></td><td><code>get_post()</code>, <code>WP_Query</code></td><td><code>get_post_meta()</code></td><td><code>get_option()</code></td></tr>
+    <tr><td><b>U</b>pdate</td><td><code>UPDATE</code></td><td><code>wp_update_post()</code></td><td><code>update_post_meta()</code></td><td><code>update_option()</code></td></tr>
+    <tr><td><b>D</b>elete</td><td><code>DELETE</code></td><td><code>wp_trash_post()</code>, <code>wp_delete_post( $id, true )</code></td><td><code>delete_post_meta()</code></td><td><code>delete_option()</code></td></tr>
+  </tbody></table></div>
+
+  <pre class="code"><span class="code-cap">CRUD — bitta maqolaning hayoti</span><span class="tc">// C — yaratish (qoralama)</span>
+<span class="tn">$id</span> = <span class="tb">wp_insert_post</span>( [
+    <span class="ts">'post_title'</span>   =&gt; <span class="ts">'Andijon yarim marafoni'</span>,
+    <span class="ts">'post_content'</span> =&gt; <span class="ts">'Yakshanba kuni 3 000 dan ortiq yuguruvchi…'</span>,
+    <span class="ts">'post_status'</span>  =&gt; <span class="ts">'draft'</span>,
+    <span class="ts">'post_author'</span>  =&gt; <span class="tn">3</span>,
+    <span class="ts">'post_category'</span> =&gt; [ <span class="tn">1</span> ],          <span class="tc">// Sport</span>
+], <span class="tk">true</span> );                             <span class="tc">// true — xatoda WP_Error qaytaradi</span>
+<span class="tk">if</span> ( <span class="tb">is_wp_error</span>( <span class="tn">$id</span> ) ) { <span class="tk">return</span>; }
+
+<span class="tc">// R — o‘qish</span>
+<span class="tn">$post</span>  = <span class="tb">get_post</span>( <span class="tn">$id</span> );
+<span class="tn">$views</span> = (<span class="tk">int</span>) <span class="tb">get_post_meta</span>( <span class="tn">$id</span>, <span class="ts">'views'</span>, <span class="tk">true</span> );   <span class="tc">// true — bitta qiymat</span>
+
+<span class="tc">// U — yangilash: nashr qilish va ko‘rishlar sonini oshirish</span>
+<span class="tb">wp_update_post</span>( [ <span class="ts">'ID'</span> =&gt; <span class="tn">$id</span>, <span class="ts">'post_status'</span> =&gt; <span class="ts">'publish'</span> ] );
+<span class="tb">update_post_meta</span>( <span class="tn">$id</span>, <span class="ts">'views'</span>, <span class="tn">$views</span> + <span class="tn">1</span> );
+
+<span class="tc">// D — o‘chirish: avval savatga, kerak bo‘lsa butunlay</span>
+<span class="tb">wp_trash_post</span>( <span class="tn">$id</span> );
+<span class="tb">wp_delete_post</span>( <span class="tn">$id</span>, <span class="tk">true</span> );     <span class="tc">// true — savatni chetlab, meta bilan birga o‘chiradi</span></pre>
+
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p><code>wp_insert_post()</code> faqat bitta INSERT emas: u <code>post_name</code> (slug)ni sarlavhadan yasaydi va takrorlanmasligini tekshiradi, sanalarni to‘ldiradi, kategoriyani bog‘laydi, <code>save_post</code> hook’ini chaqiradi (SEO va kesh plaginlari shunga ulangan). Shu sababli postlarni <code>$wpdb-&gt;insert()</code> bilan qo‘shish — yomon g‘oya.</p></div>
+
+  <h3>Maxsus jadval bilan CRUD: restoran bronlari</h3>
+  <p>Ba’zan ma’lumot «post» shakliga sig‘maydi — masalan, restoran saytidagi stol bronlari (sana, vaqt, mehmonlar soni, telefon). Plagin faollashtirilganda o‘z jadvalini yaratadi va <code>$wpdb</code> metodlari bilan ishlaydi:</p>
+  <pre class="code"><span class="code-cap">bron-plagini.php</span><span class="tb">register_activation_hook</span>( <span class="tk">__FILE__</span>, <span class="tk">function</span> () {
+    <span class="tk">global</span> <span class="tn">$wpdb</span>;
+    <span class="tn">$t</span> = <span class="tn">$wpdb</span>-&gt;prefix . <span class="ts">'bron'</span>;
+    <span class="tk">require_once</span> ABSPATH . <span class="ts">'wp-admin/includes/upgrade.php'</span>;
+    <span class="tb">dbDelta</span>( <span class="ts">"CREATE TABLE $t (
+        id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+        ism VARCHAR(100) NOT NULL,
+        telefon VARCHAR(20) NOT NULL,
+        sana DATETIME NOT NULL,
+        mehmon TINYINT UNSIGNED NOT NULL,
+        holat VARCHAR(20) NOT NULL DEFAULT 'yangi',
+        PRIMARY KEY  (id)
+    ) {$wpdb-&gt;get_charset_collate()};"</span> );
+} );
+
+<span class="tc">// Create — formatlar: %s satr, %d son</span>
+<span class="tn">$wpdb</span>-&gt;<span class="tb">insert</span>( <span class="tn">$wpdb</span>-&gt;prefix . <span class="ts">'bron'</span>,
+    [ <span class="ts">'ism'</span> =&gt; <span class="tn">$ism</span>, <span class="ts">'telefon'</span> =&gt; <span class="tn">$tel</span>, <span class="ts">'sana'</span> =&gt; <span class="tn">$sana</span>, <span class="ts">'mehmon'</span> =&gt; <span class="tn">$n</span> ],
+    [ <span class="ts">'%s'</span>, <span class="ts">'%s'</span>, <span class="ts">'%s'</span>, <span class="ts">'%d'</span> ] );
+<span class="tc">// Update</span>
+<span class="tn">$wpdb</span>-&gt;<span class="tb">update</span>( <span class="tn">$wpdb</span>-&gt;prefix . <span class="ts">'bron'</span>, [ <span class="ts">'holat'</span> =&gt; <span class="ts">'tasdiqlandi'</span> ], [ <span class="ts">'id'</span> =&gt; <span class="tn">$bron_id</span> ], [ <span class="ts">'%s'</span> ], [ <span class="ts">'%d'</span> ] );
+<span class="tc">// Delete</span>
+<span class="tn">$wpdb</span>-&gt;<span class="tb">delete</span>( <span class="tn">$wpdb</span>-&gt;prefix . <span class="ts">'bron'</span>, [ <span class="ts">'id'</span> =&gt; <span class="tn">$bron_id</span> ], [ <span class="ts">'%d'</span> ] );</pre>
+  <div class="callout note"><span class="ct">dbDelta qoidalari</span><p><code>dbDelta()</code> jadvalni yaratadi yoki mavjudini yangilaydi, lekin sintaksisga talabchan: har bir ustun alohida qatorda, <code>PRIMARY KEY</code> dan keyin <b>ikkita</b> bo‘sh joy, <code>KEY</code> so‘zi bilan indekslar.</p></div>
+
+  <h3>SQL’da CRUD: o‘zingiz bajaring</h3>
+  <div class="w-sql" data-title="4. Create: yangi qoralama qo‘shing" data-tekshir="SELECT post_author, post_title, post_status, post_type, post_name FROM wp_posts WHERE post_name = 'andijon-yarim-marafoni'" data-desc="Muallifi 3 bo‘lgan, sarlavhasi «Andijon yarim marafoni», holati draft, turi post, slug’i andijon-yarim-marafoni, sanasi 2026-04-14 10:00:00, izohlar soni 0 bo‘lgan yozuv qo‘shing.">
+  <script type="text/plain" class="baza">
+CREATE TABLE wp_posts (ID INTEGER PRIMARY KEY, post_author INTEGER, post_date TEXT, post_title TEXT, post_status TEXT, post_type TEXT, post_name TEXT, comment_count INTEGER);
+INSERT INTO wp_posts VALUES
+(101,3,'2026-04-10 09:00:00','Andijon «Navbahor»ni mag‘lub etdi','publish','post','andijon-navbahor',34),
+(102,2,'2026-04-11 08:30:00','Dollar kursi: haftalik sharh','publish','post','dollar-kursi',12);
+  </script>
+  <script type="text/plain" class="kod">
+INSERT INTO wp_posts (post_author, post_date, post_title, post_status, post_type, post_name, comment_count)
+VALUES ( /* qiymatlarni yozing */ );
+SELECT * FROM wp_posts;
+  </script>
+  <script type="text/plain" class="yechim">
+INSERT INTO wp_posts (post_author, post_date, post_title, post_status, post_type, post_name, comment_count)
+VALUES (3, '2026-04-14 10:00:00', 'Andijon yarim marafoni', 'draft', 'post', 'andijon-yarim-marafoni', 0);
+SELECT * FROM wp_posts;
+  </script></div>
+
+  <div class="w-sql" data-title="5. Update: qoralamani nashr qiling" data-tekshir="SELECT ID, post_status, post_date FROM wp_posts ORDER BY ID" data-desc="109-ID li qoralamani publish holatiga o‘tkazing va post_date ni '2026-04-14 08:00:00' qiling. Boshqa yozuvlar o‘zgarmasin (WHERE ni unutmang!).">
+  <script type="text/plain" class="baza">
+CREATE TABLE wp_posts (ID INTEGER PRIMARY KEY, post_author INTEGER, post_date TEXT, post_title TEXT, post_status TEXT, post_type TEXT, post_name TEXT, comment_count INTEGER);
+INSERT INTO wp_posts VALUES
+(104,3,'2026-04-12 18:20:00','Futzal: viloyat chempionati boshlandi','publish','post','futzal-chempionat',5),
+(108,4,'2026-04-05 16:00:00','Boks: yosh iste’dodlar','publish','post','boks-yosh',15),
+(109,4,'2026-04-13 12:00:00','Stadion ta’miri boshlanadi','draft','post','stadion-tamiri',0),
+(111,4,'2026-04-13 13:00:00','Yengil atletika: reja','draft','post','yengil-atletika',0);
+  </script>
+  <script type="text/plain" class="kod">
+UPDATE wp_posts
+SET post_status = 'publish';
+SELECT ID, post_title, post_status, post_date FROM wp_posts;
+  </script>
+  <script type="text/plain" class="yechim">
+UPDATE wp_posts
+SET post_status = 'publish', post_date = '2026-04-14 08:00:00'
+WHERE ID = 109;
+SELECT ID, post_title, post_status, post_date FROM wp_posts;
+  </script></div>
+
+  <div class="w-sql" data-title="6. Delete: savatni tozalang" data-tekshir="SELECT (SELECT COUNT(*) FROM wp_posts), (SELECT COUNT(*) FROM wp_postmeta), (SELECT group_concat(ID) FROM wp_posts)" data-desc="Holati trash bo‘lgan barcha postlarni va ularning metama’lumotlarini o‘chiring. Diqqat: avval meta, keyin post (aks holda qaysi meta kimniki ekanini bilib bo‘lmay qoladi).">
+  <script type="text/plain" class="baza">
+CREATE TABLE wp_posts (ID INTEGER PRIMARY KEY, post_title TEXT, post_status TEXT, post_type TEXT);
+INSERT INTO wp_posts VALUES (101,'Andijon «Navbahor»ni mag‘lub etdi','publish','post'),(110,'Eski e’lon','trash','post'),(112,'Takroriy maqola','trash','post'),(113,'Yangi qoralama','draft','post');
+CREATE TABLE wp_postmeta (meta_id INTEGER PRIMARY KEY, post_id INTEGER, meta_key TEXT, meta_value TEXT);
+INSERT INTO wp_postmeta (post_id, meta_key, meta_value) VALUES (101,'views','5400'),(110,'views','10'),(110,'_wp_trash_meta_status','publish'),(112,'_wp_trash_meta_status','draft'),(113,'_edit_lock','1713000000:4');
+  </script>
+  <script type="text/plain" class="kod">
+-- 1) metani o‘chiring
+-- 2) postlarni o‘chiring
+SELECT * FROM wp_posts;
+  </script>
+  <script type="text/plain" class="yechim">
+DELETE FROM wp_postmeta WHERE post_id IN (SELECT ID FROM wp_posts WHERE post_status = 'trash');
+DELETE FROM wp_posts WHERE post_status = 'trash';
+SELECT * FROM wp_posts;
+  </script></div>
+
+  <div class="w-match" data-title="Vazifa → WordPress funksiyasi"><script type="application/json">
+  [["Yangi maqola yaratish","<code>wp_insert_post()</code>"],["Maqolaga «narx» maydonini yozish yoki yangilash","<code>update_post_meta()</code>"],["Sayt nomini o‘qish","<code>get_option( 'blogname' )</code>"],["Maqolani savatga yuborish","<code>wp_trash_post()</code>"],["Maxsus jadvalga qator qo‘shish","<code>$wpdb-&gt;insert()</code>"],["Maxsus jadvalni yaratish/yangilash","<code>dbDelta()</code>"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Actions va filters" data-sub="10.3-mavzu">
+  <h2>WordPress hook’lari (actions va filters)</h2>
+  <p class="lead-p">WordPress yadrosi (core) fayllarini hech qachon o‘zgartirmaysiz — yangilanishda hammasi o‘chib ketadi. Buning o‘rniga yadro sizga yuzlab <b>ulanish nuqtalari</b> qoldirgan: «hozir sahifa sarlavhasi chiqadi — o‘zgartirmoqchimisiz?», «hozir maqola saqlandi — biror ish qilasizmi?». Bu nuqtalar — <b>hook’lar</b>.</p>
+
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">Action — «voqea bo‘ldi, ish qil»</h4>
+      <p style="margin:0 0 8px">Yadro <code>do_action( 'hook_nomi' )</code> ni chaqiradi; siz <code>add_action()</code> bilan ulanasiz. Funksiya hech narsa qaytarmaydi.</p>
+      <pre class="code"><span class="tb">add_action</span>( <span class="ts">'init'</span>, <span class="ts">'andijon_cpt'</span> );
+<span class="tk">function</span> <span class="tb">andijon_cpt</span>() {
+    <span class="tb">register_post_type</span>( <span class="ts">'event'</span>, [
+        <span class="ts">'label'</span>  =&gt; <span class="ts">'Tadbirlar'</span>,
+        <span class="ts">'public'</span> =&gt; <span class="tk">true</span>,
+    ] );
+}</pre></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent-2)">Filter — «qiymatni ol, o‘zgartir, qaytar»</h4>
+      <p style="margin:0 0 8px">Yadro <code>apply_filters( 'hook_nomi', $qiymat )</code> ni chaqiradi; siz <code>add_filter()</code> bilan ulanasiz. Funksiya <b>albatta</b> qiymat qaytaradi.</p>
+      <pre class="code"><span class="tb">add_filter</span>( <span class="ts">'the_content'</span>, <span class="ts">'oqish_vaqti'</span>, <span class="tn">10</span> );
+<span class="tk">function</span> <span class="tb">oqish_vaqti</span>( <span class="tn">$matn</span> ) {
+    <span class="tn">$soz</span> = <span class="tb">str_word_count</span>( <span class="tb">wp_strip_all_tags</span>( <span class="tn">$matn</span> ) );
+    <span class="tn">$daq</span> = <span class="tb">max</span>( <span class="tn">1</span>, <span class="tb">ceil</span>( <span class="tn">$soz</span> / <span class="tn">200</span> ) );
+    <span class="tk">return</span> <span class="ts">"&lt;p&gt;O‘qish vaqti: $daq daqiqa&lt;/p&gt;"</span> . <span class="tn">$matn</span>;
+}</pre></div>
+  </div>
+
+  <div class="table-wrap"><div class="cap">10.4-jadval. add_action / add_filter parametrlari</div>
+  <table><thead><tr><th>Parametr</th><th>Ma’nosi</th><th>Sukut</th></tr></thead><tbody>
+    <tr><td><code>$hook_name</code></td><td>Hook nomi: <code>'init'</code>, <code>'the_content'</code></td><td>—</td></tr>
+    <tr><td><code>$callback</code></td><td>Funksiya nomi, anonim funksiya yoki <code>[ $obyekt, 'metod' ]</code></td><td>—</td></tr>
+    <tr><td><code>$priority</code></td><td>Tartib: kichik son oldin bajariladi; teng bo‘lsa — qo‘shilish tartibida</td><td><code>10</code></td></tr>
+    <tr><td><code>$accepted_args</code></td><td>Funksiya nechta argument qabul qiladi</td><td><code>1</code></td></tr>
+  </tbody></table></div>
+
+  <h3>Sahifa yuklanishida hook’lar tartibi</h3>
+  <p>Brauzer sahifani so‘raganda WordPress hook’larni qat’iy tartibda «otadi». Funksiyani to‘g‘ri hook’ga ulash muhim: masalan, kontent turini <code>init</code> da ro‘yxatdan o‘tkazish kerak — <code>wp_head</code> da juda kech (so‘rov allaqachon tahlil qilingan, <code>/tadbir/</code> manzili 404 beradi).</p>
+  <div class="w-order" data-title="Hook’larni bajarilish tartibida joylang" data-desc="Oddiy (frontend) sahifa so‘ralganda asosiy action’lar qaysi tartibda bajariladi?"><script type="application/json">
+  ["<code>plugins_loaded</code> — barcha plaginlar yuklandi","<code>after_setup_theme</code> — mavzu functions.php yuklandi","<code>init</code> — CPT, taksonomiya, shortcode ro‘yxati","<code>wp_loaded</code> — WordPress to‘liq tayyor","<code>template_redirect</code> — shablon tanlanishidan oldin","<code>wp_head</code> — &lt;head&gt; ichiga chiqish","<code>wp_footer</code> — &lt;/body&gt; oldidan","<code>shutdown</code> — PHP ishini tugatishidan oldin"]
+  </script></div>
+
+  <h3>Simulyator: hook’lar ustaxonasi</h3>
+  <p>Quyida plaginingizdagi oltita funksiya. Har birini kerakli <b>hook</b>ka ulang, <b>priority</b> ni sozlang va «Sahifani yuklash» tugmasini bosing — WordPress hook’larni tartib bilan otadi, jurnal yoziladi, pastda tayyor sahifa chiqadi. Missiyalarni bajaring.</p>
+
+  <div class="card" id="m10-hook">
+    <style>
+      #m10-hook table{width:100%;border-collapse:collapse;font-size:.85rem}
+      #m10-hook td,#m10-hook th{padding:6px;border-bottom:1px solid var(--line);text-align:left}
+      #m10-hook select,#m10-hook input[type=number]{font:inherit;font-size:.82rem;padding:3px 5px;border-radius:6px;border:1px solid var(--line-2);background:var(--surface);color:var(--text)}
+      #m10-hook input[type=number]{width:60px}
+      #m10-hook .m10h-tl{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}
+      #m10-hook .m10h-tl span{font:600 .74rem var(--f-mono);padding:4px 8px;border-radius:999px;border:1px solid var(--line-2);transition:.2s}
+      #m10-hook .m10h-tl span.f{border-style:dashed}
+      #m10-hook .m10h-tl span.on{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+      #m10-hook .m10h-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+      @media (max-width:760px){#m10-hook .m10h-2{grid-template-columns:1fr}}
+      #m10-hook .m10h-log{font-family:var(--f-mono);font-size:.75rem;background:var(--code-bg);color:#cbd5e1;border-radius:8px;padding:8px;height:210px;overflow:auto;white-space:pre-wrap}
+      #m10-hook .m10h-log .w{color:#FBBF24}#m10-hook .m10h-log .g{color:#34D399}
+      #m10-hook .m10h-page{border:1px solid var(--line-2);border-radius:10px;padding:10px 12px;background:var(--surface);min-height:210px;font-size:.9rem}
+      #m10-hook .m10h-page h3{margin:.2em 0 .4em}
+      #m10-hook .m10h-page .rt{color:var(--muted);font-size:.8rem}
+      #m10-hook .m10h-page .sh{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:999px;background:#229ED9;color:#fff;font-size:.78rem}
+      #m10-hook .m10h-mis li.done{color:var(--ok)}#m10-hook .m10h-mis li.done:before{content:"✓ "}
+    </style>
+    <h4 style="margin-top:0">:ik-asbob: Hook’lar ustaxonasi</h4>
+    <div class="table-wrap"><table><thead><tr><th>Yoq.</th><th>Funksiya</th><th>Turi</th><th>Hook</th><th>Priority</th></tr></thead><tbody class="m10h-tb"></tbody></table></div>
+    <div class="row" style="margin-top:8px"><button type="button" class="btn sm primary m10h-go">Sahifani yuklash</button></div>
+    <div class="m10h-tl"></div>
+    <div class="m10h-2"><div class="m10h-log">Jurnal: «Sahifani yuklash» tugmasini bosing</div><div class="m10h-page"><span style="color:var(--muted)">Sahifa hali yuklanmagan</span></div></div>
+    <div class="m10h-mis" style="margin-top:10px"><b>:ik-maqsad: Missiyalar</b> <span class="m10h-sc" style="font-family:var(--f-mono);color:var(--accent)"></span><ol style="margin:4px 0 0">
+      <li>«Tadbirlar» kontent turi to‘g‘ri hook’da ro‘yxatdan o‘tsin (menyuda paydo bo‘lsin)</li>
+      <li>Maqola matnida avval «O‘qish vaqti», oxirida «Ulashish» tugmasi chiqsin (ustuvorlik bilan!)</li>
+      <li>Sarlavha katta harflarda chiqsin</li>
+      <li>Uslublar fayli (style.css) &lt;head&gt; ichida ulansin</li></ol></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m10-hook'); if(!w) return;
+    var ACT=['plugins_loaded','after_setup_theme','init','wp_loaded','template_redirect','wp_enqueue_scripts','wp_head','wp_footer','shutdown'];
+    var FIL=['the_title','the_content'];
+    var ORDER=['plugins_loaded','after_setup_theme','init','wp_loaded','template_redirect','wp_enqueue_scripts','wp_head','the_title','the_content','wp_footer','shutdown'];
+    var CB=[{n:'tadbir_cpt',t:'action',h:'wp_head',p:10,on:true},
+            {n:'oqish_vaqti',t:'filter',h:'the_content',p:20,on:true},
+            {n:'ulashish_tugmalari',t:'filter',h:'the_content',p:10,on:true},
+            {n:'sarlavha_katta',t:'filter',h:'the_title',p:10,on:false},
+            {n:'uslublarni_ulash',t:'action',h:'wp_footer',p:10,on:true},
+            {n:'futer_matni',t:'action',h:'wp_footer',p:10,on:true}];
+    var done=[0,0,0,0], tb=w.querySelector('.m10h-tb'), log=w.querySelector('.m10h-log'), page=w.querySelector('.m10h-page'), tl=w.querySelector('.m10h-tl');
+    ORDER.forEach(function(h){ var s=document.createElement('span'); s.textContent=h; if(FIL.indexOf(h)>-1) s.className='f'; s.title=FIL.indexOf(h)>-1?'filter':'action'; tl.appendChild(s); });
+    CB.forEach(function(c){
+      var tr=document.createElement('tr'), list=c.t==='action'?ACT:FIL, o='';
+      list.forEach(function(h){ o+='<option'+(h===c.h?' selected':'')+'>'+h+'</option>'; });
+      tr.innerHTML='<td><input type="checkbox"'+(c.on?' checked':'')+' aria-label="yoqish"></td><td><code>'+c.n+'()</code></td><td>'+c.t+'</td><td><select aria-label="hook">'+o+'</select></td><td><input type="number" min="1" max="999" value="'+c.p+'" aria-label="priority"></td>';
+      tr.querySelector('input[type=checkbox]').addEventListener('change',function(e){ c.on=e.target.checked; });
+      tr.querySelector('select').addEventListener('change',function(e){ c.h=e.target.value; });
+      tr.querySelector('input[type=number]').addEventListener('input',function(e){ c.p=parseInt(e.target.value,10)||10; });
+      tb.appendChild(tr);
+    });
+    function L(s,cls){ log.innerHTML+=(cls?'<span class="'+cls+'">':'')+s.replace(/</g,'&lt;')+(cls?'</span>':'')+'\n'; log.scrollTop=1e5; }
+    w.querySelector('.m10h-go').addEventListener('click',function(){
+      log.innerHTML=''; var chips=tl.querySelectorAll('span'); chips.forEach(function(s){ s.classList.remove('on'); });
+      var st={cpt:false,cptLate:false,css:false,title:'Navro‘z konserti: chiptalar sotuvda',content:'<p>Konsert 21-mart kuni Bobur maydonida bo‘lib o‘tadi…</p>',footer:''};
+      ORDER.forEach(function(h,i){
+        setTimeout(function(){
+          chips[i].classList.add('on');
+          var cbs=CB.filter(function(c){ return c.on&&c.h===h; }).map(function(c,k){ return {c:c,k:CB.indexOf(c)}; });
+          cbs.sort(function(a,b){ return a.c.p-b.c.p||a.k-b.k; });
+          L((FIL.indexOf(h)>-1?'apply_filters':'do_action')+"( '"+h+"' )"+(cbs.length?'':'  — ulangan funksiya yo‘q'));
+          cbs.forEach(function(x){
+            var c=x.c; L('   → '+c.n+'()  [priority '+c.p+']','g');
+            if(c.n==='tadbir_cpt'){ if(h==='init'){ st.cpt=true; } else if(ACT.indexOf(h)>ACT.indexOf('init')){ st.cptLate=true; L('     ! kech: so‘rov allaqachon tahlil qilingan — /tadbir/ 404, menyu chiqmaydi','w'); } else { L('     ! juda erta: register_post_type() init yoki undan keyin chaqirilishi kerak','w'); } }
+            if(c.n==='oqish_vaqti'){ if(h==='the_content') st.content+='<p class="rt">O‘qish vaqti: 1 daqiqa</p>'; }
+            if(c.n==='ulashish_tugmalari'){ if(h==='the_content') st.content+='<span class="sh">Telegram’da ulashish</span>'; }
+            if(c.n==='sarlavha_katta'){ if(h==='the_title') st.title=st.title.toUpperCase(); }
+            if(c.n==='uslublarni_ulash'){ if(h==='wp_enqueue_scripts') { st.css=true; L('     wp_enqueue_style( \'andijon\', …/style.css ) — wp_head’da chiqadi'); } else { L('     ! wp_enqueue_scripts dan tashqarida — fayl <head>ga tushmaydi','w'); } }
+            if(c.n==='futer_matni'){ st.footer='© 2026 Andijon Yangiliklari'; }
+          });
+          if(i===ORDER.length-1) finish(st);
+        }, 160*i);
+      });
+    });
+    function finish(s){
+      page.innerHTML='<div style="font-size:.75rem;color:var(--muted)">'+(s.css?'style.css ulangan ✓':'style.css yo‘q — sahifa «yalang‘och»')+' · menyu: '+(s.cpt?'Maqolalar, Sahifalar, <b>Tadbirlar</b>':'Maqolalar, Sahifalar')+'</div><h3></h3>'+s.content+'<div style="margin-top:10px;font-size:.75rem;color:var(--muted)">'+s.footer+'</div>';
+      page.querySelector('h3').textContent=s.title;
+      if(!s.css){ page.style.fontFamily='Times New Roman,serif'; } else { page.style.fontFamily=''; }
+      var c=s.content, a=c.indexOf('O‘qish vaqti'), b=c.indexOf('Telegram');
+      done=[s.cpt?1:0,(a>-1&&b>-1&&a<b)?1:0,s.title===s.title.toUpperCase()?1:0,s.css?1:0];
+      var n=0; w.querySelectorAll('.m10h-mis li').forEach(function(li,i){ li.className=done[i]?'done':''; n+=done[i]; });
+      w.querySelector('.m10h-sc').textContent=n+' / 4'+(n===4?' — hook’lar sizga bo‘ysunadi!':'');
+      L('— sahifa tayyor —','g');
+    }
+  })();
+  </script>
+
+  <h3>Eng ko‘p ishlatiladigan hook’lar</h3>
+  <div class="table-wrap"><div class="cap">10.5-jadval. Foydali hook’lar</div>
+  <table><thead><tr><th>Hook</th><th>Turi</th><th>Nima uchun</th></tr></thead><tbody>
+    <tr><td><code>init</code></td><td>action</td><td>CPT, taksonomiya, shortcode ro‘yxatdan o‘tkazish</td></tr>
+    <tr><td><code>wp_enqueue_scripts</code></td><td>action</td><td>CSS/JS fayllarni to‘g‘ri ulash</td></tr>
+    <tr><td><code>save_post</code></td><td>action</td><td>Maqola saqlanganda: meta saqlash, keshni tozalash, Telegram kanalga yuborish</td></tr>
+    <tr><td><code>admin_menu</code></td><td>action</td><td>Admin panelga o‘z menyu sahifangizni qo‘shish</td></tr>
+    <tr><td><code>pre_get_posts</code></td><td>action</td><td>Asosiy so‘rovni o‘zgartirish (masalan, bosh sahifada 12 ta post)</td></tr>
+    <tr><td><code>the_content</code>, <code>the_title</code></td><td>filter</td><td>Matn va sarlavhani chiqishdan oldin o‘zgartirish</td></tr>
+    <tr><td><code>excerpt_length</code></td><td>filter</td><td>Qisqa tavsif uzunligi (so‘zlarda)</td></tr>
+    <tr><td><code>login_redirect</code></td><td>filter</td><td>Kirgandan keyin qaysi sahifaga yo‘naltirish</td></tr>
+  </tbody></table></div>
+
+  <h3>Filtrlar zanjirini Python’da yozamiz</h3>
+  <p>WordPress ichida <code>apply_filters()</code> nima qiladi? Shu hook’ga ulangan funksiyalarni <b>priority bo‘yicha</b> (teng bo‘lsa — qo‘shilish tartibida) saralaydi va qiymatni birining natijasini keyingisiga uzatib boradi. Shu mantiqni Python’da tiklang.</p>
+  <div class="w-py" data-title="Mini apply_filters()" data-stdin="Yangilik" data-desc="apply_filters funksiyasini yozing. Kiritilgan matn uchun avval the_content, keyin the_title natijasi chiqadi. Kutilgan: «Yangilik | O‘qish: 1 daq | Ulashish» va «YANGILIK».">
+  <script type="text/plain" class="kod">
+FILTRLAR = []   # (hook, priority, tartib_raqami, funksiya)
+
+def add_filter(hook, func, priority=10):
+    FILTRLAR.append((hook, priority, len(FILTRLAR), func))
+
+def apply_filters(hook, qiymat):
+    # TODO: shu hook'dagi funksiyalarni priority bo'yicha saralab,
+    # qiymatni ketma-ket o'tkazing
+    return qiymat
+
+def oqish_vaqti(m): return m + " | O‘qish: 1 daq"
+def ulashish(m):    return m + " | Ulashish"
+def katta(m):       return m.upper()
+def tozala(m):      return m.strip()
+
+add_filter("the_content", ulashish, 20)
+add_filter("the_content", oqish_vaqti)      # priority 10
+add_filter("the_content", tozala, 5)
+add_filter("the_title", katta)
+
+matn = input()
+print(apply_filters("the_content", matn))
+print(apply_filters("the_title", matn))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Yangilik","out":"Yangilik | O‘qish: 1 daq | Ulashish\nYANGILIK"},{"in":"Andijon sport","out":"Andijon sport | O‘qish: 1 daq | Ulashish\nANDIJON SPORT"},{"in":"Kurash","out":"Kurash | O‘qish: 1 daq | Ulashish\nKURASH"}]</script>
+  <script type="text/plain" class="yechim">
+FILTRLAR = []   # (hook, priority, tartib_raqami, funksiya)
+
+def add_filter(hook, func, priority=10):
+    FILTRLAR.append((hook, priority, len(FILTRLAR), func))
+
+def apply_filters(hook, qiymat):
+    mos = [f for f in FILTRLAR if f[0] == hook]
+    mos.sort(key=lambda f: (f[1], f[2]))
+    for f in mos:
+        qiymat = f[3](qiymat)
+    return qiymat
+
+def oqish_vaqti(m): return m + " | O‘qish: 1 daq"
+def ulashish(m):    return m + " | Ulashish"
+def katta(m):       return m.upper()
+def tozala(m):      return m.strip()
+
+add_filter("the_content", ulashish, 20)
+add_filter("the_content", oqish_vaqti)      # priority 10
+add_filter("the_content", tozala, 5)
+add_filter("the_title", katta)
+
+matn = input()
+print(apply_filters("the_content", matn))
+print(apply_filters("the_title", matn))
+  </script></div>
+
+  <div class="callout warn"><span class="ct">Filtrdagi eng qimmat xato</span><p>Filtr funksiyasi qiymatni <b>qaytarmasa</b> (<code>return</code> unutilsa), PHP <code>null</code> qaytaradi — va saytdagi barcha maqolalar matni bo‘sh bo‘lib qoladi. Filtr ichida <code>echo</code> qilish ham xato: matn sahifaning noto‘g‘ri joyida chiqadi.</p></div>
+
+  <div class="w-tf" data-title="Tez tekshiruv: hook’lar"><script type="application/json">
+  [{"s":"Priority 5 bo‘lgan funksiya priority 10 bo‘lgandan oldin bajariladi.","a":true,"e":"Kichik son — oldin."},
+   {"s":"Action funksiyasi albatta qiymat qaytarishi kerak.","a":false,"e":"Qaytarish shart — filtrda. Action qaytargan qiymat e’tiborsiz qoladi."},
+   {"s":"<code>register_post_type()</code> ni <code>init</code> hook’iga ulash tavsiya etiladi.","a":true,"e":"Hujjatlarda aynan shunday ko‘rsatilgan."},
+   {"s":"Funksiya 2 ta argument olishi uchun add_filter’ning 4-parametri 2 bo‘lishi kerak.","a":true,"e":"$accepted_args sukut bo‘yicha 1."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Joomla va Drupal API" data-sub="10.4-mavzu">
+  <h2>Joomla va Drupal da API</h2>
+  <p class="lead-p">Uchala CMS ham PHP’da yozilgan va MySQL/MariaDB bilan ishlay oladi, lekin bazaga murojaat va kengaytirish «falsafasi» har xil. WordPress — funksiyalar va hook’lar; Joomla — MVC komponentlari va so‘rov quruvchisi (query builder); Drupal — Symfony asosidagi servislar, Entity API va event’lar.</p>
+
+  <div class="tabs">
+    <div class="tab" data-label="Joomla">
+      <p>Joomla 4/5’da baza obyekti DI konteyneridan olinadi va so‘rov <b>zanjirli metodlar</b> bilan quriladi. Jadval nomidagi <code>#__</code> avtomatik ravishda sayt prefiksiga almashtiriladi (WordPress’dagi <code>$wpdb-&gt;prefix</code> kabi).</p>
+      <pre class="code"><span class="code-cap">Joomla: oxirgi 5 ta nashr qilingan maqola</span><span class="tk">use</span> Joomla\CMS\Factory;
+<span class="tk">use</span> Joomla\Database\DatabaseInterface;
+
+<span class="tn">$db</span>    = Factory::<span class="tb">getContainer</span>()-&gt;<span class="tb">get</span>( DatabaseInterface::<span class="tk">class</span> );
+<span class="tn">$query</span> = <span class="tn">$db</span>-&gt;<span class="tb">getQuery</span>( <span class="tk">true</span> )
+    -&gt;<span class="tb">select</span>( <span class="tn">$db</span>-&gt;<span class="tb">quoteName</span>( [ <span class="ts">'id'</span>, <span class="ts">'title'</span>, <span class="ts">'created'</span> ] ) )
+    -&gt;<span class="tb">from</span>( <span class="tn">$db</span>-&gt;<span class="tb">quoteName</span>( <span class="ts">'#__content'</span> ) )
+    -&gt;<span class="tb">where</span>( <span class="tn">$db</span>-&gt;<span class="tb">quoteName</span>( <span class="ts">'state'</span> ) . <span class="ts">' = :state'</span> )
+    -&gt;<span class="tb">bind</span>( <span class="ts">':state'</span>, <span class="tn">$state</span> )      <span class="tc">// $state = 1 (nashr qilingan)</span>
+    -&gt;<span class="tb">order</span>( <span class="tn">$db</span>-&gt;<span class="tb">quoteName</span>( <span class="ts">'created'</span> ) . <span class="ts">' DESC'</span> )
+    -&gt;<span class="tb">setLimit</span>( <span class="tn">5</span> );
+<span class="tn">$items</span> = <span class="tn">$db</span>-&gt;<span class="tb">setQuery</span>( <span class="tn">$query</span> )-&gt;<span class="tb">loadObjectList</span>();</pre>
+      <p>Kengaytirish uchun Joomla’da <b>plaginlar voqealarga (events)</b> obuna bo‘ladi: masalan, <code>onContentPrepare</code> — maqola matnini chiqishdan oldin o‘zgartirish (WordPress’dagi <code>the_content</code> filtriga o‘xshash), <code>onContentAfterSave</code> — saqlangandan keyin (≈ <code>save_post</code>). Joomla 4’dan boshlab yadroda REST uslubidagi <b>Web Services API</b> ham bor (<code>/api/index.php/v1/content/articles</code>, token bilan).</p>
+    </div>
+    <div class="tab" data-label="Drupal">
+      <p>Drupal’da kontent birliklari — <b>entity</b>lar (node, user, taxonomy_term). Ularga <b>Entity API</b> orqali murojaat qilish tavsiya etiladi, bevosita SQL esa <b>Database API</b> (so‘rov quruvchi) bilan yoziladi.</p>
+      <pre class="code"><span class="code-cap">Drupal: entityQuery va Database API</span><span class="tc">// Entity API: nashr qilingan oxirgi 5 ta «article»</span>
+<span class="tn">$nids</span> = \Drupal::<span class="tb">entityQuery</span>( <span class="ts">'node'</span> )
+    -&gt;<span class="tb">condition</span>( <span class="ts">'type'</span>, <span class="ts">'article'</span> )
+    -&gt;<span class="tb">condition</span>( <span class="ts">'status'</span>, <span class="tn">1</span> )
+    -&gt;<span class="tb">sort</span>( <span class="ts">'created'</span>, <span class="ts">'DESC'</span> )
+    -&gt;<span class="tb">range</span>( <span class="tn">0</span>, <span class="tn">5</span> )
+    -&gt;<span class="tb">accessCheck</span>( <span class="tk">TRUE</span> )          <span class="tc">// foydalanuvchi huquqlarini hisobga olish</span>
+    -&gt;<span class="tb">execute</span>();
+<span class="tn">$nodes</span> = \Drupal::<span class="tb">entityTypeManager</span>()-&gt;<span class="tb">getStorage</span>( <span class="ts">'node'</span> )-&gt;<span class="tb">loadMultiple</span>( <span class="tn">$nids</span> );
+
+<span class="tc">// Database API: bevosita jadval bilan</span>
+<span class="tn">$rows</span> = \Drupal::<span class="tb">database</span>()-&gt;<span class="tb">select</span>( <span class="ts">'node_field_data'</span>, <span class="ts">'n'</span> )
+    -&gt;<span class="tb">fields</span>( <span class="ts">'n'</span>, [ <span class="ts">'nid'</span>, <span class="ts">'title'</span> ] )
+    -&gt;<span class="tb">condition</span>( <span class="ts">'n.status'</span>, <span class="tn">1</span> )
+    -&gt;<span class="tb">execute</span>()-&gt;<span class="tb">fetchAll</span>();</pre>
+      <p>Drupal’da kengaytirish uchun <b>hook’lar</b> (modul nomi bilan boshlanadigan funksiyalar: <code>mymodule_node_presave()</code>, <code>mymodule_form_alter()</code>) va Symfony uslubidagi <b>event subscriber</b>lar ishlatiladi. Yadroda <b>JSON:API</b> moduli bor — kontentni REST orqali tashqi ilovalarga beradi.</p>
+    </div>
+  </div>
+
+  <div class="table-wrap"><div class="cap">10.6-jadval. Uch CMS’da bir xil vazifa</div>
+  <table><thead><tr><th>Vazifa</th><th>WordPress</th><th>Joomla</th><th>Drupal</th></tr></thead><tbody>
+    <tr><td>Bazaga murojaat</td><td><code>$wpdb</code>, <code>WP_Query</code></td><td><code>DatabaseInterface</code>, <code>getQuery(true)</code></td><td><code>\Drupal::database()</code>, <code>entityQuery()</code></td></tr>
+    <tr><td>Jadval prefiksi</td><td><code>$wpdb-&gt;prefix</code></td><td><code>#__</code></td><td><code>{jadval}</code> qavslari</td></tr>
+    <tr><td>Xavfsiz qiymat qo‘yish</td><td><code>$wpdb-&gt;prepare()</code></td><td><code>bind()</code>, <code>quote()</code></td><td><code>condition()</code>, <code>:placeholder</code></td></tr>
+    <tr><td>Kengaytirish nuqtalari</td><td>actions, filters</td><td>plaginlar va events (<code>onContentPrepare</code>)</td><td>hook’lar, event subscriber’lar</td></tr>
+    <tr><td>Kontent birligi</td><td>post (<code>wp_posts</code>)</td><td>article (<code>#__content</code>)</td><td>node entity (<code>node_field_data</code>)</td></tr>
+    <tr><td>Yadrodagi REST</td><td>WP REST API (<code>/wp-json/wp/v2/</code>)</td><td>Web Services API (<code>/api/index.php/v1/</code>)</td><td>JSON:API, RESTful Web Services</td></tr>
+  </tbody></table></div>
+
+  <div class="w-match" data-title="Kod qaysi CMS’dan?"><script type="application/json">
+  [["<code>$wpdb-&gt;get_results()</code>","WordPress"],["<code>$db-&gt;getQuery(true)-&gt;from('#__content')</code>","Joomla"],["<code>\\Drupal::entityQuery('node')</code>","Drupal"],["<code>add_filter('the_content', …)</code>","WordPress (filter)"],["<code>onContentPrepare</code> voqeasi","Joomla (plagin)"],["<code>mymodule_form_alter()</code>","Drupal (hook)"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td><code>"… WHERE ID = $_GET[id]"</code> — qiymatni SQL’ga yopishtirish</td><td>SQL injection: hujumchi butun bazani o‘qiydi yoki o‘chiradi</td><td><code>$wpdb-&gt;prepare( '… WHERE ID = %d', $id )</code></td></tr>
+    <tr><td>Maxsus WP_Query’dan keyin <code>wp_reset_postdata()</code> yo‘q</td><td>Keyingi bloklarda noto‘g‘ri sarlavha, izohlar boshqa maqolaga tegishli bo‘lib qoladi</td><td>Sikldan keyin har doim <code>wp_reset_postdata()</code></td></tr>
+    <tr><td><code>query_posts()</code> ishlatish</td><td>Sahifalash buziladi, ortiqcha so‘rov</td><td><code>pre_get_posts</code> yoki <code>new WP_Query</code></td></tr>
+    <tr><td>Jadval nomini <code>'wp_posts'</code> deb qattiq yozish</td><td>Prefiksi boshqa saytda ishlamaydi</td><td><code>$wpdb-&gt;posts</code>, <code>$wpdb-&gt;prefix</code></td></tr>
+    <tr><td><code>meta_value</code> bo‘yicha raqamli saralashda <code>orderby =&gt; 'meta_value'</code></td><td>«9» «12100» dan katta chiqadi (matn tartibi)</td><td><code>'meta_value_num'</code> yoki <code>meta_query</code> da <code>'type' =&gt; 'NUMERIC'</code></td></tr>
+    <tr><td>Filtrda <code>return</code> unutilgan</td><td>Matn yo‘qoladi</td><td>Har doim qiymat qaytaring</td></tr>
+    <tr><td>Yadro fayllarini (<code>wp-includes</code>) tahrirlash</td><td>Yangilanishda o‘zgarish o‘chadi, xavfsizlik buziladi</td><td>Hook, plagin yoki child theme</td></tr>
+    <tr><td><code>UPDATE</code>/<code>DELETE</code> da <code>WHERE</code> yo‘q</td><td>Butun jadval o‘zgaradi</td><td>Avval <code>SELECT</code> bilan shartni sinang, keyin yozing; zaxira nusxa</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Qo‘shimcha blok — <code>new WP_Query( $args )</code> + Loop + <code>wp_reset_postdata()</code>.</li>
+    <li>Xom SQL — <code>$wpdb</code>; foydalanuvchi qiymatlari faqat <code>prepare()</code> orqali (<code>%s %d %f</code>).</li>
+    <li>CRUD: <code>wp_insert_post</code> / <code>get_post</code> / <code>wp_update_post</code> / <code>wp_delete_post</code>; meta — <code>*_post_meta</code>.</li>
+    <li>Action — ish qiladi; filter — qiymatni o‘zgartirib qaytaradi. Priority: kichik — oldin, sukut 10.</li>
+    <li>Joomla: <code>#__</code> + query builder + events; Drupal: Entity API + hooks/events.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-telefon:</span><b>Telegram kanalga avtopost</b><code>save_post</code> (yoki <code>transition_post_status</code>) action’i: maqola nashr bo‘lishi bilan Bot API orqali kanalga havola yuboriladi.</div>
+    <div><span class="e">:ik-savat:</span><b>Onlayn do‘kon</b>«Arzonlar» bloki: <code>meta_query</code> bilan narxi 100 000 so‘mdan kichik mahsulotlar.</div>
+    <div><span class="e">:ik-grafik:</span><b>Dekanat hisoboti</b><code>$wpdb</code> bilan «har bir kafedra nechta yangilik joylagan» — GROUP BY so‘rovi.</div>
+  </div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"<code>posts_per_page =&gt; -1</code> barcha postlarni qaytaradi.","a":true,"e":"Lekin katta saytda ehtiyot bo‘ling — minglab post xotirani to‘ldiradi."},
+   {"s":"Postning kategoriyalari <code>wp_posts</code> jadvalining alohida ustunida saqlanadi.","a":false,"e":"wp_term_relationships → wp_term_taxonomy → wp_terms orqali."},
+   {"s":"<code>wp_delete_post( $id )</code> ikkinchi parametrsiz postni darhol butunlay o‘chiradi.","a":false,"e":"Savat yoqilgan bo‘lsa, sukut bo‘yicha postlar avval savatga tushadi; butunlay o‘chirish — ikkinchi parametr true."},
+   {"s":"<code>$wpdb-&gt;prepare()</code> da <code>%d</code> butun son uchun ishlatiladi.","a":true,"e":"%s — satr, %f — kasr son."},
+   {"s":"Joomla’da <code>#__</code> jadval prefiksini bildiradi.","a":true,"e":"Masalan, #__content → jos_content yoki sayt sozlamasidagi prefiks."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="10-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"Maxsus WP_Query siklidan keyin qaysi funksiya chaqirilishi kerak?","o":["<code>wp_reset_postdata()</code>","<code>wp_reset_query_all()</code>","<code>the_post()</code>","<code>rewind_posts_now()</code>"],"a":0,"e":"Global $post asosiy so‘rovnikiga qaytadi."},
+   {"q":"Ko‘rishlar soni (meta) bo‘yicha raqamli saralash uchun to‘g‘ri argument?","o":["<code>'meta_key' =&gt; 'views', 'orderby' =&gt; 'meta_value_num'</code>","<code>'orderby' =&gt; 'views'</code>","<code>'meta_value' =&gt; 'DESC'</code>","<code>'order' =&gt; 'views'</code>"],"a":0,"e":"meta_value_num qiymatni son sifatida saralaydi."},
+   {"q":"Foydalanuvchi kiritgan ID’ni SQL’ga xavfsiz qo‘yish usuli?","o":["<code>$wpdb-&gt;prepare( '… WHERE ID = %d', $id )</code>","<code>\"… WHERE ID = $id\"</code>","<code>'… WHERE ID = ' . $_GET['id']</code>","<code>addslashes()</code> bilan yopishtirish"],"a":0,"e":"prepare() qiymatni turga moslab, qochiradi."},
+   {"q":"Yangi maqola yaratishning tavsiya etilgan usuli?","o":["<code>wp_insert_post()</code>","<code>$wpdb-&gt;insert( 'wp_posts', … )</code>","<code>INSERT INTO wp_posts</code> ni phpMyAdmin’da","<code>add_option( 'post' )</code>"],"a":0,"e":"Slug, sanalar, kategoriyalar va save_post hook’i avtomatik."},
+   {"q":"Filter va action’ning asosiy farqi?","o":["Filter qiymatni qaytaradi, action — yo‘q","Action tezroq ishlaydi","Filter faqat admin panelda ishlaydi","Farqi yo‘q, nomlari boshqa"],"a":0,"e":"apply_filters natijani kutadi."},
+   {"q":"Bir hook’da priority 5, 10 va 20 bo‘lgan funksiyalar qaysi tartibda bajariladi?","o":["5 → 10 → 20","20 → 10 → 5","Tasodifiy","Qo‘shilgan tartibda, priority ahamiyatsiz"],"a":0,"e":"Kichik son — oldin."},
+   {"q":"Maxsus kontent turini qaysi hook’da ro‘yxatdan o‘tkazish kerak?","o":["<code>init</code>","<code>wp_footer</code>","<code>shutdown</code>","<code>the_content</code>"],"a":0,"e":"So‘rov tahlilidan oldin, lekin yetarlicha kech."},
+   {"q":"Post va uning kategoriyasini bog‘lovchi jadval?","o":["<code>wp_term_relationships</code>","<code>wp_postmeta</code>","<code>wp_options</code>","<code>wp_usermeta</code>"],"a":0,"e":"object_id ↔ term_taxonomy_id."},
+   {"q":"Joomla’da so‘rov yaratish uchun qaysi metod chaqiriladi?","o":["<code>$db-&gt;getQuery( true )</code>","<code>new WP_Query()</code>","<code>\\Drupal::database()</code>","<code>mysql_query()</code>"],"a":0,"e":"true — yangi, bo‘sh so‘rov obyekti."},
+   {"q":"Drupal’da node’larni shart bo‘yicha topish uchun tavsiya etilgan vosita?","o":["<code>\\Drupal::entityQuery( 'node' )</code>","<code>$wpdb-&gt;get_col()</code>","<code>#__content</code> jadvaliga SELECT","<code>query_posts()</code>"],"a":0,"e":"Entity API kesh va ruxsatlarni hisobga oladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Asosiy so‘rov (main query) va maxsus WP_Query o‘rtasidagi farq nima?</summary><p>Asosiy so‘rovni WordPress URL’ga qarab o‘zi bajaradi (bosh sahifa, kategoriya, bitta maqola). Maxsus WP_Query — sahifadagi qo‘shimcha blok uchun siz yaratadigan alohida so‘rov; undan keyin <code>wp_reset_postdata()</code> chaqiriladi.</p></details>
+    <details class="qa"><summary>WP_Query’ning 5 ta asosiy argumentini ayting.</summary><p><code>post_type</code>, <code>posts_per_page</code>, <code>category_name</code> (yoki <code>tax_query</code>), <code>orderby</code>/<code>order</code>, <code>meta_key</code>/<code>meta_query</code>; shuningdek <code>post_status</code>, <code>author</code>, <code>s</code>, <code>paged</code>.</p></details>
+    <details class="qa"><summary>$wpdb qachon ishlatiladi va prepare() nima uchun kerak?</summary><p>WP_Query yetmaganda: maxsus jadvallar, statistik hisobotlar. <code>prepare()</code> qiymatlarni turiga mos qochirib, SQL injection’ning oldini oladi.</p></details>
+    <details class="qa"><summary>CRUD amallari va ularga mos WordPress funksiyalarini sanang.</summary><p>Create — <code>wp_insert_post</code>, <code>add_post_meta</code>; Read — <code>get_post</code>, <code>get_post_meta</code>, WP_Query; Update — <code>wp_update_post</code>, <code>update_post_meta</code>; Delete — <code>wp_trash_post</code>, <code>wp_delete_post</code>, <code>delete_post_meta</code>.</p></details>
+    <details class="qa"><summary>Postning kategoriyasi qaysi jadvallar orqali aniqlanadi?</summary><p><code>wp_posts.ID</code> → <code>wp_term_relationships.object_id</code>; <code>term_taxonomy_id</code> → <code>wp_term_taxonomy</code> (taxonomy = category) → <code>term_id</code> → <code>wp_terms</code> (name, slug).</p></details>
+    <details class="qa"><summary>Action va filter hook’larining farqini misol bilan tushuntiring.</summary><p>Action — voqeaga javoban ish bajaradi (<code>init</code> da CPT ro‘yxatdan o‘tkazish). Filter — qiymatni oladi, o‘zgartiradi va qaytaradi (<code>the_content</code> ga «O‘qish vaqti» qo‘shish).</p></details>
+    <details class="qa"><summary>add_filter’ning priority va accepted_args parametrlari nimani bildiradi?</summary><p>Priority — bir hook’dagi funksiyalar tartibi (kichik — oldin, sukut 10). accepted_args — funksiya qabul qiladigan argumentlar soni (sukut 1).</p></details>
+    <details class="qa"><summary>Nima uchun WordPress yadro fayllarini tahrirlash mumkin emas?</summary><p>Yangilanishda o‘zgarishlar o‘chib ketadi, xavfsizlik yamoqlari ishlamay qolishi mumkin. To‘g‘ri yo‘l — hook’lar, plaginlar va child theme.</p></details>
+    <details class="qa"><summary>Joomla’da bazaga so‘rov qanday yoziladi?</summary><p>DI konteyneridan <code>DatabaseInterface</code> olinadi, <code>getQuery(true)</code> bilan so‘rov quriladi (<code>select</code>, <code>from('#__content')</code>, <code>where</code>, <code>bind</code>, <code>order</code>), <code>setQuery()</code> va <code>loadObjectList()</code> bilan bajariladi.</p></details>
+    <details class="qa"><summary>Drupal’da Entity API va Database API ning farqi nimada?</summary><p>Entity API (<code>entityQuery</code>, <code>loadMultiple</code>) kontentni obyekt sifatida, kesh va ruxsatlarni hisobga olib beradi; Database API (<code>\Drupal::database()-&gt;select()</code>) — jadvallar bilan past darajada ishlash uchun.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«CMS arxitekturasi va asosiy komponentlarini tahlil qilish (kernel, DB, API)»</b> (6 soat).</p>
+  <ol class="num-list">
+    <li>Mahalliy WordPress bazasini phpMyAdmin (XAMPP) yoki Adminer (LocalWP → Database) orqali oching; 12 ta asosiy jadvalni sanab, har birining vazifasini jadval ko‘rinishida yozing.</li>
+    <li>Variantingizdagi blok uchun <b>WP_Query</b> va unga mos <b>SQL</b> so‘rovni yozing; SQL’ni phpMyAdmin’da bajarib, natija ekran rasmini oling.</li>
+    <li>Bitta <b>action</b> va bitta <b>filter</b> ishlatadigan kichik plagin yozing (variantdagi talab asosida) va uning ishlashini ko‘rsating.</li>
+    <li>Shu vazifaning Joomla yoki Drupal’dagi muqobilini (API nomlari bilan) qisqacha tavsiflang.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Yangiliklar portali: «Bugungi sport» bloki (bugungi sana, sport kategoriyasi) + har maqola oxiriga muallif haqida blok (the_content filtri).",
+   "Universitet sayti: «Yaqinlashayotgan tadbirlar» (event CPT, meta tadbir_sanasi ≥ bugun, sana bo‘yicha o‘sish) + init’da CPT ro‘yxati.",
+   "Onlayn do‘kon: «100 000 so‘mgacha» bloki (meta narx, NUMERIC) + mahsulot saqlanganda narx manfiy bo‘lsa 0 ga tuzatish (save_post).",
+   "Restoran: maxsus wp_bron jadvali (dbDelta) + bron qo‘shish ($wpdb-&gt;insert) va admin panelda ro‘yxat (admin_menu).",
+   "Sayohat agentligi: «Eng arzon 3 tur» (meta narx bo‘yicha ASC) + tur sarlavhasiga davlat nomini qo‘shish (the_title filtri).",
+   "Blog: «Ko‘p muhokama qilinganlar» (comment_count bo‘yicha 5 ta) + maqola oxiriga «O‘qish vaqti» filtri.",
+   "Kitob do‘koni: muallif taksonomiyasi bo‘yicha (tax_query) kitoblar ro‘yxati + kitob nashr bo‘lganda adminga email (transition_post_status).",
+   "Maktab sayti: har bir sinf (kategoriya) bo‘yicha e’lonlar soni — $wpdb GROUP BY hisobot + excerpt_length filtri (20 so‘z).",
+   "Sport klubi: «O‘yinlar jadvali» CPT (match), meta raqib va sana; kelgusi 5 o‘yin + wp_footer’da klub manzili.",
+   "Klinika: shifokorlar CPT, bo‘lim taksonomiyasi; «Kardiologiya» shifokorlari + login_redirect filtri (shifokor kirganda o‘z kabinetiga).",
+   "IT o‘quv markazi: kurslar CPT, meta boshlanish_sanasi; yaqin 3 kurs + kurs sahifasiga «Ro‘yxatdan o‘tish» tugmasi (the_content).",
+   "Hokimiyat sayti: e’lonlar arxivi (oylik, date_query) + pre_get_posts bilan arxiv sahifasida 20 tadan e’lon."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Jadvallar tahlili to‘liq va to‘g‘ri (vazifa, asosiy ustunlar, bog‘lanishlar)</td><td>1</td></tr>
+    <tr><td>WP_Query va SQL so‘rov to‘g‘ri, natija bilan tasdiqlangan</td><td>2</td></tr>
+    <tr><td>Plagin ishlaydi: action va filter to‘g‘ri hook’larga ulangan, prepare() ishlatilgan (agar SQL bo‘lsa)</td><td>1</td></tr>
+    <tr><td>Joomla/Drupal muqobili to‘g‘ri tavsiflangan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>WP_Query</b>Argumentlar massivi → SQL → WP_Post’lar; Loop va wp_reset_postdata().</div>
+    <div><b>$wpdb</b>Maxsus jadval va hisobotlar uchun; jadval nomi — $wpdb-&gt;posts, $wpdb-&gt;prefix.</div>
+    <div><b>prepare()</b>%s, %d, %f — foydalanuvchi qiymati SQL’ga faqat shu yo‘l bilan.</div>
+    <div><b>CRUD</b>wp_insert_post / get_post / wp_update_post / wp_delete_post va *_post_meta.</div>
+    <div><b>Jadvallar</b>wp_posts + wp_postmeta; taksonomiya — 3 jadval orqali ko‘p-ko‘pga bog‘lanish.</div>
+    <div><b>Hook’lar</b>Action — ish qiladi, filter — qaytaradi; priority: kichik — oldin, sukut 10.</div>
+    <div><b>To‘g‘ri hook</b>CPT — init, CSS/JS — wp_enqueue_scripts, saqlashdan keyin — save_post.</div>
+    <div><b>Joomla / Drupal</b>#__ va query builder + events; Entity API + hooks/event subscriber’lar.</div>
+  </div>
+</section>

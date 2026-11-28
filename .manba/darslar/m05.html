@@ -1,0 +1,726 @@
+<!--meta
+{
+  "lead": "Restoran sayti ochdingiz va menyudagi har bir taomni oddiy «yozuv» (post) qilib kiritdingiz. Bir oydan keyin bosh sahifadagi yangiliklar lentasi osh, mastava va chuchvara bilan to‘lib ketdi, narx esa matn ichida yo‘qolib qoldi… Bunday tartibsizlikning oldini olish san’ati — <b>kontent modellashtirish</b>. Bu darsda WordPress’dagi post, page va media farqini, maxsus kontent turlarini (custom post types), kategoriya va teglarni, ierarxik va tekis taksonomiyalarni o‘rganasiz — WordPress ma’lumotlar bazasiga SQL so‘rovlar yozib, «kapot ostini» ham ko‘rasiz.",
+  "goals": [
+    "post, page va media (attachment) kontent turlarining farqini va qachon qaysi biri ishlatilishini tushuntira olasiz",
+    "loyiha uchun kontent modelini tuzib, qaysi ma’lumot maxsus kontent turi, maydon yoki taksonomiya bo‘lishini asoslay olasiz",
+    "register_post_type() va register_taxonomy() parametrlarini o‘qiy va to‘g‘ri tanlay olasiz",
+    "kategoriya va teglarning farqini hamda ular wp_terms, wp_term_taxonomy, wp_term_relationships jadvallarida qanday saqlanishini tushuntira olasiz",
+    "ierarxik va ierarxik bo‘lmagan taksonomiyalarni farqlab, real sayt uchun rubrikalar daraxtini loyihalay olasiz",
+    "WordPress bazasidan kontent turlari, maydonlar va terminlar bo‘yicha SQL so‘rovlar yoza olasiz"
+  ],
+  "z": "Avval model, keyin kontent",
+  "pyto": "Qoida: kontent kiritishdan <b>oldin</b> «bu nima?» deb so‘rang. Sanasi va muallifi muhim yangilik — post. Doimiy ma’lumot — page. O‘z maydonlari (narx, manzil, ish vaqti) bor takrorlanuvchi narsa — maxsus kontent turi. Guruhlash va filtrlash kerak bo‘lsa — taksonomiya."
+}
+-->
+<div class="hook"><b class="q">Nega kun.uz’da «Sport» bo‘limini bossangiz faqat sport yangiliklari chiqadi, «Chempionlar ligasi» tegini bossangiz esa sportdan ham, iqtisoddan ham maqolalar chiqishi mumkin?</b><p>Chunki yangiliklar portali kontentni kamida ikki xil usulda tartiblaydi: qat’iy <b>rubrikalar daraxti</b> (Jamiyat, Sport → Futbol, Iqtisod…) va erkin <b>teglar</b> (Chempionlar ligasi, Navro‘z, Payme…). Bu tasodif emas — bu <b>kontent modeli</b>. Har qanday CMS’da sayt qurishdan oldin «qanday kontent turlari bor va ular qanday guruhlanadi?» degan savolga javob beriladi. Bugun shu savolga professional javob berishni o‘rganamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lug‘at">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Kontent modeli (content model)","d":"Saytdagi kontent turlari, ularning maydonlari va o‘zaro bog‘lanishlarining tavsifi. Sayt «chizmasi»."},
+   {"t":"Kontent turi (post type)","d":"Bir xil tuzilishdagi yozuvlar guruhi. WordPress’da: post, page, attachment va siz yaratadigan maxsus turlar."},
+   {"t":"Post (yozuv, maqola)","d":"Sanasi bo‘yicha tartiblanadigan, RSS’ga tushadigan, kategoriya va teglarga ega kontent: yangilik, blog maqolasi."},
+   {"t":"Page (sahifa)","d":"Vaqtga bog‘liq bo‘lmagan doimiy kontent: «Biz haqimizda», «Aloqa». Ierarxik — ota va bola sahifalari bo‘ladi."},
+   {"t":"Attachment (media)","d":"Media kutubxonadagi har bir fayl (rasm, PDF, video) — bu ham wp_posts jadvalidagi yozuv, post_type = attachment."},
+   {"t":"Maxsus kontent turi (CPT)","d":"Custom post type — register_post_type() bilan yaratiladigan yangi tur: taom, kurs, tadbir, mahsulot, xodim."},
+   {"t":"Maxsus maydon (custom field)","d":"Yozuvga biriktirilgan qo‘shimcha ma’lumot (narx, kaloriya). WordPress’da wp_postmeta jadvalida «kalit–qiymat» ko‘rinishida saqlanadi."},
+   {"t":"Taksonomiya (taxonomy)","d":"Kontentni guruhlash tizimi: category, post_tag yoki o‘zingiz yaratgan (masalan, taom_turi)."},
+   {"t":"Termin (term)","d":"Taksonomiya ichidagi aniq guruh: «Sport» — category taksonomiyasidagi termin, «osh» — post_tag’dagi termin."},
+   {"t":"Slug","d":"Nomning URL uchun «toza» varianti: «O‘zbek oshi» → <code>ozbek-oshi</code>. Faqat kichik lotin harflari, raqam va tire."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Post, page, media" data-sub="5.1-mavzu">
+  <h2>Kontent turlari (post, page, media)</h2>
+  <p class="lead-p">WordPress’da deyarli hamma narsa — «post». Maqola ham, sahifa ham, rasm ham, hatto menyu bandi ham <code>wp_posts</code> jadvalidagi bitta qator. Ularni bir-biridan <code>post_type</code> ustuni ajratadi. Bu oddiy, lekin juda kuchli g‘oya: bitta jadval, bitta API, cheksiz turlar.</p>
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Kontent turi</strong> — bir xil tuzilishga, xatti-harakatga va ko‘rinish shabloniga ega kontent birliklari to‘plami. WordPress’da u <b>post type</b> deyiladi va <code>wp_posts.post_type</code> ustunida saqlanadi.</p></div>
+
+  <div class="table-wrap"><div class="cap">5.1-jadval. Uchta asosiy kontent turini taqqoslash</div>
+  <table><thead><tr><th>Xususiyat</th><th>Post (yozuv)</th><th>Page (sahifa)</th><th>Media (attachment)</th></tr></thead><tbody>
+    <tr><td><code>post_type</code></td><td><code>post</code></td><td><code>page</code></td><td><code>attachment</code></td></tr>
+    <tr><td>Vaqtga bog‘liqligi</td><td>Ha — yangidan eskiga tartiblanadi</td><td>Yo‘q — doimiy</td><td>Yuklangan sana saqlanadi</td></tr>
+    <tr><td>Kategoriya va teglar</td><td>Bor</td><td>Standart holatda yo‘q</td><td>Yo‘q (plaginlar qo‘shishi mumkin)</td></tr>
+    <tr><td>Ierarxiya</td><td>Yo‘q</td><td>Bor: ota/bola sahifa</td><td>«Ota» yozuvga biriktiriladi (<code>post_parent</code>)</td></tr>
+    <tr><td>RSS lenta, arxivlar</td><td>Ha</td><td>Yo‘q</td><td>Yo‘q</td></tr>
+    <tr><td>Maxsus shablon</td><td>Mavzuga bog‘liq</td><td>Ha (Page Template)</td><td>attachment.php, image.php</td></tr>
+    <tr><td>Misollar</td><td>Yangilik, blog, e’lon</td><td>Biz haqimizda, Aloqa, Maxfiylik siyosati</td><td>osh.jpg, menyu.pdf, promo.mp4</td></tr>
+  </tbody></table></div>
+  <p>Media fayl yuklaganingizda WordPress ikki ish qiladi: faylni <code>wp-content/uploads/YYYY/MM/</code> papkasiga saqlaydi va <code>wp_posts</code> ga <code>attachment</code> yozuvini qo‘shadi (<code>post_status = inherit</code>, <code>post_mime_type = image/jpeg</code>). Rasm uchun avtomatik ravishda bir nechta o‘lchamdagi nusxalar yaratiladi — standart sozlamada «thumbnail» 150×150, «medium» 300 gacha va «large» 1024 piksel gacha (Settings → Media’da o‘zgartiriladi). Fayl yo‘li va o‘lchamlar haqidagi ma’lumot <code>wp_postmeta</code> ga yoziladi.</p>
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p>WordPress ichida yana «yashirin» turlar ham bor: <code>revision</code> (tahrirlar tarixi), <code>nav_menu_item</code> (menyu bandlari), blok mavzularda esa <code>wp_template</code>, <code>wp_template_part</code>, <code>wp_navigation</code>, <code>wp_global_styles</code>. Shu sabab maqolani 20 marta saqlasangiz, bazada 20 tagacha revision qatori paydo bo‘lishi mumkin.</p></div>
+
+  <h3>Mashq: kontentni to‘g‘ri «javonga» qo‘ying</h3>
+  <p>«Andijon Food» milliy taomlar restorani sayt yaratmoqda. Har bir kontent birligi uchun mos turni tanlang. Esda tuting: <b>o‘z maydonlari bor va ko‘p marta takrorlanadigan</b> narsalar uchun alohida maxsus kontent turi (CPT) yaratish to‘g‘ri.</p>
+  <div class="card" id="m05-model">
+    <style>
+      #m05-model .m05-list{display:grid;gap:6px;margin:10px 0}
+      #m05-model .m05-it{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+      #m05-model .m05-it span{flex:1;min-width:200px;font-size:.92rem}
+      #m05-model .m05-it select{padding:6px 8px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface);color:var(--text)}
+      #m05-model .m05-it.ok{border-color:var(--ok);background:rgba(5,150,105,.08)}
+      #m05-model .m05-it.no{border-color:var(--bad);background:rgba(220,38,38,.07)}
+      #m05-model .m05-it small{display:block;width:100%;color:var(--text-2);font-size:.82rem}
+      #m05-model .m05-sum{font-weight:700;margin-top:6px}
+    </style>
+    <h4 style="margin-top:0">:ik-pazl: Kontent modeli: «Andijon Food»</h4>
+    <div class="m05-list"></div>
+    <div class="row"><button class="btn sm primary m05-chk" type="button">:ik-tekshir: Tekshirish</button> <button class="btn sm m05-rst" type="button">:ik-takror: Qaytadan</button></div>
+    <div class="m05-sum" aria-live="polite"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m05-model'); if(!w) return;
+    var opts=['— tanlang —','Post (yozuv)','Page (sahifa)','Media (attachment)','CPT: taom','CPT: filial','CPT: xodim'];
+    var items=[
+      ['«Biz haqimizda» — restoran tarixi',2,'Vaqtga bog‘liq bo‘lmagan doimiy ma’lumot — sahifa.'],
+      ['«Ramazon oyi uchun maxsus menyu e’lon qilindi» — 1-mart yangiligi',1,'Sana va muallif muhim, lentada chiqadi — post.'],
+      ['Andijon oshi: tavsif, narx 45 000 so‘m, kaloriya, rasm',4,'Narx va kaloriya maydonlari bor, menyuda o‘nlab shunday taom — CPT «taom».'],
+      ['osh.jpg — taom rasmi',3,'Yuklangan fayl — media kutubxonadagi attachment.'],
+      ['Bobur shoh ko‘chasidagi filial: manzil, telefon, ish vaqti, xarita',5,'Har bir filialning bir xil maydonlari bor — CPT «filial».'],
+      ['Oshpaz Akmal aka: lavozimi, tajribasi, surati',6,'Xodimlar ro‘yxati — takrorlanuvchi tuzilma, CPT «xodim».'],
+      ['Maxfiylik siyosati',2,'Huquqiy doimiy matn — sahifa.'],
+      ['menyu.pdf — yuklab olinadigan menyu',3,'PDF ham media fayl — attachment.'],
+      ['«Uyda osh damlashning 5 siri» — blog maqolasi',1,'Blog maqolasi — post, «Retseptlar» kategoriyasida.'],
+      ['Mastava: tavsif, narx, kaloriya',4,'Yana bir taom — o‘sha CPT «taom».']
+    ];
+    var list=w.querySelector('.m05-list');
+    function draw(){
+      list.innerHTML='';
+      items.forEach(function(it,i){
+        var d=document.createElement('div'); d.className='m05-it';
+        var s=document.createElement('span'); s.textContent=(i+1)+'. '+it[0]; d.appendChild(s);
+        var sel=document.createElement('select'); sel.setAttribute('aria-label','Kontent turi');
+        opts.forEach(function(o,k){ var op=document.createElement('option'); op.value=k; op.textContent=o; sel.appendChild(op); });
+        d.appendChild(sel); var sm=document.createElement('small'); d.appendChild(sm); list.appendChild(d);
+      });
+      w.querySelector('.m05-sum').textContent='';
+    }
+    w.querySelector('.m05-chk').addEventListener('click',function(){
+      var ok=0, rows=list.querySelectorAll('.m05-it');
+      items.forEach(function(it,i){
+        var v=+rows[i].querySelector('select').value, good=v===it[1];
+        rows[i].className='m05-it '+(good?'ok':'no'); if(good) ok++;
+        rows[i].querySelector('small').textContent=v===0?'Hali tanlanmadi.':(good?'✓ '+it[2]:'✗ Qayta o‘ylang. Maslahat: '+(it[1]>=4?'o‘z maydonlari bor takrorlanuvchi narsa.':it[1]===3?'bu fayl.':it[1]===1?'sanasi muhim.':'doimiy ma’lumot.'));
+      });
+      w.querySelector('.m05-sum').innerHTML=(ok===items.length?':ik-kubok: ':'')+'Natija: '+ok+' / '+items.length+(ok===items.length?' — siz kontent arxitektorisiz!':'');
+    });
+    w.querySelector('.m05-rst').addEventListener('click',draw);
+    draw();
+  })();
+  </script>
+
+  <h3>«Kapot ostida»: wp_posts jadvali</h3>
+  <p>Endi o‘sha restoran saytining soddalashtirilgan bazasiga qaraymiz. Pastdagi SQL muharriri brauzerda ishlaydi (SQLite), jadvallar esa WordPress’dagi asl nomlar va asosiy ustunlar bilan yaratilgan. Avval tayyor so‘rovni ishga tushiring.</p>
+  <div class="w-sql" data-title="post_type bo‘yicha yozuvlar soni" data-desc="Bitta jadvalda to‘rt xil kontent turi yashaydi. So‘rovni ishga tushiring, keyin WHERE post_status = 'publish' qo‘shib, natija qanday o‘zgarishini kuzating.">
+  <script type="text/plain" class="baza">
+CREATE TABLE wp_posts(ID INTEGER PRIMARY KEY, post_date TEXT, post_title TEXT, post_name TEXT, post_type TEXT, post_status TEXT, post_parent INTEGER DEFAULT 0, post_mime_type TEXT DEFAULT '');
+INSERT INTO wp_posts VALUES
+(1,'2026-01-10','Biz haqimizda','biz-haqimizda','page','publish',0,''),
+(2,'2026-01-10','Aloqa','aloqa','page','publish',0,''),
+(3,'2026-01-12','Filiallar','filiallar','page','publish',0,''),
+(4,'2026-01-12','Bobur shoh filiali','bobur-shoh-filiali','page','publish',3,''),
+(5,'2026-03-01','Ramazon menyusi e’lon qilindi','ramazon-menyusi','post','publish',0,''),
+(6,'2026-03-10','Uyda osh damlash sirlari','osh-damlash-sirlari','post','publish',0,''),
+(7,'2026-04-02','Yangi filial ochildi','yangi-filial','post','publish',0,''),
+(8,'2026-04-20','Somsa: tandirda va duxovkada','somsa-tandir','post','draft',0,''),
+(9,'2026-03-10','osh.jpg','osh-jpg','attachment','inherit',6,'image/jpeg'),
+(10,'2026-01-10','menyu.pdf','menyu-pdf','attachment','inherit',1,'application/pdf'),
+(11,'2026-02-01','Andijon oshi','andijon-oshi','taom','publish',0,''),
+(12,'2026-02-01','Mastava','mastava','taom','publish',0,''),
+(13,'2026-02-02','Chuchvara','chuchvara','taom','publish',0,''),
+(14,'2026-02-03','Navvot halva','navvot-halva','taom','publish',0,''),
+(15,'2026-04-25','Lag‘mon','lagmon','taom','draft',0,'');
+  </script>
+  <script type="text/plain" class="kod">
+SELECT post_type, COUNT(*) AS soni
+FROM wp_posts
+GROUP BY post_type
+ORDER BY soni DESC, post_type;
+  </script></div>
+  <div class="w-sql" data-title="Topshiriq: nashr qilingan sahifalar" data-desc="Faqat nashr qilingan (publish) sahifalarning (page) sarlavhalarini (post_title) alifbo tartibida chiqaring.">
+  <script type="text/plain" class="baza">
+CREATE TABLE wp_posts(ID INTEGER PRIMARY KEY, post_date TEXT, post_title TEXT, post_name TEXT, post_type TEXT, post_status TEXT, post_parent INTEGER DEFAULT 0, post_mime_type TEXT DEFAULT '');
+INSERT INTO wp_posts VALUES
+(1,'2026-01-10','Biz haqimizda','biz-haqimizda','page','publish',0,''),
+(2,'2026-01-10','Aloqa','aloqa','page','publish',0,''),
+(3,'2026-01-12','Filiallar','filiallar','page','publish',0,''),
+(4,'2026-01-12','Bobur shoh filiali','bobur-shoh-filiali','page','publish',3,''),
+(5,'2026-03-01','Ramazon menyusi e’lon qilindi','ramazon-menyusi','post','publish',0,''),
+(6,'2026-03-10','Uyda osh damlash sirlari','osh-damlash-sirlari','post','publish',0,''),
+(7,'2026-04-02','Yangi filial ochildi','yangi-filial','post','publish',0,''),
+(8,'2026-04-20','Somsa: tandirda va duxovkada','somsa-tandir','post','draft',0,''),
+(9,'2026-03-10','osh.jpg','osh-jpg','attachment','inherit',6,'image/jpeg'),
+(10,'2026-01-10','menyu.pdf','menyu-pdf','attachment','inherit',1,'application/pdf'),
+(11,'2026-02-01','Andijon oshi','andijon-oshi','taom','publish',0,''),
+(12,'2026-02-01','Mastava','mastava','taom','publish',0,''),
+(16,'2026-05-01','Vakansiyalar','vakansiyalar','page','draft',0,'');
+  </script>
+  <script type="text/plain" class="kod">
+SELECT post_title
+FROM wp_posts
+-- shartni yozing
+  </script>
+  <script type="text/plain" class="yechim">
+SELECT post_title
+FROM wp_posts
+WHERE post_type = 'page' AND post_status = 'publish'
+ORDER BY post_title;
+  </script></div>
+
+  <div class="w-tf" data-title="Tez tekshiruv: 5.1-mavzu"><script type="application/json">
+  [{"s":"WordPress’da sahifa (page) ham, maqola (post) ham bitta <code>wp_posts</code> jadvalida saqlanadi.","a":true,"e":"Ularni <code>post_type</code> ustuni ajratadi."},
+   {"s":"Sahifalarga standart holatda kategoriya va teg biriktiriladi.","a":false,"e":"Standart holatda kategoriya va teglar faqat post uchun. Sahifalar ierarxiya (ota/bola) bilan tartiblanadi."},
+   {"s":"Media kutubxonaga yuklangan rasm <code>wp_posts</code> ga attachment sifatida yoziladi.","a":true,"e":"Fayl diskda (uploads), uning tavsifi esa wp_posts va wp_postmeta da."},
+   {"s":"Restoranning «Aloqa» ma’lumotlari har hafta yangilansa ham, uni post qilish kerak.","a":false,"e":"Yangilanishi uni yangilikka aylantirmaydi. Doimiy manzil va kontakt — sahifa."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Maxsus kontent turlari" data-sub="5.2-mavzu">
+  <h2>Maxsus kontent turlari</h2>
+  <p class="lead-p">Post va page — universal «kiyim», lekin hammaga ham mos kelavermaydi. Taom, kurs, tadbir, ko‘chmas mulk e’loni, mahsulot — ularning har birining <b>o‘z maydonlari, o‘z arxiv sahifasi va o‘z admin menyusi</b> bo‘lishi kerak. Buning uchun maxsus kontent turi (CPT) yaratiladi.</p>
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Maxsus kontent turi (custom post type, CPT)</strong> — <code>register_post_type()</code> funksiyasi bilan ro‘yxatdan o‘tkazilgan yangi post type. U admin panelda alohida menyu bandi, alohida URL tuzilmasi (<code>/menyu/andijon-oshi/</code>), arxiv sahifasi va shablon fayllariga ega bo‘ladi.</p></div>
+
+  <h3>Qachon CPT kerak?</h3>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">1</div><h4>O‘z maydonlari bor</h4><p>Taomning narxi, kaloriyasi; tadbirning sanasi, joyi. Post’ning sarlavha va matni yetmaydi.</p></div>
+    <div class="feature"><div class="ic">2</div><h4>Ko‘p marta takrorlanadi</h4><p>Bitta «Biz haqimizda» — sahifa. 60 ta taom, 12 ta filial — CPT.</p></div>
+    <div class="feature"><div class="ic">3</div><h4>Alohida ko‘rinadi</h4><p>O‘z ro‘yxat sahifasi (arxiv), o‘z kartochka dizayni, blog lentasiga aralashmaydi.</p></div>
+  </div>
+
+  <h3>register_post_type(): CPT kodi</h3>
+  <p>CPT odatda plagin yoki mavzuning <code>functions.php</code> faylida, <code>init</code> hook’ida ro‘yxatdan o‘tkaziladi. Quyida «taom» turi uchun real, ishlaydigan kod:</p>
+  <pre class="code"><span class="code-cap">wp-content/plugins/andijon-food/andijon-food.php</span><span class="tc">&lt;?php</span>
+<span class="tc">/* Plugin Name: Andijon Food kontent modeli */</span>
+<span class="tb">add_action</span>( <span class="ts">'init'</span>, <span class="ts">'af_register_taom'</span> );
+
+<span class="tk">function</span> <span class="tb">af_register_taom</span>() {
+    <span class="tb">register_post_type</span>( <span class="ts">'taom'</span>, <span class="tb">array</span>(
+        <span class="ts">'labels'</span>       =&gt; <span class="tb">array</span>(
+            <span class="ts">'name'</span>          =&gt; <span class="ts">'Taomlar'</span>,
+            <span class="ts">'singular_name'</span> =&gt; <span class="ts">'Taom'</span>,
+            <span class="ts">'add_new_item'</span>  =&gt; <span class="ts">'Yangi taom qo‘shish'</span>,
+        ),
+        <span class="ts">'public'</span>       =&gt; <span class="tn">true</span>,               <span class="tc">// saytda va adminda ko‘rinadi</span>
+        <span class="ts">'has_archive'</span>  =&gt; <span class="tn">true</span>,               <span class="tc">// /menyu/ ro‘yxat sahifasi</span>
+        <span class="ts">'rewrite'</span>      =&gt; <span class="tb">array</span>( <span class="ts">'slug'</span> =&gt; <span class="ts">'menyu'</span> ),
+        <span class="ts">'show_in_rest'</span> =&gt; <span class="tn">true</span>,               <span class="tc">// blok muharriri va REST API uchun</span>
+        <span class="ts">'menu_icon'</span>    =&gt; <span class="ts">'dashicons-carrot'</span>,
+        <span class="ts">'supports'</span>     =&gt; <span class="tb">array</span>( <span class="ts">'title'</span>, <span class="ts">'editor'</span>, <span class="ts">'thumbnail'</span>, <span class="ts">'excerpt'</span>, <span class="ts">'custom-fields'</span> ),
+    ) );
+}</pre>
+  <div class="table-wrap"><div class="cap">5.2-jadval. register_post_type() ning eng muhim parametrlari</div>
+  <table><thead><tr><th>Parametr</th><th>Nima qiladi</th><th>Agar unutilsa…</th></tr></thead><tbody>
+    <tr><td><code>public</code></td><td>Saytda va adminda ko‘rinishini yoqadi</td><td>Standart qiymat <code>false</code> — tur «yashirin» bo‘lib qoladi</td></tr>
+    <tr><td><code>has_archive</code></td><td>Barcha yozuvlar ro‘yxati sahifasini yaratadi</td><td><code>/menyu/</code> manzili 404 beradi</td></tr>
+    <tr><td><code>show_in_rest</code></td><td>REST API va Gutenberg blok muharririni yoqadi</td><td>Klassik muharrir ochiladi, REST’da ko‘rinmaydi</td></tr>
+    <tr><td><code>supports</code></td><td>Tahrirlash ekranidagi imkoniyatlar: sarlavha, matn, muqova rasmi…</td><td>Faqat sarlavha va matn bo‘ladi</td></tr>
+    <tr><td><code>hierarchical</code></td><td><code>true</code> — sahifalar kabi ota/bola tuzilma</td><td>Tekis ro‘yxat (post kabi)</td></tr>
+    <tr><td><code>rewrite</code></td><td>URL bo‘lagi: <code>/menyu/andijon-oshi/</code></td><td>Tur kaliti ishlatiladi: <code>/taom/andijon-oshi/</code></td></tr>
+  </tbody></table></div>
+  <div class="callout warn"><span class="ct">Diqqat: kalit qoidalari</span><p>Tur kaliti (<code>'taom'</code>) <b>20 belgidan oshmasligi</b> va faqat kichik lotin harflari, raqam, tire va pastki chiziqdan iborat bo‘lishi kerak. WordPress band qilgan nomlarni (<code>post</code>, <code>page</code>, <code>attachment</code>, <code>revision</code>, <code>nav_menu_item</code>, shuningdek <code>action</code>, <code>author</code>, <code>order</code>, <code>theme</code>) ishlatmang. Yangi tur qo‘shilgandan keyin <b>Settings → Permalinks</b> sahifasida «Save Changes» ni bosing — aks holda yangi URL’lar 404 qaytaradi.</p></div>
+
+  <p>Quyidagi konstruktorda o‘z CPT’ingizni loyihalang: forma o‘zgarishi bilan PHP kod va admin menyusi darhol yangilanadi, xatolar esa qizil bilan ko‘rsatiladi.</p>
+  <div class="card" id="m05-cpt">
+    <style>
+      #m05-cpt .m05-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px}
+      @media (max-width:760px){#m05-cpt .m05-g{grid-template-columns:minmax(0,1fr)}}
+      #m05-cpt label{display:block;font-size:.86rem;margin:6px 0 2px;color:var(--text-2)}
+      #m05-cpt input[type=text],#m05-cpt select{width:100%;padding:7px 9px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);font-size:.9rem;box-sizing:border-box}
+      #m05-cpt .m05-cb{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.86rem}
+      #m05-cpt .m05-cb label{display:inline-flex;gap:4px;align-items:center;margin:2px 0;color:var(--text)}
+      #m05-cpt pre{margin:0;max-height:330px;overflow:auto;font-size:.78rem}
+      #m05-cpt .m05-err{color:var(--bad);font-size:.85rem;min-height:1.2em;margin-top:6px}
+      #m05-cpt .m05-adm{display:flex;border-radius:10px;overflow:hidden;border:1px solid var(--line);margin-top:10px;font-size:.82rem}
+      #m05-cpt .m05-side{background:#1d2327;color:#c3c4c7;width:150px;padding:6px 0;flex:none}
+      #m05-cpt .m05-side div{padding:5px 12px}
+      #m05-cpt .m05-side .new{background:#2271b1;color:#fff}
+      #m05-cpt .m05-main{flex:1;padding:10px;background:var(--surface-2)}
+      #m05-cpt .m05-url{font-family:var(--f-mono);color:var(--accent)}
+    </style>
+    <h4 style="margin-top:0">:ik-asbob: CPT konstruktori</h4>
+    <div class="m05-g">
+      <div>
+        <label>Tur kaliti (post type key)</label><input type="text" class="m05-key" value="taom" aria-label="Tur kaliti">
+        <label>Ko‘plik nomi (name)</label><input type="text" class="m05-pl" value="Taomlar" aria-label="Ko‘plik nomi">
+        <label>Birlik nomi (singular_name)</label><input type="text" class="m05-sg" value="Taom" aria-label="Birlik nomi">
+        <label>URL bo‘lagi (rewrite slug)</label><input type="text" class="m05-sl" value="menyu" aria-label="URL bo‘lagi">
+        <label>Menyu ikonkasi</label><select class="m05-ic"><option>dashicons-carrot</option><option>dashicons-calendar-alt</option><option>dashicons-location</option><option>dashicons-groups</option><option>dashicons-book</option><option>dashicons-portfolio</option></select>
+        <label>Parametrlar</label>
+        <div class="m05-cb"><label><input type="checkbox" class="m05-pub" checked> public</label><label><input type="checkbox" class="m05-arc" checked> has_archive</label><label><input type="checkbox" class="m05-rest" checked> show_in_rest</label><label><input type="checkbox" class="m05-hie"> hierarchical</label></div>
+        <label>supports</label>
+        <div class="m05-cb m05-sup"><label><input type="checkbox" value="title" checked> title</label><label><input type="checkbox" value="editor" checked> editor</label><label><input type="checkbox" value="thumbnail" checked> thumbnail</label><label><input type="checkbox" value="excerpt"> excerpt</label><label><input type="checkbox" value="custom-fields"> custom-fields</label><label><input type="checkbox" value="page-attributes"> page-attributes</label></div>
+        <div class="m05-err" aria-live="polite"></div>
+      </div>
+      <div>
+        <pre class="code m05-code"></pre>
+        <div class="m05-adm"><div class="m05-side"><div>Dashboard</div><div>Posts</div><div>Media</div><div>Pages</div><div class="new m05-mi">Taomlar</div><div>Appearance</div><div>Plugins</div></div><div class="m05-main"><b class="m05-ttl">Taomlar</b> <span class="btn sm" style="pointer-events:none">Add New</span><div style="margin-top:8px">Arxiv: <span class="m05-url"></span></div><div>Bitta yozuv: <span class="m05-url2 m05-url"></span></div><div class="m05-ed" style="margin-top:6px;color:var(--text-2)"></div></div></div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m05-cpt'); if(!w) return;
+    var RES=['post','page','attachment','revision','nav_menu_item','custom_css','customize_changeset','oembed_cache','user_request','wp_block','wp_template','wp_template_part','wp_global_styles','wp_navigation','action','author','order','theme'];
+    function q(s){ return w.querySelector(s); }
+    function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/'/g,"\\'"); }
+    function upd(){
+      var key=q('.m05-key').value.trim(), pl=q('.m05-pl').value.trim()||'Elementlar', sg=q('.m05-sg').value.trim()||'Element', sl=q('.m05-sl').value.trim()||key, ic=q('.m05-ic').value;
+      var pub=q('.m05-pub').checked, arc=q('.m05-arc').checked, rest=q('.m05-rest').checked, hie=q('.m05-hie').checked;
+      var sup=[].filter.call(w.querySelectorAll('.m05-sup input'),function(c){return c.checked;}).map(function(c){return "'"+c.value+"'";});
+      var err=[];
+      if(!key) err.push('Kalit bo‘sh bo‘lishi mumkin emas.');
+      else {
+        if(key.length>20) err.push('Kalit '+key.length+' belgi — 20 dan oshmasligi kerak.');
+        if(!/^[a-z0-9_-]+$/.test(key)) err.push('Kalitda faqat kichik lotin harflari, raqam, «-» va «_» bo‘lsin (bo‘sh joy, katta harf, o‘ belgisi mumkin emas).');
+        if(RES.indexOf(key)>=0) err.push('«'+key+'» — WordPress band qilgan nom.');
+      }
+      if(!/^[a-z0-9-]*$/.test(sl)) err.push('URL bo‘lagida faqat kichik lotin harflari, raqam va tire bo‘lsin.');
+      if(hie && sup.indexOf("'page-attributes'")<0) err.push('Maslahat: hierarchical turda ota yozuvni tanlash uchun supports’ga page-attributes qo‘shing.');
+      if(!pub) err.push('Diqqat: public = false — tur saytda ham, admin menyuda ham ko‘rinmaydi.');
+      q('.m05-err').innerHTML=err.map(function(e){return '✗ '+e;}).join('<br>');
+      var fn=(key||'cpt').replace(/-/g,'_');
+      var c="&lt;?php\nadd_action( 'init', 'af_register_"+fn+"' );\n\nfunction af_register_"+fn+"() {\n    register_post_type( '"+esc(key)+"', array(\n        'labels'       =&gt; array(\n            'name'          =&gt; '"+esc(pl)+"',\n            'singular_name' =&gt; '"+esc(sg)+"',\n        ),\n        'public'       =&gt; "+pub+",\n        'has_archive'  =&gt; "+arc+",\n        'show_in_rest' =&gt; "+rest+",\n        'hierarchical' =&gt; "+hie+",\n        'menu_icon'    =&gt; '"+ic+"',\n        'supports'     =&gt; array( "+sup.join(', ')+" ),\n        'rewrite'      =&gt; array( 'slug' =&gt; '"+esc(sl)+"' ),\n    ) );\n}";
+      q('.m05-code').innerHTML=c;
+      q('.m05-mi').textContent=pub?pl:'(menyuda yo‘q)'; q('.m05-mi').style.opacity=pub?1:.45;
+      q('.m05-ttl').textContent=pl;
+      q('.m05-url').textContent=arc?'/'+sl+'/':'yo‘q (has_archive = false) → 404';
+      q('.m05-url2').textContent=hie?'/'+sl+'/ota-yozuv/bola-yozuv/':'/'+sl+'/andijon-oshi/';
+      q('.m05-ed').textContent='Muharrir: '+(rest?'Gutenberg (blok muharriri)':'klassik muharrir')+' · Maydonlar: '+(sup.length?sup.join(', ').replace(/'/g,''):'(hech narsa)');
+    }
+    [].forEach.call(w.querySelectorAll('input,select'),function(e){ e.addEventListener('input',upd); e.addEventListener('change',upd); });
+    upd();
+  })();
+  </script>
+
+  <h3>Maxsus maydonlar (custom fields) va wp_postmeta</h3>
+  <p>Taomning narxi va kaloriyasi matn ichiga yozilmaydi — ular alohida <b>maydon</b>larda saqlanadi. WordPress buning uchun <code>wp_postmeta</code> jadvalini ishlatadi: har bir qator — «qaysi yozuv, qaysi kalit, qanday qiymat». Kodda <code>update_post_meta( $id, 'narx', 45000 )</code> bilan yoziladi, <code>get_post_meta( $id, 'narx', true )</code> bilan o‘qiladi. Admin panelda qulay maydonlar yaratish uchun ko‘pincha <b>Advanced Custom Fields (ACF)</b> kabi plaginlar ishlatiladi, CPT’ni kodsiz yaratish uchun esa <b>Custom Post Type UI</b> plagini mashhur.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 640 160" role="img" aria-label="wp_posts va wp_postmeta bog‘lanishi">
+      <g font-family="JetBrains Mono, monospace" font-size="12">
+        <rect x="20" y="20" width="230" height="120" rx="10" fill="#3858E9" fill-opacity=".08" stroke="#3858E9"/>
+        <text x="35" y="42" fill="#3858E9" font-weight="700">wp_posts</text>
+        <text x="35" y="66" fill="#64748B">ID = 11</text><text x="35" y="86" fill="#64748B">post_title = 'Andijon oshi'</text><text x="35" y="106" fill="#64748B">post_type = 'taom'</text><text x="35" y="126" fill="#64748B">post_status = 'publish'</text>
+        <rect x="380" y="20" width="240" height="120" rx="10" fill="#EA580C" fill-opacity=".08" stroke="#EA580C"/>
+        <text x="395" y="42" fill="#EA580C" font-weight="700">wp_postmeta</text>
+        <text x="395" y="66" fill="#64748B">post_id | meta_key | meta_value</text><text x="395" y="88" fill="#64748B">   11   | narx     | 45000</text><text x="395" y="108" fill="#64748B">   11   | kaloriya | 850</text><text x="395" y="128" fill="#64748B">   11   | _thumbnail_id | 9</text>
+        <path d="M250 80 H378" stroke="#64748B" stroke-width="2"/><text x="270" y="72" fill="#64748B">1 → ko‘p</text>
+      </g>
+    </svg>
+    <figcaption><b>5.1-rasm.</b> Bitta yozuvga ko‘plab «kalit–qiymat» maydonlari. Pastki chiziq bilan boshlanuvchi kalitlar (<code>_thumbnail_id</code>) admin paneldagi «Custom Fields» qutisida yashiriladi</figcaption>
+  </figure>
+  <div class="w-sql" data-title="Topshiriq: arzon taomlar" data-desc="Nashr qilingan taomlardan narxi 35 000 so‘mdan arzonlarining nomi (post_title) va narxini (narx) chiqaring, arzonidan qimmatiga tartiblab. Eslatma: meta_value — matn, shuning uchun solishtirish va saralashda CAST(meta_value AS INTEGER) ishlating.">
+  <script type="text/plain" class="baza">
+CREATE TABLE wp_posts(ID INTEGER PRIMARY KEY, post_title TEXT, post_type TEXT, post_status TEXT);
+INSERT INTO wp_posts VALUES (6,'Uyda osh damlash sirlari','post','publish'),(11,'Andijon oshi','taom','publish'),(12,'Mastava','taom','publish'),(13,'Chuchvara','taom','publish'),(14,'Navvot halva','taom','publish'),(15,'Lag‘mon','taom','draft');
+CREATE TABLE wp_postmeta(meta_id INTEGER PRIMARY KEY, post_id INTEGER, meta_key TEXT, meta_value TEXT);
+INSERT INTO wp_postmeta(post_id,meta_key,meta_value) VALUES
+(11,'narx','45000'),(11,'kaloriya','850'),(11,'_thumbnail_id','9'),
+(12,'narx','28000'),(12,'kaloriya','420'),
+(13,'narx','32000'),(13,'kaloriya','510'),
+(14,'narx','9000'),(14,'kaloriya','380'),
+(15,'narx','30000'),(15,'kaloriya','600'),
+(6,'_thumbnail_id','9');
+  </script>
+  <script type="text/plain" class="kod">
+SELECT p.post_title, m.meta_value AS narx
+FROM wp_posts p
+JOIN wp_postmeta m ON m.post_id = p.ID
+WHERE p.post_type = 'taom'
+  </script>
+  <script type="text/plain" class="yechim">
+SELECT p.post_title, m.meta_value AS narx
+FROM wp_posts p
+JOIN wp_postmeta m ON m.post_id = p.ID
+WHERE p.post_type = 'taom' AND p.post_status = 'publish'
+  AND m.meta_key = 'narx' AND CAST(m.meta_value AS INTEGER) < 35000
+ORDER BY CAST(m.meta_value AS INTEGER);
+  </script></div>
+  <div class="callout tip"><span class="ct">Nega CAST?</span><p><code>meta_value</code> ustuni matn turida. Matn sifatida <code>'9000' &gt; '35000'</code> — chunki birinchi belgilar solishtiriladi ('9' &gt; '3'). Shuning uchun WordPress’ning <code>WP_Query</code> ham son bo‘yicha meta so‘rovda <code>'type' =&gt; 'NUMERIC'</code> parametrini so‘raydi. Navvot halvasini yo‘qotib qo‘ymang!</p></div>
+
+  <div class="w-trials" data-title="Bashorat qiling: CPT tuzoqlari"><script type="application/json">
+  [{"t":"Permalinks yangilanmadi","task":"<p>Dasturchi <code>register_post_type('taom', …)</code> kodini qo‘shdi, «Andijon oshi»ni nashr qildi va <code>/menyu/andijon-oshi/</code> manzilini ochdi. Settings → Permalinks sahifasiga kirmadi.</p>","predict":{"q":"Nima ko‘rinadi?","o":["Taom sahifasi","404 — sahifa topilmadi","Bosh sahifa","PHP xatosi"],"a":1},"result":"Ko‘pincha 404.","why":"WordPress URL qoidalari (rewrite rules) keshlangan. Yangi tur qoidalari ular qayta yaratilgandan keyin ishlaydi — eng oson yo‘l: Permalinks sahifasida «Save Changes».","more":"Plaginlarda buni faollashtirish hook’ida bir marta <code>flush_rewrite_rules()</code> chaqirib qilish mumkin (har sahifa yuklanganda emas!)."},
+   {"t":"show_in_rest unutildi","task":"<p>CPT <code>show_in_rest</code> parametrisiz ro‘yxatdan o‘tkazildi. Muharrir «Add New Taom» tugmasini bosdi.</p>","predict":{"q":"Qaysi muharrir ochiladi?","o":["Gutenberg blok muharriri","Klassik muharrir","Hech narsa ochilmaydi","Elementor"],"a":1},"result":"Klassik (TinyMCE) muharrir.","why":"Blok muharriri REST API orqali ishlaydi. show_in_rest standart holatda false bo‘lgani uchun WordPress klassik muharrirni ko‘rsatadi va tur REST API’da ham ko‘rinmaydi."},
+   {"t":"Mavzu o‘zgardi","task":"<p>CPT kodi mavzuning <code>functions.php</code> fayliga yozilgan edi. Sayt egasi boshqa mavzuga o‘tdi.</p>","predict":{"q":"60 ta taom nima bo‘ladi?","o":["O‘chib ketadi","Bazada qoladi, lekin admin va saytda ko‘rinmay qoladi","Postlarga aylanadi","Yangi mavzuga avtomatik ko‘chadi"],"a":1},"result":"Yozuvlar wp_posts’da turibdi, lekin tur ro‘yxatdan o‘tmagani uchun WordPress ularni ko‘rsatmaydi.","why":"Kontent modeli dizayndan mustaqil bo‘lishi kerak. Shuning uchun CPT va taksonomiyalarni mavzuda emas, alohida plaginda (yoki mu-plugin’da) ro‘yxatdan o‘tkazish tavsiya etiladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Kategoriya va teglar" data-sub="5.3-mavzu">
+  <h2>Taksonomiya, kategoriyalar, teglar</h2>
+  <p class="lead-p">Kutubxonani tasavvur qiling: kitoblar javonlarga bo‘lim bo‘yicha qo‘yilgan (Tarix → O‘zbekiston tarixi), har bir kitobga esa rangli stikerlar yopishtirilgan («Temuriylar», «yangi», «tavsiya»). Javonlar — <b>kategoriyalar</b>, stikerlar — <b>teglar</b>, ikkalasi birgalikda — <b>taksonomiya</b> tizimi.</p>
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Taksonomiya</strong> (yunoncha taxis — tartib, nomos — qonun) — kontentni umumiy belgilar bo‘yicha guruhlash usuli. WordPress’da taksonomiya ichidagi har bir guruh <strong>termin</strong> (term) deyiladi. Standart taksonomiyalar: <code>category</code> (kategoriya / rubrika) va <code>post_tag</code> (teg).</p></div>
+  <div class="table-wrap"><div class="cap">5.3-jadval. Kategoriya va tegni taqqoslash</div>
+  <table><thead><tr><th>Mezon</th><th>Kategoriya (category)</th><th>Teg (post_tag)</th></tr></thead><tbody>
+    <tr><td>Vazifasi</td><td>Saytning asosiy bo‘limlari, navigatsiya</td><td>Aniq mavzu, kalit so‘z, kesishgan mavzular</td></tr>
+    <tr><td>Tuzilishi</td><td>Ierarxik: Sport → Futbol</td><td>Tekis: hamma teglar teng</td></tr>
+    <tr><td>Majburiymi?</td><td>Ha: post kamida bitta kategoriyada; tanlanmasa — standart kategoriya («Uncategorized», o‘zbekcha «Turkumlanmagan»)</td><td>Yo‘q</td></tr>
+    <tr><td>Soni</td><td>Oz va barqaror (5–15 ta)</td><td>Ko‘p va o‘sib boradi</td></tr>
+    <tr><td>Admin panelda</td><td>Belgilash katakchalari daraxti</td><td>Vergul bilan yoziladigan maydon, «ko‘p ishlatilganlar»</td></tr>
+    <tr><td>URL</td><td><code>/category/sport/futbol/</code></td><td><code>/tag/superliga/</code></td></tr>
+  </tbody></table></div>
+
+  <h3>Bazada taksonomiya qanday saqlanadi?</h3>
+  <p>WordPress terminlarni uchta jadvalda saqlaydi. Bu biroz murakkab ko‘rinadi, lekin mantiqi oddiy: <b>termin nomi</b> alohida, <b>u qaysi taksonomiyaga tegishli</b> ekani alohida, <b>qaysi yozuvga biriktirilgani</b> alohida.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 700 220" role="img" aria-label="WordPress taksonomiya jadvallari">
+      <defs><marker id="m05ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#64748B"/></marker></defs>
+      <g font-family="JetBrains Mono, monospace" font-size="12">
+        <rect x="10" y="20" width="150" height="110" rx="10" fill="#3858E9" fill-opacity=".08" stroke="#3858E9"/><text x="22" y="42" fill="#3858E9" font-weight="700">wp_posts</text><text x="22" y="66" fill="#64748B">ID (PK)</text><text x="22" y="86" fill="#64748B">post_title</text><text x="22" y="106" fill="#64748B">post_type</text>
+        <rect x="190" y="20" width="200" height="90" rx="10" fill="#7C3AED" fill-opacity=".08" stroke="#7C3AED"/><text x="202" y="42" fill="#7C3AED" font-weight="700">wp_term_relationships</text><text x="202" y="66" fill="#64748B">object_id → wp_posts.ID</text><text x="202" y="86" fill="#64748B">term_taxonomy_id →</text>
+        <rect x="420" y="20" width="270" height="130" rx="10" fill="#EA580C" fill-opacity=".08" stroke="#EA580C"/><text x="432" y="42" fill="#EA580C" font-weight="700">wp_term_taxonomy</text><text x="432" y="66" fill="#64748B">term_taxonomy_id (PK)</text><text x="432" y="86" fill="#64748B">term_id → wp_terms</text><text x="432" y="106" fill="#64748B">taxonomy ('category', 'post_tag')</text><text x="432" y="126" fill="#64748B">parent (ota termin), count</text>
+        <rect x="420" y="168" width="270" height="44" rx="10" fill="#059669" fill-opacity=".08" stroke="#059669"/><text x="432" y="188" fill="#059669" font-weight="700">wp_terms</text><text x="432" y="204" fill="#64748B">term_id, name, slug</text>
+        <g stroke="#64748B" stroke-width="1.6" fill="none" marker-end="url(#m05ar)"><path d="M188 62H162"/><path d="M390 82H418"/><path d="M555 150V166"/></g>
+      </g>
+    </svg>
+    <figcaption><b>5.2-rasm.</b> «Ko‘pga-ko‘p» bog‘lanish: bitta postda ko‘p termin, bitta terminda ko‘p post</figcaption>
+  </figure>
+  <p>Endi so‘rov yozamiz: «Yangiliklar» kategoriyasidagi nashr qilingan postlarni chiqarish uchun to‘rt jadvalni birlashtirish kerak. Avval tayyor so‘rovni o‘rganing va ishga tushiring:</p>
+  <div class="w-sql" data-title="«Yangiliklar» kategoriyasidagi postlar" data-desc="So‘rovni ishga tushiring. Keyin slug’ni 'retseptlar' ga almashtiring: nega «Somsa» maqolasi chiqmaydi?">
+  <script type="text/plain" class="baza">
+CREATE TABLE wp_posts(ID INTEGER PRIMARY KEY, post_date TEXT, post_title TEXT, post_type TEXT, post_status TEXT);
+INSERT INTO wp_posts VALUES (5,'2026-03-01','Ramazon menyusi e’lon qilindi','post','publish'),(6,'2026-03-10','Uyda osh damlash sirlari','post','publish'),(7,'2026-04-02','Yangi filial ochildi','post','publish'),(8,'2026-04-20','Somsa: tandirda va duxovkada','post','draft');
+CREATE TABLE wp_terms(term_id INTEGER PRIMARY KEY, name TEXT, slug TEXT);
+INSERT INTO wp_terms VALUES (1,'Turkumlanmagan','turkumlanmagan'),(2,'Yangiliklar','yangiliklar'),(3,'Retseptlar','retseptlar'),(4,'Aksiyalar','aksiyalar'),(5,'osh','osh'),(6,'ramazon','ramazon'),(7,'somsa','somsa'),(8,'vegetarian','vegetarian');
+CREATE TABLE wp_term_taxonomy(term_taxonomy_id INTEGER PRIMARY KEY, term_id INTEGER, taxonomy TEXT, parent INTEGER DEFAULT 0, count INTEGER DEFAULT 0);
+INSERT INTO wp_term_taxonomy VALUES (1,1,'category',0,0),(2,2,'category',0,2),(3,3,'category',0,1),(4,4,'category',0,1),(5,5,'post_tag',0,1),(6,6,'post_tag',0,1),(7,7,'post_tag',0,0),(8,8,'post_tag',0,0);
+CREATE TABLE wp_term_relationships(object_id INTEGER, term_taxonomy_id INTEGER);
+INSERT INTO wp_term_relationships VALUES (5,2),(5,4),(5,6),(6,3),(6,5),(7,2),(8,3),(8,7);
+  </script>
+  <script type="text/plain" class="kod">
+SELECT p.post_date, p.post_title
+FROM wp_posts p
+JOIN wp_term_relationships r ON r.object_id = p.ID
+JOIN wp_term_taxonomy tt ON tt.term_taxonomy_id = r.term_taxonomy_id
+JOIN wp_terms t ON t.term_id = tt.term_id
+WHERE tt.taxonomy = 'category'
+  AND t.slug = 'yangiliklar'
+  AND p.post_status = 'publish'
+ORDER BY p.post_date DESC;
+  </script></div>
+  <div class="w-sql" data-title="Topshiriq: teglar bulutini hisoblang" data-desc="Har bir teg (taxonomy = 'post_tag') nomini va unga biriktirilgan postlar sonini (soni) chiqaring. Postlarning holatiga qaramang (draft ham hisoblansin), biriktirilmagan teglar ham 0 bilan chiqsin. Sonning kamayishi, teng bo‘lsa nom bo‘yicha tartiblang. Maslahat: LEFT JOIN.">
+  <script type="text/plain" class="baza">
+CREATE TABLE wp_terms(term_id INTEGER PRIMARY KEY, name TEXT, slug TEXT);
+INSERT INTO wp_terms VALUES (1,'Turkumlanmagan','turkumlanmagan'),(2,'Yangiliklar','yangiliklar'),(3,'Retseptlar','retseptlar'),(4,'Aksiyalar','aksiyalar'),(5,'osh','osh'),(6,'ramazon','ramazon'),(7,'somsa','somsa'),(8,'vegetarian','vegetarian'),(9,'navro‘z','navroz');
+CREATE TABLE wp_term_taxonomy(term_taxonomy_id INTEGER PRIMARY KEY, term_id INTEGER, taxonomy TEXT, parent INTEGER DEFAULT 0, count INTEGER DEFAULT 0);
+INSERT INTO wp_term_taxonomy VALUES (1,1,'category',0,0),(2,2,'category',0,2),(3,3,'category',0,1),(4,4,'category',0,1),(5,5,'post_tag',0,2),(6,6,'post_tag',0,1),(7,7,'post_tag',0,0),(8,8,'post_tag',0,0),(9,9,'post_tag',0,1);
+CREATE TABLE wp_term_relationships(object_id INTEGER, term_taxonomy_id INTEGER);
+INSERT INTO wp_term_relationships VALUES (5,2),(5,4),(5,6),(6,3),(6,5),(7,2),(8,3),(8,7),(5,9),(7,5),(6,9);
+  </script>
+  <script type="text/plain" class="kod">
+SELECT t.name, COUNT(r.object_id) AS soni
+FROM wp_terms t
+JOIN wp_term_taxonomy tt ON tt.term_id = t.term_id
+-- davom ettiring
+  </script>
+  <script type="text/plain" class="yechim">
+SELECT t.name, COUNT(r.object_id) AS soni
+FROM wp_terms t
+JOIN wp_term_taxonomy tt ON tt.term_id = t.term_id
+LEFT JOIN wp_term_relationships r ON r.term_taxonomy_id = tt.term_taxonomy_id
+WHERE tt.taxonomy = 'post_tag'
+GROUP BY t.term_id, t.name
+ORDER BY soni DESC, t.name;
+  </script></div>
+
+  <h3>Slug: nomning «URL pasporti»</h3>
+  <p>Har bir termin (va har bir post) <b>slug</b>ga ega. WordPress uni nomdan avtomatik yasaydi: kichik harfga o‘tkazadi, tutuq va maxsus belgilarni olib tashlaydi, bo‘sh joylarni tirega almashtiradi. O‘zbek lotin yozuvidagi <code>o‘</code> va <code>g‘</code> belgilaridagi tutuq ham olib tashlanadi: «O‘zbekiston» → <code>ozbekiston</code>. Shunday funksiyaning soddalashtirilgan variantini Python’da yozing.</p>
+  <div class="w-py" data-title="Slug generatori" data-stdin="O‘zbekiston yangiliklari" data-desc="Bitta qatorda nom kiritiladi. Slug yasang: 1) kichik harfga o‘tkazing; 2) tutuq va apostroflarni (‘ ’ ' ʻ ʼ) butunlay olib tashlang; 3) lotin harfi (a–z) va raqamdan boshqa har qanday belgilar ketma-ketligini bitta «-» ga almashtiring; 4) boshidagi va oxiridagi tirelarni olib tashlang.">
+  <script type="text/plain" class="kod">
+import re
+nom = input()
+# shu yerdan davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"O‘zbekiston yangiliklari","out":"ozbekiston-yangiliklari","nom":"o‘ tutug‘i"},{"in":"Toshkent — 2026!","out":"toshkent-2026","nom":"tire va undov"},{"in":"   Ramazon   menyusi  ","out":"ramazon-menyusi","nom":"ortiqcha bo‘sh joylar"},{"in":"G‘alaba kuni: 9-may","out":"galaba-kuni-9-may","nom":"g‘ va ikki nuqta"},{"in":"Sport / Futbol & Superliga","out":"sport-futbol-superliga","nom":"maxsus belgilar"}]</script>
+  <script type="text/plain" class="yechim">
+import re
+nom = input()
+s = nom.lower()
+for belgi in "‘’'ʻʼ":
+    s = s.replace(belgi, "")
+s = re.sub(r"[^a-z0-9]+", "-", s)
+print(s.strip("-"))
+  </script></div>
+
+  <div class="w-match" data-title="Kategoriya yoki teg?"><script type="application/json">
+  [["Saytning asosiy bo‘limlari menyusi","Kategoriya"],["«Chempionlar ligasi», «Payme», «Navro‘z» kabi kalit so‘zlar","Teg"],["Ota-bola tuzilmasi: Sport → Futbol","Kategoriya (ierarxik)"],["Vergul bilan yoziladigan erkin ro‘yxat","Teg (tekis)"],["Tanlanmasa standart qiymat beriladi","Kategoriya («Turkumlanmagan»)"]]
+  </script></div>
+
+  <h3>O‘z taksonomiyangizni yaratish</h3>
+  <p>Kategoriya va teglar faqat postlar uchun. Taomlarni «Milliy taomlar → Suyuq taomlar» kabi guruhlash uchun maxsus taksonomiya yaratiladi va CPT’ga biriktiriladi:</p>
+  <pre class="code"><span class="code-cap">register_taxonomy()</span><span class="tb">add_action</span>( <span class="ts">'init'</span>, <span class="tk">function</span> () {
+    <span class="tb">register_taxonomy</span>( <span class="ts">'taom_turi'</span>, <span class="tb">array</span>( <span class="ts">'taom'</span> ), <span class="tb">array</span>(
+        <span class="ts">'labels'</span>            =&gt; <span class="tb">array</span>( <span class="ts">'name'</span> =&gt; <span class="ts">'Taom turlari'</span>, <span class="ts">'singular_name'</span> =&gt; <span class="ts">'Taom turi'</span> ),
+        <span class="ts">'hierarchical'</span>      =&gt; <span class="tn">true</span>,        <span class="tc">// kategoriya kabi daraxt</span>
+        <span class="ts">'show_in_rest'</span>      =&gt; <span class="tn">true</span>,        <span class="tc">// blok muharririda panel chiqishi uchun</span>
+        <span class="ts">'show_admin_column'</span> =&gt; <span class="tn">true</span>,        <span class="tc">// ro‘yxatda ustun</span>
+        <span class="ts">'rewrite'</span>           =&gt; <span class="tb">array</span>( <span class="ts">'slug'</span> =&gt; <span class="ts">'taom-turi'</span>, <span class="ts">'hierarchical'</span> =&gt; <span class="tn">true</span> ),
+    ) );
+} );</pre>
+  <p>Birinchi argument — taksonomiya kaliti (32 belgigacha), ikkinchisi — u biriktiriladigan kontent turlari ro‘yxati. Bitta taksonomiyani bir nechta turga ham biriktirish mumkin: masalan, <code>shahar</code> taksonomiyasi ham <code>filial</code>, ham <code>tadbir</code> uchun.</p>
+</section>
+
+<section class="sec" data-toc="Ierarxik va tekis" data-sub="5.4-mavzu">
+  <h2>Taksonomiyalarni ierarxik va ierarxik bo‘lmagan turlari</h2>
+  <p class="lead-p">Taksonomiya yaratishda bitta asosiy qaror qabul qilinadi: terminlar <b>daraxt</b> (ierarxik) bo‘ladimi yoki <b>tekis ro‘yxat</b> (ierarxik bo‘lmagan)? Bu qaror admin panel interfeysini, URL’larni va kontent qanday tanlanishini o‘zgartiradi.</p>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-daraxt: Ierarxik (hierarchical = true)</h4><ul><li>Terminlarning ota-onasi bo‘ladi: <b>Fakultetlar → Axborot texnologiyalari → Kompyuter injiniringi</b>.</li><li>Admin panelda katakchalar daraxti, terminni oldindan yaratish kerak.</li><li>Ota terminni so‘ralganda bola terminlardagi kontentni ham qamrab olish mumkin.</li><li>Misollar: <code>category</code>, fakultet/kafedra, mahsulot katalogi, hudud (viloyat → tuman).</li></ul></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent-2)">:ik-havola: Ierarxik bo‘lmagan (hierarchical = false)</h4><ul><li>Barcha terminlar teng, «ota» yo‘q.</li><li>Admin panelda matn maydoni: vergul bilan yozasiz, yangi termin shu zahoti yaratiladi.</li><li>Ko‘p va tez o‘sadigan belgilar uchun qulay.</li><li>Misollar: <code>post_tag</code>, texnologiyalar (PHP, React), ingredientlar, mualliflar teglari, <code>post_format</code>.</li></ul></div>
+  </div>
+  <div class="callout note"><span class="ct">Qanday tanlash kerak?</span><p>O‘zingizdan so‘rang: <b>«Bu guruhning kichik guruhi bo‘lishi mantiqanmi?»</b> va <b>«Terminlar ro‘yxatini kim boshqaradi?»</b> Agar tuzilmani administrator oldindan rejalashtirsa va u sayt menyusida aks etsa — ierarxik. Agar har bir muallif erkin belgi qo‘ysa — tekis. Shubha bo‘lsa, ikkalasidan foydalaning: rubrikalar uchun bitta ierarxik, kalit so‘zlar uchun bitta tekis taksonomiya.</p></div>
+
+  <p>Quyidagi simulyatorda kun.uz uslubidagi yangiliklar portali uchun rubrikalar daraxti va teglarni yarating. Terminni bossangiz, uning URL manzili va «non ushoqlari» (breadcrumbs) ko‘rinadi. Pastda esa xuddi shu taksonomiya ierarxik va tekis bo‘lganda maqola muharririda qanday ko‘rinishini solishtiring.</p>
+  <div class="card" id="m05-tax">
+    <style>
+      #m05-tax .m05-g{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+      @media (max-width:760px){#m05-tax .m05-g{grid-template-columns:1fr}}
+      #m05-tax .m05-f{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+      #m05-tax input[type=text],#m05-tax select{padding:7px 9px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);font-size:.9rem}
+      #m05-tax input[type=text]{flex:1;min-width:120px}
+      #m05-tax .m05-tree{font-size:.9rem;min-height:80px;padding:8px 10px;border-radius:10px;background:var(--surface-2)}
+      #m05-tax .m05-tree .t{cursor:pointer;padding:2px 6px;border-radius:6px;display:inline-block}
+      #m05-tax .m05-tree .t:hover,#m05-tax .m05-tree .t.sel{background:rgba(var(--accent-rgb),.15)}
+      #m05-tax .m05-tree small{color:var(--muted);font-family:var(--f-mono)}
+      #m05-tax .m05-tags span{display:inline-block;margin:3px;padding:3px 10px;border-radius:999px;background:rgba(var(--accent-rgb),.12);color:var(--accent);font-size:.85rem}
+      #m05-tax .m05-info{font-size:.88rem;margin-top:8px;padding:8px 10px;border-radius:10px;border:1px dashed var(--line-2);min-height:2.6em}
+      #m05-tax .m05-info code{font-size:.84rem}
+      #m05-tax .m05-msg{font-size:.86rem;min-height:1.2em}
+      #m05-tax .m05-msg.r{color:var(--bad)}
+      #m05-tax ul.m05-ms{list-style:none;padding:0;margin:8px 0;display:grid;gap:4px;font-size:.88rem}
+      #m05-tax ul.m05-ms li{padding:5px 10px;border-radius:8px;background:var(--surface-2)}
+      #m05-tax ul.m05-ms li.ok{background:rgba(5,150,105,.12);color:var(--ok);font-weight:600}
+      #m05-tax .m05-box{border:1px solid var(--line-2);border-radius:10px;padding:10px;background:var(--surface);font-size:.88rem}
+      #m05-tax .m05-box h5{margin:0 0 6px;font-size:.9rem}
+    </style>
+    <h4 style="margin-top:0">:ik-daraxt: Taksonomiya laboratoriyasi: «Andijon Yangiliklari»</h4>
+    <div class="m05-g">
+      <div>
+        <b>Rubrikalar (ierarxik)</b>
+        <div class="m05-f"><input type="text" class="m05-nm" placeholder="Rubrika nomi, masalan: Sport" aria-label="Rubrika nomi"><select class="m05-par" aria-label="Ota rubrika"></select><button class="btn sm primary m05-add" type="button">:ik-plus: Qo‘shish</button></div>
+        <div class="m05-msg"></div>
+        <div class="m05-tree"></div>
+      </div>
+      <div>
+        <b>Teglar (tekis)</b>
+        <div class="m05-f"><input type="text" class="m05-tg" placeholder="Vergul bilan: Superliga, Navro‘z, Payme" aria-label="Teglar"><button class="btn sm primary m05-tadd" type="button">:ik-plus: Qo‘shish</button></div>
+        <div class="m05-tags"></div>
+        <div class="m05-info">Termin ustiga bosing — URL va breadcrumb shu yerda chiqadi.</div>
+      </div>
+    </div>
+    <ul class="m05-ms">
+      <li data-m="1">1. Kamida 3 ta yuqori darajali rubrika (masalan, Jamiyat, Sport, Iqtisod)</li>
+      <li data-m="2">2. «Futbol» rubrikasi «Sport» ning bolasi</li>
+      <li data-m="3">3. 3 darajali zanjir (masalan, Sport → Futbol → Superliga)</li>
+      <li data-m="4">4. Kamida 4 ta teg</li>
+    </ul>
+    <div class="m05-g">
+      <div class="m05-box"><h5>Muharrirdagi panel: hierarchical = true</h5><div class="m05-cbx"></div></div>
+      <div class="m05-box"><h5>Muharrirdagi panel: hierarchical = false</h5><input type="text" placeholder="Teg qo‘shing" style="width:100%;box-sizing:border-box" aria-label="Teg maydoni namunasi" readonly><div class="m05-tg2" style="margin-top:6px;color:var(--text-2)"></div></div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m05-tax'); if(!w) return;
+    var terms=[{id:1,name:'Jamiyat',slug:'jamiyat',parent:0}], tags=[], nid=2, sel=0;
+    function slug(s){ return s.toLowerCase().replace(/[‘’'ʻʼ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,''); }
+    function q(s){ return w.querySelector(s); }
+    function kids(p){ return terms.filter(function(t){return t.parent===p;}); }
+    function path(t){ var a=[]; while(t){ a.unshift(t); t=terms.filter(function(x){return x.id===t.parent;})[0]; } return a; }
+    function depth(t){ return path(t).length; }
+    function say(t,r){ q('.m05-msg').textContent=t; q('.m05-msg').className='m05-msg'+(r?' r':''); }
+    function draw(){
+      var ps=q('.m05-par'); ps.innerHTML='';
+      var o=document.createElement('option'); o.value=0; o.textContent='— ota yo‘q —'; ps.appendChild(o);
+      (function walk(p,l){ kids(p).forEach(function(t){ var op=document.createElement('option'); op.value=t.id; op.textContent=new Array(l+1).join('— ')+t.name; ps.appendChild(op); walk(t.id,l+1); }); })(0,0);
+      var tr=q('.m05-tree'); tr.innerHTML='';
+      (function walk(p,l){ kids(p).forEach(function(t){ var d=document.createElement('div'); d.style.paddingLeft=(l*18)+'px'; var s=document.createElement('span'); s.className='t'+(t.id===sel?' sel':''); s.textContent=(l?'└ ':'')+t.name; s.addEventListener('click',function(){ sel=t.id; info(t); draw(); }); d.appendChild(s); var sm=document.createElement('small'); sm.textContent='  '+t.slug; d.appendChild(sm); tr.appendChild(d); walk(t.id,l+1); }); })(0,0);
+      q('.m05-tags').innerHTML=''; tags.forEach(function(t){ var s=document.createElement('span'); s.textContent=t.name; s.style.cursor='pointer'; s.addEventListener('click',function(){ q('.m05-info').innerHTML='Teg: <b>'+t.name+'</b><br>URL: <code>/tag/'+t.slug+'/</code><br>Breadcrumb: Bosh sahifa › '+t.name+' <br><small>Tegda ota yo‘q — URL har doim bir darajali.</small>'; }); q('.m05-tags').appendChild(s); });
+      var cb=q('.m05-cbx'); cb.innerHTML='';
+      (function walk(p,l){ kids(p).forEach(function(t){ var d=document.createElement('label'); d.style.display='block'; d.style.paddingLeft=(l*16)+'px'; var c=document.createElement('input'); c.type='checkbox'; d.appendChild(c); d.appendChild(document.createTextNode(' '+t.name)); cb.appendChild(d); walk(t.id,l+1); }); })(0,0);
+      q('.m05-tg2').textContent=tags.length?'Ko‘p ishlatilganlar: '+tags.map(function(t){return t.name;}).join(', '):'Teglar hali yo‘q';
+      check();
+    }
+    function info(t){ var p=path(t); q('.m05-info').innerHTML='Rubrika: <b>'+t.name+'</b> (daraja '+p.length+')<br>URL: <code>/category/'+p.map(function(x){return x.slug;}).join('/')+'/</code><br>Breadcrumb: Bosh sahifa › '+p.map(function(x){return x.name;}).join(' › '); }
+    function check(){
+      var sport=terms.filter(function(t){return t.slug==='sport';})[0];
+      var m={1:kids(0).length>=3, 2:!!(sport&&terms.some(function(t){return t.slug==='futbol'&&t.parent===sport.id;})), 3:terms.some(function(t){return depth(t)>=3;}), 4:tags.length>=4};
+      var all=true;
+      Object.keys(m).forEach(function(k){ var li=q('li[data-m="'+k+'"]'); li.className=m[k]?'ok':''; li.textContent=li.textContent.replace(/^✓ /,''); if(m[k]) li.textContent='✓ '+li.textContent; else all=false; });
+      if(all) say('Barcha missiyalar bajarildi! Endi yangi maqola uchun ham rubrika, ham teglar tayyor.');
+    }
+    q('.m05-add').addEventListener('click',function(){
+      var nm=q('.m05-nm').value.trim(), par=+q('.m05-par').value; if(!nm) return say('✗ Nom kiriting.',1);
+      var sl=slug(nm); if(!sl) return say('✗ Nomdan slug yasab bo‘lmadi — lotin harflarini ishlating.',1);
+      if(terms.some(function(t){return t.slug===sl;})) return say('✗ «'+sl+'» slug’i band. WordPress bir taksonomiyada bir xil slug’ga ruxsat bermaydi.',1);
+      terms.push({id:nid++,name:nm,slug:sl,parent:par}); q('.m05-nm').value=''; say('✓ «'+nm+'» qo‘shildi (slug: '+sl+').'); draw();
+    });
+    q('.m05-tadd').addEventListener('click',function(){
+      q('.m05-tg').value.split(',').forEach(function(x){ x=x.trim(); var sl=slug(x); if(sl&&!tags.some(function(t){return t.slug===sl;})) tags.push({name:x,slug:sl}); });
+      q('.m05-tg').value=''; draw();
+    });
+    draw();
+  })();
+  </script>
+
+  <p>Ierarxik taksonomiyada «non ushoqlari» va URL zanjirini yasash — ota terminlarni ketma-ket «tepaga» yurib yig‘ish. Bu algoritmni Python’da yozing.</p>
+  <div class="w-py" data-title="Breadcrumb generatori" data-stdin="4\n1 Sport 0\n2 Futbol 1\n3 Superliga 2\n4 Jamiyat 0\n3" data-desc="Birinchi qatorda terminlar soni N. Keyingi N qatorda: «id nom ota_id» (nom — bitta so‘z, ota yo‘q bo‘lsa 0). Oxirgi qatorda — terminning id’si. Shu termin uchun ildizdan boshlab yo‘lni « &gt; » bilan ajratib chiqaring: «Sport &gt; Futbol &gt; Superliga».">
+  <script type="text/plain" class="kod">
+n = int(input())
+nomi = {}
+otasi = {}
+for _ in range(n):
+    i, nom, ota = input().split()
+    nomi[int(i)] = nom
+    otasi[int(i)] = int(ota)
+t = int(input())
+# t dan boshlab otasiga qarab yuring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4\n1 Sport 0\n2 Futbol 1\n3 Superliga 2\n4 Jamiyat 0\n3","out":"Sport > Futbol > Superliga","nom":"3 daraja"},{"in":"4\n1 Sport 0\n2 Futbol 1\n3 Superliga 2\n4 Jamiyat 0\n4","out":"Jamiyat","nom":"ildiz termin"},{"in":"5\n10 Fakultetlar 0\n20 AT 10\n30 KI 20\n40 Multimedia 30\n50 Iqtisod 10\n40","out":"Fakultetlar > AT > KI > Multimedia","nom":"4 daraja"},{"in":"3\n7 Retseptlar 0\n8 Suyuq 7\n9 Quyuq 7\n9","out":"Retseptlar > Quyuq","nom":"aka-uka terminlar"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+nomi = {}
+otasi = {}
+for _ in range(n):
+    i, nom, ota = input().split()
+    nomi[int(i)] = nom
+    otasi[int(i)] = int(ota)
+t = int(input())
+yol = []
+while t != 0:
+    yol.append(nomi[t])
+    t = otasi[t]
+yol.reverse()
+print(" > ".join(yol))
+  </script></div>
+
+  <h3>Ota termin bo‘yicha qidirish</h3>
+  <p>Bazada ierarxiya <code>wp_term_taxonomy.parent</code> ustuni bilan saqlanadi (unda ota terminning <code>term_id</code> raqami). Masalan, «Milliy taomlar»ning bevosita bola terminlarini topamiz:</p>
+  <div class="w-sql" data-title="Topshiriq: bola terminlar" data-desc="taom_turi taksonomiyasida slug’i 'milliy-taomlar' bo‘lgan terminning bevosita bola terminlari nomlarini (name) alifbo tartibida chiqaring. Ota terminning id’sini qo‘lda yozmang — ichki so‘rov (subquery) ishlating.">
+  <script type="text/plain" class="baza">
+CREATE TABLE wp_terms(term_id INTEGER PRIMARY KEY, name TEXT, slug TEXT);
+INSERT INTO wp_terms VALUES (9,'Milliy taomlar','milliy-taomlar'),(10,'Suyuq taomlar','suyuq-taomlar'),(11,'Quyuq taomlar','quyuq-taomlar'),(12,'Shirinliklar','shirinliklar'),(13,'Xamir taomlar','xamir-taomlar'),(14,'Sho‘rvalar','shorvalar'),(2,'Yangiliklar','yangiliklar');
+CREATE TABLE wp_term_taxonomy(term_taxonomy_id INTEGER PRIMARY KEY, term_id INTEGER, taxonomy TEXT, parent INTEGER DEFAULT 0, count INTEGER DEFAULT 0);
+INSERT INTO wp_term_taxonomy VALUES (9,9,'taom_turi',0,0),(10,10,'taom_turi',9,2),(11,11,'taom_turi',9,1),(12,12,'taom_turi',0,1),(13,13,'taom_turi',9,1),(14,14,'taom_turi',10,1),(2,2,'category',0,2);
+  </script>
+  <script type="text/plain" class="kod">
+SELECT t.name
+FROM wp_terms t
+JOIN wp_term_taxonomy tt ON tt.term_id = t.term_id
+WHERE tt.taxonomy = 'taom_turi'
+  </script>
+  <script type="text/plain" class="yechim">
+SELECT t.name
+FROM wp_terms t
+JOIN wp_term_taxonomy tt ON tt.term_id = t.term_id
+WHERE tt.taxonomy = 'taom_turi'
+  AND tt.parent = (SELECT term_id FROM wp_terms WHERE slug = 'milliy-taomlar')
+ORDER BY t.name;
+  </script></div>
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p>«Sho‘rvalar» natijada chiqmadi — u «Milliy taomlar»ning nevarasi (Suyuq taomlar orqali). Barcha avlodlarni olish uchun SQL’da rekursiv so‘rov (<code>WITH RECURSIVE</code>) kerak bo‘ladi. WordPress PHP tomonida bu ishni <code>get_term_children()</code> funksiyasi, <code>WP_Query</code> esa <code>tax_query</code> ichidagi <code>'include_children' =&gt; true</code> (standart qiymat) bilan bajaradi.</p></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘ri yo‘l</th></tr></thead><tbody>
+    <tr><td>Hamma narsani post qilib, turini kategoriya bilan ajratish («Taomlar» kategoriyasi)</td><td>Narx/kaloriya matnda, blog lentasi menyu bilan aralashadi</td><td>Alohida CPT + maydonlar</td></tr>
+    <tr><td>Har bir maqola uchun yangi kategoriya ochish</td><td>Yuzlab bo‘sh rubrikalar, chalkash menyu</td><td>Kategoriyalar oz va barqaror, tafsilot — teglarda</td></tr>
+    <tr><td>Kategoriya va teg nomlarini bir xil qilish («Sport» kategoriya + «sport» teg)</td><td>Takroriy sahifalar, SEO’ga zarar</td><td>Har bir tushuncha — bitta joyda</td></tr>
+    <tr><td>Narxni teg qilib saqlash («45000» tegi)</td><td>Saralab, oraliq bo‘yicha filtrlab bo‘lmaydi</td><td>Raqamli qiymat — maydon (post meta)</td></tr>
+    <tr><td>CPT’ni mavzu functions.php’sida ro‘yxatdan o‘tkazish</td><td>Mavzu almashsa, kontent «yo‘qoladi»</td><td>Alohida plagin yoki mu-plugin</td></tr>
+    <tr><td>Kalitda katta harf yoki o‘ belgisi: <code>'Taom'</code>, <code>'o‘quv_kurs'</code></td><td>Tur ishlamaydi yoki kutilmagan xatolar</td><td>Kichik lotin: <code>taom</code>, <code>oquv_kurs</code>; 20 belgigacha</td></tr>
+    <tr><td>CPT qo‘shilgach Permalinks yangilanmadi</td><td>Yangi sahifalar 404</td><td>Settings → Permalinks → Save Changes</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Hamma kontent — <code>wp_posts</code> da; turini <code>post_type</code> belgilaydi: post, page, attachment, CPT.</li>
+    <li>Post — vaqtga bog‘liq, kategoriya/teg bilan. Page — doimiy, ierarxik. Media — attachment + uploads papkasi.</li>
+    <li>CPT — o‘z maydonlari bor, takrorlanuvchi kontent: <code>register_post_type()</code>, kalit ≤ 20 belgi, keyin Permalinks’ni saqlang.</li>
+    <li>Maydonlar — <code>wp_postmeta</code> (kalit–qiymat); raqamli solishtirishda CAST / NUMERIC.</li>
+    <li>Taksonomiya = terminlar tizimi: wp_terms + wp_term_taxonomy + wp_term_relationships.</li>
+    <li>Ierarxik (category, rubrika daraxti) va tekis (post_tag, kalit so‘zlar).</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-sumka:</span><b>Uzum’ga o‘xshash do‘kon</b>Mahsulot — CPT; narx, ombordagi soni — maydonlar; «Elektronika → Smartfonlar» — ierarxik; «yangi», «chegirma» — teglar.</div>
+    <div><span class="e">:ik-bino:</span><b>Universitet sayti</b>O‘qituvchi, fan, tadbir — CPT’lar; fakultet → kafedra — ierarxik taksonomiya; ilmiy yo‘nalishlar — tekis.</div>
+    <div><span class="e">:ik-xarita:</span><b>Turistik agentlik</b>Tur — CPT (narx, davomiyligi); Hudud: O‘zbekiston → Samarqand — ierarxik; «oilaviy», «ekstrim» — teglar.</div>
+  </div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"Bitta taksonomiyani bir nechta kontent turiga biriktirish mumkin.","a":true,"e":"register_taxonomy() ning ikkinchi argumenti — turlar massivi: array('filial','tadbir')."},
+   {"s":"Teglar ierarxik taksonomiya.","a":false,"e":"post_tag — tekis (ierarxik bo‘lmagan) taksonomiya."},
+   {"s":"wp_term_taxonomy.parent ustunida ota terminning term_id raqami saqlanadi.","a":true,"e":"0 — ota yo‘q (yuqori daraja)."},
+   {"s":"Maxsus kontent turi yaratish uchun WordPress yadrosi fayllarini o‘zgartirish kerak.","a":false,"e":"Yadroga tegilmaydi: plagin yoki mavzu kodida register_post_type() chaqiriladi (yoki CPT UI plagini ishlatiladi)."},
+   {"s":"Post kamida bitta kategoriyaga tegishli bo‘ladi.","a":true,"e":"Tanlanmasa, standart kategoriyaga («Uncategorized» / «Turkumlanmagan») tushadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="5-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"WordPress’da sahifa, maqola va media qaysi jadvalda saqlanadi?","o":["wp_posts","wp_pages","wp_content","wp_options"],"a":0,"e":"Hammasi wp_posts da, post_type bilan ajratiladi."},
+   {"q":"«Biz haqimizda» uchun eng mos kontent turi?","o":["page","post","attachment","nav_menu_item"],"a":0,"e":"Doimiy, vaqtga bog‘liq bo‘lmagan kontent — sahifa."},
+   {"q":"Media kutubxonaga yuklangan rasmning post_type qiymati?","o":["attachment","media","image","upload"],"a":0,"e":"Har bir fayl — attachment turidagi yozuv."},
+   {"q":"Qaysi holatda maxsus kontent turi (CPT) yaratish to‘g‘ri?","o":["O‘z maydonlari bor, ko‘p marta takrorlanuvchi kontent (taomlar menyusi)","Bitta «Aloqa» sahifasi","Har bir yangilik uchun","Sayt logotipi uchun"],"a":0,"e":"CPT — tuzilmasi bir xil, ko‘p sonli kontent uchun."},
+   {"q":"register_post_type() da Gutenberg muharririni yoqadigan parametr?","o":["show_in_rest","has_archive","public","supports"],"a":0,"e":"Blok muharriri REST API orqali ishlaydi."},
+   {"q":"Yangi CPT qo‘shilgach, uning sahifalari 404 bersa, birinchi navbatda nima qilinadi?","o":["Settings → Permalinks’da «Save Changes»","WordPress’ni qayta o‘rnatish","Bazani tozalash","Mavzuni o‘chirish"],"a":0,"e":"URL qoidalarini qayta yaratish kerak (flush rewrite rules)."},
+   {"q":"Maxsus maydonlar (narx, kaloriya) qaysi jadvalda saqlanadi?","o":["wp_postmeta","wp_terms","wp_options","wp_usermeta"],"a":0,"e":"wp_postmeta — post_id, meta_key, meta_value."},
+   {"q":"Terminni postga biriktirish qaysi jadvalda yoziladi?","o":["wp_term_relationships","wp_terms","wp_term_taxonomy","wp_postmeta"],"a":0,"e":"object_id va term_taxonomy_id juftligi."},
+   {"q":"Qaysi taksonomiya ierarxik bo‘lmagan?","o":["post_tag","category","Fakultet → Kafedra","Viloyat → Tuman"],"a":0,"e":"Teglar — tekis ro‘yxat."},
+   {"q":"«O‘quv kurslari» nomidan WordPress qanday slug yasaydi?","o":["oquv-kurslari","o‘quv-kurslari","O-quv_kurslari","oquv kurslari"],"a":0,"e":"Kichik harf, tutuq olib tashlanadi, bo‘sh joy — tire."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Kontent modeli nima va u nima uchun sayt qurishdan oldin tuziladi?</summary><p>Kontent turlari, ularning maydonlari va guruhlash usullarining tavsifi. U oldindan tuzilmasa, kontent aralashib ketadi, keyin qayta tuzish qimmatga tushadi.</p></details>
+    <details class="qa"><summary>Post va page ning asosiy farqlarini ayting.</summary><p>Post — vaqtga bog‘liq, lentada va RSS’da, kategoriya/teg bilan. Page — doimiy, ierarxik (ota/bola), sahifa shablonlariga ega, kategoriyasiz.</p></details>
+    <details class="qa"><summary>Rasm yuklanganda WordPress nimalarni bajaradi?</summary><p>Faylni wp-content/uploads/YYYY/MM ga saqlaydi, bir nechta o‘lchamdagi nusxalar yaratadi, wp_posts ga attachment yozuvi va wp_postmeta ga fayl yo‘li va metama’lumotlarni yozadi.</p></details>
+    <details class="qa"><summary>Maxsus kontent turi qachon kerak? Uchta misol keltiring.</summary><p>O‘z maydonlari bor, ko‘p sonli va alohida ko‘rinadigan kontent uchun: taom (narx), tadbir (sana, joy), kurs (davomiyligi, o‘qituvchi).</p></details>
+    <details class="qa"><summary>register_post_type() ning public, has_archive va supports parametrlarini tushuntiring.</summary><p>public — saytda va adminda ko‘rinish; has_archive — barcha yozuvlar ro‘yxati sahifasi; supports — tahrirlash ekranidagi imkoniyatlar (title, editor, thumbnail…).</p></details>
+    <details class="qa"><summary>CPT kodini nega mavzuda emas, plaginda saqlash tavsiya etiladi?</summary><p>Kontent modeli dizaynga bog‘liq bo‘lmasligi kerak: mavzu almashtirilganda turlar ro‘yxatdan o‘tmay qolib, kontent ko‘rinmay qoladi.</p></details>
+    <details class="qa"><summary>Kategoriya va tegning farqi nimada?</summary><p>Kategoriya — ierarxik, oz va barqaror, saytning asosiy bo‘limlari, majburiy. Teg — tekis, ko‘p, erkin kalit so‘zlar, ixtiyoriy.</p></details>
+    <details class="qa"><summary>Taksonomiya qaysi uchta jadvalda saqlanadi va ular qanday bog‘langan?</summary><p>wp_terms (nom, slug), wp_term_taxonomy (taksonomiya turi, ota, soni), wp_term_relationships (yozuv ↔ termin). Post va terminlar orasida «ko‘pga-ko‘p» bog‘lanish.</p></details>
+    <details class="qa"><summary>Ierarxik taksonomiya admin panelda va URL’da qanday aks etadi?</summary><p>Admin panelda katakchalar daraxti; kategoriya URL’ida ota slug’lar ham qatnashadi: /category/sport/futbol/.</p></details>
+    <details class="qa"><summary>Narxni teg sifatida saqlash nega noto‘g‘ri?</summary><p>Teg matnli guruh: u bo‘yicha saralash, oraliq bo‘yicha filtrlash va hisoblash noqulay. Raqamli xususiyat — maxsus maydon (post meta).</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Kontent modellashtirish va taksonomiya tamoyillarini o‘rganish»</b> (6 soat). Variantingizdagi sayt uchun to‘liq kontent modelini loyihalang.</p>
+  <ol class="num-list">
+    <li>Kontent inventarizatsiyasi: saytda bo‘ladigan barcha kontent birliklarini sanab chiqing (kamida 12 ta).</li>
+    <li>Kontent turlari jadvali: har bir tur uchun — post/page/CPT, maydonlar (nomi, turi, majburiymi), qaysi taksonomiyalar biriktiriladi.</li>
+    <li>Kamida bitta ierarxik (3 darajagacha) va bitta tekis taksonomiya; terminlar ro‘yxati va slug’lari.</li>
+    <li>CPT va taksonomiyalar uchun <code>register_post_type()</code> / <code>register_taxonomy()</code> kodi (plagin fayli ko‘rinishida).</li>
+    <li>Model sxemasi (draw.io yoki qo‘lda): turlar, maydonlar va taksonomiyalar orasidagi bog‘lanishlar.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Universitet fakulteti sayti: o‘qituvchilar, fanlar, tadbirlar; fakultet → kafedra.","Milliy taomlar restorani: taomlar, filiallar, aksiyalar; taom turlari daraxti.","Yangiliklar portali: maqolalar, mualliflar, videolar; rubrikalar daraxti va teglar.","Turistik agentlik: turlar, mehmonxonalar, sharhlar; hudud (davlat → shahar).","IT o‘quv markazi: kurslar, mentorlar, guruhlar; yo‘nalish → daraja.","Ko‘chmas mulk agentligi: e’lonlar (narx, maydon, xonalar), agentlar; tuman → mahalla.","Kitob do‘koni: kitoblar, mualliflar, nashriyotlar; janrlar daraxti.","Avtosalon: avtomobillar (yil, yurgani, narx), brendlar; kuzov turi.","Sport klubi: mashg‘ulotlar jadvali, trenerlar, musobaqalar; sport turi → yosh guruhi.","Shifoxona: shifokorlar, bo‘limlar, xizmatlar narxi; ixtisoslik daraxti.","Kino-afisha: filmlar, seanslar, kinoteatrlar; janrlar va yosh cheklovi.","Kafedra ilmiy jurnali: maqolalar, mualliflar, sonlar (nashr soni); ilmiy yo‘nalish daraxti va kalit so‘zlar."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Kontent inventarizatsiyasi to‘liq, turlar to‘g‘ri tanlangan (post/page/CPT)</td><td>1</td></tr>
+    <tr><td>Maydonlar va taksonomiyalar asoslangan, ierarxik/tekis farqi to‘g‘ri qo‘llangan</td><td>2</td></tr>
+    <tr><td>register_post_type / register_taxonomy kodi to‘g‘ri (kalit qoidalari, show_in_rest, rewrite)</td><td>1</td></tr>
+    <tr><td>Model sxemasi aniq va o‘qiladigan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Kontent modeli</b>Avval model, keyin kontent: turlar, maydonlar, guruhlash.</div>
+    <div><b>Hammasi — post</b>Post, page, attachment va CPT bitta wp_posts jadvalida, post_type bilan ajratiladi.</div>
+    <div><b>Post va page</b>Post — vaqtga bog‘liq, lentada; page — doimiy, ierarxik.</div>
+    <div><b>Media</b>Fayl uploads papkasida, tavsifi — attachment yozuvi va postmeta’da.</div>
+    <div><b>CPT</b>register_post_type(): public, has_archive, show_in_rest, supports, rewrite; kalit ≤ 20 belgi.</div>
+    <div><b>Maydonlar</b>wp_postmeta — kalit–qiymat; raqamlar uchun CAST/NUMERIC.</div>
+    <div><b>Taksonomiya</b>wp_terms + wp_term_taxonomy + wp_term_relationships; kategoriya va teg — standart.</div>
+    <div><b>Ierarxik va tekis</b>Daraxt (category, rubrikalar) yoki teng belgilar (post_tag, kalit so‘zlar).</div>
+  </div>
+</section>

@@ -1,0 +1,514 @@
+<!--meta
+{
+  "lead": "«Andijon Osh Markazi» sayti ikki oy oldin ishga tushdi, lekin Google’da hali ham yo‘q. Sabab — ishlab chiqish paytida qo‘yilgan bitta belgi. Bugun saytni qidiruv tizimlari uchun to‘liq tayyorlaysiz: <b>Yoast SEO</b> ni o‘rnatib, sarlavha shablonlari va meta tavsiflarni sozlaysiz, <b>XML sayt xaritasi</b> va <b>robots.txt</b> ni tekshirasiz, maqolani «yashil» holatga keltirasiz. Avval wp-admin simulyatorida, keyin LocalWP’dagi saytingizda.",
+  "goals": [
+    "saytning indekslanishiga to‘sqinlik qiluvchi sozlamalarni (O‘qish, Doimiy havolalar) topib tuzata olasiz",
+    "Yoast SEO’ni o‘rnatib, sarlavha shablonlarini (%%title%%, %%sep%%, %%sitename%%) va kontent turlarining qidiruvda ko‘rinishini sozlay olasiz",
+    "maqola uchun focus keyphrase, SEO title, slug va meta description yozib, Yoast tahlilini yashil holatga keltira olasiz",
+    "XML sayt xaritasi (/sitemap_index.xml) tuzilishini o‘qib, unga nima kirishini boshqara olasiz",
+    "robots.txt faylini yaratib, qoidalarni (Allow/Disallow, *, $) to‘g‘ri yoza va sinay olasiz",
+    "sahifa kodidagi meta teglarni tekshirib, on-page SEO xatolarini tuzata olasiz"
+  ],
+  "z": "Robot uchun yo‘l xaritasi",
+  "pyto": "Bugungi laboratoriyada eng ko‘p ishlatadigan tugmangiz — <b>Ctrl+U</b> (sahifa kodi). Yoast sozlamalarida nima qilsangiz, natijasini albatta sahifa kodida, <code>/robots.txt</code> va <code>/sitemap_index.xml</code> da o‘z ko‘zingiz bilan tekshiring."
+}
+-->
+<div class="hook"><b class="q">Bitta belgi saytni Google’dan butunlay yashirishi mumkinmi?</b><p>Ha. <b>Sozlamalar → O‘qish</b> sahifasidagi «Qidiruv tizimlariga saytni indekslashni taqiqlash» belgisi sahifalarga <code>noindex</code> meta tegini qo‘shadi. Dasturchi saytni yasayotganda uni yoqib qo‘yadi (chala sayt indekslanmasin), ishga tushirishda esa unutadi. Natija: chiroyli, tez, foydali sayt — va qidiruvda nol tashrifchi. Bugun bunday «mayda» sabablarni topishni va SEO’ni tizimli sozlashni o‘rganamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lug‘at">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Yoast SEO","d":"WordPress uchun mashhur SEO plagini: sarlavha va tavsif shablonlari, snippet preview, kalit ibora tahlili, XML sitemap, schema, breadcrumbs. Admin menyuda «Yoast SEO» bo‘limi."},
+   {"t":"Snippet variables","d":"Yoast shablonlaridagi o‘zgaruvchilar: <code>%%title%%</code> (sahifa nomi), <code>%%sitename%%</code> (sayt nomi), <code>%%sep%%</code> (ajratuvchi), <code>%%page%%</code> (sahifa raqami)."},
+   {"t":"Focus keyphrase","d":"Sahifa optimallashtiriladigan asosiy qidiruv iborasi. Yoast tahlili sarlavha, slug, tavsif, kirish va matnda shu iborani qidiradi."},
+   {"t":"sitemap_index.xml","d":"Yoast yaratadigan sayt xaritalari indeksi: ichida <code>post-sitemap.xml</code>, <code>page-sitemap.xml</code>, <code>category-sitemap.xml</code> kabi alohida xaritalar."},
+   {"t":"robots.txt","d":"Sayt ildizidagi matn fayl: User-agent, Allow, Disallow, Sitemap qoidalari. Fizik fayl bo‘lmasa, WordPress uni virtual tarzda yaratadi."},
+   {"t":"noindex","d":"<code>&lt;meta name=\"robots\" content=\"noindex\"&gt;</code> — «bu sahifani indeksga qo‘shma». Teg arxivlari, ichki qidiruv natijalari, savat uchun ishlatiladi."},
+   {"t":"Doimiy havolalar (Permalinks)","d":"WordPress URL tuzilmasi: «Oddiy» (<code>?p=123</code>) yoki «Yozuv nomi» (<code>/andijon-oshi/</code>). SEO uchun — yozuv nomi."},
+   {"t":"Google Search Console","d":"Google’ning bepul vositasi: saytingiz qaysi so‘rovlarda chiqishi, indekslash xatolari, sitemap yuborish va URL tekshiruvi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Ishning maqsadi</h4><p>WordPress saytida Yoast SEO plagini yordamida sarlavha va meta tavsif shablonlarini, XML sayt xaritasini va robots.txt faylini sozlash; sahifalarni kalit ibora bo‘yicha optimallashtirish va natijani sahifa kodi hamda xarita fayllari orqali tekshirish ko‘nikmasini shakllantirish.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Jihozlar va dasturlar</h4><p>Kompyuter; LocalWP (yoki XAMPP) da WordPress sayti (kamida 5 ta maqola, 3 ta sahifa, kategoriya va teglar bilan); Yoast SEO plagini (wordpress.org katalogidan, bepul); Google Chrome (Ctrl+U, DevTools). Shu sahifadagi wp-admin + Yoast simulyatori. Ixtiyoriy: internetdagi sayt bo‘lsa — Google Search Console.</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>«Nazariy eslatma»dagi Yoast menyulari xaritasini ko‘rib chiqing.</li>
+    <li>Simulyatorda 8 ta missiyani bajaring.</li>
+    <li>LocalWP saytingizda namunaviy topshiriq qadamlarini takrorlang (har qadamdan keyin Ctrl+U bilan tekshiring).</li>
+    <li>Sinov ishlarida natijani avval bashorat qiling, keyin saytingizda tekshiring.</li>
+    <li>Mustaqil topshiriqlar (slug, shablon, robots.txt testeri, sitemap tahlili) va Boss level’ni bajaring.</li>
+    <li>Hisobot tayyorlang.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul: fan, laboratoriya ishi raqami va mavzusi, F.I.Sh., guruh</li>
+    <li data-pts="1">O‘qish va Doimiy havolalar sozlamalari skrinshotlari (indekslash ruxsat etilgan, «Yozuv nomi»)</li>
+    <li data-pts="2">Yoast sozlamalari: sarlavha shablonlari (maqola, sahifa), teg arxivlari siyosati, sayt vakili (tashkilot/shaxs)</li>
+    <li data-pts="2">3 ta maqola/sahifa: Yoast paneli (SEO tahlili yashil yoki asoslangan to‘q sariq), snippet preview</li>
+    <li data-pts="2"><code>/sitemap_index.xml</code> va ichki xaritalar skrinshoti; <code>/robots.txt</code> mazmuni va izohi</li>
+    <li data-pts="1">Sahifa kodidan parcha: title, meta description, meta robots, canonical, og:title</li>
+    <li data-pts="1">Xulosa: qaysi sahifalar noindex qilindi va nima uchun</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="table-wrap"><div class="cap">14.1-jadval. Kerakli sozlamalar qayerda?</div>
+  <table><thead><tr><th>Vazifa</th><th>Joylashuvi</th><th>Natijani qayerda tekshirasiz</th></tr></thead><tbody>
+    <tr><td>Indekslashga ruxsat</td><td><b>Sozlamalar → O‘qish</b> → «Qidiruv tizimlari ko‘rinishi» belgisi olib tashlangan</td><td>Sahifa kodi: <code>meta robots</code> da <code>noindex</code> yo‘q</td></tr>
+    <tr><td>Chiroyli URL</td><td><b>Sozlamalar → Doimiy havolalar</b> → «Yozuv nomi»</td><td>Maqola manzili <code>/andijon-oshi/</code></td></tr>
+    <tr><td>Sarlavha shablonlari</td><td><b>Yoast SEO → Settings → Content types</b> (Posts, Pages…)</td><td><code>&lt;title&gt;</code> tegi</td></tr>
+    <tr><td>Teg/kategoriya arxivlarini indekslash</td><td><b>Yoast SEO → Settings → Categories &amp; tags</b> → «Show … in search results»</td><td>Arxiv sahifasi kodi va sitemap indeksi</td></tr>
+    <tr><td>Sayt vakili (logotip, nom)</td><td><b>Yoast SEO → Settings → Site representation</b></td><td>Sahifadagi JSON-LD schema</td></tr>
+    <tr><td>Sitemap</td><td>Yoast avtomatik yoqadi (<b>Settings → Site features → XML sitemaps</b>)</td><td><code>/sitemap_index.xml</code></td></tr>
+    <tr><td>robots.txt</td><td><b>Yoast SEO → Tools → File editor</b> (fayllarni tahrirlash ruxsat etilgan bo‘lsa)</td><td><code>/robots.txt</code></td></tr>
+    <tr><td>Bitta maqola SEO’si</td><td>Maqola muharriri → Yoast paneli</td><td>Snippet preview, sahifa kodi</td></tr>
+  </tbody></table></div>
+  <pre class="code"><span class="code-cap">robots.txt qoidalari qisqacha</span>User-agent: *                       <span class="tc"># qoidalar barcha robotlar uchun</span>
+Disallow: /wp-admin/                <span class="tc"># bu papkaga kirma</span>
+Allow: /wp-admin/admin-ajax.php     <span class="tc"># lekin bu faylga mumkin (uzunroq qoida ustun)</span>
+Disallow: /*?s=                     <span class="tc"># * — istalgan belgilar: ichki qidiruv natijalari</span>
+Disallow: /*.pdf$                   <span class="tc"># $ — satr oxiri: .pdf bilan tugaydigan manzillar</span>
+
+Sitemap: https://oshmarkazi.uz/sitemap_index.xml</pre>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"Yoast o‘rnatilgach, WordPress’ning <code>/wp-sitemap.xml</code> xaritasi o‘rniga Yoast xaritasi ishlatiladi.","a":true,"e":"Yoast yadro xaritasini o‘chirib, o‘zining <code>/sitemap_index.xml</code> ini beradi."},
+   {"s":"<code>Disallow: /</code> — saytning faqat bosh sahifasini taqiqlaydi.","a":false,"e":"<code>/</code> — barcha yo‘llarning boshlanishi, ya’ni butun saytni taqiqlaydi!"},
+   {"s":"<code>%%sitename%%</code> o‘zgaruvchisi Sozlamalar → Umumiy dagi «Sayt nomi»dan olinadi.","a":true,"e":"Shuning uchun sayt nomini to‘g‘ri yozish muhim."},
+   {"s":"robots.txt maxfiy sahifalarni yashirish uchun ishonchli vosita.","a":false,"e":"Fayl hammaga ochiq — aksincha, u maxfiy yo‘llarni «e’lon qiladi». Himoya — parol va ruxsatlar bilan."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yoast SEO sozlash" data-sub="14.1-mavzu">
+  <h2>SEO sozlash: Yoast SEO yordamida meta teglar, sayt xaritasi, robots.txt</h2>
+  <p class="lead-p">Simulyatorda «Andijon Osh Markazi» sayti. Unda tipik SEO xatolar ataylab qoldirilgan. Chap menyudan bo‘limlarni ochib, sozlamalarni o‘zgartiring; pastdagi «Brauzer» panelida natijani sahifa kodi, robots.txt va sitemap orqali tekshiring.</p>
+
+  <h3>Studiya: wp-admin + Yoast SEO simulyatori</h3>
+  <div class="card" id="a14-wp">
+    <style>
+      #a14-wp{padding:12px}
+      #a14-wp .a14-wrap{display:grid;grid-template-columns:1fr 250px;gap:12px}
+      @media (max-width:900px){#a14-wp .a14-wrap{grid-template-columns:1fr}}
+      #a14-wp .a14-adm{border-radius:12px;overflow:hidden;border:1px solid #c3c4c7;background:#f0f0f1;color:#1d2327;font:13px/1.5 -apple-system,"Segoe UI",Roboto,sans-serif}
+      #a14-wp .a14-bar{background:#1d2327;color:#f0f0f1;padding:6px 10px;font-size:12.5px}
+      #a14-wp .a14-body{display:grid;grid-template-columns:160px 1fr;min-height:340px}
+      @media (max-width:560px){#a14-wp .a14-body{grid-template-columns:1fr}}
+      #a14-wp .a14-side{background:#1d2327;padding:6px 0}
+      #a14-wp .a14-side button{display:block;width:100%;text-align:left;background:none;border:0;color:#f0f0f1;padding:6px 12px;cursor:pointer;font:inherit}
+      #a14-wp .a14-side button.sub{padding-left:24px;font-size:12px;color:#c3c4c7}
+      #a14-wp .a14-side button.on{background:#2271b1;color:#fff}
+      #a14-wp .a14-main{padding:12px 14px;overflow:auto}
+      #a14-wp .a14-main h3{margin:0 0 10px;font-size:18px;color:#1d2327}
+      #a14-wp .a14-box{background:#fff;border:1px solid #c3c4c7;border-radius:4px;padding:10px 12px;margin-bottom:10px}
+      #a14-wp .a14-box h4{margin:0 0 6px;font-size:14px;color:#1d2327}
+      #a14-wp label{display:inline-flex;gap:6px;align-items:center;cursor:pointer;margin:2px 0}
+      #a14-wp .fld{display:block;margin:6px 0}
+      #a14-wp .fld span{display:block;font-weight:600;font-size:12.5px}
+      #a14-wp input[type=text],#a14-wp textarea{width:100%;box-sizing:border-box;font:inherit;border:1px solid #8c8f94;border-radius:4px;padding:4px 7px;background:#fff;color:#1d2327}
+      #a14-wp textarea{font-family:var(--f-mono);font-size:12px}
+      #a14-wp .wpb{background:#2271b1;color:#fff;border:1px solid #2271b1;border-radius:3px;padding:4px 10px;cursor:pointer;font:inherit;margin-top:6px}
+      #a14-wp .a14-n{border-left:4px solid #00a32a;background:#fff;padding:6px 10px;margin-bottom:10px}
+      #a14-wp .a14-n.er{border-color:#d63638}#a14-wp .a14-n.wa{border-color:#dba617}
+      #a14-wp .a14-snip{border:1px solid #dcdcde;border-radius:8px;padding:8px 10px;background:#fff;font-family:Arial,sans-serif;margin:6px 0}
+      #a14-wp .a14-snip .t{color:#1a0dab;font-size:16px}
+      #a14-wp .a14-snip .u{color:#4d5156;font-size:12px}
+      #a14-wp .a14-snip .d{color:#4d5156;font-size:12.5px}
+      #a14-wp .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+      #a14-wp .gr{background:#7ad03a}#a14-wp .rd{background:#dc3232}#a14-wp .or{background:#ee7c1b}
+      #a14-wp .a14-ms{border:1px solid var(--line);border-radius:12px;padding:10px;font-size:.86rem;background:var(--surface)}
+      #a14-wp .a14-ms div{padding:4px 0;border-bottom:1px dashed var(--line)}
+      #a14-wp .a14-ms div.ok{color:var(--ok);font-weight:600}
+      #a14-wp .a14-br{margin-top:12px;border:1px solid var(--line-2);border-radius:12px;overflow:hidden}
+      #a14-wp .a14-brt{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--surface-2);padding:8px}
+      #a14-wp .a14-brt button{padding:5px 9px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);cursor:pointer;font:600 .8rem var(--f-mono)}
+      #a14-wp .a14-src{padding:10px;background:#0F172A;color:#CBD5E1;font:12px/1.55 var(--f-mono);white-space:pre-wrap;min-height:140px;max-height:320px;overflow:auto}
+    </style>
+    <div class="a14-wrap">
+      <div>
+        <div class="a14-adm">
+          <div class="a14-bar"><b>Andijon Osh Markazi</b> <span style="opacity:.7">· wp-admin · oshmarkazi.local</span></div>
+          <div class="a14-body"><div class="a14-side"></div><div class="a14-main"></div></div>
+        </div>
+        <div class="a14-br">
+          <div class="a14-brt"><b style="font-size:.85rem;font-family:var(--f-body)">Brauzer (Ctrl+U):</b><span class="a14-urls" style="display:contents"></span></div>
+          <div class="a14-src">Manzilni tanlang — sahifa kodi yoki fayl mazmuni shu yerda chiqadi.</div>
+        </div>
+      </div>
+      <div class="a14-ms"></div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var W=document.getElementById('a14-wp'); if(!W) return;
+    var $=function(s){return W.querySelector(s);};
+    var S={view:'dash',yoast:false,disc:true,perm:'plain',tpl:'%%title%% %%page%% %%sep%% %%sitename%%',sep:'-',tags:true,
+      post:{kp:'',seo:'',slug:'andijon-oshi-qanday-damlanadi',desc:'',saved:false},robots:null,ms:{},notice:null};
+    var SITE='Andijon Osh Markazi', PT='Andijon oshi qanday damlanadi: 7 qadam', HOST='https://oshmarkazi.local';
+    var MS=[['m1','Indekslash taqiqi olib tashlandi'],['m2','Doimiy havolalar: «Yozuv nomi»'],['m3','Yoast faol, /sitemap_index.xml ochildi'],['m4','Maqola sarlavha shabloni: %%title%% %%sep%% %%sitename%% (ortiqchasiz)'],['m5','Teg arxivlari noindex va sitemap’dan chiqarildi'],['m6','Maqola Yoast paneli: barcha tekshiruvlar yashil, saqlandi'],['m7','robots.txt yaratildi: /wp-admin/ taqiq, admin-ajax ruxsat, Sitemap qatori, butun sayt ochiq'],['m8','Maqola kodida index, description, canonical tekshirildi']];
+    function done(k){ if(!S.ms[k]){ S.ms[k]=true; } drawMs(); }
+    function drawMs(){ var n=Object.keys(S.ms).length; $('.a14-ms').innerHTML='<b>Missiyalar ('+n+'/8)</b>'+MS.map(function(m){return '<div class="'+(S.ms[m[0]]?'ok':'')+'">'+(S.ms[m[0]]?'✓ ':'○ ')+m[1]+'</div>';}).join('')+(n===8?'<div class="ok" style="border:0">Sayt qidiruv tizimlariga tayyor!</div>':''); }
+    function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+    function norm(s){return (s||'').toLowerCase().replace(/[‘’ʻʼ`']/g,"'").replace(/\s+/g,' ').trim();}
+    function postUrl(){ return S.perm==='plain'?'/?p=12':'/'+S.post.slug+'/'; }
+    function title(){
+      if(!S.yoast) return PT+' &#8211; '+SITE;
+      var t=S.post.seo||S.tpl;
+      return t.replace(/%%title%%/g,PT).replace(/%%sitename%%/g,SITE).replace(/%%sep%%/g,S.sep).replace(/%%page%%/g,'').replace(/%%[a-z_]+%%/g,'').replace(/\s+/g,' ').trim();
+    }
+    function side(){
+      var it=[['dash','Boshqaruv paneli'],['post','Maqolalar → Tahrirlash'],['plugins','Plaginlar'],['reading','Sozlamalar → O‘qish'],['perm','Sozlamalar → Doimiy havolalar']];
+      if(S.yoast){ it.push(['yset','Yoast SEO → Settings']); it.push(['ytools','Yoast SEO → Tools','sub']); }
+      $('.a14-side').innerHTML=it.map(function(x){return '<button type="button" data-v="'+x[0]+'" class="'+(x[2]||'')+(S.view===x[0]?' on':'')+'">'+x[1]+'</button>';}).join('');
+      var U=[postUrl(),'/robots.txt','/sitemap_index.xml','/wp-sitemap.xml','/tag/osh/'];
+      $('.a14-urls').innerHTML=U.map(function(u){return '<button type="button" data-u="'+esc(u)+'">'+esc(u)+'</button>';}).join('');
+    }
+    function checks(p){
+      var kp=norm(p.kp), t=norm(p.seo?p.seo.replace(/%%title%%/g,PT).replace(/%%sitename%%/g,SITE).replace(/%%sep%%/g,S.sep).replace(/%%[a-z_]+%%/g,''):title()), dl=p.desc.length, sk=kp.replace(/'/g,'').replace(/ /g,'-');
+      return [
+        [!!kp,'Focus keyphrase kiritilgan'],
+        [!!kp&&t.indexOf(kp)>=0,'SEO title’da kalit ibora'],
+        [!!kp&&p.slug.indexOf(sk)>=0,'Slug’da kalit ibora'],
+        [dl>=120&&dl<=156,'Meta description uzunligi 120–156 ('+dl+')'],
+        [!!kp&&norm(p.desc).indexOf(kp)>=0,'Meta description’da kalit ibora'],
+        [!!kp&&norm('Andijon oshi — vodiyning faxri. Bu maqolada andijon oshi qanday damlanishini 7 qadamda ko‘rsatamiz.').indexOf(kp)>=0,'Kirish paragrafida kalit ibora']
+      ];
+    }
+    function main(){
+      var h='', n=S.notice; S.notice=null;
+      if(n) h+='<div class="a14-n '+(n[0]||'')+'">'+n[1]+'</div>';
+      if(S.view==='dash'){
+        h+='<h3>Boshqaruv paneli</h3>'+(S.disc?'<div class="a14-n wa">Sayt holati: <b>Qidiruv tizimlari ko‘rinishi o‘chirilgan</b> (Search engines discouraged).</div>':'')+'<div class="a14-box">Sayt 2 oy oldin ishga tushgan, Google’da yo‘q. Topshiriq: saytni qidiruv tizimlariga tayyorlash.</div>';
+      } else if(S.view==='plugins'){
+        h+='<h3>Plaginlar</h3><div class="a14-box"><b>Yoast SEO</b><br>'+(S.yoast?'Faol · <a href="#" data-act="yoff" style="color:#2271b1">O‘chirish</a>':'<a href="#" data-act="yon" style="color:#2271b1">Faollashtirish</a>')+'<br><small>The first true all-in-one SEO solution for WordPress…</small></div>';
+      } else if(S.view==='reading'){
+        h+='<h3>O‘qish sozlamalari</h3><div class="a14-box"><h4>Qidiruv tizimlari ko‘rinishi</h4><label><input type="checkbox" class="a14-disc"'+(S.disc?' checked':'')+'> Qidiruv tizimlariga saytni indekslashni taqiqlash</label><br><small>Qidiruv tizimlari bu so‘rovni bajarish-bajarmasligini o‘zlari hal qiladi.</small><br><button type="button" class="wpb" data-act="reading">O‘zgarishlarni saqlash</button></div>';
+      } else if(S.view==='perm'){
+        var P=[['plain','Oddiy','/?p=123'],['date','Kun va nom','/2026/11/28/namuna-maqola/'],['postname','Yozuv nomi','/namuna-maqola/']];
+        h+='<h3>Doimiy havolalar sozlamalari</h3><div class="a14-box">'+P.map(function(p){return '<div><label><input type="radio" name="a14perm" value="'+p[0]+'"'+(S.perm===p[0]?' checked':'')+'> '+p[1]+' <code style="color:#646970">'+HOST+p[2]+'</code></label></div>';}).join('')+'<button type="button" class="wpb" data-act="perm">O‘zgarishlarni saqlash</button></div>';
+      } else if(S.view==='yset'){
+        h+='<h3>Yoast SEO › Settings</h3><div class="a14-box"><h4>Content types › Posts — SEO title</h4><input type="text" class="a14-tpl" value="'+esc(S.tpl)+'"><div style="margin-top:4px;font-size:12px;color:#646970">Mavjud o‘zgaruvchilar: %%title%% %%sitename%% %%sep%% %%page%% %%primary_category%%</div><div class="a14-snip"><div class="t a14-tprev"></div></div><div class="fld"><span>Ajratuvchi (%%sep%%)</span><label><input type="radio" name="a14sep" value="-"'+(S.sep==='-'?' checked':'')+'> -</label> <label><input type="radio" name="a14sep" value="|"'+(S.sep==='|'?' checked':'')+'> |</label> <label><input type="radio" name="a14sep" value="—"'+(S.sep==='—'?' checked':'')+'> —</label></div></div>'+
+          '<div class="a14-box"><h4>Categories &amp; tags › Tags</h4><label><input type="checkbox" class="a14-tags"'+(S.tags?' checked':'')+'> Show tags in search results</label><br><small>O‘chirilsa: teg arxivlari noindex bo‘ladi va sitemap’dan chiqariladi.</small></div><button type="button" class="wpb" data-act="yset">Save changes</button>';
+      } else if(S.view==='ytools'){
+        h+='<h3>Yoast SEO › Tools › File editor</h3><div class="a14-box"><h4>robots.txt</h4>'+(S.robots===null?'<p>Sizda robots.txt fayli yo‘q (WordPress virtual faylni beradi).</p><button type="button" class="wpb" data-act="mkrobots">Create robots.txt file</button>':'<textarea class="a14-rb" rows="8">'+esc(S.robots)+'</textarea><button type="button" class="wpb" data-act="saverobots">Save changes to robots.txt</button>')+'</div>';
+      } else if(S.view==='post'){
+        var p=S.post, ck=checks(p), g=ck.filter(function(c){return c[0];}).length;
+        h+='<h3>Maqolani tahrirlash</h3><div class="a14-box"><div style="font-size:20px;font-weight:700">'+PT+'</div><p style="color:#50575e;margin:6px 0 0">Andijon oshi — vodiyning faxri. Bu maqolada andijon oshi qanday damlanishini 7 qadamda ko‘rsatamiz… (matn 820 so‘z, ichki va tashqi havolalar, rasm alt’lari tayyor)</p></div>';
+        h+='<div class="a14-box"><h4>Yoast SEO <span class="dot '+(g===ck.length?'gr':g>=3?'or':'rd')+'"></span></h4>'+(S.yoast?'<div class="fld"><span>Focus keyphrase</span><input type="text" data-p="kp" value="'+esc(p.kp)+'"></div><div class="fld"><span>SEO title (bo‘sh bo‘lsa — shablon)</span><input type="text" data-p="seo" value="'+esc(p.seo)+'" placeholder="'+esc(S.tpl)+'"></div><div class="fld"><span>Slug</span><input type="text" data-p="slug" value="'+esc(p.slug)+'"></div><div class="fld"><span>Meta description</span><textarea data-p="desc" rows="3">'+esc(p.desc)+'</textarea></div><div class="a14-snip"><div class="u">'+HOST.replace('https://','')+' › '+esc(p.slug)+'</div><div class="t a14-ptitle">'+title()+'</div><div class="d">'+(esc(p.desc)||'<i>Meta description yo‘q</i>')+'</div></div><div class="a14-ck">'+ck.map(function(c){return '<div><span class="dot '+(c[0]?'gr':'rd')+'"></span>'+c[1]+'</div>';}).join('')+'</div>':'<i>Yoast SEO o‘rnatilmagan.</i>')+'<button type="button" class="wpb" data-act="savepost">Yangilash</button></div>';
+      }
+      $('.a14-main').innerHTML=h;
+      if(S.view==='yset') tprev();
+    }
+    function tprev(){ var e=$('.a14-tprev'); if(!e) return; var t=$('.a14-tpl').value, sp=(W.querySelector('input[name=a14sep]:checked')||{}).value||S.sep; e.textContent=t.replace(/%%title%%/g,PT).replace(/%%sitename%%/g,SITE).replace(/%%sep%%/g,sp).replace(/%%page%%/g,'').replace(/%%[a-z_]+%%/g,'').replace(/\s+/g,' ').trim(); }
+    function draw(){ side(); main(); drawMs(); }
+    W.addEventListener('input',function(e){
+      if(e.target.classList.contains('a14-tpl')) tprev();
+      if(e.target.dataset.p){ S.post[e.target.dataset.p]=e.target.value; S.post.saved=false;
+        var ck=checks(S.post), box=$('.a14-ck'); if(box) box.innerHTML=ck.map(function(c){return '<div><span class="dot '+(c[0]?'gr':'rd')+'"></span>'+c[1]+'</div>';}).join('');
+        var pt=$('.a14-ptitle'); if(pt) pt.innerHTML=title(); }
+    });
+    W.addEventListener('change',function(e){ if(e.target.name==='a14sep') tprev(); });
+    W.addEventListener('click',function(e){
+      var t=e.target;
+      if(t.dataset.v){ S.view=t.dataset.v; draw(); return; }
+      var a=t.dataset.act;
+      if(a){ e.preventDefault();
+        if(a==='yon'){ S.yoast=true; S.notice=['','Yoast SEO faollashtirildi. Birinchi sozlash ustasi (First-time configuration) taklif qilinadi. Yadro sayt xaritasi o‘rniga Yoast xaritasi ishlaydi.']; }
+        if(a==='yoff'){ S.yoast=false; }
+        if(a==='reading'){ S.disc=$('.a14-disc').checked; S.notice=[S.disc?'wa':'','Sozlamalar saqlandi.'+(S.disc?' Diqqat: sayt hali ham indekslashdan yopiq!':'')]; if(!S.disc) done('m1'); }
+        if(a==='perm'){ S.perm=(W.querySelector('input[name=a14perm]:checked')||{}).value||S.perm; S.notice=['','Doimiy havolalar tuzilmasi yangilandi.']; if(S.perm==='postname') done('m2'); }
+        if(a==='yset'){ S.tpl=$('.a14-tpl').value.trim(); S.sep=(W.querySelector('input[name=a14sep]:checked')||{}).value||S.sep; S.tags=$('.a14-tags').checked; S.notice=['','Settings saved.'];
+          var tp=S.tpl.replace(/\s+/g,' '); if(tp==='%%title%% %%sep%% %%sitename%%') done('m4'); }
+        if(a==='mkrobots'){ S.robots='User-agent: *\nDisallow: /wp-admin/\nAllow: /wp-admin/admin-ajax.php\n'; S.notice=['','robots.txt fayli yaratildi. Endi uni tahrirlang.']; }
+        if(a==='saverobots'){ S.robots=$('.a14-rb').value; var r=S.robots, bad=/^\s*disallow:\s*\/\s*$/im.test(r);
+          S.notice=[bad?'er':'',bad?'Diqqat: «Disallow: /» butun saytni robotlar uchun yopadi!':'robots.txt saqlandi.'];
+          if(!bad&&/^\s*user-agent:\s*\*/im.test(r)&&/^\s*disallow:\s*\/wp-admin\/\s*$/im.test(r)&&/^\s*allow:\s*\/wp-admin\/admin-ajax\.php\s*$/im.test(r)&&/^\s*sitemap:\s*https?:\/\/\S+\/sitemap_index\.xml\s*$/im.test(r)) done('m7'); }
+        if(a==='savepost'){ S.post.saved=true; var ck=checks(S.post); S.notice=['','Maqola yangilandi.']; if(S.yoast&&ck.every(function(c){return c[0];})) done('m6'); }
+        draw(); return; }
+      if(t.dataset.u){ show(t.dataset.u); }
+    });
+    function show(u){
+      var o='', pu=postUrl();
+      if(u===pu){
+        var robots=S.disc?'noindex, nofollow':(S.yoast?'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1':'max-image-preview:large');
+        o='HTTP/1.1 200 OK\n\n&lt;head&gt;\n  &lt;meta name=\'robots\' content=\''+robots+'\' /&gt;\n  &lt;title&gt;'+title()+'&lt;/title&gt;\n';
+        if(S.yoast&&S.post.saved&&S.post.desc) o+='  &lt;meta name="description" content="'+esc(S.post.desc)+'" /&gt;\n';
+        o+='  &lt;link rel="canonical" href="'+HOST+pu+'" /&gt;\n';
+        if(S.yoast) o+='  &lt;meta property="og:title" content="'+title()+'" /&gt;\n  &lt;script type="application/ld+json" class="yoast-schema-graph"&gt;{…}&lt;/script&gt;\n  &lt;!-- / Yoast SEO plugin. --&gt;\n';
+        o+='&lt;/head&gt;';
+        if(S.disc) o+='\n\n!!! noindex — Google bu sahifani indeksga qo‘shmaydi.';
+        if(S.perm==='plain') o+='\n\nURL ?p=12 — kalit so‘zsiz, chiroyli emas.';
+        if(!S.disc&&S.yoast&&S.post.saved&&S.post.desc&&S.perm!=='plain') done('m8');
+      } else if(u==='/robots.txt'){
+        o='HTTP/1.1 200 OK\nContent-Type: text/plain\n\n';
+        if(S.robots!==null) o+=esc(S.robots)+'\n\n(fizik fayl: robots.txt)';
+        else o+='User-agent: *\nDisallow: /wp-admin/\nAllow: /wp-admin/admin-ajax.php\n'+(S.yoast?'\nSitemap: '+HOST+'/sitemap_index.xml':(S.disc?'':'\nSitemap: '+HOST+'/wp-sitemap.xml'))+'\n\n(WordPress virtual robots.txt — fizik fayl yo‘q)';
+      } else if(u==='/sitemap_index.xml'){
+        if(!S.yoast) o='HTTP/1.1 404 Not Found\n\nBunday sahifa topilmadi. (Yoast o‘rnatilmagan — yadro xaritasi /wp-sitemap.xml da)';
+        else { var L=['post-sitemap.xml','page-sitemap.xml','category-sitemap.xml']; if(S.tags) L.push('post_tag-sitemap.xml'); o='HTTP/1.1 200 OK\n\n&lt;sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"&gt;\n'+L.map(function(x){return '  &lt;sitemap&gt;&lt;loc&gt;'+HOST+'/'+x+'&lt;/loc&gt;&lt;lastmod&gt;2026-11-27T09:14:03+00:00&lt;/lastmod&gt;&lt;/sitemap&gt;';}).join('\n')+'\n&lt;/sitemapindex&gt;'; done('m3'); }
+      } else if(u==='/wp-sitemap.xml'){
+        if(S.yoast) o='HTTP/1.1 301 Moved Permanently\nLocation: '+HOST+'/sitemap_index.xml\n\n(Yoast yadro xaritasini o‘chirib, o‘zinikiga yo‘naltiradi)';
+        else if(S.disc) o='HTTP/1.1 404 Not Found\n\n(Sayt indekslashdan yopiq — yadro xaritalari o‘chirilgan)';
+        else o='HTTP/1.1 200 OK\n\n&lt;sitemapindex&gt;\n  &lt;sitemap&gt;&lt;loc&gt;'+HOST+'/wp-sitemap-posts-post-1.xml&lt;/loc&gt;&lt;/sitemap&gt;\n  &lt;sitemap&gt;&lt;loc&gt;'+HOST+'/wp-sitemap-posts-page-1.xml&lt;/loc&gt;&lt;/sitemap&gt;\n  &lt;sitemap&gt;&lt;loc&gt;'+HOST+'/wp-sitemap-taxonomies-category-1.xml&lt;/loc&gt;&lt;/sitemap&gt;\n  &lt;sitemap&gt;&lt;loc&gt;'+HOST+'/wp-sitemap-taxonomies-post_tag-1.xml&lt;/loc&gt;&lt;/sitemap&gt;\n  &lt;sitemap&gt;&lt;loc&gt;'+HOST+'/wp-sitemap-users-1.xml&lt;/loc&gt;&lt;/sitemap&gt;\n&lt;/sitemapindex&gt;';
+      } else if(u==='/tag/osh/'){
+        var rb=S.disc?'noindex, nofollow':(S.yoast&&!S.tags?'noindex, follow':'index, follow');
+        o='HTTP/1.1 200 OK\n\n&lt;head&gt;\n  &lt;meta name=\'robots\' content=\''+rb+'\' /&gt;\n  &lt;title&gt;osh Archives '+(S.yoast?S.sep:'&#8211;')+' '+SITE+'&lt;/title&gt;\n&lt;/head&gt;\n\n(Teg arxivi: 3 ta maqola ro‘yxati — mazmuni kam, «yupqa» sahifa)';
+        if(S.yoast&&!S.tags&&!S.disc) done('m5');
+      }
+      $('.a14-src').innerHTML=o;
+    }
+    draw();
+  })();
+  </script>
+  <div class="callout tip"><span class="ct">Simulyatordan saboqlar</span><p>1) Bitta belgi (O‘qish) — butun saytga <code>noindex</code>. 2) Yoast shabloni bitta joyda o‘zgaradi — yuzlab sahifa sarlavhasi bir zumda to‘g‘rilanadi. 3) Teg arxivlarini <code>noindex</code> qilish — ularni sitemap’dan ham chiqaradi. 4) robots.txt’dagi bitta <code>Disallow: /</code> qatori — falokat.</p></div>
+
+  <h3>Namunaviy topshiriq: LocalWP saytida Yoast SEO</h3>
+  <ol class="steps">
+    <li><div class="st-title">Asosiy WordPress sozlamalari</div><p><b>Sozlamalar → Umumiy</b>: «Sayt nomi» va «Qisqa tavsif»ni to‘ldiring (shablonlarda ishlatiladi). <b>Sozlamalar → O‘qish</b>: «Qidiruv tizimlariga saytni indekslashni taqiqlash» belgisini olib tashlang → Saqlash. <b>Sozlamalar → Doimiy havolalar</b>: «Yozuv nomi» → Saqlash.</p></li>
+    <li><div class="st-title">Yoast’ni o‘rnatish</div><p><b>Plaginlar → Yangi qo‘shish</b> → «Yoast SEO» → O‘rnatish → Faollashtirish. Birinchi sozlash ustasi: sayt tashkilot nomidan (Organization) yuritiladi, nom — «Andijon Osh Markazi», logotip yuklang; ijtimoiy profillar (bo‘lsa).</p></li>
+    <li><div class="st-title">Sarlavha shablonlari</div><p><b>Yoast SEO → Settings → Content types → Posts</b>: SEO title shabloni <code>%%title%% %%sep%% %%sitename%%</code>, meta description shabloni (ixtiyoriy) <code>%%excerpt%%</code>. Pages uchun ham. Ajratuvchini <b>Site basics</b> da tanlang. Save changes.</p></li>
+    <li><div class="st-title">Arxivlar siyosati</div><p><b>Categories &amp; tags → Tags</b>: kam mazmunli teg arxivlari ko‘p bo‘lsa — «Show tags in search results» ni o‘chiring. Kategoriyalar odatda indeksda qoladi. Bitta muallifli blogda muallif arxivini ham o‘chirish mumkin (<b>Advanced → Author archives</b>).</p></li>
+    <li><div class="st-title">Sitemap’ni tekshirish</div><p>Brauzerda <code>http://saytingiz.local/sitemap_index.xml</code> ni oching. Ichidagi <code>post-sitemap.xml</code> ni bosib, barcha maqolalar borligini, teg xaritasi esa (o‘chirgan bo‘lsangiz) yo‘qligini tekshiring. <code>/wp-sitemap.xml</code> Yoast xaritasiga yo‘naltirilishini kuzating.</p></li>
+    <li><div class="st-title">robots.txt</div><p><b>Yoast SEO → Tools → File editor</b> → «Create robots.txt file». Mazmuni: <code>User-agent: *</code>, <code>Disallow: /wp-admin/</code>, <code>Allow: /wp-admin/admin-ajax.php</code>, <code>Sitemap: http://saytingiz.local/sitemap_index.xml</code>. Saqlang va <code>/robots.txt</code> ni oching. Agar File editor ko‘rinmasa — <code>wp-config.php</code> da <code>DISALLOW_FILE_EDIT</code> true bo‘lishi mumkin; unda faylni sayt ildiziga qo‘lda yarating.</p></li>
+    <li><div class="st-title">Maqolani optimallashtirish</div><p>3 ta maqolada Yoast panelini to‘ldiring: Focus keyphrase, SEO title (shablon yetarli bo‘lmasa), Slug, Meta description (120–156 belgi, kalit ibora bilan). Matnda kirish paragrafi, kichik sarlavha, ichki havola, rasm alt’ini to‘g‘rilang. «SEO analysis» va «Readability analysis» natijalarini skrinshot qiling.</p></li>
+    <li><div class="st-title">Natijani kodda tekshirish</div><p>Maqolani inkognitoda oching → <kbd>Ctrl+U</kbd>. Qidiring (<kbd>Ctrl+F</kbd>): <code>&lt;title&gt;</code>, <code>name="description"</code>, <code>name="robots"</code> (<code>index, follow</code>), <code>rel="canonical"</code>, <code>og:title</code>, <code>yoast-schema-graph</code>. Teg arxivida <code>noindex</code> borligini tekshiring.</p></li>
+    <li><div class="st-title">Internetdagi sayt bo‘lsa (ixtiyoriy)</div><p>Google Search Console’da saytni tasdiqlang, <b>Sitemaps</b> bo‘limiga <code>sitemap_index.xml</code> ni yuboring, «URL Inspection» bilan bitta maqolani tekshiring. Localhost saytni Google ko‘ra olmaydi — bu qadam faqat ochiq saytlar uchun.</p></li>
+  </ol>
+
+  <h3>Sinov ishlari: avval bashorat, keyin saytingizda tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"Ikkita ajratuvchi","task":"<p>Shablon: <code>%%title%% %%sep%% %%sep%% %%sitename%%</code>, ajratuvchi «|».</p>","predict":{"q":"Sarlavha qanday chiqadi?","o":["Andijon oshi | Andijon Osh Markazi","Andijon oshi | | Andijon Osh Markazi","Xato chiqadi","%%sep%% so‘zma-so‘z chiqadi"],"a":1},"result":"<code>Andijon oshi | | Andijon Osh Markazi</code>","why":"Har bir o‘zgaruvchi alohida almashtiriladi. Shablonni Yoast snippet preview’da doim tekshiring.","more":"Yoast default’i <code>%%title%% %%page%% %%sep%% %%sitename%%</code> — 1-sahifada %%page%% bo‘sh bo‘ladi."},
+   {"t":"Slug va doimiy havola","task":"<p>Doimiy havolalar «Oddiy». Yoast panelida slugni <code>andijon-oshi</code> qildingiz.</p>","predict":{"q":"Maqola manzili qanday bo‘ladi?","o":["/andijon-oshi/","/?p=12 — slug URL’da ishlatilmaydi","/andijon-oshi/?p=12","404 xato"],"a":1},"result":"<code>/?p=12</code>","why":"Oddiy rejimda URL faqat ID’dan iborat. Slug ishlashi uchun «Yozuv nomi» kerak.","more":"Mavjud saytda tuzilmani o‘zgartirsangiz, eski havolalar uchun 301 yo‘naltirishni tekshiring (WordPress ko‘p holatda o‘zi yo‘naltiradi)."},
+   {"t":"Disallow va noindex","task":"<p>robots.txt ga <code>Disallow: /tag/</code> yozdingiz va Yoast’da teglar uchun noindex ham yoqilgan.</p>","predict":{"q":"Google teg sahifalaridagi noindex’ni ko‘radimi?","o":["Ha, albatta","Yo‘q: crawl taqiqlangani uchun robot sahifani ochmaydi va noindex’ni o‘qiy olmaydi","Faqat sitemap orqali","robots.txt noindex’ni avtomatik qo‘shadi"],"a":1},"result":"Ko‘rmaydi.","why":"Disallow qilingan sahifa yuklanmaydi; ichidagi meta teglar o‘qilmaydi.","more":"Indeksdan chiqarish uchun — noindex va crawl’ga ruxsat. Ikkalasini birga ishlatmang."},
+   {"t":"Belgi qaytib qoldi","task":"<p>O‘qish sozlamasida indekslash taqiqi yoqilgan holda <code>/wp-sitemap.xml</code> ni (Yoast’siz) oching.</p>","predict":{"q":"Nima ko‘rinadi?","o":["To‘liq sitemap","404 — yadro xaritalari o‘chirilgan","robots.txt","Bosh sahifa"],"a":1},"result":"404.","why":"WordPress sayt ommaviy bo‘lmaganda yadro sayt xaritalarini o‘chiradi.","more":"Bu ham «indekslash yopiq» ekanining belgisi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">Oson → qiyin tartibida 6 ta topshiriq. 1–2 — simulyator va sayt, 3–6 — SEO plaginlari ichidagi mantiqni Python’da qayta yaratasiz (avtomatik tekshiriladi, <code>input()</code> taklifsiz).</p>
+  <div class="callout note"><span class="ct">1-topshiriq (simulyator)</span><p>Simulyatordagi 8 ta missiyani bajaring, yakuniy ro‘yxat skrinshotini saqlang.</p></div>
+  <div class="callout note"><span class="ct">2-topshiriq (haqiqiy sayt)</span><p>Namunaviy topshiriqning 1–8-qadamlarini saytingizda bajaring; hisobot shaklidagi barcha skrinshotlarni yig‘ing.</p></div>
+
+  <div class="w-py" data-title="3. Snippet o‘zgaruvchilari" data-desc="4 qator: shablon, sahifa nomi, sayt nomi, ajratuvchi. %%title%%, %%sitename%%, %%sep%% ni almashtiring; qolgan har qanday %%nom%% ni olib tashlang; ketma-ket bo‘sh joylarni bitta qiling, chetlarini tozalang. Chiqaring: natija va «Uzunlik: N»." data-stdin="%%title%% %%page%% %%sep%% %%sitename%%\nAndijon oshi qanday damlanadi\nOsh Markazi\n|">
+  <script type="text/plain" class="kod">
+import re
+shablon = input()
+nom = input()
+sayt = input()
+sep = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"%%title%% %%page%% %%sep%% %%sitename%%\nAndijon oshi qanday damlanadi\nOsh Markazi\n|","out":"Andijon oshi qanday damlanadi | Osh Markazi\nUzunlik: 43"},{"in":"%%sitename%% %%sep%% %%title%%\nMenyu\nAndijon Osh Markazi\n-","out":"Andijon Osh Markazi - Menyu\nUzunlik: 27"},{"in":"%%title%%  %%primary_category%% %%sep%% %%sitename%%\nPlov narxi\nOsh Markazi\n—","out":"Plov narxi — Osh Markazi\nUzunlik: 24","nom":"noma’lum o‘zgaruvchi"}]</script>
+  <script type="text/plain" class="yechim">
+import re
+shablon = input()
+nom = input()
+sayt = input()
+sep = input()
+s = shablon.replace("%%title%%", nom).replace("%%sitename%%", sayt).replace("%%sep%%", sep)
+s = re.sub(r"%%[a-z_]+%%", "", s)
+s = re.sub(r"\s+", " ", s).strip()
+print(s)
+print(f"Uzunlik: {len(s)}")
+  </script></div>
+
+  <div class="w-py" data-title="4. O‘zbekcha slug generatori" data-desc="Sarlavhadan slug yasang: kichik harf; apostroflar (‘ ’ ʻ ʼ va oddiy ') olib tashlanadi; harf va raqamdan boshqa belgilar (bo‘sh joy, tire, nuqta, undov…) defisga aylanadi; ketma-ket defislar bitta bo‘ladi; boshi va oxiridagi defislar olib tashlanadi. Faqat lotin harflari va raqamlar qoladi." data-stdin="O‘zbekiston bo‘ylab 10 ta sayohat!">
+  <script type="text/plain" class="kod">
+import re
+sarlavha = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"O‘zbekiston bo‘ylab 10 ta sayohat!","out":"ozbekiston-boylab-10-ta-sayohat"},{"in":"  Andijon   oshi — narxi  ","out":"andijon-oshi-narxi","nom":"bo‘sh joylar va uzun tire"},{"in":"Yangi g‘oyalar: CMS’ga kirish","out":"yangi-goyalar-cmsga-kirish"},{"in":"WordPress 6.7 & Yoast SEO","out":"wordpress-6-7-yoast-seo"},{"in":"Ma'lumotlar bazasi","out":"malumotlar-bazasi","nom":"oddiy apostrof"}]</script>
+  <script type="text/plain" class="yechim">
+import re
+sarlavha = input()
+s = sarlavha.lower()
+for ch in "‘’ʻʼ'":
+    s = s.replace(ch, "")
+s = re.sub(r"[^a-z0-9]+", "-", s)
+s = s.strip("-")
+print(s)
+  </script></div>
+
+  <div class="w-py" data-title="5. robots.txt testeri" data-desc="1-qatorda N, keyin N ta qoida («Allow: /yo‘l» yoki «Disallow: /yo‘l»). So‘ng M va M ta URL yo‘li. Har bir yo‘l uchun «yo‘l: RUXSAT» yoki «yo‘l: TAQIQ». Qoida yo‘lning boshidan mos kelishi kerak; * — istalgan belgilar, oxiridagi $ — satr oxiri. Bir nechta qoida mos kelsa, eng uzun qoida (belgilar soni) g‘olib; uzunligi teng bo‘lsa Allow g‘olib. Hech qaysi mos kelmasa — RUXSAT. Bo‘sh Disallow e’tiborsiz qoldiriladi." data-stdin="4\nDisallow: /wp-admin/\nAllow: /wp-admin/admin-ajax.php\nDisallow: /*?s=\nDisallow: /*.pdf$\n3\n/wp-admin/options.php\n/wp-admin/admin-ajax.php\n/?s=osh">
+  <script type="text/plain" class="kod">
+import re
+n = int(input())
+qoidalar = []
+for _ in range(n):
+    tur, yol = input().split(":", 1)
+    qoidalar.append((tur.strip().lower(), yol.strip()))
+m = int(input())
+for _ in range(m):
+    url = input().strip()
+    # eng uzun mos qoidani toping
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4\nDisallow: /wp-admin/\nAllow: /wp-admin/admin-ajax.php\nDisallow: /*?s=\nDisallow: /*.pdf$\n3\n/wp-admin/options.php\n/wp-admin/admin-ajax.php\n/?s=osh","out":"/wp-admin/options.php: TAQIQ\n/wp-admin/admin-ajax.php: RUXSAT\n/?s=osh: TAQIQ"},{"in":"4\nDisallow: /wp-admin/\nAllow: /wp-admin/admin-ajax.php\nDisallow: /*?s=\nDisallow: /*.pdf$\n3\n/fayllar/menyu.pdf\n/fayllar/menyu.pdf?v=2\n/blog/","out":"/fayllar/menyu.pdf: TAQIQ\n/fayllar/menyu.pdf?v=2: RUXSAT\n/blog/: RUXSAT","nom":"$ belgisi"},{"in":"2\nAllow: /sahifa\nDisallow: /sahifa\n1\n/sahifa","out":"/sahifa: RUXSAT","nom":"teng uzunlik — Allow"},{"in":"2\nDisallow:\nDisallow: /tmp/\n2\n/\n/tmp/a.html","out":"/: RUXSAT\n/tmp/a.html: TAQIQ","nom":"bo‘sh Disallow"},{"in":"1\nDisallow: /\n1\n/menyu/","out":"/menyu/: TAQIQ","nom":"butun sayt yopiq"}]</script>
+  <script type="text/plain" class="yechim">
+import re
+n = int(input())
+qoidalar = []
+for _ in range(n):
+    tur, yol = input().split(":", 1)
+    qoidalar.append((tur.strip().lower(), yol.strip()))
+m = int(input())
+
+def regex(yol):
+    oxir = yol.endswith("$")
+    if oxir:
+        yol = yol[:-1]
+    r = "^" + re.escape(yol).replace(r"\*", ".*")
+    return r + ("$" if oxir else "")
+
+for _ in range(m):
+    url = input().strip()
+    eng = None
+    for tur, yol in qoidalar:
+        if yol == "":
+            continue
+        if re.match(regex(yol), url):
+            if eng is None or len(yol) > len(eng[1]) or (len(yol) == len(eng[1]) and tur == "allow"):
+                eng = (tur, yol)
+    if eng is None or eng[0] == "allow":
+        print(f"{url}: RUXSAT")
+    else:
+        print(f"{url}: TAQIQ")
+  </script></div>
+
+  <div class="w-py" data-title="6. Sitemap tahlili" data-desc="1-qatorda N, keyin sitemap XML’ning N ta qatori. URL’lar sonini (loc teglari soni) va eng oxirgi lastmod sanasini (YYYY-MM-DD, satrlarni taqqoslash yetarli) toping. Chiqaring: «URL soni: K» va «Oxirgi yangilanish: SANA». lastmod bo‘lmasa — «Oxirgi yangilanish: yo‘q»." data-stdin="4\n&lt;urlset&gt;\n&lt;url&gt;&lt;loc&gt;https://oshmarkazi.uz/&lt;/loc&gt;&lt;lastmod&gt;2026-11-25&lt;/lastmod&gt;&lt;/url&gt;\n&lt;url&gt;&lt;loc&gt;https://oshmarkazi.uz/menyu/&lt;/loc&gt;&lt;lastmod&gt;2026-11-27&lt;/lastmod&gt;&lt;/url&gt;\n&lt;/urlset&gt;">
+  <script type="text/plain" class="kod">
+import re
+n = int(input())
+xml = "\n".join(input() for _ in range(n))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4\n<urlset>\n<url><loc>https://oshmarkazi.uz/</loc><lastmod>2026-11-25</lastmod></url>\n<url><loc>https://oshmarkazi.uz/menyu/</loc><lastmod>2026-11-27</lastmod></url>\n</urlset>","out":"URL soni: 2\nOxirgi yangilanish: 2026-11-27"},{"in":"5\n<urlset>\n<url><loc>https://a.uz/1/</loc><lastmod>2026-09-01</lastmod></url>\n<url><loc>https://a.uz/2/</loc><lastmod>2025-12-31</lastmod></url>\n<url><loc>https://a.uz/3/</loc><lastmod>2026-10-15</lastmod></url>\n</urlset>","out":"URL soni: 3\nOxirgi yangilanish: 2026-10-15"},{"in":"3\n<urlset>\n<url><loc>https://a.uz/</loc></url>\n</urlset>","out":"URL soni: 1\nOxirgi yangilanish: yo‘q","nom":"lastmod yo‘q"}]</script>
+  <script type="text/plain" class="yechim">
+import re
+n = int(input())
+xml = "\n".join(input() for _ in range(n))
+loclar = re.findall(r"<loc>(.*?)</loc>", xml)
+sanalar = re.findall(r"<lastmod>(\d{4}-\d{2}-\d{2})", xml)
+print(f"URL soni: {len(loclar)}")
+print(f"Oxirgi yangilanish: {max(sanalar) if sanalar else 'yo‘q'}")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Belgisi</th><th>Yechim</th></tr></thead><tbody>
+    <tr><td>Indekslash taqiqi qolib ketgan</td><td>Sahifa kodida <code>noindex, nofollow</code>; Yoast panel yuqorisida ogohlantirish</td><td>Sozlamalar → O‘qish → belgini olib tashlash</td></tr>
+    <tr><td>«Oddiy» doimiy havolalar</td><td>URL <code>?p=12</code>, slug ishlamaydi</td><td>«Yozuv nomi» tuzilmasi</td></tr>
+    <tr><td>Shablonda takroriy o‘zgaruvchilar</td><td>«| |» yoki sayt nomi ikki marta</td><td>Snippet preview’da tekshirish</td></tr>
+    <tr><td>Har bir sahifaga bir xil meta description</td><td>Search Console’da takroriy tavsif ogohlantirishlari</td><td>Har sahifaga noyob tavsif yoki <code>%%excerpt%%</code> shabloni</td></tr>
+    <tr><td><code>Disallow: /</code> robots.txt’da</td><td>Search Console’da «Blocked by robots.txt»</td><td>Faqat kerakli papkalarni yoping</td></tr>
+    <tr><td>robots.txt’da sitemap manzili xato (<code>/sitemap.xml</code>)</td><td>Robot xaritani topmaydi (404)</td><td><code>/sitemap_index.xml</code> manzilini yozing va brauzerda tekshiring</td></tr>
+    <tr><td>Yoast + boshqa SEO plagini</td><td>Ikki title, ikki canonical</td><td>Bittasini o‘chirish, ma’lumotni import qilish</td></tr>
+    <tr><td>Kalit iborani har gapda takrorlash</td><td>Zichlik qizil, matn o‘qilmaydi</td><td>Sinonimlar, tabiiy matn</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: on-page SEO auditi va tuzatish</h3>
+    <p>Quyidagi HTML — eski mavzu chiqargan «Sayohat agentligi» sahifasi. Unda kamida 8 ta SEO xatosi bor. Kalit ibora: <b>samarqandga tur</b>. HTML yorlig‘idagi kodni tuzating — barcha talablar yashil bo‘lsin. <span class="xp">+80 XP</span></p>
+    <div class="w-web" data-title="SEO auditi: Samarqandga tur" data-height="230" data-rows="18" data-desc="Talablar: title 30–60 belgi va «Samarqandga tur» bilan boshlanadi; meta description 120–160 belgi, kalit ibora bilan; meta robots noindex emas; canonical https; aynan bitta h1 va unda kalit ibora; barcha img’larda bo‘sh bo‘lmagan alt; kamida bitta ichki havola (/ bilan boshlanadigan); og:title bor.">
+    <script type="text/plain" class="html">
+<title>Bosh sahifa</title>
+<meta name="robots" content="noindex, nofollow">
+<h1>Xush kelibsiz!</h1>
+<h1>Bizning turlar</h1>
+<p>Samarqand — Registon, Shohi Zinda va Go‘ri Amir. 2 kunlik tur: transport, mehmonxona va gid.</p>
+<img src="registon.webp">
+<img src="shohizinda.webp" alt="">
+<p>Batafsil: <a href="https://boshqa-sayt.uz">bu yerni bosing</a></p>
+    </script>
+    <script type="application/json" class="talablar">[
+      {"js":"var t=document.title; return t.length>=30 && t.length<=60 && /^samarqandga tur/i.test(t)","nom":"title: 30–60 belgi, «Samarqandga tur» bilan boshlanadi"},
+      {"js":"var m=document.querySelector('meta[name=description]'); return !!m && m.content.length>=120 && m.content.length<=160 && /samarqandga tur/i.test(m.content)","nom":"meta description: 120–160 belgi, kalit ibora bilan"},
+      {"js":"var m=document.querySelectorAll('meta[name=robots]'); for(var i=0;i<m.length;i++){ if(/noindex/i.test(m[i].content)) return false; } return true","nom":"meta robots’da noindex yo‘q"},
+      {"js":"var l=document.querySelector('link[rel=canonical]'); return !!l && /^https:\\/\\//.test(l.getAttribute('href'))","nom":"canonical https URL"},
+      {"js":"var h=document.querySelectorAll('h1'); return h.length===1 && /samarqandga tur/i.test(h[0].textContent)","nom":"aynan bitta h1, unda kalit ibora"},
+      {"js":"var im=document.querySelectorAll('img'); if(!im.length) return false; for(var i=0;i<im.length;i++){ var a=im[i].getAttribute('alt'); if(!a||!a.trim()) return false; } return true","nom":"barcha rasmlarda alt matni bor"},
+      {"js":"return [].some.call(document.querySelectorAll('a[href]'),function(a){return /^\\/[^\\/]/.test(a.getAttribute('href'));})","nom":"ichki havola bor (masalan, /turlar/)"},
+      {"sel":"meta[property='og:title']","nom":"og:title bor"}
+    ]</script>
+    <script type="text/plain" class="yechim">
+<title>Samarqandga tur — 2 kunlik sayohat | Ipak Yo‘li Tour</title>
+<meta name="description" content="Samarqandga tur: 2 kun davomida Registon, Shohi Zinda va Go‘ri Amir. Transport, mehmonxona va gid narxga kiritilgan. Hozir joy band qiling!">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://ipakyolitour.uz/turlar/samarqand/">
+<meta property="og:title" content="Samarqandga tur — 2 kunlik sayohat">
+<h1>Samarqandga tur: 2 kunlik sayohat</h1>
+<h2>Bizning turlar</h2>
+<p>Samarqand — Registon, Shohi Zinda va Go‘ri Amir. 2 kunlik tur: transport, mehmonxona va gid.</p>
+<img src="registon.webp" alt="Registon maydoni, Samarqand">
+<img src="shohizinda.webp" alt="Shohi Zinda majmuasi">
+<p>Batafsil: <a href="/turlar/samarqand/dastur/">tur dasturi</a> va <a href="https://boshqa-sayt.uz">hamkor sayti</a></p>
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Yoast SEO o‘rnatilgandan keyin asosiy sitemap manzili?","o":["/sitemap_index.xml","/wp-sitemap.xml","/sitemap.html","/robots.txt"],"a":0,"e":"Yadro xaritasi Yoast xaritasiga yo‘naltiriladi."},
+   {"q":"Maqolalar sarlavhasini barcha sahifalar uchun birdaniga o‘zgartirish qayerda?","o":["Yoast SEO → Settings → Content types","Har bir maqolani alohida ochish","Sozlamalar → Umumiy","robots.txt"],"a":0,"e":"Shablon bir joyda — natija hamma sahifada."},
+   {"q":"Sahifa kodida <code>noindex, nofollow</code>. Eng ehtimolli sabab?","o":["Sozlamalar → O‘qish’dagi indekslash taqiqi yoqilgan","Yoast o‘rnatilmagan","Doimiy havolalar «Oddiy»","Sitemap yo‘q"],"a":0,"e":"Bu belgi butun saytga noindex qo‘shadi."},
+   {"q":"<code>Disallow: /wp-admin/</code> va <code>Allow: /wp-admin/admin-ajax.php</code> bo‘lsa, admin-ajax.php?","o":["Ruxsat — uzunroq (aniqroq) qoida ustun","Taqiq — Disallow har doim ustun","Faqat Google uchun taqiq","Qoidalar bir-birini bekor qiladi"],"a":0,"e":"Eng uzun mos qoida g‘olib."},
+   {"q":"Teg arxivlarini qidiruvdan chiqarishning to‘g‘ri usuli?","o":["Yoast’da «Show tags in search results» ni o‘chirish (noindex)","robots.txt’da Disallow: /tag/ va noindex birga","Teglarni o‘chirib tashlash","Sitemap faylini o‘chirish"],"a":0,"e":"noindex + crawl ochiq; Yoast ularni sitemap’dan ham chiqaradi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Yoast o‘rnatishdan oldin WordPress’ning qaysi sozlamalarini tekshirish kerak?</summary><p>Sayt nomi va tavsifi (Umumiy), indekslash taqiqi (O‘qish), doimiy havolalar tuzilmasi («Yozuv nomi»).</p></details>
+    <details class="qa"><summary>Yoast shablonidagi %%title%%, %%sep%%, %%sitename%%, %%page%% nimani bildiradi?</summary><p>Sahifa nomi, ajratuvchi belgi, sayt nomi va sahifalangan arxivdagi sahifa raqami (1-sahifada bo‘sh).</p></details>
+    <details class="qa"><summary>Yoast sitemap indeksi qanday tuzilgan?</summary><p><code>/sitemap_index.xml</code> ichida kontent turlari va taksonomiyalar bo‘yicha alohida xaritalar: post-, page-, category- va boshqalar; noindex qilingan turlar kiritilmaydi.</p></details>
+    <details class="qa"><summary>WordPress virtual robots.txt nima va fizik fayl qachon kerak?</summary><p>Fizik fayl bo‘lmasa WordPress uni dinamik yaratadi. Qo‘shimcha qoidalar yoki aniq Sitemap qatori kerak bo‘lsa, fizik fayl (Yoast File editor yoki qo‘lda) yaratiladi.</p></details>
+    <details class="qa"><summary>robots.txt’da qoidalar ziddiyati qanday hal qilinadi?</summary><p>Google’da eng uzun (aniq) mos qoida g‘olib; uzunlik teng bo‘lsa Allow. <code>*</code> — istalgan belgilar, <code>$</code> — oxiri.</p></details>
+    <details class="qa"><summary>Nima uchun noindex qilingan sahifani robots.txt’da yopmaslik kerak?</summary><p>Robot sahifani ochmasa, undagi noindex’ni o‘qiy olmaydi va URL indeksda qolib ketishi mumkin.</p></details>
+    <details class="qa"><summary>Maqolani Yoast bilan optimallashtirishda qaysi maydonlar to‘ldiriladi?</summary><p>Focus keyphrase, SEO title, slug, meta description; matnda kirish, kichik sarlavha, havolalar va rasm alt’lari.</p></details>
+    <details class="qa"><summary>SEO sozlamalari natijasini qanday tekshirasiz?</summary><p>Ctrl+U bilan sahifa kodi (title, description, robots, canonical, og, schema), <code>/robots.txt</code>, <code>/sitemap_index.xml</code>; ochiq saytda — Search Console.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«SEO asoslari va amaliy optimallashtirish usullari»</b> (6 soat). Variantingizdagi sayt uchun to‘liq SEO sozlamasini LocalWP’da bajarasiz.</p>
+  <ol class="num-list">
+    <li>Variant mavzusida sayt yarating: kamida 6 ta maqola/sahifa, 2 ta kategoriya, teglar, rasmlar.</li>
+    <li>Yoast SEO (yoki Rank Math) ni sozlang: shablonlar, sayt vakili, arxivlar siyosati, sitemap, robots.txt.</li>
+    <li>Variantdagi 3 ta kalit ibora uchun 3 ta sahifani optimallashtiring.</li>
+    <li>«SEO audit» jadvali: har sahifa uchun title, description, h1, alt, ichki havolalar, robots holati.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Restoran «Andijon Osh Markazi»: «andijon oshi», «osh yetkazib berish», «to‘y oshi buyurtma».","Elektronika do‘koni: «iphone 15 narxi», «noutbuk sotib olish andijon», «smartfon kreditga».","Fakultet sayti: «kompyuter injiniringi qabul», «magistratura hujjatlar», «dars jadvali».","Sayohat agentligi: «samarqandga tur», «xivaga sayohat narxi», «umra ziyorati».","Stomatologiya klinikasi: «tish implanti narxi», «bolalar stomatologi», «tish oqartirish».","Avtomaktab: «haydovchilik guvohnomasi», «avtomaktab narxi», «B toifa kurslari».","Kitob do‘koni: «o‘zbek adabiyoti kitoblari», «bolalar kitoblari», «kitob yetkazib berish».","Fitnes klub: «fitnes zal andijon», «yoga darslari», «shaxsiy murabbiy».","IT kurslar markazi: «python kursi», «veb dasturlash kursi», «bolalar uchun robototexnika».","Mebel ustaxonasi: «oshxona mebeli buyurtma», «shkaf-kupe narxi», «ofis mebeli».","Mehmonxona: «andijonda mehmonxona», «arzon hostel», «konferens zal ijarasi».","Gul do‘koni: «gul yetkazib berish», «to‘y guldastasi», «xonaki o‘simliklar»."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Asosiy sozlamalar (O‘qish, Doimiy havolalar, Yoast shablonlari, sayt vakili) to‘g‘ri</td><td>1</td></tr>
+    <tr><td>Sitemap va robots.txt to‘g‘ri, arxivlar siyosati asoslangan</td><td>1</td></tr>
+    <tr><td>3 ta sahifa kalit iboralar bo‘yicha optimallashtirilgan (Yoast skrinshotlari)</td><td>2</td></tr>
+    <tr><td>SEO audit jadvali va xulosa</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Avval asoslar</b>O‘qish (indekslash ruxsati) va Doimiy havolalar («Yozuv nomi») — Yoast’dan oldin.</div>
+    <div><b>Shablonlar</b>%%title%% %%sep%% %%sitename%% — yuzlab sahifa uchun bitta qoida.</div>
+    <div><b>Sahifa darajasi</b>Focus keyphrase, SEO title, slug, 120–156 belgilik description.</div>
+    <div><b>Sitemap</b>/sitemap_index.xml; noindex turlar unga kirmaydi.</div>
+    <div><b>robots.txt</b>Allow/Disallow, * va $, eng uzun qoida g‘olib; Sitemap qatori.</div>
+    <div><b>Disallow ≠ noindex</b>Indeksdan chiqarish — noindex + crawl ochiq.</div>
+    <div><b>Tekshiruv</b>Ctrl+U, /robots.txt, /sitemap_index.xml — natijani o‘z ko‘zingiz bilan ko‘ring.</div>
+  </div>
+</section>

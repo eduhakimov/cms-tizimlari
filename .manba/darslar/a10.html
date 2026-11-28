@@ -1,0 +1,561 @@
+<!--meta
+{
+  "lead": "O‘tgan darsda tayyor plaginlarni sozladingiz. Bugun rollar almashadi: plagin muallifi — siz. Kafedra saytiga ikki kichik imkoniyat kerak: maqola ichiga muharrir istalgan joyda qo‘ya oladigan <code>[ki_elon]</code> <b>qisqa kodi</b> va yon panelga «Foydali havolalar» <b>vidjeti</b>. Ikkalasini bitta PHP fayldan iborat plaginda yozasiz, LocalWP’da faollashtirasiz, brauzerdagi kod tekshiruvchi va qisqa kod «maydonchasi»da esa mantiqni xatosiz bo‘lguncha sinaysiz.",
+  "goals": [
+    "plagin papkasi, asosiy fayli va to‘g‘ri sarlavhasini (header) yarata olasiz",
+    "add_shortcode() va shortcode_atts() bilan atributli va yopiluvchi qisqa kod yoza olasiz",
+    "qisqa kod funksiyasi nima uchun echo emas, return qilishi kerakligini tushuntira olasiz",
+    "WP_Widget sinfidan meros olib, widget(), form(), update() metodlari bilan vidjet yarata olasiz",
+    "chiquvchi ma’lumotni esc_html(), esc_attr(), esc_url() bilan qochirib, kiruvchisini sanitize_* bilan tozalay olasiz",
+    "plagindagi tipik xatolarni (fatal error, noto‘g‘ri callback, nom to‘qnashuvi) topib tuzata olasiz"
+  ],
+  "z": "Echo emas — return!",
+  "pyto": "Plagin yozishda uchta odat sizni ko‘p muammodan qutqaradi: <b>noyob prefiks</b> (<code>ki_</code>), <b>ABSPATH tekshiruvi</b> va <b>chiqishni qochirish</b> (<code>esc_html</code>). Kod tekshiruvchi simulyator aynan shularga qaraydi."
+}
+-->
+<div class="hook"><b class="q">Nega muharrir PHP bilmasa ham maqola ichiga «aqlli» blok qo‘ya oladi?</b><p>Kafedra muharriri yangilik yozayotib, matn o‘rtasiga <code>[ki_elon tur="muhim"]Imtihon 20-dekabrda[/ki_elon]</code> deb yozadi — saytda esa qizil ramkali, ikonkali e’lon chiqadi. Ertaga dizayn o‘zgarsa, dasturchi bitta funksiyani tahrirlaydi — yuzlab maqoladagi e’lonlar birdaniga yangilanadi. Bu qisqa kodning kuchi. Bugun shu «sehrli teg»ni o‘zingiz yaratasiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lug‘at">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Plagin sarlavhasi (header)","d":"Asosiy PHP fayl boshidagi izoh: <code>Plugin Name</code> (majburiy), Description, Version, Author, License, Text Domain."},
+   {"t":"add_shortcode()","d":"Qisqa kodni ro‘yxatga oladi: <code>add_shortcode( 'ki_elon', 'ki_elon_sc' )</code> — teg nomi va callback funksiya."},
+   {"t":"shortcode_atts()","d":"Standart qiymatlarni foydalanuvchi atributlari bilan birlashtiradi va noma’lum atributlarni tashlaydi; uchinchi parametr — teg nomi (filtr uchun)."},
+   {"t":"Yopiluvchi qisqa kod","d":"<code>[ki_elon]matn[/ki_elon]</code> — ichidagi matn callback’ga <code>$content</code> parametri bo‘lib keladi."},
+   {"t":"do_shortcode()","d":"Matn ichidagi qisqa kodlarni bajaradi. Ichma-ich qisqa kodlar uchun callback ichida <code>$content</code> ga qo‘llanadi."},
+   {"t":"WP_Widget","d":"Klassik vidjetlar uchun asos sinf: <code>widget()</code> — saytda chiqarish, <code>form()</code> — admin forma, <code>update()</code> — saqlashdan oldin tozalash."},
+   {"t":"Escaping (qochirish)","d":"Chiqishdan oldin maxsus belgilarni xavfsizlantirish: <code>esc_html()</code>, <code>esc_attr()</code>, <code>esc_url()</code>. XSS’dan himoya."},
+   {"t":"Sanitizing (tozalash)","d":"Kiruvchi ma’lumotni saqlashdan oldin tozalash: <code>sanitize_text_field()</code>, <code>sanitize_textarea_field()</code>, <code>absint()</code>."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Ish maqsadi</h4><p style="margin:0">PHP’da WordPress plaginini noldan yozish: sarlavha, xavfsizlik tekshiruvi, atributli va yopiluvchi qisqa kod, klassik vidjet; plaginni faollashtirib, qisqa kodni maqolaga va vidjetni yon panelga joylash; kodni xavfsizlik va WordPress kodlash odatlari bo‘yicha tekshirish.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Jihozlar va dasturlar</h4><p style="margin:0">LocalWP (yoki XAMPP) dagi WordPress, vidjet maydoni bor mavzu (masalan, Twenty Twenty-One); VS Code (PHP kengaytmasi bilan); <code>wp-config.php</code> da <code>WP_DEBUG</code> yoqilgan sinov sayti; shu sahifadagi kod tekshiruvchi va qisqa kod maydonchasi.</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="steps">
+    <li><div class="st-title">Sinov rejimi</div><p><code>wp-config.php</code> da <code>define( 'WP_DEBUG', true );</code> va <code>define( 'WP_DEBUG_LOG', true );</code> — xatolar <code>wp-content/debug.log</code> ga yoziladi. (Faqat mahalliy saytda!)</p></li>
+    <li><div class="st-title">Simulyatorlar</div><p>«Plagin kod tekshiruvchi»da buzilgan plaginni tuzating, «Qisqa kod maydonchasi»da qisqa kodlar qanday bajarilishini kuzating.</p></li>
+    <li><div class="st-title">Haqiqiy plagin</div><p>Namunaviy topshiriq bo‘yicha <code>ki-vidjet</code> plaginini yozing, faollashtiring va sinang.</p></li>
+    <li><div class="st-title">Mustaqil topshiriqlar va Boss level</div><p>Qisqa kod mantig‘ini Python modelida (avtomatik testlar bilan) va natija HTML’ini jonli muharrirda bajaring.</p></li>
+    <li><div class="st-title">Hisobot</div><p>Quyidagi shaklda tayyorlab, Discord’dagi dars postiga yuboring.</p></li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul: F.I.Sh., guruh, laboratoriya ishi nomi va sanasi</li>
+    <li data-pts="1">Plaginning to‘liq PHP kodi (izohlar bilan) va Plaginlar ro‘yxatida faol holati ekran rasmi</li>
+    <li data-pts="1">Qisqa kod ishlatilgan maqola: muharrirdagi va saytdagi ko‘rinish (atributli va yopiluvchi variant)</li>
+    <li data-pts="1">Vidjet: admin paneldagi sozlash formasi va yon paneldagi natija</li>
+    <li data-pts="1">Kod tekshiruvchi va topshiriqlar natijalari + echo/return va escaping haqida 3–5 gaplik xulosa</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <figure class="fig">
+    <svg viewBox="0 0 700 200" role="img" aria-label="Qisqa kod bajarilish jarayoni">
+      <defs><marker id="a10ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3858E9"/></marker></defs>
+      <g font-family="JetBrains Mono, monospace" font-size="12.5">
+        <rect x="10" y="30" width="200" height="70" rx="12" fill="#EEF2FF" stroke="#3858E9"/><text x="110" y="55" text-anchor="middle" fill="#1E2A6B">post_content:</text><text x="110" y="78" text-anchor="middle" fill="#1E2A6B">[ki_elon tur="muhim"]</text>
+        <line x1="210" y1="65" x2="255" y2="65" stroke="#3858E9" stroke-width="2" marker-end="url(#a10ar)"/>
+        <rect x="260" y="20" width="200" height="90" rx="12" fill="#FFF7ED" stroke="#EA580C"/><text x="360" y="45" text-anchor="middle" fill="#7C2D12">the_content filtri</text><text x="360" y="67" text-anchor="middle" fill="#7C2D12">do_shortcode()</text><text x="360" y="89" text-anchor="middle" fill="#7C2D12">→ ki_elon_sc( $atts )</text>
+        <line x1="460" y1="65" x2="505" y2="65" stroke="#3858E9" stroke-width="2" marker-end="url(#a10ar)"/>
+        <rect x="510" y="30" width="180" height="70" rx="12" fill="#DCFCE7" stroke="#059669"/><text x="600" y="55" text-anchor="middle" fill="#065F46">return '&lt;div …&gt;'</text><text x="600" y="78" text-anchor="middle" fill="#065F46">matn o‘rniga qo‘yiladi</text>
+        <text x="360" y="150" text-anchor="middle" fill="#B91C1C" font-family="Inter, sans-serif" font-size="13">echo ishlatilsa: natija matn ichida emas, the_content chiqishidan OLDIN chop etiladi</text>
+      </g>
+    </svg>
+    <figcaption><b>10.1-rasm.</b> Qisqa kod <code>the_content</code> filtri ichida bajariladi: callback qaytargan satr teg o‘rniga qo‘yiladi</figcaption>
+  </figure>
+  <div class="table-wrap"><div class="cap">10.1-jadval. Qochirish funksiyalari: qaysi joyga qaysi biri</div>
+  <table><thead><tr><th>Kontekst</th><th>Funksiya</th><th>Misol</th></tr></thead><tbody>
+    <tr><td>Teglar orasidagi matn</td><td><code>esc_html()</code></td><td><code>&lt;b&gt;&lt;?php echo esc_html( $ism ); ?&gt;&lt;/b&gt;</code></td></tr>
+    <tr><td>Atribut qiymati</td><td><code>esc_attr()</code></td><td><code>class="&lt;?php echo esc_attr( $tur ); ?&gt;"</code></td></tr>
+    <tr><td>Havola manzili</td><td><code>esc_url()</code></td><td><code>href="&lt;?php echo esc_url( $url ); ?&gt;"</code></td></tr>
+    <tr><td>Ruxsat etilgan HTML (maqola kabi)</td><td><code>wp_kses_post()</code></td><td>Yopiluvchi qisqa kod ichidagi matn</td></tr>
+    <tr><td>Saqlashdan oldin (kirish)</td><td><code>sanitize_text_field()</code>, <code>sanitize_textarea_field()</code>, <code>absint()</code></td><td>Vidjetning <code>update()</code> metodi</td></tr>
+  </tbody></table></div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"Qisqa kod callback’i natijani <code>return</code> qilishi kerak.","a":true,"e":"echo natijani noto‘g‘ri joyda — matndan oldin chiqaradi."},
+   {"s":"<code>shortcode_atts()</code> foydalanuvchi yozgan noma’lum atributlarni ham saqlab qoladi.","a":false,"e":"Faqat standart ro‘yxatdagi kalitlar qoladi."},
+   {"s":"Klassik vidjet <code>widgets_init</code> hook’ida <code>register_widget()</code> bilan ro‘yxatga olinadi.","a":true,"e":"Aynan shu hook vidjetlar uchun."},
+   {"s":"Ichma-ich qisqa kodlar avtomatik ishlaydi, hech narsa qilish shart emas.","a":false,"e":"Tashqi qisqa kod callback’i <code>do_shortcode( $content )</code> chaqirishi kerak."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Vidjet va qisqa kod" data-sub="10-laboratoriya">
+  <h2>Oddiy vidjet va qisqa kod (shortcode) plaginini yozish (PHP)</h2>
+
+  <h3>Namunaviy topshiriq: ki-vidjet plagini</h3>
+  <ol class="steps">
+    <li><div class="st-title">Papka va fayl</div><p><code>wp-content/plugins/ki-vidjet/</code> papkasini va unda <code>ki-vidjet.php</code> faylini yarating. Fayl nomi papka nomi bilan bir xil bo‘lishi — yaxshi odat.</p></li>
+    <li><div class="st-title">Sarlavha va xavfsizlik</div>
+  <pre class="code"><span class="code-cap">ki-vidjet.php — 1-qism</span><span class="tk">&lt;?php</span>
+<span class="tc">/**
+ * Plugin Name: KI Vidjet va Qisqa kod
+ * Description: [ki_elon] qisqa kodi va «Foydali havolalar» vidjeti.
+ * Version:     1.0.0
+ * Author:      KI-31 guruhi
+ * License:     GPL-2.0-or-later
+ * Text Domain: ki-vidjet
+ */</span>
+<span class="tk">if</span> ( ! defined( <span class="ts">'ABSPATH'</span> ) ) {
+    <span class="tk">exit</span>;   <span class="tc">// to‘g‘ridan-to‘g‘ri chaqirilsa — hech narsa qilmaymiz</span>
+}</pre></li>
+    <li><div class="st-title">Qisqa kod: atributli va yopiluvchi</div>
+  <pre class="code"><span class="code-cap">ki-vidjet.php — 2-qism</span><span class="tc">// [ki_elon matn="…" tur="info|ogoh|muhim"]  yoki  [ki_elon tur="muhim"]matn[/ki_elon]</span>
+<span class="tk">function</span> ki_elon_sc( $atts, $content = <span class="tk">null</span> ) {
+    $a = shortcode_atts( <span class="tk">array</span>(
+        <span class="ts">'matn'</span> =&gt; <span class="ts">'E’lon matni kiritilmagan'</span>,
+        <span class="ts">'tur'</span>  =&gt; <span class="ts">'info'</span>,
+    ), $atts, <span class="ts">'ki_elon'</span> );
+
+    $turlar = <span class="tk">array</span>( <span class="ts">'info'</span>, <span class="ts">'ogoh'</span>, <span class="ts">'muhim'</span> );
+    $tur    = in_array( $a[<span class="ts">'tur'</span>], $turlar, <span class="tk">true</span> ) ? $a[<span class="ts">'tur'</span>] : <span class="ts">'info'</span>;
+    $matn   = $content
+        ? wp_kses_post( do_shortcode( $content ) )   <span class="tc">// yopiluvchi variant, ichma-ich qisqa kodlar ham</span>
+        : esc_html( $a[<span class="ts">'matn'</span>] );
+
+    wp_enqueue_style( <span class="ts">'ki-vidjet'</span> );               <span class="tc">// CSS faqat qisqa kod bor sahifada</span>
+    <span class="tk">return</span> <span class="ts">'&lt;div class="ki-elon ki-elon--'</span> . esc_attr( $tur ) . <span class="ts">'"&gt;'</span> . $matn . <span class="ts">'&lt;/div&gt;'</span>;
+}
+add_shortcode( <span class="ts">'ki_elon'</span>, <span class="ts">'ki_elon_sc'</span> );
+
+<span class="tk">function</span> ki_vidjet_resurslar() {
+    wp_register_style( <span class="ts">'ki-vidjet'</span>, plugins_url( <span class="ts">'css/ki-vidjet.css'</span>, __FILE__ ), <span class="tk">array</span>(), <span class="ts">'1.0.0'</span> );
+}
+add_action( <span class="ts">'wp_enqueue_scripts'</span>, <span class="ts">'ki_vidjet_resurslar'</span> );</pre></li>
+    <li><div class="st-title">Vidjet: WP_Widget sinfi</div>
+  <pre class="code"><span class="code-cap">ki-vidjet.php — 3-qism</span><span class="tk">class</span> KI_Havolalar_Widget <span class="tk">extends</span> WP_Widget {
+
+    <span class="tk">public function</span> __construct() {
+        parent::__construct( <span class="ts">'ki_havolalar'</span>, <span class="ts">'KI: Foydali havolalar'</span>,
+            <span class="tk">array</span>( <span class="ts">'description'</span> =&gt; <span class="ts">'Talabalar uchun havolalar ro‘yxati'</span> ) );
+    }
+
+    <span class="tc">// Saytda chiqarish</span>
+    <span class="tk">public function</span> widget( $args, $instance ) {
+        $sarlavha  = ! <span class="tk">empty</span>( $instance[<span class="ts">'sarlavha'</span>] ) ? $instance[<span class="ts">'sarlavha'</span>] : <span class="ts">'Foydali havolalar'</span>;
+        $qatorlar  = preg_split( <span class="ts">'/\r\n|\n/'</span>, $instance[<span class="ts">'havolalar'</span>] ?? <span class="ts">''</span> );
+        <span class="tb">echo</span> $args[<span class="ts">'before_widget'</span>];
+        <span class="tb">echo</span> $args[<span class="ts">'before_title'</span>] . esc_html( $sarlavha ) . $args[<span class="ts">'after_title'</span>];
+        <span class="tb">echo</span> <span class="ts">'&lt;ul class="ki-havolalar"&gt;'</span>;
+        <span class="tk">foreach</span> ( $qatorlar <span class="tk">as</span> $q ) {
+            $q = trim( $q );
+            <span class="tk">if</span> ( <span class="ts">''</span> === $q || <span class="tk">false</span> === strpos( $q, <span class="ts">'|'</span> ) ) { <span class="tk">continue</span>; }
+            <span class="tk">list</span>( $nom, $url ) = array_map( <span class="ts">'trim'</span>, explode( <span class="ts">'|'</span>, $q, <span class="tn">2</span> ) );
+            printf( <span class="ts">'&lt;li&gt;&lt;a href="%s"&gt;%s&lt;/a&gt;&lt;/li&gt;'</span>, esc_url( $url ), esc_html( $nom ) );
+        }
+        <span class="tb">echo</span> <span class="ts">'&lt;/ul&gt;'</span> . $args[<span class="ts">'after_widget'</span>];   <span class="tc">// vidjetda echo — to‘g‘ri, bu shortcode emas</span>
+    }
+
+    <span class="tc">// Admin paneldagi forma</span>
+    <span class="tk">public function</span> form( $instance ) {
+        $s = $instance[<span class="ts">'sarlavha'</span>] ?? <span class="ts">''</span>;
+        $h = $instance[<span class="ts">'havolalar'</span>] ?? <span class="ts">''</span>; <span class="tk">?&gt;</span>
+        &lt;p&gt;&lt;label for="<span class="tk">&lt;?php</span> <span class="tb">echo</span> esc_attr( $this-&gt;get_field_id( <span class="ts">'sarlavha'</span> ) ); <span class="tk">?&gt;</span>"&gt;Sarlavha:&lt;/label&gt;
+        &lt;input class="widefat" id="<span class="tk">&lt;?php</span> <span class="tb">echo</span> esc_attr( $this-&gt;get_field_id( <span class="ts">'sarlavha'</span> ) ); <span class="tk">?&gt;</span>"
+               name="<span class="tk">&lt;?php</span> <span class="tb">echo</span> esc_attr( $this-&gt;get_field_name( <span class="ts">'sarlavha'</span> ) ); <span class="tk">?&gt;</span>" value="<span class="tk">&lt;?php</span> <span class="tb">echo</span> esc_attr( $s ); <span class="tk">?&gt;</span>"&gt;&lt;/p&gt;
+        &lt;p&gt;&lt;label&gt;Havolalar (har qatorda: Nom|URL):&lt;/label&gt;
+        &lt;textarea class="widefat" rows="5" name="<span class="tk">&lt;?php</span> <span class="tb">echo</span> esc_attr( $this-&gt;get_field_name( <span class="ts">'havolalar'</span> ) ); <span class="tk">?&gt;</span>"&gt;<span class="tk">&lt;?php</span> <span class="tb">echo</span> esc_textarea( $h ); <span class="tk">?&gt;</span>&lt;/textarea&gt;&lt;/p&gt;
+    <span class="tk">&lt;?php</span> }
+
+    <span class="tc">// Saqlashdan oldin tozalash</span>
+    <span class="tk">public function</span> update( $new, $old ) {
+        <span class="tk">return</span> <span class="tk">array</span>(
+            <span class="ts">'sarlavha'</span>  =&gt; sanitize_text_field( $new[<span class="ts">'sarlavha'</span>] ?? <span class="ts">''</span> ),
+            <span class="ts">'havolalar'</span> =&gt; sanitize_textarea_field( $new[<span class="ts">'havolalar'</span>] ?? <span class="ts">''</span> ),
+        );
+    }
+}
+add_action( <span class="ts">'widgets_init'</span>, <span class="tk">function</span> () { register_widget( <span class="ts">'KI_Havolalar_Widget'</span> ); } );</pre></li>
+    <li><div class="st-title">Faollashtirish va sinash</div><p><b>Plaginlar</b> ro‘yxatida «KI Vidjet va Qisqa kod» → Faollashtirish. Yangi yozuvda <b>Qisqa kod</b> blokiga <code>[ki_elon tur="muhim"]Imtihon 20-dekabrda[/ki_elon]</code> yozing. <b>Tashqi ko‘rinish → Vidjetlar</b>: blok qo‘shish oynasida «KI: Foydali havolalar» ni qidiring (klassik vidjet «Eski vidjet» bloki sifatida qo‘shiladi), havolalarni <code>my.gov.uz|https://my.gov.uz</code> ko‘rinishida kiriting.</p></li>
+    <li><div class="st-title">debug.log ni tekshiring</div><p>Sahifalarni ochib chiqing va <code>wp-content/debug.log</code> da ogohlantirish (Notice/Warning) yo‘qligiga ishonch hosil qiling.</p></li>
+  </ol>
+  <div class="callout info"><span class="ct">Blok davri haqida</span><p>Zamonaviy WordPress’da ko‘p narsa Gutenberg <b>bloklari</b> bilan qilinadi (bloklar JavaScript/React’da yoziladi). Lekin qisqa kodlar va klassik vidjetlar hali ham to‘liq qo‘llab-quvvatlanadi, minglab plaginlarda ishlatiladi va PHP bilan tez yoziladi — plagin dasturlashni o‘rganishning eng yaxshi boshlanishi.</p></div>
+
+  <h3>Simulyator 1: Plagin kod tekshiruvchi</h3>
+  <p>Quyida «Valyuta vidjeti» plaginining ataylab buzilgan versiyasi. <b>Tahlil qilish</b> tugmasi kodni WordPress kodlash odatlari bo‘yicha tekshiradi va «faollashtirish» natijasini ko‘rsatadi. Barcha 8 tekshiruv yashil bo‘lguncha tuzating.</p>
+
+  <div class="card" id="a10-ln">
+    <style>
+      #a10-ln{padding:0;overflow:hidden}
+      #a10-ln .a10-g{display:grid;grid-template-columns:1.25fr 1fr;min-height:380px}
+      @media (max-width:820px){#a10-ln .a10-g{grid-template-columns:1fr}}
+      #a10-ln textarea{width:100%;height:100%;min-height:380px;box-sizing:border-box;border:0;padding:12px;font:12.5px/1.55 Consolas,"JetBrains Mono",monospace;background:#101517;color:#e2e8f0;resize:vertical;tab-size:4}
+      #a10-ln .a10-r{padding:10px 12px;background:var(--surface-2);font-size:.88rem;min-width:0}
+      #a10-ln .a10-ck{list-style:none;margin:8px 0 0;padding:0}
+      #a10-ln .a10-ck li{padding:6px 9px;border-radius:9px;border:1px solid var(--line);margin-bottom:5px}
+      #a10-ln .a10-ck li.ok{border-color:var(--ok);background:rgba(5,150,105,.08)}
+      #a10-ln .a10-ck li.no{border-color:var(--bad);background:rgba(220,38,38,.06)}
+      #a10-ln .a10-ck li small{display:block;color:var(--text-2);margin-top:2px}
+      #a10-ln .a10-wp{margin-top:8px;background:#fff;color:#1d2327;border-left:4px solid #72aee6;padding:8px 10px;font:13px -apple-system,"Segoe UI",sans-serif}
+      #a10-ln .a10-wp.err{border-left-color:#d63638}
+      #a10-ln .a10-wp.ok{border-left-color:#00a32a}
+      #a10-ln .a10-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+      #a10-ln .a10-sc{font:700 1rem var(--f-mono);color:var(--accent)}
+    </style>
+    <div class="a10-g">
+      <textarea spellcheck="false" aria-label="Plagin kodi"></textarea>
+      <div class="a10-r">
+        <div class="a10-bar"><button type="button" class="btn sm primary a10-run">Tahlil qilish</button><button type="button" class="btn sm a10-reset">Asl kod</button><span class="a10-sc">0 / 8</span></div>
+        <div class="a10-wp">Plaginlar sahifasi: tahlildan so‘ng natija shu yerda.</div>
+        <ul class="a10-ck"></ul>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var W=document.getElementById('a10-ln'); if(!W) return;
+    var ta=W.querySelector('textarea');
+    var ASL="<?php\n/*\n * Plugin Name: Valyuta vidjeti\n */\n\nfunction valyuta( $atts ) {\n    $kurs = array( 'USD' => 12800, 'EUR' => 13900 );\n    $kod = $atts['kod'];\n    echo '<b>1 ' . $kod . ' = ' . $kurs[ $kod ] . ' so‘m</b>';\n}\nadd_shortcode( 'valyuta', 'valyutaa' );\n\nclass Valyuta_Widget extends WP_Widget {\n    public function __construct() {\n        parent::__construct( 'valyuta_w', 'Valyuta kursi' );\n    }\n    public function widget( $args, $instance ) {\n        echo $args['before_widget'] . do_shortcode( '[valyuta kod=\"USD\"]' ) . $args['after_widget'];\n    }\n}\n";
+    ta.value=ASL;
+    function strip(s){ return s.replace(/\/\*[\s\S]*?\*\//g,'').replace(/\/\/[^\n]*/g,'').replace(/'(?:[^'\\]|\\.)*'/g,"''").replace(/"(?:[^"\\]|\\.)*"/g,'""'); }
+    function body(src,name){ var re=new RegExp('function\\s+'+name+'\\s*\\(','g'), m=re.exec(src); if(!m) return null; var i=src.indexOf('{',m.index); if(i<0) return null; var d=0; for(var j=i;j<src.length;j++){ if(src[j]==='{') d++; else if(src[j]==='}'){ d--; if(!d) return src.slice(i,j+1);} } return null; }
+    function run(){
+      var s=ta.value, c=strip(s), R=[];
+      var o=(c.match(/\{/g)||[]).length, z=(c.match(/\}/g)||[]).length, po=(c.match(/\(/g)||[]).length, pz=(c.match(/\)/g)||[]).length;
+      var fatal=o!==z||po!==pz||!/^\s*<\?php/.test(s);
+      var fns=[], m, re=/function\s+([A-Za-z_]\w*)\s*\(/g; while((m=re.exec(c))) fns.push(m[1]);
+      var methods=['__construct','widget','form','update'], free=[];
+      var cls=c.match(/class\s+(\w+)\s+extends\s+WP_Widget/);
+      fns.forEach(function(f){ if(methods.indexOf(f)<0) free.push(f); });
+      var dup=fns.filter(function(f,i){return fns.indexOf(f)!==i&&methods.indexOf(f)<0;});
+      var sc=s.match(/add_shortcode\s*\(\s*['"]([\w-]+)['"]\s*,\s*['"](\w+)['"]\s*\)/), cb=sc?sc[2]:null, cbBody=cb?body(c,cb):null, cbRaw=cb?body(s,cb):null;
+      R.push({t:'Sarlavha: Plugin Name va Description bor',ok:/Plugin Name:\s*\S/.test(s)&&/Description:\s*\S/.test(s),h:'Fayl boshidagi izohga Description qatorini qo‘shing.'});
+      R.push({t:'ABSPATH tekshiruvi bor',ok:/defined\s*\(\s*['"]ABSPATH['"]\s*\)/.test(s)&&/exit|die/.test(s),h:"if ( ! defined( 'ABSPATH' ) ) { exit; }"});
+      R.push({t:'add_shortcode callback’i mavjud funksiyaga ishora qiladi',ok:!!cbBody,h:sc?('«'+cb+'» nomli funksiya topilmadi — nomni tekshiring.'):'add_shortcode( \'teg\', \'funksiya\' ) yozing.'});
+      R.push({t:'Qisqa kod funksiyasi natijani return qiladi (echo/print yo‘q)',ok:!!cbBody&&/\breturn\b/.test(cbBody)&&!/\b(echo|print|printf)\b/.test(cbBody),h:'echo o‘rniga natijani satrga yig‘ib, return qiling.'});
+      R.push({t:'shortcode_atts() standart qiymatlar va teg nomi bilan ishlatilgan',ok:!!cbRaw&&/shortcode_atts\s*\(\s*(array\s*\(|\[)[\s\S]*?,\s*\$atts\s*,\s*['"][\w-]+['"]\s*\)/.test(cbRaw),h:"$a = shortcode_atts( array( 'kod' => 'USD' ), $atts, 'valyuta' );"});
+      R.push({t:'Chiqish qochirilgan (esc_html / esc_attr)',ok:!!cbRaw&&/esc_(html|attr)\s*\(/.test(cbRaw),h:'Foydalanuvchi atributlari HTML’ga esc_html() orqali tushsin.'});
+      var pre=free.length?free[0].split('_')[0]+'_':'';
+      R.push({t:'Barcha funksiyalarda bir xil noyob prefiks (kamida 2 harf + «_»)',ok:free.length>0&&pre.length>=3&&free.every(function(f){return f.indexOf(pre)===0;})&&!/^(valyuta|widget|init|get|set|my|test)_$/.test(pre)&&!dup.length,h:'Masalan: ki_valyuta_sc(), ki_valyuta_init(). «valyuta()» kabi umumiy nom boshqa plagin bilan to‘qnashadi.'});
+      var wOk=!!cls&&/function\s+widget\s*\(/.test(c)&&/function\s+form\s*\(/.test(c)&&/function\s+update\s*\(/.test(c)&&/add_action\s*\(\s*['"]widgets_init['"]/.test(s)&&/register_widget\s*\(\s*['"]?\w+/.test(s);
+      R.push({t:'Vidjet: WP_Widget + widget(), form(), update() + widgets_init’da register_widget()',ok:wOk,h:'form() va update() metodlarini qo‘shing va vidjetni widgets_init hook’ida ro‘yxatga oling.'});
+      var n=R.filter(function(r){return r.ok;}).length;
+      W.querySelector('.a10-ck').innerHTML=R.map(function(r,i){return '<li class="'+(r.ok?'ok':'no')+'">'+(r.ok?'✓ ':'✗ ')+(i+1)+'. '+r.t+(r.ok?'':'<small>'+r.h.replace(/</g,'&lt;')+'</small>')+'</li>';}).join('');
+      W.querySelector('.a10-sc').textContent=n+' / 8';
+      var wp=W.querySelector('.a10-wp');
+      if(fatal){ wp.className='a10-wp err'; wp.textContent='Plaginni faollashtirib bo‘lmadi, chunki u fatal xatoga sabab bo‘ldi (qavslar muvozanati yoki <?php boshi buzilgan).'; }
+      else if(!/Plugin Name:\s*\S/.test(s)){ wp.className='a10-wp err'; wp.textContent='WordPress bu faylni plagin sifatida tanimaydi: Plugin Name yo‘q.'; }
+      else if(dup.length){ wp.className='a10-wp err'; wp.textContent='Fatal error: Cannot redeclare '+dup[0]+'()'; }
+      else if(n===8){ wp.className='a10-wp ok'; wp.textContent='Plagin faollashtirildi. Qisqa kod va vidjet tayyor — ajoyib, toza kod!'; }
+      else { wp.className='a10-wp'; wp.textContent='Plagin faollashtirildi, lekin kod sifat tekshiruvidan to‘liq o‘tmadi ('+n+' / 8).'; }
+    }
+    W.querySelector('.a10-run').onclick=run;
+    W.querySelector('.a10-reset').onclick=function(){ ta.value=ASL; run(); };
+    ta.addEventListener('keydown',function(e){ if(e.key==='Tab'){ e.preventDefault(); var p=ta.selectionStart; ta.value=ta.value.slice(0,p)+'    '+ta.value.slice(ta.selectionEnd); ta.selectionStart=ta.selectionEnd=p+4; } });
+    run();
+  })();
+  </script>
+
+  <h3>Simulyator 2: Qisqa kod maydonchasi</h3>
+  <p>Chapda — maqola matni (muharrir), o‘ngda — sayt natijasi. Ro‘yxatga olingan qisqa kodlar: <code>[salom ism="…"]</code>, <code>[valyuta kod="USD|EUR" summa="…"]</code>, yopiluvchi <code>[ki_elon tur="info|ogoh|muhim"]…[/ki_elon]</code>. Pastdagi jadval har bir qisqa kod uchun <code>shortcode_atts()</code> natijasini ko‘rsatadi. «do_shortcode( $content )» belgisini o‘chirib, ichma-ich qisqa kod nima bo‘lishini kuzating.</p>
+
+  <div class="card" id="a10-sc">
+    <style>
+      #a10-sc .a10-g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+      @media (max-width:760px){#a10-sc .a10-g2{grid-template-columns:1fr}}
+      #a10-sc textarea{width:100%;min-height:170px;box-sizing:border-box;border:1px solid var(--line-2);border-radius:10px;padding:10px;font:13px/1.55 var(--f-mono);background:var(--surface);color:var(--text);resize:vertical}
+      #a10-sc .a10-out{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;color:#1d2327;font:14px/1.6 Georgia,serif;min-height:150px}
+      #a10-sc .ki-elon{border-left:4px solid #2271b1;background:#f0f6fc;padding:6px 10px;margin:6px 0;font-family:system-ui,sans-serif}
+      #a10-sc .ki-elon--ogoh{border-color:#dba617;background:#fcf9e8}
+      #a10-sc .ki-elon--muhim{border-color:#d63638;background:#fcf0f1}
+      #a10-sc .val{font-family:system-ui,sans-serif;background:#ecfdf5;border-radius:6px;padding:1px 6px}
+      #a10-sc table{width:100%;border-collapse:collapse;margin-top:10px;font-size:.82rem}
+      #a10-sc th,#a10-sc td{border:1px solid var(--line);padding:4px 8px;text-align:left;font-family:var(--f-mono)}
+      #a10-sc .a10-ms{display:grid;gap:6px;margin-top:10px}
+      #a10-sc .a10-m{padding:7px 10px;border-radius:9px;border:1px solid var(--line);font-size:.9rem}
+      #a10-sc .a10-m.ok{border-color:var(--ok);background:rgba(5,150,105,.08)}
+    </style>
+    <div class="a10-g2">
+      <div><textarea spellcheck="false" aria-label="Maqola matni">Hurmatli talabalar!
+[ki_elon]Kutubxona shanba kuni ham ishlaydi.[/ki_elon]
+Bugungi kurs: [valyuta summa="100"].
+[noma_lum_kod]</textarea>
+      <label style="display:flex;gap:6px;align-items:center;margin-top:6px;font-size:.9rem"><input type="checkbox" class="a10-ds" checked> ki_elon callback’i <code>do_shortcode( $content )</code> chaqiradi</label></div>
+      <div class="a10-out"></div>
+    </div>
+    <div class="table-wrap"><table><thead><tr><th>Teg</th><th>Foydalanuvchi atributlari</th><th>shortcode_atts() dan keyin</th></tr></thead><tbody class="a10-tb"></tbody></table></div>
+    <div class="a10-ms"></div>
+  </div>
+  <script>
+  (function(){
+    var W=document.getElementById('a10-sc'); if(!W) return;
+    var ta=W.querySelector('textarea'), out=W.querySelector('.a10-out'), tb=W.querySelector('.a10-tb'), ds=W.querySelector('.a10-ds');
+    function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+    function parse(a){ var r={}, m, re=/([\w-]+)\s*=\s*"([^"]*)"|([\w-]+)\s*=\s*'([^']*)'|([\w-]+)\s*=\s*([^\s'"]+)/g; while((m=re.exec(a))){ if(m[1]) r[m[1].toLowerCase()]=m[2]; else if(m[3]) r[m[3].toLowerCase()]=m[4]; else r[m[5].toLowerCase()]=m[6]; } return r; }
+    function atts(def,u){ var r={}; Object.keys(def).forEach(function(k){ r[k]=u.hasOwnProperty(k)?u[k]:def[k]; }); return r; }
+    var log=[], stats={};
+    var SC={
+      salom:{def:{ism:'mehmon'},cb:function(a){return 'Salom, <b>'+esc(a.ism)+'</b>!';}},
+      valyuta:{def:{kod:'USD',summa:'1'},cb:function(a){var k={USD:12800,EUR:13900}[String(a.kod).toUpperCase()]; if(!k) return ''; var v=Math.round(parseFloat(a.summa||'0')*k); return '<span class="val">'+esc(a.summa)+' '+esc(a.kod.toUpperCase())+' = '+v.toLocaleString('ru-RU')+' so‘m</span>';}},
+      ki_elon:{def:{matn:'E’lon matni kiritilmagan',tur:'info'},cb:function(a,c){var t=['info','ogoh','muhim'].indexOf(a.tur)>=0?a.tur:'info'; var m=c!=null?(ds.checked?run(c):esc(c)):esc(a.matn); return '<div class="ki-elon ki-elon--'+t+'">'+m+'</div>';}}
+    };
+    function run(text){
+      return text.replace(/\[([\w-]+)([^\]]*)\](?:([\s\S]*?)\[\/\1\])?/g,function(all,tag,a,content){
+        if(!SC[tag]) return esc(all);
+        var u=parse(a), r=atts(SC[tag].def,u); log.push({tag:tag,u:u,r:r});
+        stats[tag]=stats[tag]||{n:0,enc:0,over:0}; stats[tag].n++; if(content!=null) stats[tag].enc++; if(Object.keys(u).some(function(k){return SC[tag].def.hasOwnProperty(k);})) stats[tag].over++;
+        return SC[tag].cb(r,content==null?null:content);
+      });
+    }
+    function render(){
+      log=[]; stats={};
+      var html=run(ta.value.replace(/</g,'\u0001')).replace(/\u0001/g,'&lt;').replace(/\n/g,'<br>');
+      out.innerHTML=html;
+      tb.innerHTML=log.map(function(l){return '<tr><td>['+l.tag+']</td><td>'+esc(JSON.stringify(l.u))+'</td><td>'+esc(JSON.stringify(l.r))+'</td></tr>';}).join('')||'<tr><td colspan="3">Qisqa kod topilmadi</td></tr>';
+      check();
+    }
+    var M=[
+      {t:'<code>[valyuta]</code> ni <b>EUR</b> va 50 summa bilan ishlating (standart qiymatni atribut bilan almashtiring).',f:function(){return log.some(function(l){return l.tag==='valyuta'&&String(l.r.kod).toUpperCase()==='EUR'&&l.r.summa==='50';});}},
+      {t:'<code>[ki_elon tur="muhim"]</code> yopiluvchi variantini yozing — qizil e’lon chiqsin.',f:function(){return !!out.querySelector('.ki-elon--muhim');}},
+      {t:'Ichma-ich: <code>[ki_elon]</code> ichiga <code>[salom ism="…"]</code> qo‘ying va do_shortcode yoqilganda ism chiqishini ko‘ring.',f:function(){var e=out.querySelectorAll('.ki-elon b');return ds.checked&&e.length>0;}},
+      {t:'Endi do_shortcode belgisini o‘chiring: ichki <code>[salom …]</code> xom matn bo‘lib qolganini ko‘ring.',f:function(){return !ds.checked&&[].some.call(out.querySelectorAll('.ki-elon'),function(e){return /\[salom/.test(e.textContent);});}},
+      {t:'Atributga noma’lum kalit yozing (masalan, <code>rang="qizil"</code>) va jadvalda u shortcode_atts() dan keyin tashlab yuborilganini ko‘ring.',f:function(){return log.some(function(l){return Object.keys(l.u).some(function(k){return !SC[l.tag].def.hasOwnProperty(k);});});}}
+    ];
+    var done=M.map(function(){return false;});
+    function check(){ var ms=W.querySelector('.a10-ms'); ms.innerHTML=''; M.forEach(function(m,i){ if(!done[i]&&m.f()) done[i]=true; var e=document.createElement('div'); e.className='a10-m'+(done[i]?' ok':''); e.innerHTML=(done[i]?':ik-ok: ':':ik-maqsad: ')+(i+1)+'. '+m.t; ms.appendChild(e); }); }
+    ta.addEventListener('input',render); ds.addEventListener('change',render);
+    render();
+  })();
+  </script>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"echo qilgan qisqa kod","task":"<p>Callback: <code>function ki_salom() { echo 'Salom!'; }</code>. Maqola: «Birinchi qator. [salom] Ikkinchi qator.»</p>","predict":{"q":"Saytda «Salom!» qayerda chiqadi?","o":["Aynan [salom] o‘rnida","Maqola matnidan oldin (tepada)","Umuman chiqmaydi","Maqola oxirida"],"a":1},"result":"Matndan oldin","why":"Qisqa kodlar <code>the_content</code> filtri ichida bajariladi; echo natijani darhol chiqaradi, filtr esa matnni keyinroq chiqaradi.","more":"To‘g‘risi: <code>return 'Salom!';</code>. Murakkab HTML uchun <code>ob_start()</code> … <code>return ob_get_clean();</code> usuli ham bor."},
+   {"t":"Callback nomida xato","task":"<p><code>add_shortcode( 'valyuta', 'ki_valyutaa' );</code>, lekin funksiya <code>ki_valyuta()</code> deb e’lon qilingan.</p>","predict":{"q":"Nima bo‘ladi?","o":["Ishlaydi","Qisqa kod chaqirilganda PHP ogohlantirish/xato va natija yo‘q","Sayt butunlay ochilmaydi","Faqat admin panelda ishlaydi"],"a":1},"result":"Qisqa kod ishlamaydi, debug.log’da callback topilmagani haqida xabar","why":"WordPress ko‘rsatilgan nomdagi funksiyani chaqira olmaydi.","more":"Simulyator 1 dagi 3-tekshiruv aynan shuni ushlaydi."},
+   {"t":"Noma’lum atribut","task":"<p><code>shortcode_atts( array( 'tur' =&gt; 'info' ), $atts )</code>. Muharrir yozdi: <code>[ki_elon tur=\"ogoh\" rang=\"qizil\"]</code></p>","predict":{"q":"$a massivida nima bo‘ladi?","o":["tur=ogoh, rang=qizil","tur=ogoh","tur=info","Bo‘sh"],"a":1},"result":"<code>array( 'tur' =&gt; 'ogoh' )</code>","why":"shortcode_atts faqat standart ro‘yxatdagi kalitlarni qoldiradi.","more":"Shu sabab plagin kutmagan atributlar kodga «sizib» kira olmaydi."},
+   {"t":"Escaping’siz vidjet","task":"<p>Vidjet sarlavhasi <code>echo $instance['sarlavha'];</code> bilan chiqariladi. Kimdir sarlavhaga <code>&lt;script&gt;alert(1)&lt;/script&gt;</code> yozdi va update() da tozalash yo‘q.</p>","predict":{"q":"Nima bo‘lishi mumkin?","o":["Hech narsa","Skript har bir tashrif buyuruvchi brauzerida bajariladi (XSS)","Sarlavha bo‘sh chiqadi","Vidjet o‘chadi"],"a":1},"result":"XSS xavfi","why":"Tozalanmagan va qochirilmagan ma’lumot HTML sifatida chiqadi.","more":"update() da <code>sanitize_text_field()</code>, widget() da <code>esc_html()</code> — ikki qavatli himoya."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">Brauzerda PHP ishlamaydi, shuning uchun qisqa kod mexanizmini <b>Python modelida</b> yozamiz (WordPress funksiyalarining aynan shu mantig‘i) — testlar har bir yechimni avtomatik tekshiradi. Natija HTML’i esa jonli muharrirda.</p>
+
+  <div class="w-order" data-title="1. Plaginni yozish va ishga tushirish tartibi"><script type="application/json">
+  ["<code>wp-content/plugins/ki-vidjet/</code> papkasi va <code>ki-vidjet.php</code> faylini yaratish","Plugin Name sarlavhasi va ABSPATH tekshiruvini yozish","Qisqa kod funksiyasi (shortcode_atts, esc_html, return) va add_shortcode()","WP_Widget sinfi (widget, form, update) va widgets_init’da register_widget()","Plaginlar ro‘yxatida faollashtirish","Maqolaga qisqa kod, yon panelga vidjet qo‘yib, debug.log’ni tekshirish"]
+  </script></div>
+
+  <div class="w-py" data-title="2. shortcode_atts() modeli" data-desc="1-qator — standart qiymatlar «kalit=qiymat» (bo‘sh joy bilan), 2-qator — foydalanuvchi atributlari (bo‘sh bo‘lishi mumkin). Natijani standartlar tartibida «kalit=qiymat» ko‘rinishida bo‘sh joy bilan chiqaring; noma’lum kalitlar tashlansin." data-stdin="kod=USD summa=1\nsumma=100 rang=qizil">
+  <script type="text/plain" class="kod">
+standart = dict(q.split("=", 1) for q in input().split())
+foydalanuvchi = dict(q.split("=", 1) for q in input().split())
+# natija = ...
+  </script>
+  <script type="application/json" class="testlar">[{"in":"kod=USD summa=1\nsumma=100 rang=qizil","out":"kod=USD summa=100"},{"in":"tur=info matn=yoq\n","out":"tur=info matn=yoq","nom":"atribut yo‘q"},{"in":"ism=mehmon\nism=Aziz","out":"ism=Aziz"},{"in":"a=1 b=2 c=3\nc=9 a=7 d=4","out":"a=7 b=2 c=9","nom":"tartib standartlar bo‘yicha"}]</script>
+  <script type="text/plain" class="yechim">
+standart = dict(q.split("=", 1) for q in input().split())
+foydalanuvchi = dict(q.split("=", 1) for q in input().split())
+natija = []
+for k, v in standart.items():
+    natija.append(k + "=" + foydalanuvchi.get(k, v))
+print(" ".join(natija))
+  </script></div>
+
+  <div class="w-py" data-title="3. Atributlarni tahlil qilish (shortcode_parse_atts)" data-desc="Bitta qisqa kod kiritiladi: [nom kalit=&quot;qiymat&quot; kalit='qiymat' kalit=qiymat]. Birinchi qatorda «teg: nom», keyin har bir atributni alohida qatorda «kalit=qiymat» (kalit kichik harfda, kiritilgan tartibda) chiqaring." data-stdin="[valyuta kod=&quot;EUR&quot; summa='50']">
+  <script type="text/plain" class="kod">
+import re
+s = input().strip()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"[valyuta kod=\"EUR\" summa='50']","out":"teg: valyuta\nkod=EUR\nsumma=50"},{"in":"[salom]","out":"teg: salom"},{"in":"[ki_elon Tur=muhim matn=\"Imtihon 20-dekabrda\"]","out":"teg: ki_elon\ntur=muhim\nmatn=Imtihon 20-dekabrda","nom":"katta harf va bo‘sh joyli qiymat"}]</script>
+  <script type="text/plain" class="yechim">
+import re
+s = input().strip()
+ichki = s[1:-1]
+teg = ichki.split()[0]
+print("teg: " + teg)
+qolgan = ichki[len(teg):]
+for m in re.finditer(r'([\w-]+)\s*=\s*(?:"([^"]*)"|\'([^\']*)\'|(\S+))', qolgan):
+    kalit = m.group(1).lower()
+    qiymat = m.group(2) if m.group(2) is not None else (m.group(3) if m.group(3) is not None else m.group(4))
+    print(kalit + "=" + qiymat)
+  </script></div>
+
+  <div class="w-py" data-title="4. do_shortcode() modeli: [salom]" data-desc="Bitta qator matn kiritiladi. Undagi har bir [salom] yoki [salom ism=&quot;X&quot;] ni «Salom, X!» ga almashtiring (standart ism — mehmon). Boshqa kvadrat qavsli teglarni o‘zgarishsiz qoldiring." data-stdin="Xush kelibsiz! [salom ism=&quot;Aziz&quot;] Bugun [salom].">
+  <script type="text/plain" class="kod">
+import re
+matn = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Xush kelibsiz! [salom ism=\"Aziz\"] Bugun [salom].","out":"Xush kelibsiz! Salom, Aziz! Bugun Salom, mehmon!."},{"in":"[valyuta] va [salom ism=\"Malika\"]","out":"[valyuta] va Salom, Malika!","nom":"noma’lum teg qoladi"},{"in":"Hech qanday qisqa kod yo‘q","out":"Hech qanday qisqa kod yo‘q"}]</script>
+  <script type="text/plain" class="yechim">
+import re
+matn = input()
+def salom(m):
+    attr = m.group(1) or ""
+    t = re.search(r'ism\s*=\s*"([^"]*)"', attr)
+    ism = t.group(1) if t else "mehmon"
+    return "Salom, " + ism + "!"
+print(re.sub(r'\[salom(\s[^\]]*)?\]', salom, matn))
+  </script></div>
+
+  <div class="w-py" data-title="5. Vidjet update(): sanitize_text_field modeli" data-desc="Vidjet sarlavhasi kiritiladi. Soddalashtirilgan tozalash: HTML teglarni (&lt;…&gt;) olib tashlang, ketma-ket bo‘sh joylarni bitta bo‘sh joyga keltiring, chetlardagi bo‘sh joylarni kesing. Natija bo‘sh bo‘lsa — «Foydali havolalar» (standart sarlavha)." data-stdin="  Foydali   &lt;b&gt;havolalar&lt;/b&gt; ">
+  <script type="text/plain" class="kod">
+import re
+s = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"  Foydali   <b>havolalar</b> ","out":"Foydali havolalar"},{"in":"<i onclick=alert(1)>Talabalar</i> uchun","out":"Talabalar uchun","nom":"teglar olib tashlanadi"},{"in":"   ","out":"Foydali havolalar","nom":"bo‘sh → standart"},{"in":"Kafedra   e’lonlari","out":"Kafedra e’lonlari"}]</script>
+  <script type="text/plain" class="yechim">
+import re
+s = input()
+s = re.sub(r"<[^>]*>", "", s)
+s = re.sub(r"\s+", " ", s).strip()
+print(s if s else "Foydali havolalar")
+  </script></div>
+
+  <div class="w-web" data-title="6. Vidjet natijasi va qisqa kod uslubi" data-height="300" data-desc="HTML — mavzu before_widget/before_title bilan o‘ragan vidjet va [ki_elon] natijalari. CSS yozing: .ki-elon — chap chegara 4px, ichki bo‘shliq 8px 12px; --muhim turi uchun chegara #d63638; .ki-havolalar ro‘yxatida nuqtalar yo‘q (list-style: none) va chap bo‘shliq 0; vidjet sarlavhasi (.widget-title) katta harfli.">
+  <script type="text/plain" class="html">
+<aside class="widget-area">
+  <section id="ki_havolalar-2" class="widget widget_ki_havolalar">
+    <h2 class="widget-title">Foydali havolalar</h2>
+    <ul class="ki-havolalar">
+      <li><a href="https://my.gov.uz">my.gov.uz</a></li>
+      <li><a href="#">Kutubxona katalogi</a></li>
+    </ul>
+  </section>
+</aside>
+<div class="ki-elon ki-elon--info">Kutubxona shanba kuni ham ishlaydi.</div>
+<div class="ki-elon ki-elon--muhim">Imtihon 20-dekabrda.</div>
+  </script>
+  <script type="text/plain" class="css">
+body{font-family:system-ui;padding:10px}
+.widget-area{max-width:260px;background:#f6f7fb;padding:10px;border-radius:10px;margin-bottom:12px}
+.ki-elon{border-left-style:solid;border-left-color:#2271b1;background:#f0f6fc;margin:6px 0}
+/* shu yerga yozing */
+  </script>
+  <script type="application/json" class="talablar">[{"js":"var s=getComputedStyle(document.querySelector('.ki-elon--info'));return s.borderLeftWidth==='4px'&&s.paddingTop==='8px'&&s.paddingLeft==='12px';","nom":".ki-elon: 4px chegara, padding 8px 12px"},{"js":"return getComputedStyle(document.querySelector('.ki-elon--muhim')).borderLeftColor==='rgb(214, 54, 56)';","nom":".ki-elon--muhim chegarasi #d63638"},{"js":"var s=getComputedStyle(document.querySelector('.ki-havolalar'));return s.listStyleType==='none'&&s.paddingLeft==='0px';","nom":"Havolalar ro‘yxati nuqtasiz, chap bo‘shliq 0"},{"js":"return getComputedStyle(document.querySelector('.widget-title')).textTransform==='uppercase';","nom":"Vidjet sarlavhasi katta harfli"}]</script>
+  <script type="text/plain" class="yechim-css">
+body{font-family:system-ui;padding:10px}
+.widget-area{max-width:260px;background:#f6f7fb;padding:10px;border-radius:10px;margin-bottom:12px}
+.ki-elon{border-left-style:solid;border-left-color:#2271b1;background:#f0f6fc;margin:6px 0}
+.ki-elon{border-left-width:4px;padding:8px 12px}
+.ki-elon--muhim{border-left-color:#d63638;background:#fcf0f1}
+.ki-havolalar{list-style:none;padding-left:0}
+.widget-title{text-transform:uppercase;font-size:1rem}
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Belgi</th><th>Sabab</th><th>Tuzatish</th></tr></thead><tbody>
+    <tr><td>«Plaginni faollashtirib bo‘lmadi… fatal xato»</td><td>Sintaksis xatosi (nuqta-vergul, qavs), noto‘g‘ri <code>&lt;?php</code></td><td>debug.log va qator raqami; VS Code PHP tekshiruvi</td></tr>
+    <tr><td>Plagin ro‘yxatda ko‘rinmaydi</td><td>Sarlavhada Plugin Name yo‘q yoki fayl papkadan ikki daraja chuqurda</td><td>Asosiy fayl — plagin papkasining ildizida, sarlavha bilan</td></tr>
+    <tr><td>Qisqa kod natijasi maqola tepasida</td><td>Callback’da <code>echo</code></td><td><code>return</code> (yoki ob_start/ob_get_clean)</td></tr>
+    <tr><td>Sahifada <code>[ki_elon]</code> xom matni</td><td>Plagin faol emas, teg nomi xato yoki callback topilmadi</td><td>Faollashtiring; add_shortcode dagi nomlarni tekshiring</td></tr>
+    <tr><td>Ichma-ich qisqa kod ishlamaydi</td><td>Tashqi callback <code>$content</code> ni xom qaytaradi</td><td><code>do_shortcode( $content )</code></td></tr>
+    <tr><td>Cannot redeclare valyuta()</td><td>Umumiy funksiya nomi boshqa plagin bilan to‘qnashdi</td><td>Noyob prefiks yoki sinf/namespace</td></tr>
+    <tr><td>Vidjet sozlamasi saqlanmaydi</td><td><code>update()</code> yangi massivni qaytarmaydi yoki maydon nomi <code>get_field_name()</code> siz yozilgan</td><td>update() da tozalangan massivni return qiling; nomlarni get_field_name() bilan bering</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: mini do_shortcode() dvigateli</h3>
+    <p>WordPress’ning qisqa kod dvigatelini soddalashtirilgan holda yozing. Bitta qator matn kiritiladi. Qo‘llab-quvvatlanadigan teglar: <code>[valyuta kod="…" summa="…"]</code> — kurslar USD=12800, EUR=13900 (standart kod=USD, summa=1), natija «S KOD = N so‘m» (N — butun son, kod katta harfda; noma’lum kod bo‘lsa — bo‘sh satr); yopiluvchi <code>[katta]…[/katta]</code> — ichidagi matnni katta harfga o‘tkazadi va ichidagi qisqa kodlarni ham bajaradi (do_shortcode); <code>[salom ism="…"]</code> — «Salom, ISM!» (standart: mehmon). Noma’lum teglar o‘zgarishsiz qoladi. <span class="xp">+50 XP</span></p>
+    <div class="w-py" data-title="Boss: mini do_shortcode" data-rows="22" data-stdin="Kurs: [valyuta kod=&quot;eur&quot; summa=&quot;2&quot;]. [katta]diqqat, [salom ism=&quot;aziz&quot;][/katta] [foo]">
+    <script type="text/plain" class="kod">
+import re
+matn = input()
+KURS = {"USD": 12800, "EUR": 13900}
+# do_shortcode(matn) funksiyasini yozing
+  </script>
+    <script type="application/json" class="testlar">[{"in":"Kurs: [valyuta kod=\"eur\" summa=\"2\"]. [katta]diqqat, [salom ism=\"aziz\"][/katta] [foo]","out":"Kurs: 2 EUR = 27800 so‘m. DIQQAT, SALOM, AZIZ! [foo]","nom":"hammasi birga"},{"in":"[valyuta]","out":"1 USD = 12800 so‘m","nom":"standart qiymatlar"},{"in":"[valyuta kod=\"RUB\" summa=\"5\"]!","out":"!","nom":"noma’lum kod — bo‘sh"},{"in":"[salom] va [katta]ok[/katta]","out":"Salom, mehmon! va OK"},{"in":"[valyuta summa=\"0.5\"] [noma] [/katta]","out":"0.5 USD = 6400 so‘m [noma] [/katta]","nom":"kasr summa, ortiqcha yopuvchi teg"}]</script>
+    <script type="text/plain" class="yechim">
+import re
+matn = input()
+KURS = {"USD": 12800, "EUR": 13900}
+
+def atributlar(s):
+    r = {}
+    for m in re.finditer(r'([\w-]+)\s*=\s*"([^"]*)"', s or ""):
+        r[m.group(1).lower()] = m.group(2)
+    return r
+
+def do_shortcode(t):
+    def yopiluvchi(m):
+        return do_shortcode(m.group(1)).upper()
+    t = re.sub(r'\[katta\]([\s\S]*?)\[/katta\]', yopiluvchi, t)
+    def valyuta(m):
+        a = atributlar(m.group(1))
+        kod = a.get("kod", "USD").upper()
+        summa = a.get("summa", "1")
+        if kod not in KURS:
+            return ""
+        return f"{summa} {kod} = {int(float(summa) * KURS[kod])} so‘m"
+    t = re.sub(r'\[valyuta(\s[^\]]*)?\]', valyuta, t)
+    def salom(m):
+        a = atributlar(m.group(1))
+        return "Salom, " + a.get("ism", "mehmon") + "!"
+    t = re.sub(r'\[salom(\s[^\]]*)?\]', salom, t)
+    return t
+
+print(do_shortcode(matn))
+  </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Qisqa kod callback’i natijani qanday berishi kerak?","o":["return bilan satr qaytarib","echo bilan","print_r bilan","exit bilan"],"a":0,"e":"Qisqa kodlar the_content filtri ichida bajariladi — qaytgan satr teg o‘rniga qo‘yiladi."},
+   {"q":"<code>shortcode_atts( array( 'tur' =&gt; 'info' ), $atts, 'ki_elon' )</code> dagi uchinchi parametr nima beradi?","o":["Teg nomi: boshqa kodlar shortcode_atts_ki_elon filtri orqali atributlarni o‘zgartira oladi","Standart qiymat","Callback nomi","Hech narsa"],"a":0,"e":"Uchinchi parametr bo‘lsa, WordPress mos filtrni ishga tushiradi."},
+   {"q":"Klassik vidjetning admin paneldagi sozlash formasini qaysi metod chiqaradi?","o":["form()","widget()","update()","__construct()"],"a":0,"e":"widget() — saytda, update() — saqlashdan oldin tozalash."},
+   {"q":"Vidjet sarlavhasini saytda chiqarishda qaysi funksiya ishlatiladi?","o":["esc_html()","esc_url()","sanitize_email()","absint()"],"a":0,"e":"Teglar orasidagi matn — esc_html()."},
+   {"q":"<code>[ki_elon]</code> ichidagi <code>[salom]</code> ishlashi uchun nima kerak?","o":["ki_elon callback’i do_shortcode( $content ) chaqirishi","Ikkala qisqa kodni bir xil nomlash","functions.php ga qo‘shish","Mavzuni almashtirish"],"a":0,"e":"WordPress ichma-ich qisqa kodlarni avtomatik bajarmaydi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Minimal plagin qanday tuziladi va WordPress uni qanday taniydi?</summary><p><code>wp-content/plugins/nom/nom.php</code> fayli, boshida <code>Plugin Name</code> bor sarlavha izohi. WordPress plaginlar papkasini skanerlab, sarlavhani o‘qiydi.</p></details>
+    <details class="qa"><summary>ABSPATH tekshiruvi nima uchun kerak?</summary><p>Fayl WordPress’siz, brauzerdan to‘g‘ridan-to‘g‘ri chaqirilganda kod bajarilmasligi uchun.</p></details>
+    <details class="qa"><summary>Atributli va yopiluvchi qisqa kod farqi nimada?</summary><p>Atributli: <code>[teg a="1"]</code> — ma’lumot <code>$atts</code> da. Yopiluvchi: <code>[teg]matn[/teg]</code> — ichidagi matn <code>$content</code> parametrida keladi.</p></details>
+    <details class="qa"><summary>shortcode_atts() qanday ishlaydi?</summary><p>Standart massiv kalitlari bo‘yicha natija tuzadi: foydalanuvchi bergan qiymat bo‘lsa — o‘sha, bo‘lmasa — standart; noma’lum kalitlar tashlanadi.</p></details>
+    <details class="qa"><summary>WP_Widget sinfining metodlari va vazifalarini ayting.</summary><p><code>__construct()</code> — ID va nom; <code>widget()</code> — saytda chiqarish; <code>form()</code> — admin forma; <code>update()</code> — saqlashdan oldin tozalash.</p></details>
+    <details class="qa"><summary>Escaping va sanitizing farqi nimada?</summary><p>Sanitizing — kiruvchi ma’lumotni saqlashdan oldin tozalash; escaping — chiqishdan oldin kontekstga mos xavfsizlantirish. Ikkalasi birga XSS’dan himoya qiladi.</p></details>
+    <details class="qa"><summary>Nima uchun funksiyalarga noyob prefiks beriladi?</summary><p>Barcha plaginlar va mavzu bitta global PHP nomlar maydonida ishlaydi; bir xil nom «Cannot redeclare» fatal xatosiga olib keladi.</p></details>
+    <details class="qa"><summary>Plagin xatosini qanday aniqlaysiz?</summary><p>Sinov saytida WP_DEBUG va WP_DEBUG_LOG ni yoqib, <code>wp-content/debug.log</code> ni o‘qiysiz; faollashtirishdagi fatal xato xabariga qaraysiz.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Plagin ishlab chiqish: hook’lar, filter’lar, qisqa kodlar»</b> (6 soat). Variantingiz bo‘yicha bitta plaginda qisqa kod va vidjet yozing, kamida bitta qo‘shimcha hook (action yoki filter) ishlating.</p>
+  <ol class="num-list">
+    <li>Plagin: to‘liq sarlavha, ABSPATH, noyob prefiks, izohlar.</li>
+    <li>Qisqa kod: kamida 2 atribut (standart qiymatlar bilan), qochirilgan chiqish; variantda ko‘rsatilgan bo‘lsa — yopiluvchi shakl.</li>
+    <li>Vidjet: widget(), form(), update() (sanitize bilan).</li>
+    <li>Qo‘shimcha hook: masalan, <code>wp_enqueue_scripts</code> da CSS, yoki <code>the_content</code> filtri.</li>
+    <li>Hisobot: kod, muharrir va sayt ekran rasmlari, debug.log tozaligi.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["[valyuta kod summa] qisqa kodi + «Valyuta kurslari» vidjeti (USD, EUR, RUB jadvali).","[ish_vaqti kun] qisqa kodi + «Bugun ochiqmi?» vidjeti (hafta kuniga qarab).","[sanoq sana matn] — qolgan kunlar + «Yaqin imtihonlar» vidjeti (3 ta sana).","[tugma matn havola rang] qisqa kodi + «Tezkor havolalar» vidjeti.","[ki_elon tur]…[/ki_elon] yopiluvchi qisqa kodi + «So‘nggi e’lonlar» vidjeti (oxirgi 3 yozuv, WP_Query).","[ob_havo shahar harorat] (statik) + «Andijon ob-havosi» vidjeti.","[narx summa chegirma] — chegirmali narx + «Kun taklifi» vidjeti.","[telegram kanal matn] — kanal tugmasi + «Bizni kuzating» vidjeti (ijtimoiy havolalar).","[spoyler sarlavha]…[/spoyler] — ochiluvchi blok (details/summary) + «FAQ» vidjeti.","[iqtibos muallif]…[/iqtibos] + «Kun iqtibosi» vidjeti (tasodifiy iqtibos).","[jadval_qator kun vaqt fan] + «Bugungi dars jadvali» vidjeti.","[progress foiz rang] — progress chiziq + «Loyiha holati» vidjeti."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Plagin faollashadi, qisqa kod va vidjet ishlaydi</td><td>2</td></tr>
+    <tr><td>shortcode_atts, return, escaping va sanitize to‘g‘ri ishlatilgan</td><td>1</td></tr>
+    <tr><td>Noyob prefiks, ABSPATH, qo‘shimcha hook, izohlar</td><td>1</td></tr>
+    <tr><td>Hisobot: ekran rasmlari va debug.log tozaligi</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Plagin</b>Papka + asosiy fayl + Plugin Name sarlavhasi + ABSPATH.</div>
+    <div><b>Qisqa kod</b>add_shortcode( teg, callback ); callback — shortcode_atts, escaping, return.</div>
+    <div><b>Yopiluvchi</b>$content parametri; ichma-ich uchun do_shortcode( $content ).</div>
+    <div><b>Vidjet</b>WP_Widget: widget(), form(), update(); widgets_init’da register_widget().</div>
+    <div><b>Xavfsizlik</b>Kirishda sanitize_*, chiqishda esc_*; prefiks bilan nom to‘qnashuvining oldini olish.</div>
+    <div><b>Debug</b>WP_DEBUG + debug.log — har bir xato qator raqami bilan.</div>
+    <div><b>Kelajak</b>Bloklar davrida ham qisqa kod va vidjetlar ishlaydi — plagin dasturlashning eng yaxshi boshlanishi.</div>
+  </div>
+</section>

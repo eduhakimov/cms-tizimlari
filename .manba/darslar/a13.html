@@ -1,0 +1,550 @@
+<!--meta
+{
+  "lead": "Ma’ruzada keshlashtirish nazariyasini o‘rgandingiz. Bugun uni qo‘l bilan sozlaysiz: <b>W3 Total Cache</b> plaginini o‘rnatib, page cache, minify va browser cache’ni yoqasiz, sahifa haqiqatan keshdan berilayotganini HTML izohi va TTFB orqali isbotlaysiz, «eskirgan kesh» muammosini o‘z ko‘zingiz bilan ko‘rib tuzatasiz va Lighthouse bilan «oldin/keyin» o‘lchovini qilasiz. Avval brauzerdagi wp-admin simulyatorida mashq qilasiz, keyin xuddi shu qadamlarni LocalWP’dagi saytingizda takrorlaysiz.",
+  "goals": [
+    "saytning boshlang‘ich unumdorligini (TTFB, Lighthouse bali, LCP, sahifa hajmi) to‘g‘ri sharoitda o‘lchay olasiz",
+    "W3 Total Cache’ni o‘rnatib, General Settings’da page cache (Disk: Enhanced), minify va browser cache’ni sozlay olasiz",
+    "sahifa keshdan berilganini HTML izohi, sarlavhalar va TTFB orqali tekshira olasiz",
+    "login qilgan foydalanuvchi, savat va query string’li so‘rovlar nima uchun keshlanmasligini tushuntirib, istisnolarni sozlay olasiz",
+    "eskirgan kesh muammosini aniqlab, Purge All Caches bilan hal qila olasiz",
+    "o‘lchov natijalarini Python’da qayta ishlab, optimallashtirish samarasini foizlarda asoslay olasiz"
+  ],
+  "z": "O‘lchang → sozlang → isbotlang",
+  "pyto": "Laboratoriya qoidasi: <b>har bir o‘zgarishdan keyin bitta o‘lchov</b>. Hammasini birdan yoqsangiz, qaysi sozlama yordam bergani yoki saytni buzgani noma’lum qoladi. Natijalarni daftardagi jadvalga darhol yozib boring."
+}
+-->
+<div class="hook"><b class="q">Kesh yoqildi — sayt tezlashdimi yoki shunchaki shunday tuyuldimi?</b><p>Talaba W3 Total Cache’ni o‘rnatdi, hamma belgini qo‘ydi va «sayt uchib ketdi!» dedi. Ustoz so‘radi: «Qancha tezlashdi? Qaysi sozlama ishladi? Admin panelda o‘lchadingmi yoki mehmon sifatida?» Javob yo‘q. Ma’lum bo‘ldiki, u login qilgan holda o‘lchagan — kesh esa login qilganlarga umuman ishlamaydi. Bugungi laboratoriyada his-tuyg‘u emas, <b>raqamlar</b> gapiradi.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lug‘at">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"W3 Total Cache (W3TC)","d":"WordPress uchun keng tarqalgan bepul unumdorlik plagini: page, database, object, browser cache, minify va CDN integratsiyasi bir joyda. Admin menyuda «Performance» bo‘limi."},
+   {"t":"Disk: Enhanced","d":"W3TC page cache usuli: tayyor HTML fayllar diskda saqlanadi va .htaccess qoidalari orqali Apache ularni PHP’ni ishga tushirmasdan beradi. Oddiy hostingda eng tez fayl usuli."},
+   {"t":"Disk: Basic","d":"Keshlangan sahifa diskda, lekin har so‘rovda PHP ishga tushib, faylni o‘qib beradi. Enhanced’dan sekinroq, lekin .htaccess’ga bog‘liq emas."},
+   {"t":"Minify (W3TC)","d":"CSS, JS va HTML’ni kichraytirish va birlashtirish moduli. Auto rejimda fayllarni o‘zi topadi. Natijalar alohida minify keshida saqlanadi."},
+   {"t":"Purge (Empty cache)","d":"Keshni tozalash. W3TC’da: admin paneldagi «Performance → Purge All Caches» yoki modul bo‘yicha alohida tozalash."},
+   {"t":"Cache preload","d":"Keshni oldindan «isitish»: plagin sitemap bo‘yicha sahifalarni o‘zi ochib chiqadi, shunda birinchi tashrifchi ham tez sahifa oladi."},
+   {"t":"Lighthouse","d":"Chrome DevTools’ga o‘rnatilgan audit vositasi: Performance bali (0–100), LCP, TBT, CLS va tavsiyalar. Localhost saytlarni ham o‘lchaydi."},
+   {"t":"TTFB","d":"Time To First Byte — serverning birinchi javob bayti kelguncha vaqt. DevTools → Network → hujjat → Timing → «Waiting for server response»."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Ishning maqsadi</h4><p>WordPress saytida W3 Total Cache plagini yordamida sahifa keshi, minify va brauzer keshini sozlash; keshning to‘g‘ri ishlashini va istisnolarni tekshirish; optimallashtirishgacha va undan keyingi unumdorlikni o‘lchab, natijani raqamlar bilan asoslash ko‘nikmasini shakllantirish.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Jihozlar va dasturlar</h4><p>Kompyuter; LocalWP (yoki XAMPP) da ishlayotgan WordPress sayti (1–3-laboratoriyalarda yaratilgan, kamida 10 ta maqola/sahifa va rasmlar bilan); W3 Total Cache plagini (wordpress.org katalogidan); Google Chrome va DevTools (Network, Lighthouse); <code>curl.exe</code> (Windows 10/11 da mavjud). Shu sahifadagi wp-admin simulyatori.</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>«Nazariy eslatma»dagi W3TC modullari jadvalini ko‘rib chiqing.</li>
+    <li>Simulyatorda 8 ta missiyani bajaring — bu haqiqiy sozlashning «generali repetitsiyasi».</li>
+    <li>LocalWP’dagi saytingizda boshlang‘ich o‘lchovni qiling (TTFB × 3, Lighthouse Mobile × 1).</li>
+    <li>Namunaviy topshiriqdagi qadamlarni saytingizda bajaring, har bir moduldan keyin o‘lchang.</li>
+    <li>Sinov ishlarida natijani avval bashorat qiling, keyin saytingizda tekshiring.</li>
+    <li>Mustaqil topshiriqlarni (Python hisob-kitoblari) va Boss level’ni bajaring, hisobot tayyorlang.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul: fan, laboratoriya ishi raqami va mavzusi, F.I.Sh., guruh</li>
+    <li data-pts="2">Boshlang‘ich o‘lchov: TTFB (3 marta va o‘rtachasi), Lighthouse Mobile skrinshoti (Performance, LCP, TBT, CLS)</li>
+    <li data-pts="2">W3TC sozlamalari skrinshotlari: General Settings (Page Cache, Minify, Browser Cache) va Page Cache istisnolari</li>
+    <li data-pts="2">Kesh ishlayotganining isboti: sahifa kodidagi W3TC izohi (mehmon va admin uchun farqi), DevTools Timing</li>
+    <li data-pts="1">«Eskirgan kesh» tajribasi: CSS o‘zgarishi, Purge’dan oldin va keyin</li>
+    <li data-pts="1">Yakuniy o‘lchov va «oldin/keyin» jadvali, yaxshilanish foizlari</li>
+    <li data-pts="1">Xulosa: qaysi modul eng katta yutuq berdi, qaysi biri sayt uchun shart emas va nima uchun</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="table-wrap"><div class="cap">13.1-jadval. W3 Total Cache modullari (General Settings sahifasi)</div>
+  <table><thead><tr><th>Modul</th><th>Nimani qiladi</th><th>LocalWP / oddiy hosting uchun tavsiya</th></tr></thead><tbody>
+    <tr><td><b>Page Cache</b></td><td>Tayyor HTML sahifalarni saqlaydi</td><td>Yoqing, usul — <b>Disk: Enhanced</b></td></tr>
+    <tr><td><b>Minify</b></td><td>CSS/JS/HTML’ni kichraytiradi va birlashtiradi</td><td>Auto rejimda yoqing, keyin saytni sinab ko‘ring</td></tr>
+    <tr><td><b>Database Cache</b></td><td>SQL so‘rovlari natijalarini saqlaydi</td><td>Disk usulida ba’zan foydasiz yoki sekinlashtiradi — o‘lchab qaror qiling</td></tr>
+    <tr><td><b>Object Cache</b></td><td>WordPress obyekt keshini doimiy qiladi</td><td>Redis/Memcached bo‘lsa foydali; Disk’da ehtiyot bo‘ling</td></tr>
+    <tr><td><b>Browser Cache</b></td><td>Expires, Cache-Control, ETag, gzip/Brotli sarlavhalari</td><td>Yoqing</td></tr>
+    <tr><td><b>CDN</b></td><td>Statik fayllar URL’ini CDN manziliga qayta yozadi</td><td>Localhost’da kerak emas (keyingi bosqich)</td></tr>
+  </tbody></table></div>
+  <div class="callout warn"><span class="ct">Muhim</span><p>Saytda faqat <b>bitta</b> page cache plagini bo‘lishi kerak. WP Super Cache, LiteSpeed Cache, WP Fastest Cache kabi boshqa kesh plaginlari faol bo‘lsa — avval ularni o‘chiring. Ular bir xil <code>wp-content/advanced-cache.php</code> faylini egallashga urinadi.</p></div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"Kesh ishlayotganini tekshirish uchun admin sifatida login qilgan holda sahifani ochish yetarli.","a":false,"e":"Login qilganlar sukut bo‘yicha keshdan chetlatiladi. Inkognito oyna yoki boshqa brauzerda mehmon sifatida tekshiring."},
+   {"s":"Disk: Enhanced usuli keshlangan sahifani PHP’ni ishga tushirmasdan bera oladi.","a":true,"e":".htaccess qoidalari so‘rovni to‘g‘ridan-to‘g‘ri <code>wp-content/cache/page_enhanced/</code> dagi HTML faylga yo‘naltiradi."},
+   {"s":"Minify yoqilgandan keyin saytni tekshirish shart emas — u faqat bo‘sh joylarni o‘chiradi.","a":false,"e":"Birlashtirish (combine) skriptlar tartibini o‘zgartirib, slayder yoki menyuni buzishi mumkin. Har doim tekshiring."},
+   {"s":"Lighthouse localhost’dagi saytni ham o‘lchay oladi.","a":true,"e":"DevTools ichidagi Lighthouse brauzerda ishlaydi. PageSpeed Insights esa faqat internetda ochiq saytni o‘lchaydi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="W3 Total Cache sozlash" data-sub="13.1-mavzu">
+  <h2>Keshlashtirish plaginini (W3 Total Cache) sozlash va unumdorlikni tekshirish</h2>
+  <p class="lead-p">Avval simulyatorda butun jarayonni xatosiz bajarishni o‘rganamiz, keyin aynan shu qadamlarni haqiqiy saytda takrorlaymiz. Simulyatordagi menyular W3TC interfeysiga o‘xshatilgan (plagin interfeysi asosan ingliz tilida).</p>
+
+  <h3>Studiya: wp-admin + W3 Total Cache simulyatori</h3>
+  <p>Chap menyudan bo‘limlarni oching. Pastdagi «Brauzer» panelida saytni mehmon yoki admin sifatida ochasiz, «DevTools» tugmasi esa Lighthouse o‘lchovini bajaradi. Missiyalar o‘ng tomonda avtomatik belgilanadi.</p>
+  <div class="card" id="a13-wp">
+    <style>
+      #a13-wp{padding:12px}
+      #a13-wp .a13-wrap{display:grid;grid-template-columns:1fr 250px;gap:12px}
+      @media (max-width:900px){#a13-wp .a13-wrap{grid-template-columns:1fr}}
+      #a13-wp .a13-adm{border-radius:12px;overflow:hidden;border:1px solid #c3c4c7;background:#f0f0f1;color:#1d2327;font:13px/1.5 -apple-system,"Segoe UI",Roboto,sans-serif}
+      #a13-wp .a13-bar{background:#1d2327;color:#f0f0f1;display:flex;gap:14px;align-items:center;padding:6px 10px;font-size:12.5px}
+      #a13-wp .a13-bar button{background:none;border:0;color:#f0f0f1;cursor:pointer;font:inherit;padding:2px 6px;border-radius:4px}
+      #a13-wp .a13-bar button:hover{background:#2c3338;color:#72aee6}
+      #a13-wp .a13-body{display:grid;grid-template-columns:150px 1fr;min-height:330px}
+      @media (max-width:560px){#a13-wp .a13-body{grid-template-columns:1fr}}
+      #a13-wp .a13-side{background:#1d2327;padding:6px 0}
+      #a13-wp .a13-side button{display:block;width:100%;text-align:left;background:none;border:0;color:#f0f0f1;padding:7px 12px;cursor:pointer;font:inherit}
+      #a13-wp .a13-side button.sub{padding-left:24px;font-size:12px;color:#c3c4c7}
+      #a13-wp .a13-side button.on{background:#2271b1;color:#fff}
+      #a13-wp .a13-side button:hover{color:#72aee6}
+      #a13-wp .a13-main{padding:12px 14px;overflow:auto}
+      #a13-wp .a13-main h3{margin:0 0 10px;font-size:18px;color:#1d2327}
+      #a13-wp .a13-box{background:#fff;border:1px solid #c3c4c7;border-radius:4px;padding:10px 12px;margin-bottom:10px}
+      #a13-wp .a13-box h4{margin:0 0 6px;font-size:14px;color:#1d2327}
+      #a13-wp .a13-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:4px 0}
+      #a13-wp label{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+      #a13-wp select,#a13-wp textarea{font:inherit;border:1px solid #8c8f94;border-radius:4px;padding:3px 6px;background:#fff;color:#1d2327}
+      #a13-wp .wpb{background:#2271b1;color:#fff;border:1px solid #2271b1;border-radius:3px;padding:4px 10px;cursor:pointer;font:inherit}
+      #a13-wp .wpb.sec{background:#f6f7f7;color:#2271b1}
+      #a13-wp .a13-n{border-left:4px solid #00a32a;background:#fff;padding:6px 10px;margin-bottom:10px;box-shadow:0 1px 1px rgba(0,0,0,.04)}
+      #a13-wp .a13-n.er{border-color:#d63638}#a13-wp .a13-n.wa{border-color:#dba617}
+      #a13-wp table.pl{width:100%;border-collapse:collapse;background:#fff;border:1px solid #c3c4c7}
+      #a13-wp table.pl td{padding:8px;border-bottom:1px solid #f0f0f1;vertical-align:top}
+      #a13-wp table.pl tr.act td:first-child{border-left:4px solid #72aee6}
+      #a13-wp .pl a{color:#2271b1;cursor:pointer;text-decoration:underline}
+      #a13-wp .a13-ms{border:1px solid var(--line);border-radius:12px;padding:10px;font-size:.86rem;background:var(--surface)}
+      #a13-wp .a13-ms div{padding:4px 0;border-bottom:1px dashed var(--line)}
+      #a13-wp .a13-ms div.ok{color:var(--ok);font-weight:600}
+      #a13-wp .a13-br{margin-top:12px;border:1px solid var(--line-2);border-radius:12px;overflow:hidden}
+      #a13-wp .a13-brt{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--surface-2);padding:8px}
+      #a13-wp .a13-brt button{padding:5px 10px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);cursor:pointer;font-size:.84rem;font-weight:600}
+      #a13-wp .a13-brt button.on{border-color:var(--accent);background:rgba(var(--accent-rgb),.15)}
+      #a13-wp .a13-out{display:grid;grid-template-columns:1fr 1fr;gap:0}
+      @media (max-width:700px){#a13-wp .a13-out{grid-template-columns:1fr}}
+      #a13-wp .a13-page{padding:12px;background:#fff;color:#1d2327;min-height:120px}
+      #a13-wp .a13-src{padding:10px;background:#0F172A;color:#CBD5E1;font:12px/1.5 var(--f-mono);white-space:pre-wrap;min-height:120px}
+      #a13-wp .a13-lh{display:none;padding:10px;border-top:1px solid var(--line);background:var(--surface)}
+      #a13-wp .a13-gauge{display:inline-flex;width:64px;height:64px;border-radius:50%;align-items:center;justify-content:center;font:700 1.3rem var(--f-mono);border:5px solid}
+    </style>
+    <div class="a13-wrap">
+      <div>
+        <div class="a13-adm">
+          <div class="a13-bar"><b>Uzbekshop</b><span style="opacity:.7">wp-admin</span><span style="margin-left:auto"></span><span class="a13-pbar"></span></div>
+          <div class="a13-body"><div class="a13-side"></div><div class="a13-main"></div></div>
+        </div>
+        <div class="a13-br">
+          <div class="a13-brt">
+            <b style="font-size:.85rem">Brauzer:</b>
+            <button type="button" data-who="mehmon" class="on">Mehmon (inkognito)</button>
+            <button type="button" data-who="admin">Admin (login)</button>
+            <span style="width:8px"></span>
+            <button type="button" data-u="/" class="on">/</button>
+            <button type="button" data-u="/cart/">/cart/</button>
+            <button type="button" data-u="/?utm_source=telegram">/?utm_source=telegram</button>
+            <button type="button" class="a13-open" style="background:var(--accent);color:#fff;border-color:var(--accent)">▶ Ochish</button>
+            <button type="button" class="a13-lhb">DevTools → Lighthouse</button>
+          </div>
+          <div class="a13-out"><div class="a13-page">Sahifani oching…</div><div class="a13-src">Ctrl+U — sahifa kodi oxiri va javob ma’lumotlari shu yerda ko‘rinadi.</div></div>
+          <div class="a13-lh"></div>
+        </div>
+      </div>
+      <div class="a13-ms"><b>Missiyalar</b></div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var W=document.getElementById('a13-wp'); if(!W) return;
+    var $=function(s){return W.querySelector(s);};
+    var COL={blue:'#2271b1',green:'#00a32a',orange:'#d97706'};
+    var S={pl:{wpsc:true,w3tc:false,ewww:false},view:'dash',
+      cfg:{pc:false,pcm:'basic',min:false,mmode:'auto',db:false,dbm:'disk',oc:false,ocm:'disk',bc:false,cdn:false},
+      pcs:{front:true,feeds:true,ssl:true,qs:false,e404:false,nologged:true,never:''},
+      who:'mehmon',url:'/',warm:{},css:'blue',cssServed:'blue',sawStale:false,ms:{},notice:null,best:0};
+    var form=JSON.parse(JSON.stringify(S.cfg)), pform=JSON.parse(JSON.stringify(S.pcs));
+    var MS=[
+      ['m1','WP Super Cache o‘chirildi, W3 Total Cache faollashtirildi'],
+      ['m2','Page Cache: yoqildi, Disk: Enhanced, saqlandi'],
+      ['m3','Minify va Browser Cache yoqildi va saqlandi'],
+      ['m4','Mehmon sifatida «/» keshdan berildi (TTFB &lt; 100 ms)'],
+      ['m5','Admin uchun sahifa keshlanmasligi ko‘rildi'],
+      ['m6','/cart/, /checkout/, /my-account/ istisnoga qo‘shildi va /cart/ keshlanmagani tekshirildi'],
+      ['m7','Eskirgan CSS ko‘rildi → Purge → yangi rang ko‘rindi'],
+      ['m8','Lighthouse (mehmon) Performance ≥ 90']
+    ];
+    function done(k){ if(S.ms[k]) return; S.ms[k]=true; drawMs(); }
+    function drawMs(){ $('.a13-ms').innerHTML='<b>Missiyalar ('+Object.keys(S.ms).length+'/8)</b>'+MS.map(function(m){ return '<div class="'+(S.ms[m[0]]?'ok':'')+'">'+(S.ms[m[0]]?'✓ ':'○ ')+m[1]+'</div>'; }).join('')+(Object.keys(S.ms).length===8?'<div class="ok" style="border:0">Barcha missiyalar bajarildi! Endi xuddi shuni LocalWP’da takrorlang.</div>':''); }
+    var w3=function(){return S.pl.w3tc;}, conflict=function(){return S.pl.w3tc&&S.pl.wpsc;};
+    function side(){
+      var it=[['dash','Boshqaruv paneli'],['plugins','Plaginlar'],['theme','Mavzu muharriri']];
+      if(w3()){ it.push(['perf','Performance']); it.push(['perf','General Settings','sub']); it.push(['pagecache','Page Cache','sub']); }
+      $('.a13-side').innerHTML=it.map(function(x){ return '<button type="button" data-v="'+x[0]+'" class="'+(x[2]||'')+(S.view===x[0]&&(x[2]||x[0]!=='perf')?' on':'')+'">'+x[1]+'</button>'; }).join('');
+      $('.a13-pbar').innerHTML=w3()?'<button type="button" class="a13-purge">Performance ▾ Purge All Caches</button>':'';
+    }
+    function notice(){ if(!S.notice) return ''; var n='<div class="a13-n '+(S.notice[0]||'')+'">'+S.notice[1]+'</div>'; return n; }
+    function main(){
+      var m=$('.a13-main'), h='';
+      if(conflict()) h+='<div class="a13-n er"><b>W3 Total Cache:</b> boshqa kesh plagini (WP Super Cache) faol. advanced-cache.php fayli unga tegishli — Page Cache ishlamaydi. Avval WP Super Cache’ni o‘chiring.</div>';
+      if(S.view==='dash'){
+        h+='<h3>Boshqaruv paneli</h3><div class="a13-box"><h4>Xush kelibsiz!</h4>Sayt: <b>uzbekshop.local</b> (LocalWP). Bugungi vazifa: keshni sozlash. Boshlash uchun <b>Plaginlar</b> bo‘limini oching.</div>';
+      } else if(S.view==='plugins'){
+        var P=[['wpsc','WP Super Cache','Eski kesh plagini (oldingi talaba o‘rnatgan).'],['w3tc','W3 Total Cache','Search Engine (SEO) &amp; Performance optimization: page, minify, browser cache, CDN.'],['ewww','EWWW Image Optimizer','Rasmlarni siqish va WebP’ga o‘tkazish.']];
+        h+='<h3>Plaginlar</h3>'+notice()+'<table class="pl">'+P.map(function(p){ var a=S.pl[p[0]]; return '<tr class="'+(a?'act':'')+'"><td style="width:42%"><b>'+p[1]+'</b><br>'+(a?'<a data-pl="'+p[0]+'" data-do="off">O‘chirish</a>':'<a data-pl="'+p[0]+'" data-do="on">Faollashtirish</a>')+'</td><td>'+p[2]+'</td></tr>'; }).join('')+'</table>';
+      } else if(S.view==='theme'){
+        h+='<h3>Mavzu fayllari muharriri — style.css</h3>'+notice()+'<div class="a13-box"><h4>«Savatga» tugmasi rangi</h4><div class="a13-row"><code>.btn-cart{ background: </code><select class="a13-col">'+Object.keys(COL).map(function(c){return '<option value="'+c+'"'+(c===S.css?' selected':'')+'>'+COL[c]+'</option>';}).join('')+'</select><code>; }</code></div><div class="a13-row"><button type="button" class="wpb a13-savecss">Faylni yangilash</button></div><small>Eslatma: haqiqiy saytda mavzu fayllarini child theme’da o‘zgartiring.</small></div>';
+      } else if(S.view==='perf'){
+        h+='<h3>Performance › General Settings</h3>'+notice();
+        function sel(k,opts){ return '<select data-f="'+k+'">'+opts.map(function(o){ return '<option value="'+o[0]+'"'+(o[2]?' disabled':'')+(form[k]===o[0]?' selected':'')+'>'+o[1]+'</option>'; }).join('')+'</select>'; }
+        function cb(k,t){ return '<label><input type="checkbox" data-f="'+k+'"'+(form[k]?' checked':'')+'> '+t+'</label>'; }
+        h+='<div class="a13-box"><h4>Page Cache</h4><div class="a13-row">'+cb('pc','Enable')+' Page Cache Method: '+sel('pcm',[['basic','Disk: Basic'],['enhanced','Disk: Enhanced'],['memcached','Memcached (mavjud emas)',1],['redis','Redis (mavjud emas)',1]])+'</div></div>';
+        h+='<div class="a13-box"><h4>Minify</h4><div class="a13-row">'+cb('min','Enable')+' Minify mode: <label><input type="radio" name="a13mm" value="auto"'+(form.mmode==='auto'?' checked':'')+'> Auto</label><label><input type="radio" name="a13mm" value="manual"'+(form.mmode==='manual'?' checked':'')+'> Manual</label></div></div>';
+        h+='<div class="a13-box"><h4>Database Cache</h4><div class="a13-row">'+cb('db','Enable')+' Method: '+sel('dbm',[['disk','Disk'],['redis','Redis (mavjud emas)',1]])+'</div></div>';
+        h+='<div class="a13-box"><h4>Object Cache</h4><div class="a13-row">'+cb('oc','Enable')+' Method: '+sel('ocm',[['disk','Disk'],['redis','Redis (mavjud emas)',1]])+'</div></div>';
+        h+='<div class="a13-box"><h4>Browser Cache</h4><div class="a13-row">'+cb('bc','Enable')+' <small>Expires, Cache-Control, ETag, gzip</small></div></div>';
+        h+='<div class="a13-box"><h4>CDN</h4><div class="a13-row">'+cb('cdn','Enable')+' <small>CDN Type: — (localhost’da kerak emas)</small></div></div>';
+        h+='<button type="button" class="wpb a13-save">Save all settings</button>';
+      } else if(S.view==='pagecache'){
+        h+='<h3>Performance › Page Cache</h3>'+notice();
+        function c2(k,t){ return '<div><label><input type="checkbox" data-p="'+k+'"'+(pform[k]?' checked':'')+'> '+t+'</label></div>'; }
+        h+='<div class="a13-box"><h4>General</h4>'+c2('front','Cache front page')+c2('feeds','Cache feeds: site, categories, tags, comments')+c2('ssl','Cache SSL (HTTPS) requests')+c2('qs','Cache URIs with query string variables')+c2('e404','Cache 404 (not found) pages')+c2('nologged','Don’t cache pages for logged in users')+'</div>';
+        h+='<div class="a13-box"><h4>Advanced — Never cache the following pages</h4><textarea class="a13-never" rows="4" style="width:100%" placeholder="har qatorda bitta yo‘l, masalan: /cart/">'+pform.never.replace(/</g,'&lt;')+'</textarea></div><button type="button" class="wpb a13-psave">Save Settings &amp; Purge Caches</button>';
+      }
+      m.innerHTML=h; S.notice=null;
+    }
+    function draw(){ side(); main(); drawMs(); }
+    W.addEventListener('click',function(e){
+      var t=e.target;
+      if(t.dataset.v){ S.view=t.dataset.v; draw(); return; }
+      if(t.dataset.pl){
+        var k=t.dataset.pl; S.pl[k]=t.dataset.do==='on';
+        S.notice=['',(S.pl[k]?'Plagin faollashtirildi.':'Plagin o‘chirildi.')+(k==='w3tc'&&S.pl[k]?' Admin menyuda «Performance» bo‘limi paydo bo‘ldi.':'')];
+        if(k==='wpsc'&&!S.pl[k]) S.warm={};
+        if(!S.pl.wpsc&&S.pl.w3tc) done('m1');
+        draw(); return;
+      }
+      if(t.classList.contains('a13-save')){
+        W.querySelectorAll('[data-f]').forEach(function(i){ form[i.dataset.f]=i.type==='checkbox'?i.checked:i.value; });
+        var r=W.querySelector('input[name=a13mm]:checked'); if(r) form.mmode=r.value;
+        var minOn=!S.cfg.min&&form.min; S.cfg=JSON.parse(JSON.stringify(form)); if(minOn) S.cssServed=S.css;
+        var warn=(S.cfg.db||S.cfg.oc)?' <b>Eslatma:</b> Database/Object Cache’ni Disk usulida yoqdingiz — o‘lchab ko‘ring, oddiy hostingda bu ba’zan sekinlashtiradi.':'';
+        S.notice=[warn?'wa':'','Plugin configuration successfully updated. Kesh yangilanishi uchun «Purge All Caches» tavsiya etiladi.'+warn];
+        if(S.cfg.pc&&S.cfg.pcm==='enhanced') done('m2');
+        if(S.cfg.min&&S.cfg.bc) done('m3');
+        draw(); return;
+      }
+      if(t.classList.contains('a13-psave')){
+        W.querySelectorAll('[data-p]').forEach(function(i){ pform[i.dataset.p]=i.checked; });
+        pform.never=$('.a13-never').value; S.pcs=JSON.parse(JSON.stringify(pform)); S.warm={};
+        S.notice=[S.pcs.nologged?'':'er',S.pcs.nologged?'Sozlamalar saqlandi, page cache tozalandi.':'DIQQAT: login qilgan foydalanuvchilar sahifalari ham keshlanadi! Bu odatda xavfli.'];
+        draw(); return;
+      }
+      if(t.classList.contains('a13-purge')){ S.warm={}; S.cssServed=S.css; S.notice=['','All caches successfully emptied. (Page, Minify, Database, Object, Browser cache versiyasi yangilandi)']; draw(); return; }
+      if(t.classList.contains('a13-savecss')){ S.css=$('.a13-col').value; if(!(w3()&&!conflict()&&S.cfg.min)) S.cssServed=S.css; S.notice=['','Fayl muvaffaqiyatli tahrirlandi.']; draw(); return; }
+      if(t.dataset.who){ S.who=t.dataset.who; W.querySelectorAll('[data-who]').forEach(function(b){b.classList.toggle('on',b===t);}); return; }
+      if(t.dataset.u){ S.url=t.dataset.u; W.querySelectorAll('[data-u]').forEach(function(b){b.classList.toggle('on',b===t);}); return; }
+      if(t.classList.contains('a13-open')){ openPage(); return; }
+      if(t.classList.contains('a13-lhb')){ lighthouse(); return; }
+    });
+    function pcActive(){ return w3()&&!conflict()&&S.cfg.pc; }
+    function reject(){
+      var u=S.url, nev=S.pcs.never.split(/\n/).map(function(x){return x.trim();}).filter(Boolean);
+      if(S.who==='admin'&&S.pcs.nologged) return 'User is logged in';
+      for(var i=0;i<nev.length;i++){ if(u.indexOf(nev[i])===0) return 'Requested URI is rejected'; }
+      if(u.indexOf('?')>=0&&!S.pcs.qs) return 'Requested URI contains query';
+      return null;
+    }
+    function openPage(){
+      var u=S.url, rj=null, hit=false, ttfb, how;
+      var meth=S.cfg.pcm==='enhanced'?'Disk: Enhanced':'Disk: Basic';
+      if(pcActive()){
+        rj=reject();
+        if(!rj){ hit=!!S.warm[u]; S.warm[u]=true; }
+      }
+      var extra=(w3()&&!conflict()&&!hit&&S.cfg.db?15:0)+(w3()&&!conflict()&&!hit&&S.cfg.oc?10:0);
+      if(hit) ttfb=(S.cfg.pcm==='enhanced'?24:82)+Math.round(Math.random()*10);
+      else ttfb=780+extra+Math.round(Math.random()*90);
+      var served=(w3()&&!conflict()&&S.cfg.min)?S.cssServed:S.css;
+      var stale=served!==S.css;
+      var cart=u.indexOf('/cart/')===0;
+      $('.a13-page').innerHTML='<div style="font-weight:700;font-size:15px;margin-bottom:6px">Uzbekshop'+(S.who==='admin'?' <span style="font-size:11px;background:#1d2327;color:#fff;padding:2px 6px;border-radius:4px">admin bar</span>':'')+'</div>'+(cart?'<div>Savatingiz: 2 ta mahsulot</div>':'<div>Samsung Galaxy A55 — 4 800 000 so‘m</div>')+'<button type="button" style="margin-top:8px;border:0;border-radius:6px;padding:6px 12px;color:#fff;background:'+COL[served]+'">Savatga</button><div style="margin-top:8px;font-size:12px;color:#646970">TTFB: <b>'+ttfb+' ms</b> '+(hit?'(keshdan, PHP ishlamadi)':'(PHP + MySQL)')+'</div>'+(stale?'<div style="margin-top:6px;font-size:12px;color:#d63638">Tugma rangi eski! style.css yangilangan, lekin minify keshi eski faylni bermoqda.</div>':'');
+      var src='&lt;/footer&gt;\n&lt;/body&gt;\n&lt;/html&gt;\n';
+      if(w3()&&!conflict()){
+        var lines=['Performance optimized by W3 Total Cache. Learn more: https://www.boldgrid.com/w3-total-cache/',''];
+        if(S.cfg.pc) lines.push('Page Caching using '+meth+(rj?' ('+rj+')':''));
+        if(S.cfg.min) lines.push('Minified using Disk');
+        if(S.cfg.db) lines.push('Database Caching using Disk');
+        if(S.cfg.oc) lines.push('Object Caching using Disk');
+        lines.push('','Served from: uzbekshop.local @ 2026-11-28 10:15:'+(10+Math.floor(Math.random()*49))+' by W3 Total Cache');
+        src+='&lt;!--\n'+lines.join('\n')+'\n--&gt;\n';
+      } else if(S.pl.wpsc&&!S.pl.w3tc){ src+='&lt;!-- Dynamic page generated in 0.780 seconds. --&gt;\n'; }
+      src+='\n— Javob sarlavhalari (style.css) —\n'+(w3()&&!conflict()&&S.cfg.bc?'Cache-Control: max-age=31536000, public\nContent-Encoding: gzip\nETag: "8f2c-'+S.cssServed+'"':'(Cache-Control/Expires yo‘q)');
+      if(S.who==='admin'&&pcActive()&&!rj) src+='\n\n!!! Admin sahifasi keshdan berildi — mehmonlar admin panel elementlarini ko‘rishi mumkin!';
+      $('.a13-src').innerHTML=src;
+      if(hit&&S.who==='mehmon'&&u==='/'&&S.cfg.pcm==='enhanced'&&ttfb<100) done('m4');
+      if(S.who==='admin'&&rj==='User is logged in') done('m5');
+      var nv=S.pcs.never; if(cart&&rj==='Requested URI is rejected'&&/\/cart\//.test(nv)&&/\/checkout\//.test(nv)&&/\/my-account\//.test(nv)) done('m6');
+      if(stale) S.sawStale=true;
+      if(!stale&&S.sawStale) done('m7');
+    }
+    function lighthouse(){
+      var on=w3()&&!conflict(), pc=on&&S.cfg.pc&&!(S.who==='admin'&&S.pcs.nologged);
+      var ttfb=pc?(S.cfg.pcm==='enhanced'?30:90):820+(on&&S.cfg.db?15:0)+(on&&S.cfg.oc?10:0);
+      var size=3.1-(on&&S.cfg.min?0.3:0)-(on&&S.cfg.bc?0.5:0)-(S.pl.ewww?1.4:0);
+      var req=48-(on&&S.cfg.min?14:0);
+      var lcp=ttfb/1000+0.9+size*0.9+req*0.02;
+      var sc=Math.max(5,Math.min(100,Math.round(100-(lcp-1.5)*10-ttfb/50)));
+      var col=sc>=90?'#0cce6b':sc>=50?'#ffa400':'#ff4e42';
+      var tips=[];
+      if(!pc) tips.push(S.who==='admin'?'Siz admin sifatida o‘lchayapsiz — kesh ishlamaydi. Mehmon rejimida o‘lchang.':'Reduce initial server response time (TTFB '+ttfb+' ms) — page cache yoqing.');
+      if(!(on&&S.cfg.min)) tips.push('Minify CSS / Minify JavaScript — Minify modulini yoqing.');
+      if(!(on&&S.cfg.bc)) tips.push('Serve static assets with an efficient cache policy — Browser Cache.');
+      if(!S.pl.ewww) tips.push('Serve images in next-gen formats; Properly size images — rasm optimallashtirish plagini (masalan, EWWW).');
+      var lh=$('.a13-lh'); lh.style.display='block';
+      lh.innerHTML='<div class="row" style="gap:14px"><span class="a13-gauge" style="border-color:'+col+';color:'+col+'">'+sc+'</span><div style="font:13px/1.6 var(--f-mono)">Lighthouse · Mobile · '+(S.who==='admin'?'admin':'mehmon')+'<br>TTFB: '+ttfb+' ms · LCP: '+lcp.toFixed(1)+' s<br>Hajm: '+size.toFixed(1)+' MB · So‘rovlar: '+req+'</div></div>'+(tips.length?'<ul style="margin:8px 0 0;font-size:.88rem">'+tips.map(function(t){return '<li>'+t+'</li>';}).join('')+'</ul>':'<div style="margin-top:8px;color:var(--ok);font-weight:600">Asosiy tavsiyalar bajarilgan.</div>');
+      if(sc>=90&&S.who==='mehmon') done('m8');
+    }
+    draw();
+  })();
+  </script>
+  <div class="callout tip"><span class="ct">Simulyatordan saboqlar</span><p>1) Birinchi ochilish har doim sekin (MISS) — kesh «isishi» kerak. 2) Admin sifatida o‘lchash — noto‘g‘ri o‘lchash. 3) <code>?utm_source=…</code> kabi query string’li manzillar sukut bo‘yicha keshlanmaydi — reklama havolalari bilan kelganlar sekin sahifa olishi mumkin. 4) Minify keshi CSS o‘zgarishini «yashiradi» — Purge’ni unutmang.</p></div>
+
+  <h3>Namunaviy topshiriq: LocalWP saytida W3 Total Cache’ni sozlash</h3>
+  <ol class="steps">
+    <li><div class="st-title">Boshlang‘ich o‘lchov</div><p>Saytni Chrome’ning <b>inkognito</b> oynasida oching (login qilmagan holda). <kbd>F12</kbd> → <b>Network</b>, «Disable cache» belgisi <b>o‘chiq</b> bo‘lsin. Sahifani yangilang, ro‘yxatdagi birinchi (hujjat) qatorni bosing → <b>Timing</b> → «Waiting for server response» — bu TTFB. 3 marta o‘lchab, o‘rtachasini yozing. So‘ng <b>Lighthouse</b> yorlig‘i → Mode: Navigation, Device: Mobile, Categories: Performance → «Analyze page load». Natija skrinshotini saqlang.</p></li>
+    <li><div class="st-title">Terminalda TTFB (ixtiyoriy, aniqroq)</div><p>Windows’da <code>curl.exe</code> bilan (PowerShell’da <code>curl</code> — boshqa buyruqning taxallusi, shuning uchun <code>.exe</code> bilan yozing):</p>
+    <div class="term"><div class="tbar"><i></i><i></i><i></i><span>PowerShell — TTFB o‘lchash</span></div><pre>PS C:\&gt; curl.exe -s -o NUL -w "TTFB: %{time_starttransfer} s\n" http://uzbekshop.local/
+TTFB: 0.812 s
+PS C:\&gt; curl.exe -s -o NUL -w "TTFB: %{time_starttransfer} s\n" http://uzbekshop.local/
+TTFB: 0.794 s</pre></div></li>
+    <li><div class="st-title">Raqib plaginlarni o‘chiring</div><p><b>Plaginlar → O‘rnatilgan plaginlar</b>: boshqa kesh plaginlari bo‘lsa — <b>O‘chirish</b>. <code>wp-content</code> papkasida eski <code>advanced-cache.php</code> qolib ketmaganini tekshiring.</p></li>
+    <li><div class="st-title">O‘rnatish</div><p><b>Plaginlar → Yangi qo‘shish</b> → qidiruvga «W3 Total Cache» → <b>O‘rnatish</b> → <b>Faollashtirish</b>. Chap menyuda <b>Performance</b> bo‘limi paydo bo‘ladi. Yangi versiyalar «Setup Guide» ustasini taklif qilishi mumkin — u turli kesh usullarini sinab, vaqtlarni ko‘rsatadi; o‘tib chiqish foydali, lekin biz sozlamalarni qo‘lda ham ko‘rib chiqamiz.</p></li>
+    <li><div class="st-title">Page Cache</div><p><b>Performance → General Settings → Page Cache</b>: <b>Enable</b> belgisi, «Page Cache Method» — <b>Disk: Enhanced</b>. Pastdagi <b>Save all settings</b>. Plagin <code>wp-config.php</code> ga <code>define('WP_CACHE', true);</code> qo‘shadi va <code>.htaccess</code> ga qoidalar yozadi. Fayllarga yozish ruxsati bo‘lmasa, W3TC qaysi qatorlarni qo‘lda qo‘shish kerakligini ko‘rsatadi.</p></li>
+    <li><div class="st-title">Kesh ishlayotganini isbotlang</div><p>Inkognito oynada sahifani 2 marta oching. <kbd>Ctrl+U</kbd> (sahifa kodi) → eng pastda <code>Performance optimized by W3 Total Cache…</code> va <code>Page Caching using Disk: Enhanced</code> izohi. Admin oynada xuddi shu sahifaning kodida qavs ichida <code>(User is logged in)</code> kabi sabab ko‘rinadi. TTFB ni qayta o‘lchang.</p></li>
+    <li><div class="st-title">Istisnolar</div><p><b>Performance → Page Cache</b>: «Don’t cache pages for logged in users» yoqilganini tekshiring. WooCommerce bo‘lsa, «Never cache the following pages» ro‘yxatiga <code>/cart/</code>, <code>/checkout/</code>, <code>/my-account/</code> ni har birini alohida qatorga yozing (WooCommerce bu sahifalarda keshlashni o‘zi ham taqiqlaydi, lekin aniq ro‘yxat — qo‘shimcha kafolat).</p></li>
+    <li><div class="st-title">Minify va Browser Cache</div><p><b>General Settings</b>: Minify → Enable (Auto), Browser Cache → Enable → Save. Saytni to‘liq tekshiring: menyu, slayder, savat tugmasi, formalar. Biror narsa buzilsa — Minify’ni o‘chirib, qaysi fayl sabab bo‘lganini Manual rejimda aniqlang. DevTools’da CSS fayl sarlavhalarida <code>Cache-Control</code> va <code>Content-Encoding</code> ni ko‘ring.</p></li>
+    <li><div class="st-title">Database / Object Cache (tajriba)</div><p>Ikkalasini Disk usulida yoqib, TTFB’ni <b>keshlanmaydigan</b> sahifada (masalan, admin sifatida yoki <code>/cart/</code>) o‘lchang. Yaxshilanish bo‘lmasa yoki sekinlashsa — o‘chirib qo‘ying va buni hisobotda asoslang.</p></li>
+    <li><div class="st-title">Eskirgan kesh tajribasi</div><p>Child theme’dagi <code>style.css</code> da tugma rangini o‘zgartiring. Inkognitoda saytni oching — rang o‘zgarmagan bo‘lishi mumkin. Yuqori paneldagi <b>Performance → Purge All Caches</b> → qayta oching. Skrinshotlarni saqlang.</p></li>
+    <li><div class="st-title">Yakuniy o‘lchov</div><p>1-qadamdagi o‘lchovlarni aynan bir xil sharoitda takrorlang va «oldin/keyin» jadvalini to‘ldiring.</p></li>
+  </ol>
+  <div class="table-wrap"><div class="cap">13.2-jadval. Hisobot uchun o‘lchov jadvali (namuna)</div>
+  <table><thead><tr><th>Ko‘rsatkich</th><th>Oldin</th><th>Page Cache</th><th>+ Minify + Browser Cache</th><th>Yaxshilanish</th></tr></thead><tbody>
+    <tr><td>TTFB (o‘rtacha, ms)</td><td>…</td><td>…</td><td>…</td><td>…%</td></tr>
+    <tr><td>Lighthouse Performance</td><td>…</td><td>…</td><td>…</td><td>+… ball</td></tr>
+    <tr><td>LCP (s)</td><td>…</td><td>…</td><td>…</td><td>…%</td></tr>
+    <tr><td>Sahifa hajmi (MB) / so‘rovlar</td><td>…</td><td>…</td><td>…</td><td>…</td></tr>
+  </tbody></table></div>
+
+  <h3>Sinov ishlari: avval bashorat, keyin saytingizda tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"Birinchi va ikkinchi ochilish","task":"<p>Page Cache yangi yoqildi va kesh tozalangan. Inkognitoda bosh sahifani ketma-ket 2 marta oching va TTFB’ni yozing.</p>","predict":{"q":"Qaysi biri tezroq bo‘ladi?","o":["Ikkalasi bir xil","Birinchisi sekin, ikkinchisi ancha tez","Birinchisi tez, ikkinchisi sekin","Ikkalasi ham sekin"],"a":1},"result":"1-marta: yuzlab ms (MISS), 2-marta: o‘nlab ms (HIT).","why":"Birinchi so‘rov sahifani yaratib, keshga yozadi; ikkinchisi tayyor fayldan beriladi.","more":"Cache Preload (Page Cache → Cache Preload) yoqilsa, birinchi tashrifchi ham tez sahifa oladi."},
+   {"t":"Admin bilan o‘lchash","task":"<p>Admin sifatida login qilgan oynada Lighthouse o‘tkazing.</p>","predict":{"q":"Natija mehmonnikiga nisbatan qanday?","o":["Bir xil","Yomonroq: kesh ishlamaydi, admin bar qo‘shimcha skriptlar yuklaydi","Yaxshiroq: admin tezroq","Lighthouse admin sahifani ocha olmaydi"],"a":1},"result":"Performance bali pastroq, TTFB yuqori.","why":"«Don’t cache pages for logged in users» va admin panel resurslari.","more":"O‘lchovlar faqat mehmon sharoitida taqqoslanadi."},
+   {"t":"UTM havolasi","task":"<p>Inkognitoda <code>/?utm_source=telegram</code> manzilini 2 marta oching, sahifa kodi oxiriga qarang.</p>","predict":{"q":"Ikkinchi ochilishda nima bo‘ladi?","o":["Keshdan beriladi","Keshlanmaydi: izohda «Requested URI contains query» kabi sabab","Sahifa 404","Sayt ishlamaydi"],"a":1},"result":"Har safar dinamik yaratiladi.","why":"Sukut bo‘yicha query string’li URL’lar keshlanmaydi (parametrlar sahifa mazmunini o‘zgartirishi mumkin).","more":"W3TC’da reklama parametrlarini e’tiborsiz qoldirish uchun maxsus sozlamalar bor; ularni ehtiyotkorlik bilan ishlating."},
+   {"t":"CSS o‘zgardi, rang o‘zgarmadi","task":"<p>Minify yoqilgan. <code>style.css</code> da rangni o‘zgartirib, inkognitoda saytni oching.</p>","predict":{"q":"Nima ko‘rinadi?","o":["Yangi rang","Ko‘pincha eski rang — minify va brauzer keshi eski faylni beradi","Sahifa oq bo‘lib qoladi","CSS butunlay yo‘qoladi"],"a":1},"result":"Eski rang (Purge’dan keyin — yangi).","why":"Minify keshidagi birlashtirilgan fayl yangilanmagan.","more":"Purge All Caches minify keshini tozalaydi va fayl versiyasini yangilaydi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">Oson → qiyin tartibida 6 ta topshiriq. 1–2-topshiriqlar simulyator va saytingizda, 3–6-topshiriqlar Python’da avtomatik tekshiriladi (<code>input()</code> ni taklif matnisiz yozing).</p>
+
+  <div class="callout note"><span class="ct">1-topshiriq (simulyator)</span><p>Yuqoridagi simulyatorda <b>8 ta missiyaning hammasini</b> bajaring. O‘ng paneldagi ro‘yxat skrinshotini hisobotga qo‘shing.</p></div>
+  <div class="callout note"><span class="ct">2-topshiriq (haqiqiy sayt)</span><p>LocalWP saytingizda namunaviy topshiriqning 1–11-qadamlarini bajaring va 13.2-jadvalni to‘ldiring. Sahifa kodidagi W3TC izohining mehmon va admin uchun ikki varianti skrinshotlarini qo‘shing.</p></div>
+
+  <div class="w-py" data-title="3. O‘rtacha TTFB va yaxshilanish" data-desc="1-qatorda keshsiz 3 ta TTFB (ms, bo‘sh joy bilan), 2-qatorda keshli 3 ta TTFB. Chiqaring: «Oldin: X ms», «Keyin: Y ms», «Yaxshilanish: Z%» — X va Y butun songa yaxlitlangan (round), Z = (X−Y)/X×100, bir xona aniqlikda (X va Y ning yaxlitlanmagan qiymatlaridan hisoblang)." data-stdin="812 794 830\n31 27 35">
+  <script type="text/plain" class="kod">
+oldin = list(map(int, input().split()))
+keyin = list(map(int, input().split()))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"812 794 830\n31 27 35","out":"Oldin: 812 ms\nKeyin: 31 ms\nYaxshilanish: 96.2%"},{"in":"400 420 410\n200 210 190","out":"Oldin: 410 ms\nKeyin: 200 ms\nYaxshilanish: 51.2%"},{"in":"100 100 100\n100 100 100","out":"Oldin: 100 ms\nKeyin: 100 ms\nYaxshilanish: 0.0%","nom":"o‘zgarish yo‘q"}]</script>
+  <script type="text/plain" class="yechim">
+oldin = list(map(int, input().split()))
+keyin = list(map(int, input().split()))
+x = sum(oldin) / len(oldin)
+y = sum(keyin) / len(keyin)
+print(f"Oldin: {round(x)} ms")
+print(f"Keyin: {round(y)} ms")
+print(f"Yaxshilanish: {(x - y) / x * 100:.1f}%")
+  </script></div>
+
+  <div class="w-py" data-title="4. Cache Preload vaqti" data-desc="W3TC Cache Preload sozlamalari: sahifalar soni N, bir intervalda ochiladigan sahifalar P va interval (soniya) T. Barcha sahifalar isishi uchun nechta interval kerak (yuqoriga yaxlitlang) va qancha vaqt? Chiqaring: «Intervallar: K» va «Vaqt: M daqiqa S soniya»." data-stdin="120\n10\n900">
+  <script type="text/plain" class="kod">
+n = int(input())
+p = int(input())
+t = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"120\n10\n900","out":"Intervallar: 12\nVaqt: 180 daqiqa 0 soniya"},{"in":"45\n10\n60","out":"Intervallar: 5\nVaqt: 5 daqiqa 0 soniya","nom":"yuqoriga yaxlitlash"},{"in":"7\n3\n50","out":"Intervallar: 3\nVaqt: 2 daqiqa 30 soniya"},{"in":"10\n10\n30","out":"Intervallar: 1\nVaqt: 0 daqiqa 30 soniya"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+p = int(input())
+t = int(input())
+k = (n + p - 1) // p
+jami = k * t
+print(f"Intervallar: {k}")
+print(f"Vaqt: {jami // 60} daqiqa {jami % 60} soniya")
+  </script></div>
+
+  <div class="w-py" data-title="5. Javob sarlavhalarini tahlil qilish" data-desc="1-qatorda N, keyin N ta sarlavha «Nomi: qiymat» ko‘rinishida (nom katta-kichik harfga sezgir emas). Agar Cache-Control da max-age=SON bo‘lsa — «Kesh muddati: D kun» (SON // 86400). no-store bo‘lsa — «Keshlanmaydi». Cache-Control yo‘q bo‘lsa — «Kesh siyosati yo‘q». Keyingi qatorda: Content-Encoding gzip yoki br bo‘lsa «Siqilgan: ha», aks holda «Siqilgan: yo‘q»." data-stdin="3\nContent-Type: text/css\ncache-control: public, max-age=31536000\nContent-Encoding: br">
+  <script type="text/plain" class="kod">
+n = int(input())
+sar = {}
+for _ in range(n):
+    nom, qiymat = input().split(":", 1)
+    sar[nom.strip().lower()] = qiymat.strip()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"3\nContent-Type: text/css\ncache-control: public, max-age=31536000\nContent-Encoding: br","out":"Kesh muddati: 365 kun\nSiqilgan: ha"},{"in":"2\nCache-Control: no-store, no-cache\nContent-Type: text/html","out":"Keshlanmaydi\nSiqilgan: yo‘q"},{"in":"1\nContent-Encoding: gzip","out":"Kesh siyosati yo‘q\nSiqilgan: ha"},{"in":"2\nCACHE-CONTROL: max-age=604800\ncontent-encoding: identity","out":"Kesh muddati: 7 kun\nSiqilgan: yo‘q","nom":"katta harflar"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+sar = {}
+for _ in range(n):
+    nom, qiymat = input().split(":", 1)
+    sar[nom.strip().lower()] = qiymat.strip()
+cc = sar.get("cache-control", "").lower()
+if not cc:
+    print("Kesh siyosati yo‘q")
+elif "no-store" in cc:
+    print("Keshlanmaydi")
+else:
+    for qism in cc.split(","):
+        qism = qism.strip()
+        if qism.startswith("max-age="):
+            print(f"Kesh muddati: {int(qism[8:]) // 86400} kun")
+if sar.get("content-encoding", "").lower() in ("gzip", "br"):
+    print("Siqilgan: ha")
+else:
+    print("Siqilgan: yo‘q")
+  </script></div>
+
+  <div class="w-py" data-title="6. Lighthouse natijalari jadvali" data-desc="1-qatorda N — o‘lchovlar soni, keyin N qatorda «nom ball» (masalan, «Oldin 46»). Eng yuqori ballli bosqich nomini va ball farqini chiqaring: «Eng yaxshi: NOM (B)» va «O‘sish: +F ball» (F = eng yaxshi − birinchi o‘lchov). Teng bo‘lsa, birinchi uchragani olinadi." data-stdin="3\nOldin 46\nPageCache 71\nHammasi 92">
+  <script type="text/plain" class="kod">
+n = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"3\nOldin 46\nPageCache 71\nHammasi 92","out":"Eng yaxshi: Hammasi (92)\nO‘sish: +46 ball"},{"in":"4\nOldin 60\nMinify 58\nPageCache 85\nDBCache 85","out":"Eng yaxshi: PageCache (85)\nO‘sish: +25 ball","nom":"teng ballar"},{"in":"2\nOldin 90\nMinify 88","out":"Eng yaxshi: Oldin (90)\nO‘sish: +0 ball","nom":"yaxshilanmadi"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+nomlar, ballar = [], []
+for _ in range(n):
+    nom, ball = input().split()
+    nomlar.append(nom)
+    ballar.append(int(ball))
+i = ballar.index(max(ballar))
+print(f"Eng yaxshi: {nomlar[i]} ({ballar[i]})")
+print(f"O‘sish: +{ballar[i] - ballar[0]} ball")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Belgisi</th><th>Yechim</th></tr></thead><tbody>
+    <tr><td>Login qilgan holda o‘lchash</td><td>«Kesh ishlamayapti», TTFB o‘zgarmagan</td><td>Inkognito oyna yoki boshqa brauzer</td></tr>
+    <tr><td>DevTools’da «Disable cache» yoqilgan</td><td>Browser cache samarasi ko‘rinmaydi</td><td>Takroriy tashrifni o‘lchashda belgini olib tashlang</td></tr>
+    <tr><td>Ikki kesh plagini birga</td><td>W3TC ogohlantirishi, oq ekran, eski sahifalar</td><td>Bittasini o‘chiring, <code>advanced-cache.php</code> ni tekshiring</td></tr>
+    <tr><td>Minify’dan keyin JS xatolari</td><td>Slayder/menyu ishlamaydi, konsolda qizil xatolar</td><td>Minify’ni o‘chirib sinang; Manual rejimda muammoli faylni istisno qiling</td></tr>
+    <tr><td><code>.htaccess</code> ga yozish ruxsati yo‘q</td><td>Disk: Enhanced ishlamaydi, sozlamada ogohlantirish</td><td>W3TC ko‘rsatgan qoidalarni qo‘lda qo‘shing yoki ruxsatni tuzating</td></tr>
+    <tr><td>Purge qilmaslik</td><td>CSS/rasm/narx o‘zgarishi ko‘rinmaydi</td><td>Performance → Purge All Caches</td></tr>
+    <tr><td>Plaginni o‘chirib, qoldiqlarni tozalamaslik</td><td>Sayt xato beradi yoki keshlangan eski sahifalar qoladi</td><td>Avval W3TC’da barcha modullarni o‘chirib saqlang, keyin plaginni o‘chiring; <code>WP_CACHE</code> qatori va <code>wp-content/cache</code> ni tekshiring</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: page cache qaror mexanizmi</h3>
+    <p>Kesh plagini har bir so‘rovda «bu sahifani keshdan bersam bo‘ladimi?» degan qarorni qabul qiladi. Shu mantiqni yozing. Kiritish: 1-qatorda HTTP metod (<code>GET</code>, <code>POST</code>…), 2-qatorda URL yo‘li, 3-qatorda cookie nomlari vergul bilan (cookie bo‘lmasa <code>-</code>). <span class="xp">+60 XP</span></p>
+    <p>Tekshiruvlar <b>aynan shu tartibda</b>, birinchi mos kelgani bo‘yicha javob:</p>
+    <ol>
+      <li>Metod <code>GET</code> yoki <code>HEAD</code> emas → <code>KESHLANMAYDI: metod POST</code> (metod nomi bilan)</li>
+      <li>Yo‘l <code>/wp-admin</code> bilan boshlansa yoki <code>wp-login.php</code> ni o‘z ichiga olsa → <code>KESHLANMAYDI: admin yoki login</code></li>
+      <li>Yo‘l <code>/cart/</code>, <code>/checkout/</code>, <code>/my-account/</code> dan biri bilan boshlansa → <code>KESHLANMAYDI: istisno ro‘yxatida</code></li>
+      <li>Yo‘lda <code>?</code> bo‘lsa → <code>KESHLANMAYDI: query string</code></li>
+      <li>Cookie’lardan biri <code>wordpress_logged_in_</code> bilan boshlansa → <code>KESHLANMAYDI: foydalanuvchi login qilgan</code></li>
+      <li>Aks holda → <code>KESHLANADI</code></li>
+    </ol>
+    <div class="w-py" data-title="Kesh qarori" data-stdin="GET\n/telefonlar/\n-" data-rows="16">
+    <script type="text/plain" class="kod">
+metod = input().strip().upper()
+yol = input().strip()
+cookie = input().strip()
+# qaror mantiqini yozing
+    </script>
+    <script type="application/json" class="testlar">[{"in":"GET\n/telefonlar/\n-","out":"KESHLANADI"},{"in":"POST\n/aloqa/\n-","out":"KESHLANMAYDI: metod POST"},{"in":"get\n/wp-admin/edit.php\nwordpress_logged_in_abc","out":"KESHLANMAYDI: admin yoki login","nom":"admin (tartib!)"},{"in":"GET\n/wp-login.php?action=lostpassword\n-","out":"KESHLANMAYDI: admin yoki login"},{"in":"GET\n/cart/\nwoocommerce_items_in_cart","out":"KESHLANMAYDI: istisno ro‘yxatida"},{"in":"GET\n/?utm_source=telegram\n-","out":"KESHLANMAYDI: query string"},{"in":"GET\n/blog/\nwp-settings-1,wordpress_logged_in_9f2","out":"KESHLANMAYDI: foydalanuvchi login qilgan"},{"in":"HEAD\n/\n_ga","out":"KESHLANADI","nom":"HEAD va begona cookie"},{"in":"PUT\n/\n-","out":"KESHLANMAYDI: metod PUT"}]</script>
+    <script type="text/plain" class="yechim">
+metod = input().strip().upper()
+yol = input().strip()
+cookie = input().strip()
+cookies = [] if cookie == "-" else [c.strip() for c in cookie.split(",")]
+if metod not in ("GET", "HEAD"):
+    print(f"KESHLANMAYDI: metod {metod}")
+elif yol.startswith("/wp-admin") or "wp-login.php" in yol:
+    print("KESHLANMAYDI: admin yoki login")
+elif yol.startswith(("/cart/", "/checkout/", "/my-account/")):
+    print("KESHLANMAYDI: istisno ro‘yxatida")
+elif "?" in yol:
+    print("KESHLANMAYDI: query string")
+elif any(c.startswith("wordpress_logged_in_") for c in cookies):
+    print("KESHLANMAYDI: foydalanuvchi login qilgan")
+else:
+    print("KESHLANADI")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Oddiy Apache hostingda W3TC page cache uchun tavsiya etiladigan usul?","o":["Disk: Enhanced","Disk: Basic","Memcached (server yo‘q bo‘lsa ham)","CDN"],"a":0,"e":".htaccess orqali statik HTML PHP’siz beriladi."},
+   {"q":"Sahifa keshdan berilganini qanday tez tekshirasiz?","o":["Inkognitoda sahifa kodi oxiridagi W3TC izohi va TTFB","Admin panelda «Performance» menyusi borligi","Plagin faolligi","Sahifa sarlavhasi"],"a":0,"e":"Izohda «Page Caching using Disk: Enhanced» va rad etish sababi (bo‘lsa) ko‘rinadi."},
+   {"q":"Admin sahifa kodida «(User is logged in)» yozuvi nimani bildiradi?","o":["Login qilgan foydalanuvchiga kesh ishlatilmadi","Xato yuz berdi","Kesh to‘lib qoldi","Admin bloklandi"],"a":0,"e":"«Don’t cache pages for logged in users» sozlamasi ishladi."},
+   {"q":"style.css o‘zgartirildi, lekin saytda eski ko‘rinish. Birinchi qadam?","o":["Performance → Purge All Caches","Plaginni o‘chirib, qayta o‘rnatish","Mavzuni almashtirish","Ma’lumotlar bazasini tiklash"],"a":0,"e":"Minify va browser keshlari yangilanadi."},
+   {"q":"Database/Object Cache’ni Disk usulida yoqish haqida to‘g‘ri fikr?","o":["Har doim ham foyda bermaydi — o‘lchab qaror qilinadi","Har doim saytni 10 baravar tezlashtiradi","Page Cache o‘rnini bosadi","Faqat CDN bilan ishlaydi"],"a":0,"e":"Disk I/O sekin bo‘lsa, foyda o‘rniga zarar bo‘lishi mumkin; Redis/Memcached afzal."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Boshlang‘ich unumdorlik o‘lchovi qanday sharoitda o‘tkazilishi kerak?</summary><p>Inkognito (login qilmagan), DevTools’da «Disable cache» o‘chiq (takroriy tashrif uchun), bir xil tarmoq va qurilma emulyatsiyasi, kamida 3 marta o‘lchab o‘rtachasi.</p></details>
+    <details class="qa"><summary>W3 Total Cache’ning General Settings sahifasida qaysi modullar bor?</summary><p>Page Cache, Minify, Database Cache, Object Cache, Browser Cache, CDN (va boshqa qo‘shimcha bo‘limlar).</p></details>
+    <details class="qa"><summary>Disk: Basic va Disk: Enhanced farqi nimada?</summary><p>Basic’da keshlangan sahifani PHP o‘qib beradi; Enhanced’da veb-server .htaccess qoidalari orqali statik faylni PHP’siz beradi — tezroq.</p></details>
+    <details class="qa"><summary>Page cache yoqilganda W3TC qaysi fayllarni o‘zgartiradi?</summary><p><code>wp-config.php</code> (<code>WP_CACHE</code>), <code>wp-content/advanced-cache.php</code> drop-in, Disk: Enhanced uchun <code>.htaccess</code> qoidalari; kesh fayllari <code>wp-content/cache/</code> da.</p></details>
+    <details class="qa"><summary>Qaysi so‘rovlar keshlanmaydi va nima uchun?</summary><p>POST, admin va login sahifalari, login qilgan foydalanuvchilar, savat/checkout/kabinet, query string’li URL’lar — shaxsiy yoki o‘zgaruvchan kontent.</p></details>
+    <details class="qa"><summary>Minify yoqilgandan keyin nima tekshiriladi?</summary><p>Sayt ko‘rinishi va JS funksiyalari (menyu, slayder, savat, formalar), konsoldagi xatolar; muammo bo‘lsa Manual rejimda faylni istisno qilish.</p></details>
+    <details class="qa"><summary>Cache Preload nima uchun kerak?</summary><p>Kesh tozalangandan keyin birinchi tashrifchilar sekin sahifa olmasligi uchun plagin sahifalarni sitemap bo‘yicha oldindan ochib, keshga yozadi.</p></details>
+    <details class="qa"><summary>Optimallashtirish natijasini qanday asoslaysiz?</summary><p>Bir xil sharoitdagi «oldin/keyin» o‘lchovlari: TTFB o‘rtachasi, Lighthouse bali, LCP, hajm va so‘rovlar; yaxshilanish foizi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Keshlashtirish va unumdorlikni optimallashtirish strategiyalari»</b> (6 soat). Laboratoriyadagi tajribani boshqa kesh plagini bilan solishtirasiz.</p>
+  <ol class="num-list">
+    <li>Saytingiz nusxasida (LocalWP’da «Clone site») W3TC o‘rniga variantingizdagi kesh plaginini o‘rnating.</li>
+    <li>Ikkala plagin uchun bir xil sharoitda o‘lchovlarni bajaring (TTFB × 3, Lighthouse Mobile).</li>
+    <li>Sozlash qulayligi, imkoniyatlar va natijalarni taqqoslash jadvalini tuzing.</li>
+    <li>Variantdagi qo‘shimcha savolga javob bering va 1 sahifalik xulosa yozing.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["WP Super Cache: Simple va Expert rejimlarini taqqoslang.","WP Fastest Cache: page cache + minify; W3TC bilan TTFB farqi.","LiteSpeed Cache: LiteSpeed serversiz qaysi funksiyalari ishlaydi? (tahlil)","Cache Enabler + Autoptimize juftligi vs W3TC.","W3TC: Disk: Basic va Disk: Enhanced o‘rtasidagi TTFB farqini 10 marta o‘lchab, statistik taqqoslang.","W3TC: Database Cache yoqilganda va o‘chirilganda admin panel TTFB’si.","W3TC: Minify Auto va Manual rejimlari — so‘rovlar soni va sayt barqarorligi.","W3TC: Cache Preload sozlamalari — 50 sahifali saytni isitish vaqti.","WooCommerce do‘koni: savat/checkout istisnolarini tekshirish ssenariysi.","Ko‘p tilli sayt (Polylang): har til uchun kesh to‘g‘ri ishlashini tekshirish.","Rasm optimallashtirish plagini (EWWW yoki Smush) + W3TC: Lighthouse’ga umumiy ta’sir.","Redis bilan Object Cache (Docker yoki hosting) — imkon bo‘lsa sinab, natijani Disk bilan solishtiring."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Ikkala variant bir xil sharoitda o‘lchangan, skrinshotlar bor</td><td>2</td></tr>
+    <tr><td>Taqqoslash jadvali (sozlash, imkoniyatlar, natija)</td><td>1</td></tr>
+    <tr><td>Variantdagi savolga asoslangan javob</td><td>1</td></tr>
+    <tr><td>Xulosa: qaysi sayt uchun qaysi plagin tavsiya etiladi</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>O‘lchov sharoiti</b>Inkognito, mehmon, bir xil qurilma — aks holda raqamlar yolg‘on gapiradi.</div>
+    <div><b>Bitta plagin</b>Boshqa kesh plaginlarini o‘chirib, keyin W3TC’ni faollashtiring.</div>
+    <div><b>Page Cache</b>Disk: Enhanced — eng katta yutuq: TTFB yuzlab ms dan o‘nlab ms ga.</div>
+    <div><b>Isbot</b>Sahifa kodi oxiridagi W3TC izohi va TTFB; admin uchun «(User is logged in)».</div>
+    <div><b>Istisnolar</b>Login qilganlar, savat, checkout, kabinet, query string — keshlanmaydi.</div>
+    <div><b>Minify + Browser Cache</b>Hajm va so‘rovlar kamayadi; har o‘zgarishdan keyin saytni sinang.</div>
+    <div><b>Purge</b>CSS yoki kontent o‘zgarsa — Purge All Caches.</div>
+  </div>
+</section>

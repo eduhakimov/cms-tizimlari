@@ -1,0 +1,569 @@
+<!--meta
+{
+  "lead": "Mijoz tayyor mavzuni yoqtirdi, lekin footer’dagi «Proudly powered by WordPress» o‘rniga kafedra nomi, sarlavhada esa universitet rangi bo‘lishini xohlaydi. Mavzu fayllarini to‘g‘ridan-to‘g‘ri tahrirlasangiz, birinchi yangilanishda hammasi yo‘qoladi. Bugun professional yo‘lni o‘rganasiz: <b>child theme</b> (bola mavzu) yaratasiz, uning uslublarini ulaysiz va asosiy shablon fayllarini xavfsiz almashtirasiz — avval brauzerdagi simulyatorda, keyin o‘z kompyuteringizdagi LocalWP yoki XAMPP’da.",
+  "goals": [
+    "child theme papkasini, style.css sarlavhasini (Template maydoni bilan) va functions.php ni to‘g‘ri yarata olasiz",
+    "wp_enqueue_style() yordamida child uslubini ota mavzu uslubidan keyin ulay olasiz",
+    "WordPress shablon faylni avval child, keyin ota mavzudan qidirishini tushuntirib, footer.php kabi fayllarni xavfsiz almashtira olasiz",
+    "CSS kaskadi va selektor kuchi yordamida ota mavzu uslubini «yenga» olasiz",
+    "child theme’dagi tipik xatolarni (noto‘g‘ri Template, Cannot redeclare, yuklanmagan style.css) aniqlab, tuzata olasiz"
+  ],
+  "z": "Ota mavzuga tegma — bolasini kiyintir",
+  "pyto": "Child theme’ning bitta oltin qoidasi bor: <b>Template:</b> maydoniga ota mavzuning <b>papka nomi</b> yoziladi, uning chiroyli nomi emas. «Twenty Twenty-One» emas, <code>twentytwentyone</code>."
+}
+-->
+<div class="hook"><b class="q">Nega professional dasturchilar tayyor mavzu fayllarini hech qachon tahrirlamaydi?</b><p>Tasavvur qiling: siz «Andijon Kofe» saytida <code>footer.php</code> ni tahrirlab, kofexona manzilini yozdingiz. Bir oydan keyin WordPress «Mavzu uchun yangilanish mavjud» deydi, mijoz tugmani bosadi — va manzil, rang, hamma o‘zgarishlar izsiz yo‘qoladi. Child theme bu muammoni hal qiladi: o‘zgarishlar alohida papkada yashaydi, ota mavzu esa bemalol yangilanadi.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lug‘at">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Ota mavzu (parent theme)","d":"Asosiy, to‘liq mavzu: barcha shablonlar va uslublar shu yerda. Masalan, <code>twentytwentyone</code>."},
+   {"t":"Bola mavzu (child theme)","d":"Ota mavzudan meros oluvchi kichik mavzu: faqat o‘zgartirilgan fayllar saqlanadi. Ota mavzu yangilanganda o‘zgarishlar saqlanib qoladi."},
+   {"t":"Template: maydoni","d":"Child’ning <code>style.css</code> sarlavhasidagi qator: ota mavzu <b>papkasining nomi</b>. Noto‘g‘ri bo‘lsa — mavzu «buzilgan»."},
+   {"t":"get_stylesheet_uri()","d":"<b>Faol</b> mavzuning (child bo‘lsa — child’ning) <code>style.css</code> manzili."},
+   {"t":"get_template_directory()","d":"Doim <b>ota</b> mavzu papkasi yo‘li. Child uchun mos funksiya — <code>get_stylesheet_directory()</code>."},
+   {"t":"Shablonni almashtirish (override)","d":"Ota mavzudagi faylni (masalan, <code>footer.php</code>) child papkasiga nusxalab o‘zgartirish: WordPress avval child’dagini oladi."},
+   {"t":"Pluggable funksiya","d":"Ota mavzuda <code>if ( ! function_exists( 'nom' ) )</code> bilan o‘ralgan funksiya — child uni o‘z versiyasi bilan almashtira oladi."},
+   {"t":"Selektor kuchi (specificity)","d":"CSS qoidasi qaysi biri g‘olib bo‘lishini aniqlovchi «og‘irlik»: id &gt; sinf &gt; teg. Teng bo‘lsa — keyingi yozilgani."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Ish maqsadi</h4><p style="margin:0">Tayyor WordPress mavzusi uchun child theme yaratish, uning uslublarini to‘g‘ri ulash, ota mavzuning asosiy shablon fayllarini (footer.php, single.php) child’da almashtirish va o‘zgarishlar ota mavzu yangilanganda ham saqlanishini amalda tekshirish.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Jihozlar va dasturlar</h4><p style="margin:0">Kompyuter; <b>LocalWP</b> (yoki XAMPP + WordPress); <b>Twenty Twenty-One</b> mavzusi (Tashqi ko‘rinish → Mavzular → Yangi qo‘shish orqali bepul o‘rnatiladi); kod muharriri (VS Code); brauzer va uning DevTools (F12) paneli; shu sahifadagi simulyator va jonli muharrirlar.</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="steps">
+    <li><div class="st-title">Tayyorgarlik</div><p>LocalWP’da yangi sayt oching (yoki 1-laboratoriyadagi saytdan foydalaning). Twenty Twenty-One mavzusini o‘rnating va faollashtiring, 2–3 ta yozuv qo‘shing.</p></li>
+    <li><div class="st-title">Simulyatorda mashq</div><p>Pastdagi «Child theme ustaxonasi»da 5 ta missiyani bajaring — bu haqiqiy ishdagi qadamlarning aynan nusxasi.</p></li>
+    <li><div class="st-title">Haqiqiy child theme</div><p>Namunaviy topshiriq qadamlarini o‘z kompyuteringizda takrorlang: papka, style.css, functions.php, footer.php.</p></li>
+    <li><div class="st-title">Mustaqil topshiriqlar</div><p>7 ta avtomatik tekshiriladigan topshiriqni bajaring, so‘ng Boss level.</p></li>
+    <li><div class="st-title">Yangilanish sinovi</div><p>Ota mavzu papkasidagi biror faylga test izoh qo‘shib, mavzuni qayta o‘rnating (yoki yangilang) — child’dagi o‘zgarishlar joyida qolganini ko‘rsating.</p></li>
+    <li><div class="st-title">Hisobot</div><p>Quyidagi shaklda tayyorlang va Discord’dagi dars postiga yuboring.</p></li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul: F.I.Sh., guruh, laboratoriya ishi nomi va sanasi</li>
+    <li data-pts="1">Child theme papkasining tuzilishi (fayllar daraxti) va <code>style.css</code> sarlavhasi</li>
+    <li data-pts="1"><code>functions.php</code> kodi va DevTools → Network’da child style.css yuklanganini ko‘rsatuvchi ekran rasmi</li>
+    <li data-pts="1">O‘zgartirilgan <code>footer.php</code> (yoki <code>single.php</code>) va saytdagi natija ekran rasmi</li>
+    <li data-pts="1">Simulyator va mustaqil topshiriqlar natijalari («Barcha talablar bajarildi») + 3–5 gaplik xulosa</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="table-wrap"><div class="cap">7.1-jadval. Ota va bola mavzuning roli</div>
+  <table><thead><tr><th>Jihat</th><th>Ota mavzu</th><th>Child theme</th></tr></thead><tbody>
+    <tr><td>Tarkibi</td><td>Barcha shablonlar, CSS, JS, rasmlar</td><td>Kamida <code>style.css</code>; odatda <code>functions.php</code> va almashtirilgan fayllar</td></tr>
+    <tr><td>Shablon fayllar</td><td>Zaxira (child’da bo‘lmasa ishlatiladi)</td><td>Bor bo‘lsa — <b>ustun</b> (avval tekshiriladi)</td></tr>
+    <tr><td><code>functions.php</code></td><td>Child’nikidan <b>keyin</b> yuklanadi</td><td><b>Avval</b> yuklanadi; ota faylini almashtirmaydi — ikkalasi ham ishlaydi</td></tr>
+    <tr><td>Yangilanish</td><td>Fayllari to‘liq almashtiriladi</td><td>Tegilmaydi</td></tr>
+    <tr><td>Yo‘l funksiyalari</td><td><code>get_template_directory()</code>, <code>get_template_directory_uri()</code></td><td><code>get_stylesheet_directory()</code>, <code>get_stylesheet_uri()</code></td></tr>
+  </tbody></table></div>
+  <figure class="fig">
+    <svg viewBox="0 0 680 190" role="img" aria-label="WordPress shablonni avval child, keyin ota mavzudan qidiradi">
+      <defs><marker id="a07ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3858E9"/></marker></defs>
+      <g font-family="JetBrains Mono, monospace" font-size="13">
+        <rect x="10" y="70" width="140" height="50" rx="12" fill="#EEF2FF" stroke="#3858E9"/><text x="80" y="92" text-anchor="middle" fill="#1E2A6B">so‘rov:</text><text x="80" y="110" text-anchor="middle" fill="#1E2A6B">footer.php</text>
+        <line x1="150" y1="95" x2="205" y2="50" stroke="#3858E9" stroke-width="2" marker-end="url(#a07ar)"/>
+        <rect x="210" y="20" width="230" height="56" rx="12" fill="#DCFCE7" stroke="#059669" stroke-width="2"/><text x="325" y="43" text-anchor="middle" fill="#065F46">1) twentytwentyone-child/</text><text x="325" y="63" text-anchor="middle" fill="#065F46">footer.php bor → ishlatiladi</text>
+        <rect x="210" y="115" width="230" height="56" rx="12" fill="#fff" stroke="#94A3B8" stroke-dasharray="5 4"/><text x="325" y="138" text-anchor="middle" fill="#64748B">2) twentytwentyone/</text><text x="325" y="158" text-anchor="middle" fill="#64748B">faqat child’da bo‘lmasa</text>
+        <line x1="325" y1="76" x2="325" y2="112" stroke="#94A3B8" stroke-width="2" stroke-dasharray="4 4" marker-end="url(#a07ar)"/>
+        <text x="460" y="52" fill="#059669" font-family="Inter, sans-serif" font-size="13">Child — ustun</text>
+        <text x="460" y="147" fill="#64748B" font-family="Inter, sans-serif" font-size="13">Ota — zaxira</text>
+      </g>
+    </svg>
+    <figcaption><b>7.1-rasm.</b> Har bir shablon nomi uchun avval child, keyin ota mavzu papkasi tekshiriladi</figcaption>
+  </figure>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"Child theme’ning functions.php fayli ota mavzuning functions.php sini butunlay almashtiradi.","a":false,"e":"Ikkalasi ham yuklanadi: avval child’niki, keyin ota’niki."},
+   {"s":"Child’da <code>footer.php</code> bo‘lsa, ota mavzudagi <code>footer.php</code> ishlatilmaydi.","a":true,"e":"Shablon fayllar uchun child ustun."},
+   {"s":"Child theme uchun <code>index.php</code> majburiy.","a":false,"e":"Child uchun yagona majburiy fayl — <code>style.css</code> (Template maydoni bilan). index.php ota’dan olinadi."},
+   {"s":"<code>get_template_directory_uri()</code> child faol bo‘lsa ham ota mavzu manzilini qaytaradi.","a":true,"e":"«template» — ota, «stylesheet» — faol (child)."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Child theme yaratish" data-sub="7-laboratoriya">
+  <h2>Child theme yaratish va asosiy shablon fayllarini o‘zgartirish</h2>
+  <p class="lead-p">Avval brauzerdagi ustaxonada mashq qilamiz, so‘ng aynan shu qadamlarni o‘z kompyuteringizda bajarasiz.</p>
+
+  <h3>Simulyator: Child theme ustaxonasi</h3>
+  <p>Bu yerda <code>wp-content/themes/</code> papkasi, fayl muharriri, «Tashqi ko‘rinish → Mavzular» oynasi va sayt ko‘rinishi bor. Missiyalarni ketma-ket bajaring — har biri haqiqiy WordPress qanday reaksiya qilishini ko‘rsatadi.</p>
+
+  <div class="card" id="a07-ct">
+    <style>
+      #a07-ct{padding:0;overflow:hidden}
+      #a07-ct .a07-g{display:grid;grid-template-columns:230px 1fr;min-height:300px}
+      @media (max-width:760px){#a07-ct .a07-g{grid-template-columns:1fr}}
+      #a07-ct .a07-tree{background:#1d2327;color:#dcdcde;padding:10px;font:12.5px/1.5 Consolas,"JetBrains Mono",monospace}
+      #a07-ct .a07-tree .d{color:#72aee6;margin-top:6px}
+      #a07-ct .a07-tree .f{padding:2px 6px 2px 16px;border-radius:4px;cursor:pointer}
+      #a07-ct .a07-tree .f.ro{color:#8c8f94;cursor:default}
+      #a07-ct .a07-tree .f.sel{background:#2271b1;color:#fff}
+      #a07-ct .a07-tree input{width:100%;box-sizing:border-box;margin-top:4px;padding:4px 6px;border-radius:4px;border:1px solid #50575e;background:#2c3338;color:#fff;font:12px Consolas,monospace}
+      #a07-ct .a07-tree button,#a07-ct .a07-b{margin-top:5px;padding:4px 8px;border-radius:4px;border:1px solid #2271b1;background:#2271b1;color:#fff;font:600 12px -apple-system,"Segoe UI",sans-serif;cursor:pointer}
+      #a07-ct .a07-tree button.sec2{background:transparent;color:#72aee6}
+      #a07-ct .a07-ed{display:flex;flex-direction:column;background:#f6f7f7;min-width:0}
+      #a07-ct .a07-ed .a07-fn{padding:7px 12px;font:600 13px Consolas,monospace;color:#1d2327;border-bottom:1px solid #dcdcde;display:flex;justify-content:space-between;gap:8px;align-items:center}
+      #a07-ct textarea{flex:1;min-height:230px;border:0;padding:10px 12px;font:12.5px/1.55 Consolas,"JetBrains Mono",monospace;background:#fff;color:#1d2327;resize:vertical;box-sizing:border-box;width:100%}
+      #a07-ct textarea[readonly]{background:#f0f0f1;color:#50575e}
+      #a07-ct .a07-th{display:flex;flex-wrap:wrap;gap:10px;padding:12px;background:#f0f0f1;border-top:1px solid #dcdcde;font:13px -apple-system,"Segoe UI",sans-serif;color:#1d2327}
+      #a07-ct .a07-card{background:#fff;border:1px solid #dcdcde;width:200px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+      #a07-ct .a07-card .sh{height:56px;background:linear-gradient(135deg,#d1e4dd,#a7c4b8)}
+      #a07-ct .a07-card.child .sh{background:linear-gradient(135deg,#c7d2fe,#3858E9)}
+      #a07-ct .a07-card .nm{padding:7px 10px;display:flex;justify-content:space-between;align-items:center;gap:6px;font-weight:600}
+      #a07-ct .a07-card.act .nm{background:#1d2327;color:#fff}
+      #a07-ct .a07-broken{background:#fff;border-left:4px solid #d63638;padding:8px 10px;flex:1 1 100%}
+      #a07-ct .a07-warn{background:#fff;border-left:4px solid #dba617;padding:8px 10px;flex:1 1 100%}
+      #a07-ct iframe{width:100%;height:250px;border:0;border-top:1px solid #dcdcde;background:#fff;display:block}
+      #a07-ct .a07-ms{padding:10px 14px;display:grid;gap:6px;background:var(--surface)}
+      #a07-ct .a07-m{padding:7px 10px;border-radius:9px;border:1px solid var(--line);font-size:.9rem;color:var(--text)}
+      #a07-ct .a07-m.ok{border-color:var(--ok);background:rgba(5,150,105,.08)}
+    </style>
+    <div class="a07-g">
+      <div class="a07-tree"></div>
+      <div class="a07-ed"><div class="a07-fn"><span class="a07-cur">fayl tanlanmagan</span><button type="button" class="a07-b a07-save">Faylni saqlash</button></div><textarea spellcheck="false" readonly>Chapdan faylni tanlang yoki child papkasini yarating.</textarea></div>
+    </div>
+    <div class="a07-th"></div>
+    <iframe title="Sayt ko‘rinishi"></iframe>
+    <div class="a07-ms"></div>
+  </div>
+  <script>
+  (function(){
+    var W=document.getElementById('a07-ct'); if(!W) return;
+    var P={
+      'style.css':'/*\nTheme Name: Twenty Twenty-One\nAuthor: the WordPress team\nVersion: 2.x\n*/\nbody{background:#d1e4dd;color:#28303d}\n.site-header{padding:18px 22px}\n.site-title a{color:#28303d}\n.site-info{color:#39414d}',
+      'functions.php':'<?php\n// ... twenty_twenty_one_setup() va boshqalar\nwp_enqueue_style( \'twenty-twenty-one-style\', get_template_directory_uri() . \'/style.css\' );',
+      'footer.php':'\t</main>\n</div>\n<footer id="colophon" class="site-footer">\n\t<div class="site-info">\n\t\t<?php printf( esc_html__( \'Proudly powered by %s.\', \'twentytwentyone\' ), \'WordPress\' ); ?>\n\t</div>\n</footer>\n<?php wp_footer(); ?>\n</body>\n</html>',
+      'header.php':'<!doctype html> ... <?php wp_head(); ?> ...',
+      'index.php':'<?php get_header(); ... the Loop ... get_footer(); ?>',
+      'single.php':'<?php get_header(); ... get_footer(); ?>'
+    };
+    var dir=null, C={}, cur=null, active='parent', saved=0;
+    var tree=W.querySelector('.a07-tree'), ta=W.querySelector('textarea'), th=W.querySelector('.a07-th'), ifr=W.querySelector('iframe');
+    function hdr(s){ var n=(s.match(/Theme Name:\s*(.+)/)||[])[1], t=(s.match(/Template:\s*([^\s*]+)/)||[])[1]; return {name:n?n.trim():null,tpl:t?t.trim():null}; }
+    function childOk(){ if(!dir||!C['style.css']) return 'yoq'; var h=hdr(C['style.css']); if(!h.name) return 'nom'; if(h.tpl!=='twentytwentyone') return 'tpl'; return 'ok'; }
+    function enq(){ var f=C['functions.php']||''; return /add_action\s*\(\s*['"]wp_enqueue_scripts['"]/.test(f)&&/wp_enqueue_style\s*\(/.test(f)&&/get_stylesheet_uri\s*\(\s*\)/.test(f); }
+    function css(s){ var i=s.indexOf('*/'); return i>=0?s.slice(i+2):s; }
+    function footerText(src){
+      var m=src.match(/class="site-info">([\s\S]*?)<\/div>/); if(!m) return {t:'',wf:/wp_footer\s*\(\s*\)/.test(src)};
+      var inner=m[1]; var t=/Proudly powered/.test(inner)?'Proudly powered by WordPress.':inner.replace(/<\?php[\s\S]*?\?>/g,'').replace(/<[^>]+>/g,'').trim();
+      return {t:t,wf:/wp_footer\s*\(\s*\)/.test(src)};
+    }
+    function render(){
+      var useChild=active==='child'&&childOk()==='ok';
+      var pcss=css(P['style.css']), ccss=(useChild&&enq())?css(C['style.css']):'';
+      var fsrc=(useChild&&C['footer.php']!=null)?C['footer.php']:P['footer.php'], ft=footerText(fsrc);
+      ifr.srcdoc='<!doctype html><html><head><meta charset="utf-8"><style>*{box-sizing:border-box}body{margin:0;font-family:Georgia,serif}.site-header{display:flex;justify-content:space-between;align-items:center}.site-title{margin:0;font-size:22px}.site-title a{text-decoration:none}nav a{margin-left:12px;color:inherit}main{padding:6px 22px 14px}article h2{margin:6px 0}.site-footer{padding:12px 22px;border-top:2px solid rgba(0,0,0,.1);font:13px sans-serif}'+pcss+'</style><style>'+ccss+'</style></head><body>'+
+        '<header class="site-header"><p class="site-title"><a href="#">Fakultet yangiliklari</a></p><nav><a href="#">Bosh sahifa</a><a href="#">Aloqa</a></nav></header>'+
+        '<main><article><h2>Fakultetda IT-hakaton bo‘lib o‘tdi</h2><p>48 soatlik musobaqada 12 jamoa qatnashdi. G‘oliblar bahorgi startap-tanlovga yo‘llanma oldi.</p></article></main>'+
+        '<footer class="site-footer"><div class="site-info">'+(ft.t||'&nbsp;').replace(/</g,'&lt;')+'</div></footer>'+(ft.wf?'':'<div style="background:#fcf0f1;color:#b32d2e;font:12px sans-serif;padding:6px 22px">Diqqat: wp_footer() chaqirilmagan — plagin skriptlari va admin panel yuklanmaydi!</div>')+'</body></html>';
+    }
+    function drawThemes(){
+      var st=childOk(), h=C['style.css']?hdr(C['style.css']):{};
+      var s='<div class="a07-card'+(active==='parent'?' act':'')+'"><div class="sh"></div><div class="nm"><span>Twenty Twenty-One</span>'+(active==='parent'?'<small>Faol</small>':'<button type="button" class="a07-b" data-act="p">Faollashtirish</button>')+'</div></div>';
+      if(st==='ok') s+='<div class="a07-card child'+(active==='child'?' act':'')+'"><div class="sh"></div><div class="nm"><span>'+h.name.replace(/</g,'&lt;')+'</span>'+(active==='child'?'<small>Faol</small>':'<button type="button" class="a07-b" data-act="c">Faollashtirish</button>')+'</div></div>';
+      else if(st==='tpl') s+='<div class="a07-broken"><b>Buzilgan mavzular:</b> «'+(h.name||dir)+'» — asosiy (ota) mavzu topilmadi. Template qiymati: <code>'+(h.tpl||'(yo‘q)')+'</code>. Papka nomi aynan <code>twentytwentyone</code> bo‘lishi kerak.</div>';
+      else if(st==='nom') s+='<div class="a07-broken"><b>Buzilgan mavzular:</b> '+dir+' — style.css da <code>Theme Name</code> yo‘q.</div>';
+      else if(dir) s+='<div class="a07-broken"><b>Buzilgan mavzular:</b> '+dir+' — style.css fayli yo‘q.</div>';
+      if(active==='child'&&st==='ok'&&!enq()) s+='<div class="a07-warn">Child theme faol, lekin uning <b>style.css</b> i sahifaga ulanmagan: functions.php da <code>wp_enqueue_scripts</code> hook’ida <code>wp_enqueue_style( …, get_stylesheet_uri() … )</code> yo‘q.</div>';
+      th.innerHTML='<div style="flex:1 1 100%;font-weight:600">Tashqi ko‘rinish → Mavzular</div>'+s;
+    }
+    function drawTree(){
+      var s='<div class="d">wp-content/themes/</div><div class="d">&nbsp;twentytwentyone/ <small>(ota)</small></div>';
+      Object.keys(P).forEach(function(f){ s+='<div class="f'+(cur&&cur.p&&cur.f===f?' sel':'')+'" data-p="'+f+'">'+f+'</div>'; });
+      if(!dir) s+='<div class="d" style="margin-top:10px">Child papkasi nomi:</div><input class="a07-dir" placeholder="masalan, twentytwentyone-child"><button type="button" data-act="mk">Papka yaratish</button>';
+      else {
+        s+='<div class="d">&nbsp;'+dir+'/ <small>(child)</small></div>';
+        Object.keys(C).forEach(function(f){ s+='<div class="f'+(cur&&!cur.p&&cur.f===f?' sel':'')+'" data-c="'+f+'">'+f+'</div>'; });
+        ['style.css','functions.php','footer.php'].forEach(function(f){ if(C[f]==null) s+='<button type="button" class="sec2" data-new="'+f+'">+ '+f+(f==='footer.php'?' (ota’dan nusxa)':'')+'</button> '; });
+      }
+      tree.innerHTML=s;
+    }
+    var M=[
+      {t:'Child papkasini yarating: nom kichik harflar, raqam va «-» dan iborat, ota mavzu nomidan farqli (an’anaviy nom: <code>twentytwentyone-child</code>).',f:function(){return !!dir;}},
+      {t:'<code>style.css</code> sarlavhasini yozing (Theme Name + Template) — child «Mavzular» ro‘yxatida buzilmagan holda paydo bo‘lsin.',f:function(){return childOk()==='ok';}},
+      {t:'Child mavzuni <b>faollashtiring</b>.',f:function(){return active==='child'&&childOk()==='ok';}},
+      {t:'functions.php da child uslubini ulang va style.css da sarlavha (<code>.site-header</code>) fonini <b>#3858E9</b>, sayt nomi havolasini oq qiling.',f:function(){try{var d=ifr.contentDocument;return getComputedStyle(d.querySelector('.site-header')).backgroundColor==='rgb(56, 88, 233)'&&getComputedStyle(d.querySelector('.site-title a')).color==='rgb(255, 255, 255)';}catch(e){return false;}}},
+      {t:'<code>footer.php</code> ni child’ga nusxalab, «Proudly powered…» o‘rniga <b>© 2026 ADU Kompyuter injiniringi kafedrasi</b> yozing (wp_footer() qolsin!).',f:function(){try{var d=ifr.contentDocument;var t=d.querySelector('.site-info').textContent;return active==='child'&&/ADU/.test(t)&&/2026/.test(t)&&!/Proudly/.test(t)&&/wp_footer\s*\(\s*\)/.test(C['footer.php']||'');}catch(e){return false;}}}
+    ];
+    var done=M.map(function(){return false;});
+    function check(){ var ms=W.querySelector('.a07-ms'); ms.innerHTML=''; M.forEach(function(m,i){ if(!done[i]&&m.f()) done[i]=true; var e=document.createElement('div'); e.className='a07-m'+(done[i]?' ok':''); e.innerHTML=(done[i]?':ik-ok: ':':ik-maqsad: ')+(i+1)+'. '+m.t; ms.appendChild(e); }); var e2=document.createElement('div'); e2.className='a07-m'; e2.innerHTML='Bajarildi: <b>'+done.filter(Boolean).length+' / 5</b>'; ms.appendChild(e2); }
+    function all(){ drawTree(); drawThemes(); render(); }
+    ifr.addEventListener('load',check);
+    function open(f,par){ cur={f:f,p:par}; W.querySelector('.a07-cur').textContent=(par?'twentytwentyone/':dir+'/')+f+(par?'  (faqat o‘qish)':''); ta.readOnly=par; ta.value=par?P[f]:C[f]; drawTree(); }
+    tree.addEventListener('click',function(e){
+      var t=e.target.closest('[data-p],[data-c],[data-act],[data-new]'); if(!t) return;
+      if(t.dataset.p) open(t.dataset.p,true);
+      else if(t.dataset.c) open(t.dataset.c,false);
+      else if(t.dataset.act==='mk'){ var v=tree.querySelector('.a07-dir').value.trim(); if(!/^[a-z0-9-]+$/.test(v)||v==='twentytwentyone'){ alert('Papka nomi: faqat kichik lotin harflari, raqamlar va «-»; ota mavzu nomi bilan bir xil bo‘lmasin.'); return; } dir=v; all(); }
+      else if(t.dataset.new){ var f=t.dataset.new; C[f]= f==='style.css' ? '/*\nTheme Name: \nTemplate: \n*/\n' : (f==='functions.php' ? '<?php\n' : P['footer.php']); open(f,false); all(); }
+    });
+    W.querySelector('.a07-save').onclick=function(){ if(!cur||cur.p){ return; } C[cur.f]=ta.value; saved++; all(); };
+    th.addEventListener('click',function(e){ var b=e.target.closest('[data-act]'); if(!b) return; active=b.dataset.act==='c'?'child':'parent'; all(); });
+    all();
+  })();
+  </script>
+  <div class="callout tip"><span class="ct">Maslahat</span><p>Simulyatorda har bir fayldan keyin <b>Faylni saqlash</b>ni bosing — xuddi haqiqiy muharrirda Ctrl+S kabi. «Buzilgan mavzular» xabari chiqsa, Template qatoridagi qiymatni ota papka nomi bilan harfma-harf solishtiring.</p></div>
+
+  <h3>Namunaviy topshiriq: LocalWP’da haqiqiy child theme</h3>
+  <ol class="steps">
+    <li><div class="st-title">Sayt papkasini oching</div><p>LocalWP’da sayt nomi ustida <b>Go to site folder</b> → <code>app/public/wp-content/themes/</code>. XAMPP’da: <code>C:\xampp\htdocs\&lt;sayt&gt;\wp-content\themes\</code>. Bu yerda <code>twentytwentyone</code> papkasi bo‘lishi kerak.</p></li>
+    <li><div class="st-title">Papka yarating</div><p>Yangi papka: <code>twentytwentyone-child</code>. Nomda bo‘sh joy va katta harf ishlatmang.</p></li>
+    <li><div class="st-title">style.css</div><p>Child papkasida fayl yarating va sarlavha yozing:</p>
+      <pre class="code"><span class="code-cap">twentytwentyone-child/style.css</span><span class="tc">/*
+Theme Name:  Twenty Twenty-One Child (KI)
+Template:    twentytwentyone
+Description: ADU KI kafedrasi uchun child theme
+Version:     1.0.0
+Text Domain: twentytwentyone-child
+*/</span>
+.site-header { background: <span class="ts">#3858E9</span>; }
+.site-title a { color: <span class="ts">#fff</span>; }</pre></li>
+    <li><div class="st-title">functions.php</div><p>Twenty Twenty-One o‘z uslubini <code>get_template_directory_uri()</code> bilan o‘zi ulaydi, shuning uchun child faqat <b>o‘z</b> uslubini, ota uslubiga bog‘liq qilib ulaydi:</p>
+      <pre class="code"><span class="code-cap">twentytwentyone-child/functions.php</span><span class="tk">&lt;?php</span>
+<span class="tk">if</span> ( ! defined( <span class="ts">'ABSPATH'</span> ) ) { <span class="tk">exit</span>; }
+
+add_action( <span class="ts">'wp_enqueue_scripts'</span>, <span class="ts">'ki_child_uslublar'</span> );
+<span class="tk">function</span> ki_child_uslublar() {
+    wp_enqueue_style(
+        <span class="ts">'ki-child-style'</span>,                     <span class="tc">// noyob nom (handle)</span>
+        get_stylesheet_uri(),                   <span class="tc">// child/style.css</span>
+        <span class="tk">array</span>( <span class="ts">'twenty-twenty-one-style'</span> ),    <span class="tc">// ota uslubidan KEYIN yuklansin</span>
+        wp_get_theme()-&gt;get( <span class="ts">'Version'</span> )      <span class="tc">// keshni yangilash uchun versiya</span>
+    );
+}</pre>
+      <div class="callout note"><span class="ct">Boshqa ota mavzular uchun</span><p>Agar ota mavzu o‘z uslubini <code>get_stylesheet_uri()</code> bilan ulasa (u child faol bo‘lganda child’ni ko‘rsatadi), ota uslubini o‘zingiz ulashingiz kerak: <code>wp_enqueue_style( 'ota-uslub', get_template_directory_uri() . '/style.css' );</code> — keyin child uslubini unga bog‘lang. Qaysi holat ekanini ota mavzuning <code>functions.php</code> ini o‘qib bilasiz.</p></div></li>
+    <li><div class="st-title">Faollashtirish</div><p><b>Tashqi ko‘rinish → Mavzular</b>: yangi «Twenty Twenty-One Child (KI)» kartasi chiqadi — Faollashtirish. Saytni oching, F12 → Network’da <code>twentytwentyone-child/style.css</code> yuklanganini tekshiring.</p></li>
+    <li><div class="st-title">footer.php ni almashtirish</div><p>Ota papkadan <code>footer.php</code> ni child’ga <b>nusxalang</b> (ko‘chirmang!). Unda <code>site-info</code> bloki ichidagi «Proudly powered by» satrini o‘zingiznikiga almashtiring:</p>
+      <pre class="code"><span class="code-cap">twentytwentyone-child/footer.php (parcha)</span>&lt;div class="site-info"&gt;
+    &lt;p&gt;&amp;copy; <span class="tk">&lt;?php</span> <span class="tb">echo</span> esc_html( wp_date( <span class="ts">'Y'</span> ) ); <span class="tk">?&gt;</span> ADU Kompyuter injiniringi kafedrasi&lt;/p&gt;
+&lt;/div&gt;
+<span class="tc">&lt;!-- wp_footer() ni o‘chirmang! --&gt;</span></pre></li>
+    <li><div class="st-title">Ixtiyoriy: screenshot.png</div><p>Child papkasiga 1200×900 o‘lchamli <code>screenshot.png</code> qo‘ysangiz, «Mavzular» oynasida kartada rasm chiqadi.</p></li>
+  </ol>
+  <div class="callout info"><span class="ct">Blokli ota mavzu bo‘lsa</span><p>Twenty Twenty-Four kabi blokli mavzu uchun ham child yaratish mumkin: <code>style.css</code> (Template bilan) va ixtiyoriy <code>theme.json</code> — unda faqat o‘zgartirmoqchi bo‘lgan ranglar/shriftlar yoziladi va ota sozlamalari bilan birlashtiriladi. Shablonni almashtirish uchun child’da <code>templates/single.html</code> yoki <code>parts/footer.html</code> yaratiladi. Blokli mavzularda uslublar ko‘pincha <code>functions.php</code> siz ham ishlaydi.</p></div>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"Template qiymatida chiroyli nom","task":"<p>Child <code>style.css</code> ida: <code>Template: Twenty Twenty-One</code></p>","predict":{"q":"Mavzular oynasida nima bo‘ladi?","o":["Child odatdagidek ishlaydi","«Buzilgan mavzular» ro‘yxatida: asosiy mavzu topilmadi","Ota mavzu o‘chib ketadi","Sayt oq ekran bo‘ladi"],"a":1},"result":"«Buzilgan mavzular» — ota mavzu topilmadi","why":"Template — ota mavzuning <b>papka nomi</b> (<code>twentytwentyone</code>), Theme Name emas.","more":"Simulyatorda buni o‘zingiz sinab ko‘ring: Template’ga xato qiymat yozib saqlang."},
+   {"t":"Bir xil nomli funksiya","task":"<p>Child <code>functions.php</code> da <code>function kafe_sozla() {}</code> yozildi. Ota mavzuda ham xuddi shu nomli funksiya <code>function_exists</code> tekshiruvisiz e’lon qilingan.</p>","predict":{"q":"Nima bo‘ladi?","o":["Child funksiyasi ota funksiyasini almashtiradi","Ota funksiyasi ishlaydi, child’niki e’tiborsiz","Fatal error: Cannot redeclare","Hech narsa"],"a":2},"result":"<b>Fatal error: Cannot redeclare kafe_sozla()</b>","why":"Child’ning functions.php avval yuklanadi; ota fayli o‘sha nomni qayta e’lon qilganda PHP xato beradi.","more":"Faqat ota mavzuda <code>if ( ! function_exists( … ) )</code> bilan o‘ralgan (pluggable) funksiyalarni child’da qayta yozish mumkin. Boshqa hollarda o‘z prefiksingiz bilan yangi funksiya va hook ishlating."},
+   {"t":"Ulanmagan style.css","task":"<p>Twenty Twenty-One child’ida <code>style.css</code> ga <code>body{background:#fff}</code> yozildi, lekin <code>functions.php</code> yo‘q.</p>","predict":{"q":"Sayt foni o‘zgaradimi?","o":["Ha, darhol","Yo‘q — child style.css sahifaga ulanmagan","Faqat admin panelda","Faqat mobil qurilmada"],"a":1},"result":"Fon o‘zgarmaydi","why":"Twenty Twenty-One ota uslubini ulaydi, child’nikini emas. Child uslubi <code>wp_enqueue_style()</code> bilan ulanishi kerak.","more":"Tekshirish: F12 → Network → «css» filtri — child style.css ro‘yxatda yo‘q."},
+   {"t":"Footer’dan wp_footer() o‘chirildi","task":"<p>Child <code>footer.php</code> soddalashtirilib, <code>&lt;?php wp_footer(); ?&gt;</code> qatori o‘chirildi.</p>","predict":{"q":"Nima buziladi?","o":["Hech narsa","Footer matni yo‘qoladi","Admin bar va plaginlarning pastki skriptlari yuklanmaydi","Ma’lumotlar bazasi o‘chadi"],"a":2},"result":"Admin panel (admin bar) yo‘qoladi, ko‘p plaginlar ishlamaydi","why":"Footer’ga ulanadigan JS fayllar <code>wp_footer</code> hook’i orqali chiqariladi.","more":"Shablonni almashtirganda <code>wp_head()</code>, <code>wp_body_open()</code>, <code>wp_footer()</code> chaqiruvlarini albatta saqlang."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">Oson → qiyin tartibida 7 ta topshiriq. Veb-topshiriqlarda «ota mavzu uslubi» CSS yorlig‘ining yuqori qismida berilgan — uni o‘chirmang, child qoidalarini <b>pastiga</b> yozing (xuddi child style.css ota uslubidan keyin yuklangani kabi). Har birida «Tekshirish» tugmasi natijani o‘lchaydi.</p>
+
+  <div class="w-order" data-title="1. Child theme yaratish tartibi" data-desc="Qadamlarni to‘g‘ri ketma-ketlikka keltiring."><script type="application/json">
+  ["Ota mavzuni o‘rnatish (twentytwentyone)","<code>wp-content/themes/twentytwentyone-child</code> papkasini yaratish","<code>style.css</code> ga Theme Name va Template yozish","<code>functions.php</code> da child uslubini wp_enqueue_style bilan ulash","Tashqi ko‘rinish → Mavzular’da child’ni faollashtirish","Kerakli shablonni (footer.php) ota’dan nusxalab o‘zgartirish"]
+  </script></div>
+
+  <div class="w-web" data-title="2. Child uslubi: rang va shrift" data-height="220">
+  <script type="text/plain" class="html">
+<header class="site-header"><p class="site-title"><a href="#">Fakultet yangiliklari</a></p></header>
+<main><article><h2 class="entry-title">IT-hakaton</h2><p>48 soatlik musobaqa.</p></article></main>
+  </script>
+  <script type="text/plain" class="css">
+/* ===== OTA MAVZU (twentytwentyone/style.css) - o'zgartirmang ===== */
+body{background:#d1e4dd;color:#28303d;font-family:Georgia,serif;margin:0}
+.site-header{padding:16px 20px}
+.site-title a{color:#28303d;text-decoration:none}
+.entry-title{font-size:28px}
+main{padding:0 20px}
+
+/* ===== CHILD (twentytwentyone-child/style.css) =====
+   1) sahifa foni: #ffffff
+   2) .site-header foni: #3858E9
+   3) .entry-title shrifti: 22px va sans-serif */
+  </script>
+  <script type="application/json" class="talablar">[{"js":"return getComputedStyle(document.body).backgroundColor==='rgb(255, 255, 255)';","nom":"Sahifa foni oq"},{"js":"return getComputedStyle(document.querySelector('.site-header')).backgroundColor==='rgb(56, 88, 233)';","nom":"Sarlavha foni #3858E9"},{"js":"var s=getComputedStyle(document.querySelector('.entry-title'));return s.fontSize==='22px'&&/sans-serif/.test(s.fontFamily)&&!/Georgia/.test(s.fontFamily);","nom":"Sarlavha 22px, sans-serif"},{"js":"var t=[...document.styleSheets].map(function(x){return [...x.cssRules].map(function(r){return r.cssText;}).join('\\n');}).join('\\n');return /#d1e4dd|209, 228, 221/.test(t);","nom":"Ota uslubi o‘chirilmagan (faqat ustidan yozilgan)"}]</script>
+  <script type="text/plain" class="yechim-css">
+/* ===== OTA MAVZU (twentytwentyone/style.css) - o'zgartirmang ===== */
+body{background:#d1e4dd;color:#28303d;font-family:Georgia,serif;margin:0}
+.site-header{padding:16px 20px}
+.site-title a{color:#28303d;text-decoration:none}
+.entry-title{font-size:28px}
+main{padding:0 20px}
+
+/* ===== CHILD ===== */
+body{background:#ffffff}
+.site-header{background:#3858E9}
+.entry-title{font-size:22px;font-family:system-ui,sans-serif}
+  </script></div>
+
+  <div class="w-web" data-title="3. Selektor kuchi: oq sarlavha havolasi" data-height="200" data-desc="Ota mavzu id bilan kuchli selektor ishlatgan. Child’da havolani oq rangga keltiring — !important ishlatmasdan.">
+  <script type="text/plain" class="html">
+<header id="masthead" class="site-header"><p class="site-title"><a href="#">Andijon Kofe</a></p></header>
+  </script>
+  <script type="text/plain" class="css">
+/* ===== OTA MAVZU ===== */
+.site-header{background:#6F4E37;padding:16px 20px;font-family:Georgia,serif}
+#masthead .site-title a{color:#2b2118;text-decoration:none}
+
+/* ===== CHILD: havola oq bo'lsin (!important ishlatmang) ===== */
+.site-title a{color:#fff}
+  </script>
+  <script type="application/json" class="talablar">[{"js":"return getComputedStyle(document.querySelector('.site-title a')).color==='rgb(255, 255, 255)';","nom":"Havola oq rangda"},{"js":"var t=[...document.styleSheets].map(function(x){return [...x.cssRules].map(function(r){return r.cssText;}).join('\\n');}).join('\\n');return t.indexOf('!important')<0;","nom":"!important ishlatilmagan"}]</script>
+  <script type="text/plain" class="yechim-css">
+/* ===== OTA MAVZU ===== */
+.site-header{background:#6F4E37;padding:16px 20px;font-family:Georgia,serif}
+#masthead .site-title a{color:#2b2118;text-decoration:none}
+
+/* ===== CHILD: selektor kuchi ota'nikidan kam emas ===== */
+#masthead .site-title a{color:#fff}
+  </script></div>
+
+  <div class="w-web" data-title="4. footer.php ni almashtirish" data-height="200" data-desc="HTML yorlig‘i — child’ga nusxalangan footer.php natijasi. «Proudly powered…» o‘rniga «© 2026 ADU Kompyuter injiniringi kafedrasi» yozing, ikkinchi qatorga kafedra telefoniga tel: havola qo‘shing.">
+  <script type="text/plain" class="html">
+<footer id="colophon" class="site-footer">
+  <div class="site-info">
+    Proudly powered by WordPress.
+  </div>
+</footer>
+  </script>
+  <script type="text/plain" class="css">
+.site-footer{background:#1d2327;color:#dcdcde;padding:14px 20px;font-family:system-ui}
+.site-footer a{color:#72aee6}
+  </script>
+  <script type="application/json" class="talablar">[{"js":"var t=document.querySelector('.site-info').textContent;return /ADU/.test(t)&&/2026/.test(t)&&/kafedra/i.test(t);","nom":"© 2026 ADU … kafedrasi matni bor"},{"js":"return document.querySelector('.site-info').textContent.indexOf('Proudly')<0;","nom":"«Proudly powered» olib tashlangan"},{"js":"var a=document.querySelector('.site-info a[href^=\"tel:\"]');return !!a&&/^tel:\\+998\\d{9}$/.test(a.getAttribute('href'));","nom":"tel:+998XXXXXXXXX ko‘rinishidagi havola"}]</script>
+  <script type="text/plain" class="yechim-html">
+<footer id="colophon" class="site-footer">
+  <div class="site-info">
+    <p>&copy; 2026 ADU Kompyuter injiniringi kafedrasi</p>
+    <p>Telefon: <a href="tel:+998742234567">+998 74 223-45-67</a></p>
+  </div>
+</footer>
+  </script></div>
+
+  <div class="w-py" data-title="5. Qaysi fayl yuklanadi: child yoki ota?" data-desc="1-qator — child papkasidagi fayllar, 2-qator — ota papkasidagi fayllar, 3-qator — ierarxiya bo‘yicha nomzodlar (aniqdan umumiyga). WordPress har bir nomzod uchun avval child’ni, keyin ota’ni tekshiradi. «child/fayl» yoki «parent/fayl» ni chiqaring." data-stdin="style.css index.php\nindex.php single.php\nsingle.php singular.php index.php">
+  <script type="text/plain" class="kod">
+child = input().split()
+parent = input().split()
+ierarxiya = input().split()
+# har bir nomzod uchun: avval child, keyin parent
+  </script>
+  <script type="application/json" class="testlar">[{"in":"style.css functions.php footer.php\nindex.php single.php footer.php\nsingle.php singular.php index.php","out":"parent/single.php","nom":"child’da single yo‘q"},{"in":"style.css single.php\nindex.php single.php\nsingle.php singular.php index.php","out":"child/single.php","nom":"child ustun"},{"in":"style.css index.php\nindex.php single.php\nsingle.php singular.php index.php","out":"parent/single.php","nom":"tuzoq: child index.php ota single.php ni yengmaydi"},{"in":"-\nindex.php\n404.php index.php","out":"parent/index.php","nom":"404 yo‘q"},{"in":"style.css 404.php\nindex.php\n404.php index.php","out":"child/404.php","nom":"child 404"}]</script>
+  <script type="text/plain" class="yechim">
+child = input().split()
+parent = input().split()
+ierarxiya = input().split()
+for f in ierarxiya:
+    if f in child:
+        print("child/" + f)
+        break
+    if f in parent:
+        print("parent/" + f)
+        break
+  </script></div>
+
+  <div class="w-py" data-title="6. style.css sarlavhasini tahlil qiling" data-desc="1-qator — qatorlar soni n, keyin n qator (style.css boshi). Qator boshidagi bo‘sh joy va «*» belgilarini e’tiborsiz qoldiring. Theme Name yo‘q bo‘lsa — «Xato: Theme Name yo‘q»; Template yo‘q bo‘lsa — «Oddiy mavzu: NOM»; aks holda — «Child theme: NOM → TEMPLATE»." data-stdin="4\n/*\nTheme Name: KI Child\nTemplate: twentytwentyone\n*/">
+  <script type="text/plain" class="kod">
+n = int(input())
+nom = None
+shablon = None
+for i in range(n):
+    qator = input().strip().lstrip("*").strip()
+    # davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4\n/*\nTheme Name: KI Child\nTemplate: twentytwentyone\n*/","out":"Child theme: KI Child → twentytwentyone"},{"in":"3\n/*\nTheme Name: Fakultet\n*/","out":"Oddiy mavzu: Fakultet"},{"in":"3\n/*\n * Template: astra\n */","out":"Xato: Theme Name yo‘q"},{"in":"5\n/*\n * Theme Name:   Kofe Child  \n * Description: test\n * Template:astra\n */","out":"Child theme: Kofe Child → astra","nom":"bo‘sh joylar va yulduzchalar"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+nom = None
+shablon = None
+for i in range(n):
+    qator = input().strip().lstrip("*").strip()
+    if qator.startswith("Theme Name:"):
+        nom = qator[len("Theme Name:"):].strip()
+    elif qator.startswith("Template:"):
+        shablon = qator[len("Template:"):].strip()
+if nom is None:
+    print("Xato: Theme Name yo‘q")
+elif shablon is None:
+    print("Oddiy mavzu: " + nom)
+else:
+    print("Child theme: " + nom + " → " + shablon)
+  </script></div>
+
+  <div class="w-web" data-title="7. single.php ga «o‘qish vaqti» qo‘shing" data-height="240" data-desc="Child’dagi single.php ga yangi blok qo‘shildi deb tasavvur qiling. JS bilan maqola (.entry-content) so‘zlarini sanang va daqiqada 200 so‘z tezlikda o‘qish vaqtini yuqoriga yaxlitlab, .reading-time ga «O‘qish vaqti: N daqiqa» deb yozing.">
+  <script type="text/plain" class="html">
+<article>
+  <h2 class="entry-title">Fakultetda IT-hakaton</h2>
+  <p class="reading-time"></p>
+  <div class="entry-content"></div>
+</article>
+  </script>
+  <script type="text/plain" class="css">
+body{font-family:system-ui;padding:10px}
+.reading-time{color:#3858E9;font-weight:700}
+.entry-content{max-height:90px;overflow:auto;color:#555}
+  </script>
+  <script type="text/plain" class="js">
+// Maqola matni (450 so'z) - "the_content()" natijasi
+document.querySelector(".entry-content").textContent = "hakaton ".repeat(450).trim();
+
+// VAZIFA: so'zlarni sanang, Math.ceil(sozlar / 200) daqiqa,
+// .reading-time ga "O'qish vaqti: 3 daqiqa" ko'rinishida yozing
+  </script>
+  <script type="application/json" class="talablar">[{"js":"return document.querySelector('.reading-time').textContent.trim().replace(/[‘’ʻ`]/g,\"'\")===\"O'qish vaqti: 3 daqiqa\";","nom":"450 so‘z → «O‘qish vaqti: 3 daqiqa»"},{"js":"var c=document.querySelector('.entry-content').textContent.trim();return c.split(/\\s+/).length===450;","nom":"Maqola matni o‘zgartirilmagan"}]</script>
+  <script type="text/plain" class="yechim-js">
+document.querySelector(".entry-content").textContent = "hakaton ".repeat(450).trim();
+const matn = document.querySelector(".entry-content").textContent.trim();
+const sozlar = matn ? matn.split(/\s+/).length : 0;
+const daqiqa = Math.max(1, Math.ceil(sozlar / 200));
+document.querySelector(".reading-time").textContent = "O'qish vaqti: " + daqiqa + " daqiqa";
+  </script></div>
+  <p>Haqiqiy WordPress’da xuddi shu hisob PHP’da yoziladi: <code>$soz = str_word_count( wp_strip_all_tags( get_the_content() ) ); $daq = max( 1, ceil( $soz / 200 ) );</code> — va natija child’ning <code>single.php</code> (yoki <code>template-parts/content/content-single.php</code>) faylida chiqariladi. Diqqat: <code>str_word_count()</code> lotin bo‘lmagan harflarni noto‘g‘ri sanashi mumkin, kirill matnlar uchun <code>preg_split()</code> ishonchliroq.</p>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Belgi</th><th>Sabab</th><th>Tuzatish</th></tr></thead><tbody>
+    <tr><td>«Buzilgan mavzular: asosiy mavzu topilmadi»</td><td>Template’da papka nomi xato yoki ota mavzu o‘rnatilmagan</td><td><code>Template: twentytwentyone</code>; ota mavzuni o‘rnating</td></tr>
+    <tr><td>Child faol, lekin uslublar o‘zgarmadi</td><td>Child style.css ulanmagan yoki brauzer keshi</td><td><code>wp_enqueue_style( …, get_stylesheet_uri() )</code>; Ctrl+F5</td></tr>
+    <tr><td>Sayt ota uslubisiz «yalang‘och» chiqdi</td><td>Ota mavzu uslubni <code>get_stylesheet_uri()</code> bilan ulaydi — endi u child’ni ko‘rsatadi</td><td>Ota style.css ni <code>get_template_directory_uri()</code> bilan o‘zingiz ulang</td></tr>
+    <tr><td>Fatal error: Cannot redeclare</td><td>Child’da ota funksiyasi bilan bir xil nom</td><td>O‘z prefiksingiz (<code>ki_</code>); faqat pluggable funksiyalarni qayta yozing</td></tr>
+    <tr><td>Child CSS «ishlamaydi»</td><td>Ota selektori kuchliroq (id, ko‘p sinf)</td><td>DevTools’da g‘olib qoidani toping va kuchi teng/katta selektor yozing</td></tr>
+    <tr><td>Admin bar yo‘qoldi, slayder ishlamayapti</td><td>Almashtirilgan footer.php da <code>wp_footer()</code> yo‘q</td><td>Chaqiruvni qaytaring</td></tr>
+    <tr><td>Child’da rasm yo‘li noto‘g‘ri</td><td><code>get_template_directory_uri()</code> ota papkani ko‘rsatadi</td><td>Child resurslari uchun <code>get_stylesheet_directory_uri()</code></td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: «Fakultet» child theme’ining yakuniy ko‘rinishi</h3>
+    <p>Ota mavzu uslubiga tegmasdan, faqat child qismida ishlang: sarlavha foni <b>#3858E9</b> va sayt nomi oq; menyu havolalari katta harfli; footer’da «© 2026 ADU» matni (HTML yorlig‘ida); 600px dan tor ekranda yon panel (<code>.widget-area</code>) yashirilsin; JS bilan <code>.reading-time</code> ga o‘qish vaqti (200 so‘z/daqiqa, yuqoriga yaxlitlash). <span class="xp">+50 XP</span></p>
+    <div class="w-web" data-title="Boss: child theme" data-height="320">
+    <script type="text/plain" class="html">
+<header id="masthead" class="site-header">
+  <p class="site-title"><a href="#">Fakultet</a></p>
+  <nav class="primary-navigation"><a href="#">Yangiliklar</a> <a href="#">Kafedralar</a> <a href="#">Aloqa</a></nav>
+</header>
+<div class="layout">
+  <main><article><h2>Ochiq eshiklar kuni</h2><p class="reading-time"></p><div class="entry-content"></div></article></main>
+  <aside class="widget-area">E'lonlar</aside>
+</div>
+<footer class="site-footer"><div class="site-info">Proudly powered by WordPress.</div></footer>
+    </script>
+    <script type="text/plain" class="css">
+/* ===== OTA MAVZU - o'zgartirmang ===== */
+body{margin:0;font-family:Georgia,serif;background:#d1e4dd}
+#masthead{padding:14px 18px;display:flex;justify-content:space-between;align-items:center}
+#masthead .site-title{margin:0}
+#masthead .site-title a{color:#28303d;text-decoration:none}
+.primary-navigation a{color:#28303d}
+.layout{display:flex;gap:12px;padding:12px 18px}
+main{flex:1}
+.widget-area{width:160px;background:#fff;padding:10px}
+.site-footer{padding:12px 18px;border-top:2px solid #28303d}
+
+/* ===== CHILD ===== */
+    </script>
+    <script type="text/plain" class="js">
+document.querySelector(".entry-content").textContent = "ochiq eshiklar ".repeat(310).trim();
+// o'qish vaqtini hisoblang
+    </script>
+    <script type="application/json" class="talablar">[{"js":"return getComputedStyle(document.querySelector('#masthead')).backgroundColor==='rgb(56, 88, 233)';","nom":"Sarlavha foni #3858E9"},{"js":"return getComputedStyle(document.querySelector('#masthead .site-title a')).color==='rgb(255, 255, 255)';","nom":"Sayt nomi oq"},{"js":"var a=document.querySelectorAll('.primary-navigation a');return a.length===3&&getComputedStyle(a[0]).textTransform==='uppercase';","nom":"Menyu havolalari katta harfli"},{"js":"var t=document.querySelector('.site-info').textContent;return /2026/.test(t)&&/ADU/.test(t)&&t.indexOf('Proudly')<0;","nom":"Footer: © 2026 ADU"},{"js":"for(var i=0;i<document.styleSheets.length;i++){var r=document.styleSheets[i].cssRules;for(var j=0;j<r.length;j++){if(r[j].media&&/max-width:\\s*600px/.test(r[j].media.mediaText)&&/widget-area/.test(r[j].cssText)&&/display:\\s*none/.test(r[j].cssText))return true;}}return false;","nom":"@media (max-width: 600px) da .widget-area yashirin"},{"js":"return document.querySelector('.reading-time').textContent.indexOf('4')>=0;","nom":"620 so‘z → 4 daqiqa ko‘rsatilgan"}]</script>
+    <script type="text/plain" class="yechim-html">
+<header id="masthead" class="site-header">
+  <p class="site-title"><a href="#">Fakultet</a></p>
+  <nav class="primary-navigation"><a href="#">Yangiliklar</a> <a href="#">Kafedralar</a> <a href="#">Aloqa</a></nav>
+</header>
+<div class="layout">
+  <main><article><h2>Ochiq eshiklar kuni</h2><p class="reading-time"></p><div class="entry-content"></div></article></main>
+  <aside class="widget-area">E'lonlar</aside>
+</div>
+<footer class="site-footer"><div class="site-info">&copy; 2026 ADU Kompyuter injiniringi kafedrasi</div></footer>
+    </script>
+    <script type="text/plain" class="yechim-css">
+/* ===== OTA MAVZU - o'zgartirmang ===== */
+body{margin:0;font-family:Georgia,serif;background:#d1e4dd}
+#masthead{padding:14px 18px;display:flex;justify-content:space-between;align-items:center}
+#masthead .site-title{margin:0}
+#masthead .site-title a{color:#28303d;text-decoration:none}
+.primary-navigation a{color:#28303d}
+.layout{display:flex;gap:12px;padding:12px 18px}
+main{flex:1}
+.widget-area{width:160px;background:#fff;padding:10px}
+.site-footer{padding:12px 18px;border-top:2px solid #28303d}
+
+/* ===== CHILD ===== */
+#masthead{background:#3858E9}
+#masthead .site-title a{color:#fff}
+.primary-navigation a{color:#fff;text-transform:uppercase;margin-left:10px}
+@media (max-width: 600px){ .widget-area{display:none} }
+    </script>
+    <script type="text/plain" class="yechim-js">
+document.querySelector(".entry-content").textContent = "ochiq eshiklar ".repeat(310).trim();
+const n = document.querySelector(".entry-content").textContent.trim().split(/\s+/).length;
+document.querySelector(".reading-time").textContent = "O'qish vaqti: " + Math.ceil(n / 200) + " daqiqa";
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Child theme uchun yagona majburiy fayl qaysi?","o":["style.css (Template maydoni bilan)","functions.php","index.php","screenshot.png"],"a":0,"e":"Qolgan barcha fayllar ota mavzudan olinadi."},
+   {"q":"Ota mavzu papkasi <code>astra</code>, nomi «Astra». Child’dagi to‘g‘ri yozuv?","o":["<code>Template: astra</code>","<code>Template: Astra</code>","<code>Theme Name: astra</code>","<code>Parent: astra</code>"],"a":0,"e":"Template — papka nomi, harfma-harf."},
+   {"q":"Child va ota mavzularning functions.php fayllari qaysi tartibda yuklanadi?","o":["Avval child, keyin ota","Avval ota, keyin child","Faqat child","Faqat ota"],"a":0,"e":"Shuning uchun child pluggable funksiyalarni oldindan e’lon qila oladi."},
+   {"q":"Child’dagi rasmni chiqarish uchun to‘g‘ri yo‘l funksiyasi?","o":["get_stylesheet_directory_uri()","get_template_directory_uri()","home_url()","plugins_url()"],"a":0,"e":"stylesheet — faol (child) mavzu; template — ota."},
+   {"q":"Child’da faqat <code>index.php</code> bor, ota’da <code>single.php</code> bor. Bitta yozuv ochilganda nima ishlaydi?","o":["Ota mavzuning single.php","Child’ning index.php","404 sahifa","Ikkalasi"],"a":0,"e":"Har bir nomzod nomi uchun avval child, keyin ota tekshiriladi: single.php ota’da topiladi, index.php gacha navbat kelmaydi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Child theme nima va u nima uchun kerak?</summary><p>Ota mavzudan meros oluvchi, faqat o‘zgartirilgan fayllarni saqlaydigan mavzu. Ota mavzu yangilanganda moslashtirishlar yo‘qolmaydi.</p></details>
+    <details class="qa"><summary>Child theme’ning style.css sarlavhasida qaysi maydonlar majburiy?</summary><p><code>Theme Name</code> va <code>Template</code> (ota mavzu papkasining nomi).</p></details>
+    <details class="qa"><summary>Child uslubini qanday ulaysiz va nega bog‘liqlik (dependency) beriladi?</summary><p><code>wp_enqueue_scripts</code> hook’ida <code>wp_enqueue_style( 'handle', get_stylesheet_uri(), array( 'ota-handle' ) )</code>. Bog‘liqlik child uslubi ota uslubidan keyin yuklanishini kafolatlaydi.</p></details>
+    <details class="qa"><summary>Ota mavzudagi footer.php ni qanday almashtirasiz?</summary><p>Faylni child papkasiga nusxalab, kerakli qismini o‘zgartirasiz. WordPress avval child’dagi faylni topadi.</p></details>
+    <details class="qa"><summary>functions.php fayllari qaysi tartibda yuklanadi va bu nimaga ta’sir qiladi?</summary><p>Avval child, keyin ota. Child ota’ning pluggable funksiyalarini almashtira oladi; bir xil nomli oddiy funksiya «Cannot redeclare» xatosiga olib keladi.</p></details>
+    <details class="qa"><summary>get_template_directory_uri() va get_stylesheet_directory_uri() farqi?</summary><p>Birinchisi doim ota mavzu papkasi manzili, ikkinchisi faol (child) mavzu papkasi manzili.</p></details>
+    <details class="qa"><summary>Child CSS qoidasi ishlamasa, nimani tekshirasiz?</summary><p>Child style.css ulanganini (Network), brauzer keshini va DevTools’da qaysi qoida g‘olib ekanini (selektor kuchi).</p></details>
+    <details class="qa"><summary>Shablonni almashtirganda qaysi chaqiruvlarni saqlash shart?</summary><p><code>wp_head()</code>, <code>wp_body_open()</code>, <code>wp_footer()</code>, shuningdek <code>body_class()</code> va <code>get_header()</code>/<code>get_footer()</code>.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Mavzu (theme) ishlab chiqish: PHP, CSS, JavaScript integratsiyasi»</b> (6 soat). Variantingizdagi ota mavzu uchun child theme yarating va unda PHP (shablon fayl), CSS (uslub) va JavaScript (kichik interaktiv imkoniyat) ni birlashtiring.</p>
+  <ol class="num-list">
+    <li>Child papkasi, <code>style.css</code> (to‘liq sarlavha), <code>functions.php</code> (child uslubi va JS fayl <code>wp_enqueue_script()</code> bilan).</li>
+    <li>Variantdagi shablon faylni almashtiring va o‘zgarishni izohlang.</li>
+    <li>JS imkoniyat: o‘qish vaqti, «tepaga qaytish» tugmasi yoki mobil menyu — variantga ko‘ra.</li>
+    <li>Ota mavzuni yangilab (yoki qayta o‘rnatib) o‘zgarishlar saqlanganini isbotlang.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Twenty Twenty-One → footer.php: kafedra manzili va telefon; JS: «tepaga qaytish» tugmasi.","Twenty Twenty-One → single.php (yoki content-single): muallif bloki; JS: o‘qish vaqti.","Astra → footer: ijtimoiy tarmoq havolalari; CSS: brend rangi; JS: mobil menyu animatsiyasi.","Twenty Twenty-One → header.php: e’lon chizig‘i (top bar); JS: uni yopish tugmasi.","GeneratePress → 404 sahifa: hazil matn va qidiruv; JS: tasodifiy maslahat ko‘rsatish.","Twenty Twenty-One → archive.php: kartalar to‘ri (grid); JS: «ko‘proq yuklash» tugmasi (statik).","Twenty Twenty-Four (blokli) → theme.json da ranglar palitrasi; parts/footer.html almashtirish.","Twenty Twenty-One → page.php: chop etish (print) tugmasi; CSS: @media print uslubi.","Astra → single: ulashish tugmalari (Telegram, Facebook); JS: havolani nusxalash.","Twenty Twenty-One → footer.php: ish vaqti jadvali; JS: hozir ochiq/yopiq holatini ko‘rsatish.","Twenty Twenty-Four (blokli) → templates/single.html: sana va kategoriya bloklari tartibini o‘zgartirish.","Twenty Twenty-One → search.php: natijalar soni; JS: qidiruv so‘zini natijalarda ajratib ko‘rsatish."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Child theme faollashadi, sarlavha to‘g‘ri, uslub va JS wp_enqueue bilan ulangan</td><td>2</td></tr>
+    <tr><td>Shablon fayl to‘g‘ri almashtirilgan, wp_head/wp_footer saqlangan</td><td>1</td></tr>
+    <tr><td>JS imkoniyat ishlaydi, kod izohlangan</td><td>1</td></tr>
+    <tr><td>Yangilanish sinovi va hisobot ekran rasmlari bilan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Nega child?</b>O‘zgarishlar alohida papkada — ota mavzu bemalol yangilanadi.</div>
+    <div><b>Minimum</b>style.css: Theme Name + Template (ota papka nomi).</div>
+    <div><b>Uslub ulash</b>wp_enqueue_style( handle, get_stylesheet_uri(), [ota-handle] ).</div>
+    <div><b>Shablon almashtirish</b>Faylni child’ga nusxalang — avval child, keyin ota tekshiriladi.</div>
+    <div><b>functions.php</b>Ikkalasi yuklanadi: avval child; bir xil nom — Cannot redeclare.</div>
+    <div><b>Yo‘llar</b>stylesheet — faol (child), template — ota.</div>
+    <div><b>Kaskad</b>Child CSS keyin yuklanadi; ota selektori kuchli bo‘lsa — teng kuchli selektor yozing.</div>
+  </div>
+</section>

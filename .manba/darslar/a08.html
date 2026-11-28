@@ -1,0 +1,582 @@
+<!--meta
+{
+  "lead": "Kafedra saytidagi «O‘qituvchilar» sahifasi oddiy matn emas, balki rasmli kartalar to‘ri bo‘lishi kerak; «Ochiq eshiklar kuni» sahifasi esa menyusiz, katta tugmali «landing» ko‘rinishida. Boshqa sahifalar odatdagidek qolsin. Bunday vazifa uchun WordPress’da <b>maxsus sahifa shablonlari</b> (page templates) bor. Bugun ularni child theme ichida yaratasiz, muharrirda tanlaysiz, WP_Query bilan ma’lumot chiqarasiz va ierarxiya bo‘yicha avtomatik ishlaydigan <code>page-{slug}.php</code> bilan solishtirasiz.",
+  "goals": [
+    "Template Name sarlavhasi bilan maxsus sahifa shablonini yarata va muharrirda tanlay olasiz",
+    "Template Post Type yordamida shablonni yozuvlar (post) va maxsus turlar uchun ham ochib bera olasiz",
+    "maxsus shablon va page-{slug}.php / page-{id}.php fayllarining farqini va qaysi biri ustun ekanini tushuntira olasiz",
+    "shablon ichida qo‘shimcha WP_Query yozib, wp_reset_postdata() bilan asosiy so‘rovni tiklay olasiz",
+    "header/footer’siz «landing» shablonida ham wp_head() va wp_footer() ni saqlash zarurligini bilasiz"
+  ],
+  "z": "Har sahifaga — o‘z libosi",
+  "pyto": "Maxsus shablonni ota mavzuga emas, <b>child theme</b>ga yozing (7-laboratoriya). Fayllarni <code>page-templates/</code> papkasiga yig‘ish qulay — WordPress mavzu ildizi va undan bir daraja pastdagi papkalarni ko‘rib chiqadi."
+}
+-->
+<div class="hook"><b class="q">Bitta saytda sahifalar nega har xil ko‘rinishi mumkin?</b><p>Universitet saytini oching: «Yangiliklar» — ro‘yxat, «Rektorat» — rasmli kartalar, «Qabul-2026» — katta sanoq soati va «Hujjat topshirish» tugmasi bor reklama sahifasi. Ularning hammasi WordPress’da oddiy <b>Sahifa</b> (page) bo‘lishi mumkin — farqi faqat tanlangan <b>shablonda</b>. Muharrir sahifani yaratadi va o‘ng paneldan «Shablon: Landing» ni tanlaydi. Dasturchi esa bu shablonni bir marta yozib qo‘yadi.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lug‘at">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Sahifa shabloni (page template)","d":"Muharrirda tanlanadigan maxsus shablon fayl. Faylning boshida <code>Template Name:</code> izohi bo‘ladi."},
+   {"t":"Template Name","d":"Shablonning muharrirdagi ro‘yxatda ko‘rinadigan nomi: <code>Template Name: O‘qituvchilar ro‘yxati</code>."},
+   {"t":"Template Post Type","d":"Shablon qaysi turlar uchun ochiq: <code>Template Post Type: post, page, oqituvchi</code>. Yozilmasa — faqat sahifalar uchun. WordPress 4.7 dan."},
+   {"t":"page-{slug}.php","d":"Ierarxiya bo‘yicha <b>avtomatik</b> ishlaydigan fayl: masalan, <code>page-aloqa.php</code> faqat slug’i «aloqa» bo‘lgan sahifaga. Muharrirda tanlanmaydi."},
+   {"t":"WP_Query","d":"Ma’lumotlar bazasidan istalgan yozuvlarni olish uchun sinf: <code>new WP_Query( [ 'post_type' =&gt; 'oqituvchi' ] )</code>."},
+   {"t":"wp_reset_postdata()","d":"Qo‘shimcha WP_Query siklidan keyin global <code>$post</code> ni asosiy so‘rovga qaytaradi. Unutilsa, sahifaning qolgan qismi «begona» yozuv ma’lumotini ko‘rsatadi."},
+   {"t":"get_post_meta()","d":"Yozuvning qo‘shimcha maydonini (meta) o‘qish: <code>get_post_meta( $id, 'lavozim', true )</code>."},
+   {"t":"customTemplates","d":"Blokli mavzularda <code>theme.json</code> dagi bo‘lim: <code>templates/</code> papkasidagi qo‘shimcha shablonlarni nomi va post turlari bilan e’lon qiladi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Ish maqsadi</h4><p style="margin:0">Child theme’da maxsus sahifa shablonlarini (ro‘yxat sahifasi va «landing») yaratish, ularni muharrirda sahifaga biriktirish, shablon ichida WP_Query bilan ma’lumot chiqarish hamda ierarxiya fayllari (page-{slug}.php) bilan farqini amalda ko‘rish.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Jihozlar va dasturlar</h4><p style="margin:0">LocalWP yoki XAMPP’dagi WordPress; 7-laboratoriyada yaratilgan <code>twentytwentyone-child</code>; VS Code; brauzer va DevTools; shu sahifadagi «Shablon ustaxonasi» simulyatori va jonli muharrirlar.</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="steps">
+    <li><div class="st-title">Tayyorgarlik</div><p>Child theme faol ekanini tekshiring. Kamida 4 ta yozuv yarating va ularni «O‘qituvchilar» kategoriyasiga qo‘shing (yoki 4-laboratoriyadagi <code>oqituvchi</code> post turidan foydalaning). Har biriga «lavozim» nomli maxsus maydon (Custom Fields) qo‘shing.</p></li>
+    <li><div class="st-title">Simulyator</div><p>«Shablon ustaxonasi»da 5 ta missiyani bajaring.</p></li>
+    <li><div class="st-title">Haqiqiy shablonlar</div><p>Namunaviy topshiriq bo‘yicha ikki shablonni child theme’da yarating va sahifalarga biriktiring.</p></li>
+    <li><div class="st-title">Mustaqil topshiriqlar va Boss level</div><p>7 ta topshiriq (avtomatik tekshiriladi) va «Ochiq eshiklar kuni» landing’i.</p></li>
+    <li><div class="st-title">Hisobot</div><p>Quyidagi shaklda tayyorlab, Discord’dagi dars postiga yuboring.</p></li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul: F.I.Sh., guruh, laboratoriya ishi nomi va sanasi</li>
+    <li data-pts="1">Child theme fayllar daraxti (<code>page-templates/</code> bilan) va har bir shablonning sarlavha (header) qismi</li>
+    <li data-pts="1">Muharrirdagi «Shablon» tanlovi ochilgan holat ekran rasmi</li>
+    <li data-pts="1">«O‘qituvchilar» va «Landing» sahifalarining saytdagi ko‘rinishi (kompyuter va telefon kengligida)</li>
+    <li data-pts="1">Simulyator va topshiriqlar natijalari + maxsus shablon va page-{slug}.php farqi haqida 3–5 gaplik xulosa</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="table-wrap"><div class="cap">8.1-jadval. Sahifaga alohida ko‘rinish berishning ikki yo‘li</div>
+  <table><thead><tr><th>Jihat</th><th>Maxsus shablon (Template Name)</th><th>Ierarxiya fayli (page-{slug}.php)</th></tr></thead><tbody>
+    <tr><td>Qanday ulanadi</td><td>Muharrir o‘ng panelida <b>tanlaydi</b></td><td>Avtomatik — slug yoki ID mos kelsa</td></tr>
+    <tr><td>Nechta sahifaga</td><td>Istalgan sahifaga (va Template Post Type bo‘lsa — yozuvlarga)</td><td>Faqat bitta sahifaga</td></tr>
+    <tr><td>Kim boshqaradi</td><td>Kontent muharriri</td><td>Dasturchi (fayl nomi bilan)</td></tr>
+    <tr><td>Ierarxiyadagi o‘rni</td><td><b>Eng birinchi</b> tekshiriladi</td><td>Maxsus shablondan keyin</td></tr>
+    <tr><td>Xavf</td><td>—</td><td>Slug o‘zgarsa, shablon «uziladi»</td></tr>
+  </tbody></table></div>
+  <p>Sahifa uchun to‘liq tartib: <b>tanlangan maxsus shablon</b> → <code>page-{slug}.php</code> → <code>page-{id}.php</code> → <code>page.php</code> → <code>singular.php</code> → <code>index.php</code>. Tanlangan shablon fayli o‘chirilgan bo‘lsa, WordPress ierarxiyaning keyingi bosqichiga o‘tadi.</p>
+  <div class="callout warn"><span class="ct">Muhim</span><p>Fayl nomini <code>page-</code> bilan boshlamang (masalan, <code>page-oqituvchilar-shablon.php</code>), aks holda u tasodifan «oqituvchilar-shablon» slug’li sahifa uchun ierarxiya fayliga aylanishi mumkin. Tavsiya: <code>page-templates/tpl-oqituvchilar.php</code> yoki <code>template-oqituvchilar.php</code>.</p></div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"Template Name sarlavhasi bor fayl muharrirdagi shablonlar ro‘yxatida paydo bo‘ladi.","a":true,"e":"WordPress mavzu fayllarini skanerlab, shu izohni o‘qiydi."},
+   {"s":"<code>page-aloqa.php</code> ni muharrirda tanlash kerak.","a":false,"e":"U ierarxiya bo‘yicha avtomatik ishlaydi, ro‘yxatda ko‘rinmaydi."},
+   {"s":"Sahifaga maxsus shablon tanlangan bo‘lsa, u page-{slug}.php dan ustun turadi.","a":true,"e":"Tanlangan shablon ierarxiyada birinchi."},
+   {"s":"Template Post Type yozilmasa, shablon yozuvlar (post) uchun ham chiqadi.","a":false,"e":"Standart holatda faqat sahifalar uchun."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Maxsus shablon yaratish" data-sub="8-laboratoriya">
+  <h2>Maxsus shablon (template) yaratish (masalan, maxsus sahifa uchun)</h2>
+  <p class="lead-p">Avval simulyatorda shablon «hayot yo‘lini» ko‘ramiz: fayl → muharrirdagi ro‘yxat → sahifaga biriktirish → saytdagi natija.</p>
+
+  <h3>Simulyator: Shablon ustaxonasi</h3>
+  <p>Chapda child theme fayllari va muharrir. O‘ngda WordPress sahifa muharriri: hujjatni tanlang, «Shablon» ro‘yxatidan shablon tanlang va <b>Ko‘rish</b>ni bosing. Shablon faylni o‘zgartirgandan keyin <b>Saqlash</b>ni unutmang.</p>
+
+  <div class="card" id="a08-ws">
+    <style>
+      #a08-ws{padding:0;overflow:hidden}
+      #a08-ws .a08-g{display:grid;grid-template-columns:1fr 1fr;min-height:360px}
+      @media (max-width:800px){#a08-ws .a08-g{grid-template-columns:1fr}}
+      #a08-ws .a08-l{background:#1d2327;color:#dcdcde;display:flex;flex-direction:column;min-width:0}
+      #a08-ws .a08-files{padding:8px 10px;font:12.5px Consolas,"JetBrains Mono",monospace;border-bottom:1px solid #3c434a}
+      #a08-ws .a08-files .f{display:inline-block;padding:3px 8px;margin:2px 3px 2px 0;border-radius:4px;background:#2c3338;cursor:pointer}
+      #a08-ws .a08-files .f.sel{background:#2271b1;color:#fff}
+      #a08-ws .a08-files .f.ro{color:#a7aaad}
+      #a08-ws .a08-files input{padding:4px 6px;border-radius:4px;border:1px solid #50575e;background:#2c3338;color:#fff;font:12px Consolas,monospace;width:220px;max-width:60%}
+      #a08-ws button.a08-b{padding:4px 9px;border-radius:4px;border:1px solid #2271b1;background:#2271b1;color:#fff;font:600 12px -apple-system,"Segoe UI",sans-serif;cursor:pointer}
+      #a08-ws button.a08-b.ghost{background:transparent;color:#72aee6}
+      #a08-ws textarea{flex:1;min-height:250px;border:0;padding:10px 12px;font:12.5px/1.55 Consolas,"JetBrains Mono",monospace;background:#101517;color:#e2e8f0;resize:vertical;width:100%;box-sizing:border-box}
+      #a08-ws textarea[readonly]{color:#a7aaad}
+      #a08-ws .a08-r{background:#fff;color:#1e1e1e;font:13px/1.45 -apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;min-width:0}
+      #a08-ws .a08-top{display:flex;gap:8px;align-items:center;padding:8px 10px;border-bottom:1px solid #e0e0e0;flex-wrap:wrap}
+      #a08-ws .a08-top select{padding:4px 6px;border:1px solid #949494;border-radius:2px;font-size:13px}
+      #a08-ws .a08-doc{display:grid;grid-template-columns:1fr 170px;flex:1}
+      #a08-ws .a08-canvas{padding:14px 16px}
+      #a08-ws .a08-canvas h3{margin:0 0 6px;font:600 22px -apple-system,"Segoe UI",sans-serif}
+      #a08-ws .a08-side{border-left:1px solid #e0e0e0;padding:10px;background:#fafafa}
+      #a08-ws .a08-side label{display:block;font-weight:600;font-size:12px;text-transform:uppercase;color:#757575;margin-bottom:4px}
+      #a08-ws .a08-side select{width:100%;padding:4px;border:1px solid #949494;border-radius:2px}
+      #a08-ws .a08-prev{border-top:3px solid #3858E9;background:#f6f7fb;color:#1d2327;font:13px system-ui,sans-serif}
+      #a08-ws .a08-prev .bar{background:#1d2327;color:#fff;padding:5px 10px;font:12px Consolas,monospace}
+      #a08-ws .a08-site{padding:0 0 8px}
+      #a08-ws .a08-site header{background:#3858E9;color:#fff;padding:8px 12px;display:flex;justify-content:space-between}
+      #a08-ws .a08-site .lay{display:flex;gap:10px;padding:10px 12px}
+      #a08-ws .a08-site .lay > div:first-child{flex:1}
+      #a08-ws .a08-site aside{width:120px;background:#fff;border:1px solid #dcdcde;padding:6px;font-size:12px}
+      #a08-ws .a08-site footer{padding:6px 12px;color:#50575e;border-top:1px solid #dcdcde;font-size:12px}
+      #a08-ws .a08-site .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:8px}
+      #a08-ws .a08-site .t{background:#fff;border:1px solid #dcdcde;border-radius:8px;padding:8px;text-align:center;font-size:12px}
+      #a08-ws .a08-site .t i{display:block;width:42px;height:42px;border-radius:50%;margin:0 auto 4px;background:linear-gradient(135deg,#c7d2fe,#fed7aa)}
+      #a08-ws .a08-site .w{background:#fcf0f1;color:#b32d2e;padding:6px 12px;font-size:12px}
+      #a08-ws .a08-ms{padding:10px 14px;display:grid;gap:6px;background:var(--surface)}
+      #a08-ws .a08-m{padding:7px 10px;border-radius:9px;border:1px solid var(--line);font-size:.9rem;color:var(--text)}
+      #a08-ws .a08-m.ok{border-color:var(--ok);background:rgba(5,150,105,.08)}
+    </style>
+    <div class="a08-g">
+      <div class="a08-l">
+        <div class="a08-files"></div>
+        <textarea spellcheck="false"></textarea>
+        <div style="padding:6px 10px;display:flex;gap:6px;align-items:center;justify-content:space-between"><span class="a08-cur" style="font:12px Consolas,monospace;color:#a7aaad"></span><button type="button" class="a08-b a08-save">Saqlash</button></div>
+      </div>
+      <div class="a08-r">
+        <div class="a08-top"><b>Hujjat:</b><select class="a08-docsel"></select><button type="button" class="a08-b a08-view">Ko‘rish</button></div>
+        <div class="a08-doc"><div class="a08-canvas"></div><div class="a08-side"><label for="a08-tpl">Shablon</label><select id="a08-tpl"></select><p style="font-size:12px;color:#757575;margin:8px 0 0" class="a08-slug"></p></div></div>
+      </div>
+    </div>
+    <div class="a08-prev"></div>
+    <div class="a08-ms"></div>
+  </div>
+  <script>
+  (function(){
+    var W=document.getElementById('a08-ws'); if(!W) return;
+    var F={
+      'page.php':{ro:true,s:'<?php\n// Ota mavzudagi standart sahifa shabloni\nget_header();\nwhile ( have_posts() ) : the_post();\n    the_title( \'<h1>\', \'</h1>\' );\n    the_content();\nendwhile;\nget_sidebar();\nget_footer();'},
+      'single.php':{ro:true,s:'<?php\n// Ota mavzudagi yozuv shabloni\nget_header();\nwhile ( have_posts() ) : the_post(); the_title(); the_content(); endwhile;\nget_sidebar();\nget_footer();'}
+    };
+    var DOCS=[
+      {nom:'Sahifa: O‘qituvchilar',type:'page',slug:'oqituvchilar',id:12,title:'O‘qituvchilar',body:'Kafedramizning professor-o‘qituvchilari bilan tanishing.',tpl:''},
+      {nom:'Sahifa: Ochiq eshiklar kuni',type:'page',slug:'ochiq-eshiklar',id:15,title:'Ochiq eshiklar kuni',body:'25-aprel, soat 10:00. Laboratoriyalar va startap-loyihalar ko‘rgazmasi.',tpl:''},
+      {nom:'Sahifa: Aloqa',type:'page',slug:'aloqa',id:18,title:'Aloqa',body:'Manzil: Andijon sh., Universitet ko‘chasi.',tpl:''},
+      {nom:'Yozuv: IT-hakaton',type:'post',slug:'it-hakaton',id:31,title:'IT-hakaton yakunlandi',body:'12 jamoa 48 soat davomida loyihalar yaratdi.',tpl:''}
+    ];
+    var STARTER='<?php\n/*\n * Template Name: \n */\nget_header();\n?>\n<main>\n<?php while ( have_posts() ) : the_post();\n    the_title( \'<h1>\', \'</h1>\' );\n    the_content();\nendwhile; ?>\n</main>\n<?php get_footer(); ?>';
+    var cur='page.php', di=0, last={};
+    var files=W.querySelector('.a08-files'), ta=W.querySelector('textarea'), ds=W.querySelector('.a08-docsel'), ts=W.querySelector('#a08-tpl'), prev=W.querySelector('.a08-prev');
+    DOCS.forEach(function(d,i){ var o=document.createElement('option'); o.value=i; o.textContent=d.nom; ds.appendChild(o); });
+    function hdr(s){ var n=(s.match(/Template Name:\s*(.+)/)||[])[1]; n=n?n.trim():''; var t=(s.match(/Template Post Type:\s*(.+)/)||[])[1]; var types=t?t.split(',').map(function(x){return x.trim().toLowerCase();}).filter(Boolean):['page']; return {name:n,types:types}; }
+    function tpls(type){ var r=[]; Object.keys(F).forEach(function(f){ var h=hdr(F[f].s); if(h.name&&h.types.indexOf(type)>=0) r.push({f:f,name:h.name}); }); return r; }
+    function resolve(d){
+      if(d.tpl&&F[d.tpl]){ var h=hdr(F[d.tpl].s); if(h.name&&h.types.indexOf(d.type)>=0) return d.tpl; }
+      if(d.type==='page'){ var c=['page-'+d.slug+'.php','page-'+d.id+'.php','page.php']; for(var i=0;i<c.length;i++) if(F[c[i]]) return c[i]; }
+      return 'single.php';
+    }
+    function drawFiles(){
+      var h='<div style="color:#72aee6;margin-bottom:4px">twentytwentyone-child/</div>';
+      Object.keys(F).forEach(function(f){ h+='<span class="f'+(f===cur?' sel':'')+(F[f].ro?' ro':'')+'" data-f="'+f+'">'+f+(F[f].ro?' (ota)':'')+'</span>'; });
+      h+='<div style="margin-top:6px"><input class="a08-new" placeholder="page-templates/tpl-oqituvchilar.php"> <button type="button" class="a08-b ghost" data-mk="1">+ Fayl</button></div>';
+      files.innerHTML=h;
+      W.querySelector('.a08-cur').textContent=cur+(F[cur].ro?' — faqat o‘qish':'');
+    }
+    function openF(f){ cur=f; ta.value=F[f].s; ta.readOnly=!!F[f].ro; drawFiles(); }
+    function drawDoc(){
+      var d=DOCS[di]; var list=tpls(d.type);
+      ts.innerHTML='<option value="">Standart shablon</option>'+list.map(function(t){return '<option value="'+t.f+'"'+(d.tpl===t.f?' selected':'')+'>'+t.name.replace(/</g,'&lt;')+'</option>';}).join('');
+      if(d.tpl&&!list.some(function(t){return t.f===d.tpl;})) d.tpl='';
+      W.querySelector('.a08-canvas').innerHTML='<h3>'+d.title+'</h3><p>'+d.body+'</p>';
+      W.querySelector('.a08-slug').textContent='Slug: '+d.slug+' · ID: '+d.id+' · Tur: '+d.type;
+    }
+    function view(){
+      var d=DOCS[di], f=resolve(d), s=F[f].s;
+      var hH=/get_header\s*\(/.test(s), hF=/get_footer\s*\(/.test(s), wh=hH||/wp_head\s*\(/.test(s), wf=hF||/wp_footer\s*\(/.test(s);
+      var loop=/the_title\s*\(|the_content\s*\(/.test(s), q=/WP_Query/.test(s)&&/oqituvchi/.test(s), sb=/get_sidebar\s*\(/.test(s), reset=/wp_reset_postdata\s*\(/.test(s);
+      var o='<div class="bar">Ishlatilgan shablon: '+f+'</div><div class="a08-site">';
+      if(!wh) o+='<div class="w">wp_head() chaqirilmagan: mavzu CSS’i, plaginlar va admin bar yuklanmaydi!</div>';
+      if(hH) o+='<header><b>KI kafedrasi</b><span>Bosh sahifa · Kafedra · Aloqa</span></header>';
+      o+='<div class="lay"><div>';
+      if(loop) o+='<h3 style="margin:4px 0">'+d.title+'</h3><p style="margin:0 0 6px">'+d.body+'</p>';
+      if(q){ o+='<div class="grid">'+[['Abdullayev A.','Kafedra mudiri'],['Karimova M.','Dotsent'],['Rahimov S.','Katta o‘qituvchi'],['Yusupova D.','Assistent']].map(function(t){return '<div class="t"><i></i><b>'+t[0]+'</b><br>'+t[1]+'</div>';}).join('')+'</div>'; if(!reset) o+='<p class="w" style="margin-top:8px">wp_reset_postdata() yo‘q: pastdagi qismlar oxirgi o‘qituvchi ma’lumotini ko‘rsatishi mumkin.</p>'; }
+      if(!loop&&!q) o+='<p class="w">Sahifa bo‘sh: shablonda Loop (the_title / the_content) yoki so‘rov yo‘q.</p>';
+      o+='</div>'+(sb?'<aside>Yon panel: e’lonlar</aside>':'')+'</div>';
+      if(hF) o+='<footer>© 2026 ADU KI kafedrasi</footer>';
+      if(!wf) o+='<div class="w">wp_footer() chaqirilmagan: footer skriptlari yuklanmaydi!</div>';
+      o+='</div>';
+      prev.innerHTML=o;
+      last[di]={f:f,hH:hH,wh:wh,wf:wf,q:q,loop:loop,reset:reset};
+      check();
+    }
+    var M=[
+      {t:'Child’da <b>page-templates/</b> ichida yangi shablon fayl yarating, sarlavhasiga <code>Template Name: O‘qituvchilar ro‘yxati</code> yozing va saqlang — u «O‘qituvchilar» sahifasining Shablon ro‘yxatida paydo bo‘lsin.',f:function(){return Object.keys(F).some(function(f){return /^page-templates\/.+\.php$/.test(f)&&/qituvchilar/i.test(hdr(F[f].s).name);});}},
+      {t:'Shablonga WP_Query qo‘shing (<code>\'post_type\' =&gt; \'oqituvchi\'</code>) va <code>wp_reset_postdata()</code> ni unutmang. «O‘qituvchilar» sahifasiga biriktirib, <b>Ko‘rish</b> — o‘qituvchilar to‘ri ogohlantirishsiz chiqsin.',f:function(){var r=last[0];return r&&r.q&&r.reset&&r.f!=='page.php';}},
+      {t:'Shu shablon yozuvlar uchun ham chiqsin: <code>Template Post Type: post, page</code> qo‘shing va uni «IT-hakaton» yozuviga biriktirib ko‘ring.',f:function(){var r=last[3];return r&&r.f!=='single.php';}},
+      {t:'«Ochiq eshiklar kuni» uchun <b>landing</b> shabloni: get_header()/get_footer() yo‘q (menyusiz), lekin <code>wp_head()</code> va <code>wp_footer()</code> bor. Biriktirib, ko‘ring.',f:function(){var r=last[1];return r&&!r.hH&&r.wh&&r.wf&&r.loop;}},
+      {t:'Ierarxiya: «Aloqa» sahifasi <b>Standart shablon</b>da qolgan holda <code>page-aloqa.php</code> fayli ishlatilsin.',f:function(){var r=last[2];return r&&r.f==='page-aloqa.php'&&!DOCS[2].tpl;}}
+    ];
+    var done=M.map(function(){return false;});
+    function check(){ var ms=W.querySelector('.a08-ms'); ms.innerHTML=''; M.forEach(function(m,i){ if(!done[i]&&m.f()) done[i]=true; var e=document.createElement('div'); e.className='a08-m'+(done[i]?' ok':''); e.innerHTML=(done[i]?':ik-ok: ':':ik-maqsad: ')+(i+1)+'. '+m.t; ms.appendChild(e); }); var e2=document.createElement('div'); e2.className='a08-m'; e2.innerHTML='Bajarildi: <b>'+done.filter(Boolean).length+' / 5</b>'; ms.appendChild(e2); }
+    files.addEventListener('click',function(e){
+      var t=e.target.closest('[data-f],[data-mk]'); if(!t) return;
+      if(t.dataset.f){ openF(t.dataset.f); return; }
+      var n=files.querySelector('.a08-new').value.trim();
+      if(!/^([a-z0-9-]+\/)?[a-z0-9-]+\.php$/.test(n)){ alert('Fayl nomi: kichik lotin harflari, raqam va «-», .php bilan tugasin (masalan, page-templates/tpl-landing.php).'); return; }
+      if(F[n]){ openF(n); return; }
+      F[n]={s:/^page-/.test(n.split('/').pop())?'<?php\nget_header();\nwhile ( have_posts() ) : the_post(); the_title( \'<h1>\', \'</h1>\' ); the_content(); endwhile;\nget_footer();':STARTER}; openF(n); drawDoc();
+    });
+    W.querySelector('.a08-save').onclick=function(){ if(F[cur].ro) return; F[cur].s=ta.value; drawDoc(); prev.innerHTML='<div class="bar">Saqlandi. Hujjatni tanlab, «Ko‘rish»ni bosing.</div>'; check(); };
+    ds.onchange=function(){ di=+ds.value; drawDoc(); };
+    ts.onchange=function(){ DOCS[di].tpl=ts.value; };
+    W.querySelector('.a08-view').onclick=view;
+    openF('page.php'); drawDoc(); check();
+  })();
+  </script>
+
+  <h3>Namunaviy topshiriq 1. «O‘qituvchilar ro‘yxati» shabloni</h3>
+  <ol class="steps">
+    <li><div class="st-title">Papka va fayl</div><p>Child theme ichida <code>page-templates/</code> papkasini va unda <code>tpl-oqituvchilar.php</code> faylini yarating.</p></li>
+    <li><div class="st-title">Sarlavha va kod</div><p>Quyidagi kodni yozing. Agar sizda <code>oqituvchi</code> post turi bo‘lmasa, <code>'post_type' =&gt; 'post', 'category_name' =&gt; 'oqituvchilar'</code> ishlating.</p>
+  <pre class="code"><span class="code-cap">twentytwentyone-child/page-templates/tpl-oqituvchilar.php</span><span class="tk">&lt;?php</span>
+<span class="tc">/**
+ * Template Name: O‘qituvchilar ro‘yxati
+ * Template Post Type: page
+ */</span>
+get_header(); <span class="tk">?&gt;</span>
+&lt;main class="ki-oqituvchilar"&gt;
+  <span class="tk">&lt;?php</span> <span class="tk">while</span> ( have_posts() ) : the_post(); <span class="tk">?&gt;</span>
+    <span class="tk">&lt;?php</span> the_title( <span class="ts">'&lt;h1&gt;'</span>, <span class="ts">'&lt;/h1&gt;'</span> ); <span class="tk">?&gt;</span>
+    &lt;div class="kirish"&gt;<span class="tk">&lt;?php</span> the_content(); <span class="tk">?&gt;</span>&lt;/div&gt;
+  <span class="tk">&lt;?php</span> <span class="tk">endwhile</span>; <span class="tk">?&gt;</span>
+
+  <span class="tk">&lt;?php</span>
+  $q = <span class="tk">new</span> WP_Query( [
+      <span class="ts">'post_type'</span>      =&gt; <span class="ts">'oqituvchi'</span>,
+      <span class="ts">'posts_per_page'</span> =&gt; <span class="tn">12</span>,
+      <span class="ts">'orderby'</span>        =&gt; <span class="ts">'title'</span>,
+      <span class="ts">'order'</span>          =&gt; <span class="ts">'ASC'</span>,
+  ] );
+  <span class="tk">if</span> ( $q-&gt;have_posts() ) : <span class="tk">?&gt;</span>
+    &lt;div class="ki-grid"&gt;
+    <span class="tk">&lt;?php</span> <span class="tk">while</span> ( $q-&gt;have_posts() ) : $q-&gt;the_post(); <span class="tk">?&gt;</span>
+      &lt;article class="ki-karta"&gt;
+        <span class="tk">&lt;?php</span> the_post_thumbnail( <span class="ts">'medium'</span> ); <span class="tk">?&gt;</span>
+        &lt;h3&gt;<span class="tk">&lt;?php</span> the_title(); <span class="tk">?&gt;</span>&lt;/h3&gt;
+        &lt;p&gt;<span class="tk">&lt;?php</span> <span class="tb">echo</span> esc_html( get_post_meta( get_the_ID(), <span class="ts">'lavozim'</span>, <span class="tk">true</span> ) ); <span class="tk">?&gt;</span>&lt;/p&gt;
+      &lt;/article&gt;
+    <span class="tk">&lt;?php</span> <span class="tk">endwhile</span>; <span class="tk">?&gt;</span>
+    &lt;/div&gt;
+  <span class="tk">&lt;?php</span> wp_reset_postdata(); <span class="tk">endif</span>; <span class="tk">?&gt;</span>
+&lt;/main&gt;
+<span class="tk">&lt;?php</span> get_footer();</pre></li>
+    <li><div class="st-title">Uslub</div><p>Child <code>style.css</code> ga to‘r uslubini qo‘shing: <code>.ki-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}</code>.</p></li>
+    <li><div class="st-title">Sahifaga biriktirish</div><p><b>Sahifalar → Yangi qo‘shish</b>: sarlavha «O‘qituvchilar», qisqa kirish matni. O‘ng paneldagi <b>Sahifa</b> yorlig‘ida «Shablon» bandini bosib, «O‘qituvchilar ro‘yxati»ni tanlang → Nashr qilish.</p></li>
+    <li><div class="st-title">Tekshirish</div><p>Sahifani oching: kartalar alfavit tartibida. F12 → Elements’da <code>&lt;body&gt;</code> sinflari orasida <code>page-template-page-templates</code>… kabi sinf borligini toping — CSS’ni faqat shu shablonga yo‘naltirish uchun qulay.</p></li>
+  </ol>
+
+  <h3>Namunaviy topshiriq 2. Menyusiz «Landing» shabloni</h3>
+  <p>Landing sahifada sarlavha menyusi va yon panel chalg‘itadi. Lekin <code>get_header()</code> ni olib tashlaganda <b>HTML skeleti va <code>wp_head()</code></b> ham ketib qoladi — ularni o‘zingiz yozasiz:</p>
+  <pre class="code"><span class="code-cap">page-templates/tpl-landing.php</span><span class="tk">&lt;?php</span>
+<span class="tc">/**
+ * Template Name: Landing (menyusiz)
+ */</span>
+<span class="tk">?&gt;</span>&lt;!doctype html&gt;
+&lt;html <span class="tk">&lt;?php</span> language_attributes(); <span class="tk">?&gt;</span>&gt;
+&lt;head&gt;
+  &lt;meta charset="<span class="tk">&lt;?php</span> bloginfo( <span class="ts">'charset'</span> ); <span class="tk">?&gt;</span>"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  <span class="tk">&lt;?php</span> wp_head(); <span class="tk">?&gt;</span>
+&lt;/head&gt;
+&lt;body <span class="tk">&lt;?php</span> body_class( <span class="ts">'ki-landing'</span> ); <span class="tk">?&gt;</span>&gt;
+<span class="tk">&lt;?php</span> wp_body_open(); <span class="tk">?&gt;</span>
+&lt;main&gt;
+  <span class="tk">&lt;?php</span> <span class="tk">while</span> ( have_posts() ) : the_post(); the_content(); <span class="tk">endwhile</span>; <span class="tk">?&gt;</span>
+&lt;/main&gt;
+<span class="tk">&lt;?php</span> wp_footer(); <span class="tk">?&gt;</span>
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+  <div class="callout info"><span class="ct">Blokli mavzularda</span><p>Blokli mavzuda maxsus shablon — <code>templates/landing.html</code> fayli va <code>theme.json</code> dagi yozuv: <code>"customTemplates": [ { "name": "landing", "title": "Landing", "postTypes": [ "page" ] } ]</code>. Yoki Sayt muharririda «Shablonlar → Yangi shablon qo‘shish» orqali vizual yaratiladi.</p></div>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"Ikki shablon to‘qnashuvi","task":"<p>«Aloqa» (slug: aloqa) sahifasiga muharrirda «Landing» shabloni tanlangan. Mavzuda <code>page-aloqa.php</code> ham bor.</p>","predict":{"q":"Qaysi fayl ishlaydi?","o":["page-aloqa.php","Tanlangan Landing shabloni","page.php","Xato chiqadi"],"a":1},"result":"Tanlangan maxsus shablon (Landing)","why":"Sahifa ierarxiyasida tanlangan shablon <b>birinchi</b> tekshiriladi, page-{slug}.php — undan keyin.","more":"page-aloqa.php ishlashi uchun muharrirda «Standart shablon»ni qaytaring."},
+   {"t":"Yozuvda shablon ko‘rinmayapti","task":"<p>Shablon sarlavhasida faqat <code>Template Name: Keng maket</code> bor. Muharrir uni yozuv (post) tahririda qidiradi.</p>","predict":{"q":"Yozuvning Shablon ro‘yxatida bormi?","o":["Ha","Yo‘q — Template Post Type yozilmagan","Faqat administrator ko‘radi","Faqat blokli mavzuda"],"a":1},"result":"Yo‘q","why":"Template Post Type bo‘lmasa, shablon faqat sahifalar uchun.","more":"<code>Template Post Type: post, page</code> qo‘shing."},
+   {"t":"Unutilgan wp_reset_postdata()","task":"<p>Shablonda o‘qituvchilar <code>WP_Query</code> sikli tugagach, pastda <code>the_title()</code> bilan sahifa nomi yana chiqariladi. <code>wp_reset_postdata()</code> yo‘q.</p>","predict":{"q":"Pastda qaysi sarlavha chiqadi?","o":["Sahifa nomi «O‘qituvchilar»","Oxirgi o‘qituvchining ismi","Bo‘sh","Xato"],"a":1},"result":"Oxirgi o‘qituvchining ismi","why":"<code>$q-&gt;the_post()</code> global <code>$post</code> ni o‘zgartiradi; tiklanmasa, shablon teglari oxirgi yozuvni ko‘rsatadi.","more":"Har bir qo‘shimcha WP_Query siklidan keyin — <code>wp_reset_postdata()</code>."},
+   {"t":"Fayl nomi tuzog‘i","task":"<p>Shablon fayli <code>page-oqituvchilar.php</code> deb nomlandi va unda <code>Template Name</code> ham bor. «O‘qituvchilar» sahifasi slug’i — <code>oqituvchilar</code>, muharrirda Standart shablon.</p>","predict":{"q":"Sahifada nima ishlaydi?","o":["page.php","page-oqituvchilar.php — ierarxiya bo‘yicha avtomatik","Hech narsa","404"],"a":1},"result":"page-oqituvchilar.php","why":"Fayl nomi page-{slug}.php ga mos keldi — u tanlanmasa ham ierarxiya orqali ishladi.","more":"Shuning uchun maxsus shablonlarga <code>tpl-</code> yoki <code>template-</code> prefiksini bering."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">7 ta topshiriq: tartib, mantiq (Python modeli) va shablon natijasi (jonli muharrir). «Tekshirish» natijani avtomatik baholaydi.</p>
+
+  <div class="w-order" data-title="1. Maxsus shablonni ishga tushirish tartibi"><script type="application/json">
+  ["Child theme’da <code>page-templates/</code> papkasini yaratish","<code>tpl-oqituvchilar.php</code> ga Template Name sarlavhasini yozish","get_header(), Loop, WP_Query, wp_reset_postdata(), get_footer() ni yozish","Child style.css ga to‘r uslubini qo‘shish","Muharrirda sahifa yaratib, Shablon ro‘yxatidan tanlash","Nashr qilib, telefon va kompyuter kengligida tekshirish"]
+  </script></div>
+
+  <div class="w-match" data-title="2. Funksiya va vazifasi"><script type="application/json">
+  [["<code>get_post_meta( $id, 'lavozim', true )</code>","Yozuvning qo‘shimcha maydonini o‘qiydi"],["<code>wp_reset_postdata()</code>","Asosiy so‘rovning $post ini tiklaydi"],["<code>is_page_template( 'page-templates/tpl-landing.php' )</code>","Joriy sahifa shu shablonda ekanini tekshiradi"],["<code>body_class( 'ki-landing' )</code>","&lt;body&gt; ga qo‘shimcha sinf qo‘shadi"],["<code>get_template_part( 'parts/karta' )</code>","Shablon qismini ulaydi"],["<code>wp_head()</code>","&lt;head&gt; ga uslub va skriptlarni chiqaradi"]]
+  </script></div>
+
+  <div class="w-py" data-title="3. Shablon sarlavhasini o‘qish" data-desc="1-qator — n, keyin fayl boshidagi n qator. Template Name bo‘lmasa — «Oddiy fayl». Aks holda — «NOM: tur1, tur2» (Template Post Type kichik harfda, vergul+bo‘sh joy bilan; yozilmagan bo‘lsa — page). Qator boshidagi bo‘sh joy va * larni e’tiborsiz qoldiring." data-stdin="4\n/**\n * Template Name: Landing\n * Template Post Type: Post, page\n */">
+  <script type="text/plain" class="kod">
+n = int(input())
+nom = None
+turlar = ["page"]
+for i in range(n):
+    q = input().strip().lstrip("*").strip()
+    # davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4\n/**\n * Template Name: Landing\n * Template Post Type: Post, page\n */","out":"Landing: post, page"},{"in":"3\n/*\n * Template Name: O‘qituvchilar ro‘yxati\n */","out":"O‘qituvchilar ro‘yxati: page","nom":"tur yozilmagan"},{"in":"2\n<?php\nget_header();","out":"Oddiy fayl"},{"in":"4\n/*\nTemplate Post Type: oqituvchi,post\nTemplate Name:   Keng maket  \n*/","out":"Keng maket: oqituvchi, post","nom":"tartib boshqacha"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+nom = None
+turlar = ["page"]
+for i in range(n):
+    q = input().strip().lstrip("*").strip()
+    if q.startswith("Template Name:"):
+        nom = q[len("Template Name:"):].strip()
+    elif q.startswith("Template Post Type:"):
+        turlar = [t.strip().lower() for t in q[len("Template Post Type:"):].split(",") if t.strip()]
+if nom is None:
+    print("Oddiy fayl")
+else:
+    print(nom + ": " + ", ".join(turlar))
+  </script></div>
+
+  <div class="w-py" data-title="4. Sahifa uchun qaysi shablon?" data-desc="Kiritish: 1) tanlangan maxsus shablon fayli yoki «-»; 2) slug; 3) ID; 4) mavzudagi fayllar (bo‘sh joy bilan). Ierarxiya: tanlangan shablon (fayl mavjud bo‘lsa) → page-slug.php → page-ID.php → page.php → singular.php → index.php. Ishlatiladigan faylni chiqaring." data-stdin="-\naloqa\n18\nindex.php page.php page-aloqa.php">
+  <script type="text/plain" class="kod">
+tanlangan = input()
+slug = input()
+pid = input()
+fayllar = input().split()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"-\naloqa\n18\nindex.php page.php page-aloqa.php","out":"page-aloqa.php"},{"in":"tpl-landing.php\naloqa\n18\nindex.php page.php page-aloqa.php tpl-landing.php","out":"tpl-landing.php","nom":"tanlangan shablon ustun"},{"in":"tpl-eski.php\nqabul\n22\nindex.php page.php page-22.php","out":"page-22.php","nom":"tanlangan fayl o‘chirilgan"},{"in":"-\nrektorat\n5\nindex.php singular.php","out":"singular.php"},{"in":"-\nyangi\n9\nindex.php","out":"index.php"}]</script>
+  <script type="text/plain" class="yechim">
+tanlangan = input()
+slug = input()
+pid = input()
+fayllar = input().split()
+nomzodlar = []
+if tanlangan != "-":
+    nomzodlar.append(tanlangan)
+nomzodlar += ["page-" + slug + ".php", "page-" + pid + ".php", "page.php", "singular.php", "index.php"]
+for f in nomzodlar:
+    if f in fayllar:
+        print(f)
+        break
+  </script></div>
+
+  <div class="w-web" data-title="5. Shablon natijasi: o‘qituvchilar to‘ri" data-height="300" data-desc="posts — WP_Query natijasi (tartibsiz). JS bilan «orderby title, ASC» ni takrorlang: ismlar bo‘yicha alfavit tartibida saralab, .ki-grid ichiga article.ki-karta (h3 — ism, p — lavozim) chiqaring.">
+  <script type="text/plain" class="html">
+<main class="ki-oqituvchilar">
+  <h1>O‘qituvchilar</h1>
+  <div class="ki-grid"></div>
+</main>
+  </script>
+  <script type="text/plain" class="css">
+body{font-family:system-ui;margin:0;padding:12px;background:#f6f7fb}
+.ki-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.ki-karta{background:#fff;border:1px solid #dcdcde;border-radius:12px;padding:12px;text-align:center}
+.ki-karta h3{margin:0 0 4px;font-size:1rem}
+.ki-karta p{margin:0;color:#3858E9;font-size:.85rem}
+  </script>
+  <script type="text/plain" class="js">
+// WP_Query natijasi (meta: lavozim)
+const posts = [
+  { title: "Rahimov Sardor", meta: { lavozim: "Katta o'qituvchi" } },
+  { title: "Abdullayev Anvar", meta: { lavozim: "Kafedra mudiri" } },
+  { title: "Yusupova Dilnoza", meta: { lavozim: "Assistent" } },
+  { title: "Karimova Malika", meta: { lavozim: "Dotsent" } }
+];
+// VAZIFA: title bo'yicha ASC saralang va .ki-grid ga kartalar chiqaring
+  </script>
+  <script type="application/json" class="talablar">[{"sel":".ki-grid article.ki-karta","min":4,"nom":"4 ta article.ki-karta"},{"js":"var h=[...document.querySelectorAll('.ki-karta h3')].map(function(e){return e.textContent.trim();});return h.join('|')==='Abdullayev Anvar|Karimova Malika|Rahimov Sardor|Yusupova Dilnoza';","nom":"Ismlar alfavit tartibida (orderby title ASC)"},{"js":"var p=document.querySelectorAll('.ki-karta p');return p.length===4&&p[0].textContent.trim()==='Kafedra mudiri';","nom":"Har kartada lavozim (meta) chiqarilgan"}]</script>
+  <script type="text/plain" class="yechim-js">
+const posts = [
+  { title: "Rahimov Sardor", meta: { lavozim: "Katta o'qituvchi" } },
+  { title: "Abdullayev Anvar", meta: { lavozim: "Kafedra mudiri" } },
+  { title: "Yusupova Dilnoza", meta: { lavozim: "Assistent" } },
+  { title: "Karimova Malika", meta: { lavozim: "Dotsent" } }
+];
+const grid = document.querySelector(".ki-grid");
+posts.slice().sort((a, b) => a.title.localeCompare(b.title)).forEach(p => {
+  grid.innerHTML += `<article class="ki-karta"><h3>${p.title}</h3><p>${p.meta.lavozim}</p></article>`;
+});
+  </script></div>
+
+  <div class="w-web" data-title="6. Keng maket shabloni (yon panelsiz)" data-height="240" data-desc="Bu «Keng maket» shablonining natijasi. Faqat shu shablonga tegishli body sinfi (.page-template-tpl-keng) orqali: .content-area butun kenglikni egallasin (max-width: none) va .widget-area yashirilsin. Boshqa sahifalar uchun umumiy qoidalarni o‘zgartirmang.">
+  <script type="text/plain" class="html">
+<div class="page-template-tpl-keng">
+  <div class="site-main">
+    <div class="content-area"><h2>Kafedra tarixi</h2><p>1990-yillardan buyon kadrlar tayyorlaydi.</p></div>
+    <aside class="widget-area">Yon panel</aside>
+  </div>
+</div>
+<div class="oddiy-sahifa">
+  <div class="site-main">
+    <div class="content-area"><h2>Oddiy sahifa</h2></div>
+    <aside class="widget-area">Yon panel</aside>
+  </div>
+</div>
+  </script>
+  <script type="text/plain" class="css">
+body{font-family:system-ui;margin:0;padding:8px}
+.site-main{display:flex;gap:10px;margin-bottom:10px}
+.content-area{flex:1;max-width:420px;background:#EEF2FF;padding:10px;border-radius:10px}
+.widget-area{width:120px;background:#FFF7ED;padding:10px;border-radius:10px}
+/* faqat .page-template-tpl-keng uchun qoidalar yozing */
+  </script>
+  <script type="application/json" class="talablar">[{"js":"return getComputedStyle(document.querySelector('.page-template-tpl-keng .widget-area')).display==='none';","nom":"Keng maketda yon panel yashirin"},{"js":"return getComputedStyle(document.querySelector('.page-template-tpl-keng .content-area')).maxWidth==='none';","nom":"Keng maketda kontent max-width: none"},{"js":"var a=document.querySelector('.oddiy-sahifa .widget-area'),c=document.querySelector('.oddiy-sahifa .content-area');return getComputedStyle(a).display!=='none'&&getComputedStyle(c).maxWidth==='420px';","nom":"Oddiy sahifa o‘zgarmagan"}]</script>
+  <script type="text/plain" class="yechim-css">
+body{font-family:system-ui;margin:0;padding:8px}
+.site-main{display:flex;gap:10px;margin-bottom:10px}
+.content-area{flex:1;max-width:420px;background:#EEF2FF;padding:10px;border-radius:10px}
+.widget-area{width:120px;background:#FFF7ED;padding:10px;border-radius:10px}
+.page-template-tpl-keng .content-area{max-width:none}
+.page-template-tpl-keng .widget-area{display:none}
+  </script></div>
+
+  <div class="w-web" data-title="7. Aloqa shabloni (page-aloqa.php natijasi)" data-height="260" data-desc="page-aloqa.php chiqaradigan HTML’ni yozing: section.aloqa ichida ish vaqti jadvali (table, kamida 3 qator: Dushanba–Juma, Shanba, Yakshanba), tel: havolasi va mailto: havolasi.">
+  <script type="text/plain" class="html">
+<section class="aloqa">
+  <h1>Aloqa</h1>
+  <!-- shu yerga jadval va havolalarni yozing -->
+</section>
+  </script>
+  <script type="text/plain" class="css">
+body{font-family:system-ui;padding:10px}
+table{border-collapse:collapse}
+td,th{border:1px solid #dcdcde;padding:4px 10px}
+  </script>
+  <script type="application/json" class="talablar">[{"sel":"section.aloqa table tr","min":3,"nom":"Jadvalda kamida 3 qator"},{"js":"var e=document.querySelector('section.aloqa table');if(!e)return false;var t=e.textContent;return /Dushanba/.test(t)&&/Shanba/.test(t)&&/Yakshanba/.test(t);","nom":"Hafta kunlari yozilgan"},{"sel":"section.aloqa a[href^='tel:']","min":1,"nom":"tel: havolasi"},{"sel":"section.aloqa a[href^='mailto:']","min":1,"nom":"mailto: havolasi"}]</script>
+  <script type="text/plain" class="yechim-html">
+<section class="aloqa">
+  <h1>Aloqa</h1>
+  <table>
+    <tr><th>Dushanba–Juma</th><td>09:00–18:00</td></tr>
+    <tr><th>Shanba</th><td>09:00–13:00</td></tr>
+    <tr><th>Yakshanba</th><td>Dam olish</td></tr>
+  </table>
+  <p>Telefon: <a href="tel:+998742234567">+998 74 223-45-67</a></p>
+  <p>Email: <a href="mailto:kafedra@adu.uz">kafedra@adu.uz</a></p>
+</section>
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Belgi</th><th>Sabab</th><th>Tuzatish</th></tr></thead><tbody>
+    <tr><td>Shablon ro‘yxatda ko‘rinmaydi</td><td><code>Template Name</code> xato yozilgan, fayl ikki daraja chuqur papkada, yoki noto‘g‘ri mavzu faol</td><td>Sarlavhani tekshiring; fayl ildizda yoki bir daraja pastda bo‘lsin</td></tr>
+    <tr><td>Yozuv tahririda shablon yo‘q</td><td><code>Template Post Type</code> yozilmagan</td><td><code>Template Post Type: post, page</code></td></tr>
+    <tr><td>Landing sahifada uslub va admin bar yo‘q</td><td><code>get_header()</code> bilan birga <code>wp_head()</code> ham olib tashlangan</td><td>HTML skeleti + <code>wp_head()</code>, <code>wp_footer()</code> ni o‘zingiz yozing</td></tr>
+    <tr><td>Sahifa pastida «begona» sarlavha</td><td><code>wp_reset_postdata()</code> yo‘q</td><td>Har bir qo‘shimcha so‘rov siklidan keyin chaqiring</td></tr>
+    <tr><td>Shablon kutilmaganda boshqa sahifada ishladi</td><td>Fayl nomi <code>page-…</code> bilan boshlangan va slug’ga mos kelgan</td><td>Prefiks: <code>tpl-</code> / <code>template-</code></td></tr>
+    <tr><td>Slug o‘zgargach dizayn yo‘qoldi</td><td><code>page-{slug}.php</code> eski slug’ga bog‘langan</td><td>Faylni qayta nomlang yoki maxsus shablonga o‘ting</td></tr>
+    <tr><td>Ota mavzu yangilangach shablon yo‘qoldi</td><td>Shablon ota mavzu papkasiga yozilgan</td><td>Faqat child theme’ga yozing</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: «Ochiq eshiklar kuni» landing shabloni</h3>
+    <p>Landing shablonining natijasini yig‘ing: menyusiz (<code>nav</code> bo‘lmasin), <code>section.hero</code> ichida sarlavha va <code>a.cta</code> tugmasi (<code>href="#royxat"</code>); dastur jadvali JS bilan <code>dastur</code> massividan <b>vaqt bo‘yicha saralab</b> <code>ol.dastur</code> ichiga chiqarilsin (har bir <code>li</code>: «10:00 — Ochilish marosimi»); <code>section#royxat</code> bloki; 600px dan tor ekranda <code>.hero h1</code> shrifti kichrayadigan <code>@media (max-width: 600px)</code> qoidasi. <span class="xp">+50 XP</span></p>
+    <div class="w-web" data-title="Boss: landing shabloni" data-height="340">
+    <script type="text/plain" class="html">
+<main class="ki-landing">
+  <!-- hero, dastur va ro'yxat bo'limlarini yozing -->
+</main>
+    </script>
+    <script type="text/plain" class="css">
+body{margin:0;font-family:system-ui}
+    </script>
+    <script type="text/plain" class="js">
+const dastur = [
+  { vaqt: "11:30", nom: "Laboratoriyalarga sayohat" },
+  { vaqt: "10:00", nom: "Ochilish marosimi" },
+  { vaqt: "13:00", nom: "Startap-loyihalar ko'rgazmasi" },
+  { vaqt: "10:30", nom: "Kafedra mudiri bilan uchrashuv" }
+];
+// vaqt bo'yicha saralab, ol.dastur ga chiqaring
+    </script>
+    <script type="application/json" class="talablar">[{"js":"return !document.querySelector('nav');","nom":"Menyu (nav) yo‘q"},{"js":"var a=document.querySelector('section.hero a.cta');return !!a&&a.getAttribute('href')==='#royxat'&&!!document.querySelector('section.hero h1');","nom":"Hero: h1 va a.cta → #royxat"},{"js":"var l=[...document.querySelectorAll('ol.dastur li')].map(function(e){return e.textContent.trim();});return l.length===4&&l[0].indexOf('10:00')===0&&l[1].indexOf('10:30')===0&&l[3].indexOf('13:00')===0;","nom":"Dastur vaqt bo‘yicha saralangan (4 ta li)"},{"js":"var l=document.querySelector('ol.dastur li');return !!l&&/10:00\\s*—\\s*Ochilish marosimi/.test(l.textContent);","nom":"Format: «10:00 — Ochilish marosimi»"},{"sel":"section#royxat","min":1,"nom":"section#royxat bor"},{"js":"for(var i=0;i<document.styleSheets.length;i++){var r=document.styleSheets[i].cssRules;for(var j=0;j<r.length;j++){if(r[j].media&&/max-width:\\s*600px/.test(r[j].media.mediaText)&&/hero/.test(r[j].cssText)&&/h1/.test(r[j].cssText))return true;}}return false;","nom":"@media (max-width: 600px) da .hero h1 qoidasi"}]</script>
+    <script type="text/plain" class="yechim-html">
+<main class="ki-landing">
+  <section class="hero">
+    <h1>Ochiq eshiklar kuni — 25-aprel</h1>
+    <p>ADU Kompyuter injiniringi kafedrasi sizni kutadi!</p>
+    <a class="cta" href="#royxat">Ro‘yxatdan o‘tish</a>
+  </section>
+  <section><h2>Dastur</h2><ol class="dastur"></ol></section>
+  <section id="royxat"><h2>Ro‘yxatdan o‘tish</h2><p>Ism va telefon raqamingizni qoldiring.</p></section>
+</main>
+    </script>
+    <script type="text/plain" class="yechim-css">
+body{margin:0;font-family:system-ui}
+.hero{background:linear-gradient(135deg,#3858E9,#EA580C);color:#fff;padding:40px 20px;text-align:center}
+.hero h1{font-size:2.2rem;margin:0 0 10px}
+.cta{display:inline-block;background:#fff;color:#3858E9;padding:10px 20px;border-radius:999px;font-weight:700;text-decoration:none}
+section{padding:16px 20px}
+@media (max-width: 600px){ .hero h1{font-size:1.5rem} }
+    </script>
+    <script type="text/plain" class="yechim-js">
+const dastur = [
+  { vaqt: "11:30", nom: "Laboratoriyalarga sayohat" },
+  { vaqt: "10:00", nom: "Ochilish marosimi" },
+  { vaqt: "13:00", nom: "Startap-loyihalar ko'rgazmasi" },
+  { vaqt: "10:30", nom: "Kafedra mudiri bilan uchrashuv" }
+];
+const ol = document.querySelector("ol.dastur");
+dastur.slice().sort((a, b) => a.vaqt.localeCompare(b.vaqt)).forEach(d => {
+  const li = document.createElement("li");
+  li.textContent = d.vaqt + " — " + d.nom;
+  ol.appendChild(li);
+});
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Fayl muharrirdagi Shablon ro‘yxatida chiqishi uchun nima kerak?","o":["Fayl boshida Template Name: izohi","Fayl nomi page- bilan boshlanishi","functions.php da register_template()","Faylni wp-admin papkasiga qo‘yish"],"a":0,"e":"WordPress mavzu fayllaridagi shu sarlavhani o‘qiydi."},
+   {"q":"Shablonni yozuvlar uchun ham ochish yo‘li?","o":["Template Post Type: post, page","Template Name: post","Fayl nomini single-page.php qilish","Hech qanday yo‘l yo‘q"],"a":0,"e":"WordPress 4.7 dan beri qo‘llanadi."},
+   {"q":"Sahifaga «Landing» tanlangan va page-{slug}.php ham bor. Qaysi biri ishlaydi?","o":["Tanlangan Landing shabloni","page-{slug}.php","page.php","Ikkalasi navbat bilan"],"a":0,"e":"Tanlangan shablon ierarxiyada birinchi."},
+   {"q":"Qo‘shimcha WP_Query siklidan keyin nimani chaqirish kerak?","o":["wp_reset_postdata()","wp_reset_query_cache()","flush_rewrite_rules()","wp_die()"],"a":0,"e":"Global $post asosiy so‘rovga qaytadi."},
+   {"q":"Menyusiz landing shablonida get_header() yo‘q. Unda albatta nimani yozish kerak?","o":["HTML skeleti bilan wp_head() va wp_footer()","Faqat the_content()","register_nav_menus()","wp_enqueue_script()"],"a":0,"e":"Aks holda uslublar, plaginlar va admin bar ishlamaydi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Maxsus sahifa shabloni nima va u qanday yaratiladi?</summary><p>Muharrirda tanlanadigan shablon fayl. Mavzu (child) papkasida PHP fayl yaratilib, boshiga <code>Template Name:</code> izohi yoziladi.</p></details>
+    <details class="qa"><summary>Template Post Type nima uchun kerak?</summary><p>Shablonni sahifalardan tashqari yozuvlar va maxsus post turlari uchun ham ochadi.</p></details>
+    <details class="qa"><summary>Maxsus shablon va page-{slug}.php ning farqi?</summary><p>Maxsus shablon muharrirda tanlanadi va istalgan sahifaga beriladi; page-{slug}.php ierarxiya orqali faqat bitta sahifaga avtomatik ishlaydi va tanlangan shablondan keyin turadi.</p></details>
+    <details class="qa"><summary>Sahifa uchun ierarxiya tartibini yozing.</summary><p>Tanlangan maxsus shablon → page-{slug}.php → page-{id}.php → page.php → singular.php → index.php.</p></details>
+    <details class="qa"><summary>Shablonda WP_Query bilan qanday qilib boshqa yozuvlarni chiqarasiz?</summary><p><code>$q = new WP_Query( [...] )</code>, <code>while ( $q-&gt;have_posts() ) : $q-&gt;the_post(); … endwhile;</code>, so‘ng <code>wp_reset_postdata()</code>.</p></details>
+    <details class="qa"><summary>Landing shablonida nimalarni saqlab qolish shart?</summary><p>HTML skeleti, <code>language_attributes()</code>, <code>wp_head()</code>, <code>body_class()</code>, <code>wp_body_open()</code> va <code>wp_footer()</code>.</p></details>
+    <details class="qa"><summary>Blokli mavzuda maxsus shablon qanday e’lon qilinadi?</summary><p><code>templates/nom.html</code> fayli va <code>theme.json</code> dagi <code>customTemplates</code> bo‘limi (name, title, postTypes) yoki Sayt muharriri orqali.</p></details>
+    <details class="qa"><summary>Nega maxsus shablon fayl nomini page- bilan boshlamaslik kerak?</summary><p>Nom tasodifan biror sahifa slug’iga mos kelib qolsa, fayl ierarxiya orqali o‘sha sahifada avtomatik ishlab ketadi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Mavzu (theme) ishlab chiqish: PHP, CSS, JavaScript integratsiyasi»</b> (6 soat). Variantingiz bo‘yicha child theme’da maxsus sahifa shablonini yarating: PHP (shablon va so‘rov), CSS (maket) va JavaScript (kichik interaktivlik) birgalikda ishlasin.</p>
+  <ol class="num-list">
+    <li>Shablon fayli <code>page-templates/</code> da, to‘g‘ri sarlavha bilan; kerak bo‘lsa Template Post Type.</li>
+    <li>Kamida bitta qo‘shimcha <code>WP_Query</code> (va <code>wp_reset_postdata()</code>).</li>
+    <li>Shablonga xos CSS (body sinfi orqali) va <code>wp_enqueue_script()</code> bilan faqat shu shablonda yuklanadigan JS (<code>is_page_template()</code> sharti bilan).</li>
+    <li>Hisobot: kod, muharrirdagi tanlov va natija ekran rasmlari (telefon va kompyuter).</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Kafedra o‘qituvchilari: kartalar to‘ri, lavozim meta maydoni; JS — ism bo‘yicha filtr.","Restoran menyusi: «taom» yozuvlari narx bilan; JS — toifa tugmalari (salat, issiq, ichimlik).","Sayohat agentligi turlari: narx bo‘yicha arzonidan qimmatiga; JS — «sevimlilarga qo‘shish».","IT-kurslar markazi: kurslar ro‘yxati, boshlanish sanasi; JS — boshlanishigacha qolgan kunlar.","Fakultet yangiliklari arxivi: oxirgi 9 ta yozuv; JS — «ko‘proq ko‘rsatish» tugmasi.","Ochiq eshiklar kuni landing’i: menyusiz, dastur jadvali; JS — sanoq soati.","Sport klubi murabbiylari: mutaxassislik meta maydoni; JS — kartani bosganda batafsil oyna.","Kutubxona: yangi kitoblar ro‘yxati (muallif meta); JS — qidiruv maydoni.","Avtosalon: modellar jadvali; JS — narx bo‘yicha saralash tugmasi.","Talabalar tashkiloti: tadbirlar taqvimi; JS — o‘tgan tadbirlarni yashirish.","Tibbiyot markazi shifokorlari: qabul vaqti meta; JS — «hozir qabulda» belgisi.","Portfolio: loyihalar galereyasi (Template Post Type: page, loyiha); JS — lightbox."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Shablon muharrirda tanlanadi va xatosiz ishlaydi (wp_head/wp_footer bor)</td><td>2</td></tr>
+    <tr><td>WP_Query to‘g‘ri, wp_reset_postdata() bor, chiqish esc_* bilan qochirilgan</td><td>1</td></tr>
+    <tr><td>Shablonga xos CSS va shartli yuklanadigan JS ishlaydi</td><td>1</td></tr>
+    <tr><td>Hisobot: kod, ekran rasmlari va izoh</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Template Name</b>Fayl boshidagi izoh — shablon muharrirdagi ro‘yxatga tushadi.</div>
+    <div><b>Template Post Type</b>Shablonni post va maxsus turlarga ochadi (yozilmasa — faqat page).</div>
+    <div><b>Ustunlik</b>Tanlangan shablon → page-{slug} → page-{id} → page.php → singular → index.</div>
+    <div><b>Joylashuv</b>Child theme, page-templates/ papkasi, tpl- prefiksi.</div>
+    <div><b>WP_Query</b>Qo‘shimcha so‘rov → o‘z sikli → wp_reset_postdata().</div>
+    <div><b>Landing</b>get_header siz ham wp_head(), wp_body_open(), wp_footer() saqlanadi.</div>
+    <div><b>Blokli mavzu</b>templates/*.html + theme.json customTemplates yoki Sayt muharriri.</div>
+  </div>
+</section>

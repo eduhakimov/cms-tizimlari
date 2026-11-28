@@ -1,0 +1,575 @@
+<!--meta
+{
+  "lead": "Telefoningizga ilova o‘rnatgandek, WordPress saytiga ham bir tugma bilan yangi imkoniyat qo‘shish mumkin: aloqa formasi, slayder, SEO, internet-do‘kon, ikki faktorli kirish. Bu imkoniyatlarni <b>plaginlar</b> beradi. Bu darsda plaginni to‘g‘ri tanlash, o‘rnatish va sozlashni, keyin esa o‘z plaginingizni yozish sirlarini — <b>hook’lar</b> (actions va filters), qisqa kodlar va vidjetlarni o‘rganasiz. Oxirida Joomla va Drupal kengaytmalari bilan solishtiramiz.",
+  "goals": [
+    "plaginni ishonchlilik mezonlari (yangilanish sanasi, moslik, sharhlar, qo‘llab-quvvatlash) bo‘yicha baholab tanlay olasiz",
+    "plaginni admin panel, ZIP fayl, FTP va WP-CLI orqali o‘rnatish, faollashtirish, o‘chirish va sozlash yo‘llarini bilasiz",
+    "plagin sarlavhasi (header) va minimal plagin faylini yoza olasiz",
+    "action va filter hook’larining farqini, prioritet va bajarilish tartibini tushuntira olasiz",
+    "add_shortcode() va WP_Widget yordamida qisqa kod va vidjet yaratish tamoyilini bilasiz",
+    "Joomla (komponent, modul, plagin) va Drupal (modul) kengaytmalarini WordPress plaginlari bilan qiyoslay olasiz"
+  ],
+  "z": "Yadroga tegma — ilgakka il",
+  "pyto": "Oltin qoida: WordPress yadrosi fayllarini (wp-includes, wp-admin) hech qachon tahrirlamang. Kerakli joyda WordPress o‘zi «ilgak» (hook) qoldirgan — kodingizni o‘sha ilgakka ilasiz. Yangilanish kelganda ham hammasi joyida qoladi."
+}
+-->
+<div class="hook"><b class="q">Nega 10 qatorlik kod butun saytning har bir maqolasi oxiriga imzo qo‘sha oladi?</b><p>Kafedra sayti administratori yuzlab yangiliklarning har biri oxiriga «Manba: ADU Kompyuter injiniringi kafedrasi» degan yozuv qo‘shishni so‘radi. Har bir maqolani qo‘lda tahrirlash — bir haftalik ish. Plagin yozuvchi esa WordPress’ga bitta jumla aytadi: <i>«Maqola matnini chiqarishdan oldin menga ko‘rsat — men unga imzo qo‘shib qaytaraman»</i>. Bu jumla — <code>add_filter( 'the_content', … )</code>. Bugun shu sehrni o‘rganamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lug‘at">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval o‘zingiz eslang, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Plagin (plugin)","d":"WordPress’ga yangi imkoniyat qo‘shuvchi PHP kod to‘plami. <code>wp-content/plugins/</code> papkasida turadi, yadroni o‘zgartirmaydi."},
+   {"t":"Hook (ilgak)","d":"WordPress kodida oldindan qoldirilgan nuqta: shu yerda tashqi kod (plagin, mavzu) ishga tushishi yoki ma’lumotni o‘zgartirishi mumkin."},
+   {"t":"Action (amal hook’i)","d":"«Shu daqiqada nimadir qil»: <code>add_action( 'init', 'mening_funksiyam' )</code>. Natija qaytarmaydi."},
+   {"t":"Filter (filtr hook’i)","d":"«Bu qiymatni o‘zgartirib qaytar»: <code>add_filter( 'the_content', 'imzo_qosh' )</code>. Funksiya qiymatni olib, uni <b>albatta qaytaradi</b>."},
+   {"t":"Prioritet (priority)","d":"Bitta hook’dagi funksiyalarning bajarilish tartibi. Standart 10; kichik son — oldinroq."},
+   {"t":"Qisqa kod (shortcode)","d":"Matn ichidagi <code>[valyuta kod=\"USD\"]</code> kabi teg — sahifa chiqarilganda PHP funksiya natijasi bilan almashtiriladi."},
+   {"t":"Vidjet (widget)","d":"Yon panel yoki footer’dagi alohida blok. Klassik usulda <code>WP_Widget</code> sinfidan meros olinadi; WordPress 5.8 dan vidjetlar bloklar bilan tahrirlanadi."},
+   {"t":"mu-plugins","d":"Must-use plaginlar: <code>wp-content/mu-plugins/</code> dagi fayllar avtomatik yuklanadi, admin paneldan o‘chirib bo‘lmaydi."},
+   {"t":"WP-CLI","d":"WordPress’ni buyruq qatoridan boshqarish vositasi: <code>wp plugin install contact-form-7 --activate</code>."},
+   {"t":"Kengaytma (extension)","d":"Joomla’da plagin, modul, komponent, shablon va til paketlarining umumiy nomi; Drupal’da asosiy kengaytma turi — modul."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Plagin tanlash va o‘rnatish" data-sub="8.1-mavzu">
+  <h2>Plaginlarni qidirish, o‘rnatish va sozlash</h2>
+  <p class="lead-p">Rasmiy katalog <b>wordpress.org/plugins</b> da o‘n minglab bepul plaginlar bor. Muammo — tanlov ko‘pligida: bir xil vazifani bajaradigan o‘nlab plagin orasidan xavfsiz va sifatlisini topish kerak. Noto‘g‘ri tanlangan plagin saytni sekinlashtirishi, buzishi yoki xakerlarga «orqa eshik» ochishi mumkin.</p>
+
+  <h3>Plaginni tanlashning 6 mezoni</h3>
+  <div class="table-wrap"><div class="cap">8.1-jadval. Plagin kartasida nimaga qarash kerak?</div>
+  <table><thead><tr><th>Mezon</th><th>Yaxshi belgi</th><th>Xavf belgisi</th></tr></thead><tbody>
+    <tr><td>Oxirgi yangilanish</td><td>Bir necha hafta yoki oy oldin</td><td>Yillar davomida yangilanmagan</td></tr>
+    <tr><td>Moslik (Tested up to)</td><td>Joriy WordPress versiyasi bilan sinalgan</td><td>«So‘nggi 3 ta asosiy versiya bilan sinalmagan» ogohlantirishi</td></tr>
+    <tr><td>Faol o‘rnatishlar</td><td>Ko‘p sayt ishlatadi — xatolar tez topiladi</td><td>Juda kam o‘rnatish va sharh yo‘q</td></tr>
+    <tr><td>Reyting va sharhlar</td><td>Yuqori baho, oxirgi sharhlar ijobiy</td><td>So‘nggi sharhlarda «saytni buzdi» shikoyatlari</td></tr>
+    <tr><td>Qo‘llab-quvvatlash forumi</td><td>Savollarga javob beriladi</td><td>Yuzlab javobsiz mavzular</td></tr>
+    <tr><td>Manba</td><td>Rasmiy katalog yoki ishlab chiquvchining rasmiy sayti</td><td>«Bepul PRO» (nulled) versiyalar — ko‘pincha zararli kod bilan</td></tr>
+  </tbody></table></div>
+  <div class="callout bad"><span class="ct">Hech qachon</span><p><b>Nulled</b> (litsenziyasi «buzilgan» pullik) plaginlarni o‘rnatmang. Ular ko‘pincha yashirin administrator yaratuvchi, spam havolalar qo‘yuvchi yoki serverdan pochta jo‘natuvchi kod bilan tarqatiladi. Tejagan pulingiz saytni tozalash narxidan ancha arzon.</p></div>
+
+  <h3>O‘rnatishning 4 yo‘li</h3>
+  <div class="tabs">
+    <div class="tab" data-label="1. Admin panel">
+      <ol class="steps">
+        <li><div class="st-title">Plaginlar → Yangi plagin qo‘shish</div><p>(Plugins → Add New Plugin). Qidiruv maydoniga kalit so‘z yozing: «contact form», «slider», «seo».</p></li>
+        <li><div class="st-title">Kartani baholang</div><p>Yuqoridagi 6 mezon bo‘yicha. «Batafsil» havolasi changelog va skrinshotlarni ko‘rsatadi.</p></li>
+        <li><div class="st-title">O‘rnatish → Faollashtirish</div><p>O‘rnatish faylni <code>wp-content/plugins/</code> ga yuklaydi; <b>faollashtirish</b> esa kodni ishga tushiradi. O‘rnatilgan, lekin faol bo‘lmagan plagin ishlamaydi.</p></li>
+      </ol>
+    </div>
+    <div class="tab" data-label="2. ZIP fayl">
+      <p>Pullik yoki katalogda yo‘q plagin uchun: <b>Plaginlar → Yangi plagin qo‘shish → Plaginni yuklash</b> (Upload Plugin), <code>.zip</code> faylni tanlang va «Hozir o‘rnatish». ZIP ichida plagin papkasi bo‘lishi kerak, masalan <code>oson-forma/oson-forma.php</code>.</p>
+    </div>
+    <div class="tab" data-label="3. FTP / fayl menejeri">
+      <p>Hostingda yoki LocalWP’da arxivni ochib, papkani <code>wp-content/plugins/</code> ga nusxalang. So‘ng admin panelda Plaginlar ro‘yxatida u paydo bo‘ladi — faollashtiring. Bu usul admin panelga kira olmaganda yoki katta plaginlarda qo‘l keladi.</p>
+    </div>
+    <div class="tab" data-label="4. WP-CLI">
+      <div class="term"><pre>$ wp plugin install contact-form-7 --activate
+$ wp plugin list --status=active
+$ wp plugin deactivate hello
+$ wp plugin delete hello
+$ wp plugin update --all</pre></div>
+      <p>LocalWP’da sayt nomi ustida «Open site shell» buyrug‘i WP-CLI tayyor terminalni ochadi. Bir nechta saytni bir xil sozlash kerak bo‘lsa, bu eng tez yo‘l.</p>
+    </div>
+  </div>
+
+  <h3>Faolsizlantirish va o‘chirib tashlash — farqi bor</h3>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">Faolsizlantirish (Deactivate)</h4><p style="margin:0">Kod ishlashdan to‘xtaydi, fayllar va sozlamalar (bazadagi <code>wp_options</code> yozuvlari) <b>saqlanib qoladi</b>. Muammoni qidirishda plaginlarni birma-bir o‘chirib ko‘rish shu tarzda qilinadi.</p></div>
+    <div class="card"><h4 style="margin-top:0">O‘chirib tashlash (Delete)</h4><p style="margin:0">Faqat <b>nofaol</b> plagin uchun. Fayllar o‘chiriladi; agar plaginda <code>uninstall.php</code> yoki uninstall hook bo‘lsa, u o‘z jadvallari va sozlamalarini ham tozalaydi.</p></div>
+  </div>
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p>WordPress 5.5 dan boshlab plaginlar ro‘yxatida har bir plagin uchun <b>avtomatik yangilanish</b>ni yoqish mumkin. Xavfsizlik tuzatishlari tez yetib keladi, lekin muhim saytlarda yangilanishni avval sinov (staging) nusxada tekshirish tavsiya etiladi.</p></div>
+
+  <h3>Simulyator: wp-admin → Plaginlar</h3>
+  <p>Fakultet saytiga aloqa formasi kerak. Haqiqiy admin panelga o‘xshash simulyatorda ishlang: katalogdan to‘g‘ri plaginni tanlang, o‘rnating, faollashtiring, sozlang va keraksizlarini tozalang. Diqqat: katalogda «tuzoq» plaginlar ham bor.</p>
+
+  <div class="card" id="m08-pl">
+    <style>
+      #m08-pl{padding:0;overflow:hidden}
+      #m08-pl .m08-adm{display:grid;grid-template-columns:150px 1fr;font:13px/1.45 -apple-system,"Segoe UI",Roboto,sans-serif;color:#1d2327;background:#f0f0f1;min-height:380px}
+      @media (max-width:640px){#m08-pl .m08-adm{grid-template-columns:1fr}#m08-pl .m08-side{display:none}}
+      #m08-pl .m08-side{background:#1d2327;color:#f0f0f1;padding:8px 0}
+      #m08-pl .m08-side div{padding:7px 12px;color:#c3c4c7}
+      #m08-pl .m08-side div.on{background:#2271b1;color:#fff;font-weight:600}
+      #m08-pl .m08-main{padding:12px 16px;min-width:0}
+      #m08-pl h4{margin:0 0 8px;font:400 20px -apple-system,"Segoe UI",sans-serif;color:#1d2327;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+      #m08-pl .m08-tab{font-size:13px;padding:4px 10px;border:1px solid #2271b1;border-radius:3px;color:#2271b1;background:#f6f7f7;cursor:pointer}
+      #m08-pl .m08-tab.on{background:#2271b1;color:#fff}
+      #m08-pl .m08-note{background:#fff;border-left:4px solid #00a32a;padding:8px 12px;margin:0 0 10px;box-shadow:0 1px 1px rgba(0,0,0,.04)}
+      #m08-pl .m08-note.err{border-left-color:#d63638}
+      #m08-pl .m08-note.warn{border-left-color:#dba617}
+      #m08-pl table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #c3c4c7}
+      #m08-pl th,#m08-pl td{text-align:left;padding:8px 10px;border-bottom:1px solid #f0f0f1;vertical-align:top}
+      #m08-pl tr.act td{background:#f0f6fc}
+      #m08-pl tr.act td:first-child{box-shadow:inset 4px 0 0 #72aee6}
+      #m08-pl .m08-nm{font-weight:600}
+      #m08-pl .m08-ra{margin-top:4px;display:flex;gap:4px;flex-wrap:wrap}
+      #m08-pl .m08-ra a{color:#2271b1;cursor:pointer;text-decoration:none}
+      #m08-pl .m08-ra a.del{color:#b32d2e}
+      #m08-pl .m08-ra span{color:#a7aaad}
+      #m08-pl .m08-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+      #m08-pl .m08-card{background:#fff;border:1px solid #dcdcde;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+      #m08-pl .m08-card b{font-size:14px}
+      #m08-pl .m08-meta{font-size:12px;color:#50575e}
+      #m08-pl .m08-meta .bad{color:#b32d2e;font-weight:600}
+      #m08-pl .m08-btn{align-self:flex-start;border:1px solid #2271b1;color:#2271b1;background:#f6f7f7;border-radius:3px;padding:4px 10px;cursor:pointer;font-size:13px}
+      #m08-pl .m08-btn.pri{background:#2271b1;color:#fff}
+      #m08-pl .m08-btn[disabled]{border-color:#dcdcde;color:#a7aaad;background:#f6f7f7;cursor:default}
+      #m08-pl .m08-set{background:#fff;border:1px solid #c3c4c7;padding:12px;margin-top:10px}
+      #m08-pl .m08-set input{padding:5px 8px;border:1px solid #8c8f94;border-radius:4px;width:240px;max-width:100%}
+      #m08-pl .m08-ms{padding:10px 14px;display:grid;gap:6px;background:var(--surface);border-top:1px solid var(--line)}
+      #m08-pl .m08-m{padding:7px 10px;border-radius:9px;border:1px solid var(--line);font-size:.9rem;color:var(--text)}
+      #m08-pl .m08-m.ok{border-color:var(--ok);background:rgba(5,150,105,.08)}
+      #m08-pl .m08-search{padding:5px 8px;border:1px solid #8c8f94;border-radius:4px;width:220px;max-width:100%;margin-bottom:10px}
+    </style>
+    <div class="m08-adm">
+      <div class="m08-side"><div>Boshqaruv paneli</div><div>Yozuvlar</div><div>Media</div><div>Sahifalar</div><div>Tashqi ko‘rinish</div><div class="on">Plaginlar</div><div>Foydalanuvchilar</div><div>Sozlamalar</div></div>
+      <div class="m08-main"></div>
+    </div>
+    <div class="m08-ms"></div>
+  </div>
+  <script>
+  (function(){
+    var W=document.getElementById('m08-pl'); if(!W) return;
+    var main=W.querySelector('.m08-main');
+    var inst=[{s:'akismet',n:'Akismet Anti-spam',d:'Izohlardagi spamni filtrlaydi (Akismet xizmati kaliti kerak).',a:false,au:false},{s:'hello',n:'Hello Dolly',d:'Admin panelda qo‘shiq satrlarini ko‘rsatuvchi namunaviy plagin.',a:false,au:false}];
+    var kat=[
+      {s:'oson-forma',n:'Oson Forma',d:'Aloqa formalari: maydonlar, spamdan himoya, email xabarnoma.',r:'4.7',u:'2 hafta oldin',t:'Joriy versiya bilan sinalgan',php:'7.4',set:true},
+      {s:'eski-forma',n:'Eski Forma Pro',d:'Ko‘p funksiyali forma quruvchi.',r:'4.9',u:'3 yil oldin',t:'So‘nggi 3 ta asosiy WordPress versiyasi bilan sinalmagan',php:'5.6',bad:'eski'},
+      {s:'yangi-forma',n:'Forma Next',d:'Eng yangi texnologiyalardagi forma.',r:'4.5',u:'1 hafta oldin',t:'Joriy versiya bilan sinalgan',php:'8.4',bad:'php'},
+      {s:'tez-kesh',n:'Tez Kesh',d:'Sahifa keshi va CSS/JS siqish.',r:'4.6',u:'1 oy oldin',t:'Joriy versiya bilan sinalgan',php:'7.4'},
+      {s:'rasm-slayder',n:'Rasm Slayder Lite',d:'Moslashuvchan slayder va galereya.',r:'4.4',u:'3 hafta oldin',t:'Joriy versiya bilan sinalgan',php:'7.4'}
+    ];
+    var SERVER_PHP=8.1, view='list', note=null, email='', setOpen=false, xato=0, q='';
+    function find(s){for(var i=0;i<inst.length;i++) if(inst[i].s===s) return inst[i]; return null;}
+    var M=[
+      {t:'Katalogdan aloqa formasi uchun <b>ishonchli</b> plaginni o‘rnating (eskirgan yoki serveringizga mos kelmaydiganini emas).',f:function(){return !!find('oson-forma');}},
+      {t:'Uni faollashtiring va sozlamalarida qabul qiluvchi email sifatida <b>kafedra@adu.uz</b> ni saqlang.',f:function(){var p=find('oson-forma');return p&&p.a&&email==='kafedra@adu.uz';}},
+      {t:'Faol forma plagini uchun <b>avtomatik yangilanish</b>ni yoqing.',f:function(){var p=find('oson-forma');return p&&p.a&&p.au;}},
+      {t:'Keraksiz namunaviy plagin <b>Hello Dolly</b> ni butunlay o‘chirib tashlang.',f:function(){return !find('hello');}},
+      {t:'Saytda <b>nofaol plagin qolmasin</b> (Akismet’ni faollashtiring yoki o‘chirib tashlang) va «Eski Forma Pro» o‘rnatilmagan bo‘lsin.',f:function(){return inst.every(function(p){return p.a;})&&!find('eski-forma')&&inst.length>0;}}
+    ];
+    var done=M.map(function(){return false;});
+    function msg(t,c){note={t:t,c:c||''};}
+    function draw(){
+      var h='<h4>Plaginlar <span class="m08-tab'+(view==='list'?' on':'')+'" data-v="list">O‘rnatilganlar</span><span class="m08-tab'+(view==='add'?' on':'')+'" data-v="add">Yangi plagin qo‘shish</span></h4>';
+      if(note) h+='<div class="m08-note '+note.c+'">'+note.t+'</div>';
+      if(view==='list'){
+        h+='<table><thead><tr><th>Plagin</th><th>Tavsif</th><th>Avto-yangilanish</th></tr></thead><tbody>';
+        if(!inst.length) h+='<tr><td colspan="3">Plaginlar yo‘q.</td></tr>';
+        inst.forEach(function(p){
+          var ra=p.a?'<a data-act="off" data-s="'+p.s+'">Faolsizlantirish</a>'+(p.set?' <span>|</span> <a data-act="set" data-s="'+p.s+'">Sozlamalar</a>':''):'<a data-act="on" data-s="'+p.s+'">Faollashtirish</a> <span>|</span> <a class="del" data-act="del" data-s="'+p.s+'">O‘chirib tashlash</a>';
+          h+='<tr class="'+(p.a?'act':'')+'"><td><div class="m08-nm">'+p.n+'</div><div class="m08-ra">'+ra+'</div></td><td>'+p.d+'</td><td><a style="color:#2271b1;cursor:pointer" data-act="au" data-s="'+p.s+'">'+(p.au?'Avto-yangilanishni o‘chirish':'Avto-yangilanishni yoqish')+'</a></td></tr>';
+        });
+        h+='</tbody></table>';
+        var fp=find('oson-forma');
+        if(setOpen&&fp&&fp.a) h+='<div class="m08-set"><b>Oson Forma → Sozlamalar</b><p style="margin:6px 0">Xabarlar qaysi manzilga yuborilsin?</p><input type="email" class="m08-em" value="'+email+'" placeholder="masalan, info@sayt.uz"> <button type="button" class="m08-btn pri" data-act="save">O‘zgarishlarni saqlash</button></div>';
+      } else {
+        h+='<input class="m08-search" placeholder="Plaginlarni qidirish…" value="'+q+'"><p style="margin:0 0 8px;color:#50575e">Serveringiz: PHP '+SERVER_PHP+', WordPress — joriy versiya.</p><div class="m08-cards">';
+        kat.filter(function(k){return !q||(k.n+' '+k.d).toLowerCase().indexOf(q.toLowerCase())>=0;}).forEach(function(k){
+          var ins=!!find(k.s), phpBad=parseFloat(k.php)>SERVER_PHP;
+          var btn=ins?'<button class="m08-btn" disabled>O‘rnatilgan</button>':(phpBad?'<button class="m08-btn" disabled>Mos emas</button>':'<button type="button" class="m08-btn" data-act="inst" data-s="'+k.s+'">Hozir o‘rnatish</button>');
+          h+='<div class="m08-card"><b>'+k.n+'</b><div>'+k.d+'</div><div class="m08-meta">Reyting: '+k.r+' / 5 · Yangilangan: <span class="'+(k.bad==='eski'?'bad':'')+'">'+k.u+'</span><br><span class="'+(k.bad==='eski'?'bad':'')+'">'+k.t+'</span><br><span class="'+(phpBad?'bad':'')+'">PHP talabi: '+k.php+' yoki yuqori</span></div>'+btn+'</div>';
+        });
+        h+='</div>';
+      }
+      main.innerHTML=h;
+      var ms=W.querySelector('.m08-ms'); ms.innerHTML='';
+      M.forEach(function(m,i){ if(!done[i]&&m.f()) done[i]=true; var e=document.createElement('div'); e.className='m08-m'+(done[i]?' ok':''); e.innerHTML=(done[i]?':ik-ok: ':':ik-maqsad: ')+(i+1)+'. '+m.t; ms.appendChild(e); });
+      var e2=document.createElement('div'); e2.className='m08-m'; e2.innerHTML='Bajarildi: <b>'+done.filter(Boolean).length+' / '+M.length+'</b>'+(xato?' · Xavfli tanlovlar: <b style="color:var(--bad)">'+xato+'</b>':''); ms.appendChild(e2);
+      var se=main.querySelector('.m08-search'); if(se) se.oninput=function(){ q=se.value; var pos=se.selectionStart; draw(); var n=main.querySelector('.m08-search'); n.focus(); n.setSelectionRange(pos,pos); };
+    }
+    main.addEventListener('click',function(ev){
+      var t=ev.target.closest('[data-v],[data-act]'); if(!t) return;
+      if(t.dataset.v){ view=t.dataset.v; note=null; draw(); return; }
+      var a=t.dataset.act, s=t.dataset.s, p=find(s);
+      if(a==='inst'){ var k=kat.filter(function(x){return x.s===s;})[0]; inst.push({s:k.s,n:k.n,d:k.d,a:false,au:false,set:!!k.set});
+        if(k.bad==='eski'){ xato++; msg('Plagin o‘rnatildi. Diqqat: u 3 yildan beri yangilanmagan va joriy WordPress bilan sinalmagan — xavfsizlik zaifliklari tuzatilmagan bo‘lishi mumkin!','warn'); }
+        else msg('«'+k.n+'» o‘rnatildi. Endi uni O‘rnatilganlar ro‘yxatida faollashtiring.'); }
+      if(a==='on'){ p.a=true; msg('Plagin faollashtirildi.'); }
+      if(a==='off'){ p.a=false; setOpen=false; msg('Plagin faolsizlantirildi. Sozlamalari bazada saqlanib qoldi.'); }
+      if(a==='del'){ inst=inst.filter(function(x){return x!==p;}); msg('«'+p.n+'» o‘chirib tashlandi.'); }
+      if(a==='au'){ p.au=!p.au; msg(p.au?'Avtomatik yangilanish yoqildi.':'Avtomatik yangilanish o‘chirildi.'); }
+      if(a==='set'){ setOpen=true; }
+      if(a==='save'){ var v=main.querySelector('.m08-em').value.trim(); if(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(v)){ msg('Email manzili noto‘g‘ri.','err'); } else { email=v; msg('Sozlamalar saqlandi.'); } }
+      draw();
+    });
+    draw();
+  })();
+  </script>
+
+  <div class="w-tf" data-title="Tez tekshiruv: 8.1-mavzu"><script type="application/json">
+  [{"s":"O‘rnatilgan, lekin faollashtirilmagan plagin saytda hech narsa qilmaydi.","a":true,"e":"Faqat faol plaginlarning asosiy fayli har bir so‘rovda yuklanadi."},
+   {"s":"Faol plaginni admin paneldan to‘g‘ridan-to‘g‘ri o‘chirib tashlash mumkin.","a":false,"e":"Avval faolsizlantirish kerak, shundan keyingina «O‘chirib tashlash» havolasi chiqadi."},
+   {"s":"Faolsizlantirilgan plaginning sozlamalari odatda bazada saqlanib qoladi.","a":true,"e":"Shuning uchun qayta faollashtirganda sozlamalar tiklanadi."},
+   {"s":"Reytingi eng yuqori plagin har doim eng xavfsiz tanlov.","a":false,"e":"Yillar davomida yangilanmagan plagin yuqori reytingga ega bo‘lsa ham xavfli bo‘lishi mumkin."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Maxsus plagin" data-sub="8.2-mavzu">
+  <h2>Maxsus plagin ishlab chiqish (vidjet, qisqa kod, hook’lar)</h2>
+  <p class="lead-p">Katalogda kerakli narsa topilmasa yoki «bitta kichik ish» uchun og‘ir plagin o‘rnatishni istamasangiz — o‘z plaginingizni yozasiz. Eng sodda plagin bitta PHP fayldan iborat.</p>
+
+  <h3>Plagin sarlavhasi (header)</h3>
+  <pre class="code"><span class="code-cap">wp-content/plugins/kafedra-imzo/kafedra-imzo.php</span><span class="tk">&lt;?php</span>
+<span class="tc">/**
+ * Plugin Name: Kafedra imzosi
+ * Description: Har bir yozuv oxiriga kafedra imzosini qo‘shadi.
+ * Version:     1.0.0
+ * Author:      KI-31 guruhi
+ * Requires at least: 6.0
+ * Requires PHP: 7.4
+ * License:     GPL-2.0-or-later
+ * Text Domain: kafedra-imzo
+ */</span>
+
+<span class="tk">if</span> ( ! defined( <span class="ts">'ABSPATH'</span> ) ) { <span class="tk">exit</span>; }   <span class="tc">// faylga brauzerdan to‘g‘ridan-to‘g‘ri kirishni taqiqlash</span></pre>
+  <p>WordPress faqat <code>Plugin Name</code> qatori bor faylni plagin sifatida taniydi. <code>ABSPATH</code> tekshiruvi — xavfsizlik odati: fayl WordPress’siz chaqirilsa, hech narsa bajarilmaydi.</p>
+
+  <h3>Hook’lar: action va filter</h3>
+  <p>WordPress sahifani yig‘ayotganda yo‘l-yo‘lakay yuzlab hook nuqtalaridan o‘tadi. Har bir nuqtada u «shu yerga ilingan funksiyalar bormi?» deb so‘raydi va ularni <b>prioritet</b> bo‘yicha chaqiradi.</p>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">Action — «nimadir qil»</h4><pre class="code"><span class="tc">// WordPress ichida:</span>
+do_action( <span class="ts">'wp_footer'</span> );
+
+<span class="tc">// Plaginda:</span>
+<span class="tk">function</span> ki_footer_matn() {
+    <span class="tb">echo</span> <span class="ts">'&lt;p&gt;Sayt KI-31 tomonidan&lt;/p&gt;'</span>;
+}
+add_action( <span class="ts">'wp_footer'</span>, <span class="ts">'ki_footer_matn'</span> );</pre><p style="margin:0">Natija qaytarilmaydi — funksiya o‘zi ish bajaradi (chiqaradi, saqlaydi, yuboradi).</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent-2)">Filter — «o‘zgartirib qaytar»</h4><pre class="code"><span class="tc">// WordPress ichida:</span>
+$matn = apply_filters( <span class="ts">'the_content'</span>, $matn );
+
+<span class="tc">// Plaginda:</span>
+<span class="tk">function</span> ki_imzo( $matn ) {
+    <span class="tk">if</span> ( is_single() ) {
+        $matn .= <span class="ts">'&lt;p class="imzo"&gt;Manba: ADU KI kafedrasi&lt;/p&gt;'</span>;
+    }
+    <span class="tk">return</span> $matn;   <span class="tc">// ← unutsangiz, matn yo‘qoladi!</span>
+}
+add_filter( <span class="ts">'the_content'</span>, <span class="ts">'ki_imzo'</span>, <span class="tn">20</span> );</pre><p style="margin:0">Funksiya qiymatni oladi va <b>albatta qaytaradi</b>.</p></div>
+  </div>
+  <div class="table-wrap"><div class="cap">8.2-jadval. add_action / add_filter parametrlari</div>
+  <table><thead><tr><th>Parametr</th><th>Ma’nosi</th><th>Standart</th></tr></thead><tbody>
+    <tr><td><code>$hook_name</code></td><td>Hook nomi: <code>'init'</code>, <code>'the_content'</code></td><td>—</td></tr>
+    <tr><td><code>$callback</code></td><td>Chaqiriladigan funksiya nomi yoki anonim funksiya</td><td>—</td></tr>
+    <tr><td><code>$priority</code></td><td>Tartib: kichik son oldin bajariladi; tenglarda — qo‘shilish tartibi</td><td>10</td></tr>
+    <tr><td><code>$accepted_args</code></td><td>Callback nechta argument qabul qiladi</td><td>1</td></tr>
+  </tbody></table></div>
+
+  <h3>Simulyator: hook’lar qaysi tartibda ishlaydi?</h3>
+  <p>Quyida sahifa yuklanishidagi asosiy hook’lar ketma-ketligi va «plaginimiz»ning 6 ta funksiyasi. Har bir funksiyaning hook’ini va prioritetini o‘zgartiring, so‘ng <b>Sahifani yuklash</b>ni bosing. Missiyalar natija bo‘yicha tekshiriladi.</p>
+
+  <div class="card" id="m08-hk">
+    <style>
+      #m08-hk .m08-g{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+      @media (max-width:760px){#m08-hk .m08-g{grid-template-columns:minmax(0,1fr)}}
+      #m08-hk .m08-cb{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;padding:7px 9px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;background:var(--surface-2)}
+      #m08-hk .m08-cb code{font-size:.8rem}
+      #m08-hk .m08-cb small{display:block;color:var(--text-2);font-size:.78rem}
+      #m08-hk select,#m08-hk input[type=number]{padding:4px 6px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);font:600 .78rem var(--f-mono)}
+      #m08-hk input[type=number]{width:58px}
+      #m08-hk .m08-tl{list-style:none;margin:0;padding:0;font:600 .8rem var(--f-mono)}
+      #m08-hk .m08-tl li{padding:5px 9px;border-left:3px solid var(--line-2);margin-bottom:3px;opacity:.5;transition:opacity .2s,background .2s}
+      #m08-hk .m08-tl li.on{opacity:1;border-left-color:var(--accent);background:rgba(var(--accent-rgb),.08)}
+      #m08-hk .m08-tl li em{display:block;font-style:normal;color:var(--ok);font-weight:600}
+      #m08-hk .m08-out{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface);font-size:.88rem}
+      #m08-hk .m08-out pre{margin:4px 0 8px;white-space:pre-wrap;font:.8rem var(--f-mono);background:var(--code-bg);color:#E2E8F0;padding:8px 10px;border-radius:8px}
+      #m08-hk .m08-ms{display:grid;gap:6px;margin-top:10px}
+      #m08-hk .m08-m{padding:7px 10px;border-radius:9px;border:1px solid var(--line);font-size:.9rem}
+      #m08-hk .m08-m.ok{border-color:var(--ok);background:rgba(5,150,105,.08)}
+    </style>
+    <div class="m08-g">
+      <div><b>Plagin funksiyalari</b><div class="m08-cbs" style="margin-top:6px"></div>
+        <button type="button" class="btn sm primary m08-run">▶ Sahifani yuklash</button></div>
+      <div><b>So‘rovning hayot yo‘li</b><ul class="m08-tl" style="margin-top:6px"></ul></div>
+    </div>
+    <div class="m08-out">Natija shu yerda chiqadi.</div>
+    <div class="m08-ms"></div>
+  </div>
+  <script>
+  (function(){
+    var W=document.getElementById('m08-hk'); if(!W) return;
+    var HOOKS=['plugins_loaded','after_setup_theme','init','wp_loaded','wp','template_redirect','wp_head','the_content','wp_footer','shutdown'];
+    var CB=[
+      {f:'kafedra_cpt',d:'register_post_type( \'elon\' ) — «E’lonlar» turini ro‘yxatga oladi',h:'wp_footer',p:10,tur:'a'},
+      {f:'meta_tavsif',d:'&lt;meta name="description"&gt; tegini chiqaradi',h:'wp_footer',p:10,tur:'a'},
+      {f:'qisqartir',d:'filtr: matnni 45 belgigacha qisqartiradi',h:'the_content',p:30,tur:'f'},
+      {f:'imzo_qosh',d:'filtr: oxiriga «— KI kafedrasi» imzosini qo‘shadi',h:'the_content',p:10,tur:'f'},
+      {f:'reklama_qosh',d:'filtr: oxiriga «[Reklama: IT-kurslar]» qo‘shadi',h:'the_content',p:10,tur:'f'},
+      {f:'footer_matn',d:'«© 2026 ADU» matnini chiqaradi',h:'wp_footer',p:10,tur:'a'}
+    ];
+    var MATN='Fakultetda 48 soatlik IT-hakaton bo‘lib o‘tdi. Unda 12 jamoa qatnashdi va g‘oliblar aniqlandi.';
+    var cbs=W.querySelector('.m08-cbs'), tl=W.querySelector('.m08-tl'), out=W.querySelector('.m08-out'), ms=W.querySelector('.m08-ms');
+    CB.forEach(function(c,i){
+      var d=document.createElement('div'); d.className='m08-cb';
+      d.innerHTML='<div><code>'+c.f+'()</code><small>'+c.d+'</small></div><select aria-label="hook">'+HOOKS.map(function(h){return '<option'+(h===c.h?' selected':'')+'>'+h+'</option>';}).join('')+'</select><input type="number" min="1" max="999" value="'+c.p+'" aria-label="prioritet">';
+      d.querySelector('select').onchange=function(e){c.h=e.target.value;};
+      d.querySelector('input').oninput=function(e){c.p=parseInt(e.target.value,10)||10;};
+      cbs.appendChild(d);
+    });
+    function tartib(h){ return CB.map(function(c,i){return {c:c,i:i};}).filter(function(x){return x.c.h===h;}).sort(function(a,b){return a.c.p-b.c.p||a.i-b.i;}).map(function(x){return x.c;}); }
+    var last=null, done=[false,false,false,false];
+    var M=[
+      {t:'<b>kafedra_cpt</b> juda kech ishlayapti — /elon/ manzili 404 beradi. Uni <code>init</code> ga ilang.',f:function(r){return r.cptVaqt==='init';}},
+      {t:'<b>meta_tavsif</b> sahifaning &lt;head&gt; qismiga tushsin (hozir u footer’da).',f:function(r){return r.head.indexOf('meta')>=0;}},
+      {t:'Imzo eng oxirida, reklamadan <b>keyin</b> tursin.',f:function(r){return /Reklama[^]*KI kafedrasi$/.test(r.content);}},
+      {t:'Qisqartirish imzo va reklamani «kesib» yubormasin: u ulardan <b>oldin</b> ishlasin, va yakuniy matnda «…», reklama va imzo bo‘lsin.',f:function(r){return r.content.indexOf('…')>=0&&r.content.indexOf('Reklama')>=0&&/KI kafedrasi$/.test(r.content);}}
+    ];
+    function run(){
+      var r={head:'',content:MATN,footer:'',cptVaqt:null,log:[]};
+      HOOKS.forEach(function(h){
+        var list=tartib(h), names=[];
+        list.forEach(function(c){
+          names.push(c.f+' ('+c.p+')');
+          if(c.f==='kafedra_cpt') r.cptVaqt=h;
+          if(c.f==='meta_tavsif'){ if(h==='wp_head') r.head+='<meta name="description" content="KI kafedrasi">'; else if(h==='wp_footer') r.footer+='<meta …> (noto‘g‘ri joy!) '; }
+          if(c.f==='footer_matn'){ if(h==='wp_footer') r.footer+='© 2026 ADU'; else if(h==='wp_head') r.head+='© 2026 ADU (head ichida — ko‘rinmaydi!) '; }
+          if(h==='the_content'){
+            if(c.f==='qisqartir'&&r.content.length>45) r.content=r.content.slice(0,45)+'…';
+            if(c.f==='reklama_qosh') r.content+=' [Reklama: IT-kurslar]';
+            if(c.f==='imzo_qosh') r.content+=' — KI kafedrasi';
+          }
+        });
+        r.log.push({h:h,n:names});
+      });
+      var routeOk=r.cptVaqt&&HOOKS.indexOf(r.cptVaqt)<=HOOKS.indexOf('init');
+      tl.innerHTML=''; var i=0;
+      r.log.forEach(function(x){ var li=document.createElement('li'); li.innerHTML=x.h+(x.n.length?'<em>→ '+x.n.join(', ')+'</em>':''); tl.appendChild(li); });
+      var lis=tl.querySelectorAll('li'); (function step(){ if(i<lis.length){ lis[i].classList.add('on'); i++; setTimeout(step,90);} })();
+      var esc=function(s){return s.replace(/</g,'&lt;');};
+      out.innerHTML='<b>&lt;head&gt;:</b><pre>'+(esc(r.head)||'(plagindan hech narsa yo‘q)')+'</pre><b>the_content natijasi:</b><pre>'+esc(r.content)+'</pre><b>wp_footer:</b><pre>'+(esc(r.footer)||'—')+'</pre><b>/elon/ manzili:</b> '+(routeOk?'<span style="color:var(--ok)">200 OK — e’lonlar ochildi</span>':'<span style="color:var(--bad)">404 — post turi juda kech ro‘yxatga olindi</span>');
+      last=r; check();
+    }
+    function check(){
+      ms.innerHTML='';
+      M.forEach(function(m,k){ if(last&&!done[k]&&m.f(last)) done[k]=true; var e=document.createElement('div'); e.className='m08-m'+(done[k]?' ok':''); e.innerHTML=(done[k]?':ik-ok: ':':ik-maqsad: ')+(k+1)+'. '+m.t; ms.appendChild(e); });
+    }
+    W.querySelector('.m08-run').onclick=run; check();
+  })();
+  </script>
+  <div class="callout tip"><span class="ct">Xulosa simulyatordan</span><p><code>register_post_type()</code> va <code>register_taxonomy()</code> — <code>init</code> da; mavzu imkoniyatlari — <code>after_setup_theme</code> da; CSS/JS — <code>wp_enqueue_scripts</code> da; meta teglar — <code>wp_head</code> da. Bitta hook’dagi filtrlar tartibini <b>prioritet</b> belgilaydi.</p></div>
+
+  <p>Filtrlar zanjirini o‘zingiz «dasturlang»: <code>apply_filters()</code> ning soddalashtirilgan modeli.</p>
+  <div class="w-py" data-title="apply_filters modeli: prioritet bo‘yicha zanjir" data-desc="1-qator — boshlang‘ich matn, 2-qator — filtrlar soni k, keyingi k qatorda «prioritet amal». Amallar: katta (upper), undov (oxiriga !), qavs ([…]), imzo (oxiriga « - ADU»). Prioriteti kichik avval; tenglarida — kiritilish tartibi. Yakuniy matnni chiqaring." data-stdin="salom\n2\n10 katta\n5 qavs">
+  <script type="text/plain" class="kod">
+matn = input()
+k = int(input())
+filtrlar = []
+for i in range(k):
+    p, amal = input().split()
+    filtrlar.append((int(p), i, amal))
+# filtrlarni tartiblang va ketma-ket qo‘llang
+print(matn)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"salom\n2\n10 katta\n5 qavs","out":"[SALOM]","nom":"prioritet 5 oldin"},{"in":"salom\n2\n10 imzo\n10 katta","out":"SALOM - ADU","nom":"teng prioritet — qo‘shilish tartibi"},{"in":"wp\n3\n20 undov\n1 qavs\n15 imzo","out":"[wp] - ADU!","nom":"uchta filtr"},{"in":"test\n0","out":"test","nom":"filtr yo‘q"}]</script>
+  <script type="text/plain" class="yechim">
+matn = input()
+k = int(input())
+filtrlar = []
+for i in range(k):
+    p, amal = input().split()
+    filtrlar.append((int(p), i, amal))
+filtrlar.sort()
+for p, i, amal in filtrlar:
+    if amal == "katta":
+        matn = matn.upper()
+    elif amal == "undov":
+        matn = matn + "!"
+    elif amal == "qavs":
+        matn = "[" + matn + "]"
+    elif amal == "imzo":
+        matn = matn + " - ADU"
+print(matn)
+  </script></div>
+
+  <h3>Qisqa kod (shortcode)</h3>
+  <p>Muharrir matn ichiga <code>[talabalar_soni]</code> yozadi — sahifada esa «Fakultetda 1 240 nafar talaba tahsil oladi» chiqadi. Qisqa kod funksiyasi natijani <b>qaytarishi</b> (return) kerak, chiqarishi (echo) emas — aks holda natija sahifaning noto‘g‘ri joyida (matndan yuqorida) paydo bo‘ladi.</p>
+  <pre class="code"><span class="code-cap">qisqa kod: [valyuta kod="USD" summa="100"]</span><span class="tk">function</span> ki_valyuta_sc( $atts ) {
+    $a = shortcode_atts( [ <span class="ts">'kod'</span> =&gt; <span class="ts">'USD'</span>, <span class="ts">'summa'</span> =&gt; <span class="tn">1</span> ], $atts, <span class="ts">'valyuta'</span> );
+    $kurs = [ <span class="ts">'USD'</span> =&gt; <span class="tn">12800</span>, <span class="ts">'EUR'</span> =&gt; <span class="tn">13900</span> ];          <span class="tc">// o‘quv misoli, real kurs emas</span>
+    $kod  = strtoupper( $a[<span class="ts">'kod'</span>] );
+    <span class="tk">if</span> ( ! isset( $kurs[ $kod ] ) ) { <span class="tk">return</span> <span class="ts">''</span>; }
+    $som = (<span class="tk">float</span>) $a[<span class="ts">'summa'</span>] * $kurs[ $kod ];
+    <span class="tk">return</span> sprintf( <span class="ts">'&lt;span class="valyuta"&gt;%s %s = %s so‘m&lt;/span&gt;'</span>,
+        esc_html( $a[<span class="ts">'summa'</span>] ), esc_html( $kod ), number_format( $som, <span class="tn">0</span>, <span class="ts">'.'</span>, <span class="ts">' '</span> ) );
+}
+add_shortcode( <span class="ts">'valyuta'</span>, <span class="ts">'ki_valyuta_sc'</span> );</pre>
+
+  <h3>Vidjet (klassik WP_Widget)</h3>
+  <p>Klassik vidjet — <code>WP_Widget</code> sinfidan meros olgan PHP sinf. U to‘rt qismdan iborat: konstruktor (nomi), <code>widget()</code> (saytda chiqarish), <code>form()</code> (admin paneldagi sozlash formasi), <code>update()</code> (saqlashdan oldin tozalash). WordPress 5.8 dan vidjetlar sahifasi bloklar asosida ishlaydi, klassik vidjetlar esa «Eski vidjet» (Legacy Widget) bloki orqali qo‘shiladi.</p>
+  <pre class="code"><span class="code-cap">eng qisqa vidjet</span><span class="tk">class</span> Ki_Elon_Widget <span class="tk">extends</span> WP_Widget {
+    <span class="tk">public function</span> __construct() {
+        parent::__construct( <span class="ts">'ki_elon'</span>, <span class="ts">'Kafedra e’loni'</span> );
+    }
+    <span class="tk">public function</span> widget( $args, $instance ) {
+        <span class="tb">echo</span> $args[<span class="ts">'before_widget'</span>] . <span class="ts">'&lt;p&gt;'</span> . esc_html( $instance[<span class="ts">'matn'</span>] ?? <span class="ts">''</span> ) . <span class="ts">'&lt;/p&gt;'</span> . $args[<span class="ts">'after_widget'</span>];
+    }
+    <span class="tk">public function</span> form( $instance ) { <span class="tc">/* admin paneldagi &lt;input&gt; maydonlar */</span> }
+    <span class="tk">public function</span> update( $new, $old ) {
+        <span class="tk">return</span> [ <span class="ts">'matn'</span> =&gt; sanitize_text_field( $new[<span class="ts">'matn'</span>] ) ];
+    }
+}
+add_action( <span class="ts">'widgets_init'</span>, <span class="tk">function</span> () { register_widget( <span class="ts">'Ki_Elon_Widget'</span> ); } );</pre>
+  <div class="callout note"><span class="ct">Xavfsizlik odati</span><p>Kiruvchi ma’lumotni <b>tozalang</b> (sanitize: <code>sanitize_text_field()</code>), chiquvchi ma’lumotni <b>qochiring</b> (escape: <code>esc_html()</code>, <code>esc_attr()</code>, <code>esc_url()</code>). Bu XSS hujumlaridan himoyaning asosiy qoidasi (11-ma’ruza).</p></div>
+
+  <div class="w-match" data-title="Vazifa va mos hook"><script type="application/json">
+  [["Maxsus post turini ro‘yxatga olish","<code>init</code>"],["Mavzu imkoniyatlarini yoqish","<code>after_setup_theme</code>"],["CSS va JS ulash","<code>wp_enqueue_scripts</code>"],["Maqola matnini o‘zgartirish","<code>the_content</code> (filter)"],["Klassik vidjetni ro‘yxatga olish","<code>widgets_init</code>"],["&lt;head&gt; ga meta teg qo‘shish","<code>wp_head</code>"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Joomla va Drupal" data-sub="8.3-mavzu">
+  <h2>Joomla va Drupal da kengaytmalar</h2>
+  <p class="lead-p">WordPress’dagi «hammasi — plagin» yondashuvidan farqli ravishda, Joomla kengaytmalarni vazifasiga ko‘ra bir nechta turga ajratadi, Drupal esa deyarli hamma narsani <b>modul</b> deb ataydi.</p>
+
+  <h3>Joomla kengaytma turlari</h3>
+  <div class="table-wrap"><div class="cap">8.3-jadval. Joomla kengaytmalari</div>
+  <table><thead><tr><th>Tur</th><th>Prefiks</th><th>Vazifasi</th><th>Misol</th></tr></thead><tbody>
+    <tr><td>Komponent (component)</td><td><code>com_</code></td><td>Sahifaning asosiy qismidagi to‘liq ilova; o‘z admin bo‘limi bo‘ladi</td><td><code>com_content</code> (maqolalar), <code>com_contact</code></td></tr>
+    <tr><td>Modul (module)</td><td><code>mod_</code></td><td>Sahifa atrofidagi kichik blok (pozitsiyaga joylanadi) — WordPress vidjetiga o‘xshaydi</td><td><code>mod_menu</code>, <code>mod_login</code></td></tr>
+    <tr><td>Plagin (plugin)</td><td><code>plg_</code></td><td>Hodisalarga (event) javob beruvchi kod; guruhlarga bo‘linadi: system, content, user, authentication…</td><td>Kontent ichida qisqa kodni almashtirish</td></tr>
+    <tr><td>Shablon (template)</td><td><code>tpl_</code></td><td>Sayt yoki admin panel ko‘rinishi</td><td>Cassiopeia (Joomla 4/5 standart shabloni)</td></tr>
+    <tr><td>Til (language)</td><td>—</td><td>Interfeys tarjimasi</td><td>O‘zbek til paketi</td></tr>
+    <tr><td>Kutubxona, paket, fayllar</td><td><code>lib_</code>, <code>pkg_</code></td><td>Umumiy kod va bir nechta kengaytmani birga o‘rnatish</td><td>Komponent + modul + plagin to‘plami</td></tr>
+  </tbody></table></div>
+  <p>Joomla’da kengaytmalar <b>Tizim → O‘rnatish → Kengaytmalar</b> (System → Install → Extensions) orqali ZIP fayl yoki URL bilan o‘rnatiladi; rasmiy katalog — <b>Joomla Extensions Directory (JED)</b>. Joomla plaginlari WordPress hook’lariga o‘xshab <b>hodisalarga</b> (masalan, <code>onContentPrepare</code>) obuna bo‘ladi.</p>
+
+  <h3>Drupal modullari</h3>
+  <p>Drupal’da kengaytmalar uch xil manbadan keladi: <b>yadro modullari</b> (core), jamoa yozgan <b>contrib</b> modullar (drupal.org) va o‘zingizning <b>custom</b> modullaringiz. Zamonaviy Drupal’da (8 va undan keyingi versiyalar) modullar odatda <b>Composer</b> bilan yuklanadi va <b>Drush</b> yoki «Kengaytirish» (Extend) sahifasi orqali yoqiladi.</p>
+  <div class="term"><pre>$ composer require drupal/pathauto
+$ drush en pathauto -y
+$ drush cr          # keshni tozalash</pre></div>
+  <pre class="code"><span class="code-cap">modules/custom/kafedra/kafedra.info.yml</span>name: Kafedra
+type: module
+description: <span class="ts">'Kafedra uchun maxsus imkoniyatlar'</span>
+core_version_requirement: ^10 || ^11
+package: Custom</pre>
+  <pre class="code"><span class="code-cap">kafedra.module — Drupal hook’i (funksiya nomi: modul_hooknomi)</span><span class="tk">&lt;?php</span>
+<span class="tk">function</span> kafedra_form_alter( &amp;$form, $form_state, $form_id ) {
+  <span class="tk">if</span> ( $form_id === <span class="ts">'contact_message_feedback_form'</span> ) {
+    $form[<span class="ts">'actions'</span>][<span class="ts">'submit'</span>][<span class="ts">'#value'</span>] = <span class="ts">'Yuborish'</span>;
+  }
+}</pre>
+  <p>Drupal hook’lari <b>nomlash qoidasi</b> bilan ishlaydi: <code>hook_form_alter</code> ni amalga oshirish uchun <code>modulnomi_form_alter()</code> funksiyasi yoziladi. Bundan tashqari Drupal Symfony komponentlariga tayanadi va hodisa obunachilari (event subscribers), servislar kabi OOP mexanizmlardan ham foydalanadi.</p>
+
+  <div class="table-wrap"><div class="cap">8.4-jadval. Uch CMS’da kengaytirish — qiyosiy</div>
+  <table><thead><tr><th>Jihat</th><th>WordPress</th><th>Joomla</th><th>Drupal</th></tr></thead><tbody>
+    <tr><td>Asosiy birlik</td><td>Plagin</td><td>Komponent / modul / plagin</td><td>Modul</td></tr>
+    <tr><td>Rasmiy katalog</td><td>wordpress.org/plugins</td><td>JED</td><td>drupal.org/project</td></tr>
+    <tr><td>O‘rnatish</td><td>Admin panel, ZIP, WP-CLI</td><td>Admin panel (ZIP/URL)</td><td>Composer + Drush yoki Extend sahifasi</td></tr>
+    <tr><td>Kengaytirish mexanizmi</td><td>Actions va filters</td><td>Hodisalar (events) va plagin guruhlari</td><td>Hook funksiyalar, event subscribers, servislar</td></tr>
+    <tr><td>Tavsif fayli</td><td>Asosiy PHP fayldagi header izohi</td><td>XML manifest fayl</td><td><code>.info.yml</code></td></tr>
+    <tr><td>Kirish chegarasi</td><td>Eng past</td><td>O‘rtacha</td><td>Yuqori (dasturchilar uchun qulay)</td></tr>
+  </tbody></table></div>
+
+  <div class="w-match" data-title="Kengaytmani mos turga bog‘lang"><script type="application/json">
+  [["Joomla: sahifa chetidagi «So‘nggi yangiliklar» bloki","Modul (mod_)"],["Joomla: to‘liq «Onlayn qabul» ilovasi o‘z admin bo‘limi bilan","Komponent (com_)"],["Joomla: login paytida ishga tushadigan kod","Plagin (plg_, user guruhi)"],["Drupal: .info.yml fayli bor kod paketi","Modul"],["WordPress: functions.php ga emas, alohida papkaga yozilgan imkoniyat","Plagin"],["Drupal: kafedra_form_alter() funksiyasi","Hook amalga oshirilishi"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Filtr funksiyasida <code>return</code> unutilgan</td><td>Maqola matni bo‘sh chiqadi</td><td>Har doim <code>return $matn;</code></td></tr>
+    <tr><td>Qisqa kod funksiyasida <code>echo</code></td><td>Natija matn ichida emas, sahifa tepasida chiqadi</td><td>Natijani satr sifatida <code>return</code> qiling</td></tr>
+    <tr><td><code>register_post_type()</code> ni <code>init</code> dan keyin chaqirish</td><td>Yangi tur sahifalari 404, rewrite qoidalari yo‘q</td><td><code>add_action( 'init', … )</code></td></tr>
+    <tr><td>Funksiya nomi umumiy: <code>function imzo()</code></td><td>Boshqa plagin bilan «Cannot redeclare» fatal xatosi</td><td>Noyob prefiks: <code>ki_imzo()</code> yoki namespace/sinf</td></tr>
+    <tr><td>Yadro faylini (wp-includes) tahrirlash</td><td>Yangilanishda o‘chadi, sayt buzilishi mumkin</td><td>Hook + plagin</td></tr>
+    <tr><td>Faol plaginlarni hech qachon yangilamaslik</td><td>Ma’lum zaifliklar orqali buzib kirish</td><td>Muntazam yangilash, eskirganini almashtirish</td></tr>
+    <tr><td>Har kichik ish uchun alohida og‘ir plagin</td><td>Sayt sekinlashadi, to‘qnashuvlar ko‘payadi</td><td>Kerakli minimum; mayda ishlar — o‘z kichik plaginingizda</td></tr>
+  </tbody></table></div>
+  <div class="callout tip"><span class="ct">Plagin saytni «oq ekran» qilib qo‘ysa</span><p>Admin panelga kira olmasangiz: FTP yoki fayl menejeri orqali <code>wp-content/plugins/</code> ichidagi muammoli plagin papkasini vaqtincha qayta nomlang (masalan, <code>oson-forma-off</code>). WordPress uni topmaydi va faolsizlantiradi. Xato matnini ko‘rish uchun <code>wp-config.php</code> da <code>WP_DEBUG</code> ni yoqing (faqat sinov saytida).</p></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Tanlash mezonlari: yangilanish, moslik, o‘rnatishlar, sharhlar, qo‘llab-quvvatlash, manba. Nulled — yo‘q.</li>
+    <li>O‘rnatish ≠ faollashtirish; faolsizlantirish sozlamalarni saqlaydi, o‘chirib tashlash — fayllarni o‘chiradi.</li>
+    <li>Plagin = <code>Plugin Name</code> header’li PHP fayl, <code>wp-content/plugins/</code> da.</li>
+    <li>Action — ish bajaradi; filter — qiymatni olib, <b>qaytaradi</b>. Prioritet: kichik son — oldin, standart 10.</li>
+    <li>Qisqa kod: <code>add_shortcode()</code> + <code>shortcode_atts()</code> + <code>return</code>. Vidjet: <code>WP_Widget</code> + <code>widgets_init</code>.</li>
+    <li>Joomla: komponent / modul / plagin / shablon / til; Drupal: modul (Composer + Drush), <code>.info.yml</code>.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-telefon:</span><b>Telefon ilovalari</b>Play Market’da ham reyting va «oxirgi yangilanish» sanasiga qaraysiz — plagin tanlash ham xuddi shunday.</div>
+    <div><span class="e">:ik-chat:</span><b>Telegram bot</b>Bot «xabar keldi» hodisasiga javob beradi — WordPress plagini ham <code>init</code>, <code>save_post</code> kabi hodisalarga javob beradi.</div>
+    <div><span class="e">:ik-pul:</span><b>Valyuta kursi</b>Bank sayti kursni sahifa matni ichida ko‘rsatadi — buni <code>[valyuta]</code> kabi qisqa kod bilan qilish mumkin.</div>
+  </div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"<code>add_filter</code> bilan ulangan funksiya qiymatni qaytarishi shart.","a":true,"e":"Aks holda zanjirdagi keyingi filtrlar va natija bo‘sh qiymat oladi."},
+   {"s":"Prioriteti 5 bo‘lgan callback prioriteti 20 bo‘lgandan keyin ishlaydi.","a":false,"e":"Kichik son — oldinroq: 5, keyin 20."},
+   {"s":"mu-plugins papkasidagi plaginlarni admin panelda faolsizlantirib bo‘lmaydi.","a":true,"e":"Ular har doim yuklanadi (must-use)."},
+   {"s":"Joomla’dagi modul WordPress’dagi vidjetga o‘xshash vazifani bajaradi.","a":true,"e":"Ikkalasi ham sahifaning ma’lum joyiga (pozitsiya / vidjet maydoni) qo‘yiladigan kichik blok."},
+   {"s":"Drupal’da contrib modullar odatda Composer bilan o‘rnatiladi.","a":true,"e":"Masalan: <code>composer require drupal/pathauto</code>, so‘ng <code>drush en pathauto</code>."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="8-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"WordPress faylni plagin sifatida tanishi uchun unda nima bo‘lishi shart?","o":["Plugin Name qatori bor header izohi","functions.php fayli","index.html","readme.txt fayli"],"a":0,"e":"readme.txt katalog uchun kerak, lekin tanish uchun header yetarli."},
+   {"q":"Action va filter’ning asosiy farqi?","o":["Filter qiymatni o‘zgartirib qaytaradi, action esa shunchaki ish bajaradi","Action faqat admin panelda ishlaydi","Filter faqat mavzularda ishlatiladi","Farqi yo‘q"],"a":0,"e":"apply_filters() qaytgan qiymatdan foydalanadi, do_action() esa yo‘q."},
+   {"q":"<code>add_filter( 'the_content', 'f', 5 )</code> va <code>add_filter( 'the_content', 'g' )</code>. Qaysi biri avval ishlaydi?","o":["f — prioriteti 5, g esa standart 10","g — chunki u keyin qo‘shilgan","Bir vaqtda","Hech biri"],"a":0,"e":"Kichik prioritet oldin bajariladi."},
+   {"q":"Qisqa kod funksiyasi natijani qanday berishi kerak?","o":["return bilan satr qaytarib","echo bilan chiqarib","print_r bilan","die() bilan"],"a":0,"e":"echo natijani matndan oldin chiqarib yuboradi."},
+   {"q":"Maxsus post turi qaysi hook’da ro‘yxatga olinadi?","o":["init","wp_footer","shutdown","wp_head"],"a":0,"e":"Rewrite qoidalari va so‘rovlar init dan keyin ishlaydi."},
+   {"q":"Faol plaginni o‘chirib tashlash uchun avval nima qilish kerak?","o":["Faolsizlantirish","Saytni o‘chirish","Mavzuni almashtirish","Bazani tozalash"],"a":0,"e":"Admin panel faqat nofaol plaginni o‘chirishga ruxsat beradi."},
+   {"q":"Klassik vidjet qaysi sinfdan meros oladi?","o":["WP_Widget","WP_Query","WP_Post","WP_Plugin"],"a":0,"e":"register_widget() bilan widgets_init da ro‘yxatga olinadi."},
+   {"q":"Joomla’da sahifaning asosiy qismida ishlaydigan to‘liq ilova qanday ataladi?","o":["Komponent","Modul","Plagin","Til paketi"],"a":0,"e":"com_ prefiksli kengaytmalar."},
+   {"q":"Drupal modulining tavsif fayli qaysi?","o":["modulnomi.info.yml","plugin.php header","manifest.xml","package.json"],"a":0,"e":"Drupal 8+ da .info.yml."},
+   {"q":"Muammoli plagin tufayli admin panel ochilmayapti. Eng tez yechim?","o":["FTP orqali plagin papkasini vaqtincha qayta nomlash","WordPress’ni qayta o‘rnatish","Bazani o‘chirish","Domenni almashtirish"],"a":0,"e":"WordPress papkani topmasa, plaginni faolsizlantiradi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Plagin tanlashda qaysi mezonlarga e’tibor berasiz?</summary><p>Oxirgi yangilanish sanasi, joriy WordPress bilan mosligi, faol o‘rnatishlar soni, reyting va so‘nggi sharhlar, qo‘llab-quvvatlash forumi faolligi, manba ishonchliligi.</p></details>
+    <details class="qa"><summary>Plaginni o‘rnatishning qanday usullari bor?</summary><p>Admin panel katalogi, ZIP faylni yuklash, FTP/fayl menejeri orqali nusxalash, WP-CLI (<code>wp plugin install … --activate</code>).</p></details>
+    <details class="qa"><summary>Faolsizlantirish va o‘chirib tashlash farqi nimada?</summary><p>Faolsizlantirishda kod to‘xtaydi, fayl va sozlamalar qoladi. O‘chirib tashlashda fayllar o‘chiriladi va uninstall jarayoni ma’lumotlarni tozalashi mumkin.</p></details>
+    <details class="qa"><summary>Minimal plagin qanday tuziladi?</summary><p><code>wp-content/plugins/nom/nom.php</code> fayli: <code>Plugin Name</code> header izohi, <code>ABSPATH</code> tekshiruvi va hook’larga ulangan funksiyalar.</p></details>
+    <details class="qa"><summary>Action va filter hook’larini misol bilan tushuntiring.</summary><p>Action: <code>add_action('wp_footer', 'f')</code> — footer’da matn chiqarish. Filter: <code>add_filter('the_content', 'g')</code> — matnni olib, imzo qo‘shib qaytarish.</p></details>
+    <details class="qa"><summary>Prioritet nima va u qanday ishlaydi?</summary><p>Bir hook’dagi callback’lar tartibi. Kichik son oldin bajariladi, standart 10, tenglarida qo‘shilish tartibi saqlanadi.</p></details>
+    <details class="qa"><summary>Qisqa kod qanday yaratiladi? shortcode_atts() nima uchun kerak?</summary><p><code>add_shortcode('nom', 'funksiya')</code>. <code>shortcode_atts()</code> standart qiymatlarni foydalanuvchi bergan atributlar bilan birlashtiradi va noma’lum atributlarni tashlab yuboradi.</p></details>
+    <details class="qa"><summary>Klassik vidjet sinfining asosiy metodlarini ayting.</summary><p><code>__construct()</code>, <code>widget()</code> — chiqarish, <code>form()</code> — sozlash formasi, <code>update()</code> — saqlashdan oldin tozalash.</p></details>
+    <details class="qa"><summary>Joomla kengaytma turlarini sanang.</summary><p>Komponent, modul, plagin, shablon, til; shuningdek kutubxona, paket va fayllar.</p></details>
+    <details class="qa"><summary>Drupal’da modul qanday o‘rnatiladi va yoqiladi?</summary><p>Composer bilan yuklanadi (<code>composer require drupal/…</code>), so‘ng Drush (<code>drush en …</code>) yoki «Kengaytirish» sahifasi orqali yoqiladi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Plagin ishlab chiqish: hook’lar, filter’lar, qisqa kodlar»</b> (6 soat). Variantingiz bo‘yicha LocalWP/XAMPP’dagi WordPress’da kichik plagin yozing.</p>
+  <ol class="num-list">
+    <li>Plagin papkasi va header; funksiyalar noyob prefiks bilan; <code>ABSPATH</code> tekshiruvi.</li>
+    <li>Kamida bitta <b>action</b>, bitta <b>filter</b> va bitta <b>qisqa kod</b> (atributlari va standart qiymatlari bilan).</li>
+    <li>Chiqishdagi barcha ma’lumot <code>esc_html()</code>/<code>esc_attr()</code> bilan qochirilgan bo‘lsin.</li>
+    <li>Hisobot: kod, qisqa kod ishlatilgan sahifa skrinshoti va hook’lar qaysi tartibda ishlashi haqida 3–5 gap.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["[valyuta kod=\"USD\" summa=\"100\"] qisqa kodi + har bir yozuv oxiriga «Kurslar o‘quv maqsadida» filtri.","[ish_vaqti] qisqa kodi (kofexona ish vaqti jadvali) + footer’ga manzil chiqaruvchi action.","[talabalar_soni fakultet=\"KI\"] qisqa kodi + sarlavhalarga «Yangilik:» prefiksini qo‘shuvchi the_title filtri.","[ob_havo shahar=\"Andijon\"] (statik ma’lumot bilan) + wp_head’ga meta tavsif qo‘shuvchi action.","[tugma matn=\"Ro‘yxatdan o‘tish\" havola=\"/qabul/\"] qisqa kodi + o‘qish vaqtini hisoblovchi the_content filtri.","[narx summa=\"250000\" chegirma=\"10\"] qisqa kodi + footer’ga «Payme va Click qabul qilinadi» action.","[ogohlantirish tur=\"info\"]…[/ogohlantirish] yopiluvchi qisqa kodi + login sahifasiga logotip qo‘shuvchi login_head action.","[sanoq sana=\"2026-06-25\"] — imtihongacha qolgan kunlar + izohlar oxiriga imzo filtri (comment_text).","[telegram kanal=\"adu_ki\"] — kanal havolasi tugmasi + excerpt_length filtri bilan parcha uzunligini 25 so‘z qilish.","[kafedra_elon] — oxirgi 3 ta «elon» yozuvi + init’da «elon» post turini ro‘yxatga olish.","[savol_javob]…[/savol_javob] — ochiluvchi blok + admin_notices orqali administratorga eslatma.","[reyting ball=\"4\"] — 5 yulduzli reyting chizish (SVG) + the_content’ga «Bu maqola foydali bo‘ldimi?» blokini qo‘shish."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Plagin faollashadi, xatosiz ishlaydi, header to‘liq</td><td>2</td></tr>
+    <tr><td>Action, filter va qisqa kod to‘g‘ri hook’larga ulangan (filtr qaytaradi, qisqa kod return qiladi)</td><td>1</td></tr>
+    <tr><td>Xavfsizlik: ABSPATH, sanitize/escape, noyob prefiks</td><td>1</td></tr>
+    <tr><td>Hisobot: skrinshotlar va hook tartibi tushuntirilgan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Plagin</b>Yadroga tegmasdan imkoniyat qo‘shadi; wp-content/plugins/ da yashaydi.</div>
+    <div><b>Tanlash</b>Yangilanish, moslik, sharhlar, qo‘llab-quvvatlash; nulled — hech qachon.</div>
+    <div><b>Hayot sikli</b>O‘rnatish → faollashtirish → sozlash → yangilash → faolsizlantirish → o‘chirib tashlash.</div>
+    <div><b>Hook’lar</b>Action — ish bajaradi, filter — qiymatni qaytaradi; prioritet tartibni belgilaydi.</div>
+    <div><b>To‘g‘ri hook</b>CPT — init, imkoniyatlar — after_setup_theme, CSS/JS — wp_enqueue_scripts.</div>
+    <div><b>Qisqa kod va vidjet</b>add_shortcode + shortcode_atts + return; WP_Widget + widgets_init.</div>
+    <div><b>Joomla</b>Komponent, modul, plagin, shablon, til — har biri o‘z vazifasida.</div>
+    <div><b>Drupal</b>Modul: .info.yml, Composer + Drush, hook funksiyalar va event subscribers.</div>
+  </div>
+</section>

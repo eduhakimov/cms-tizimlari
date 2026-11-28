@@ -1,0 +1,620 @@
+<!--meta
+{
+  "lead": "«Andijon hunarmandlari» do‘koni Instagram’da buyurtmalarni qo‘lda qabul qilardi: Direct’da narx so‘rash, kartaga o‘tkazma, «chek yuboring». Bugun ular uchun haqiqiy onlayn do‘kon ochamiz: <b>WooCommerce</b>’ni o‘rnatamiz, so‘mda narx formatini, oddiy va o‘zgaruvchan mahsulotlarni, to‘lov usullarini (naqd, Payme/Click, Stripe test rejimi) va Andijon hamda butun O‘zbekiston uchun yetkazib berish zonalarini sozlaymiz. Avval brauzerdagi sozlash simulyatorida, keyin LocalWP’da.",
+  "goals": [
+    "WooCommerce’ni o‘rnatib, do‘kon sahifalari (Shop, Cart, Checkout, My account) va asosiy sozlamalarni tekshira olasiz",
+    "valyuta (UZS), narx pozitsiyasi, minglik va o‘nlik ajratuvchilarini sozlab, narx formatini oldindan hisoblay olasiz",
+    "oddiy va o‘zgaruvchan mahsulot (atributlar, variatsiyalar, SKU, zaxira) yarata olasiz",
+    "oflayn va onlayn to‘lov usullarini (COD, bank o‘tkazmasi, Payme/Click, Stripe test rejimi) yoqib sozlay olasiz",
+    "yetkazib berish zonalari, usullari (Flat rate, Free shipping, Local pickup) va zonalar tartibini to‘g‘ri sozlay olasiz",
+    "sinov buyurtmasi orqali butun zanjirni tekshirib, buyurtmalarni SQL bilan tahlil qila olasiz"
+  ],
+  "z": "Do‘kon ochiq — xush kelibsiz!",
+  "pyto": "WooCommerce sozlamalarida eng ko‘p uchraydigan xato — <b>zonalar tartibi</b>. WooCommerce zonalarni yuqoridan pastga tekshiradi va birinchi mos kelganini oladi. «O‘zbekiston» zonasi «Andijon»dan yuqorida tursa, andijonliklar hech qachon arzon kuryerni ko‘rmaydi."
+}
+-->
+<div class="hook"><b class="q">Do‘kon ochildi, lekin hech kim xarid qila olmayapti. Nega?</b><p>Hamma narsa chiroyli: mahsulotlar, rasmlar, savat. Lekin «Rasmiylashtirish» bosilganda: «Afsuski, manzilingizga yetkazib berish mavjud emas». Sabab — bitta ham yetkazib berish zonasi sozlanmagan. Boshqa do‘konda esa futbolkaning L o‘lchamiga narx yozilmagan — u vitrinadan jimgina g‘oyib bo‘lgan. WooCommerce o‘rnatish 2 daqiqa, uni <b>to‘g‘ri sozlash</b> esa — bugungi laboratoriya ishi.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lug‘at">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Atribut (attribute)","d":"Mahsulot xususiyati: O‘lcham, Rang, Material. Global (Mahsulotlar → Atributlar) yoki faqat bitta mahsulotga xos bo‘lishi mumkin."},
+   {"t":"Variatsiya (variation)","d":"O‘zgaruvchan mahsulotning aniq varianti: «L / qora». O‘z narxi, SKU, zaxirasi va rasmi bo‘ladi. Narxsiz variatsiya sotilmaydi."},
+   {"t":"Yetkazib berish zonasi","d":"Hudud (davlat, viloyat, pochta indeksi) va unga biriktirilgan usullar. Zonalar yuqoridan pastga tekshiriladi."},
+   {"t":"Flat rate","d":"Qat’iy narxli yetkazish. Narx maydonida formula ham bo‘lishi mumkin: <code>10000 + [qty] * 2000</code>."},
+   {"t":"Free shipping","d":"Bepul yetkazish usuli: shart bilan — minimal summa, kupon yoki ikkalasi."},
+   {"t":"Local pickup","d":"Do‘kondan olib ketish. Odatda bepul."},
+   {"t":"Test (sandbox) rejim","d":"To‘lov tizimining sinov muhiti: haqiqiy pul yechilmaydi. Stripe’da kalitlar <code>pk_test_…</code> / <code>sk_test_…</code> ko‘rinishida."},
+   {"t":"HPOS","d":"High-Performance Order Storage — WooCommerce buyurtmalarni alohida jadvallarda (<code>wc_orders</code> va boshqalar) saqlash usuli. Yangi do‘konlarda sukut bo‘yicha yoqilgan."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Laboratoriya ishi haqida" data-sub="Kirish">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Ishning maqsadi</h4><p>WordPress’da WooCommerce elektron tijorat modulini o‘rnatish va ishlashga tayyor holatga keltirish: do‘kon sozlamalari, mahsulotlar (oddiy va o‘zgaruvchan), to‘lov usullari va yetkazib berish zonalarini sozlash, sinov buyurtmasi bilan butun sotuv zanjirini tekshirish.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Jihozlar va dasturlar</h4><p><b>LocalWP</b> yoki XAMPP; WordPress 6.x; <b>WooCommerce</b> plagini (bepul); ixtiyoriy — «WooCommerce Stripe Payment Gateway» (test rejimi uchun Stripe sinov hisobi), mahalliy to‘lov tizimlari (Payme, Click) modullari; mahsulot rasmlari (5–10 ta); brauzer. Simulyator va mashqlar uchun hech narsa o‘rnatish shart emas.</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>Nazariy eslatmani o‘qing va «WooCommerce sozlash ustasi» simulyatorida 6 ta missiyani bajaring.</li>
+    <li>Namunaviy topshiriqni LocalWP’da bosqichma-bosqich bajaring: o‘rnatish → sozlamalar → mahsulotlar → to‘lov → yetkazib berish → sinov buyurtmasi.</li>
+    <li>Sinov ishlarida natijani bashorat qiling; 6 ta mustaqil topshiriqni bajaring.</li>
+    <li>Boss level’dagi checkout kalkulyatorini yeching va natijani LocalWP do‘koningizdagi haqiqiy savat bilan solishtiring.</li>
+    <li>Hisobotni tayyorlang.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul: fan, laboratoriya ishi raqami va mavzusi, F.I.Sh., guruh</li>
+    <li data-pts="2">«Umumiy» sozlamalar (manzil, valyuta, narx formati) va do‘kon sahifalari ekran rasmlari</li>
+    <li data-pts="2">Kamida 5 ta mahsulot: 1 ta o‘zgaruvchan (≥ 4 variatsiya, har biri narxli), SKU va zaxira bilan</li>
+    <li data-pts="2">To‘lov usullari (kamida 2 ta, Stripe/Payme — test rejimida) va yetkazib berish zonalari jadvali (tartibi bilan)</li>
+    <li data-pts="3">2 ta sinov buyurtmasi (Andijon va boshqa viloyat): savat, checkout, buyurtma sahifasi; boss va mustaqil topshiriqlar natijalari</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="table-wrap"><div class="cap">17.1-jadval. WooCommerce → Sozlamalar: asosiy yorliqlar</div>
+  <table><thead><tr><th>Yorliq</th><th>Nima sozlanadi</th></tr></thead><tbody>
+    <tr><td>Umumiy (General)</td><td>Do‘kon manzili, sotiladigan/yetkaziladigan davlatlar, soliq va kuponlarni yoqish, <b>valyuta</b> va narx formati</td></tr>
+    <tr><td>Mahsulotlar (Products)</td><td>Do‘kon sahifasi, o‘lchov birliklari (kg, sm), sharhlar, zaxira (inventory) va yuklab olinadigan fayllar</td></tr>
+    <tr><td>Soliq (Tax)</td><td>Soliq sinflari va stavkalari (umumiyda yoqilgan bo‘lsa)</td></tr>
+    <tr><td>Yetkazib berish (Shipping)</td><td>Zonalar, usullar, yetkazib berish sinflari</td></tr>
+    <tr><td>To‘lovlar (Payments)</td><td>To‘lov usullarini yoqish/o‘chirish, tartib, har birining sozlamasi</td></tr>
+    <tr><td>Hisoblar va maxfiylik</td><td>Mehmon sifatida xarid, ro‘yxatdan o‘tish, ma’lumotlarni saqlash muddati</td></tr>
+    <tr><td>Emails</td><td>Buyurtma xatlari shablonlari, jo‘natuvchi nomi va manzili</td></tr>
+    <tr><td>Kengaytirilgan (Advanced)</td><td>Sahifalar, REST API kalitlari, webhook’lar, buyurtma saqlash (HPOS)</td></tr>
+  </tbody></table></div>
+  <div class="callout info"><span class="ct">Narx formati</span><p>«Umumiy» yorlig‘ining pastida: <b>Valyuta</b> (O‘zbekiston so‘mi, UZS), <b>Valyuta pozitsiyasi</b> (chapda, o‘ngda, bo‘shliq bilan), <b>Minglik ajratuvchi</b>, <b>O‘nlik ajratuvchi</b>, <b>Kasr xonalari soni</b>. So‘m uchun odatiy tanlov: o‘ngda bo‘shliq bilan, minglik — bo‘shliq, kasr — 0. Belgini «so‘m» qilish uchun filtr ishlatiladi:</p></div>
+  <pre class="code"><span class="code-cap">PHP (child theme functions.php yoki kichik plagin)</span><span class="tb">add_filter</span>( <span class="ts">'woocommerce_currency_symbol'</span>, <span class="tk">function</span> ( $belgi, $valyuta ) {
+    <span class="tk">if</span> ( <span class="ts">'UZS'</span> === $valyuta ) {
+        $belgi = <span class="ts">'so‘m'</span>;
+    }
+    <span class="tk">return</span> $belgi;
+}, <span class="tn">10</span>, <span class="tn">2</span> );</pre>
+
+  <h3>Simulyator: WooCommerce sozlash ustasi</h3>
+  <p>Yorliqlar bo‘ylab yuring va do‘konni sozlang. «Sinov buyurtmasi» yorlig‘ida sozlamalaringiz amalda qanday ishlashini tekshirasiz. Missiyalar avtomatik baholanadi.</p>
+  <div class="card" id="a17-wiz">
+    <style>
+      #a17-wiz .a17-tabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:2px solid var(--line);margin-bottom:10px}
+      #a17-wiz .a17-tabs button{border:0;background:none;padding:8px 12px;font:600 .88rem var(--f-body);color:var(--text-2);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
+      #a17-wiz .a17-tabs button.on{color:var(--accent);border-bottom-color:var(--accent)}
+      #a17-wiz .a17-p{display:none}#a17-wiz .a17-p.on{display:block}
+      #a17-wiz .a17-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+      #a17-wiz label{font-size:.8rem;color:var(--muted);display:block}
+      #a17-wiz select,#a17-wiz input[type=text],#a17-wiz input[type=number]{width:100%;box-sizing:border-box;padding:6px 8px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);font:.86rem var(--f-mono)}
+      #a17-wiz .a17-prev{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--surface-2);font:700 1.1rem var(--f-mono)}
+      #a17-wiz .a17-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 8px;border-radius:10px;background:var(--surface-2);margin:6px 0;font-size:.86rem}
+      #a17-wiz .a17-row input{width:110px}
+      #a17-wiz .a17-msg{font-size:.84rem;margin-top:6px;min-height:1.2em}
+      #a17-wiz .a17-ch{display:flex;gap:6px;align-items:center;font-size:.88rem;margin:6px 0;color:var(--text)}
+      #a17-wiz .a17-z{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 10px;border-radius:10px;border:1px solid var(--line);margin:6px 0;font-size:.86rem}
+      #a17-wiz .a17-z b{min-width:130px}
+      #a17-wiz .a17-out{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--code-bg);color:#E2E8F0;font:.82rem/1.55 var(--f-mono);white-space:pre-wrap}
+      #a17-wiz .a17-ms{list-style:none;padding:0;margin:12px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+      @media (max-width:640px){#a17-wiz .a17-ms{grid-template-columns:1fr}}
+      #a17-wiz .a17-ms li{padding:6px 10px;border-radius:10px;background:var(--surface-2);font-size:.85rem;border:1px solid transparent}
+      #a17-wiz .a17-ms li.ok{border-color:var(--ok);background:rgba(16,185,129,.1)}
+    </style>
+    <h4 style="margin-top:0">:ik-sozlama: WooCommerce → Sozlamalar (simulyator)</h4>
+    <div class="a17-tabs"><button type="button" class="on" data-t="gen">Umumiy</button><button type="button" data-t="prod">Mahsulot</button><button type="button" data-t="pay">To‘lovlar</button><button type="button" data-t="ship">Yetkazib berish</button><button type="button" data-t="test">Sinov buyurtmasi</button></div>
+    <div class="a17-p on" data-p="gen">
+      <div class="a17-g">
+        <div><label>Valyuta</label><select class="a17-cur"><option value="USD" selected>AQSh dollari (USD)</option><option value="UZS">O‘zbekiston so‘mi (UZS)</option><option value="EUR">Yevro (EUR)</option></select></div>
+        <div><label>Valyuta pozitsiyasi</label><select class="a17-pos"><option value="left" selected>Chapda</option><option value="right">O‘ngda</option><option value="left_space">Chapda, bo‘shliq bilan</option><option value="right_space">O‘ngda, bo‘shliq bilan</option></select></div>
+        <div><label>Minglik ajratuvchi</label><select class="a17-th"><option value="," selected>, (vergul)</option><option value=" ">bo‘shliq</option><option value=".">. (nuqta)</option><option value="">yo‘q</option></select></div>
+        <div><label>O‘nlik ajratuvchi</label><select class="a17-dec"><option value="." selected>. (nuqta)</option><option value=",">, (vergul)</option></select></div>
+        <div><label>Kasr xonalari</label><input type="number" class="a17-nd" min="0" max="4" value="2"></div>
+      </div>
+      <div class="a17-prev"></div>
+    </div>
+    <div class="a17-p" data-p="prod">
+      <div class="a17-g">
+        <div><label>Mahsulot nomi</label><input type="text" class="a17-pn" value="Milliy naqshli futbolka"></div>
+        <div><label>Turi</label><select class="a17-pt"><option value="simple">Oddiy mahsulot</option><option value="variable" selected>O‘zgaruvchan mahsulot</option></select></div>
+        <div><label>Atribut nomi</label><input type="text" class="a17-an" value="O‘lcham"></div>
+        <div><label>Qiymatlar (| bilan)</label><input type="text" class="a17-av" placeholder="S | M | L"></div>
+      </div>
+      <span class="a17-ch"><input type="checkbox" class="a17-uv" id="a17-uv"><label for="a17-uv" style="display:inline;color:var(--text)">Variatsiyalar uchun ishlatiladi</label></span>
+      <button class="btn sm primary a17-gen" type="button">Variatsiyalarni yaratish</button>
+      <div class="a17-vars"></div>
+      <div class="a17-msg a17-pm"></div>
+    </div>
+    <div class="a17-p" data-p="pay">
+      <span class="a17-ch"><input type="checkbox" class="a17-cod" id="a17-cod"><label for="a17-cod" style="display:inline;color:var(--text)">Yetkazilganda naqd to‘lov (COD)</label></span>
+      <span class="a17-ch"><input type="checkbox" class="a17-bacs" id="a17-bacs"><label for="a17-bacs" style="display:inline;color:var(--text)">To‘g‘ridan-to‘g‘ri bank o‘tkazmasi (BACS)</label></span>
+      <span class="a17-ch"><input type="checkbox" class="a17-str" id="a17-str"><label for="a17-str" style="display:inline;color:var(--text)">Stripe (karta)</label></span>
+      <div class="a17-g">
+        <div><span class="a17-ch"><input type="checkbox" class="a17-tm" id="a17-tm" checked><label for="a17-tm" style="display:inline;color:var(--text)">Test rejimi</label></span></div>
+        <div><label>Publishable key</label><input type="text" class="a17-pk" placeholder="pk_test_..."></div>
+        <div><label>Secret key</label><input type="text" class="a17-sk" placeholder="sk_test_..."></div>
+      </div>
+      <button class="btn sm primary a17-psave" type="button">O‘zgarishlarni saqlash</button>
+      <div class="a17-msg a17-pym"></div>
+    </div>
+    <div class="a17-p" data-p="ship">
+      <div class="a17-zones"></div>
+      <div class="a17-g" style="margin-top:8px">
+        <div><label>Zona nomi</label><input type="text" class="a17-zn" placeholder="Andijon viloyati"></div>
+        <div><label>Hudud</label><select class="a17-zr"><option value="170*">Indeks: 170*, 171* (Andijon)</option><option value="100*">Indeks: 100* (Toshkent sh.)</option><option value="UZ">Davlat: O‘zbekiston</option></select></div>
+        <div><label>Flat rate narxi (0 — yo‘q)</label><input type="number" class="a17-zf" value="15000"></div>
+        <div><label>Bepul: minimal summa (0 — yo‘q)</label><input type="number" class="a17-zb" value="0"></div>
+      </div>
+      <button class="btn sm primary a17-zadd" type="button">Zona qo‘shish</button>
+      <div class="a17-msg a17-zm"></div>
+    </div>
+    <div class="a17-p" data-p="test">
+      <div class="a17-g">
+        <div><label>Xaridor pochta indeksi</label><input type="text" class="a17-ti" value="170100"></div>
+        <div><label>Savat summasi</label><input type="number" class="a17-ts" value="320000"></div>
+      </div>
+      <button class="btn sm primary a17-tgo" type="button">Checkout’ni hisoblash</button>
+      <div class="a17-out a17-tout">—</div>
+    </div>
+    <ol class="a17-ms">
+      <li data-m="1">1. Narx «250 000 UZS» ko‘rinishida bo‘lsin</li>
+      <li data-m="2">2. O‘zgaruvchan mahsulot: ≥ 3 variatsiya, hammasi narxli</li>
+      <li data-m="3">3. ≥ 2 to‘lov usuli, Stripe — test kalitlari bilan</li>
+      <li data-m="4">4. Andijon zonasi: kuryer 15 000, 300 000 dan bepul</li>
+      <li data-m="5">5. O‘zbekiston zonasi: 30 000, Andijondan pastda</li>
+      <li data-m="6">6. Sinov: Andijonda bepul, Toshkentda 30 000</li>
+    </ol>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a17-wiz'); if(!w) return;
+    var q=function(s){return w.querySelector(s);}, done={}, Z=[], V=[], seen={};
+    function ms(n){ if(done[n]) return; done[n]=1; var li=w.querySelector('.a17-ms li[data-m="'+n+'"]'); if(li){li.className='ok'; li.textContent=':ik-ok: '+li.textContent;} var c=Object.keys(done).length; if(window.KG&&window.KG.setScore) window.KG.setScore('a17-wiz',c,6,'WooCommerce sozlash ustasi'); if(c===6&&window.KG&&window.KG.toast) window.KG.toast(':ik-kubok: Do‘kon savdoga tayyor — 6/6!'); }
+    w.querySelectorAll('.a17-tabs button').forEach(function(b){ b.addEventListener('click',function(){ w.querySelectorAll('.a17-tabs button').forEach(function(x){x.classList.toggle('on',x===b);}); w.querySelectorAll('.a17-p').forEach(function(p){p.classList.toggle('on',p.getAttribute('data-p')===b.getAttribute('data-t'));}); }); });
+    function fmt(x){ var nd=Math.max(0,Math.min(4,parseInt(q('.a17-nd').value,10)||0)), th=q('.a17-th').value, dc=q('.a17-dec').value, cur=q('.a17-cur').value, sym={USD:'$',UZS:'UZS',EUR:'€'}[cur];
+      var p=x.toFixed(nd).split('.'), i=p[0].replace(/\B(?=(\d{3})+(?!\d))/g,th), s=i+(nd?dc+p[1]:'');
+      return {left:sym+s,right:s+sym,left_space:sym+' '+s,right_space:s+' '+sym}[q('.a17-pos').value]; }
+    function prev(){ var s=fmt(250000); q('.a17-prev').textContent='Narx ko‘rinishi: '+s+'   ·   '+fmt(1499.5); if(s==='250 000 UZS') ms(1); }
+    w.querySelectorAll('[data-p="gen"] select,[data-p="gen"] input').forEach(function(e){ e.addEventListener('change',prev); e.addEventListener('input',prev); });
+    function drawV(){ var h=''; V.forEach(function(v,i){ h+='<div class="a17-row"><b>'+v.n+'</b> SKU: FUT-'+v.n.toUpperCase().replace(/[^A-Z0-9]/g,'')+' · narx: <input type="number" data-v="'+i+'" value="'+(v.p||'')+'" placeholder="so‘m"> zaxira: 10</div>'; }); q('.a17-vars').innerHTML=h; chkV(); }
+    function chkV(){ var m=q('.a17-pm'); if(!V.length){ m.textContent=''; return; } var bo=V.filter(function(v){return !(v.p>0);}).length;
+      if(bo){ m.style.color='var(--warn)'; m.textContent=bo+' ta variatsiyada narx yo‘q — ular do‘konda ko‘rinmaydi va sotib bo‘lmaydi.'; }
+      else { m.style.color='var(--ok)'; m.textContent='Barcha '+V.length+' ta variatsiya narxli. Mahsulot sahifasida «O‘lcham» tanlash ro‘yxati chiqadi.'; if(V.length>=3) ms(2); } }
+    q('.a17-vars').addEventListener('input',function(e){ var i=e.target.getAttribute('data-v'); if(i!==null){ V[+i].p=parseInt(e.target.value,10)||0; chkV(); } });
+    q('.a17-gen').addEventListener('click',function(){ var m=q('.a17-pm');
+      if(q('.a17-pt').value!=='variable'){ m.style.color='var(--bad)'; m.textContent='Oddiy mahsulotda variatsiya bo‘lmaydi — turini «O‘zgaruvchan» qiling.'; V=[]; q('.a17-vars').innerHTML=''; return; }
+      var vals=q('.a17-av').value.split('|').map(function(s){return s.trim();}).filter(Boolean);
+      if(!vals.length){ m.style.color='var(--bad)'; m.textContent='Atribut qiymatlarini «S | M | L» ko‘rinishida kiriting.'; return; }
+      if(!q('.a17-uv').checked){ m.style.color='var(--bad)'; m.textContent='«Variatsiyalar uchun ishlatiladi» belgilanmagan — WooCommerce bu atributdan variatsiya yarata olmaydi.'; return; }
+      V=vals.map(function(v){return {n:v,p:0};}); drawV(); });
+    q('.a17-psave').addEventListener('click',function(){ var m=q('.a17-pym'), n=0, err='';
+      if(q('.a17-cod').checked) n++; if(q('.a17-bacs').checked) n++;
+      if(q('.a17-str').checked){ var t=q('.a17-tm').checked, pk=q('.a17-pk').value.trim(), sk=q('.a17-sk').value.trim(), pre=t?'test':'live';
+        if(pk.indexOf('pk_'+pre+'_')!==0||sk.indexOf('sk_'+pre+'_')!==0) err='Stripe: '+(t?'test':'jonli')+' rejimida kalitlar pk_'+pre+'_… va sk_'+pre+'_… bilan boshlanishi kerak.'; else n++; }
+      if(err){ m.style.color='var(--bad)'; m.textContent=err; return; }
+      m.style.color=n>=2?'var(--ok)':'var(--warn)'; m.textContent='Saqlandi. Faol to‘lov usullari: '+n+'.'+(n<2?' Xaridorga kamida 2 ta tanlov bering.':'');
+      if(n>=2 && q('.a17-str').checked && q('.a17-tm').checked) ms(3); });
+    function drawZ(){ var h=''; Z.forEach(function(z,i){ h+='<div class="a17-z"><b>'+(i+1)+'. '+z.nom+'</b><span>'+(z.r==='UZ'?'Davlat: O‘zbekiston':(z.r==='170*'?'170*, 171*':'100*'))+'</span><span>'+(z.f?'Flat rate: '+z.f:'')+(z.b?' · Bepul: '+z.b+' dan':'')+'</span><button class="btn sm" type="button" data-up="'+i+'">↑</button><button class="btn sm" type="button" data-dn="'+i+'">↓</button><button class="btn sm" type="button" data-rm="'+i+'">✕</button></div>'; });
+      h+='<div class="a17-z" style="opacity:.7"><b>Boshqa hududlar</b><span>«Boshqa zonalarga kirmagan joylar» — usul yo‘q</span></div>'; q('.a17-zones').innerHTML=h; chkZ(); }
+    function chkZ(){ var ia=-1, iu=-1; Z.forEach(function(z,i){ if(z.r==='170*'&&z.f===15000&&z.b===300000&&ia<0) ia=i; if(z.r==='UZ'&&z.f===30000&&iu<0) iu=i; }); if(ia>=0) ms(4); if(ia>=0&&iu>ia) ms(5); }
+    q('.a17-zones').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; var i;
+      if(b.dataset.up){ i=+b.dataset.up; if(i>0){ var t=Z[i]; Z[i]=Z[i-1]; Z[i-1]=t; } }
+      else if(b.dataset.dn){ i=+b.dataset.dn; if(i<Z.length-1){ var t2=Z[i]; Z[i]=Z[i+1]; Z[i+1]=t2; } }
+      else if(b.dataset.rm){ Z.splice(+b.dataset.rm,1); } drawZ(); });
+    q('.a17-zadd').addEventListener('click',function(){ var m=q('.a17-zm'), nom=q('.a17-zn').value.trim(), f=parseInt(q('.a17-zf').value,10)||0, b=parseInt(q('.a17-zb').value,10)||0;
+      if(!nom){ m.style.color='var(--bad)'; m.textContent='Zona nomini kiriting.'; return; }
+      if(!f&&!b){ m.style.color='var(--bad)'; m.textContent='Zonada kamida bitta usul bo‘lsin (flat rate yoki bepul).'; return; }
+      Z.push({nom:nom,r:q('.a17-zr').value,f:f,b:b}); m.style.color='var(--ok)'; m.textContent='«'+nom+'» zonasi qo‘shildi (ro‘yxat oxiriga).'; q('.a17-zn').value=''; drawZ(); });
+    function match(z,ind){ if(z.r==='UZ') return true; if(z.r==='170*') return ind.indexOf('170')===0||ind.indexOf('171')===0; return ind.indexOf(z.r.slice(0,-1))===0; }
+    q('.a17-tgo').addEventListener('click',function(){ var ind=q('.a17-ti').value.trim(), s=parseInt(q('.a17-ts').value,10)||0, o=q('.a17-tout'), zz=null;
+      for(var i=0;i<Z.length;i++){ if(match(Z[i],ind)){ zz=Z[i]; break; } }
+      if(!zz){ o.textContent='Indeks '+ind+' → «Boshqa hududlar»\nAfsuski, manzilingizga yetkazib berish usuli mavjud emas.\nBuyurtma berib bo‘lmaydi!'; return; }
+      var opts=[]; if(zz.f) opts.push(['Flat rate',zz.f]); if(zz.b&&s>=zz.b) opts.push(['Bepul yetkazib berish',0]); if(zz.b&&s<zz.b) opts.push(['(Bepul uchun yana '+(zz.b-s)+' so‘m)',null]);
+      var real=opts.filter(function(x){return x[1]!==null;}); if(!real.length){ o.textContent='Zona: '+zz.nom+'\nSavat '+s+' — bepul yetkazish sharti bajarilmadi va boshqa usul yo‘q.'; return; }
+      var best=real.reduce(function(a,b){return b[1]<a[1]?b:a;});
+      o.textContent='Indeks '+ind+' → zona: '+zz.nom+'\nUsullar: '+opts.map(function(x){return x[0]+(x[1]!==null?' — '+x[1]+' so‘m':'');}).join('; ')+'\nTanlangan: '+best[0]+' — '+best[1]+' so‘m\nJami: '+(s+best[1])+' so‘m';
+      if(ind.indexOf('170')===0&&best[1]===0) seen.a=1; if(ind.indexOf('100')===0&&best[1]===30000&&zz.r==='UZ') seen.t=1; if(seen.a&&seen.t) ms(6); });
+    prev(); drawZ();
+  })();
+  </script>
+</section>
+
+<section class="sec" data-toc="WooCommerce sozlash" data-sub="17.1-mavzu">
+  <h2>Elektron tijorat moduli (WooCommerce) ni o‘rnatish va sozlash (mahsulot, to‘lov, yetkazib berish)</h2>
+  <p class="lead-p">Endi LocalWP’dagi saytingizda. Har bir bosqichdan keyin «Bajardim» belgisini qo‘ying. Ishni yangi, toza sayt (<code>hunarmand.local</code>) da boshlash qulay.</p>
+
+  <h3>Namunaviy topshiriq 1. O‘rnatish va umumiy sozlamalar</h3>
+  <ol class="steps">
+    <li><div class="st-title">O‘rnatish</div><p><b>Plaginlar → Yangi qo‘shish</b> → «WooCommerce» → O‘rnatish → Faollashtirish. Ochilgan sozlash yordamchisida (onboarding) do‘kon manzili va soha so‘raladi — to‘ldiring yoki keyinga qoldiring.</p></li>
+    <li><div class="st-title">Sahifalarni tekshiring</div><p><b>Sahifalar</b> bo‘limida avtomatik yaratilgan <b>Do‘kon (Shop)</b>, <b>Savat (Cart)</b>, <b>Rasmiylashtirish (Checkout)</b>, <b>Mening hisobim (My account)</b> bor. Yangi versiyalarda savat va rasmiylashtirish bloklar asosida yaratiladi.</p></li>
+    <li><div class="st-title">Umumiy yorliq</div><p><b>WooCommerce → Sozlamalar → Umumiy</b>: manzil — Andijon, O‘zbekiston; «Sotish joylari» — O‘zbekiston; valyuta — UZS; pozitsiya — o‘ngda bo‘shliq bilan; minglik — bo‘shliq; o‘nlik — vergul; kasr — 0. Saqlang.</p></li>
+    <li><div class="st-title">Belgi «so‘m»</div><p>Child theme’ning <code>functions.php</code> fayliga (yoki Code Snippets plaginiga) yuqoridagi <code>woocommerce_currency_symbol</code> filtrini qo‘shing. Do‘kon sahifasida narx «250 000 so‘m» ko‘rinishida chiqadi.</p></li>
+  </ol>
+
+  <h3>Namunaviy topshiriq 2. Mahsulotlar</h3>
+  <ol class="steps">
+    <li><div class="st-title">Kategoriyalar</div><p><b>Mahsulotlar → Kategoriyalar</b>: «Milliy kiyim», «Kulolchilik», «Sovg‘alar».</p></li>
+    <li><div class="st-title">Oddiy mahsulot</div><p><b>Mahsulotlar → Yangi qo‘shish</b>: «Chinni choynak», «Oddiy mahsulot», odatiy narx 95 000; <b>Zaxira</b> yorlig‘ida SKU <code>CHOY-03</code>, «Zaxirani boshqarish» ✓, miqdor 12; asosiy rasm; kategoriya — Kulolchilik. Nashr qiling.</p></li>
+    <li><div class="st-title">O‘zgaruvchan mahsulot</div><p>«Milliy naqshli futbolka» → turi «O‘zgaruvchan». <b>Atributlar</b> yorlig‘ida «O‘lcham» atributini qo‘shing: qiymatlar <code>S | M | L | XL</code>, «Variatsiyalar uchun ishlatiladi» ✓ → Saqlash.</p></li>
+    <li><div class="st-title">Variatsiyalar</div><p><b>Variatsiyalar</b> yorlig‘i → «Variatsiyalarni yaratish» (Generate variations). Har biriga narx (masalan, S–L: 120 000, XL: 135 000), SKU (<code>FUT-S</code>…) va zaxira kiriting. Narxsiz variatsiya do‘konda tanlab bo‘lmaydi!</p></li>
+    <li><div class="st-title">Chegirma</div><p>Biror mahsulotga «Chegirma narxi» qo‘ying va «Rejalashtirish» orqali muddatini (masalan, Navro‘z haftaligi) belgilang. Do‘konda «Sale!» belgisi chiqishini tekshiring.</p></li>
+  </ol>
+
+  <h3>Namunaviy topshiriq 3. To‘lov usullari</h3>
+  <ol class="steps">
+    <li><div class="st-title">Oflayn usullar</div><p><b>WooCommerce → Sozlamalar → To‘lovlar</b>: «Yetkazilganda naqd to‘lov» ni yoqing (sarlavha va xaridorga ko‘rsatma matnini o‘zbekchaga o‘zgartiring). «Bank o‘tkazmasi» da do‘kon hisob raqami ma’lumotlarini kiriting — buyurtma «Kutishda» (On hold) holatida bo‘ladi.</p></li>
+    <li><div class="st-title">Stripe — test rejimi</div><p>«WooCommerce Stripe Payment Gateway» plaginini o‘rnating. Stripe kabinetidagi (Developers → API keys) <b>test</b> kalitlarini kiriting: <code>pk_test_…</code> va <code>sk_test_…</code>. Sinov uchun Stripe’ning ommaviy test kartasi: <code>4242 4242 4242 4242</code>, istalgan kelajak sana va istalgan CVC. Jonli kalitlarni o‘quv saytiga hech qachon kiritmang.</p></li>
+    <li><div class="st-title">Mahalliy tizimlar</div><p>Payme, Click yoki Uzum orqali to‘lov uchun ularning WooCommerce moduli o‘rnatiladi; merchant ID va maxfiy kalit tizim bilan shartnoma tuzilgach beriladi. O‘quv saytida faqat sinov (test) muhitidan foydalaning.</p></li>
+    <li><div class="st-title">Tartib</div><p>To‘lovlar ro‘yxatida usullarni sudrab tartiblang: checkout’da birinchisi sukut bo‘yicha tanlangan bo‘ladi.</p></li>
+  </ol>
+
+  <h3>Namunaviy topshiriq 4. Yetkazib berish</h3>
+  <ol class="steps">
+    <li><div class="st-title">1-zona: Andijon viloyati</div><p><b>Sozlamalar → Yetkazib berish → Zona qo‘shish</b>: nomi «Andijon viloyati», hudud — O‘zbekiston, «Pochta indekslari bo‘yicha cheklash»: <code>170*</code> va <code>171*</code>. Usullar: <b>Flat rate</b> («Kuryer», 15 000), <b>Free shipping</b> («Minimal buyurtma summasi» — 300 000), <b>Local pickup</b> (0).</p></li>
+    <li><div class="st-title">2-zona: O‘zbekiston</div><p>Nomi «O‘zbekiston», hudud — O‘zbekiston (indekssiz). Usul: Flat rate «Pochta orqali», 30 000.</p></li>
+    <li><div class="st-title">Tartibni tekshiring</div><p>Zonalar ro‘yxatida «Andijon viloyati» <b>yuqorida</b> turishi shart. Aks holda andijonlik xaridor ham «O‘zbekiston» zonasiga tushadi.</p></li>
+    <li><div class="st-title">Flat rate formulasi (ixtiyoriy)</div><p>Narx maydoniga <code>10000 + [qty] * 2000</code> yozsangiz, har bir dona uchun 2 000 so‘m qo‘shiladi. <code>[fee percent="5" min_fee="10000"]</code> — savat summasidan foiz.</p></li>
+  </ol>
+
+  <h3>Namunaviy topshiriq 5. Sinov buyurtmasi</h3>
+  <ol class="steps">
+    <li><div class="st-title">Andijon</div><p>Mehmon sifatida savatga 320 000 so‘mlik mahsulot soling, checkout’da indeks <code>170100</code> — «Bepul yetkazib berish» chiqishi kerak. «Yetkazilganda naqd» bilan buyurtma bering.</p></li>
+    <li><div class="st-title">Boshqa viloyat</div><p>Yangi buyurtma: indeks <code>140100</code>, Stripe test kartasi bilan to‘lang. Yetkazish — 30 000.</p></li>
+    <li><div class="st-title">Admin tomoni</div><p><b>WooCommerce → Buyurtmalar</b>: ikkala buyurtmaning holati (Ishlanmoqda), zaxira kamayganini va kelgan xatlarni (LocalWP Mailpit’da) tekshiring.</p></li>
+  </ol>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"Zonalar tartibi","task":"<p>Simulyatorda avval «O‘zbekiston» (30 000), keyin «Andijon viloyati» (15 000, 300 000 dan bepul) zonasini qo‘shing. Sinov: indeks 170100, savat 320 000.</p>","predict":{"q":"Qaysi yetkazish narxi chiqadi?","o":["0 — bepul","15 000","30 000","Xato"],"a":2},"result":"30 000 — «O‘zbekiston» zonasi","why":"WooCommerce zonalarni yuqoridan pastga tekshiradi; «O‘zbekiston» barcha indekslarga mos keladi va birinchi turibdi.","more":"↑ tugmasi bilan Andijon zonasini yuqoriga chiqaring — natija bepulga o‘zgaradi."},
+   {"t":"Narxsiz variatsiya","task":"<p>Simulyatorda S | M | L variatsiyalarini yarating, faqat S va M ga narx yozing.</p>","predict":{"q":"Xaridor L o‘lchamni tanlay oladimi?","o":["Ha, 0 so‘mga","Yo‘q — narxsiz variatsiya sotilmaydi","Ha, S narxida","Sayt xato beradi"],"a":1},"result":"Yo‘q","why":"WooCommerce narxsiz variatsiyani «sotib olinmaydigan» deb hisoblaydi va uni tanlov ro‘yxatida faol qilmaydi.","more":"Ko‘p variatsiyali mahsulotda «Ommaviy amallar» (Bulk actions → Set regular prices) qulay."},
+   {"t":"Jonli kalit va test rejimi","task":"<p>Stripe’da «Test rejimi» yoqilgan, lekin kalitlar <code>pk_live_…</code> bilan kiritilgan.</p>","predict":{"q":"Nima bo‘ladi?","o":["Hammasi ishlaydi","Sozlama xato — test rejimida test kalitlari kerak","Pul ikki marta yechiladi","Stripe avtomatik o‘chadi"],"a":1},"result":"Kalitlar rejimga mos emas","why":"Test va jonli muhitlar alohida: test rejimida faqat <code>pk_test_/sk_test_</code> ishlaydi, jonli kalitlar haqiqiy pul bilan ishlaydi.","more":"O‘quv va staging saytlarda faqat test kalitlari bo‘lsin."},
+   {"t":"Bepul yetkazish chegarasi","task":"<p>Andijon zonasi to‘g‘ri sozlangan. Sinov: indeks 171230, savat 299 000.</p>","predict":{"q":"Natija?","o":["Bepul","Kuryer 15 000","Pochta 30 000","Zona topilmadi"],"a":1},"result":"Kuryer — 15 000 (bepul uchun yana 1 000 so‘m)","why":"171* ham Andijon zonasiga kiradi, lekin 299 000 &lt; 300 000.","more":"Ko‘p do‘konlar savatda «Bepul yetkazishgacha yana X so‘m» xabarini ko‘rsatadi — bu o‘rtacha chek summasini oshiradi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">WooCommerce ichidagi mantiqni o‘zingiz dasturlab ko‘ring — shunda sozlamalarning ma’nosi aniq bo‘ladi. <code>input()</code> taklifsiz. Har birida «Tekshirish».</p>
+
+  <div class="w-py" data-title="1. Narx formati (wc_price kabi)" data-desc="5 qator: narx (kasr son), kasr xonalari, minglik ajratuvchi (bo‘shliq / vergul / nuqta / yo‘q), o‘nlik ajratuvchi (vergul / nuqta), pozitsiya (left / right / left_space / right_space). Belgi — «so‘m». Formatlangan narxni chiqaring." data-stdin="250000\n0\nbo‘shliq\nvergul\nright_space">
+  <script type="text/plain" class="kod">
+narx = float(input())
+nd = int(input())
+minglik = input()
+onlik = input()
+poz = input()
+BELGI = {"bo‘shliq": " ", "vergul": ",", "nuqta": ".", "yo‘q": ""}
+# maslahat: f"{narx:,.{nd}f}" -> "1,234,567.89" — keyin ajratuvchilarni almashtiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"250000\n0\nbo‘shliq\nvergul\nright_space","out":"250 000 so‘m"},{"in":"1499.5\n2\nvergul\nnuqta\nleft","out":"so‘m1,499.50"},{"in":"1234567.891\n2\nnuqta\nvergul\nright_space","out":"1.234.567,89 so‘m","nom":"Yevropa uslubi"},{"in":"99000\n0\nyo‘q\nvergul\nleft_space","out":"so‘m 99000","nom":"minglik ajratuvchisiz"}]</script>
+  <script type="text/plain" class="yechim">
+narx = float(input())
+nd = int(input())
+minglik = input()
+onlik = input()
+poz = input()
+BELGI = {"bo‘shliq": " ", "vergul": ",", "nuqta": ".", "yo‘q": ""}
+s = f"{narx:,.{nd}f}"
+s = s.replace(",", "#").replace(".", BELGI[onlik]).replace("#", BELGI[minglik])
+b = "so‘m"
+natija = {"left": b + s, "right": s + b, "left_space": b + " " + s, "right_space": s + " " + b}
+print(natija[poz])
+  </script></div>
+
+  <div class="w-py" data-title="2. Variatsiyalarni yaratish (Generate variations)" data-desc="Avval N (atributlar soni), keyin N ta qatorda bittadan atribut: «Nom: q1 | q2 | …». Barcha kombinatsiyalarni «q1 / q2» ko‘rinishida (atributlar tartibida) chiqaring va oxirida «Jami: K ta variatsiya»." data-stdin="2\nO‘lcham: S | M | L\nRang: oq | qora">
+  <script type="text/plain" class="kod">
+import itertools
+n = int(input())
+qiymatlar = []
+for _ in range(n):
+    nom, qator = input().split(":")
+    # qatorni | bo‘yicha bo‘lib, bo‘shliqlarni olib tashlang
+  </script>
+  <script type="application/json" class="testlar">[{"in":"2\nO‘lcham: S | M | L\nRang: oq | qora","out":"S / oq\nS / qora\nM / oq\nM / qora\nL / oq\nL / qora\nJami: 6 ta variatsiya"},{"in":"1\nHajm: 0.5 L | 1 L","out":"0.5 L\n1 L\nJami: 2 ta variatsiya","nom":"bitta atribut"},{"in":"3\nO‘lcham: S | M\nRang: oq | qora | ko‘k\nMaterial: paxta | ipak","bor":["S / oq / paxta","M / ko‘k / ipak","Jami: 12 ta variatsiya"],"nom":"3 ta atribut (2×3×2)"}]</script>
+  <script type="text/plain" class="yechim">
+import itertools
+n = int(input())
+qiymatlar = []
+for _ in range(n):
+    nom, qator = input().split(":")
+    qiymatlar.append([q.strip() for q in qator.split("|")])
+kombinatsiyalar = list(itertools.product(*qiymatlar))
+for k in kombinatsiyalar:
+    print(" / ".join(k))
+print(f"Jami: {len(kombinatsiyalar)} ta variatsiya")
+  </script></div>
+
+  <div class="w-py" data-title="3. Yetkazib berish zonasini aniqlash" data-desc="ZONALAR ro‘yxati WooCommerce’dagi tartibda berilgan. Indeks kiritiladi. Birinchi mos zonani chiqaring: naqsh «*» — hammasi; «170*» — 170 bilan boshlanuvchi; aks holda aynan teng. Hech biri mos kelmasa — «Zona topilmadi»." data-stdin="171230">
+  <script type="text/plain" class="kod">
+ZONALAR = [
+    ("Andijon viloyati", ["170*", "171*"]),
+    ("Toshkent shahri", ["100*"]),
+    ("O‘zbekiston", ["*"]),
+]
+indeks = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"170100","out":"Andijon viloyati"},{"in":"171230","out":"Andijon viloyati","nom":"171*"},{"in":"100011","out":"Toshkent shahri"},{"in":"140100","out":"O‘zbekiston","nom":"Samarqand → umumiy zona"}]</script>
+  <script type="text/plain" class="yechim">
+ZONALAR = [
+    ("Andijon viloyati", ["170*", "171*"]),
+    ("Toshkent shahri", ["100*"]),
+    ("O‘zbekiston", ["*"]),
+]
+indeks = input()
+
+def mos(naqsh):
+    if naqsh == "*":
+        return True
+    if naqsh.endswith("*"):
+        return indeks.startswith(naqsh[:-1])
+    return indeks == naqsh
+
+topildi = "Zona topilmadi"
+for nom, naqshlar in ZONALAR:
+    if any(mos(x) for x in naqshlar):
+        topildi = nom
+        break
+print(topildi)
+  </script></div>
+
+  <div class="w-sql" data-title="4. Buyurtmalar tahlili (HPOS: wc_orders)" data-desc="To‘langan (wc-processing va wc-completed) buyurtmalar bo‘yicha har bir to‘lov usuli uchun buyurtmalar soni va jami summasini chiqaring, summa bo‘yicha kamayish tartibida. Ustunlar: payment_method, soni, jami.">
+  <script type="text/plain" class="baza">
+CREATE TABLE wc_orders (id INTEGER PRIMARY KEY, status TEXT, currency TEXT, total_amount REAL, billing_email TEXT, payment_method TEXT, date_created_gmt TEXT);
+INSERT INTO wc_orders VALUES
+(1045,'wc-processing','UZS',413100,'aziz@mail.uz','cod','2026-11-20 09:12:00'),
+(1046,'wc-completed','UZS',215000,'malika@mail.uz','stripe','2026-11-20 11:40:00'),
+(1047,'wc-pending','UZS',129000,'jasur@mail.uz','stripe','2026-11-21 08:05:00'),
+(1048,'wc-completed','UZS',292000,'dilnoza@adu.uz','cod','2026-11-21 16:30:00'),
+(1049,'wc-failed','UZS',177000,'sardor@mail.uz','stripe','2026-11-22 10:00:00'),
+(1050,'wc-processing','UZS',550000,'nodira@mail.uz','bacs','2026-11-22 12:15:00'),
+(1051,'wc-refunded','UZS',99000,'bekzod@mail.uz','cod','2026-11-23 14:20:00'),
+(1052,'wc-completed','UZS',180000,'aziza@mail.uz','stripe','2026-11-23 18:45:00');
+  </script>
+  <script type="text/plain" class="kod">
+SELECT payment_method, COUNT(*) AS soni, SUM(total_amount) AS jami
+FROM wc_orders
+GROUP BY payment_method;
+  </script>
+  <script type="text/plain" class="yechim">
+SELECT payment_method, COUNT(*) AS soni, SUM(total_amount) AS jami
+FROM wc_orders
+WHERE status IN ('wc-processing', 'wc-completed')
+GROUP BY payment_method
+ORDER BY jami DESC;
+  </script></div>
+
+  <div class="w-sql" data-title="5. Kam qolgan variatsiyalar" data-desc="Zaxirasi 3 yoki undan kam bo‘lgan variatsiyalarni (post_type = 'product_variation') nomi va zaxirasi bilan chiqaring, zaxira bo‘yicha o‘sish tartibida. Ustunlar: post_title, zaxira (butun son).">
+  <script type="text/plain" class="baza">
+CREATE TABLE wp_posts (ID INTEGER PRIMARY KEY, post_title TEXT, post_type TEXT, post_parent INTEGER);
+CREATE TABLE wp_postmeta (meta_id INTEGER PRIMARY KEY, post_id INTEGER, meta_key TEXT, meta_value TEXT);
+INSERT INTO wp_posts VALUES (300,'Milliy naqshli futbolka','product',0),(301,'Milliy naqshli futbolka - S','product_variation',300),(302,'Milliy naqshli futbolka - M','product_variation',300),(303,'Milliy naqshli futbolka - L','product_variation',300),(304,'Milliy naqshli futbolka - XL','product_variation',300),(203,'Chinni choynak','product',0);
+INSERT INTO wp_postmeta (post_id,meta_key,meta_value) VALUES
+(301,'_stock','12'),(301,'_price','120000'),(302,'_stock','3'),(302,'_price','120000'),(303,'_stock','0'),(303,'_price','120000'),(304,'_stock','5'),(304,'_price','135000'),(203,'_stock','2'),(203,'_price','95000');
+  </script>
+  <script type="text/plain" class="kod">
+SELECT p.post_title, m.meta_value AS zaxira
+FROM wp_posts p
+JOIN wp_postmeta m ON m.post_id = p.ID
+  </script>
+  <script type="text/plain" class="yechim">
+SELECT p.post_title, CAST(m.meta_value AS INTEGER) AS zaxira
+FROM wp_posts p
+JOIN wp_postmeta m ON m.post_id = p.ID
+WHERE p.post_type = 'product_variation'
+  AND m.meta_key = '_stock'
+  AND CAST(m.meta_value AS INTEGER) <= 3
+ORDER BY zaxira;
+  </script></div>
+
+  <div class="w-web" data-title="6. Variatsiya tanlanganda narx o‘zgarsin" data-height="230" data-desc="WooCommerce mahsulot sahifasidagi xatti-harakatni takrorlang: select#olcham o‘zgarganda span#narx variatsiya narxini (VARIATSIYALAR dan) «135 000 so‘m» formatida ko‘rsatsin; zaxira 0 bo‘lsa button#savatga disabled bo‘lsin va span#holat «Zaxirada yo‘q» deb yozsin, aks holda «Zaxirada: N dona».">
+  <script type="text/plain" class="html">
+<h3>Milliy naqshli futbolka</h3>
+<label>O‘lcham:
+  <select id="olcham">
+    <option value="">Tanlang</option>
+    <option value="S">S</option><option value="M">M</option><option value="L">L</option><option value="XL">XL</option>
+  </select>
+</label>
+<p><span id="narx">120 000 – 135 000 so‘m</span> · <span id="holat"></span></p>
+<button id="savatga" disabled>Savatga qo‘shish</button>
+  </script>
+  <script type="text/plain" class="css">
+body{font-family:system-ui}
+#narx{font-weight:700;color:#3858E9}
+button{padding:8px 14px;border-radius:8px;border:0;background:#3858E9;color:#fff}
+button:disabled{background:#CBD5E1}
+  </script>
+  <script type="text/plain" class="js">
+const VARIATSIYALAR = {
+  S:  { narx: 120000, zaxira: 12 },
+  M:  { narx: 120000, zaxira: 3 },
+  L:  { narx: 120000, zaxira: 0 },
+  XL: { narx: 135000, zaxira: 5 }
+};
+const som = n => n.toLocaleString("ru-RU").replace(/\s/g, " ") + " so‘m";
+
+document.getElementById("olcham").addEventListener("change", e => {
+  // tanlangan variatsiya bo‘yicha #narx, #holat va #savatga ni yangilang
+});
+  </script>
+  <script type="application/json" class="talablar">[
+    {"js":"var s=document.getElementById('olcham'); s.value='XL'; s.dispatchEvent(new Event('change')); return document.getElementById('narx').textContent.trim()==='135 000 so‘m'","nom":"XL → «135 000 so‘m»"},
+    {"js":"var s=document.getElementById('olcham'); s.value='L'; s.dispatchEvent(new Event('change')); return document.getElementById('savatga').disabled===true && document.getElementById('holat').textContent.indexOf('Zaxirada yo‘q')>=0","nom":"L (zaxira 0) → tugma o‘chiq, «Zaxirada yo‘q»"},
+    {"js":"var s=document.getElementById('olcham'); s.value='M'; s.dispatchEvent(new Event('change')); return document.getElementById('savatga').disabled===false && document.getElementById('holat').textContent.indexOf('Zaxirada: 3 dona')>=0","nom":"M → tugma faol, «Zaxirada: 3 dona»"}
+  ]</script>
+  <script type="text/plain" class="yechim-js">
+const VARIATSIYALAR = {
+  S:  { narx: 120000, zaxira: 12 },
+  M:  { narx: 120000, zaxira: 3 },
+  L:  { narx: 120000, zaxira: 0 },
+  XL: { narx: 135000, zaxira: 5 }
+};
+const som = n => n.toLocaleString("ru-RU").replace(/\s/g, " ") + " so‘m";
+
+document.getElementById("olcham").addEventListener("change", e => {
+  const v = VARIATSIYALAR[e.target.value];
+  const narx = document.getElementById("narx");
+  const holat = document.getElementById("holat");
+  const tugma = document.getElementById("savatga");
+  if (!v) {
+    narx.textContent = "120 000 – 135 000 so‘m";
+    holat.textContent = "";
+    tugma.disabled = true;
+    return;
+  }
+  narx.textContent = som(v.narx);
+  holat.textContent = v.zaxira > 0 ? "Zaxirada: " + v.zaxira + " dona" : "Zaxirada yo‘q";
+  tugma.disabled = v.zaxira === 0;
+});
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Belgisi</th><th>Yechim</th></tr></thead><tbody>
+    <tr><td>Yetkazib berish zonasi yo‘q</td><td>Checkout’da «manzilingizga yetkazib berish mavjud emas»</td><td>Kamida bitta umumiy zona (O‘zbekiston) yoki «Local pickup»</td></tr>
+    <tr><td>Umumiy zona aniq zonadan yuqorida</td><td>Andijonliklarga ham 30 000 ko‘rinadi</td><td>Aniq (indeksli) zonalar yuqorida, umumiy — pastda</td></tr>
+    <tr><td>Variatsiyaga narx yozilmagan</td><td>Variant tanlab bo‘lmaydi yoki mahsulot vitrinada yo‘q</td><td>Har bir variatsiyaga narx, «Ommaviy amallar»</td></tr>
+    <tr><td>«Variatsiyalar uchun ishlatiladi» belgilanmagan</td><td>Variatsiyalar yorlig‘ida atribut chiqmaydi</td><td>Atributni tahrirlab, belgini qo‘yish</td></tr>
+    <tr><td>Valyuta USD qolib ketgan</td><td>Narxlar «$250,000.00»</td><td>UZS, 0 kasr, bo‘shliq ajratuvchi</td></tr>
+    <tr><td>Stripe jonli kalitlari o‘quv saytida</td><td>Sinov to‘lovlari haqiqiy pul yechishi mumkin</td><td>Faqat <code>pk_test_ / sk_test_</code></td></tr>
+    <tr><td>Zaxirani boshqarish o‘chiq</td><td>Tugagan mahsulot ham sotiladi</td><td>«Zaxirani boshqarish» ✓ + miqdor</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: checkout kalkulyatori</h3>
+    <p>WooCommerce checkout’i ichida nima bo‘lishini to‘liq takrorlang: savat → kupon → zona → yetkazish usuli → jami. <span class="xp">+60 XP</span></p>
+    <ul>
+      <li>Kiritish: 1-qator — indeks; 2-qator — kupon kodi yoki <code>-</code>; 3-qator — N; keyin N ta qator <code>SKU soni</code>.</li>
+      <li>Noma’lum SKU uchun <code>Noma’lum SKU: X</code> chiqarib, uni o‘tkazib yuboring. Kupon (katta-kichik harfsiz) topilmasa — <code>Kupon topilmadi</code>. Foizli chegirma — butun bo‘lish (<code>//</code>), qat’iy — oraliq jamidan oshmasin.</li>
+      <li>Zona — birinchi mos (3-topshiriq qoidasi). Zonada bepul chegarasi bo‘lsa va chegirmadan keyingi summa undan kam bo‘lmasa — <code>Bepul yetkazib berish</code>, 0.</li>
+      <li>Chiqish: <code>Oraliq jami: …</code>, <code>Chegirma: …</code>, <code>Zona: NOM — USUL: …</code>, <code>Jami: …</code> (summalar «250 000 so‘m» formatida).</li>
+    </ul>
+    <div class="w-py" data-title="Checkout kalkulyatori" data-rows="18" data-stdin="170100\nTALABA10\n2\nATLAS-02 2\nDOPPI-01 1">
+    <script type="text/plain" class="kod">
+MAHSULOT = {"DOPPI-01": 99000, "ATLAS-02": 180000, "CHOY-03": 95000}
+KUPON = {"TALABA10": ("foiz", 10), "YANGI20000": ("qat", 20000)}
+ZONALAR = [
+    ("Andijon viloyati", ["170*", "171*"], "Kuryer", 15000, 300000),
+    ("Toshkent shahri", ["100*"], "Kuryer", 25000, None),
+    ("O‘zbekiston", ["*"], "Pochta", 30000, None),
+]
+
+def som(x):
+    return f"{x:,}".replace(",", " ") + " so‘m"
+
+indeks = input().strip()
+kod = input().strip().upper()
+n = int(input())
+    </script>
+    <script type="application/json" class="testlar">[{"in":"170100\nTALABA10\n2\nATLAS-02 2\nDOPPI-01 1","out":"Oraliq jami: 459 000 so‘m\nChegirma: 45 900 so‘m\nZona: Andijon viloyati — Bepul yetkazib berish: 0 so‘m\nJami: 413 100 so‘m","nom":"Andijon, bepul"},{"in":"100011\n-\n1\nCHOY-03 2","out":"Oraliq jami: 190 000 so‘m\nChegirma: 0 so‘m\nZona: Toshkent shahri — Kuryer: 25 000 so‘m\nJami: 215 000 so‘m","nom":"Toshkent, kuponsiz"},{"in":"140100\nchegirma50\n2\nDOPPI-01 1\nKALIT-99 3","out":"Noma’lum SKU: KALIT-99\nKupon topilmadi\nOraliq jami: 99 000 so‘m\nChegirma: 0 so‘m\nZona: O‘zbekiston — Pochta: 30 000 so‘m\nJami: 129 000 so‘m","nom":"noma’lum SKU va kupon"},{"in":"171230\nYANGI20000\n1\nDOPPI-01 3","out":"Oraliq jami: 297 000 so‘m\nChegirma: 20 000 so‘m\nZona: Andijon viloyati — Kuryer: 15 000 so‘m\nJami: 292 000 so‘m","nom":"chegirmadan keyin chegaradan past"},{"in":"170100\nTALABA10\n1\nATLAS-02 1","out":"Oraliq jami: 180 000 so‘m\nChegirma: 18 000 so‘m\nZona: Andijon viloyati — Kuryer: 15 000 so‘m\nJami: 177 000 so‘m"}]</script>
+    <script type="text/plain" class="yechim">
+MAHSULOT = {"DOPPI-01": 99000, "ATLAS-02": 180000, "CHOY-03": 95000}
+KUPON = {"TALABA10": ("foiz", 10), "YANGI20000": ("qat", 20000)}
+ZONALAR = [
+    ("Andijon viloyati", ["170*", "171*"], "Kuryer", 15000, 300000),
+    ("Toshkent shahri", ["100*"], "Kuryer", 25000, None),
+    ("O‘zbekiston", ["*"], "Pochta", 30000, None),
+]
+
+def som(x):
+    return f"{x:,}".replace(",", " ") + " so‘m"
+
+def mos(indeks, naqsh):
+    if naqsh == "*":
+        return True
+    if naqsh.endswith("*"):
+        return indeks.startswith(naqsh[:-1])
+    return indeks == naqsh
+
+indeks = input().strip()
+kod = input().strip().upper()
+n = int(input())
+oraliq = 0
+for _ in range(n):
+    sku, soni = input().split()
+    if sku not in MAHSULOT:
+        print("Noma’lum SKU:", sku)
+        continue
+    oraliq += MAHSULOT[sku] * int(soni)
+chegirma = 0
+if kod != "-":
+    if kod in KUPON:
+        tur, q = KUPON[kod]
+        chegirma = oraliq * q // 100 if tur == "foiz" else min(q, oraliq)
+    else:
+        print("Kupon topilmadi")
+qolgan = oraliq - chegirma
+for nom, naqshlar, usul, narx, bepul in ZONALAR:
+    if any(mos(indeks, x) for x in naqshlar):
+        break
+if bepul is not None and qolgan >= bepul:
+    usul, narx = "Bepul yetkazib berish", 0
+print("Oraliq jami:", som(oraliq))
+print("Chegirma:", som(chegirma))
+print(f"Zona: {nom} — {usul}: {som(narx)}")
+print("Jami:", som(qolgan + narx))
+    </script></div>
+    <p style="margin-top:10px"><b>Kompyuteringizda:</b> xuddi shu savatni (2 ta Atlas ro‘mol + 1 ta do‘ppi, TALABA10 kuponi, indeks 170100) LocalWP do‘koningizda yig‘ing. WooCommerce ko‘rsatgan jami dasturingiz natijasi bilan mos kelsa — sozlamalar to‘g‘ri.</p>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"WooCommerce yetkazib berish zonalarini qanday tartibda tekshiradi?","o":["Yuqoridan pastga, birinchi mos kelgani olinadi","Eng arzon usuli bor zona olinadi","Alifbo tartibida","Tasodifiy"],"a":0,"e":"Shuning uchun aniq zonalar yuqorida turishi kerak."},
+   {"q":"«Variatsiyalar» yorlig‘ida atribut ko‘rinmayapti. Sabab?","o":["Atributda «Variatsiyalar uchun ishlatiladi» belgilanmagan","Mahsulot rasmi yo‘q","Kupon yoqilmagan","Soliq o‘chiq"],"a":0,"e":"Bu belgi atributni variatsiyalar uchun ochadi."},
+   {"q":"So‘m uchun odatiy narx formati sozlamasi?","o":["UZS, o‘ngda bo‘shliq bilan, minglik — bo‘shliq, 0 kasr","USD, chapda, 2 kasr","UZS, chapda, minglik — nuqta, 2 kasr","EUR, o‘ngda"],"a":0,"e":"Natija: «250 000 so‘m» (belgi filtr bilan)."},
+   {"q":"Stripe test rejimida qaysi kalitlar ishlatiladi?","o":["<code>pk_test_…</code> va <code>sk_test_…</code>","<code>pk_live_…</code>","Admin paroli","Payme merchant ID"],"a":0,"e":"Test va jonli muhit kalitlari alohida."},
+   {"q":"Free shipping usulida «Minimal buyurtma summasi» 300 000. Savat 280 000. Natija?","o":["Bepul usul ko‘rinmaydi, boshqa usul tanlanadi","Bepul bo‘ladi","Buyurtma bloklanadi","Summa 300 000 ga yaxlitlanadi"],"a":0,"e":"Shart bajarilmasa, usul checkout’da chiqmaydi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>WooCommerce o‘rnatilganda qaysi sahifalar yaratiladi?</summary><p>Do‘kon (Shop), Savat (Cart), Rasmiylashtirish (Checkout), Mening hisobim (My account).</p></details>
+    <details class="qa"><summary>Narx formatini belgilovchi 5 ta sozlamani ayting.</summary><p>Valyuta, valyuta pozitsiyasi, minglik ajratuvchi, o‘nlik ajratuvchi, kasr xonalari soni.</p></details>
+    <details class="qa"><summary>Oddiy va o‘zgaruvchan mahsulotning farqi nimada?</summary><p>Oddiyda bitta narx/SKU/zaxira; o‘zgaruvchanda atributlar asosida variatsiyalar, har birining o‘z narxi, SKU, zaxirasi va rasmi bo‘lishi mumkin.</p></details>
+    <details class="qa"><summary>Variatsiyalar qanday yaratiladi?</summary><p>Mahsulot turi «O‘zgaruvchan» → atribut qo‘shish (qiymatlar «|» bilan) → «Variatsiyalar uchun ishlatiladi» ✓ → Variatsiyalar yorlig‘ida «Variatsiyalarni yaratish» → har biriga narx va zaxira.</p></details>
+    <details class="qa"><summary>WooCommerce yadrosidagi oflayn to‘lov usullari qaysilar?</summary><p>To‘g‘ridan-to‘g‘ri bank o‘tkazmasi (BACS), chek orqali to‘lov va yetkazilganda naqd to‘lov (COD).</p></details>
+    <details class="qa"><summary>Nega o‘quv saytida faqat test kalitlari ishlatiladi?</summary><p>Test muhitida haqiqiy pul yechilmaydi; jonli kalitlar bilan sinov to‘lovlari haqiqiy tranzaksiyaga aylanadi va kalitlar oshkor bo‘lish xavfi bor.</p></details>
+    <details class="qa"><summary>Yetkazib berish zonasi qanday tuziladi?</summary><p>Nomi, hududi (davlat, viloyat yoki indekslar: <code>170*</code>, diapazon <code>170000...171999</code>) va usullari (Flat rate, Free shipping, Local pickup). Zonalar tartibi muhim.</p></details>
+    <details class="qa"><summary>HPOS nima va buyurtmalarni SQL’da qayerdan qidirasiz?</summary><p>Buyurtmalarni alohida jadvallarda saqlash usuli; asosiy jadval <code>wc_orders</code> (prefiks bilan: <code>wp_wc_orders</code>), holat ustuni <code>status</code> (<code>wc-processing</code> kabi).</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Elektron tijorat modullari (WooCommerce, Magento) ni o‘rganish»</b> (6 soat). Variantingizdagi do‘kon uchun:</p>
+  <ol class="num-list">
+    <li>WooCommerce’da to‘liq do‘kon: kamida 8 ta mahsulot (2 tasi o‘zgaruvchan), kategoriyalar, kupon, 2–3 ta yetkazib berish zonasi, 2 ta to‘lov usuli (test rejimida).</li>
+    <li>3 ta turli sinov buyurtmasi (turli zona, kupon, to‘lov) va ularning admin paneldagi holatlari.</li>
+    <li>Xuddi shu do‘kon Magento Open Source’da qanday tashkil etilishini (katalog, atribut to‘plamlari, yetkazish, to‘lov) hujjatlar asosida qisqacha tahlil qilib, WooCommerce bilan solishtiring.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Rishton kulolchiligi: lagan va piyolalar; o‘zgaruvchan — o‘lcham (kichik/o‘rta/katta); Farg‘ona vodiysi zonasi indekslar bilan.","Atlas va adras do‘koni: o‘zgaruvchan — rang va metr (1, 2, 5 m); bepul yetkazish 500 000 dan.","Kitob do‘koni: qog‘oz kitob (zaxira) + elektron kitob (virtual, yuklab olinadigan); kupon KITOBXON15.","Sport anjomlari: futbolka (S–XXL, 2 rang) va to‘p; Toshkent shahri uchun alohida zona.","Shirinliklar: tort (og‘irlik variatsiyalari 1/2/3 kg), faqat Andijon shahri yetkazish + olib ketish.","Kompyuter aksessuarlari: SKU tizimi, kam qolganda ogohlantirish (2 dona), bank o‘tkazmasi.","Gul do‘koni: guldasta o‘lchami variatsiyalari, yetkazish narxi formulasi 10000 + [qty] * 3000.","Bolalar kiyimi: yosh bo‘yicha o‘lcham (1–2, 3–4, 5–6 yosh), chegirma muddati bilan.","Choy va ziravorlar: og‘irlik variatsiyasi (100 g, 250 g, 500 g), pochta orqali butun O‘zbekiston.","Telefon g‘iloflari: model × rang variatsiyalari (kamida 6 ta), Stripe test rejimi.","Asal do‘koni: hajm (0.5 L, 1 L), viloyatlar bo‘yicha 3 zona, bepul yetkazish 400 000 dan.","Qo‘l mehnati suvenirlari: guruhlangan mahsulot «Sovg‘a to‘plami», sovg‘a qadoqlash — pullik qo‘shimcha (alohida mahsulot)."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Mahsulotlar va variatsiyalar to‘g‘ri (narx, SKU, zaxira, kategoriya)</td><td>2</td></tr>
+    <tr><td>To‘lov va yetkazib berish sozlamalari ishlaydi, zonalar tartibi to‘g‘ri</td><td>1</td></tr>
+    <tr><td>3 ta sinov buyurtmasi hujjatlashtirilgan</td><td>1</td></tr>
+    <tr><td>WooCommerce va Magento qiyosi asoslangan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>O‘rnatish</b>Plagin + avtomatik sahifalar (Shop, Cart, Checkout, My account).</div>
+    <div><b>Narx formati</b>UZS, o‘ngda bo‘shliq bilan, minglik — bo‘shliq, 0 kasr; belgi — filtr bilan.</div>
+    <div><b>Mahsulotlar</b>Oddiy va o‘zgaruvchan; atribut → «variatsiyalar uchun» → yaratish → har biriga narx.</div>
+    <div><b>To‘lovlar</b>COD, BACS yadroda; Stripe/Payme/Click — plagin, o‘quvda faqat test rejimi.</div>
+    <div><b>Yetkazib berish</b>Zona = hudud + usullar; aniq zonalar yuqorida, umumiy pastda.</div>
+    <div><b>Sinov</b>Har zona va to‘lov usuli bo‘yicha sinov buyurtmasi; holat va zaxirani tekshirish.</div>
+    <div><b>Ma’lumotlar</b>Buyurtmalar — wc_orders (HPOS), mahsulot/variatsiya — wp_posts + wp_postmeta.</div>
+  </div>
+</section>

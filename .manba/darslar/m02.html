@@ -1,0 +1,533 @@
+<!--meta
+{
+  "lead": "CMS lar ko‘p: bepul va pullik, o‘zingiz o‘rnatadigan va obuna bo‘ladigan, «boshli» va «boshsiz». Bu darsda ularni litsenziya, arxitektura va vazifasiga ko‘ra turlarga ajratasiz, uchta mashhur ochiq kodli CMS — <b>WordPress, Joomla va Drupal</b>ni yonma-yon qo‘yib solishtirasiz va korxona, veb hamda komponent CMS farqini real vaziyatlarda sinab ko‘rasiz.",
+  "goals": [
+    "ochiq kodli, tijorat (proprietar va SaaS) hamda headless CMS larni litsenziya, narx va arxitektura bo‘yicha farqlay olasiz",
+    "an’anaviy (monolit), ajratilgan (decoupled) va headless arxitekturalarni sxema bilan tushuntira olasiz",
+    "headless CMS dan kelgan JSON ma’lumotni JavaScript yordamida sahifada ko‘rsata olasiz",
+    "WordPress, Joomla va Drupal ning tarixi, atamalari, kengaytma turlari va kuchli tomonlarini taqqoslay olasiz",
+    "loyiha talablariga qarab mezonli (vaznli) tahlil asosida CMS tanlay olasiz",
+    "korxona (ECM), veb (WCM) va komponent (CCMS) kontent tizimlarini vazifasiga ko‘ra ajrata olasiz"
+  ],
+  "z": "Har vazifaga o‘z CMS i",
+  "pyto": "Bu darsda «eng yaxshi CMS» degan javob yo‘q — faqat «shu loyiha uchun eng mosi» bor. Simulyatorlarda bir xil savolga turli loyihalar uchun turlicha javob chiqishiga e’tibor bering."
+}
+-->
+<div class="hook"><b class="q">Uch dasturchi — uch xil maslahat. Kim haq?</b><p>Viloyat hokimligi uch tilda ishlaydigan portal buyurtma qildi. Birinchi dasturchi: «WordPress — oson va arzon!». Ikkinchisi: «Joomla — ko‘p tillilik yadroning o‘zida bor!». Uchinchisi: «Faqat Drupal — murakkab tuzilma va davlat saytlari uchun!». Uchalasining ham gapida jon bor. Bugun ularni bahslashtirmaymiz — <b>mezonlar bilan o‘lchaymiz</b>. Dars oxirida siz ham shunday bahsda dalil bilan gapira olasiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lug‘at">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Ochiq kodli dastur (open source)","d":"Manba kodi hamma uchun ochiq: uni o‘qish, o‘zgartirish va tarqatish mumkin (litsenziya shartlari doirasida). WordPress, Joomla, Drupal — ochiq kodli."},
+   {"t":"GPL litsenziyasi","d":"GNU General Public License — «erkin» litsenziya. Dasturni o‘zgartirib tarqatsangiz, o‘zgartirilgan versiya ham GPL ostida ochiq bo‘lishi shart. Uchala mashhur PHP CMS GPLv2 (yoki keyingi versiya) ostida."},
+   {"t":"Proprietar (tijorat) CMS","d":"Kodi yopiq, foydalanish uchun litsenziya yoki obuna to‘lovi olinadi. Masalan, Sitecore, Adobe Experience Manager."},
+   {"t":"SaaS (Software as a Service)","d":"«Xizmat sifatidagi dastur»: o‘rnatish shart emas, brauzer orqali obuna bilan ishlaysiz. Wix, Squarespace, Shopify, Tilda."},
+   {"t":"Monolit (coupled) CMS","d":"Admin panel, ma’lumotlar bazasi va sayt ko‘rinishi (frontend) bitta tizimda birlashgan. Klassik WordPress shunday ishlaydi."},
+   {"t":"Headless CMS","d":"Faqat kontent ombori va admin panel; frontend yo‘q. Kontent API (JSON) orqali istalgan kanalga beriladi: Strapi, Contentful, Sanity."},
+   {"t":"API (Application Programming Interface)","d":"Dasturlar bir-biri bilan «gaplashadigan» shartnoma. Headless CMS da: <code>GET /api/posts</code> → JSON ro‘yxat."},
+   {"t":"Kengaytma (extension) / modul","d":"CMS ga yangi imkoniyat qo‘shuvchi qism. WordPress — plagin, Joomla — kengaytma (komponent, modul, plagin…), Drupal — modul."},
+   {"t":"ECM (Enterprise Content Management)","d":"Korxona kontentini boshqarish: hujjatlar, shartnomalar, arxiv, ish jarayonlari. Masalan, Microsoft SharePoint, OpenText."},
+   {"t":"CCMS (Component CMS)","d":"Kontentni sahifa emas, kichik qayta ishlatiladigan «komponent»lar (bo‘lim, ogohlantirish, qadam) darajasida boshqaradi. Asosan texnik hujjatlar uchun."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ochiq, tijorat, headless" data-sub="2.1-mavzu">
+  <h2>Ochiq kodli, tijorat va headless CMS</h2>
+  <p class="lead-p">CMS ni ikki savol bilan tasniflash qulay: <b>«Kod kimga tegishli va qancha turadi?»</b> (ochiq kodli yoki tijorat) va <b>«Sayt ko‘rinishi CMS ichidami yoki alohida?»</b> (monolit yoki headless). Bu ikki o‘q bir-biriga bog‘liq emas: masalan, Strapi ham ochiq kodli, ham headless.</p>
+
+  <h3>Litsenziya bo‘yicha: ochiq kodli va tijorat</h3>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">:ik-qulf-ochiq:</div><h4>Ochiq kodli</h4><p>Bepul yadro, kod ochiq, hamjamiyat rivojlantiradi. O‘z serveringizga o‘rnatasiz. <b>WordPress, Joomla, Drupal, Strapi.</b></p></div>
+    <div class="feature"><div class="ic">:ik-qulf:</div><h4>Proprietar (on-premise)</h4><p>Yopiq kod, qimmat litsenziya, ishlab chiqaruvchi qo‘llab-quvvatlaydi. Yirik korxonalar uchun. <b>Sitecore, Adobe Experience Manager.</b></p></div>
+    <div class="feature"><div class="ic">:ik-bulut:</div><h4>SaaS (obuna)</h4><p>Hosting, CMS, yangilanish — hammasi obuna ichida. Tez boshlash, lekin platformaga bog‘lanish. <b>Wix, Squarespace, Shopify, Tilda.</b></p></div>
+  </div>
+
+  <div class="table-wrap"><div class="cap">2.1-jadval. Ochiq kodli va tijorat CMS taqqoslamasi</div>
+  <table><thead><tr><th>Mezon</th><th>Ochiq kodli</th><th>Proprietar</th><th>SaaS</th></tr></thead><tbody>
+    <tr><td>Dasturning narxi</td><td>Bepul (pul — hosting, mavzu, dasturchi uchun)</td><td>Litsenziya — odatda yuqori</td><td>Oylik/yillik obuna</td></tr>
+    <tr><td>Manba kodi</td><td>Ochiq, o‘zgartirish mumkin</td><td>Yopiq</td><td>Yopiq, faqat sozlamalar</td></tr>
+    <tr><td>Hosting</td><td>O‘zingiz tanlaysiz</td><td>O‘z serveringiz yoki ishlab chiqaruvchi buluti</td><td>Faqat platformaning o‘zida</td></tr>
+    <tr><td>Qo‘llab-quvvatlash</td><td>Hamjamiyat, forumlar, pullik agentliklar</td><td>Rasmiy, shartnoma asosida</td><td>Platforma yordam xizmati</td></tr>
+    <tr><td>Moslashuvchanlik</td><td>Juda yuqori (kod sizda)</td><td>Yuqori, lekin ishlab chiqaruvchi doirasida</td><td>Cheklangan</td></tr>
+    <tr><td>Ko‘chib ketish (vendor lock-in)</td><td>Oson — fayl va baza sizda</td><td>Qiyin</td><td>Eng qiyin</td></tr>
+  </tbody></table></div>
+
+  <div class="callout note"><span class="ct">«Bepul» — bu nol so‘m degani emas</span><p>Ochiq kodli CMS ning yadrosi bepul, lekin loyihaning umumiy narxi (TCO — Total Cost of Ownership) hosting, domen, pullik mavzu yoki plagin, dasturchi mehnati, yangilash va zaxira xizmatidan iborat. Ba’zan SaaS obunasi kichik biznes uchun jami hisobda arzonroq chiqadi. Shuning uchun tanlovda doim <b>jami xarajat</b>ni hisoblang.</p></div>
+
+  <h3>Arxitektura bo‘yicha: monolit, ajratilgan va headless</h3>
+  <figure class="fig">
+    <svg viewBox="0 0 720 230" role="img" aria-label="Monolit, decoupled va headless arxitekturalar">
+      <g font-family="Inter, sans-serif" font-size="12">
+        <text x="110" y="20" text-anchor="middle" font-weight="700" fill="#1E3A8A" font-size="14">Monolit (coupled)</text>
+        <rect x="20" y="30" width="180" height="170" rx="14" fill="#EEF2FF" stroke="#3858E9" stroke-width="2"/>
+        <rect x="40" y="45" width="140" height="36" rx="8" fill="#fff" stroke="#3858E9"/><text x="110" y="68" text-anchor="middle" fill="#1E293B">Frontend (mavzu)</text>
+        <rect x="40" y="93" width="140" height="36" rx="8" fill="#fff" stroke="#3858E9"/><text x="110" y="116" text-anchor="middle" fill="#1E293B">Admin panel</text>
+        <rect x="40" y="141" width="140" height="36" rx="8" fill="#ECFDF5" stroke="#059669"/><text x="110" y="164" text-anchor="middle" fill="#1E293B">Ma’lumotlar bazasi</text>
+        <text x="110" y="220" text-anchor="middle" fill="#64748B">hammasi bitta tizim</text>
+        <text x="360" y="20" text-anchor="middle" font-weight="700" fill="#1E3A8A" font-size="14">Ajratilgan (decoupled)</text>
+        <rect x="270" y="30" width="180" height="120" rx="14" fill="#EEF2FF" stroke="#3858E9" stroke-width="2"/>
+        <rect x="290" y="45" width="140" height="30" rx="8" fill="#fff" stroke="#3858E9"/><text x="360" y="65" text-anchor="middle" fill="#1E293B">Admin + baza</text>
+        <rect x="290" y="85" width="140" height="30" rx="8" fill="#fff" stroke="#3858E9" stroke-dasharray="4 3"/><text x="360" y="105" text-anchor="middle" fill="#1E293B">o‘z frontendi (ixtiyoriy)</text>
+        <text x="360" y="138" text-anchor="middle" fill="#3858E9" font-family="JetBrains Mono, monospace">API</text>
+        <rect x="290" y="168" width="140" height="34" rx="8" fill="#FFF7ED" stroke="#EA580C"/><text x="360" y="190" text-anchor="middle" fill="#1E293B">alohida frontend</text>
+        <line x1="360" y1="150" x2="360" y2="166" stroke="#EA580C" stroke-width="2"/>
+        <text x="610" y="20" text-anchor="middle" font-weight="700" fill="#1E3A8A" font-size="14">Headless</text>
+        <rect x="530" y="30" width="160" height="70" rx="14" fill="#EEF2FF" stroke="#3858E9" stroke-width="2"/>
+        <text x="610" y="60" text-anchor="middle" fill="#1E293B">Admin + baza</text><text x="610" y="80" text-anchor="middle" fill="#3858E9" font-family="JetBrains Mono, monospace">JSON API</text>
+        <rect x="510" y="140" width="58" height="40" rx="8" fill="#FFF7ED" stroke="#EA580C"/><text x="539" y="164" text-anchor="middle" fill="#1E293B">Sayt</text>
+        <rect x="582" y="140" width="58" height="40" rx="8" fill="#FFF7ED" stroke="#EA580C"/><text x="611" y="164" text-anchor="middle" fill="#1E293B">Ilova</text>
+        <rect x="654" y="140" width="58" height="40" rx="8" fill="#FFF7ED" stroke="#EA580C"/><text x="683" y="164" text-anchor="middle" fill="#1E293B">Bot</text>
+        <line x1="580" y1="100" x2="540" y2="138" stroke="#EA580C" stroke-width="2"/><line x1="610" y1="100" x2="611" y2="138" stroke="#EA580C" stroke-width="2"/><line x1="640" y1="100" x2="683" y2="138" stroke="#EA580C" stroke-width="2"/>
+        <text x="610" y="215" text-anchor="middle" fill="#64748B">«bosh» yo‘q — har kanal o‘zi</text>
+      </g>
+    </svg>
+    <figcaption><b>2.1-rasm.</b> Uch xil arxitektura: monolit CMS, ajratilgan CMS va headless CMS</figcaption>
+  </figure>
+
+  <div class="table-wrap"><div class="cap">2.2-jadval. An’anaviy va headless CMS</div>
+  <table><thead><tr><th>Mezon</th><th>An’anaviy (monolit)</th><th>Headless</th></tr></thead><tbody>
+    <tr><td>Frontend</td><td>CMS ichida (mavzu, shablon)</td><td>Yo‘q — alohida ilova (React, Vue, Next.js, mobil ilova)</td></tr>
+    <tr><td>Kontent qanday beriladi</td><td>Tayyor HTML sahifa</td><td>JSON (REST yoki GraphQL API)</td></tr>
+    <tr><td>Kanallar soni</td><td>Asosan bitta veb-sayt</td><td>Istalgancha: sayt, ilova, bot, ekran</td></tr>
+    <tr><td>Kim ishlata oladi</td><td>Bitta veb-dizayner/dasturchi ham</td><td>Frontend dasturchilar jamoasi kerak</td></tr>
+    <tr><td>Muharrir uchun «jonli ko‘rinish»</td><td>Bor (sahifani darhol ko‘radi)</td><td>Qo‘shimcha sozlash talab qilinadi</td></tr>
+    <tr><td>Misollar</td><td>WordPress, Joomla, Drupal (klassik)</td><td>Strapi, Contentful, Sanity, WordPress + REST API</td></tr>
+  </tbody></table></div>
+
+  <h3>Simulyator: bitta kontent — ko‘p kanal</h3>
+  <p>Siz Andijondagi «Bog‘ishamol» restoranining kontent menejerisiz. Kun taomi va narxini o‘zgartirib, «Nashr qilish»ni bosing. <b>An’anaviy</b> rejimda kontent faqat saytga chiqadi, <b>headless</b> rejimda esa API orqali sayt, mobil ilova va Telegram botga birdaniga yetadi. Missiya: headless rejimda narxni o‘zgartirib nashr qiling va uchala kanal yangilanganini ko‘ring.</p>
+
+  <div class="card" id="m02-hl">
+    <style>
+      #m02-hl .m02-g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+      @media (max-width:760px){#m02-hl .m02-g{grid-template-columns:1fr}}
+      #m02-hl .m02-adm{border:1px solid var(--line-2);border-radius:12px;overflow:hidden;background:#fff;color:#1d2327}
+      #m02-hl .m02-adm .bar{background:#1d2327;color:#fff;padding:6px 10px;font:600 .8rem var(--f-mono)}
+      #m02-hl .m02-adm .in{padding:10px}
+      #m02-hl .m02-adm label{display:block;font-size:.8rem;color:#50575e;margin-top:6px}
+      #m02-hl .m02-adm input,#m02-hl .m02-adm textarea{width:100%;box-sizing:border-box;padding:6px 8px;border:1px solid #8c8f94;border-radius:4px;font:inherit;font-size:.9rem;color:#1d2327;background:#fff}
+      #m02-hl .m02-json{margin-top:8px;background:var(--code-bg);color:#a5f3fc;border-radius:10px;padding:8px 10px;font:.76rem/1.45 var(--f-mono);white-space:pre-wrap;min-height:120px}
+      #m02-hl .m02-ch{display:grid;grid-template-columns:1fr;gap:8px}
+      #m02-hl .m02-c{border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--surface);position:relative;transition:.3s}
+      #m02-hl .m02-c .lb{font:700 .72rem var(--f-mono);color:var(--text-2);text-transform:uppercase}
+      #m02-hl .m02-c.off{opacity:.38}
+      #m02-hl .m02-c.flash{box-shadow:0 0 0 3px rgba(56,88,233,.45)}
+      #m02-hl .web{background:#fff;color:#111;border-radius:8px;padding:6px 8px;border:1px solid #e5e7eb}
+      #m02-hl .app{background:#111827;color:#f9fafb;border-radius:16px;padding:8px 10px;max-width:220px}
+      #m02-hl .tg{background:#e7f3ff;color:#0f172a;border-radius:10px 10px 10px 2px;padding:6px 9px;max-width:260px;font-size:.88rem}
+      #m02-hl .m02-msg{margin-top:8px;font-size:.9rem;padding:8px 10px;border-radius:10px;background:var(--surface-2)}
+    </style>
+    <h4 style="margin-top:0">:ik-tarmoq: Headless simulyatori</h4>
+    <div class="row" style="margin-bottom:8px"><button class="btn sm" type="button" data-m="t">An’anaviy CMS</button><button class="btn sm primary" type="button" data-m="h">Headless CMS</button></div>
+    <div class="m02-g">
+      <div>
+        <div class="m02-adm"><div class="bar">Admin panel → Kun taomi</div><div class="in">
+          <label>Taom nomi</label><input class="f-n" value="Andijon palovi">
+          <label>Narxi (so‘m)</label><input class="f-p" type="number" value="45000">
+          <label>Qisqa tavsif</label><textarea class="f-d" rows="2">Devzira guruch, qo‘y go‘shti, bedana tuxumi bilan.</textarea>
+          <div style="margin-top:8px"><button class="btn sm primary" type="button" data-act="pub">Nashr qilish</button></div>
+        </div></div>
+        <div class="m02-json"></div>
+      </div>
+      <div class="m02-ch">
+        <div class="m02-c" data-c="web"><div class="lb">Veb-sayt</div><div class="web"></div></div>
+        <div class="m02-c" data-c="app"><div class="lb">Mobil ilova</div><div class="app"></div></div>
+        <div class="m02-c" data-c="tg"><div class="lb">Telegram bot</div><div class="tg"></div></div>
+      </div>
+    </div>
+    <div class="m02-msg">Narxni o‘zgartiring va «Nashr qilish»ni bosing.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m02-hl'); if(!w) return;
+    var mode='h', pub={n:'Andijon palovi',p:45000,d:'Devzira guruch, qo‘y go‘shti, bedana tuxumi bilan.',v:1}, chan={web:pub,app:pub,tg:pub}, msg=w.querySelector('.m02-msg'), done=false;
+    function fmt(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' '); }
+    function json(){ return mode==='h'?'GET /api/kun-taomi\n\n'+JSON.stringify({data:{id:7,attributes:{nomi:pub.n,narxi:pub.p,tavsif:pub.d,versiya:pub.v}}},null,2):'An’anaviy rejim: API yo‘q.\nCMS kontentni faqat o‘z mavzusi orqali\ntayyor HTML qilib beradi.'; }
+    function draw(){
+      w.querySelector('.m02-json').textContent=json();
+      var a=chan.web, b=chan.app, c=chan.tg;
+      w.querySelector('.web').innerHTML='<b>'+a.n+'</b> — '+fmt(a.p)+' so‘m<br><small>'+a.d+'</small>';
+      w.querySelector('.app').innerHTML='<small style="opacity:.7">Bog‘ishamol</small><br><b>'+b.n+'</b><br><span style="color:#fbbf24">'+fmt(b.p)+' so‘m</span>';
+      w.querySelector('.tg').innerHTML='Bugungi taom: <b>'+c.n+'</b>, '+fmt(c.p)+' so‘m. Buyurtma: /order';
+      ['app','tg'].forEach(function(k){ w.querySelector('[data-c='+k+']').classList.toggle('off',mode!=='h'); });
+      [].forEach.call(w.querySelectorAll('button[data-m]'),function(x){ x.classList.toggle('primary',x.dataset.m===mode); });
+    }
+    function flash(k){ var e=w.querySelector('[data-c='+k+']'); e.classList.add('flash'); setTimeout(function(){e.classList.remove('flash');},700); }
+    w.querySelector('[data-act=pub]').addEventListener('click',function(){
+      var n=w.querySelector('.f-n').value.trim()||'—', p=parseInt(w.querySelector('.f-p').value,10)||0, d=w.querySelector('.f-d').value.trim();
+      var changed=p!==45000||n!=='Andijon palovi';
+      pub={n:n,p:p,d:d,v:pub.v+1}; chan.web=pub; flash('web');
+      if(mode==='h'){ chan.app=pub; chan.tg=pub; setTimeout(function(){flash('app');},180); setTimeout(function(){flash('tg');},360);
+        msg.innerHTML=changed?':ik-tabrik: Missiya bajarildi! Bitta «Nashr qilish» — uchta kanal. Ilova va bot kontentni <code>GET /api/kun-taomi</code> orqali o‘zi oldi.':'Nashr qilindi. Endi narx yoki nomni o‘zgartirib qayta nashr qiling.';
+        if(changed&&!done){ done=true; if(window.KG&&window.KG.setScore) window.KG.setScore('m02-hl',1,1,'Headless simulyatori'); }
+      } else { msg.innerHTML=':ik-ogoh: Sayt yangilandi, lekin ilova va bot <b>eski narxni</b> ko‘rsatmoqda: an’anaviy CMS da ularga API yo‘q, kimdir qo‘lda ko‘chirishi kerak. Headless rejimini sinang.'; }
+      draw();
+    });
+    [].forEach.call(w.querySelectorAll('button[data-m]'),function(b){ b.addEventListener('click',function(){ mode=b.dataset.m; draw(); }); });
+    draw();
+  })();
+  </script>
+
+  <h3>Laboratoriya: headless API javobini sahifada ko‘rsatish</h3>
+  <p>Headless CMS (masalan, Strapi) kontentni quyidagicha JSON ko‘rinishida beradi. Haqiqiy loyihada bu ma’lumot <code>fetch('/api/kurslar')</code> bilan serverdan olinadi; bu yerda tarmoqsiz ishlashi uchun u JS ichida <code>javob</code> o‘zgaruvchisida turibdi. Vazifangiz — frontend dasturchi bo‘lish: har bir kursni kartochka qilib chiqaring.</p>
+  <div class="w-web" data-title="Headless frontend: kurslar ro‘yxati" data-height="300" data-rows="18" data-desc="Talablar: <code>#kurslar</code> ichida JSON dagi har bir kurs uchun <code>.kurs</code> kartochka (4 ta); har birida <code>h3</code> — nomi va <code>.narx</code> — narxi «so‘m» so‘zi bilan; faqat <code>bepul: true</code> bo‘lgan kursga <code>.belgi</code> ichida «Bepul» yozuvi.">
+  <script type="text/plain" class="html">
+<h2>IT-akademiya kurslari</h2>
+<div id="kurslar"></div>
+  </script>
+  <script type="text/plain" class="css">
+#kurslar { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+.kurs { border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.05); }
+.kurs h3 { margin: 0 0 6px; font-size: 15px; }
+.narx { font-weight: 700; color: #3858E9; }
+.belgi { display: inline-block; margin-top: 6px; background: #dcfce7; color: #166534; padding: 2px 8px; border-radius: 999px; font-size: 12px; }
+  </script>
+  <script type="text/plain" class="js">
+// Headless CMS javobi (Strapi uslubida). Haqiqiy loyihada:
+// fetch("/api/kurslar").then(r => r.json()).then(javob => { ... })
+var javob = {
+  data: [
+    { id: 1, attributes: { nomi: "WordPress noldan", narxi: 0, bepul: true } },
+    { id: 2, attributes: { nomi: "Veb-dizayn asoslari", narxi: 350000, bepul: false } },
+    { id: 3, attributes: { nomi: "Headless CMS va React", narxi: 600000, bepul: false } },
+    { id: 4, attributes: { nomi: "SEO boshlang'ich", narxi: 0, bepul: true } }
+  ],
+  meta: { pagination: { total: 4 } }
+};
+
+var joy = document.getElementById("kurslar");
+// 1) javob.data massivini aylanib chiqing (forEach yoki map)
+// 2) har bir element uchun: <div class="kurs"><h3>nomi</h3><div class="narx">... so'm</div></div>
+// 3) bepul bo'lsa, <span class="belgi">Bepul</span> qo'shing
+  </script>
+  <script type="application/json" class="talablar">[{"sel":"#kurslar .kurs","min":4,"nom":"#kurslar ichida 4 ta .kurs kartochka"},{"js":"var k=document.querySelectorAll('#kurslar .kurs'); if(k.length<4) return false; for(var i=0;i<k.length;i++){ var h=k[i].querySelector('h3'); if(!h||!h.textContent.trim()) return false; } return /WordPress/.test(k[0].textContent) && /SEO/.test(k[3].textContent);","nom":"Har kartochkada h3 — kurs nomi (JSON tartibida)"},{"js":"var n=document.querySelectorAll('#kurslar .kurs .narx'); return n.length>=4 && [].every.call(n,function(x){return /so.m/.test(x.textContent);});","nom":"Har kartochkada .narx va «so‘m»"},{"js":"var k=document.querySelectorAll('#kurslar .kurs'); if(k.length<4) return false; var b=[0,1,2,3].map(function(i){var e=k[i].querySelector('.belgi'); return !!(e&&/Bepul/i.test(e.textContent));}); return b[0]&&!b[1]&&!b[2]&&b[3];","nom":"«Bepul» belgisi faqat bepul kurslarda (1 va 4)"}]</script>
+  <script type="text/plain" class="yechim-js">
+var javob = {
+  data: [
+    { id: 1, attributes: { nomi: "WordPress noldan", narxi: 0, bepul: true } },
+    { id: 2, attributes: { nomi: "Veb-dizayn asoslari", narxi: 350000, bepul: false } },
+    { id: 3, attributes: { nomi: "Headless CMS va React", narxi: 600000, bepul: false } },
+    { id: 4, attributes: { nomi: "SEO boshlang'ich", narxi: 0, bepul: true } }
+  ],
+  meta: { pagination: { total: 4 } }
+};
+var joy = document.getElementById("kurslar");
+joy.innerHTML = javob.data.map(function (k) {
+  var a = k.attributes;
+  return '<div class="kurs"><h3>' + a.nomi + '</h3>' +
+         '<div class="narx">' + a.narxi.toLocaleString("ru-RU") + ' so\'m</div>' +
+         (a.bepul ? '<span class="belgi">Bepul</span>' : '') + '</div>';
+}).join("");
+  </script></div>
+
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p>WordPress’ning o‘zi ham headless rejimda ishlay oladi: 2016-yildan (4.7-versiya) yadroda <b>REST API</b> bor. <code>https://sayt.uz/wp-json/wp/v2/posts</code> manzili postlarni JSON ko‘rinishida qaytaradi. Shu tufayli ko‘plab jamoalar muharrirlar uchun tanish WordPress admin panelini saqlab, saytni React yoki Next.js’da yozadi. Bu mavzuga 14-ma’ruza va 15-laboratoriya ishida qaytamiz.</p></div>
+
+  <div class="w-tf" data-title="Tez tekshiruv: 2.1-mavzu"><script type="application/json">
+  [{"s":"Ochiq kodli CMS bilan qilingan loyiha har doim bepul bo‘ladi.","a":false,"e":"Dastur bepul, lekin hosting, domen, dasturchi va texnik xizmat pullik. Jami xarajatni (TCO) hisoblash kerak."},
+   {"s":"Strapi bir vaqtning o‘zida ham ochiq kodli, ham headless CMS.","a":true,"e":"Litsenziya va arxitektura — ikki alohida o‘lchov."},
+   {"s":"SaaS platformadan boshqa hostingga ko‘chish odatda eng oson.","a":false,"e":"Aksincha: kod va bazaga to‘liq kirish yo‘q, eksport cheklangan — «vendor lock-in»."},
+   {"s":"Headless CMS kontentni tayyor HTML sahifa ko‘rinishida beradi.","a":false,"e":"Headless JSON beradi, HTML ni frontend ilova o‘zi quradi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="WordPress, Joomla, Drupal" data-sub="2.2-mavzu">
+  <h2>WordPress, Joomla, Drupal haqida umumiy ma’lumot</h2>
+  <p class="lead-p">Uchala tizim ham PHP’da yozilgan, ochiq kodli, GPL litsenziyali va bepul. Lekin ularning «xarakteri» turlicha: WordPress — soddalik va ulkan ekotizim, Joomla — «qutidan chiqqan» imkoniyatlar, Drupal — murakkab tuzilmali loyihalar uchun qudratli konstruktor.</p>
+
+  <div class="grid c3">
+    <div class="card"><h4 style="margin-top:0;color:#3858E9">WordPress</h4>
+      <p style="margin:.2em 0"><b>Paydo bo‘lgan:</b> 2003-yil (Matt Mullenweg, Mike Little)</p>
+      <p style="margin:.2em 0"><b>Kontent:</b> post (yozuv), page (sahifa), maxsus turlar</p>
+      <p style="margin:.2em 0"><b>Kengaytmalar:</b> plaginlar, mavzular, bloklar</p>
+      <p style="margin:.2em 0"><b>Muharrir:</b> Gutenberg blokli muharriri (5.0-versiyadan, 2018)</p>
+      <p style="margin:.2em 0"><b>Kuchli tomoni:</b> o‘rganish oson, rasmiy katalogda o‘n minglab bepul plagin, mutaxassis topish oson</p>
+      <p style="margin:.2em 0"><b>Tipik loyiha:</b> blog, korporativ sayt, yangiliklar, do‘kon (WooCommerce)</p></div>
+    <div class="card"><h4 style="margin-top:0;color:#EA580C">Joomla</h4>
+      <p style="margin:.2em 0"><b>Paydo bo‘lgan:</b> 2005-yil (Mambo loyihasidan ajralib chiqqan)</p>
+      <p style="margin:.2em 0"><b>Kontent:</b> maqolalar (articles), ichma-ich kategoriyalar</p>
+      <p style="margin:.2em 0"><b>Kengaytmalar:</b> komponentlar, modullar, plaginlar, shablonlar, til paketlari</p>
+      <p style="margin:.2em 0"><b>Yadroda:</b> ko‘p tillilik, foydalanuvchi guruhlari va kirish huquqlari (ACL)</p>
+      <p style="margin:.2em 0"><b>Kuchli tomoni:</b> ko‘p imkoniyat qo‘shimcha plaginsiz</p>
+      <p style="margin:.2em 0"><b>Tipik loyiha:</b> portal, a’zolik saytlari, ko‘p tilli tashkilot sayti</p></div>
+    <div class="card"><h4 style="margin-top:0;color:#059669">Drupal</h4>
+      <p style="margin:.2em 0"><b>Paydo bo‘lgan:</b> 2001-yil (Dries Buytaert)</p>
+      <p style="margin:.2em 0"><b>Kontent:</b> node (tugun), kontent turlari va maydonlar (fields) yadroda</p>
+      <p style="margin:.2em 0"><b>Kengaytmalar:</b> modullar, mavzular (Twig shablonlari)</p>
+      <p style="margin:.2em 0"><b>Yadroda:</b> Views (ro‘yxatlar quruvchi), taksonomiya, ko‘p tillilik, nozik ruxsatlar</p>
+      <p style="margin:.2em 0"><b>Kuchli tomoni:</b> murakkab tuzilma, masshtab, xavfsizlik jarayonlari</p>
+      <p style="margin:.2em 0"><b>Tipik loyiha:</b> davlat portallari, universitetlar, yirik media</p></div>
+  </div>
+
+  <div class="table-wrap"><div class="cap">2.3-jadval. Uchta CMS ning atamalari</div>
+  <table><thead><tr><th>Tushuncha</th><th>WordPress</th><th>Joomla</th><th>Drupal</th></tr></thead><tbody>
+    <tr><td>Kontent birligi</td><td>Post / Page</td><td>Article</td><td>Node</td></tr>
+    <tr><td>Kengaytma</td><td>Plugin</td><td>Extension (component, module, plugin)</td><td>Module</td></tr>
+    <tr><td>Dizayn</td><td>Theme</td><td>Template</td><td>Theme</td></tr>
+    <tr><td>Kichik blok (sidebar)</td><td>Widget / Block</td><td>Module (pozitsiyada)</td><td>Block (regionda)</td></tr>
+    <tr><td>Guruhlash</td><td>Category, Tag</td><td>Category, Tag</td><td>Taxonomy (vocabulary, term)</td></tr>
+    <tr><td>Admin manzili</td><td><code>/wp-admin</code></td><td><code>/administrator</code></td><td><code>/user/login</code>, so‘ng <code>/admin</code></td></tr>
+    <tr><td>Shablon tili</td><td>PHP</td><td>PHP</td><td>Twig</td></tr>
+  </tbody></table></div>
+
+  <h3>Vaznli taqqoslash: qaysi CMS sizning loyihangizga?</h3>
+  <p>Professional tanlov «yoqadi — yoqmaydi» bilan emas, <b>vaznli mezonlar matritsasi</b> bilan qilinadi: har bir mezonga loyiha uchun muhimlik vazni (0–5) beriladi, har CMS ning mezon bo‘yicha bahosi vaznga ko‘paytiriladi va yig‘iladi. Slayderlarni suring yoki tayyor mijozni tanlang. <i>Diqqat: CMS baholari (1–5) — o‘quv maqsadidagi taxminiy ekspert baholari, mutlaq haqiqat emas.</i></p>
+
+  <div class="card" id="m02-cmp">
+    <style>
+      #m02-cmp .m02-pre{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+      #m02-cmp .m02-cr{display:grid;grid-template-columns:minmax(150px,1.3fr) 1fr 36px;gap:8px;align-items:center;margin:4px 0;font-size:.9rem}
+      #m02-cmp input[type=range]{width:100%;accent-color:#3858E9}
+      #m02-cmp .m02-w{font:700 .9rem var(--f-mono);text-align:center}
+      #m02-cmp .m02-res{margin-top:12px}
+      #m02-cmp .m02-b{display:grid;grid-template-columns:90px 1fr 60px;gap:8px;align-items:center;margin:5px 0;font:600 .88rem var(--f-body)}
+      #m02-cmp .m02-b .tr{height:18px;border-radius:9px;background:var(--surface-2);overflow:hidden;border:1px solid var(--line)}
+      #m02-cmp .m02-b .fl{height:100%;border-radius:9px;transition:width .35s}
+      #m02-cmp .m02-b .pc{font-family:var(--f-mono);text-align:right}
+      #m02-cmp .m02-v{margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);font-size:.92rem}
+    </style>
+    <h4 style="margin-top:0">:ik-tarozi: CMS tanlash matritsasi</h4>
+    <div class="m02-pre"><span style="font-size:.85rem;color:var(--text-2)">Mijozlar:</span></div>
+    <div class="m02-crs"></div>
+    <div class="m02-res"></div>
+    <div class="m02-v"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m02-cmp'); if(!w) return;
+    var C=[['O‘rganish va boshqarish osonligi',[5,3,2]],['Plagin va mavzular ekotizimi',[5,3,3]],['Murakkab kontent tuzilmasi',[3,3,5]],['Yadrodagi ko‘p tillilik',[2,4,5]],['Kirish huquqlarining nozikligi',[3,4,5]],['Mutaxassis topish osonligi',[5,3,2]]];
+    var N=['WordPress','Joomla','Drupal'], COL=['#3858E9','#EA580C','#059669'];
+    var PR=[['Talaba blogi',[5,3,1,0,1,4]],['Hokimlik portali (3 tilda)',[2,2,4,5,5,2]],['Kichik onlayn do‘kon',[5,5,2,1,1,5]],['Universitet sayti (50 bo‘lim)',[3,3,5,4,5,3]]];
+    var Wt=[3,3,3,3,3,3], tried={};
+    var crs=w.querySelector('.m02-crs'), res=w.querySelector('.m02-res'), v=w.querySelector('.m02-v'), pre=w.querySelector('.m02-pre');
+    C.forEach(function(c,i){ var r=document.createElement('div'); r.className='m02-cr';
+      r.innerHTML='<span>'+c[0]+'</span><input type="range" min="0" max="5" value="3" aria-label="'+c[0]+'"><span class="m02-w">3</span>';
+      var s=r.querySelector('input'); s.addEventListener('input',function(){ Wt[i]=+s.value; calc(); }); crs.appendChild(r); });
+    PR.forEach(function(p,j){ var b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.textContent=p[0];
+      b.addEventListener('click',function(){ Wt=p[1].slice(); [].forEach.call(crs.querySelectorAll('input'),function(s,i){ s.value=Wt[i]; }); tried[j]=1; calc(p[0]); }); pre.appendChild(b); });
+    function calc(nom){
+      [].forEach.call(crs.querySelectorAll('.m02-w'),function(e,i){ e.textContent=Wt[i]; });
+      var max=Wt.reduce(function(a,b){return a+b*5;},0)||1, S=[0,1,2].map(function(k){ return C.reduce(function(a,c,i){ return a+Wt[i]*c[1][k]; },0); });
+      res.innerHTML=S.map(function(s,k){ var pc=Math.round(s/max*100); return '<div class="m02-b"><span>'+N[k]+'</span><div class="tr"><div class="fl" style="width:'+pc+'%;background:'+COL[k]+'"></div></div><span class="pc">'+s+' b.</span></div>'; }).join('');
+      var best=S.indexOf(Math.max.apply(null,S)), sorted=S.slice().sort(function(a,b){return b-a;}), close=sorted[0]-sorted[1]<=4;
+      v.innerHTML=(nom?'<b>'+nom+':</b> ':'')+'eng yuqori ball — <b>'+N[best]+'</b>. '+(close?'Farq kichik: ikkala variantni ham prototipda sinab ko‘ring, jamoa tajribasini hisobga oling.':'Farq sezilarli — tanlov asosli.')+' <br><small>Ball = Σ (vazn × baho). Eng muhim mezonga eng katta vaznni bering.</small>';
+      var n=Object.keys(tried).length; if(window.KG&&window.KG.setScore) window.KG.setScore('m02-cmp',Math.min(n,3),3,'CMS tanlash matritsasi');
+    }
+    calc();
+  })();
+  </script>
+
+  <div class="w-match" data-title="Atama va uning ma’nosi"><script type="application/json">
+  [["Drupal’dagi «node»","Kontentning istalgan birligi (maqola, sahifa, tadbir)"],["Joomla’dagi «komponent»","Sahifaning asosiy maydonini boshqaruvchi yirik kengaytma"],["Joomla’dagi «modul»","Shablon pozitsiyasiga joylanadigan kichik blok"],["WordPress’dagi «Gutenberg»","Kontentni bloklardan yig‘uvchi muharrir"],["Drupal’dagi «Views»","Kontent ro‘yxatlarini so‘rov orqali quruvchi vosita"],["Drupal’dagi «Twig»","Mavzu shablonlari yoziladigan shablon tili"]]
+  </script></div>
+
+  <div class="w-quiz" data-title="Qaysi CMS?"><script type="application/json">
+  [{"q":"Qaysi CMS Mambo loyihasidan ajralib chiqqan?","o":["Joomla","WordPress","Drupal","Ghost"],"a":0,"e":"2005-yilda Mambo ishlab chiquvchilari Joomla’ni boshladi."},
+   {"q":"Kontent turlari, maydonlar va Views yadroning o‘zida bo‘lgan CMS qaysi?","o":["Drupal","WordPress","Joomla","Wix"],"a":0,"e":"Drupal’ning kuchi — murakkab tuzilmani yadro vositalari bilan qurish."},
+   {"q":"Dasturlash bilmaydigan talaba bir kunda blog ochmoqchi. Eng oson tanlov?","o":["WordPress","Drupal","Proprietar korxona CMS","Headless CMS + React"],"a":0,"e":"WordPress o‘rganish osonligi va tayyor mavzulari bilan mashhur."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="ECM, WCM, CCMS" data-sub="2.3-mavzu">
+  <h2>Korxona CMS, veb CMS, komponent CMS</h2>
+  <p class="lead-p">«CMS» so‘zi faqat veb-saytlarga tegishli emas. Bank shartnomalari arxivi, avtomobil qo‘llanmasining 12 tildagi nusxalari, universitet sayti — uchalasi ham «kontent», lekin ular uchun turli tizimlar ishlatiladi.</p>
+
+  <div class="grid c3">
+    <div class="card"><h4 style="margin-top:0">:ik-papka: ECM — korxona CMS</h4><p style="margin:0">Tashkilotning <b>ichki</b> hujjatlari va yozuvlarini butun hayot sikli davomida boshqaradi: qabul qilish (skanerlash), saqlash, versiyalar, tasdiqlash jarayonlari, qidiruv, arxivlash va saqlash muddati. Misollar: Microsoft SharePoint, OpenText, Alfresco. Elektron hujjat aylanishi tizimlari ham shu oilaga yaqin.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-globus: WCM — veb CMS</h4><p style="margin:0">Kontentni <b>veb-saytda</b> nashr qilish uchun: sahifalar, menyular, SEO, mavzular, ko‘p tillilik. Asosiy auditoriya — tashqi tashrif buyuruvchilar. Misollar: WordPress, Joomla, Drupal, Adobe Experience Manager, Sitecore.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-pazl: CCMS — komponent CMS</h4><p style="margin:0">Kontentni hujjat yoki sahifa emas, <b>kichik komponentlar</b> (bo‘lim, qadam, ogohlantirish) darajasida saqlaydi va ularni ko‘p hujjatlarda qayta ishlatadi. Ko‘pincha DITA XML standarti asosida; texnik hujjatlar va qo‘llanmalar uchun. Misollar: Paligo, Heretto, RWS Tridion Docs.</p></div>
+  </div>
+
+  <div class="table-wrap"><div class="cap">2.4-jadval. ECM, WCM va CCMS taqqoslamasi</div>
+  <table><thead><tr><th>Mezon</th><th>ECM</th><th>WCM</th><th>CCMS</th></tr></thead><tbody>
+    <tr><td>Kontent birligi</td><td>Hujjat, fayl, yozuv</td><td>Sahifa, post, media</td><td>Komponent (bo‘lim, abzats, qadam)</td></tr>
+    <tr><td>Auditoriya</td><td>Xodimlar (ichki)</td><td>Tashqi foydalanuvchilar</td><td>Texnik yozuvchilar → mijozlar</td></tr>
+    <tr><td>Asosiy vazifa</td><td>Saqlash, nazorat, muvofiqlik, arxiv</td><td>Nashr qilish, ko‘rinish, SEO</td><td>Qayta ishlatish, tarjima, ko‘p formatga chiqarish</td></tr>
+    <tr><td>Natija formati</td><td>Fayllar (DOCX, PDF), arxiv</td><td>HTML sahifalar</td><td>PDF, HTML yordam, ilova ichidagi yordam</td></tr>
+    <tr><td>Hayotiy misol</td><td>Bankdagi shartnomalar arxivi</td><td>Universitet sayti</td><td>Maishiy texnika qo‘llanmalari</td></tr>
+  </tbody></table></div>
+
+  <h3>Komponent qayta ishlatilishi qanday ishlaydi?</h3>
+  <p>CCMS da bitta «Xavfsizlik ogohlantirishi» komponenti printer qo‘llanmasida ham, yordam saytida ham, PDF yo‘riqnomada ham ishlatiladi. Komponentni bir marta o‘zgartiring — u barcha hujjatlarda yangilanadi. Sinab ko‘ring:</p>
+  <div class="card" id="m02-cc">
+    <style>
+      #m02-cc textarea{width:100%;box-sizing:border-box;border-radius:10px;border:1px solid var(--line-2);padding:8px 10px;font:inherit;background:var(--surface);color:var(--text)}
+      #m02-cc .m02-docs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+      @media (max-width:700px){#m02-cc .m02-docs{grid-template-columns:1fr}}
+      #m02-cc .d{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;color:#1f2937;font-size:.85rem}
+      #m02-cc .d b{display:block;font-size:.78rem;color:#64748b;margin-bottom:4px}
+      #m02-cc .warn{background:#fef3c7;border-left:4px solid #d97706;padding:5px 8px;border-radius:6px;margin:4px 0;transition:background .4s}
+      #m02-cc .warn.fl{background:#fde68a}
+    </style>
+    <h4 style="margin-top:0">:ik-takror: Komponent: «Xavfsizlik ogohlantirishi»</h4>
+    <textarea rows="2" aria-label="Komponent matni">Qurilmani tozalashdan oldin uni elektr tarmog‘idan uzing.</textarea>
+    <div class="m02-docs">
+      <div class="d"><b>Printer qo‘llanmasi (PDF), 4-bob</b>Kartridjni almashtirish.<div class="warn"></div>Qopqoqni oching…</div>
+      <div class="d"><b>Yordam sayti (HTML)</b>Qog‘oz tiqilib qolsa nima qilish kerak?<div class="warn"></div>Lotokni torting…</div>
+      <div class="d"><b>Ilova ichidagi yordam</b>Ichki qismlarni tozalash.<div class="warn"></div>Yumshoq mato ishlating…</div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m02-cc'); if(!w) return;
+    var t=w.querySelector('textarea'), ws=w.querySelectorAll('.warn'), asl=t.value, n=0;
+    function upd(fl){ [].forEach.call(ws,function(x){ x.textContent='Diqqat! '+t.value; if(fl){ x.classList.add('fl'); setTimeout(function(){x.classList.remove('fl');},400);} }); }
+    t.addEventListener('input',function(){ upd(true); if(t.value!==asl&&!n){ n=1; if(window.KG&&window.KG.setScore) window.KG.setScore('m02-cc',1,1,'Komponentni qayta ishlatish'); } });
+    upd(false);
+  })();
+  </script>
+
+  <h3>O‘yin: «Mijozlar navbati»</h3>
+  <p>Konsalting kompaniyasiga mijozlar kelmoqda. Har biriga qaysi turdagi tizim kerakligini tanlang.</p>
+  <div class="card" id="m02-cls">
+    <style>
+      #m02-cls .m02-card{border:1px solid var(--line-2);border-radius:14px;padding:12px 14px;background:var(--surface)}
+      #m02-cls .m02-card p{margin:0 0 10px}
+      #m02-cls .m02-opts{display:flex;gap:6px;flex-wrap:wrap}
+      #m02-cls .m02-fb{margin-top:10px;font-size:.92rem;padding:8px 10px;border-radius:10px;display:none}
+      #m02-cls .m02-fb.ok{display:block;background:rgba(5,150,105,.1);border:1px solid var(--ok)}
+      #m02-cls .m02-fb.no{display:block;background:rgba(220,38,38,.08);border:1px solid var(--bad)}
+      #m02-cls .m02-top{display:flex;justify-content:space-between;font:600 .85rem var(--f-mono);color:var(--text-2);margin-bottom:6px}
+    </style>
+    <h4 style="margin-top:0">:ik-odamlar: Mijozlar navbati</h4>
+    <div class="m02-top"><span class="m02-i"></span><span class="m02-s"></span></div>
+    <div class="m02-card"><p class="m02-q"></p><div class="m02-opts"></div><div class="m02-fb"></div></div>
+    <div class="row" style="margin-top:8px"><button class="btn sm primary" type="button" data-act="next">Keyingi mijoz →</button><button class="btn sm" type="button" data-act="reset">Qaytadan</button></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m02-cls'); if(!w) return;
+    var O=['ECM','WCM','CCMS','Headless'];
+    var Q=[
+      ['Bank 20 yillik kredit shartnomalarini skanerlab, saqlash muddati va kirish huquqlari bilan arxivlamoqchi.',0,'Ichki hujjatlar, saqlash muddati, nazorat — ECM ning klassik vazifasi.'],
+      ['Kollej o‘z saytida yangiliklar, qabul e’lonlari va fotogalereyani joylamoqchi.',1,'Tashqi auditoriya uchun veb-sahifalar — WCM (masalan, WordPress).'],
+      ['Konditsioner ishlab chiqaruvchi 8 tilda 40 ta qo‘llanma chiqaradi, ularning yarmi bir xil bo‘limlardan iborat.',2,'Bir xil bo‘limlarni qayta ishlatish va ko‘p tilli chiqarish — CCMS.'],
+      ['Fitnes zal kontentini sayt, iOS/Android ilova va Telegram botda bir xil ko‘rsatmoqchi.',3,'Ko‘p kanalli yetkazish — headless CMS ning vazifasi.'],
+      ['Vazirlik ichki buyruqlarni rahbarlar imzosi bilan tasdiqlash zanjiridan o‘tkazmoqchi.',0,'Ichki hujjat aylanishi va tasdiqlash jarayoni — ECM.'],
+      ['Restoran menyu va bron qilish formasi bo‘lgan oddiy sayt istaydi.',1,'Oddiy tashqi sayt — WCM yetarli.'],
+      ['Dasturiy mahsulot kompaniyasi bitta manbadan PDF yo‘riqnoma va onlayn yordam markazini yangilamoqchi.',2,'«Bir manba — ko‘p format» (single-sourcing) — CCMS.'],
+      ['Onlayn kinoteatr filmlar katalogini Smart TV ilovasi, sayt va mobil ilovaga JSON orqali bermoqchi.',3,'API orqali turli qurilmalarga — headless.']
+    ];
+    var i, sc, ans;
+    var q=w.querySelector('.m02-q'), op=w.querySelector('.m02-opts'), fb=w.querySelector('.m02-fb');
+    function start(){ i=0; sc=0; ans=false; show(); }
+    function show(){
+      if(i>=Q.length){ q.innerHTML='<b>Navbat tugadi!</b> Natija: '+sc+' / '+Q.length+'. '+(sc===Q.length?'Zo‘r — siz haqiqiy CMS maslahatchisisiz!':'Xato qilingan holatlarni jadval bilan qayta solishtiring.'); op.innerHTML=''; fb.className='m02-fb';
+        if(window.KG&&window.KG.setScore) window.KG.setScore('m02-cls',sc,Q.length,'Mijozlar navbati'); upd(); return; }
+      ans=false; q.textContent=Q[i][0]; fb.className='m02-fb'; op.innerHTML='';
+      O.forEach(function(o,k){ var b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.textContent=o;
+        b.addEventListener('click',function(){ if(ans) return; ans=true; var ok=k===Q[i][1]; if(ok) sc++;
+          fb.className='m02-fb '+(ok?'ok':'no'); fb.textContent=(ok?'✓ To‘g‘ri! ':'✕ To‘g‘ri javob: '+O[Q[i][1]]+'. ')+Q[i][2]; upd(); }); op.appendChild(b); });
+      upd();
+    }
+    function upd(){ w.querySelector('.m02-i').textContent='Mijoz: '+Math.min(i+1,Q.length)+' / '+Q.length; w.querySelector('.m02-s').textContent='Ball: '+sc; }
+    w.querySelector('[data-act=next]').addEventListener('click',function(){ if(i<Q.length&&!ans) { fb.className='m02-fb no'; fb.textContent='Avval javob tanlang.'; return; } i++; show(); });
+    w.querySelector('[data-act=reset]').addEventListener('click',start);
+    start();
+  })();
+  </script>
+
+  <div class="callout tip"><span class="ct">Yana bir qo‘shni: DAM</span><p><b>DAM</b> (Digital Asset Management) — rasm, video, logotip va brend materiallarini metama’lumotlar, huquqlar va versiyalar bilan boshqarish tizimi. Yirik kompaniyalarda WCM sayt uchun rasmlarni aynan DAM dan oladi. Multimedia texnologiyalari mutaxassislari uchun bu ayniqsa muhim yo‘nalish.</p></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Noto‘g‘ri fikr</th><th>Haqiqat</th></tr></thead><tbody>
+    <tr><td>«Ochiq kod — demak himoyasiz, chunki hamma kodni ko‘radi»</td><td>Ochiq kodni minglab mutaxassis tekshiradi; mashhur loyihalarda xavfsizlik jamoalari va yangilanish jarayonlari bor. Xavf ko‘pincha yangilanmagan saytlarda.</td></tr>
+    <tr><td>«Headless — bu CMS yo‘q degani»</td><td>CMS bor (admin panel, baza, API), faqat uning «boshi» — tayyor frontend yo‘q.</td></tr>
+    <tr><td>«Drupal — eskirgan tizim»</td><td>Drupal muntazam yangi asosiy versiyalar chiqaradi va zamonaviy PHP texnologiyalariga (Symfony komponentlari, Twig) tayanadi.</td></tr>
+    <tr><td>«WordPress faqat blog uchun yaroqli»</td><td>Maxsus kontent turlari, WooCommerce, REST API bilan murakkab loyihalar ham quriladi.</td></tr>
+    <tr><td>«Joomla’da ko‘p tilli sayt uchun albatta plagin kerak»</td><td>Joomla’da ko‘p tillilik yadroning o‘zida bor (til paketlari va til almashtirgich moduli).</td></tr>
+    <tr><td>«ECM va WCM — bir xil narsa, faqat nomi boshqa»</td><td>ECM ichki hujjatlar va nazoratga, WCM tashqi saytda nashrga yo‘naltirilgan.</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Litsenziya bo‘yicha: <b>ochiq kodli</b> (GPL, bepul yadro), <b>proprietar</b> (yopiq, litsenziya), <b>SaaS</b> (obuna).</li>
+    <li>Arxitektura bo‘yicha: <b>monolit</b> (hammasi bitta), <b>decoupled</b>, <b>headless</b> (faqat API orqali JSON).</li>
+    <li>WordPress (2003) — oson va ulkan ekotizim; Joomla (2005) — yadroda ko‘p tillilik va ACL; Drupal (2001) — murakkab tuzilma va masshtab.</li>
+    <li>Tanlov — vaznli mezonlar matritsasi bilan: Σ (vazn × baho).</li>
+    <li>ECM — ichki hujjatlar; WCM — veb-sayt; CCMS — qayta ishlatiladigan komponentlar (DITA).</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-bino:</span><b>Davlat portali</b>Uch tilli, ko‘p bo‘limli, nozik ruxsatli — Drupal yoki Joomla kuchli nomzod.</div>
+    <div><span class="e">:ik-telefon:</span><b>Yetkazib berish xizmati</b>Menyu bitta headless CMS da — sayt, ilova va bot uni API dan oladi.</div>
+    <div><span class="e">:ik-kitob:</span><b>Maishiy texnika ishlab chiqaruvchisi</b>Qo‘llanmalar CCMS da: bir ogohlantirish — o‘nlab hujjatda.</div>
+  </div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"WordPress, Joomla va Drupal — uchalasi ham PHP’da yozilgan va GPL litsenziyasi ostida.","a":true,"e":"Uchalasi ham ochiq kodli PHP CMS."},
+   {"s":"Drupal’da shablonlar Twig tilida yoziladi.","a":true,"e":"Drupal 8 dan boshlab mavzular Twig shablonlaridan foydalanadi."},
+   {"s":"Vaznli matritsada vazn — CMS ning qanchalik mashhurligini bildiradi.","a":false,"e":"Vazn — mezonning <b>sizning loyihangiz</b> uchun muhimligi."},
+   {"s":"CCMS kontentni sahifa emas, kichik komponentlar darajasida boshqaradi.","a":true,"e":"Shu tufayli komponentlar ko‘p hujjatlarda qayta ishlatiladi."},
+   {"s":"SaaS CMS da manba kodini o‘zgartirib, istalgan funksiyani qo‘shish mumkin.","a":false,"e":"SaaS da kod yopiq — faqat platforma bergan sozlamalar va ilovalar."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="2-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"Headless CMS kontentni qanday ko‘rinishda beradi?","o":["API orqali JSON (yoki GraphQL javobi)","Tayyor HTML sahifa","PDF fayl","Faqat RSS lenta"],"a":0,"e":"Frontend uni o‘zi ko‘rsatadi."},
+   {"q":"Quyidagilardan qaysi biri SaaS sayt konstruktori?","o":["Wix","Drupal","Joomla","Strapi"],"a":0,"e":"Wix — obuna asosidagi platforma."},
+   {"q":"Joomla’da sahifa pozitsiyasiga joylanadigan kichik blok nima deyiladi?","o":["Modul","Komponent","Node","Taxonomy"],"a":0,"e":"Modul — shablon pozitsiyasidagi blok; komponent — asosiy maydon."},
+   {"q":"Drupal’da kontentning istalgan birligi qanday ataladi?","o":["Node","Article","Post","Widget"],"a":0,"e":"Maqola, sahifa, tadbir — hammasi node."},
+   {"q":"Uchala mashhur PHP CMS ning litsenziyasi qaysi?","o":["GPL (v2 yoki keyingi)","MIT","Proprietar","Creative Commons"],"a":0,"e":"WordPress, Joomla, Drupal — GPL."},
+   {"q":"«Vendor lock-in» nimani anglatadi?","o":["Platformaga bog‘lanib qolib, boshqasiga ko‘chishning qiyinligi","Plaginni bloklash","Sayt parolini unutish","Admin panelni yopish"],"a":0,"e":"Ayniqsa SaaS da kuchli namoyon bo‘ladi."},
+   {"q":"Ichki hujjatlar, shartnomalar arxivi va saqlash muddatlari uchun qaysi tizim mos?","o":["ECM","WCM","CCMS","SaaS konstruktor"],"a":0,"e":"Enterprise Content Management."},
+   {"q":"Bitta ogohlantirish matnini 40 ta qo‘llanmada qayta ishlatish qaysi tizimning kuchi?","o":["CCMS","WCM","ECM","DNS"],"a":0,"e":"Komponent darajasida boshqarish."},
+   {"q":"Vaznli matritsada CMS ning yakuniy bali qanday hisoblanadi?","o":["Σ (mezon vazni × CMS bahosi)","Eng katta baho","Baholar o‘rtachasi, vaznsiz","Mezonlar soni × 5"],"a":0,"e":"Har mezon bahosi uning loyiha uchun muhimligiga ko‘paytiriladi."},
+   {"q":"Qaysi biri WordPress’ning yadrodagi imkoniyati emas, odatda plagin orqali qo‘shiladi?","o":["To‘liq ko‘p tillilik (bir saytda bir necha til)","Post va sahifalar","Mavzular","REST API"],"a":0,"e":"Ko‘p tilli WordPress uchun Polylang yoki WPML kabi plaginlar ishlatiladi (20-laboratoriya ishi)."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Ochiq kodli va tijorat CMS larning asosiy farqlari nimada?</summary><p>Ochiq kodli — kod ochiq, yadro bepul, hostingni o‘zingiz tanlaysiz, hamjamiyat qo‘llaydi. Tijorat — yopiq kod, litsenziya yoki obuna to‘lovi, rasmiy qo‘llab-quvvatlash; SaaS turida esa hosting ham platformaning o‘zida.</p></details>
+    <details class="qa"><summary>TCO nima va nega CMS tanlashda uni hisoblash kerak?</summary><p>Total Cost of Ownership — egalik qilishning jami xarajati: hosting, domen, mavzu, plagin, dasturchi, yangilash va zaxira. Bepul CMS ham jami hisobda qimmatga tushishi mumkin.</p></details>
+    <details class="qa"><summary>Monolit, decoupled va headless arxitekturalarni taqqoslang.</summary><p>Monolit — admin, baza va frontend bitta tizimda. Decoupled — o‘z frontendi ixtiyoriy, kontent API orqali alohida frontendga ham beriladi. Headless — frontend umuman yo‘q, faqat API.</p></details>
+    <details class="qa"><summary>Headless CMS qachon foydali, qachon ortiqcha?</summary><p>Kontent ko‘p kanalga (sayt, ilova, bot) kerak bo‘lsa va frontend jamoasi bo‘lsa — foydali. Bitta oddiy sayt va kichik jamoa uchun — ortiqcha murakkablik.</p></details>
+    <details class="qa"><summary>WordPress, Joomla va Drupal ning yaratilgan yili va kuchli tomonlarini ayting.</summary><p>WordPress (2003) — soddalik, ulkan ekotizim; Joomla (2005) — yadroda ko‘p tillilik va ACL; Drupal (2001) — kontent turlari, Views, murakkab tuzilma va masshtab.</p></details>
+    <details class="qa"><summary>Joomla’dagi kengaytma turlarini sanang.</summary><p>Komponentlar, modullar, plaginlar, shablonlar va til paketlari (shuningdek kutubxona va paketlar).</p></details>
+    <details class="qa"><summary>Vaznli mezonlar matritsasi qanday tuziladi?</summary><p>Mezonlar ro‘yxati tuziladi, har biriga loyiha uchun vazn beriladi, har CMS mezon bo‘yicha baholanadi, bahoni vaznga ko‘paytirib yig‘iladi; eng katta ball — eng mos nomzod.</p></details>
+    <details class="qa"><summary>ECM, WCM va CCMS ni misollar bilan farqlang.</summary><p>ECM — bank shartnomalari arxivi (SharePoint, OpenText); WCM — universitet sayti (WordPress, Drupal); CCMS — texnika qo‘llanmalari (Paligo, DITA asosidagi tizimlar).</p></details>
+    <details class="qa"><summary>DAM tizimi nima uchun kerak?</summary><p>Rasm, video, logotip kabi media aktivlarni metama’lumot, huquq va versiyalar bilan markazlashgan holda boshqarish uchun; WCM saytlari media fayllarni DAM dan olishi mumkin.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Ochiq kodli (WordPress, Joomla, Drupal) va tijorat CMS larni qiyosiy tahlil qilish»</b> (6 soat).</p>
+  <ol class="num-list">
+    <li>Variantingizdagi loyiha uchun kamida 6 mezonli <b>vaznli matritsa</b> tuzing (Excel yoki Google Sheets): mezonlar, vaznlar, 3–4 CMS bahosi, formulalar bilan hisoblangan yakuniy ball.</li>
+    <li>Har bir bahoni bir gap bilan asoslang (rasmiy hujjat, plaginlar soni, hamjamiyat, o‘z tajribangiz).</li>
+    <li>Kamida bitta tijorat yoki SaaS variantini (Wix, Tilda, Shopify, Sitecore va h.k.) ham taqqoslang va TCO ni (1 yillik taxminiy xarajat) hisoblang.</li>
+    <li>Xulosa: qaysi CMS ni tanlaysiz va nima uchun? Xavf-xatarlar va ularni kamaytirish yo‘llari.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq: loyiha"><script type="application/json">
+  ["Viloyat hokimligining uch tilli (o‘zbek, rus, ingliz) rasmiy portali.","Universitet fakulteti sayti: 6 kafedra, har biri o‘z sahifasini yuritadi.","Andijondagi kichik kiyim do‘konining onlayn do‘koni (Payme/Click to‘lovi).","Yangiliklar portali: kuniga 40 ta maqola, 15 jurnalist, muharrirlar tasdig‘i.","IT-o‘quv markazi: kurslar katalogi, onlayn ro‘yxatdan o‘tish, mobil ilova.","Fotograf portfoliosi: katta galereyalar, buyurtma formasi.","Turistik agentlik: turlar katalogi, ko‘p tilli, bron qilish.","Xususiy klinika: shifokorlar, xizmatlar, onlayn navbat.","Maktab sayti: e’lonlar, dars jadvali, ota-onalar uchun bo‘lim.","Restoranlar tarmog‘i: menyu sayt, ilova va Telegram botda bir xil.","Davlat kutubxonasi: elektron katalog va yangiliklar.","Startap blogi va landing sahifasi: kichik byudjet, tez ishga tushirish."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Matritsa to‘g‘ri tuzilgan: kamida 6 mezon, vaznlar, formulalar bilan hisob</td><td>2</td></tr>
+    <tr><td>Baholar asoslangan, manbalar ko‘rsatilgan</td><td>1</td></tr>
+    <tr><td>Tijorat/SaaS varianti va 1 yillik TCO hisoblangan</td><td>1</td></tr>
+    <tr><td>Xulosa mantiqiy, xavf-xatarlar ko‘rsatilgan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Ikki o‘q</b>Litsenziya (ochiq / tijorat / SaaS) va arxitektura (monolit / headless) — mustaqil o‘lchovlar.</div>
+    <div><b>Bepul ≠ arzon</b>Tanlovda jami egalik xarajatini (TCO) hisoblang.</div>
+    <div><b>Headless</b>Admin + baza + API; frontend alohida — ko‘p kanal uchun.</div>
+    <div><b>WordPress</b>Soddalik, ulkan ekotizim, oson topiladigan mutaxassislar.</div>
+    <div><b>Joomla</b>Ko‘p tillilik va ACL yadroda; komponent, modul, plagin.</div>
+    <div><b>Drupal</b>Kontent turlari, Views, Twig — murakkab va yirik loyihalar.</div>
+    <div><b>Vaznli matritsa</b>Σ (vazn × baho) — bahsni dalilga aylantiradi.</div>
+    <div><b>ECM · WCM · CCMS</b>Ichki hujjatlar · veb-sayt · qayta ishlatiladigan komponentlar.</div>
+  </div>
+</section>

@@ -1,0 +1,626 @@
+<!--meta
+{
+  "lead": "«Bahor oshxonasi» restorani saytiga ikki narsa kerak: mijozlar stol band qiladigan <b>aloqa formasi</b> va bosh sahifada aksiyalarni ko‘rsatadigan <b>slayder</b>. Dasturchi yollamasdan, plaginlar bilan bir soatda hal qilsa bo‘ladi — agar ularni to‘g‘ri tanlash, o‘rnatish va <b>sozlash</b>ni bilsangiz. Bugun Contact Form 7 formasi va slayder plaginini qadamma-qadam sozlaysiz: forma teglari, pochta shabloni, majburiy maydonlar, rozilik belgisi, slaydlar tartibi, avtomatik aylanish va alt matnlar.",
+  "goals": [
+    "plaginni katalogdan topib, o‘rnatib, faollashtirib, sozlamalar sahifasini topa olasiz",
+    "Contact Form 7 forma teglari (text*, email*, tel*, select, acceptance, submit) bilan forma tuza olasiz",
+    "Mail yorlig‘ida qabul qiluvchi, mavzu va mail-teglar ([your-name]) bilan xat shablonini sozlay olasiz",
+    "qisqa kod yoki blok orqali forma va slayderni sahifaga joylay olasiz",
+    "slayderni foydalanuvchiga qulay (alt matn, yetarli kechikish, pauza, boshqaruv tugmalari) sozlay olasiz",
+    "mahalliy serverda xat yuborilishini tekshirish yo‘llarini bilasiz"
+  ],
+  "z": "O‘rnat → faollashtir → sozla → sina",
+  "pyto": "Plagin sozlamalarini o‘zgartirgandan keyin har doim <b>o‘zingiz mijoz bo‘lib sinang</b>: formani to‘ldiring, xato kiriting, telefonda oching. Ko‘p xatolar faqat sinovda ko‘rinadi."
+}
+-->
+<div class="hook"><b class="q">Nega ko‘p saytlarning «Bog‘lanish» formasi xatni hech qayerga yubormaydi?</b><p>Restoran egasi saytdagi formadan bir oy davomida bitta ham buyurtma kelmaganidan hayron. Sabab oddiy: forma plagini o‘rnatilgan, lekin <b>Mail</b> sozlamasida qabul qiluvchi sifatida dasturchining eski pochtasi qolib ketgan, hech kim sinab ham ko‘rmagan. Plaginni o‘rnatish — ishning yarmi. Qolgan yarmi — sozlash va sinash. Bugun aynan shu ikkinchi yarmini puxta o‘rganamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lug‘at">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Contact Form 7","d":"WordPress’ning eng mashhur bepul forma plaginlaridan biri. Forma matnli shablon va <b>forma teglari</b> bilan tuziladi, sahifaga qisqa kod bilan qo‘yiladi."},
+   {"t":"Forma tegi (form-tag)","d":"Kvadrat qavsdagi maydon tavsifi: <code>[email* your-email]</code> — majburiy email maydoni. <code>*</code> — majburiy belgisi."},
+   {"t":"Mail-teg (mail-tag)","d":"Xat shablonidagi o‘rinbosar: <code>[your-name]</code> o‘rniga foydalanuvchi kiritgan ism qo‘yiladi."},
+   {"t":"Qisqa kod (shortcode)","d":"Plagin beradigan teg: <code>[contact-form-7 id=\"…\" title=\"Aloqa\"]</code>. Sahifaga «Qisqa kod» bloki bilan qo‘yiladi."},
+   {"t":"SMTP","d":"Xat yuborish protokoli. Hostingda PHP <code>mail()</code> ishonchsiz bo‘lsa, WP Mail SMTP kabi plagin orqali haqiqiy pochta serveri ulanadi."},
+   {"t":"Acceptance (rozilik)","d":"«Shaxsiy ma’lumotlarim qayta ishlanishiga roziman» belgisi. Belgilanmaguncha forma yuborilmaydi."},
+   {"t":"Slayder (slider, carousel)","d":"Bir nechta rasm yoki bannerni navbat bilan ko‘rsatuvchi blok. Sozlamalari: effekt, kechikish, strelka, nuqtalar, pauza."},
+   {"t":"Alt matn","d":"Rasmning matnli tavsifi (<code>alt</code> atributi): ekran o‘quvchi dasturlar va qidiruv tizimlari uchun. Slaydlarda ham majburiy odat."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Ish maqsadi</h4><p style="margin:0">WordPress plaginlarini (kontakt forma va slayder) o‘rnatish, faollashtirish va real vazifaga moslab sozlash; forma va slayderni sahifaga joylash; forma ishlashini va xat yetib borishini sinash; plagin sozlamalarining foydalanuvchi tajribasiga ta’sirini baholash.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Jihozlar va dasturlar</h4><p style="margin:0">LocalWP (yoki XAMPP) dagi WordPress; plaginlar: <b>Contact Form 7</b>, slayder plagini (masalan, <b>MetaSlider</b>), ixtiyoriy <b>WP Mail SMTP</b>; 3–4 ta optimallashtirilgan rasm (taxminan 1600×600, har biri 300 KB dan kichik); brauzer; shu sahifadagi simulyatorlar.</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="steps">
+    <li><div class="st-title">Simulyatorlarda mashq</div><p>«Forma quruvchi» va «Slayder sozlagich»dagi missiyalarni bajaring.</p></li>
+    <li><div class="st-title">Contact Form 7</div><p>O‘z saytingizga o‘rnating va namunaviy topshiriq 1 bo‘yicha «Stol band qilish» formasini yarating.</p></li>
+    <li><div class="st-title">Xatni tekshirish</div><p>LocalWP’da: sayt sahifasidagi <b>Tools</b> yorlig‘i → <b>Mailpit</b> (eski versiyalarda MailHog) — barcha yuborilgan xatlar shu yerda «ushlanadi». XAMPP’da xat yuborish uchun SMTP plagini kerak bo‘ladi.</p></li>
+    <li><div class="st-title">Slayder</div><p>Namunaviy topshiriq 2 bo‘yicha 3–4 slaydli slayder yaratib, bosh sahifaga joylang.</p></li>
+    <li><div class="st-title">Mustaqil topshiriqlar, Boss level, hisobot</div><p>Avtomatik tekshiriladigan topshiriqlarni bajaring va hisobotni Discord’dagi dars postiga yuboring.</p></li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul: F.I.Sh., guruh, laboratoriya ishi nomi va sanasi</li>
+    <li data-pts="1">Plaginlar ro‘yxati (faol holatda) va har birining sozlamalar sahifasi ekran rasmi</li>
+    <li data-pts="1">Forma shabloni (Form yorlig‘i) va Mail yorlig‘i matni; sahifadagi forma ko‘rinishi</li>
+    <li data-pts="1">Mailpit/MailHog’da (yoki pochtada) kelgan sinov xati ekran rasmi</li>
+    <li data-pts="1">Slayder sozlamalari va bosh sahifadagi ko‘rinishi (kompyuter va telefon) + 3–5 gaplik xulosa</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="table-wrap"><div class="cap">9.1-jadval. Plagin sozlamalari odatda qayerda bo‘ladi?</div>
+  <table><thead><tr><th>Joy</th><th>Misol</th></tr></thead><tbody>
+    <tr><td>Chap menyuda alohida bo‘lim</td><td>Contact Form 7 → <b>Aloqa</b> (Contact) bo‘limi; WooCommerce; SEO plaginlari</td></tr>
+    <tr><td>Sozlamalar (Settings) ichida</td><td>WP Mail SMTP, ko‘p kichik plaginlar</td></tr>
+    <tr><td>Asboblar (Tools) ichida</td><td>Import/eksport, zaxira nusxa plaginlari</td></tr>
+    <tr><td>Plaginlar ro‘yxatidagi «Sozlamalar» havolasi</td><td>Plagin nomi ostidagi tezkor havola</td></tr>
+    <tr><td>Blok muharriri</td><td>Plagin bergan blok va uning o‘ng paneldagi sozlamalari</td></tr>
+  </tbody></table></div>
+  <div class="callout info"><span class="ct">Forma xatlari qanday yuboriladi?</span><p>WordPress xatni <code>wp_mail()</code> funksiyasi orqali yuboradi, u esa sukut bo‘yicha PHP’ning <code>mail()</code> funksiyasiga tayanadi. Mahalliy kompyuterda pochta serveri yo‘q, shuning uchun LocalWP xatlarni o‘zining pochta ushlagichiga yo‘naltiradi. Haqiqiy hostingda ishonchli yetkazish uchun SMTP (Gmail, Yandex, korporativ pochta yoki transaktsion pochta xizmati) ulash tavsiya etiladi.</p></div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"Contact Form 7 o‘rnatilgach, forma sahifaga avtomatik qo‘shiladi.","a":false,"e":"Formani qisqa kod yoki blok orqali o‘zingiz joylaysiz."},
+   {"s":"<code>[text* your-name]</code> dagi yulduzcha maydonni majburiy qiladi.","a":true,"e":"Bo‘sh qoldirilsa, «Maydon to‘ldirilishi shart» xabari chiqadi."},
+   {"s":"Mahalliy serverda forma xatni internetdagi pochtaga albatta yetkazadi.","a":false,"e":"Mahalliy kompyuterda pochta serveri yo‘q; LocalWP xatlarni ushlab, o‘zida ko‘rsatadi."},
+   {"s":"Slayder rasmlariga ham alt matn yozish kerak.","a":true,"e":"Ekran o‘quvchilar va SEO uchun."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Forma va slayder" data-sub="9-laboratoriya">
+  <h2>Plaginlarni o‘rnatish, faollashtirish va sozlash (masalan, kontakt forma, slayder)</h2>
+
+  <h3>Namunaviy topshiriq 1. Contact Form 7: «Stol band qilish» formasi</h3>
+  <ol class="steps">
+    <li><div class="st-title">O‘rnatish va faollashtirish</div><p><b>Plaginlar → Yangi plagin qo‘shish</b> → qidiruv: «Contact Form 7» → muallifi Takayuki Miyoshi ekanini tekshiring → <b>Hozir o‘rnatish</b> → <b>Faollashtirish</b>. Chap menyuda yangi <b>Aloqa</b> (Contact) bo‘limi paydo bo‘ladi.</p></li>
+    <li><div class="st-title">Forma yaratish</div><p><b>Aloqa → Yangi qo‘shish</b>. Nom: «Stol band qilish». <b>Form</b> yorlig‘ida shablonni yozing (teglarni yuqoridagi tugmalar — text, email, tel, select… — yordamida ham qo‘shish mumkin):</p>
+  <pre class="code"><span class="code-cap">Form yorlig‘i</span>&lt;label&gt; Ismingiz
+    <span class="tk">[text* your-name autocomplete:name]</span> &lt;/label&gt;
+
+&lt;label&gt; Telefon
+    <span class="tk">[tel* telefon placeholder "+998 90 123 45 67"]</span> &lt;/label&gt;
+
+&lt;label&gt; Email
+    <span class="tk">[email* your-email]</span> &lt;/label&gt;
+
+&lt;label&gt; Filial
+    <span class="tk">[select filial "Andijon" "Asaka" "Xonobod"]</span> &lt;/label&gt;
+
+&lt;label&gt; Mehmonlar soni
+    <span class="tk">[number* mehmon min:1 max:20]</span> &lt;/label&gt;
+
+<span class="tk">[acceptance rozilik]</span> Shaxsiy ma’lumotlarim qayta ishlanishiga roziman <span class="tk">[/acceptance]</span>
+
+<span class="tk">[submit "Band qilish"]</span></pre></li>
+    <li><div class="st-title">Mail yorlig‘i</div><p>Xat kimga, kimdan va qanday matn bilan borishini sozlang. Mail-teglar forma maydonlari nomlari bilan aynan mos bo‘lishi shart.</p>
+  <pre class="code"><span class="code-cap">Mail yorlig‘i</span>To:         buyurtma@bahor.uz
+From:       <span class="tk">[_site_title]</span> &lt;wordpress@bahor.uz&gt;
+Subject:    Yangi band qilish: <span class="tk">[your-name]</span>
+Additional headers:  Reply-To: <span class="tk">[your-email]</span>
+
+Message body:
+Ism: <span class="tk">[your-name]</span>
+Telefon: <span class="tk">[telefon]</span>
+Filial: <span class="tk">[filial]</span>
+Mehmonlar: <span class="tk">[mehmon]</span>
+--
+<span class="tk">[_site_title]</span> saytidagi forma orqali yuborildi</pre>
+  <div class="callout tip"><span class="ct">Maslahat</span><p><b>From</b> maydonida sayt domenidagi manzildan foydalaning (<code>wordpress@bahor.uz</code>). Foydalanuvchi emailini From’ga qo‘ysangiz, pochta serverlari xatni spam deb hisoblashi mumkin — buning o‘rniga <b>Reply-To</b> ishlating.</p></div></li>
+    <li><div class="st-title">Saqlash va joylash</div><p><b>Saqlash</b>ni bosing. Yuqorida qisqa kod paydo bo‘ladi: <code>[contact-form-7 id="…" title="Stol band qilish"]</code>. Uni nusxalab, «Aloqa» sahifasiga <b>Qisqa kod</b> (Shortcode) bloki orqali qo‘ying yoki «Contact Form 7» blokidan formani tanlang.</p></li>
+    <li><div class="st-title">Sinash</div><p>Sahifani boshqa brauzerda (tizimdan chiqqan holda) oching: avval bo‘sh yuboring — xato xabarlari; keyin noto‘g‘ri email; so‘ng to‘g‘ri ma’lumot. Mailpit/MailHog’da xatni toping va mail-teglar to‘g‘ri almashganini tekshiring.</p></li>
+  </ol>
+
+  <h3>Simulyator 1: Contact Form 7 forma quruvchisi</h3>
+  <p>Chapda — plaginning «Form» va «Mail» yorliqlari, o‘ngda — saytdagi forma. Shablonni tahrirlab <b>Saqlash</b>ni bosing, so‘ng formani to‘ldirib yuboring. Pastda xat qanday ko‘rinishda borishi chiqadi.</p>
+
+  <div class="card" id="a09-cf">
+    <style>
+      #a09-cf{padding:0;overflow:hidden}
+      #a09-cf .a09-g{display:grid;grid-template-columns:1fr 1fr;min-height:380px}
+      @media (max-width:820px){#a09-cf .a09-g{grid-template-columns:1fr}}
+      #a09-cf .a09-adm{background:#f0f0f1;color:#1d2327;font:13px/1.45 -apple-system,"Segoe UI",Roboto,sans-serif;padding:10px 12px;min-width:0}
+      #a09-cf .a09-tabs{display:flex;gap:2px;margin-bottom:-1px}
+      #a09-cf .a09-tabs span{padding:6px 12px;border:1px solid #c3c4c7;background:#dcdcde;cursor:pointer;font-weight:600}
+      #a09-cf .a09-tabs span.on{background:#fff;border-bottom-color:#fff}
+      #a09-cf .a09-pane{background:#fff;border:1px solid #c3c4c7;padding:10px}
+      #a09-cf textarea,#a09-cf .a09-pane input[type=text]{width:100%;box-sizing:border-box;border:1px solid #8c8f94;border-radius:4px;padding:6px 8px;font:12.5px/1.5 Consolas,"JetBrains Mono",monospace;color:#1d2327;background:#fff}
+      #a09-cf textarea{min-height:220px}
+      #a09-cf .a09-pane label.lb{display:block;font-weight:600;margin:6px 0 3px}
+      #a09-cf .a09-btn{border:1px solid #2271b1;background:#2271b1;color:#fff;border-radius:3px;padding:5px 12px;font-weight:600;cursor:pointer;margin-top:8px}
+      #a09-cf .a09-sc{margin-top:8px;font:12px Consolas,monospace;background:#f6f7f7;border:1px dashed #8c8f94;padding:5px 8px}
+      #a09-cf .a09-site{background:#fffaf3;color:#2b2118;padding:14px 16px;font:14px/1.5 Georgia,serif;min-width:0}
+      #a09-cf .a09-site h4{margin:0 0 8px;font:700 18px Georgia,serif}
+      #a09-cf .a09-form label{display:block;margin-bottom:8px}
+      #a09-cf .a09-form input:not([type=checkbox]):not([type=radio]),#a09-cf .a09-form select,#a09-cf .a09-form textarea{display:block;width:100%;box-sizing:border-box;margin-top:3px;padding:6px 8px;border:1px solid #cdbfa8;border-radius:6px;font:14px system-ui,sans-serif;background:#fff;color:#2b2118}
+      #a09-cf .a09-form textarea{min-height:60px}
+      #a09-cf .a09-form .sub{background:#6F4E37;color:#fff;border:0;border-radius:8px;padding:8px 16px;font:600 14px system-ui,sans-serif;cursor:pointer}
+      #a09-cf .a09-form .tip{display:block;color:#b32d2e;font:12px system-ui,sans-serif;margin-top:2px}
+      #a09-cf .a09-form .bad{border-color:#d63638!important}
+      #a09-cf .a09-resp{margin-top:8px;padding:7px 10px;border:2px solid #ffb900;font:13px system-ui,sans-serif;display:none}
+      #a09-cf .a09-resp.ok{border-color:#46b450;display:block}
+      #a09-cf .a09-resp.err{border-color:#dc3232;display:block}
+      #a09-cf .a09-mail{border-top:1px solid var(--line);padding:10px 14px;background:var(--surface-2)}
+      #a09-cf .a09-mail pre{margin:6px 0 0;white-space:pre-wrap;font:12.5px var(--f-mono);background:var(--code-bg);color:#E2E8F0;padding:10px;border-radius:8px}
+      #a09-cf .a09-ms{padding:10px 14px;display:grid;gap:6px;background:var(--surface)}
+      #a09-cf .a09-m{padding:7px 10px;border-radius:9px;border:1px solid var(--line);font-size:.9rem;color:var(--text)}
+      #a09-cf .a09-m.ok{border-color:var(--ok);background:rgba(5,150,105,.08)}
+    </style>
+    <div class="a09-g">
+      <div class="a09-adm">
+        <b style="font-size:15px">Aloqa formasi: Stol band qilish</b>
+        <div class="a09-tabs" style="margin-top:8px"><span class="on" data-t="form">Form</span><span data-t="mail">Mail</span></div>
+        <div class="a09-pane" data-p="form"><textarea class="a09-tpl" spellcheck="false"></textarea></div>
+        <div class="a09-pane" data-p="mail" style="display:none">
+          <label class="lb" for="a09-to">To</label><input type="text" id="a09-to">
+          <label class="lb" for="a09-su">Subject</label><input type="text" id="a09-su">
+          <label class="lb" for="a09-bo">Message body</label><textarea id="a09-bo" spellcheck="false" style="min-height:130px"></textarea>
+        </div>
+        <button type="button" class="a09-btn a09-save">Saqlash</button>
+        <div class="a09-sc">[contact-form-7 id="7f3a2c1" title="Stol band qilish"]</div>
+      </div>
+      <div class="a09-site"><h4>Bahor oshxonasi — stol band qilish</h4><form class="a09-form" novalidate></form><div class="a09-resp"></div></div>
+    </div>
+    <div class="a09-mail"><b>Yuborilgan xat (Mailpit ko‘rinishi):</b><pre class="a09-out">Hali xat yuborilmagan.</pre></div>
+    <div class="a09-ms"></div>
+  </div>
+  <script>
+  (function(){
+    var W=document.getElementById('a09-cf'); if(!W) return;
+    var $=function(s){return W.querySelector(s);};
+    var DEF='<label> Ismingiz\n    [text* your-name autocomplete:name] </label>\n\n<label> Email\n    [email* your-email autocomplete:email] </label>\n\n<label> Mavzu\n    [text* your-subject] </label>\n\n<label> Xabaringiz (ixtiyoriy)\n    [textarea your-message] </label>\n\n[submit "Yuborish"]';
+    var cfg={tpl:DEF,to:'[_site_admin_email]',su:'[_site_title] "[your-subject]"',bo:'From: [your-name] [your-email]\nSubject: [your-subject]\n\nMessage Body:\n[your-message]'};
+    var fields=[], sent=false, sentOk=false;
+    $('.a09-tpl').value=cfg.tpl; $('#a09-to').value=cfg.to; $('#a09-su').value=cfg.su; $('#a09-bo').value=cfg.bo;
+    W.querySelectorAll('.a09-tabs span').forEach(function(t){ t.onclick=function(){ W.querySelectorAll('.a09-tabs span').forEach(function(x){x.classList.toggle('on',x===t);}); W.querySelectorAll('.a09-pane').forEach(function(p){p.style.display=p.dataset.p===t.dataset.t?'':'none';}); }; });
+    function q(opts){ var r=[],m,re=/"([^"]*)"/g; while((m=re.exec(opts))) r.push(m[1]); return r; }
+    function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+    function build(){
+      fields=[]; var h=cfg.tpl;
+      h=h.replace(/\[acceptance\s+([\w-]+)[^\]]*\]([\s\S]*?)\[\/acceptance\]/g,function(_,n,txt){ fields.push({t:'acceptance',n:n,req:true}); return '<span><label style="display:inline"><input type="checkbox" name="'+n+'"> '+txt.trim()+'</label><span class="tip" data-for="'+n+'"></span></span>'; });
+      h=h.replace(/\[(text|email|tel|url|number|date|textarea|select|checkbox|radio)(\*?)\s+([\w-]+)([^\]]*)\]/g,function(_,t,st,n,o){
+        var req=st==='*', ops=q(o), ph=/\bplaceholder\b/.test(o)&&ops.length?ops[0]:''; fields.push({t:t,n:n,req:req,ops:ops});
+        var tip='<span class="tip" data-for="'+n+'"></span>';
+        if(t==='textarea') return '<textarea name="'+n+'" placeholder="'+esc(ph)+'"></textarea>'+tip;
+        if(t==='select') return '<select name="'+n+'">'+(/include_blank/.test(o)?'<option value="">—Tanlang—</option>':'')+ops.map(function(v){return '<option>'+esc(v)+'</option>';}).join('')+'</select>'+tip;
+        if(t==='checkbox'||t==='radio') return ops.map(function(v){return '<label style="display:inline;margin-right:10px"><input type="'+t+'" name="'+n+'" value="'+esc(v)+'"> '+esc(v)+'</label>';}).join('')+tip;
+        return '<input type="'+t+'" name="'+n+'" placeholder="'+esc(ph)+'">'+tip;
+      });
+      h=h.replace(/\[submit(?:\s+"([^"]*)")?\]/g,function(_,l){ return '<button type="submit" class="sub">'+esc(l||'Yuborish')+'</button>'; });
+      $('.a09-form').innerHTML=h; $('.a09-resp').className='a09-resp';
+    }
+    function val(f){ var form=$('.a09-form');
+      if(f.t==='acceptance') return form.querySelector('[name="'+f.n+'"]').checked?'1':'';
+      if(f.t==='checkbox'||f.t==='radio') return [].slice.call(form.querySelectorAll('[name="'+f.n+'"]:checked')).map(function(e){return e.value;}).join(', ');
+      var e=form.querySelector('[name="'+f.n+'"]'); return e?e.value.trim():''; }
+    function mailTags(s,vals){ return s.replace(/\[([\w-]+)\]/g,function(m,n){ if(n==='_site_title') return 'Bahor oshxonasi'; if(n==='_site_admin_email') return 'admin@bahor.uz'; if(vals.hasOwnProperty(n)) return vals[n]; return m+' <-- noma’lum mail-teg!'; }); }
+    $('.a09-form').addEventListener('submit',function(e){
+      e.preventDefault(); var form=$('.a09-form'), err=0, vals={};
+      form.querySelectorAll('.tip').forEach(function(t){t.textContent='';}); form.querySelectorAll('.bad').forEach(function(x){x.classList.remove('bad');});
+      fields.forEach(function(f){ var v=val(f), msg=''; vals[f.n]=v;
+        if(f.t==='acceptance'&&!v) msg='Yuborishdan oldin shartlarga rozilik bildiring.';
+        else if(f.req&&!v) msg='Maydon to‘ldirilishi shart.';
+        else if(v&&f.t==='email'&&!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(v)) msg='Email manzili noto‘g‘ri.';
+        else if(v&&f.t==='tel'&&!/^[+0-9\s()-]{7,}$/.test(v)) msg='Telefon raqami noto‘g‘ri.';
+        if(msg){ err++; var t=form.querySelector('.tip[data-for="'+f.n+'"]'); if(t) t.textContent=msg; var el=form.querySelector('[name="'+f.n+'"]'); if(el) el.classList.add('bad'); } });
+      var r=$('.a09-resp');
+      if(err){ r.className='a09-resp err'; r.textContent='Bir yoki bir nechta maydonda xato bor. Tekshirib, qayta urinib ko‘ring.'; return; }
+      r.className='a09-resp ok'; r.textContent='Rahmat! Xabaringiz yuborildi.';
+      $('.a09-out').textContent='To: '+mailTags(cfg.to,vals)+'\nFrom: Bahor oshxonasi <wordpress@bahor.uz>\nSubject: '+mailTags(cfg.su,vals)+'\n\n'+mailTags(cfg.bo,vals);
+      sent=true; sentOk=allCfg(); check();
+    });
+    function has(re){ return re.test(cfg.tpl); }
+    function allCfg(){ return M[0].f()&&M[1].f()&&M[2].f()&&M[3].f(); }
+    var M=[
+      {t:'Majburiy telefon maydoni qo‘shing: <code>[tel* telefon]</code>.',f:function(){return has(/\[tel\*\s+telefon\b/);}},
+      {t:'Filial tanlash ro‘yxati: <code>[select filial "Andijon" "Asaka" "Xonobod"]</code> (kamida 3 variant).',f:function(){var m=cfg.tpl.match(/\[select\*?\s+filial\b([^\]]*)\]/);return !!m&&q(m[1]).length>=3;}},
+      {t:'Rozilik belgisi: <code>[acceptance rozilik] … [/acceptance]</code>.',f:function(){return has(/\[acceptance\s+rozilik[^\]]*\][\s\S]*?\[\/acceptance\]/);}},
+      {t:'Mail yorlig‘i: To — <b>buyurtma@bahor.uz</b>, Subject’da <code>[your-name]</code>, Message body’da <code>[telefon]</code> va <code>[filial]</code>.',f:function(){return cfg.to.trim()==='buyurtma@bahor.uz'&&/\[your-name\]/.test(cfg.su)&&/\[telefon\]/.test(cfg.bo)&&/\[filial\]/.test(cfg.bo);}},
+      {t:'Saqlang va formani mijoz sifatida <b>muvaffaqiyatli yuboring</b> — xatda barcha mail-teglar qiymat bilan almashsin.',f:function(){return sentOk&&$('.a09-out').textContent.indexOf('noma’lum')<0;}}
+    ];
+    var done=M.map(function(){return false;});
+    function check(){ var ms=$('.a09-ms'); ms.innerHTML=''; M.forEach(function(m,i){ if(!done[i]&&m.f()) done[i]=true; var e=document.createElement('div'); e.className='a09-m'+(done[i]?' ok':''); e.innerHTML=(done[i]?':ik-ok: ':':ik-maqsad: ')+(i+1)+'. '+m.t; ms.appendChild(e); }); }
+    $('.a09-save').onclick=function(){ cfg.tpl=$('.a09-tpl').value; cfg.to=$('#a09-to').value; cfg.su=$('#a09-su').value; cfg.bo=$('#a09-bo').value; build(); sentOk=false; check(); };
+    build(); check();
+  })();
+  </script>
+
+  <h3>Namunaviy topshiriq 2. Slayder: bosh sahifadagi aksiyalar</h3>
+  <ol class="steps">
+    <li><div class="st-title">Rasmlarni tayyorlang</div><p>Slayder rasmlari bir xil nisbatda bo‘lsin (masalan, 1600×600). Yuklashdan oldin siqing (WebP yoki sifati 75–80% JPEG). <b>Media → Yangi qo‘shish</b> orqali yuklang va har biriga <b>alt matn</b> yozing.</p></li>
+    <li><div class="st-title">Plaginni o‘rnating</div><p>Masalan, <b>MetaSlider</b>: Plaginlar → Yangi plagin qo‘shish → «MetaSlider» → o‘rnatish → faollashtirish. Chap menyuda MetaSlider bo‘limi chiqadi.</p></li>
+    <li><div class="st-title">Slayder yarating</div><p>Yangi slayder → «Add Slide» (slayd qo‘shish) → Media kutubxonasidan rasmlarni tanlang. Har bir slaydga sarlavha, havola va alt matnni tekshiring. Slaydlarni sudrab tartiblang.</p></li>
+    <li><div class="st-title">Sozlamalar</div><p>O‘lcham (kenglik/balandlik), effekt (slide yoki fade), avtomatik aylanish va kechikish, strelka va nuqtalar, sichqoncha ustida pauza. Saqlang.</p></li>
+    <li><div class="st-title">Joylash</div><p>Plagin bergan qisqa kodni (MetaSlider’da <code>[metaslider id="123"]</code> ko‘rinishida) bosh sahifaga «Qisqa kod» bloki bilan yoki plaginning o‘z bloki orqali qo‘ying. Telefonda ham tekshiring.</p></li>
+  </ol>
+  <div class="callout warn"><span class="ct">UX haqida halol gap</span><p>Slayderlar chiroyli, lekin tadqiqotlarda ko‘pchilik foydalanuvchilar ikkinchi-uchinchi slaydni ko‘rmasligi qayd etiladi, katta rasmlar esa sahifa yuklanishini sekinlashtiradi. Shuning uchun: slaydlar soni kam (3–5), eng muhim xabar — birinchi slaydda, kechikish o‘qishga yetarli, sichqoncha ustida pauza, rasmlar siqilgan.</p></div>
+
+  <h3>Simulyator 2: Slayder sozlagich</h3>
+  <p>Slaydlarni tartiblang, alt matnlarni yozing va sozlamalarni tanlang. O‘ngdagi ko‘rinish haqiqiy slayder kabi ishlaydi. Oxirida <b>Saqlash</b> qisqa kod beradi.</p>
+
+  <div class="card" id="a09-sl">
+    <style>
+      #a09-sl .a09-g2{display:grid;grid-template-columns:1fr 1.2fr;gap:14px}
+      @media (max-width:820px){#a09-sl .a09-g2{grid-template-columns:1fr}}
+      #a09-sl .a09-row{display:grid;grid-template-columns:28px 1fr auto;gap:6px;align-items:center;padding:6px 8px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;background:var(--surface-2)}
+      #a09-sl .a09-row i{width:28px;height:22px;border-radius:5px;display:block}
+      #a09-sl .a09-row input{width:100%;box-sizing:border-box;padding:4px 6px;border-radius:7px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);font:.8rem var(--f-body)}
+      #a09-sl .a09-row small{display:block;font-weight:600;font-size:.8rem}
+      #a09-sl .a09-row button{border:1px solid var(--line-2);background:var(--surface);color:var(--text);border-radius:6px;cursor:pointer;padding:2px 7px}
+      #a09-sl .a09-set{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin-top:8px;font-size:.88rem}
+      #a09-sl .a09-set label{display:flex;gap:6px;align-items:center}
+      #a09-sl .a09-set select,#a09-sl .a09-set input[type=range]{flex:1}
+      #a09-sl .a09-stage{position:relative;height:200px;border-radius:12px;overflow:hidden;background:#111}
+      #a09-sl .a09-slide{position:absolute;inset:0;display:flex;align-items:flex-end;padding:16px;color:#fff;font:700 1.15rem var(--f-display);transition:transform .5s ease,opacity .5s ease;text-shadow:0 2px 8px rgba(0,0,0,.45)}
+      #a09-sl .a09-arr{position:absolute;top:50%;transform:translateY(-50%);background:rgba(0,0,0,.45);color:#fff;border:0;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:16px}
+      #a09-sl .a09-dots{position:absolute;bottom:8px;right:12px;display:flex;gap:6px}
+      #a09-sl .a09-dots span{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.5);cursor:pointer}
+      #a09-sl .a09-dots span.on{background:#fff}
+      #a09-sl .a09-info{font:600 .8rem var(--f-mono);margin-top:6px;color:var(--text-2)}
+      #a09-sl .a09-ms{display:grid;gap:6px;margin-top:10px}
+      #a09-sl .a09-m{padding:7px 10px;border-radius:9px;border:1px solid var(--line);font-size:.9rem}
+      #a09-sl .a09-m.ok{border-color:var(--ok);background:rgba(5,150,105,.08)}
+      #a09-sl .a09-code{font:600 .85rem var(--f-mono);color:var(--accent);margin-top:6px}
+    </style>
+    <div class="a09-g2">
+      <div>
+        <b>Slaydlar</b><div class="a09-list" style="margin-top:6px"></div>
+        <div class="a09-set">
+          <label><input type="checkbox" class="a09-auto" checked> Avtomatik aylanish</label>
+          <label>Effekt <select class="a09-eff"><option value="slide">slide</option><option value="fade">fade</option></select></label>
+          <label style="grid-column:1/-1">Kechikish: <b class="a09-dv">2000</b> ms <input type="range" class="a09-del" min="1000" max="10000" step="500" value="2000"></label>
+          <label><input type="checkbox" class="a09-arrows"> Strelkalar</label>
+          <label><input type="checkbox" class="a09-dotsc"> Nuqtalar</label>
+          <label style="grid-column:1/-1"><input type="checkbox" class="a09-pause"> Sichqoncha ustida pauza</label>
+        </div>
+        <button type="button" class="btn sm primary a09-save2" style="margin-top:8px">Saqlash</button>
+        <div class="a09-code"></div>
+      </div>
+      <div><div class="a09-stage"></div><div class="a09-info"></div></div>
+    </div>
+    <div class="a09-ms"></div>
+  </div>
+  <script>
+  (function(){
+    var W=document.getElementById('a09-sl'); if(!W) return;
+    var $=function(s){return W.querySelector(s);};
+    var S=[
+      {t:'Yangi kuzgi menyu',c:'linear-gradient(135deg,#F59E0B,#B45309)',alt:''},
+      {t:'Oilaviy kechki ovqat — 15% chegirma',c:'linear-gradient(135deg,#EC4899,#7C3AED)',alt:''},
+      {t:'To‘y va banketlar uchun zal',c:'linear-gradient(135deg,#10B981,#065F46)',alt:''},
+      {t:'Yetkazib berish — Andijon bo‘ylab',c:'linear-gradient(135deg,#3B82F6,#1E3A8A)',alt:''}
+    ];
+    var idx=0, timer=null, hover=false, saved=false;
+    function opt(){ return {auto:$('.a09-auto').checked,eff:$('.a09-eff').value,del:+$('.a09-del').value,arr:$('.a09-arrows').checked,dots:$('.a09-dotsc').checked,pause:$('.a09-pause').checked}; }
+    function list(){
+      var L=$('.a09-list'); L.innerHTML='';
+      S.forEach(function(s,i){ var d=document.createElement('div'); d.className='a09-row';
+        d.innerHTML='<i style="background:'+s.c+'"></i><div><small>'+(i+1)+'. '+s.t+'</small><input placeholder="alt matn (rasm tavsifi)" value="'+s.alt.replace(/"/g,'&quot;')+'"></div><div><button type="button" data-u="'+i+'" aria-label="yuqoriga">↑</button> <button type="button" data-d="'+i+'" aria-label="pastga">↓</button></div>';
+        d.querySelector('input').oninput=function(e){ s.alt=e.target.value; saved=false; check(); };
+        L.appendChild(d); });
+    }
+    $('.a09-list').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; var i, j;
+      if(b.dataset.u!=null){ i=+b.dataset.u; j=i-1; } else { i=+b.dataset.d; j=i+1; }
+      if(j<0||j>=S.length) return; var t=S[i]; S[i]=S[j]; S[j]=t; idx=0; saved=false; list(); render(); check(); });
+    function render(){
+      var o=opt(), st=$('.a09-stage'); $('.a09-dv').textContent=o.del;
+      st.innerHTML=S.map(function(s,i){ var tr=o.eff==='fade'?'opacity:'+(i===idx?1:0):'transform:translateX('+((i-idx)*100)+'%)'; return '<div class="a09-slide" role="img" aria-label="'+s.alt.replace(/"/g,'&quot;')+'" style="background:'+s.c+';'+tr+'">'+s.t+'</div>'; }).join('')+
+        (o.arr?'<button type="button" class="a09-arr" style="left:8px" data-go="-1" aria-label="oldingi">◀</button><button type="button" class="a09-arr" style="right:8px" data-go="1" aria-label="keyingi">▶</button>':'')+
+        (o.dots?'<div class="a09-dots">'+S.map(function(_,i){return '<span class="'+(i===idx?'on':'')+'" data-i="'+i+'"></span>';}).join('')+'</div>':'');
+      $('.a09-info').textContent='Slayd '+(idx+1)+' / '+S.length+(o.auto?' · avto: '+(o.del/1000)+' s':' · qo‘lda')+(hover&&o.pause?' · PAUZA':'');
+      clearInterval(timer); if(o.auto) timer=setInterval(function(){ if(hover&&opt().pause) return; idx=(idx+1)%S.length; render(); }, o.del);
+    }
+    $('.a09-stage').addEventListener('click',function(e){ var g=e.target.closest('[data-go]'), d=e.target.closest('[data-i]'); if(g){ idx=(idx+(+g.dataset.go)+S.length)%S.length; render(); } else if(d){ idx=+d.dataset.i; render(); } });
+    $('.a09-stage').addEventListener('mouseenter',function(){ hover=true; $('.a09-info').textContent+=opt().pause?' · PAUZA':''; });
+    $('.a09-stage').addEventListener('mouseleave',function(){ hover=false; });
+    W.querySelectorAll('.a09-set input,.a09-set select').forEach(function(e){ e.addEventListener('input',function(){ saved=false; render(); check(); }); e.addEventListener('change',function(){ saved=false; render(); check(); }); });
+    var M=[
+      {t:'Har bir slaydga ma’noli <b>alt matn</b> yozing (kamida 10 belgi).',f:function(){return S.every(function(s){return s.alt.trim().length>=10;});}},
+      {t:'Eng muhim xabar — <b>«Yetkazib berish»</b> slaydi birinchi o‘rinda tursin.',f:function(){return /Yetkazib/.test(S[0].t);}},
+      {t:'Avtomatik aylanish yoqilgan, kechikish <b>kamida 5000 ms</b>, sichqoncha ustida <b>pauza</b> yoqilgan.',f:function(){var o=opt();return o.auto&&o.del>=5000&&o.pause;}},
+      {t:'Foydalanuvchi o‘zi boshqara olsin: <b>strelkalar</b> va <b>nuqtalar</b> yoqilgan, effekt — <b>fade</b>.',f:function(){var o=opt();return o.arr&&o.dots&&o.eff==='fade';}},
+      {t:'Barcha shartlar bajarilgan holda <b>Saqlang</b> va qisqa kodni oling.',f:function(){return saved;}}
+    ];
+    var done=M.map(function(){return false;});
+    function check(){ var ms=$('.a09-ms'); ms.innerHTML=''; M.forEach(function(m,i){ if(!done[i]&&m.f()) done[i]=true; var e=document.createElement('div'); e.className='a09-m'+(done[i]?' ok':''); e.innerHTML=(done[i]?':ik-ok: ':':ik-maqsad: ')+(i+1)+'. '+m.t; ms.appendChild(e); }); }
+    $('.a09-save2').onclick=function(){ var ok=M[0].f()&&M[1].f()&&M[2].f()&&M[3].f(); saved=ok; $('.a09-code').textContent=ok?'Saqlandi. Qisqa kod: [metaslider id="42"]':'Saqlandi, lekin 1–4-shartlar hali to‘liq bajarilmagan.'; check(); };
+    list(); render(); check();
+  })();
+  </script>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"Mail-teg nomi mos emas","task":"<p>Formada <code>[tel* telefon]</code>, Mail body’da esa <code>Telefon: [phone]</code>.</p>","predict":{"q":"Xatda telefon o‘rnida nima bo‘ladi?","o":["Kiritilgan raqam","«[phone]» matni o‘zgarishsiz yoki bo‘sh joy","Forma yuborilmaydi","Sayt buziladi"],"a":1},"result":"Raqam chiqmaydi — mail-teg hech qaysi maydonga mos emas","why":"Mail-teg nomi forma tegi nomi bilan harfma-harf bir xil bo‘lishi shart: <code>[telefon]</code>.","more":"Contact Form 7 saqlashda konfiguratsiya xatolari haqida ogohlantirishlar ko‘rsatadi — ularni e’tiborsiz qoldirmang."},
+   {"t":"Rozilik belgilanmagan","task":"<p>Formada <code>[acceptance rozilik]…[/acceptance]</code> bor. Foydalanuvchi barcha maydonlarni to‘ldirdi, lekin belgini qo‘ymadi.</p>","predict":{"q":"Nima bo‘ladi?","o":["Xat yuboriladi","Forma yuborilmaydi, rozilik so‘raladi","Faqat ism yuboriladi","Sahifa yangilanadi"],"a":1},"result":"Yuborilmaydi","why":"Acceptance maydoni belgilanmaguncha yuborish bloklanadi.","more":"Bu shaxsiy ma’lumotlar bilan ishlashda halollik va qonunchilik talablariga mos amaliyot."},
+   {"t":"Mahalliy saytda xat","task":"<p>XAMPP’dagi sayt formasi «Xabaringiz yuborildi» demadi, xato xabari chiqdi; SMTP plagini o‘rnatilmagan.</p>","predict":{"q":"Ehtimoliy sabab?","o":["Forma teglarida xato","Mahalliy serverda pochta yuborish sozlanmagan","Internet sekin","Mavzu eskirgan"],"a":1},"result":"Pochta yuborish imkoni yo‘q","why":"PHP <code>mail()</code> uchun serverda pochta agenti kerak. LocalWP xatlarni o‘zi ushlaydi, XAMPP’da esa SMTP sozlash kerak.","more":"WP Mail SMTP plagini va sinov xati funksiyasi muammoni tez aniqlaydi."},
+   {"t":"Slayder kechikishi 1,5 soniya","task":"<p>Slaydlarda 12–15 so‘zli matn bor, kechikish 1500 ms, pauza o‘chirilgan.</p>","predict":{"q":"Foydalanuvchi tajribasi qanday?","o":["Ideal","Matnni o‘qib ulgurmaydi, bosishga ham ulgurmaydi","Sayt tezlashadi","SEO yaxshilanadi"],"a":1},"result":"O‘qib ulgurilmaydi","why":"Kechikish matn hajmiga yarasha bo‘lishi kerak; odatda bir necha soniya va hover’da pauza.","more":"Simulyatorda 5000 ms va pauza bilan solishtiring."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">7 ta topshiriq — oson → qiyin. Veb-topshiriqlarda «Tekshirish» natijani avtomatik o‘lchaydi; Python topshiriqlari plagin mantiqini modellashtiradi.</p>
+
+  <div class="w-order" data-title="1. Kontakt formani ishga tushirish tartibi"><script type="application/json">
+  ["Katalogda Contact Form 7 ni topib, muallifi va yangilanish sanasini tekshirish","O‘rnatish va faollashtirish","Aloqa → Yangi qo‘shish: Form yorlig‘ida maydonlarni yozish","Mail yorlig‘ida To, From, Subject va mail-teglarni sozlash","Saqlab, qisqa kodni «Aloqa» sahifasiga joylash","Tizimdan chiqqan holda formani sinash va xatni Mailpit’da tekshirish"]
+  </script></div>
+
+  <div class="w-match" data-title="2. Forma tegi va natijadagi HTML"><script type="application/json">
+  [["<code>[email* your-email]</code>","Majburiy &lt;input type=\"email\"&gt;"],["<code>[tel telefon]</code>","Ixtiyoriy &lt;input type=\"tel\"&gt;"],["<code>[textarea xabar]</code>","Ko‘p qatorli &lt;textarea&gt;"],["<code>[select filial \"Andijon\" \"Asaka\"]</code>","&lt;select&gt; 2 ta variant bilan"],["<code>[acceptance rozilik]…[/acceptance]</code>","Rozilik checkbox’i"],["<code>[submit \"Yuborish\"]</code>","Yuborish tugmasi"]]
+  </script></div>
+
+  <div class="w-py" data-title="3. Forma tegini tahlil qiling" data-desc="Bitta CF7 forma tegi kiritiladi (masalan, [email* your-email]). «tur: email, nom: your-email, majburiy: ha» ko‘rinishida chiqaring. Tegda qo‘shtirnoqli variantlar bo‘lsa, oxiriga «, variantlar: N» qo‘shing." data-stdin="[email* your-email]">
+  <script type="text/plain" class="kod">
+teg = input().strip()
+ichki = teg[1:-1]          # kvadrat qavslarsiz
+qismlar = ichki.split()
+# qismlar[0] — tur (yulduzcha bo‘lishi mumkin), qismlar[1] — nom
+  </script>
+  <script type="application/json" class="testlar">[{"in":"[email* your-email]","out":"tur: email, nom: your-email, majburiy: ha"},{"in":"[tel telefon]","out":"tur: tel, nom: telefon, majburiy: yo‘q"},{"in":"[select* filial \"Andijon\" \"Asaka\" \"Xonobod\"]","out":"tur: select, nom: filial, majburiy: ha, variantlar: 3"},{"in":"[text your-name autocomplete:name]","out":"tur: text, nom: your-name, majburiy: yo‘q","nom":"qo‘shimcha parametr"}]</script>
+  <script type="text/plain" class="yechim">
+teg = input().strip()
+ichki = teg[1:-1]
+qismlar = ichki.split()
+tur = qismlar[0]
+majburiy = tur.endswith("*")
+tur = tur.rstrip("*")
+nom = qismlar[1]
+natija = f"tur: {tur}, nom: {nom}, majburiy: {'ha' if majburiy else 'yo‘q'}"
+variantlar = ichki.count('"') // 2
+if variantlar:
+    natija += f", variantlar: {variantlar}"
+print(natija)
+  </script></div>
+
+  <div class="w-py" data-title="4. Mail-teglarni almashtiring" data-desc="1-qator — k (maydonlar soni), keyingi k qator «nom=qiymat», so‘ng bitta qator — xat shabloni. [nom] o‘rniga qiymatni qo‘ying; [_site_title] → «Bahor oshxonasi»; noma’lum teglarni o‘zgarishsiz qoldiring." data-stdin="2\nyour-name=Aziz\ntelefon=+998901234567\nYangi band: [your-name], tel: [telefon] ([_site_title])">
+  <script type="text/plain" class="kod">
+k = int(input())
+qiymatlar = {}
+for i in range(k):
+    nom, q = input().split("=", 1)
+    qiymatlar[nom] = q
+shablon = input()
+# shablondagi [..] teglarni almashtiring
+print(shablon)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"2\nyour-name=Aziz\ntelefon=+998901234567\nYangi band: [your-name], tel: [telefon] ([_site_title])","out":"Yangi band: Aziz, tel: +998901234567 (Bahor oshxonasi)"},{"in":"1\nfilial=Asaka\nFilial: [filial], mehmon: [mehmon]","out":"Filial: Asaka, mehmon: [mehmon]","nom":"noma’lum teg qoladi"},{"in":"0\n[_site_title] saytidan xabar","out":"Bahor oshxonasi saytidan xabar"},{"in":"1\nism=Malika\n[ism]-[ism]","out":"Malika-Malika","nom":"bir teg ikki marta"}]</script>
+  <script type="text/plain" class="yechim">
+import re
+k = int(input())
+qiymatlar = {}
+for i in range(k):
+    nom, q = input().split("=", 1)
+    qiymatlar[nom] = q
+shablon = input()
+def almash(m):
+    nom = m.group(1)
+    if nom == "_site_title":
+        return "Bahor oshxonasi"
+    return qiymatlar.get(nom, m.group(0))
+print(re.sub(r"\[([\w-]+)\]", almash, shablon))
+  </script></div>
+
+  <div class="w-web" data-title="5. Forma uslubi (CF7 chiqargan HTML)" data-height="300" data-desc="HTML — Contact Form 7 chiqaradigan tuzilma (o‘zgartirmang). CSS bilan: maydonlar konteyner kengligida (width: 100%), ichki bo‘shliq 10px, burchak 8px; yuborish tugmasi foni #6F4E37, matni oq; focus holatida maydon chegarasi #6F4E37.">
+  <script type="text/plain" class="html">
+<div class="wpcf7">
+<form class="wpcf7-form" novalidate>
+  <p><label> Ismingiz<br><span class="wpcf7-form-control-wrap"><input type="text" name="your-name" class="wpcf7-form-control wpcf7-text wpcf7-validates-as-required"></span></label></p>
+  <p><label> Telefon<br><span class="wpcf7-form-control-wrap"><input type="tel" name="telefon" class="wpcf7-form-control wpcf7-tel"></span></label></p>
+  <p><input type="submit" value="Band qilish" class="wpcf7-form-control wpcf7-submit"></p>
+</form>
+</div>
+  </script>
+  <script type="text/plain" class="css">
+body{font-family:system-ui;padding:10px;background:#fffaf3}
+.wpcf7{max-width:360px}
+/* shu yerga yozing */
+  </script>
+  <script type="application/json" class="talablar">[{"js":"var i=document.querySelector('.wpcf7-text'),f=document.querySelector('.wpcf7-form');return Math.abs(i.getBoundingClientRect().width-f.getBoundingClientRect().width)<2;","nom":"Matn maydoni forma kengligida"},{"js":"var s=getComputedStyle(document.querySelector('.wpcf7-tel'));return s.paddingTop==='10px'&&s.borderTopLeftRadius==='8px';","nom":"padding 10px, border-radius 8px"},{"js":"var s=getComputedStyle(document.querySelector('.wpcf7-submit'));return s.backgroundColor==='rgb(111, 78, 55)'&&s.color==='rgb(255, 255, 255)';","nom":"Tugma: #6F4E37 fon, oq matn"},{"js":"var t=[...document.styleSheets].map(function(x){return [...x.cssRules].map(function(r){return r.cssText;}).join('\\n');}).join('\\n');return /:focus[^{]*\\{[^}]*(111, 78, 55|6f4e37)/i.test(t);","nom":":focus holatida #6F4E37 chegara"}]</script>
+  <script type="text/plain" class="yechim-css">
+body{font-family:system-ui;padding:10px;background:#fffaf3}
+.wpcf7{max-width:360px}
+.wpcf7-form-control:not(.wpcf7-submit){width:100%;box-sizing:border-box;padding:10px;border:1px solid #cdbfa8;border-radius:8px}
+.wpcf7-form-control:focus{outline:none;border-color:#6F4E37}
+.wpcf7-submit{background:#6F4E37;color:#fff;border:0;border-radius:8px;padding:10px 18px;cursor:pointer}
+  </script></div>
+
+  <div class="w-web" data-title="6. Telefon raqamini tekshiruvchi funksiya" data-height="200" data-desc="O‘zbekiston raqami uchun global telTekshir(s) funksiyasini yozing: bo‘sh joy va «-» larni olib tashlagach, +998 va undan keyin aynan 9 ta raqam bo‘lsa — true, aks holda false. Tugma bosilganda natijani #natija ga yozing.">
+  <script type="text/plain" class="html">
+<input id="tel" value="+998 90 123-45-67"> <button id="b">Tekshirish</button>
+<p id="natija"></p>
+  </script>
+  <script type="text/plain" class="css">
+body{font-family:system-ui;padding:10px}
+  </script>
+  <script type="text/plain" class="js">
+function telTekshir(s) {
+  // shu yerga yozing
+  return false;
+}
+document.getElementById("b").onclick = () => {
+  document.getElementById("natija").textContent = telTekshir(document.getElementById("tel").value) ? "To'g'ri" : "Xato";
+};
+  </script>
+  <script type="application/json" class="talablar">[{"js":"return window.telTekshir('+998 90 123-45-67')===true&&window.telTekshir('+998901234567')===true;","nom":"To‘g‘ri raqamlar qabul qilinadi"},{"js":"return window.telTekshir('901234567')===false&&window.telTekshir('+99890123456')===false;","nom":"+998 siz yoki 8 raqamli — rad"},{"js":"return window.telTekshir('+998 90 123 45 678')===false&&window.telTekshir('+998 9a 123 45 67')===false;","nom":"Ortiqcha raqam yoki harf — rad"}]</script>
+  <script type="text/plain" class="yechim-js">
+function telTekshir(s) {
+  const t = String(s).replace(/[\s-]/g, "");
+  return /^\+998\d{9}$/.test(t);
+}
+document.getElementById("b").onclick = () => {
+  document.getElementById("natija").textContent = telTekshir(document.getElementById("tel").value) ? "To'g'ri" : "Xato";
+};
+  </script></div>
+
+  <div class="w-web" data-title="7. O‘z slayderingiz: strelka va nuqtalar" data-height="260" data-desc="Slayder plaginining mantiqini takrorlang: .slide elementlaridan faqat bittasida .active bo‘lsin; .next bosilganda keyingisiga (oxiridan boshiga), .prev — oldingisiga o‘tsin; .dots ichida slaydlar soniga teng span yaratilsin va faolida .on bo‘lsin.">
+  <script type="text/plain" class="html">
+<div class="slider">
+  <div class="slide active">Kuzgi menyu</div>
+  <div class="slide">15% chegirma</div>
+  <div class="slide">Yetkazib berish</div>
+  <button class="prev">◀</button><button class="next">▶</button>
+  <div class="dots"></div>
+</div>
+  </script>
+  <script type="text/plain" class="css">
+.slider{position:relative;height:150px;border-radius:12px;overflow:hidden;background:#222;font-family:system-ui}
+.slide{position:absolute;inset:0;display:none;align-items:center;justify-content:center;color:#fff;font-size:1.4rem;background:linear-gradient(135deg,#F59E0B,#B45309)}
+.slide.active{display:flex}
+.prev,.next{position:absolute;top:50%;transform:translateY(-50%);z-index:2}
+.prev{left:8px}.next{right:8px}
+.dots{position:absolute;bottom:8px;left:0;right:0;display:flex;justify-content:center;gap:6px;z-index:2}
+.dots span{width:10px;height:10px;border-radius:50%;background:#fff8}
+.dots span.on{background:#fff}
+  </script>
+  <script type="text/plain" class="js">
+const slides = document.querySelectorAll(".slide");
+let i = 0;
+// show(n), next/prev tugmalari va dots ni yozing
+  </script>
+  <script type="application/json" class="talablar">[{"js":"return document.querySelectorAll('.dots span').length===3&&document.querySelectorAll('.dots span.on').length===1;","nom":"3 ta nuqta, bittasi .on"},{"js":"var n=document.querySelector('.next');n.click();var a=document.querySelectorAll('.slide.active');var ok=a.length===1&&a[0].textContent==='15% chegirma'&&document.querySelectorAll('.dots span')[1].classList.contains('on');document.querySelector('.prev').click();return ok;","nom":".next keyingi slaydga o‘tkazadi va nuqtani yangilaydi"},{"js":"document.querySelector('.prev').click();var a=document.querySelector('.slide.active');var ok=a&&a.textContent==='Yetkazib berish';document.querySelector('.next').click();return ok;","nom":"Birinchidan .prev — oxirgisiga (aylanma)"}]</script>
+  <script type="text/plain" class="yechim-js">
+const slides = document.querySelectorAll(".slide");
+const dots = document.querySelector(".dots");
+let i = 0;
+slides.forEach((_, k) => { const s = document.createElement("span"); s.onclick = () => show(k); dots.appendChild(s); });
+function show(n) {
+  i = (n + slides.length) % slides.length;
+  slides.forEach((s, k) => s.classList.toggle("active", k === i));
+  dots.querySelectorAll("span").forEach((d, k) => d.classList.toggle("on", k === i));
+}
+document.querySelector(".next").onclick = () => show(i + 1);
+document.querySelector(".prev").onclick = () => show(i - 1);
+show(0);
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Belgi</th><th>Sabab</th><th>Tuzatish</th></tr></thead><tbody>
+    <tr><td>Forma «yuborildi» deydi, xat kelmaydi</td><td>To manzili xato, xat spamga tushgan yoki server pochta yubormaydi</td><td>To’ni tekshiring; From — sayt domenidan; SMTP plagini va sinov xati</td></tr>
+    <tr><td>Xatda <code>[phone]</code> matni yoki bo‘sh joy</td><td>Mail-teg nomi forma tegi nomiga mos emas</td><td>Nomlarni harfma-harf moslang</td></tr>
+    <tr><td>Sahifada forma o‘rnida <code>[contact-form-7 …]</code> matni</td><td>Plagin faol emas yoki qisqa kod xato nusxalangan</td><td>Plaginni faollashtiring, kodni qayta nusxalang</td></tr>
+    <tr><td>Spam xabarlar oqimi</td><td>Himoya yo‘q</td><td>reCAPTCHA yoki Akismet integratsiyasi, quiz maydoni</td></tr>
+    <tr><td>Slayder telefonda kesilgan yoki cho‘zilgan</td><td>Rasmlar har xil nisbatda, balandlik qat’iy</td><td>Bir xil nisbat, plaginning responsive sozlamasi</td></tr>
+    <tr><td>Bosh sahifa sekin ochiladi</td><td>Slayderda katta, siqilmagan rasmlar</td><td>Siqish, WebP, slaydlar sonini kamaytirish</td></tr>
+    <tr><td>Bir xil vazifadagi ikki plagin</td><td>Masalan, ikkita forma yoki ikkita slayder plagini</td><td>Bittasini qoldiring — to‘qnashuv va ortiqcha yuk kamayadi</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: «Bahor oshxonasi» band qilish formasi mantig‘i</h3>
+    <p>CF7 bajaradigan ishni JavaScript’da to‘liq takrorlang. Forma (<code>novalidate</code>) yuborilganda: <code>ism</code> bo‘sh bo‘lmasin; <code>telefon</code> — +998 va 9 raqam (bo‘sh joy/«-» e’tiborsiz); <code>mehmon</code> — 1 dan 20 gacha butun son; <code>rozilik</code> belgilangan. Xato bo‘lsa — <code>.wpcf7-response-output</code> ga «Bir yoki bir nechta maydonda xato bor.» va xato maydonga <code>.wpcf7-not-valid</code> sinfi. Hammasi to‘g‘ri bo‘lsa — «Rahmat, ISM! Band qilish so‘rovingiz qabul qilindi.» va <code>#xat</code> ga xat matni: «Yangi band: ISM, TELEFON, N kishi». <span class="xp">+50 XP</span></p>
+    <div class="w-web" data-title="Boss: band qilish formasi" data-height="340">
+    <script type="text/plain" class="html">
+<form class="wpcf7-form" novalidate>
+  <label>Ism <input name="ism"></label>
+  <label>Telefon <input name="telefon" type="tel"></label>
+  <label>Mehmonlar <input name="mehmon" type="number"></label>
+  <label><input name="rozilik" type="checkbox"> Roziman</label>
+  <button type="submit">Band qilish</button>
+  <div class="wpcf7-response-output"></div>
+</form>
+<pre id="xat"></pre>
+    </script>
+    <script type="text/plain" class="css">
+body{font-family:system-ui;padding:10px;background:#fffaf3}
+label{display:block;margin-bottom:6px}
+.wpcf7-not-valid{border:2px solid #dc3232}
+.wpcf7-response-output{margin-top:8px;font-weight:600}
+    </script>
+    <script type="text/plain" class="js">
+const form = document.querySelector(".wpcf7-form");
+form.addEventListener("submit", (e) => {
+  e.preventDefault();
+  // tekshiruvlarni yozing
+});
+    </script>
+    <script type="application/json" class="talablar">[{"js":"var f=document.querySelector('.wpcf7-form');f.ism.value='';f.telefon.value='+998901234567';f.mehmon.value='4';f.rozilik.checked=true;f.dispatchEvent(new Event('submit',{cancelable:true}));return /xato bor/.test(document.querySelector('.wpcf7-response-output').textContent)&&f.ism.classList.contains('wpcf7-not-valid');","nom":"Bo‘sh ism — xato va .wpcf7-not-valid"},{"js":"var f=document.querySelector('.wpcf7-form');f.ism.value='Aziz';f.telefon.value='90 123 45 67';f.mehmon.value='4';f.rozilik.checked=true;f.dispatchEvent(new Event('submit',{cancelable:true}));return /xato bor/.test(document.querySelector('.wpcf7-response-output').textContent)&&f.telefon.classList.contains('wpcf7-not-valid');","nom":"Noto‘g‘ri telefon rad etiladi"},{"js":"var f=document.querySelector('.wpcf7-form');f.ism.value='Aziz';f.telefon.value='+998901234567';f.mehmon.value='25';f.rozilik.checked=true;f.dispatchEvent(new Event('submit',{cancelable:true}));return /xato bor/.test(document.querySelector('.wpcf7-response-output').textContent);","nom":"25 mehmon — chegaradan tashqari"},{"js":"var f=document.querySelector('.wpcf7-form');f.ism.value='Aziz';f.telefon.value='+998901234567';f.mehmon.value='4';f.rozilik.checked=false;f.dispatchEvent(new Event('submit',{cancelable:true}));return /xato bor/.test(document.querySelector('.wpcf7-response-output').textContent);","nom":"Rozilik belgilanmagan — yuborilmaydi"},{"js":"var f=document.querySelector('.wpcf7-form');f.ism.value='Malika';f.telefon.value='+998 93 555-12-34';f.mehmon.value='6';f.rozilik.checked=true;f.dispatchEvent(new Event('submit',{cancelable:true}));return document.querySelector('.wpcf7-response-output').textContent.trim()==='Rahmat, Malika! Band qilish so‘rovingiz qabul qilindi.'&&document.querySelectorAll('.wpcf7-not-valid').length===0;","nom":"To‘g‘ri ma’lumot — rahmat xabari, xato sinflari tozalangan"},{"js":"return document.getElementById('xat').textContent.trim()==='Yangi band: Malika, +998935551234, 6 kishi';","nom":"Xat: «Yangi band: Malika, +998935551234, 6 kishi»"}]</script>
+    <script type="text/plain" class="yechim-js">
+const form = document.querySelector(".wpcf7-form");
+form.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const out = form.querySelector(".wpcf7-response-output");
+  form.querySelectorAll(".wpcf7-not-valid").forEach(el => el.classList.remove("wpcf7-not-valid"));
+  const ism = form.ism.value.trim();
+  const tel = form.telefon.value.replace(/[\s-]/g, "");
+  const m = Number(form.mehmon.value);
+  let xato = false;
+  if (!ism) { form.ism.classList.add("wpcf7-not-valid"); xato = true; }
+  if (!/^\+998\d{9}$/.test(tel)) { form.telefon.classList.add("wpcf7-not-valid"); xato = true; }
+  if (!Number.isInteger(m) || m < 1 || m > 20) { form.mehmon.classList.add("wpcf7-not-valid"); xato = true; }
+  if (!form.rozilik.checked) { form.rozilik.classList.add("wpcf7-not-valid"); xato = true; }
+  if (xato) { out.textContent = "Bir yoki bir nechta maydonda xato bor."; return; }
+  out.textContent = "Rahmat, " + ism + "! Band qilish so‘rovingiz qabul qilindi.";
+  document.getElementById("xat").textContent = "Yangi band: " + ism + ", " + tel + ", " + m + " kishi";
+});
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Contact Form 7 formasini sahifaga qanday qo‘yasiz?","o":["Qisqa kodni Qisqa kod bloki orqali (yoki plagin bloki bilan)","Plagin faollashganda avtomatik chiqadi","functions.php ga yozib","Mavzuni almashtirib"],"a":0,"e":"[contact-form-7 id=\"…\" title=\"…\"]."},
+   {"q":"<code>[text* your-name]</code> dagi <code>*</code> nimani bildiradi?","o":["Maydon majburiy","Maydon yashirin","Faqat raqam","Ko‘p qatorli"],"a":0,"e":"Bo‘sh yuborilsa, xato xabari chiqadi."},
+   {"q":"Mail body’da foydalanuvchi telefonini chiqarish uchun forma tegi <code>[tel* telefon]</code> bo‘lsa, qaysi mail-teg yoziladi?","o":["[telefon]","[tel]","[tel* telefon]","{telefon}"],"a":0,"e":"Mail-teg — maydon nomi kvadrat qavsda."},
+   {"q":"From maydoniga nima yozish tavsiya etiladi?","o":["Sayt domenidagi manzil, foydalanuvchi emaili esa Reply-To’da","Har doim foydalanuvchi emaili","Gmail manzili","Bo‘sh qoldirish"],"a":0,"e":"Aks holda xat spam deb baholanishi mumkin."},
+   {"q":"Foydalanuvchiga qulay slayder sozlamasi qaysi?","o":["Bir necha soniyalik kechikish, hover’da pauza, strelka va nuqtalar, alt matnlar","1 soniya kechikish, boshqaruvsiz","10 ta katta, siqilmagan rasm","Faqat avtomatik, pauzasiz"],"a":0,"e":"Foydalanuvchi o‘qishga va boshqarishga ulgurishi kerak."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Plaginni o‘rnatish va faollashtirishning farqi nimada?</summary><p>O‘rnatish fayllarni <code>wp-content/plugins/</code> ga yuklaydi; faollashtirish plagin kodini har bir so‘rovda ishga tushiradi.</p></details>
+    <details class="qa"><summary>Contact Form 7 da forma qanday tuziladi?</summary><p>Form yorlig‘ida HTML va forma teglari (<code>[text* …]</code>, <code>[email* …]</code>, <code>[submit]</code>) bilan shablon yoziladi, saqlanadi va qisqa kod bilan joylanadi.</p></details>
+    <details class="qa"><summary>Mail yorlig‘ida qaysi maydonlar bor va mail-teg nima?</summary><p>To, From, Subject, Additional headers, Message body. Mail-teg — <code>[maydon-nomi]</code>, xatda foydalanuvchi kiritgan qiymat bilan almashadi.</p></details>
+    <details class="qa"><summary>Nega mahalliy serverda forma xati internetga yetib bormaydi?</summary><p>Kompyuterda pochta serveri yo‘q; LocalWP xatlarni Mailpit/MailHog’da ushlaydi, XAMPP’da SMTP sozlash kerak.</p></details>
+    <details class="qa"><summary>Formani spamdan qanday himoyalash mumkin?</summary><p>reCAPTCHA integratsiyasi, Akismet, quiz yoki acceptance maydoni, kerak bo‘lsa xavfsizlik plaginlari.</p></details>
+    <details class="qa"><summary>Slayder sozlamalaridan qaysilari foydalanuvchi tajribasiga ta’sir qiladi?</summary><p>Kechikish, hover’da pauza, strelka va nuqtalar, effekt, slaydlar soni va tartibi, rasm hajmi, alt matnlar.</p></details>
+    <details class="qa"><summary>Slayder bosh sahifa tezligiga qanday ta’sir qiladi va nima qilish kerak?</summary><p>Katta rasmlar va qo‘shimcha JS yuklanishni sekinlashtiradi. Rasmlarni siqish, WebP, kam slayd, kerakli o‘lcham.</p></details>
+    <details class="qa"><summary>Plagin sozlamalari qayerlarda bo‘lishi mumkin?</summary><p>Chap menyudagi alohida bo‘lim, Sozlamalar yoki Asboblar ichida, plaginlar ro‘yxatidagi «Sozlamalar» havolasi, blok sozlamalari paneli.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Plagin ishlab chiqish: hook’lar, filter’lar, qisqa kodlar»</b> (6 soat). Bugun sozlagan plaginlaringiz aynan shu mexanizmlar asosida ishlaydi: Contact Form 7 — qisqa kod va o‘z hook’lari bilan. Variantingiz bo‘yicha forma va slayderni sozlang hamda kichik plagin orqali ularning ishini kengaytiring.</p>
+  <ol class="num-list">
+    <li>Variantdagi formani CF7 da yarating (kamida 5 maydon, rozilik, Mail sozlamalari) va slayderni sozlang.</li>
+    <li>Kichik plagin yozing: Contact Form 7 ning <code>wpcf7_mail_sent</code> action hook’iga funksiya ilib, har bir muvaffaqiyatli yuborishni <code>error_log()</code> ga yozing (yoki variantdagi boshqa vazifa).</li>
+    <li>Qisqa kod bilan forma ostiga ma’lumot bloki qo‘shing (masalan, <code>[ish_vaqti]</code>).</li>
+    <li>Hisobot: sozlamalar, kod, Mailpit’dagi xat va sahifa ekran rasmlari.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Restoran: stol band qilish formasi (sana, vaqt, mehmonlar) + aksiyalar slayderi; plagin: yuborishlarni log’ga yozish.","Fakultet qabul bo‘limi: abituriyent savollari formasi (yo‘nalish select) + yangiliklar slayderi; [ish_vaqti] qisqa kodi.","Sayohat agentligi: tur buyurtma formasi (yo‘nalish, odamlar soni) + manzillar slayderi; mail-teglar bilan Reply-To.","Avtoservis: ta’mirga yozilish formasi (avto rusumi, sana) + xizmatlar slayderi; [telefon] qisqa kodi.","IT-kurslar: kursga yozilish formasi (kurs checkbox’lari) + kurslar slayderi; yuborishdan keyin log.","Kutubxona: kitob buyurtma formasi + yangi kitoblar slayderi; [kutubxona_manzili] qisqa kodi.","Sport zali: sinov mashg‘ulotiga yozilish (radio: ertalab/kechqurun) + murabbiylar slayderi.","Tibbiyot markazi: qabulga yozilish (shifokor select) + xizmatlar slayderi; acceptance majburiy.","Mebel do‘koni: buyurtma formasi (fayl yuklash maydoni) + mahsulotlar slayderi.","Talabalar turar joyi: murojaat formasi (xona raqami) + e’lonlar slayderi.","To‘yxona: banket band qilish (sana, mehmonlar) + zallar slayderi; mehmon 50–300 oralig‘ida.","Kompyuter ta’mirlash: muammo tavsifi formasi (textarea, telefon) + ish namunalari slayderi."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Forma to‘g‘ri sozlangan, xat sinovdan o‘tgan (mail-teglar almashgan)</td><td>2</td></tr>
+    <tr><td>Slayder UX talablariga mos (alt, kechikish, pauza, boshqaruv, rasm hajmi)</td><td>1</td></tr>
+    <tr><td>Kichik plagin: hook va qisqa kod to‘g‘ri ishlaydi</td><td>1</td></tr>
+    <tr><td>Hisobot: ekran rasmlari va xulosa</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Hayot sikli</b>Tanlash → o‘rnatish → faollashtirish → sozlash → joylash → sinash.</div>
+    <div><b>CF7 forma</b>Forma teglari: [tur* nom parametrlar]; * — majburiy.</div>
+    <div><b>Mail</b>To, From (sayt domeni), Subject, Reply-To; mail-teg nomi = maydon nomi.</div>
+    <div><b>Joylash</b>Qisqa kod yoki plagin bloki orqali.</div>
+    <div><b>Xatni sinash</b>LocalWP — Mailpit/MailHog; hostingda — SMTP.</div>
+    <div><b>Slayder</b>3–5 slayd, alt matn, yetarli kechikish, pauza, strelka va nuqtalar, siqilgan rasmlar.</div>
+    <div><b>Mezon</b>Har bir sozlamani o‘zingiz mijoz bo‘lib sinang — telefonda ham.</div>
+  </div>
+</section>

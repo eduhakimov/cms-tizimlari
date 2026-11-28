@@ -1,0 +1,647 @@
+<!--meta
+{
+  "lead": "Bugun «ADU IT Akademiyasi» o‘quv markazi sayti uchun kontent modelini qurasiz: blog postlari uchun kategoriya va teglar, kurslar uchun alohida <b>«kurs»</b> kontent turi, ierarxik <b>«yo‘nalish»</b> va tekis <b>«texnologiya»</b> taksonomiyalari. Avval brauzerdagi wp-admin simulyatorida mashq qilasiz (u xatolaringizga xuddi WordPress kabi «javob beradi»), keyin aynan shu ishlarni kompyuteringizdagi WordPress’da CPT UI plagini va PHP kodi bilan takrorlaysiz.",
+  "goals": [
+    "Posts → Categories va Tags bo‘limlarida ierarxik kategoriyalar va teglar yarata va postlarga biriktira olasiz",
+    "Custom Post Type UI plagini orqali maxsus kontent turi va taksonomiyalarni kodsiz ro‘yxatdan o‘tkaza olasiz",
+    "xuddi shu kontent modelini register_post_type() va register_taxonomy() bilan plagin ko‘rinishida yoza olasiz",
+    "ierarxik va tekis taksonomiyalarning muharrirdagi farqini amalda ko‘rsata olasiz",
+    "Permalinks’ni yangilash, arxiv va termin sahifalarini tekshirish orqali 404 xatolarining oldini ola olasiz",
+    "kontent turlari va terminlar bazada qanday saqlanishini SQL so‘rovlar bilan tekshira olasiz"
+  ],
+  "z": "Kontentga uy quramiz",
+  "pyto": "Laboratoriya tartibi: <b>avval tur, keyin taksonomiya, keyin terminlar, oxirida kontent</b>. Teskari tartibda ishlasangiz, keyinchalik har bir yozuvni qayta ochib, terminlarni qo‘lda biriktirishga to‘g‘ri keladi."
+}
+-->
+<div class="hook"><b class="q">Kurslar sahifasida «Dasturlash» tugmasini bossangiz, ham «Veb-dasturlash», ham «Mobil dasturlash» kurslari chiqishi kerak. Buni qanday qilasiz?</b><p>Agar kurslarni oddiy post qilib yozsangiz, filtrlash uchun har bir postning matniga «Dasturlash» so‘zini yozib chiqasiz va qidiruvga umid qilasiz. To‘g‘ri yo‘l esa boshqacha: kurs — alohida <b>kontent turi</b>, «Dasturlash → Veb-dasturlash» — <b>ierarxik taksonomiya</b>, «PHP», «React» — <b>tekis taksonomiya</b>. Shunda WordPress o‘zi <code>/yonalish/dasturlash/</code> sahifasini yaratadi va bola yo‘nalishlardagi kurslarni ham ko‘rsatadi. Bugun aynan shu tizimni qo‘lda quramiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lug‘at">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"CPT (custom post type)","d":"Maxsus kontent turi. Admin menyuda alohida bo‘lim, o‘z URL’lari va arxivi bo‘ladi: Kurslar, Taomlar, Tadbirlar."},
+   {"t":"Custom Post Type UI","d":"WordPress.org katalogidagi bepul plagin: CPT va taksonomiyalarni forma orqali kodsiz yaratadi va tayyor PHP kodini ham beradi."},
+   {"t":"Taksonomiya kaliti (slug)","d":"Taksonomiyaning texnik nomi: <code>yonalish</code>. 32 belgigacha, kichik lotin harflari, raqam va pastki chiziq."},
+   {"t":"Termin (term)","d":"Taksonomiyadagi aniq qiymat: «Veb-dasturlash» — yonalish taksonomiyasining termini."},
+   {"t":"Ota termin (parent)","d":"Ierarxik taksonomiyada yuqori daraja: «Dasturlash» — «Veb-dasturlash»ning otasi."},
+   {"t":"Standart kategoriya","d":"Post uchun kategoriya tanlanmasa beriladigan kategoriya. Settings → Writing’da o‘zgartiriladi."},
+   {"t":"Permalinks (doimiy havolalar)","d":"URL tuzilmasi sozlamasi. Yangi CPT yoki taksonomiyadan keyin Settings → Permalinks’da «Save Changes» URL qoidalarini qayta yaratadi."},
+   {"t":"Arxiv sahifasi (archive)","d":"Tur yoki termin bo‘yicha yozuvlar ro‘yxati: <code>/kurs/</code>, <code>/yonalish/dasturlash/</code>, <code>/category/elonlar/</code>."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Ish maqsadi</h4><p style="margin:0">WordPress’da standart taksonomiyalar (kategoriya, teg) bilan ishlash, maxsus kontent turi va maxsus ierarxik hamda tekis taksonomiyalarni plagin (CPT UI) va PHP kodi orqali yaratish, ularni kontentga biriktirish va sayt tomonida arxiv sahifalarini tekshirish ko‘nikmasini hosil qilish.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Jihozlar va dasturlar</h4><p style="margin:0">Kompyuter; 1-laboratoriya ishida o‘rnatilgan WordPress (XAMPP yoki Local); brauzer; <b>Custom Post Type UI</b> plagini (Plugins → Add New orqali); matn muharriri (VS Code); shu sahifadagi wp-admin simulyatori, SQL va veb muharrirlar.</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>Nazariy eslatmani o‘qing va isinish testini bajaring (10 daqiqa).</li>
+    <li>Namunaviy topshiriqni (A, B, C qismlar) o‘qib chiqing va wp-admin simulyatorida 8 ta missiyani bajaring.</li>
+    <li>Xuddi shu ishlarni o‘z kompyuteringizdagi WordPress’da takrorlang: A qism — kategoriya va teglar, B qism — CPT UI, C qism — plagin kodi.</li>
+    <li>Sinov ishlarida natijani avval bashorat qiling, keyin tekshiring.</li>
+    <li>Mustaqil topshiriqlarni (SQL, Python, veb) bajaring va har birini Tekshirish tugmasi bilan tasdiqlang.</li>
+    <li>Boss level’ni bajaring va hisobotni Discord’dagi dars postiga yuboring.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul: F.I.Sh., guruh, laboratoriya ishi nomi va sanasi</li>
+    <li data-pts="1">Simulyatordagi 8 ta missiya bajarilgani va mustaqil topshiriqlar natijalari (ekran rasmlari)</li>
+    <li data-pts="1">O‘z WordPress’ingizdan: Posts → Categories (daraxt), Kurslar ro‘yxati (yo‘nalish va texnologiya ustunlari bilan)</li>
+    <li data-pts="1">Sayt tomoni: <code>/kurs/</code> arxivi va <code>/yonalish/…/</code> termin sahifasi ekran rasmlari</li>
+    <li data-pts="1">Plagin fayli <code>oquv-markazi.php</code> kodi va qisqa xulosa: CPT UI va kod usulining afzallik/kamchiliklari</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="table-wrap"><div class="cap">4.1-jadval. Bugungi kontent modeli</div>
+  <table><thead><tr><th>Element</th><th>Turi</th><th>Kalit</th><th>Kimga biriktiriladi</th><th>Misol terminlar</th></tr></thead><tbody>
+    <tr><td>Kategoriyalar</td><td>Ierarxik (standart)</td><td><code>category</code></td><td>post</td><td>Yangiliklar, E’lonlar → Qabul</td></tr>
+    <tr><td>Teglar</td><td>Tekis (standart)</td><td><code>post_tag</code></td><td>post</td><td>hakaton, stipendiya, IT-Park</td></tr>
+    <tr><td>Kurslar</td><td>Maxsus kontent turi</td><td><code>kurs</code></td><td>—</td><td>«WordPress’da sayt yaratish»</td></tr>
+    <tr><td>Yo‘nalishlar</td><td>Ierarxik (maxsus)</td><td><code>yonalish</code></td><td>kurs</td><td>Dasturlash → Veb-dasturlash, Mobil; Dizayn</td></tr>
+    <tr><td>Texnologiyalar</td><td>Tekis (maxsus)</td><td><code>texnologiya</code></td><td>kurs</td><td>PHP, WordPress, React, Figma</td></tr>
+  </tbody></table></div>
+  <div class="callout info"><span class="ct">Kalitlar haqida</span><p>Kontent turi kaliti — 20 belgigacha, taksonomiya kaliti — 32 belgigacha; ikkalasida ham faqat kichik lotin harflari, raqamlar, pastki chiziq (turda tire ham mumkin). Shuning uchun «yo‘nalish» emas, <code>yonalish</code>. Foydalanuvchi ko‘radigan nomlar (labels) esa istalgan tilda bo‘lishi mumkin: «Yo‘nalishlar».</p></div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"Kategoriyani sahifalarga (page) standart holatda biriktirish mumkin.","a":false,"e":"category va post_tag standart holatda faqat post turiga biriktirilgan."},
+   {"s":"Bitta maxsus taksonomiyani bir nechta kontent turiga biriktirish mumkin.","a":true,"e":"register_taxonomy() ikkinchi argumentiga turlar massivi beriladi; CPT UI’da bir nechta katakcha belgilanadi."},
+   {"s":"Tekis taksonomiyada yangi termin muharrirning o‘zida, vergul bilan yozib yaratiladi.","a":true,"e":"Teglar paneli shunday ishlaydi; ierarxik taksonomiyada esa terminlar ro‘yxatdan tanlanadi (yoki «Add new» bilan qo‘shiladi)."},
+   {"s":"CPT yaratilgach Permalinks’ni saqlash shart emas — WordPress buni har doim o‘zi qiladi.","a":false,"e":"CPT UI kabi plaginlar ko‘pincha buni o‘zi qiladi, lekin kod bilan yaratilganda URL qoidalari yangilanmasa, sahifalar 404 beradi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="CPT va taksonomiyalar" data-sub="4-laboratoriya">
+  <h2>Maxsus kontent turlari va taksonomiyalar (kategoriya, teg) yaratish</h2>
+  <p class="lead-p">Ish uch qismdan iborat: A — standart kategoriya va teglar, B — CPT UI plagini bilan kurs turi va taksonomiyalar, C — xuddi shuni PHP kodi bilan. Har qismni avval simulyatorda, keyin o‘z WordPress’ingizda bajaring.</p>
+
+  <h3>Namunaviy topshiriq. A qism: kategoriya va teglar</h3>
+  <ol class="steps">
+    <li><div class="st-title">Kategoriyalar daraxti</div><p><b>Posts → Categories</b>. Name: <code>Yangiliklar</code> → <b>Add New Category</b>. Keyin <code>E’lonlar</code>. So‘ng Name: <code>Qabul</code>, <b>Parent Category: E’lonlar</b>. Slug maydonini bo‘sh qoldirsangiz, WordPress uni nomdan yasaydi (<code>elonlar</code>, <code>qabul</code>).</p></li>
+    <li><div class="st-title">Standart kategoriyani o‘zgartirish</div><p><b>Settings → Writing → Default Post Category</b>: «Yangiliklar» → <b>Save Changes</b>. Endi kategoriyasiz qoldirilgan post «Turkumlanmagan»ga emas, «Yangiliklar»ga tushadi.</p></li>
+    <li><div class="st-title">Teglar</div><p><b>Posts → Tags</b> orqali yoki to‘g‘ridan-to‘g‘ri post muharririda: o‘ng paneldagi <b>Tags</b> maydoniga <code>hakaton, IT-Park</code> deb yozib Enter bosing.</p></li>
+    <li><div class="st-title">Post yaratish</div><p><b>Posts → Add New</b>: sarlavha «Hakaton g‘oliblari aniqlandi», o‘ng panelda Categories → <b>E’lonlar</b>, Tags → 2 ta teg → <b>Publish</b>.</p></li>
+  </ol>
+
+  <h3>Namunaviy topshiriq. B qism: CPT UI bilan «kurs» turi</h3>
+  <ol class="steps">
+    <li><div class="st-title">Plaginni o‘rnatish</div><p><b>Plugins → Add New</b>, qidiruvga <code>Custom Post Type UI</code> → <b>Install Now</b> → <b>Activate</b>. Menyuda <b>CPT UI</b> bo‘limi paydo bo‘ladi.</p></li>
+    <li><div class="st-title">Kontent turi</div><p><b>CPT UI → Add/Edit Post Types</b>: Post Type Slug <code>kurs</code>, Plural Label <code>Kurslar</code>, Singular Label <code>Kurs</code>. Settings: <b>Has Archive: True</b>, <b>Show in REST API: True</b>; Supports: Title, Editor, Featured Image, Excerpt; Menu Icon (masalan, <code>dashicons-welcome-learn-more</code>) → <b>Add Post Type</b>.</p></li>
+    <li><div class="st-title">Ierarxik taksonomiya</div><p><b>CPT UI → Add/Edit Taxonomies</b>: Slug <code>yonalish</code>, Plural <code>Yo‘nalishlar</code>, Singular <code>Yo‘nalish</code>, <b>Attach to Post Type: Kurslar</b>; Settings: <b>Hierarchical: True</b>, Show in REST API: True, Show Admin Column: True → <b>Add Taxonomy</b>.</p></li>
+    <li><div class="st-title">Tekis taksonomiya</div><p>Xuddi shunday: <code>texnologiya</code> / Texnologiyalar / Texnologiya, Kurslar’ga biriktirilgan, <b>Hierarchical: False</b>.</p></li>
+    <li><div class="st-title">Permalinks va terminlar</div><p><b>Settings → Permalinks</b> → «Post name» tanlanganiga ishonch hosil qiling → <b>Save Changes</b>. So‘ng <b>Kurslar → Yo‘nalishlar</b>: Dasturlash, Dizayn; Veb-dasturlash va Mobil dasturlash (Parent: Dasturlash).</p></li>
+    <li><div class="st-title">Kurslarni kiritish va tekshirish</div><p><b>Kurslar → Add New</b>: 3 ta kurs, har birida o‘ng panelda yo‘nalish va texnologiyalar. Keyin saytda <code>/kurs/</code> va <code>/yonalish/dasturlash/</code> sahifalarini oching.</p></li>
+  </ol>
+
+  <p>Endi simulyatorda bajaring. Bu soddalashtirilgan wp-admin: chap menyu, formalar va saytning o‘zi («Saytni ko‘rish»). Missiyalar avtomatik tekshiriladi. <b>Diqqat:</b> simulyatorda CPT UI ham Permalinks’ni avtomatik yangilamaydi — buni o‘zingiz qilishingiz kerak.</p>
+  <div class="card" id="a04-wp">
+    <style>
+      #a04-wp .a04-shell{display:flex;border:1px solid var(--line-2);border-radius:12px;overflow:hidden;min-height:430px;background:var(--surface)}
+      #a04-wp .a04-side{width:190px;flex:none;background:#1d2327;color:#c3c4c7;font:13px/1.35 var(--f-body);padding:6px 0;overflow:auto}
+      #a04-wp .a04-side .g{padding:7px 12px;font-weight:600;color:#f0f0f1}
+      #a04-wp .a04-side a{display:block;padding:4px 12px 4px 24px;color:#c3c4c7;text-decoration:none;cursor:pointer}
+      #a04-wp .a04-side a:hover{color:#72aee6}
+      #a04-wp .a04-side a.on{background:#2271b1;color:#fff}
+      #a04-wp .a04-main{flex:1;min-width:0;padding:14px;background:#f0f0f1;color:#1d2327;font:14px/1.5 var(--f-body);overflow:auto;max-height:620px}
+      #a04-wp .a04-main h3{margin:0 0 10px;font-size:1.25rem;color:#1d2327}
+      #a04-wp .a04-main label{display:block;font-size:.85rem;margin:8px 0 2px;font-weight:600}
+      #a04-wp .a04-main input[type=text],#a04-wp .a04-main select,#a04-wp .a04-main textarea{width:100%;max-width:420px;box-sizing:border-box;padding:6px 8px;border:1px solid #8c8f94;border-radius:4px;background:#fff;color:#1d2327;font:14px var(--f-body)}
+      #a04-wp .a04-main .wb{display:inline-block;background:#2271b1;color:#fff;border:0;border-radius:3px;padding:6px 12px;font:600 13px var(--f-body);cursor:pointer;margin-top:10px}
+      #a04-wp .a04-main .wb.sec{background:#f6f7f7;color:#2271b1;border:1px solid #2271b1}
+      #a04-wp .a04-main table{width:100%;border-collapse:collapse;background:#fff;font-size:.86rem;margin-top:10px}
+      #a04-wp .a04-main th,#a04-wp .a04-main td{border-bottom:1px solid #dcdcde;padding:6px 8px;text-align:left}
+      #a04-wp .a04-note{padding:8px 12px;border-left:4px solid #00a32a;background:#fff;margin:0 0 10px;font-size:.88rem}
+      #a04-wp .a04-note.e{border-left-color:#d63638}
+      #a04-wp .a04-note.w{border-left-color:#dba617}
+      #a04-wp .a04-ed{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:12px}
+      @media (max-width:760px){#a04-wp .a04-ed{grid-template-columns:1fr}#a04-wp .a04-side{width:150px}}
+      #a04-wp .a04-box{background:#fff;border:1px solid #dcdcde;border-radius:4px;padding:8px 10px;margin-bottom:8px;font-size:.86rem}
+      #a04-wp .a04-box b{display:block;margin-bottom:4px}
+      #a04-wp .a04-box label{font-weight:400;margin:2px 0}
+      #a04-wp .a04-cb{display:flex;flex-wrap:wrap;gap:2px 14px}
+      #a04-wp .a04-cb label{display:inline-flex;gap:4px;font-weight:400}
+      #a04-wp .a04-url{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+      #a04-wp .a04-url input{flex:1;font-family:var(--f-mono)!important}
+      #a04-wp .a04-site{background:#fff;border-radius:6px;padding:14px;border:1px solid #dcdcde}
+      #a04-wp .a04-site h4{margin:0 0 6px;font-size:1.1rem}
+      #a04-wp .a04-card{border:1px solid #dcdcde;border-radius:6px;padding:8px 10px;margin:6px 0}
+      #a04-wp .a04-chip{display:inline-block;font-size:.75rem;padding:1px 8px;border-radius:999px;background:#e7f0fb;color:#2271b1;margin:2px 3px 0 0}
+      #a04-wp ul.a04-ms{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:4px;font-size:.88rem}
+      #a04-wp ul.a04-ms li{padding:5px 10px;border-radius:8px;background:var(--surface-2)}
+      #a04-wp ul.a04-ms li.ok{background:rgba(5,150,105,.12);color:var(--ok);font-weight:600}
+      #a04-wp .a04-quick{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+      #a04-wp .a04-quick button{font:12px var(--f-mono);padding:3px 8px;border:1px solid #c3c4c7;background:#f6f7f7;border-radius:3px;cursor:pointer;color:#1d2327}
+    </style>
+    <h4 style="margin-top:0">:ik-sozlama: wp-admin simulyatori: «ADU IT Akademiyasi»</h4>
+    <div class="a04-shell"><nav class="a04-side" aria-label="Admin menyu"></nav><div class="a04-main"></div></div>
+    <ul class="a04-ms">
+      <li data-m="1">1. Kategoriyalar: «Yangiliklar», «E’lonlar» va uning bolasi «Qabul»</li>
+      <li data-m="2">2. «E’lonlar» kategoriyasida 2 ta tegli yangi post nashr qilindi</li>
+      <li data-m="3">3. «kurs» turi: arxiv, REST va muqova rasmi (thumbnail) bilan</li>
+      <li data-m="4">4. Ierarxik «yonalish» taksonomiyasi kursga biriktirilgan: kamida 2 ota va 1 bola termin</li>
+      <li data-m="5">5. Tekis «texnologiya» taksonomiyasi kursga biriktirilgan, kamida 3 termin</li>
+      <li data-m="6">6. 3 ta kurs nashr qilingan, har birida yo‘nalish va texnologiya bor</li>
+      <li data-m="7">7. Saytda /kurs/ arxivi ochildi (Permalinks yangilangan)</li>
+      <li data-m="8">8. Standart kategoriya «Yangiliklar» ga o‘zgartirildi</li>
+    </ul>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a04-wp'); if(!w) return;
+    var RES=['post','page','attachment','revision','nav_menu_item','custom_css','customize_changeset','oembed_cache','user_request','wp_block','wp_template','wp_template_part','wp_global_styles','wp_navigation','action','author','order','theme'];
+    var S={cpts:[],tax:[{k:'category',pl:'Kategoriyalar',sg:'Kategoriya',hier:true,obj:['post'],base:'category'},{k:'post_tag',pl:'Teglar',sg:'Teg',hier:false,obj:['post'],base:'tag'}],
+      terms:{category:[{id:1,name:'Turkumlanmagan',slug:'turkumlanmagan',parent:0}],post_tag:[]},
+      items:[{id:2,type:'post',title:'Salom, dunyo!',slug:'salom-dunyo',status:'publish',tx:{category:[1],post_tag:[]}}],
+      nid:10,dirty:false,perm:'postname',defCat:1,page:'dash',msg:null,okArc:false};
+    var M={};
+    function slug(s){ return s.toLowerCase().replace(/[‘’'ʻʼ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,''); }
+    function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
+    function T(k){ return S.tax.filter(function(t){return t.k===k;})[0]; }
+    function C(k){ return S.cpts.filter(function(t){return t.k===k;})[0]; }
+    function typeLabel(k){ if(k==='post') return {pl:'Posts',sg:'Post'}; var c=C(k); return c?{pl:c.pl,sg:c.sg}:{pl:k,sg:k}; }
+    function taxFor(type){ return S.tax.filter(function(t){return t.obj.indexOf(type)>=0;}); }
+    function termBy(k,f){ return (S.terms[k]||[]).filter(f)[0]; }
+    function kids(k,p){ return (S.terms[k]||[]).filter(function(t){return t.parent===p;}); }
+    function cnt(k,id){ return S.items.filter(function(i){return i.status==='publish'&&i.tx[k]&&i.tx[k].indexOf(id)>=0;}).length; }
+    var side=w.querySelector('.a04-side'), main=w.querySelector('.a04-main');
+    function go(p,msg){ S.page=p; S.msg=msg||null; draw(); }
+    function link(txt,p){ return '<a data-p="'+p+'" class="'+(S.page===p?'on':'')+'">'+txt+'</a>'; }
+    function drawSide(){
+      var h='<div class="g">Dashboard</div>'+link('Bosh panel (missiyalar)','dash');
+      h+='<div class="g">Posts</div>'+link('All Posts','list:post')+link('Add New','new:post');
+      taxFor('post').forEach(function(t){ h+=link(t.k==='category'?'Categories':(t.k==='post_tag'?'Tags':esc(t.pl)),'terms:'+t.k); });
+      h+='<div class="g">Media</div><div class="g">Pages</div>';
+      S.cpts.forEach(function(c){ h+='<div class="g">'+esc(c.pl)+'</div>'+link('All '+esc(c.pl),'list:'+c.k)+link('Add New','new:'+c.k); taxFor(c.k).forEach(function(t){ if(t.obj.indexOf('post')<0||t.k.indexOf('post')!==0) h+=link(esc(t.pl),'terms:'+t.k); }); });
+      h+='<div class="g">CPT UI</div>'+link('Add/Edit Post Types','cpt')+link('Add/Edit Taxonomies','tax');
+      h+='<div class="g">Settings</div>'+link('Writing','writing')+link('Permalinks','perm');
+      h+='<div class="g">Sayt</div>'+link('Saytni ko‘rish','front');
+      side.innerHTML=h;
+      [].forEach.call(side.querySelectorAll('a'),function(a){ a.addEventListener('click',function(){ go(a.dataset.p); }); });
+    }
+    function note(){ return S.msg?'<div class="a04-note '+(S.msg[0]||'')+'">'+S.msg[1]+'</div>':''; }
+    function opts(k,sel,skipId){ var h='<option value="0">— None —</option>'; (function walk(p,l){ kids(k,p).forEach(function(t){ if(t.id===skipId) return; h+='<option value="'+t.id+'"'+(t.id===sel?' selected':'')+'>'+new Array(l+1).join('&nbsp;&nbsp;&nbsp;')+esc(t.name)+'</option>'; walk(t.id,l+1); }); })(0,0); return h; }
+    function pg_dash(){
+      main.innerHTML='<h3>Bosh panel</h3>'+note()+'<p>Chapdagi menyu orqali ishlang. Missiyalar ro‘yxati simulyator ostida. Har bir amaldan keyin u avtomatik yangilanadi.</p><div class="a04-note w"><b>Eslatma:</b> yangi tur yoki taksonomiya qo‘shilgandan keyin Settings → Permalinks’da «Save Changes» bosilmasa, sayt tomonida yangi URL’lar 404 beradi.</div>';
+    }
+    function pg_terms(k){
+      var t=T(k); if(!t) return go('dash');
+      var rows=''; (function walk(p,l){ kids(k,p).forEach(function(x){ rows+='<tr><td>'+new Array(l+1).join('— ')+esc(x.name)+'</td><td><code>'+x.slug+'</code></td><td>'+cnt(k,x.id)+'</td></tr>'; walk(x.id,l+1); }); })(0,0);
+      main.innerHTML='<h3>'+esc(t.pl)+'</h3>'+note()+'<div class="a04-box" style="max-width:440px"><b>Add New '+esc(t.sg)+'</b><label>Name</label><input type="text" class="a04-tn"><label>Slug (ixtiyoriy)</label><input type="text" class="a04-ts">'+(t.hier?'<label>Parent '+esc(t.sg)+'</label><select class="a04-tp">'+opts(k,0)+'</select>':'')+'<button class="wb a04-tadd" type="button">Add New '+esc(t.sg)+'</button></div><table><thead><tr><th>Name</th><th>Slug</th><th>Count</th></tr></thead><tbody>'+(rows||'<tr><td colspan="3">Hali termin yo‘q.</td></tr>')+'</tbody></table>';
+      main.querySelector('.a04-tadd').addEventListener('click',function(){
+        var n=main.querySelector('.a04-tn').value.trim(), s=slug(main.querySelector('.a04-ts').value.trim()||n), p=t.hier?+main.querySelector('.a04-tp').value:0;
+        if(!n) return go('terms:'+k,['e','Xato: nom kiritilmadi.']);
+        if(!s) return go('terms:'+k,['e','Xato: nomdan slug yasab bo‘lmadi.']);
+        if(S.terms[k].some(function(x){return x.name.toLowerCase()===n.toLowerCase()&&x.parent===p;})) return go('terms:'+k,['e','Xato: shu nomli termin shu darajada allaqachon mavjud.']);
+        if(S.terms[k].some(function(x){return x.slug===s;})) s=s+'-2';
+        S.terms[k].push({id:S.nid++,name:n,slug:s,parent:p}); go('terms:'+k,['','«'+esc(n)+'» qo‘shildi (slug: '+s+').']);
+      });
+    }
+    function pg_new(type){
+      var L=typeLabel(type), tx=taxFor(type), c=C(type);
+      var panels=tx.map(function(t){
+        if(t.hier){ var h=''; (function walk(p,l){ kids(t.k,p).forEach(function(x){ h+='<label style="padding-left:'+(l*14)+'px"><input type="checkbox" data-tx="'+t.k+'" value="'+x.id+'"> '+esc(x.name)+'</label>'; walk(x.id,l+1); }); })(0,0); return '<div class="a04-box"><b>'+esc(t.pl)+'</b>'+(h||'<i>Avval '+esc(t.pl)+' bo‘limida termin yarating.</i>')+'</div>'; }
+        return '<div class="a04-box"><b>'+esc(t.pl)+'</b><input type="text" data-flat="'+t.k+'" placeholder="Vergul bilan ajrating"><small>Yangi terminlar avtomatik yaratiladi</small></div>';
+      }).join('');
+      var mode=(type==='post'||(c&&c.rest))?'Blok muharriri (Gutenberg)':'Klassik muharrir (show_in_rest = false)';
+      main.innerHTML='<h3>Add New '+esc(L.sg)+'</h3>'+note()+'<div class="a04-ed"><div><small style="color:#646970">'+mode+'</small><input type="text" class="a04-tt" placeholder="Sarlavha qo‘shing" style="max-width:none;font-size:1.2rem;margin:6px 0"><textarea class="a04-tc" rows="5" placeholder="Matn…" style="max-width:none"></textarea>'+(c&&c.sup.indexOf('thumbnail')>=0?'<div class="a04-box" style="margin-top:8px"><b>Featured image</b><button class="wb sec" type="button" style="margin-top:0">Set featured image</button></div>':'')+'</div><div><div class="a04-box"><b>Holat</b><select class="a04-st"><option value="publish">Publish</option><option value="draft">Draft</option></select><button class="wb a04-pub" type="button">Saqlash</button></div>'+panels+'</div></div>';
+      main.querySelector('.a04-pub').addEventListener('click',function(){
+        var title=main.querySelector('.a04-tt').value.trim(); if(!title) return go('new:'+type,['e','Sarlavha bo‘sh.']);
+        var it={id:S.nid++,type:type,title:title,slug:slug(title)||('post-'+S.nid),status:main.querySelector('.a04-st').value,tx:{}};
+        tx.forEach(function(t){ it.tx[t.k]=[]; });
+        [].forEach.call(main.querySelectorAll('[data-tx]'),function(cb){ if(cb.checked) it.tx[cb.dataset.tx].push(+cb.value); });
+        [].forEach.call(main.querySelectorAll('[data-flat]'),function(inp){ var k=inp.dataset.flat; inp.value.split(',').forEach(function(n){ n=n.trim(); if(!n) return; var s=slug(n); var ex=termBy(k,function(x){return x.slug===s;}); if(!ex){ ex={id:S.nid++,name:n,slug:s,parent:0}; S.terms[k].push(ex); } if(it.tx[k].indexOf(ex.id)<0) it.tx[k].push(ex.id); }); });
+        var extra='';
+        if(type==='post'&&!it.tx.category.length){ it.tx.category=[S.defCat]; extra=' Kategoriya tanlanmagani uchun standart kategoriya («'+esc(termBy('category',function(x){return x.id===S.defCat;}).name)+'») berildi.'; }
+        S.items.push(it); go('list:'+type,['',(it.status==='publish'?'Nashr qilindi':'Qoralama saqlandi')+': «'+esc(title)+'».'+extra]);
+      });
+    }
+    function pg_list(type){
+      var L=typeLabel(type), tx=taxFor(type);
+      var rows=S.items.filter(function(i){return i.type===type;}).map(function(i){ return '<tr><td><b>'+esc(i.title)+'</b></td>'+tx.map(function(t){ return '<td>'+((i.tx[t.k]||[]).map(function(id){ var x=termBy(t.k,function(z){return z.id===id;}); return x?esc(x.name):''; }).join(', ')||'—')+'</td>'; }).join('')+'<td>'+(i.status==='publish'?'Published':'Draft')+'</td></tr>'; }).join('');
+      main.innerHTML='<h3>'+esc(L.pl)+' <button class="wb sec a04-an" type="button" style="margin:0 0 0 8px">Add New</button></h3>'+note()+'<table><thead><tr><th>Title</th>'+tx.map(function(t){return '<th>'+esc(t.pl)+'</th>';}).join('')+'<th>Holat</th></tr></thead><tbody>'+(rows||'<tr><td colspan="9">Hali yozuv yo‘q.</td></tr>')+'</tbody></table>';
+      main.querySelector('.a04-an').addEventListener('click',function(){ go('new:'+type); });
+    }
+    function pg_cpt(){
+      var list=S.cpts.map(function(c){return '<tr><td><code>'+c.k+'</code></td><td>'+esc(c.pl)+'</td><td>'+(c.arc?'ha':'yo‘q')+'</td><td>'+(c.rest?'ha':'yo‘q')+'</td><td>'+c.sup.join(', ')+'</td></tr>';}).join('');
+      main.innerHTML='<h3>Add/Edit Post Types</h3>'+note()+'<div class="a04-box" style="max-width:460px"><label>Post Type Slug *</label><input type="text" class="c-k" placeholder="masalan: kurs"><label>Plural Label *</label><input type="text" class="c-pl" placeholder="Kurslar"><label>Singular Label *</label><input type="text" class="c-sg" placeholder="Kurs"><label>Has Archive</label><select class="c-arc"><option value="0">False</option><option value="1">True</option></select><label>Show in REST API</label><select class="c-rest"><option value="1">True</option><option value="0">False</option></select><label>Supports</label><div class="a04-cb">'+['title','editor','thumbnail','excerpt','custom-fields','page-attributes'].map(function(s){return '<label><input type="checkbox" value="'+s+'"'+(s==='title'||s==='editor'?' checked':'')+'> '+s+'</label>';}).join('')+'</div><button class="wb c-add" type="button">Add Post Type</button></div><table><thead><tr><th>Slug</th><th>Label</th><th>Archive</th><th>REST</th><th>Supports</th></tr></thead><tbody>'+(list||'<tr><td colspan="5">Maxsus turlar yo‘q.</td></tr>')+'</tbody></table>';
+      main.querySelector('.c-add').addEventListener('click',function(){
+        var k=main.querySelector('.c-k').value.trim(), pl=main.querySelector('.c-pl').value.trim(), sg=main.querySelector('.c-sg').value.trim();
+        if(!k||!pl||!sg) return go('cpt',['e','Xato: slug va ikkala label majburiy.']);
+        if(k.length>20) return go('cpt',['e','Xato: post type slug 20 belgidan oshmasligi kerak.']);
+        if(!/^[a-z0-9_-]+$/.test(k)) return go('cpt',['e','Xato: slug’da faqat kichik lotin harflari, raqam, «-» va «_» bo‘lishi mumkin («Kurs», «o‘quv» — mumkin emas).']);
+        if(RES.indexOf(k)>=0) return go('cpt',['e','Xato: «'+k+'» — WordPress band qilgan nom.']);
+        if(C(k)||T(k)) return go('cpt',['e','Xato: «'+k+'» nomi allaqachon ishlatilgan.']);
+        var sup=[].filter.call(main.querySelectorAll('.a04-cb input'),function(x){return x.checked;}).map(function(x){return x.value;});
+        S.cpts.push({k:k,pl:pl,sg:sg,arc:main.querySelector('.c-arc').value==='1',rest:main.querySelector('.c-rest').value==='1',sup:sup});
+        S.dirty=true; go('cpt',['',  '«'+esc(pl)+'» turi qo‘shildi. Menyuda yangi bo‘lim paydo bo‘ldi. Unutmang: Settings → Permalinks → Save Changes.']);
+      });
+    }
+    function pg_tax(){
+      var list=S.tax.filter(function(t){return t.k!=='category'&&t.k!=='post_tag';}).map(function(t){return '<tr><td><code>'+t.k+'</code></td><td>'+esc(t.pl)+'</td><td>'+(t.hier?'ha':'yo‘q')+'</td><td>'+t.obj.join(', ')+'</td></tr>';}).join('');
+      main.innerHTML='<h3>Add/Edit Taxonomies</h3>'+note()+'<div class="a04-box" style="max-width:460px"><label>Taxonomy Slug *</label><input type="text" class="x-k" placeholder="masalan: yonalish"><label>Plural Label *</label><input type="text" class="x-pl"><label>Singular Label *</label><input type="text" class="x-sg"><label>Attach to Post Type *</label><div class="a04-cb">'+['post'].concat(S.cpts.map(function(c){return c.k;})).map(function(k){return '<label><input type="checkbox" value="'+k+'"> '+esc(typeLabel(k).pl)+'</label>';}).join('')+'</div><label>Hierarchical</label><select class="x-h"><option value="0">False</option><option value="1">True</option></select><button class="wb x-add" type="button">Add Taxonomy</button></div><table><thead><tr><th>Slug</th><th>Label</th><th>Hierarchical</th><th>Post types</th></tr></thead><tbody>'+(list||'<tr><td colspan="4">Maxsus taksonomiyalar yo‘q.</td></tr>')+'</tbody></table>';
+      main.querySelector('.x-add').addEventListener('click',function(){
+        var k=main.querySelector('.x-k').value.trim(), pl=main.querySelector('.x-pl').value.trim(), sg=main.querySelector('.x-sg').value.trim();
+        var obj=[].filter.call(main.querySelectorAll('.a04-cb input'),function(x){return x.checked;}).map(function(x){return x.value;});
+        if(!k||!pl||!sg) return go('tax',['e','Xato: slug va ikkala label majburiy.']);
+        if(k.length>32) return go('tax',['e','Xato: taksonomiya slug’i 32 belgidan oshmasligi kerak.']);
+        if(!/^[a-z0-9_]+$/.test(k)) return go('tax',['e','Xato: taksonomiya slug’ida faqat kichik lotin harflari, raqam va «_» («yo‘nalish» emas, «yonalish»).']);
+        if(['category','post_tag','tag','post_format','nav_menu','link_category'].indexOf(k)>=0||RES.indexOf(k)>=0) return go('tax',['e','Xato: «'+k+'» — band nom.']);
+        if(T(k)||C(k)) return go('tax',['e','Xato: «'+k+'» nomi allaqachon ishlatilgan.']);
+        if(!obj.length) return go('tax',['e','Xato: kamida bitta kontent turini tanlang (Attach to Post Type).']);
+        S.tax.push({k:k,pl:pl,sg:sg,hier:main.querySelector('.x-h').value==='1',obj:obj,base:k}); S.terms[k]=[];
+        S.dirty=true; go('tax',['','«'+esc(pl)+'» taksonomiyasi qo‘shildi. Terminlarni kontent turi menyusidagi yangi bandda yarating.']);
+      });
+    }
+    function pg_writing(){
+      main.innerHTML='<h3>Writing Settings</h3>'+note()+'<label>Default Post Category</label><select class="w-dc">'+opts('category',S.defCat).replace('<option value="0">— None —</option>','')+'</select><br><button class="wb w-sv" type="button">Save Changes</button>';
+      main.querySelector('.w-sv').addEventListener('click',function(){ S.defCat=+main.querySelector('.w-dc').value; go('writing',['','Settings saved.']); });
+    }
+    function pg_perm(){
+      main.innerHTML='<h3>Permalink Settings</h3>'+note()+(S.dirty?'<div class="a04-note w">Yangi tur yoki taksonomiya qo‘shilgan — URL qoidalari eskirgan.</div>':'')+'<label><input type="radio" name="a04pm" value="plain"'+(S.perm==='plain'?' checked':'')+'> Plain — <code>/?p=123</code></label><label><input type="radio" name="a04pm" value="postname"'+(S.perm==='postname'?' checked':'')+'> Post name — <code>/namuna-post/</code></label><button class="wb p-sv" type="button">Save Changes</button>';
+      main.querySelector('.p-sv').addEventListener('click',function(){ var r=main.querySelector('input[name=a04pm]:checked'); S.perm=r?r.value:'postname'; S.dirty=false; go('perm',['','Permalink structure updated.']); });
+    }
+    function resolve(u){
+      u=('/'+u.trim().replace(/^https?:\/\/[^\/]+/,'').replace(/^\/+/,'')).replace(/\/?$/,'/');
+      if(u==='/') return {t:'ADU IT Akademiyasi',list:S.items.filter(function(i){return i.type==='post'&&i.status==='publish';}),u:u};
+      if(S.perm==='plain') return {e:'404 — «Plain» permalink tanlangan, chiroyli URL’lar ishlamaydi.',u:u};
+      var p=u.split('/').filter(Boolean);
+      var c=C(p[0]);
+      if(c){
+        if(S.dirty) return {e:'404 — Sahifa topilmadi. (Yangi tur uchun URL qoidalari hali yaratilmagan: Settings → Permalinks → Save Changes.)',u:u};
+        if(p.length===1){ if(!c.arc) return {e:'404 — «'+c.k+'» turida has_archive = false, arxiv sahifasi yo‘q.',u:u}; return {t:c.pl+' (arxiv)',list:S.items.filter(function(i){return i.type===c.k&&i.status==='publish';}),u:u,arc:c.k}; }
+        var it=S.items.filter(function(i){return i.type===c.k&&i.slug===p[1]&&i.status==='publish';})[0]; return it?{t:it.title,single:it,u:u}:{e:'404 — bunday '+c.sg+' topilmadi (yoki u qoralama).',u:u};
+      }
+      var tx=S.tax.filter(function(t){return t.base===p[0];})[0];
+      if(tx&&p.length>=2){
+        if(S.dirty&&tx.k!=='category'&&tx.k!=='post_tag') return {e:'404 — taksonomiya URL qoidalari yangilanmagan (Permalinks’ni saqlang).',u:u};
+        var term=termBy(tx.k,function(x){return x.slug===p[p.length-1];}); if(!term) return {e:'404 — «'+p[p.length-1]+'» termini topilmadi.',u:u};
+        var ids=[term.id]; if(tx.hier){ (function walk(pid){ kids(tx.k,pid).forEach(function(x){ ids.push(x.id); walk(x.id); }); })(term.id); }
+        return {t:tx.sg+': '+term.name+(tx.hier&&ids.length>1?' (bola terminlar bilan)':''),list:S.items.filter(function(i){return i.status==='publish'&&(i.tx[tx.k]||[]).some(function(id){return ids.indexOf(id)>=0;});}),u:u};
+      }
+      var post=S.items.filter(function(i){return i.type==='post'&&i.slug===p[0]&&i.status==='publish';})[0];
+      return post?{t:post.title,single:post,u:u}:{e:'404 — Sahifa topilmadi.',u:u};
+    }
+    function card(i){ var ch=''; taxFor(i.type).forEach(function(t){ (i.tx[t.k]||[]).forEach(function(id){ var x=termBy(t.k,function(z){return z.id===id;}); if(x) ch+='<span class="a04-chip">'+esc(x.name)+'</span>'; }); }); return '<div class="a04-card"><b>'+esc(i.title)+'</b><br>'+ch+'</div>'; }
+    function pg_front(url){
+      var quick=['/','/kurs/','/category/elonlar/','/tag/hakaton/','/yonalish/dasturlash/','/texnologiya/php/'];
+      main.innerHTML='<h3>Saytni ko‘rish</h3><div class="a04-quick">'+quick.map(function(q){return '<button type="button" data-u="'+q+'">'+q+'</button>';}).join('')+'</div><div class="a04-url"><input type="text" class="f-u" value="'+esc(url||'/')+'" aria-label="URL"><button class="wb f-go" type="button" style="margin:0">Ochish</button></div><div class="a04-site f-out"></div>';
+      function open(u){
+        var r=resolve(u); main.querySelector('.f-u').value=r.u; var o=main.querySelector('.f-out');
+        if(r.e){ o.innerHTML='<h4 style="color:#d63638">'+esc(r.e)+'</h4>'; return; }
+        if(r.single){ o.innerHTML='<h4>'+esc(r.t)+'</h4>'+card(r.single); return; }
+        o.innerHTML='<h4>'+esc(r.t)+'</h4>'+(r.list.length?r.list.map(card).join(''):'<p>Hali hech narsa nashr qilinmagan.</p>');
+        if(r.arc==='kurs'&&r.list.length){ S.okArc=true; check(); }
+      }
+      [].forEach.call(main.querySelectorAll('[data-u]'),function(b){ b.addEventListener('click',function(){ open(b.dataset.u); }); });
+      main.querySelector('.f-go').addEventListener('click',function(){ open(main.querySelector('.f-u').value); });
+      open(url||'/');
+    }
+    function check(){
+      var el=termBy('category',function(x){return x.slug==='elonlar';}), yn=termBy('category',function(x){return x.slug==='yangiliklar';});
+      M[1]=!!(el&&yn&&termBy('category',function(x){return x.slug==='qabul'&&x.parent===el.id;}));
+      M[2]=!!(el&&S.items.some(function(i){return i.type==='post'&&i.id!==2&&i.status==='publish'&&i.tx.category.indexOf(el.id)>=0&&i.tx.post_tag.length>=2;}));
+      var k=C('kurs'); M[3]=!!(k&&k.arc&&k.rest&&k.sup.indexOf('thumbnail')>=0);
+      var y=T('yonalish'); M[4]=!!(y&&y.hier&&y.obj.indexOf('kurs')>=0&&kids('yonalish',0).length>=2&&S.terms.yonalish.some(function(x){return x.parent>0;}));
+      var tx=T('texnologiya'); M[5]=!!(tx&&!tx.hier&&tx.obj.indexOf('kurs')>=0&&S.terms.texnologiya.length>=3);
+      M[6]=!!(y&&tx&&S.items.filter(function(i){return i.type==='kurs'&&i.status==='publish'&&(i.tx.yonalish||[]).length&&(i.tx.texnologiya||[]).length;}).length>=3);
+      M[7]=S.okArc;
+      M[8]=!!(yn&&S.defCat===yn.id);
+      for(var i=1;i<=8;i++){ var li=w.querySelector('li[data-m="'+i+'"]'); li.className=M[i]?'ok':''; li.textContent=li.textContent.replace(/^✓ /,''); if(M[i]) li.textContent='✓ '+li.textContent; }
+    }
+    function draw(){
+      drawSide(); var p=S.page;
+      if(p==='dash') pg_dash(); else if(p==='cpt') pg_cpt(); else if(p==='tax') pg_tax(); else if(p==='writing') pg_writing(); else if(p==='perm') pg_perm(); else if(p==='front') pg_front();
+      else if(p.indexOf('terms:')===0) pg_terms(p.slice(6)); else if(p.indexOf('new:')===0) pg_new(p.slice(4)); else if(p.indexOf('list:')===0) pg_list(p.slice(5));
+      check();
+    }
+    draw();
+  })();
+  </script>
+
+  <h3>Namunaviy topshiriq. C qism: xuddi shu model — PHP kodi bilan</h3>
+  <p>CPT UI qulay, lekin professional loyihalarda kontent modeli ko‘pincha kod bilan yoziladi: u Git’da saqlanadi, boshqa saytga oson ko‘chadi va plaginlarga bog‘liq emas. CPT UI’ning o‘zida ham <b>Tools → Get Code</b> bo‘limi bor — u siz yaratgan turlar uchun tayyor PHP kodini beradi.</p>
+  <ol class="steps">
+    <li><div class="st-title">Plagin papkasi</div><p><code>wp-content/plugins/oquv-markazi/</code> papkasini yarating va ichiga <code>oquv-markazi.php</code> faylini qo‘ying.</p></li>
+    <li><div class="st-title">Kod</div><p>Quyidagi kodni yozing. Agar B qismda CPT UI bilan xuddi shu nomli tur yaratgan bo‘lsangiz, avval ularni CPT UI’da o‘chiring — ikki marta ro‘yxatdan o‘tkazish chalkashlik beradi (kontent bazada qoladi).</p></li>
+    <li><div class="st-title">Faollashtirish</div><p><b>Plugins</b> → «O‘quv markazi kontent modeli» → <b>Activate</b>. Faollashtirish hook’i URL qoidalarini bir marta yangilaydi.</p></li>
+  </ol>
+  <pre class="code"><span class="code-cap">wp-content/plugins/oquv-markazi/oquv-markazi.php</span><span class="tc">&lt;?php
+/**
+ * Plugin Name: O‘quv markazi kontent modeli
+ * Description: «kurs» kontent turi, «yonalish» va «texnologiya» taksonomiyalari.
+ * Version:     1.0
+ */</span>
+<span class="tk">if</span> ( ! <span class="tb">defined</span>( <span class="ts">'ABSPATH'</span> ) ) { <span class="tk">exit</span>; }
+
+<span class="tk">function</span> <span class="tb">om_register_model</span>() {
+    <span class="tb">register_post_type</span>( <span class="ts">'kurs'</span>, <span class="tb">array</span>(
+        <span class="ts">'labels'</span>       =&gt; <span class="tb">array</span>( <span class="ts">'name'</span> =&gt; <span class="ts">'Kurslar'</span>, <span class="ts">'singular_name'</span> =&gt; <span class="ts">'Kurs'</span>, <span class="ts">'add_new_item'</span> =&gt; <span class="ts">'Yangi kurs'</span> ),
+        <span class="ts">'public'</span>       =&gt; <span class="tn">true</span>,
+        <span class="ts">'has_archive'</span>  =&gt; <span class="tn">true</span>,
+        <span class="ts">'show_in_rest'</span> =&gt; <span class="tn">true</span>,
+        <span class="ts">'menu_icon'</span>    =&gt; <span class="ts">'dashicons-welcome-learn-more'</span>,
+        <span class="ts">'supports'</span>     =&gt; <span class="tb">array</span>( <span class="ts">'title'</span>, <span class="ts">'editor'</span>, <span class="ts">'thumbnail'</span>, <span class="ts">'excerpt'</span> ),
+    ) );
+
+    <span class="tb">register_taxonomy</span>( <span class="ts">'yonalish'</span>, <span class="tb">array</span>( <span class="ts">'kurs'</span> ), <span class="tb">array</span>(
+        <span class="ts">'labels'</span>            =&gt; <span class="tb">array</span>( <span class="ts">'name'</span> =&gt; <span class="ts">'Yo‘nalishlar'</span>, <span class="ts">'singular_name'</span> =&gt; <span class="ts">'Yo‘nalish'</span> ),
+        <span class="ts">'hierarchical'</span>      =&gt; <span class="tn">true</span>,
+        <span class="ts">'show_in_rest'</span>      =&gt; <span class="tn">true</span>,
+        <span class="ts">'show_admin_column'</span> =&gt; <span class="tn">true</span>,
+        <span class="ts">'rewrite'</span>           =&gt; <span class="tb">array</span>( <span class="ts">'slug'</span> =&gt; <span class="ts">'yonalish'</span>, <span class="ts">'hierarchical'</span> =&gt; <span class="tn">true</span> ),
+    ) );
+
+    <span class="tb">register_taxonomy</span>( <span class="ts">'texnologiya'</span>, <span class="tb">array</span>( <span class="ts">'kurs'</span> ), <span class="tb">array</span>(
+        <span class="ts">'labels'</span>            =&gt; <span class="tb">array</span>( <span class="ts">'name'</span> =&gt; <span class="ts">'Texnologiyalar'</span>, <span class="ts">'singular_name'</span> =&gt; <span class="ts">'Texnologiya'</span> ),
+        <span class="ts">'hierarchical'</span>      =&gt; <span class="tn">false</span>,
+        <span class="ts">'show_in_rest'</span>      =&gt; <span class="tn">true</span>,
+        <span class="ts">'show_admin_column'</span> =&gt; <span class="tn">true</span>,
+    ) );
+}
+<span class="tb">add_action</span>( <span class="ts">'init'</span>, <span class="ts">'om_register_model'</span> );
+
+<span class="tc">// Faollashtirilganda: turlarni ro‘yxatdan o‘tkazib, URL qoidalarini bir marta yangilash</span>
+<span class="tb">register_activation_hook</span>( <span class="tn">__FILE__</span>, <span class="tk">function</span> () {
+    <span class="tb">om_register_model</span>();
+    <span class="tb">flush_rewrite_rules</span>();
+} );</pre>
+  <div class="callout warn"><span class="ct">Diqqat</span><p><code>flush_rewrite_rules()</code> «og‘ir» amal — uni <code>init</code> ichida har sahifa yuklanishida chaqirmang. Faqat faollashtirish (va o‘chirish) hook’ida yoki qo‘lda Permalinks’ni saqlash orqali.</p></div>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <p>Har bir holatni simulyatorda yoki o‘z WordPress’ingizda sinab ko‘ring.</p>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"Kategoriyasiz post","task":"<p>Standart kategoriya «Yangiliklar» qilib qo‘yilgan. Yangi post hech qanday kategoriya belgilanmasdan nashr qilinadi.</p>","predict":{"q":"Post qaysi kategoriyada bo‘ladi?","o":["Hech qaysi","Turkumlanmagan","Yangiliklar","Xato chiqadi"],"a":2},"result":"«Yangiliklar».","why":"Post kamida bitta kategoriyada bo‘lishi kerak; tanlanmasa, Settings → Writing’dagi standart kategoriya beriladi.","more":"Standart kategoriyani o‘chirib bo‘lmaydi — avval boshqasini standart qilish kerak."},
+   {"t":"Ota terminni o‘chirish","task":"<p>Yo‘nalishlar: Dasturlash → Veb-dasturlash, Mobil dasturlash. Administrator «Dasturlash» terminini o‘chirdi.</p>","predict":{"q":"Bola terminlar nima bo‘ladi?","o":["Ular ham o‘chadi","Yuqori darajaga ko‘tariladi (o‘chirilgan terminning otasiga o‘tadi)","Turkumlanmaganga o‘tadi","O‘chirish taqiqlanadi"],"a":1},"result":"Bola terminlar saqlanib, o‘chirilgan terminning otasiga (bu yerda — yuqori darajaga) ko‘chadi.","why":"WordPress terminni o‘chirganda uning bolalarini «yetim» qoldirmaydi: ularning parent qiymati o‘chirilgan terminning parent qiymatiga almashtiriladi.","more":"Kurslarning o‘zi o‘chmaydi — faqat «Dasturlash» bilan bog‘lanish yo‘qoladi."},
+   {"t":"Katta harfli kalit","task":"<p>Talaba CPT UI’da Post Type Slug maydoniga <code>Kurslar</code> deb yozdi.</p>","predict":{"q":"Nima bo‘ladi?","o":["Tur yaratiladi","Xato: faqat kichik harflar","Slug avtomatik «kurslar» bo‘ladi","Menyu ikki marta chiqadi"],"a":1},"result":"Kalit qoidalariga zid — kichik lotin harflari talab qilinadi.","why":"register_post_type() kalitni sanitize_key() bilan tekshiradi; CPT UI ham formada bunday qiymatni qabul qilmaydi.","more":"Ko‘rinadigan nom (Plural Label) esa «Kurslar» bo‘lishi mumkin."},
+   {"t":"Taksonomiya postga emas, kursga","task":"<p><code>texnologiya</code> taksonomiyasi faqat «Kurslar»ga biriktirilgan. Muharrir oddiy blog postini ochdi.</p>","predict":{"q":"Post muharririda «Texnologiyalar» paneli bormi?","o":["Ha","Yo‘q","Faqat qoralamada","Faqat administratorga"],"a":1},"result":"Yo‘q — panel faqat biriktirilgan turlar muharririda chiqadi.","why":"Taksonomiya qaysi object_type’larga biriktirilgan bo‘lsa, faqat o‘shalarda ishlaydi. Postga ham kerak bo‘lsa, Attach to Post Type’da Posts’ni ham belgilang."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">Simulyatordagi 8 ta missiya — mustaqil topshiriqlarning birinchi qismi. Quyidagi topshiriqlar esa kontent modelini «kapot ostidan» — baza, kod va sayt shabloni tomonidan tekshiradi. Har birini Tekshirish tugmasi bilan tasdiqlang.</p>
+
+  <div class="w-py" data-title="1. Kalit validatori" data-stdin="kurs" data-desc="Kontent turi kalitini tekshiruvchi dastur yozing (register_post_type qoidalari). Kalit kiritiladi. Agar uzunligi 1–20 belgi, faqat a–z, 0–9, «_» va «-» dan iborat va band nomlar (post, page, attachment, revision, nav_menu_item, action, author, order, theme) ro‘yxatida bo‘lmasa — «OK», aks holda — «XATO».">
+  <script type="text/plain" class="kod">
+import re
+kalit = input()
+band = ["post", "page", "attachment", "revision", "nav_menu_item", "action", "author", "order", "theme"]
+# tekshiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"kurs","out":"OK"},{"in":"Kurs","out":"XATO","nom":"katta harf"},{"in":"oquv_kurs","out":"OK","nom":"pastki chiziq"},{"in":"o‘quv-kurs","out":"XATO","nom":"o‘ belgisi"},{"in":"talabalar_turar_joylari","out":"XATO","nom":"23 belgi"},{"in":"page","out":"XATO","nom":"band nom"},{"in":"tadbir-2026","out":"OK","nom":"tire va raqam"},{"in":"","out":"XATO","nom":"bo‘sh"}]</script>
+  <script type="text/plain" class="yechim">
+import re
+kalit = input()
+band = ["post", "page", "attachment", "revision", "nav_menu_item", "action", "author", "order", "theme"]
+if 1 <= len(kalit) <= 20 and re.fullmatch(r"[a-z0-9_-]+", kalit) and kalit not in band:
+    print("OK")
+else:
+    print("XATO")
+  </script></div>
+
+  <div class="w-sql" data-title="2. Kurslar va yo‘nalishlari" data-desc="Nashr qilingan kurslarning (post_type = 'kurs') sarlavhasi (post_title) va yo‘nalishi nomini (yonalish) chiqaring. Faqat taxonomy = 'yonalish' terminlari olinsin. Kurs sarlavhasi bo‘yicha alifbo tartibida.">
+  <script type="text/plain" class="baza">
+CREATE TABLE wp_posts(ID INTEGER PRIMARY KEY, post_title TEXT, post_name TEXT, post_type TEXT, post_status TEXT);
+INSERT INTO wp_posts VALUES (1,'Salom, dunyo!','salom-dunyo','post','publish'),(20,'WordPress’da sayt yaratish','wordpress-sayt','kurs','publish'),(21,'Flutter bilan mobil ilova','flutter','kurs','publish'),(22,'Figma: interfeys dizayni','figma','kurs','publish'),(23,'Laravel asoslari','laravel','kurs','draft'),(24,'Hakaton g‘oliblari aniqlandi','hakaton-goliblari','post','publish');
+CREATE TABLE wp_terms(term_id INTEGER PRIMARY KEY, name TEXT, slug TEXT);
+INSERT INTO wp_terms VALUES (1,'Turkumlanmagan','turkumlanmagan'),(10,'Dasturlash','dasturlash'),(11,'Veb-dasturlash','veb-dasturlash'),(12,'Mobil dasturlash','mobil-dasturlash'),(13,'Dizayn','dizayn'),(30,'PHP','php'),(31,'WordPress','wordpress'),(32,'Dart','dart'),(33,'Figma','figma'),(40,'E’lonlar','elonlar');
+CREATE TABLE wp_term_taxonomy(term_taxonomy_id INTEGER PRIMARY KEY, term_id INTEGER, taxonomy TEXT, parent INTEGER DEFAULT 0, count INTEGER DEFAULT 0);
+INSERT INTO wp_term_taxonomy VALUES (1,1,'category',0,1),(10,10,'yonalish',0,0),(11,11,'yonalish',10,1),(12,12,'yonalish',10,1),(13,13,'yonalish',0,1),(30,30,'texnologiya',0,1),(31,31,'texnologiya',0,1),(32,32,'texnologiya',0,1),(33,33,'texnologiya',0,1),(40,40,'category',0,1);
+CREATE TABLE wp_term_relationships(object_id INTEGER, term_taxonomy_id INTEGER);
+INSERT INTO wp_term_relationships VALUES (1,1),(24,40),(20,11),(20,30),(20,31),(21,12),(21,32),(22,13),(22,33),(23,11),(23,30);
+  </script>
+  <script type="text/plain" class="kod">
+SELECT p.post_title, t.name AS yonalish
+FROM wp_posts p
+-- jadvallarni ulang
+  </script>
+  <script type="text/plain" class="yechim">
+SELECT p.post_title, t.name AS yonalish
+FROM wp_posts p
+JOIN wp_term_relationships r ON r.object_id = p.ID
+JOIN wp_term_taxonomy tt ON tt.term_taxonomy_id = r.term_taxonomy_id
+JOIN wp_terms t ON t.term_id = tt.term_id
+WHERE p.post_type = 'kurs' AND p.post_status = 'publish' AND tt.taxonomy = 'yonalish'
+ORDER BY p.post_title;
+  </script></div>
+
+  <div class="w-sql" data-title="3. Yangi termin qo‘shing (INSERT)" data-desc="«Kiberxavfsizlik» yo‘nalishini «Dasturlash»ning bolasi sifatida qo‘shing: wp_terms ga (term_id = 14, name = 'Kiberxavfsizlik', slug = 'kiberxavfsizlik') va wp_term_taxonomy ga (term_taxonomy_id = 14, term_id = 14, taxonomy = 'yonalish', parent = 10, count = 0). Ikkita INSERT yozing." data-tekshir="SELECT t.term_id, t.name, t.slug, tt.taxonomy, tt.parent FROM wp_terms t JOIN wp_term_taxonomy tt ON tt.term_id = t.term_id ORDER BY t.term_id">
+  <script type="text/plain" class="baza">
+CREATE TABLE wp_terms(term_id INTEGER PRIMARY KEY, name TEXT, slug TEXT);
+INSERT INTO wp_terms VALUES (10,'Dasturlash','dasturlash'),(11,'Veb-dasturlash','veb-dasturlash'),(12,'Mobil dasturlash','mobil-dasturlash'),(13,'Dizayn','dizayn');
+CREATE TABLE wp_term_taxonomy(term_taxonomy_id INTEGER PRIMARY KEY, term_id INTEGER, taxonomy TEXT, parent INTEGER DEFAULT 0, count INTEGER DEFAULT 0);
+INSERT INTO wp_term_taxonomy VALUES (10,10,'yonalish',0,0),(11,11,'yonalish',10,1),(12,12,'yonalish',10,1),(13,13,'yonalish',0,1);
+  </script>
+  <script type="text/plain" class="kod">
+INSERT INTO wp_terms (term_id, name, slug) VALUES (14, 'Kiberxavfsizlik', 'kiberxavfsizlik');
+-- ikkinchi INSERT ni yozing
+  </script>
+  <script type="text/plain" class="yechim">
+INSERT INTO wp_terms (term_id, name, slug) VALUES (14, 'Kiberxavfsizlik', 'kiberxavfsizlik');
+INSERT INTO wp_term_taxonomy (term_taxonomy_id, term_id, taxonomy, parent, count) VALUES (14, 14, 'yonalish', 10, 0);
+  </script></div>
+  <div class="callout note"><span class="ct">Haqiqiy loyihada</span><p>Terminlarni bazaga to‘g‘ridan-to‘g‘ri INSERT qilish — faqat tushunish uchun. Real kodda <code>wp_insert_term( 'Kiberxavfsizlik', 'yonalish', array( 'parent' =&gt; 10 ) )</code> ishlatiladi: u slug’ni yasaydi, takrorlanishni tekshiradi, keshni tozalaydi va hook’larni ishga tushiradi.</p></div>
+
+  <div class="w-sql" data-title="4. Bo‘sh yo‘nalishlarni toping" data-desc="yonalish taksonomiyasida hech qanday yozuvga biriktirilmagan terminlar nomini chiqaring (count ustuniga ishonmang — wp_term_relationships bo‘yicha tekshiring). Nom bo‘yicha tartiblang.">
+  <script type="text/plain" class="baza">
+CREATE TABLE wp_terms(term_id INTEGER PRIMARY KEY, name TEXT, slug TEXT);
+INSERT INTO wp_terms VALUES (10,'Dasturlash','dasturlash'),(11,'Veb-dasturlash','veb-dasturlash'),(12,'Mobil dasturlash','mobil-dasturlash'),(13,'Dizayn','dizayn'),(14,'Kiberxavfsizlik','kiberxavfsizlik'),(15,'Sun’iy intellekt','suniy-intellekt'),(30,'PHP','php');
+CREATE TABLE wp_term_taxonomy(term_taxonomy_id INTEGER PRIMARY KEY, term_id INTEGER, taxonomy TEXT, parent INTEGER DEFAULT 0, count INTEGER DEFAULT 0);
+INSERT INTO wp_term_taxonomy VALUES (10,10,'yonalish',0,3),(11,11,'yonalish',10,1),(12,12,'yonalish',10,1),(13,13,'yonalish',0,1),(14,14,'yonalish',10,0),(15,15,'yonalish',10,0),(30,30,'texnologiya',0,0);
+CREATE TABLE wp_term_relationships(object_id INTEGER, term_taxonomy_id INTEGER);
+INSERT INTO wp_term_relationships VALUES (20,11),(21,12),(22,13);
+  </script>
+  <script type="text/plain" class="kod">
+SELECT t.name
+FROM wp_terms t
+JOIN wp_term_taxonomy tt ON tt.term_id = t.term_id
+WHERE tt.taxonomy = 'yonalish'
+  </script>
+  <script type="text/plain" class="yechim">
+SELECT t.name
+FROM wp_terms t
+JOIN wp_term_taxonomy tt ON tt.term_id = t.term_id
+WHERE tt.taxonomy = 'yonalish'
+  AND tt.term_taxonomy_id NOT IN (SELECT term_taxonomy_id FROM wp_term_relationships)
+ORDER BY t.name;
+  </script></div>
+  <div class="callout tip"><span class="ct">E’tibor bering</span><p>«Dasturlash» natijada chiqdi, garchi <code>count = 3</code> yozilgan bo‘lsa ham: unga bevosita hech bir kurs biriktirilmagan, kurslar uning bolalarida. <code>count</code> keshlangan qiymat va har doim ham siz kutgan ma’noni bildirmaydi — tekshiruvni bog‘lanishlar jadvali bo‘yicha qiling.</p></div>
+
+  <div class="w-web" data-title="5. Kurslar arxivi shabloni" data-desc="JS tabidagi kurslar ro‘yxatidan (REST API’dan kelgan ma’lumotga o‘xshash) sahifa yasang: har bir kurs uchun &lt;article class=&quot;kurs&quot;&gt; ichida &lt;h3&gt; sarlavha, &lt;span class=&quot;yonalish&quot;&gt; va har bir texnologiya uchun &lt;span class=&quot;teg&quot;&gt;. #filtr ichida har bir noyob yo‘nalish uchun data-y atributli tugma yarating; bosilganda faqat shu yo‘nalish kurslari ko‘rinsin (boshqalari style.display = 'none')." data-height="320">
+  <script type="text/plain" class="html">
+<h2>Kurslar</h2>
+<div id="filtr"></div>
+<div id="royxat"></div>
+  </script>
+  <script type="text/plain" class="css">
+.kurs { border: 1px solid #ddd; border-radius: 10px; padding: 10px 14px; margin: 8px 0; }
+.kurs h3 { margin: 0 0 6px; font-size: 17px; }
+.yonalish { background: #2271b1; color: #fff; border-radius: 999px; padding: 2px 10px; font-size: 12px; }
+.teg { background: #f0f0f1; border-radius: 6px; padding: 2px 8px; font-size: 12px; margin-left: 4px; }
+#filtr button { margin: 0 6px 6px 0; }
+  </script>
+  <script type="text/plain" class="js">
+const kurslar = [
+  { title: "WordPress’da sayt yaratish", yonalish: "Veb-dasturlash", texnologiya: ["PHP", "WordPress", "MySQL"] },
+  { title: "Flutter bilan mobil ilova", yonalish: "Mobil dasturlash", texnologiya: ["Dart", "Flutter"] },
+  { title: "Figma: interfeys dizayni", yonalish: "Dizayn", texnologiya: ["Figma"] },
+  { title: "React va REST API", yonalish: "Veb-dasturlash", texnologiya: ["JavaScript", "React"] }
+];
+const royxat = document.getElementById("royxat");
+const filtr = document.getElementById("filtr");
+// 1) har bir kurs uchun article.kurs yarating
+// 2) noyob yo‘nalishlar uchun tugmalar va filtr
+  </script>
+  <script type="application/json" class="talablar">[
+    {"sel":"article.kurs","min":4,"nom":"4 ta article.kurs kartasi"},
+    {"js":"var a=[].slice.call(document.querySelectorAll('article.kurs'));return a.length===4&&a.every(function(x){return x.querySelector('h3')&&x.querySelector('.yonalish');})","nom":"Har bir kartada h3 va .yonalish"},
+    {"js":"return document.querySelectorAll('article.kurs .teg').length===8","nom":"Texnologiyalar .teg sifatida (jami 8 ta)"},
+    {"js":"return document.querySelectorAll('#filtr button[data-y]').length===3","nom":"3 ta noyob yo‘nalish tugmasi (data-y bilan)"},
+    {"js":"var b=document.querySelector('#filtr button[data-y=\"Veb-dasturlash\"]');if(!b)return false;b.click();var v=[].filter.call(document.querySelectorAll('article.kurs'),function(a){return a.style.display!=='none';});return v.length===2","nom":"«Veb-dasturlash» bosilganda faqat 2 ta kurs ko‘rinadi"},
+    {"js":"var b=document.querySelector('#filtr button[data-y=\"Dizayn\"]');if(!b)return false;b.click();var v=[].filter.call(document.querySelectorAll('article.kurs'),function(a){return a.style.display!=='none';});return v.length===1","nom":"«Dizayn» bosilganda faqat 1 ta kurs ko‘rinadi"}
+  ]</script>
+  <script type="text/plain" class="yechim-js">
+const kurslar = [
+  { title: "WordPress’da sayt yaratish", yonalish: "Veb-dasturlash", texnologiya: ["PHP", "WordPress", "MySQL"] },
+  { title: "Flutter bilan mobil ilova", yonalish: "Mobil dasturlash", texnologiya: ["Dart", "Flutter"] },
+  { title: "Figma: interfeys dizayni", yonalish: "Dizayn", texnologiya: ["Figma"] },
+  { title: "React va REST API", yonalish: "Veb-dasturlash", texnologiya: ["JavaScript", "React"] }
+];
+const royxat = document.getElementById("royxat");
+const filtr = document.getElementById("filtr");
+kurslar.forEach(function (k) {
+  const a = document.createElement("article");
+  a.className = "kurs";
+  a.dataset.y = k.yonalish;
+  a.innerHTML = "<h3>" + k.title + "</h3><span class='yonalish'>" + k.yonalish + "</span>" +
+    k.texnologiya.map(function (t) { return "<span class='teg'>" + t + "</span>"; }).join("");
+  royxat.appendChild(a);
+});
+const yonalishlar = [...new Set(kurslar.map(function (k) { return k.yonalish; }))];
+yonalishlar.forEach(function (y) {
+  const b = document.createElement("button");
+  b.textContent = y;
+  b.dataset.y = y;
+  b.addEventListener("click", function () {
+    document.querySelectorAll("article.kurs").forEach(function (a) {
+      a.style.display = a.dataset.y === y ? "" : "none";
+    });
+  });
+  filtr.appendChild(b);
+});
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>CPT/taksonomiya qo‘shilgach Permalinks saqlanmadi</td><td><code>/kurs/</code> va <code>/yonalish/…/</code> — 404</td><td>Settings → Permalinks → Save Changes</td></tr>
+    <tr><td>Has Archive = False qoldirildi</td><td>Kurslar ro‘yxati sahifasi yo‘q</td><td>Has Archive: True (yoki maxsus sahifa shabloni)</td></tr>
+    <tr><td>Taksonomiya kursga biriktirilmadi (Attach to Post Type bo‘sh yoki faqat Posts)</td><td>Kurs muharririda panel chiqmaydi</td><td>To‘g‘ri kontent turini belgilang</td></tr>
+    <tr><td>«Yo‘nalish» uchun Hierarchical = False</td><td>Ota-bola tuzilma yo‘q, termin har safar qo‘lda yoziladi</td><td>Rubrika daraxti — Hierarchical: True</td></tr>
+    <tr><td>Show in REST API = False</td><td>Klassik muharrir; blok muharririda taksonomiya paneli ko‘rinmaydi</td><td>True</td></tr>
+    <tr><td>CPT UI va kodda bir xil nomli tur</td><td>Ikki marta ro‘yxatdan o‘tish, kutilmagan sozlamalar</td><td>Bitta manba: yoki plagin, yoki kod</td></tr>
+    <tr><td>Kalitlarda o‘zbekcha belgilar: <code>yo‘nalish</code></td><td>Kalit qabul qilinmaydi yoki buziladi</td><td><code>yonalish</code>; o‘zbekcha nom — faqat label’da</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: yo‘nalishlar bo‘yicha hisobot</h3>
+    <p>Akademiya direktori so‘radi: «Har bir yo‘nalishda nechta <b>nashr qilingan</b> kurs bor? Kurssiz yo‘nalishlar ham 0 bilan ko‘rinsin». Natija ustunlari: <code>yonalish</code> (termin nomi) va <code>kurslar</code> (soni). Faqat bevosita biriktirilgan kurslar sanaladi. Saralash: kurslar soni kamayish, teng bo‘lsa nom bo‘yicha. <span class="xp">+60 XP</span></p>
+    <p><b>Maslahat:</b> LEFT JOIN zanjiri; nashr holatini WHERE’ga emas, <code>LEFT JOIN wp_posts … ON … AND p.post_status = 'publish' AND p.post_type = 'kurs'</code> shartiga qo‘ying va <code>COUNT(p.ID)</code> ni sanang — aks holda kurssiz yo‘nalishlar yo‘qolib qoladi.</p>
+    <div class="w-sql" data-title="Yo‘nalishlar hisoboti">
+    <script type="text/plain" class="baza">
+CREATE TABLE wp_posts(ID INTEGER PRIMARY KEY, post_title TEXT, post_type TEXT, post_status TEXT);
+INSERT INTO wp_posts VALUES (20,'WordPress’da sayt yaratish','kurs','publish'),(21,'Flutter bilan mobil ilova','kurs','publish'),(22,'Figma: interfeys dizayni','kurs','publish'),(23,'Laravel asoslari','kurs','draft'),(25,'React va REST API','kurs','publish'),(26,'Kotlin asoslari','kurs','publish'),(24,'Hakaton g‘oliblari aniqlandi','post','publish');
+CREATE TABLE wp_terms(term_id INTEGER PRIMARY KEY, name TEXT, slug TEXT);
+INSERT INTO wp_terms VALUES (10,'Dasturlash','dasturlash'),(11,'Veb-dasturlash','veb-dasturlash'),(12,'Mobil dasturlash','mobil-dasturlash'),(13,'Dizayn','dizayn'),(14,'Kiberxavfsizlik','kiberxavfsizlik'),(40,'E’lonlar','elonlar');
+CREATE TABLE wp_term_taxonomy(term_taxonomy_id INTEGER PRIMARY KEY, term_id INTEGER, taxonomy TEXT, parent INTEGER DEFAULT 0, count INTEGER DEFAULT 0);
+INSERT INTO wp_term_taxonomy VALUES (10,10,'yonalish',0,0),(11,11,'yonalish',10,2),(12,12,'yonalish',10,2),(13,13,'yonalish',0,1),(14,14,'yonalish',10,0),(40,40,'category',0,1);
+CREATE TABLE wp_term_relationships(object_id INTEGER, term_taxonomy_id INTEGER);
+INSERT INTO wp_term_relationships VALUES (20,11),(25,11),(23,11),(21,12),(26,12),(22,13),(24,40),(24,11);
+    </script>
+    <script type="text/plain" class="kod">
+SELECT t.name AS yonalish, COUNT(p.ID) AS kurslar
+FROM wp_terms t
+JOIN wp_term_taxonomy tt ON tt.term_id = t.term_id
+-- LEFT JOIN zanjirini yozing
+    </script>
+    <script type="text/plain" class="yechim">
+SELECT t.name AS yonalish, COUNT(p.ID) AS kurslar
+FROM wp_terms t
+JOIN wp_term_taxonomy tt ON tt.term_id = t.term_id
+LEFT JOIN wp_term_relationships r ON r.term_taxonomy_id = tt.term_taxonomy_id
+LEFT JOIN wp_posts p ON p.ID = r.object_id AND p.post_type = 'kurs' AND p.post_status = 'publish'
+WHERE tt.taxonomy = 'yonalish'
+GROUP BY t.term_id, t.name
+ORDER BY kurslar DESC, t.name;
+    </script></div>
+    <p style="margin-bottom:0"><b>Qo‘shimcha savol (hisobotga):</b> natijada «Veb-dasturlash» uchun nega 3 emas, 2 chiqdi? Ikkita tuzoqni toping (qoralama kurs va kursga biriktirilgan… post!).</p>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"CPT UI’da yangi tur yaratgandan keyin uning arxivi 404 bersa, birinchi navbatda nimani tekshirasiz?","o":["Has Archive = True va Permalinks saqlanganini","Mavzu rangini","PHP versiyasini","Foydalanuvchi rolini"],"a":0,"e":"Arxiv yoqilmagan yoki URL qoidalari yangilanmagan bo‘lishi mumkin."},
+   {"q":"«Yo‘nalish: Dasturlash → Veb-dasturlash» uchun Hierarchical qiymati?","o":["True","False","Farqi yo‘q","Faqat REST uchun"],"a":0,"e":"Ota-bola tuzilma — ierarxik taksonomiya."},
+   {"q":"Taksonomiya kaliti uchun qaysi biri to‘g‘ri?","o":["yonalish","Yo‘nalish","yo‘nalish","yonalish turlari"],"a":0,"e":"Kichik lotin harflari, bo‘sh joysiz, tutuqsiz."},
+   {"q":"Kategoriya belgilanmagan post nashr qilinsa?","o":["Standart kategoriyaga tushadi","Nashr qilinmaydi","Kategoriyasiz qoladi","Teg sifatida saqlanadi"],"a":0,"e":"Settings → Writing → Default Post Category."},
+   {"q":"Kod bilan CPT ro‘yxatdan o‘tkazganda flush_rewrite_rules() qayerda chaqiriladi?","o":["Plagin faollashtirish hook’ida (bir marta)","Har bir init’da","Har bir sahifa shablonida","functions.php oxirida har safar"],"a":0,"e":"Bu og‘ir amal — faqat kerak bo‘lganda bir marta."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Kategoriya va teg admin panelda qanday yaratiladi va postga biriktiriladi?</summary><p>Posts → Categories/Tags sahifalarida yoki to‘g‘ridan-to‘g‘ri post muharririning o‘ng panelida: kategoriyalar katakchalar bilan tanlanadi, teglar vergul bilan yoziladi.</p></details>
+    <details class="qa"><summary>Standart kategoriya nima va u qayerda o‘zgartiriladi?</summary><p>Kategoriya tanlanmagan postga beriladigan kategoriya; Settings → Writing → Default Post Category.</p></details>
+    <details class="qa"><summary>CPT UI’da kontent turi yaratishda qaysi maydonlar majburiy va qaysi sozlamalar muhim?</summary><p>Majburiy: Post Type Slug, Plural va Singular Label. Muhim: Has Archive, Show in REST API, Supports (title, editor, thumbnail…), Menu Icon.</p></details>
+    <details class="qa"><summary>Taksonomiyani kontent turiga qanday biriktiriladi?</summary><p>CPT UI’da «Attach to Post Type» katakchalari; kodda register_taxonomy() ning ikkinchi argumenti (turlar massivi).</p></details>
+    <details class="qa"><summary>Ierarxik va tekis taksonomiya muharrirda qanday farq qiladi?</summary><p>Ierarxik — mavjud terminlar daraxtidan katakcha bilan tanlanadi; tekis — matn maydoniga vergul bilan yoziladi, yangi terminlar shu zahoti yaratiladi.</p></details>
+    <details class="qa"><summary>Nima uchun CPT yaratilgach Permalinks saqlanadi?</summary><p>WordPress URL qayta yozish qoidalarini keshlaydi; yangi tur va taksonomiya qoidalari ular qayta yaratilgandagina ishlaydi, aks holda 404.</p></details>
+    <details class="qa"><summary>Kontent modelini CPT UI bilan va kod bilan yaratishning afzallik va kamchiliklari?</summary><p>CPT UI — tez, kodsiz, lekin plaginga bog‘liq va versiyalash qiyin. Kod — Git’da saqlanadi, ko‘chirish oson, to‘liq nazorat, lekin PHP bilimi kerak.</p></details>
+    <details class="qa"><summary>Ota terminni o‘chirsangiz, bola terminlar va kurslar nima bo‘ladi?</summary><p>Bola terminlar o‘chirilgan terminning otasiga ko‘chadi; kurslar saqlanadi, faqat o‘chirilgan termin bilan bog‘lanish yo‘qoladi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«WordPress da maxsus kontent turi va taksonomiya yaratish amaliyoti»</b> (6 soat). Variantingiz bo‘yicha o‘z WordPress’ingizda to‘liq kontent modelini yarating.</p>
+  <ol class="num-list">
+    <li>Variantdagi maxsus kontent turini kod bilan (alohida plagin) ro‘yxatdan o‘tkazing: has_archive, show_in_rest, mos supports va menyu ikonkasi.</li>
+    <li>Bitta ierarxik (kamida 2 daraja) va bitta tekis taksonomiya yarating va turga biriktiring.</li>
+    <li>Kamida 6 ta yozuv kiriting, har biriga terminlar biriktiring; muqova rasmlarini qo‘ying.</li>
+    <li>Sayt tomonida arxiv, bitta yozuv va ikkita termin sahifasini ekran rasmi bilan ko‘rsating.</li>
+    <li>phpMyAdmin’da yozuvlaringiz <code>wp_posts</code>, terminlar esa <code>wp_terms</code>/<code>wp_term_taxonomy</code>/<code>wp_term_relationships</code> da qanday saqlanganini ko‘rsatuvchi 2 ta SQL so‘rov yozing.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Restoran: «taom» turi; ierarxik «taom_turi» (Milliy → Suyuq/Quyuq); tekis «ingredient».","Universitet: «oqituvchi» turi; ierarxik «kafedra» (Fakultet → Kafedra); tekis «ilmiy_soha».","Turistik agentlik: «tur» turi; ierarxik «hudud» (Davlat → Viloyat); tekis «tur_xususiyati» (oilaviy, ekstrim…).","Ko‘chmas mulk: «elon» turi; ierarxik «joylashuv» (Shahar → Tuman); tekis «qulaylik» (lift, avtoturargoh…).","Kitob do‘koni: «kitob» turi; ierarxik «janr» (Badiiy → Roman/She’riyat); tekis «muallif».","Kino-afisha: «film» turi; ierarxik «janr»; tekis «aktyor».","Avtosalon: «avtomobil» turi; ierarxik «brend» (Brend → Model); tekis «yoqilgi_turi».","Sport klubi: «mashgulot» turi; ierarxik «sport_turi» (Jamoaviy → Futbol); tekis «yosh_guruhi».","Tadbirlar: «tadbir» turi; ierarxik «shahar» (Viloyat → Shahar); tekis «mavzu».","Shifoxona: «shifokor» turi; ierarxik «bolim» (Terapiya → Kardiologiya); tekis «xizmat».","Portfolio: «loyiha» turi; ierarxik «xizmat_turi» (Dizayn → Logotip); tekis «mijoz_sohasi».","Ilmiy jurnal: «maqola» turi (post emas!); ierarxik «ilmiy_yonalish»; tekis «kalit_soz»."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>CPT kodi to‘g‘ri (kalit qoidalari, arxiv, REST, supports), plagin ko‘rinishida</td><td>2</td></tr>
+    <tr><td>Ierarxik va tekis taksonomiyalar to‘g‘ri tanlangan va biriktirilgan</td><td>1</td></tr>
+    <tr><td>Kontent kiritilgan, sayt tomonidagi sahifalar ishlaydi (404 yo‘q)</td><td>1</td></tr>
+    <tr><td>SQL so‘rovlar va baza tuzilmasining tushuntirilishi</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Tartib</b>Tur → taksonomiya → terminlar → kontent.</div>
+    <div><b>Kategoriya va teg</b>Posts → Categories/Tags; standart kategoriya — Settings → Writing.</div>
+    <div><b>CPT UI</b>Kodsiz: slug, label’lar, Has Archive, Show in REST, Supports; Get Code — tayyor PHP.</div>
+    <div><b>Kod bilan</b>register_post_type() va register_taxonomy() init hook’ida, alohida plaginda.</div>
+    <div><b>Ierarxik / tekis</b>Yo‘nalishlar daraxti — True; texnologiyalar — False.</div>
+    <div><b>Permalinks</b>Yangi tur va taksonomiyadan keyin saqlang — aks holda 404.</div>
+    <div><b>Baza</b>Kurslar — wp_posts, terminlar — uch jadval; count’ga emas, bog‘lanishlarga ishoning.</div>
+  </div>
+</section>

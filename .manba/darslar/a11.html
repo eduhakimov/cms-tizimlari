@@ -1,0 +1,584 @@
+<!--meta
+{
+  "lead": "Ma’ruzada rollar va imkoniyatlar nazariyasini ko‘rdingiz. Bugun — «kadrlar bo‘limi» kuni: «Andijon Yangiliklari» portali uchun xodimlarga to‘g‘ri rollar berasiz, <b>SEO menejer</b> degan yangi rol yaratasiz, standart rollarning imkoniyatlarini tahririyat siyosatiga moslaysiz va natijani har bir xodim «ko‘zi bilan» tekshirasiz. Hammasini uch usulda: admin panel plagini (Members / User Role Editor), PHP kod va WP-CLI buyruqlari bilan.",
+  "goals": [
+    "mahalliy WordPress’da turli rollardagi test foydalanuvchilarini yaratib, ularning admin panelini tekshira olasiz",
+    "Members yoki User Role Editor plagini bilan yangi rol yaratib, imkoniyatlarini sozlay olasiz",
+    "add_role(), get_role()->add_cap() / remove_cap() va WP-CLI (wp role, wp cap) bilan rollarni kod orqali boshqara olasiz",
+    "rollar va foydalanuvchi huquqlarini ma’lumotlar bazasida (wp_usermeta) SQL bilan tekshira olasiz",
+    "bir nechta rol va shaxsiy imkoniyatlar qo‘shilganda yakuniy huquqni hisoblay olasiz",
+    "eng kam imtiyoz tamoyili asosida tashkilot uchun rollar matritsasini loyihalay olasiz"
+  ],
+  "z": "Har kimga — o‘z kaliti",
+  "pyto": "Laboratoriya qoidasi: har bir o‘zgarishdan keyin <b>tekshiring</b>. Rol berdingizmi — o‘sha foydalanuvchi bilan (inkognito oynada yoki User Switching plagini orqali) kirib, menyuni o‘z ko‘zingiz bilan ko‘ring. «Ishlashi kerak edi» — tekshiruv emas."
+}
+-->
+<div class="hook"><b class="q">SEO mutaxassisi barcha maqolalar sarlavhasini tuzatishi kerak, lekin hech narsani o‘chira olmasligi kerak. Qaysi rol?</b><p>Muallif (Author) boshqalarning maqolasini tahrirlay olmaydi. Muharrir (Editor) esa tahrirlaydi, lekin <b>o‘chira</b> ham oladi va istalgan matnni nashr qiladi. Standart beshta rolning birortasi aniq mos kelmaydi. Yechim — <b>o‘z rolingizni yaratish</b>. Bugun aynan shuni, xuddi real tahririyatdagidek, qadamma-qadam bajarasiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lug‘at">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Maxsus rol (custom role)","d":"Standart beshtadan tashqari, siz yaratgan rol: <code>add_role( 'seo_manager', 'SEO menejer', [...] )</code>."},
+   {"t":"Rol slug’i","d":"Rolning kodda ishlatiladigan nomi: kichik lotin harflari va pastki chiziq (<code>seo_manager</code>). Ko‘rinadigan nomi alohida (<code>SEO menejer</code>)."},
+   {"t":"Rolni klonlash","d":"Yangi rolni mavjud rol imkoniyatlaridan nusxa olib yaratish, keyin ortiqchasini olib tashlash."},
+   {"t":"Members / User Role Editor","d":"Rollar va imkoniyatlarni admin panelda belgilash katakchalari bilan boshqarish uchun mashhur bepul plaginlar."},
+   {"t":"User Switching","d":"Administratorga parolsiz boshqa foydalanuvchi sifatida «o‘tib», uning ko‘rinishini tekshirish imkonini beruvchi plagin."},
+   {"t":"WP-CLI","d":"WordPress’ni buyruqlar qatoridan boshqarish vositasi: <code>wp role create</code>, <code>wp cap add</code>, <code>wp user set-role</code>."},
+   {"t":"Shaxsiy imkoniyat","d":"Rolga emas, bitta foydalanuvchiga berilgan (yoki taqiqlangan) imkoniyat: <code>$user-&gt;add_cap( 'upload_files' )</code>."},
+   {"t":"Rollar matritsasi","d":"Jadval: satrlarda lavozimlar, ustunlarda amallar, kataklarda ruxsat. Rollarni loyihalashning asosiy hujjati."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Ish maqsadi</h4><p style="margin:0">WordPress’da foydalanuvchilar va rollarni boshqarish, yangi rol yaratish va mavjud rollarning imkoniyatlarini o‘zgartirish ko‘nikmasini hosil qilish; eng kam imtiyoz tamoyili asosida tashkilot uchun kirish nazorati tizimini loyihalash va tekshirish.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Jihozlar va dasturlar</h4><p style="margin:0">Kompyuter; mahalliy server — <b>LocalWP</b> yoki <b>XAMPP</b>; o‘rnatilgan WordPress (1-laboratoriya ishidagi sayt); brauzer va uning inkognito oynasi; plaginlar: <b>Members</b> yoki <b>User Role Editor</b>, <b>User Switching</b>; ixtiyoriy — <b>WP-CLI</b> (LocalWP’da «Open site shell»), phpMyAdmin/Adminer.</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>Nazariy eslatmani o‘qing va 5 ta test foydalanuvchi yarating (namunaviy topshiriq 1).</li>
+    <li>Members (yoki User Role Editor) plaginini o‘rnatib, <code>seo_manager</code> rolini yarating (namunaviy topshiriq 2).</li>
+    <li>Xuddi shu ishni kod va WP-CLI bilan takrorlang (namunaviy topshiriq 3).</li>
+    <li>Brauzerdagi simulyatorda mustaqil topshiriqlar 1–7 ni bajaring, keyin aynan shu o‘zgarishlarni o‘z saytingizda qiling.</li>
+    <li>SQL va Python topshiriqlarini (8–11) bajaring.</li>
+    <li>Boss level — meta imkoniyatlar hakami.</li>
+    <li>Hisobotni quyidagi shaklda tayyorlab, Discord’dagi dars postiga yuboring.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul: F.I.Sh., guruh, laboratoriya ishi nomi va sanasi</li>
+    <li data-pts="1">Users ro‘yxati ekran rasmi (5 ta yangi foydalanuvchi, rollari ko‘rinib turgan) va har bir rol uchun admin menyusi ekran rasmi</li>
+    <li data-pts="1"><code>seo_manager</code> roli: plagin oynasi ekran rasmi + PHP kod + WP-CLI buyruqlari natijasi (<code>wp cap list seo_manager</code>)</li>
+    <li data-pts="1">Simulyator va SQL/Python topshiriqlarining «bajarildi» ekran rasmlari</li>
+    <li data-pts="1">Rollar matritsasi (jadval) va xulosa: qaysi xodimga qaysi rol, nima uchun (eng kam imtiyoz)</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="table-wrap"><div class="cap">11.1-jadval. Rollarni boshqarishning uch usuli</div>
+  <table><thead><tr><th>Usul</th><th>Qachon qulay</th><th>Misol</th></tr></thead><tbody>
+    <tr><td>Admin panel plagini (Members, User Role Editor)</td><td>Tez, vizual; dasturchi bo‘lmagan administrator uchun</td><td>Users → Roles → Add New Role</td></tr>
+    <tr><td>PHP kod (plagin)</td><td>Takrorlanadigan, versiyalanadigan, boshqa saytga ko‘chiriladigan</td><td><code>add_role()</code> faollashtirish hook’ida</td></tr>
+    <tr><td>WP-CLI</td><td>Serverda tez, skriptlarda, ko‘p saytda bir xil</td><td><code>wp role create seo_manager "SEO menejer" --clone=author</code></td></tr>
+  </tbody></table></div>
+  <div class="table-wrap"><div class="cap">11.2-jadval. Standart rollarning asosiy imkoniyatlari (qisqa)</div>
+  <table><thead><tr><th>Imkoniyat</th><th>Subscriber</th><th>Contributor</th><th>Author</th><th>Editor</th><th>Administrator</th></tr></thead><tbody>
+    <tr><td><code>read</code></td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+    <tr><td><code>edit_posts</code>, <code>delete_posts</code></td><td>—</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+    <tr><td><code>upload_files</code>, <code>publish_posts</code>, <code>edit_published_posts</code></td><td>—</td><td>—</td><td>✓</td><td>✓</td><td>✓</td></tr>
+    <tr><td><code>edit_others_posts</code>, <code>edit_pages</code>, <code>moderate_comments</code>, <code>manage_categories</code></td><td>—</td><td>—</td><td>—</td><td>✓</td><td>✓</td></tr>
+    <tr><td><code>edit_theme_options</code>, <code>activate_plugins</code>, <code>manage_options</code>, <code>list_users</code></td><td>—</td><td>—</td><td>—</td><td>—</td><td>✓</td></tr>
+  </tbody></table></div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"Members plagini o‘chirilsa, u orqali yaratilgan rollar ham yo‘qoladi.","a":false,"e":"Rollar bazaga (wp_options → wp_user_roles) yoziladi va plaginsiz ham qoladi."},
+   {"s":"<code>add_role()</code> mavjud rol nomi bilan qayta chaqirilsa, rolning imkoniyatlari yangilanadi.","a":false,"e":"Rol mavjud bo‘lsa, add_role() hech narsa o‘zgartirmaydi. Yangilash uchun add_cap()/remove_cap() yoki avval remove_role()."},
+   {"s":"Administrator rolidan <code>manage_options</code> ni olib tashlash xavfli — o‘zingizni sozlamalardan «qulflab» qo‘yishingiz mumkin.","a":true,"e":"Shuning uchun simulyator va ko‘p plaginlar administrator rolini tahrirlashni cheklaydi."},
+   {"s":"WP-CLI’da foydalanuvchi rolini o‘zgartirish: <code>wp user set-role bekzod contributor</code>.","a":true,"e":"Foydalanuvchini login, ID yoki email bilan ko‘rsatish mumkin."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Rollar va imkoniyatlar" data-sub="11.1-mavzu">
+  <h2>Foydalanuvchi rollari va ruxsatlarini sozlash (yangi rol yaratish, imkoniyatlarni o‘zgartirish)</h2>
+  <p class="lead-p">Uchta namunaviy topshiriqni o‘z kompyuteringizda bajaring. Har bir qadamdan keyin «Bajardim» belgisini qo‘yib boring.</p>
+
+  <h3>Namunaviy topshiriq 1. Tahririyat jamoasini yaratish</h3>
+  <ol class="steps">
+    <li><div class="st-title">Saytni ishga tushiring</div><p>LocalWP’da saytni <b>Start site</b> bilan yoqing (XAMPP’da — Apache va MySQL’ni Start). Admin panelga kiring: <code>http://sizning-sayt.local/wp-admin</code> yoki <code>http://localhost/sayt/wp-admin</code>.</p></li>
+    <li><div class="st-title">Ro‘yxatdan o‘tish sozlamasini tekshiring</div><p><b>Settings → General</b>: «New User Default Role» — <b>Subscriber</b>. «Anyone can register» kerak bo‘lmasa — belgisiz.</p></li>
+    <li><div class="st-title">5 ta foydalanuvchi qo‘shing</div><p><b>Users → Add New User</b>: <code>malika</code> (Editor), <code>dilnoza</code> (Author), <code>bekzod</code> (Contributor), <code>sardor</code> (hozircha Author), <code>javohir</code> (Subscriber). Email sifatida <code>malika@example.test</code> kabi o‘quv manzillardan foydalaning; mahalliy saytda xat jo‘natilmaydi (LocalWP xatlarni «Mailpit»da ushlab qoladi).</p></li>
+    <li><div class="st-title">Har bir rolni «ko‘zi bilan» tekshiring</div><p><b>User Switching</b> plaginini o‘rnating: Users ro‘yxatida har bir foydalanuvchi ostida <b>Switch To</b> havolasi paydo bo‘ladi. Har biriga o‘tib, chap menyuni ekran rasmiga oling, so‘ng «Switch back» bilan qayting. Muqobil: inkognito oynada o‘sha foydalanuvchi bilan kirish.</p></li>
+  </ol>
+
+  <h3>Namunaviy topshiriq 2. Plagin bilan yangi rol: «SEO menejer»</h3>
+  <ol class="steps">
+    <li><div class="st-title">Plaginni o‘rnating</div><p><b>Plugins → Add New Plugin</b>, qidiruvda «Members» (MemberPress jamoasi) yoki «User Role Editor» → <b>Install Now</b> → <b>Activate</b>.</p></li>
+    <li><div class="st-title">Yangi rol</div><p>Members: <b>Members → Add New Role</b> (eski versiyalarda Users → Add New Role). Role Name: <code>SEO menejer</code>, slug: <code>seo_manager</code>. User Role Editor: <b>Users → User Role Editor → Add Role</b>, «Make copy of» ro‘yxatidan <b>Author</b> ni tanlash mumkin.</p></li>
+    <li><div class="st-title">Imkoniyatlarni belgilang</div><p>Ruxsat: <code>read</code>, <code>edit_posts</code>, <code>edit_others_posts</code>, <code>edit_published_posts</code>. Ruxsat yo‘q: <code>publish_posts</code>, barcha <code>delete_*</code>, <code>manage_options</code>. Saqlang.</p></li>
+    <li><div class="st-title">Sardorga rol bering va tekshiring</div><p>Users → sardor → Role: <b>SEO menejer</b>. Uning nomidan kirib, Dilnozaning nashr qilingan maqolasini tahrirlab ko‘ring (mumkin), keyin o‘chirishga urinib ko‘ring (<b>Trash</b> havolasi umuman ko‘rinmasligi kerak).</p></li>
+  </ol>
+
+  <h3>Namunaviy topshiriq 3. Xuddi shu ish — kod va WP-CLI bilan</h3>
+  <p>Admin paneldagi qo‘lda bajarilgan ish boshqa saytga ko‘chmaydi. Kod esa ko‘chadi. <code>wp-content/plugins/andijon-rollar/andijon-rollar.php</code> faylini yarating:</p>
+  <pre class="code"><span class="code-cap">andijon-rollar.php</span><span class="tc">&lt;?php
+/**
+ * Plugin Name: Andijon Yangiliklari — rollar
+ * Description: SEO menejer roli va tahririyat siyosati.
+ * Version:     1.0
+ */</span>
+<span class="tk">if</span> ( ! <span class="tb">defined</span>( <span class="ts">'ABSPATH'</span> ) ) { <span class="tk">exit</span>; }   <span class="tc">// faylni to‘g‘ridan-to‘g‘ri ochishni taqiqlash</span>
+
+<span class="tb">register_activation_hook</span>( <span class="tk">__FILE__</span>, <span class="tk">function</span> () {
+    <span class="tb">add_role</span>( <span class="ts">'seo_manager'</span>, <span class="ts">'SEO menejer'</span>, [
+        <span class="ts">'read'</span>                 =&gt; <span class="tk">true</span>,
+        <span class="ts">'edit_posts'</span>           =&gt; <span class="tk">true</span>,
+        <span class="ts">'edit_others_posts'</span>    =&gt; <span class="tk">true</span>,
+        <span class="ts">'edit_published_posts'</span> =&gt; <span class="tk">true</span>,
+    ] );
+    <span class="tb">get_role</span>( <span class="ts">'contributor'</span> )-&gt;<span class="tb">add_cap</span>( <span class="ts">'upload_files'</span> );          <span class="tc">// stajyorlar rasm yuklasin</span>
+    <span class="tb">get_role</span>( <span class="ts">'editor'</span> )-&gt;<span class="tb">add_cap</span>( <span class="ts">'edit_theme_options'</span> );         <span class="tc">// muharrir menyularni boshqarsin</span>
+    <span class="tb">get_role</span>( <span class="ts">'author'</span> )-&gt;<span class="tb">remove_cap</span>( <span class="ts">'delete_published_posts'</span> ); <span class="tc">// nashr qilingan yangilik o‘chirilmasin</span>
+} );
+
+<span class="tb">register_deactivation_hook</span>( <span class="tk">__FILE__</span>, <span class="tk">function</span> () {
+    <span class="tb">remove_role</span>( <span class="ts">'seo_manager'</span>);
+    <span class="tb">get_role</span>( <span class="ts">'contributor'</span> )-&gt;<span class="tb">remove_cap</span>( <span class="ts">'upload_files'</span> );
+    <span class="tb">get_role</span>( <span class="ts">'editor'</span> )-&gt;<span class="tb">remove_cap</span>( <span class="ts">'edit_theme_options'</span> );
+    <span class="tb">get_role</span>( <span class="ts">'author'</span> )-&gt;<span class="tb">add_cap</span>( <span class="ts">'delete_published_posts'</span> );
+} );</pre>
+  <div class="callout warn"><span class="ct">Diqqat</span><p><code>remove_role()</code> qilinganda shu roldagi foydalanuvchilar <b>rolsiz</b> qoladi va admin panelga kira olmaydi. Haqiqiy loyihada o‘chirishdan oldin ularni boshqa rolga o‘tkazing. Mahalliy o‘quv saytida esa plaginni o‘chirib-yoqib, kod ishlashini bemalol sinang.</p></div>
+  <p>Endi xuddi shu natijani <b>WP-CLI</b> bilan. LocalWP’da sayt nomi ustida o‘ng tugma → <b>Open site shell</b> (XAMPP’da WP-CLI alohida o‘rnatiladi):</p>
+  <div class="term"><pre>$ wp role list --fields=name,role
+$ wp role create seo_manager "SEO menejer"
+Success: Role with key 'seo_manager' created.
+$ wp cap add seo_manager read edit_posts edit_others_posts edit_published_posts
+$ wp cap add contributor upload_files
+$ wp cap add editor edit_theme_options
+$ wp cap remove author delete_published_posts
+$ wp user set-role sardor seo_manager
+$ wp user set-role bekzod contributor
+$ wp cap list seo_manager
+read
+edit_posts
+edit_others_posts
+edit_published_posts
+$ wp user list --fields=user_login,roles</pre></div>
+  <div class="callout tip"><span class="ct">Maslahat</span><p><code>wp role reset author</code> buyrug‘i standart rolni WordPress’ning asl imkoniyatlariga qaytaradi — tajriba paytida «buzib qo‘ysangiz» qutqaradi. <code>wp role reset --all</code> esa barcha standart rollarni tiklaydi.</p></div>
+
+  <h3>Simulyator: «User Role Editor» ustaxonasi</h3>
+  <p>Brauzerdagi bu simulyator haqiqiy plaginga o‘xshaydi: chapda rol tanlanadi va uning imkoniyatlari belgilanadi, o‘ngda foydalanuvchilarga rol beriladi, pastda har bir harakatning <b>PHP va WP-CLI ekvivalenti</b> yoziladi. Mustaqil topshiriqlar 1–7 shu yerda avtomatik tekshiriladi. Boshlang‘ich holat ataylab «chalkash»: Malika administrator, Bekzod obunachi, Sardor muallif.</p>
+
+  <div class="card" id="a11-ure">
+    <style>
+      #a11-ure{padding:0;overflow:hidden}
+      #a11-ure .a11-top{background:#1d2327;color:#f0f0f1;padding:8px 14px;font:600 13px var(--f-body)}
+      #a11-ure .a11-top b{color:#72aee6}
+      #a11-ure .a11-g{display:grid;grid-template-columns:1.2fr 1fr;gap:0}
+      @media (max-width:820px){#a11-ure .a11-g{grid-template-columns:1fr}}
+      #a11-ure .a11-l{padding:12px 14px;border-right:1px solid var(--line)}
+      #a11-ure .a11-r{padding:12px 14px}
+      #a11-ure select,#a11-ure input[type=text]{font:inherit;font-size:.86rem;padding:5px 7px;border-radius:7px;border:1px solid var(--line-2);background:var(--surface);color:var(--text)}
+      #a11-ure .a11-caps{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;margin-top:8px;max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:8px}
+      @media (max-width:520px){#a11-ure .a11-caps{grid-template-columns:1fr}}
+      #a11-ure .a11-caps h6{grid-column:1/-1;margin:6px 0 2px;font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+      #a11-ure .a11-caps label{font:.78rem var(--f-mono);display:flex;gap:5px;align-items:center}
+      #a11-ure .a11-new{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+      #a11-ure table{width:100%;border-collapse:collapse;font-size:.85rem}
+      #a11-ure td,#a11-ure th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
+      #a11-ure .a11-log{font-family:var(--f-mono);font-size:.74rem;background:var(--code-bg);color:#cbd5e1;padding:8px 12px;max-height:150px;overflow:auto;white-space:pre-wrap;border-top:1px solid var(--line)}
+      #a11-ure .a11-log .c{color:#94A3B8}
+      #a11-ure .a11-mis{padding:12px 14px;border-top:1px solid var(--line);background:var(--surface-2)}
+      #a11-ure .a11-mis li{margin:3px 0}
+      #a11-ure .a11-mis li.done{color:var(--ok)}#a11-ure .a11-mis li.done:before{content:"✓ ";font-weight:700}
+      #a11-ure .a11-sc{font:700 1rem var(--f-mono);color:var(--accent)}
+      #a11-ure .a11-msg{font-size:.82rem;margin-top:6px;min-height:1.2em}
+    </style>
+    <div class="a11-top">▦ Andijon Yangiliklari › Users › <b>User Role Editor</b> (simulyator)</div>
+    <div class="a11-g">
+      <div class="a11-l">
+        <div class="row" style="gap:6px;flex-wrap:wrap"><b style="font-size:.88rem">Rol:</b> <select class="a11-role" aria-label="rol"></select> <span class="a11-cnt" style="font-size:.8rem;color:var(--muted)"></span></div>
+        <div class="a11-caps"></div>
+        <div class="a11-new">
+          <input type="text" class="a11-slug" placeholder="slug: seo_manager" aria-label="rol slug" style="width:150px">
+          <input type="text" class="a11-name" placeholder="Nomi: SEO menejer" aria-label="rol nomi" style="width:140px">
+          <select class="a11-copy" aria-label="nusxa olish"></select>
+          <button type="button" class="btn sm primary a11-add">Rol qo‘shish</button>
+          <button type="button" class="btn sm a11-del">Rolni o‘chirish</button>
+        </div>
+        <div class="a11-msg"></div>
+      </div>
+      <div class="a11-r">
+        <b style="font-size:.88rem">Foydalanuvchilar</b>
+        <div class="table-wrap"><table><thead><tr><th>Login</th><th>Lavozim</th><th>Rol</th></tr></thead><tbody class="a11-users"></tbody></table></div>
+        <div style="margin-top:10px"><b style="font-size:.85rem">Tekshirish: foydalanuvchi + imkoniyat</b><br>
+          <select class="a11-tu" aria-label="foydalanuvchi"></select> <select class="a11-tc" aria-label="imkoniyat"></select>
+          <div class="a11-tr" style="font-family:var(--f-mono);font-size:.82rem;margin-top:4px"></div></div>
+      </div>
+    </div>
+    <div class="a11-log"><span class="c">// Harakatlar jurnali: PHP va WP-CLI ekvivalentlari shu yerda paydo bo‘ladi</span></div>
+    <div class="a11-mis"><b>:ik-maqsad: Mustaqil topshiriqlar 1–7</b> <span class="a11-sc"></span><ol class="a11-ml" style="margin:4px 0 0"></ol>
+      <button type="button" class="btn sm a11-reset" style="margin-top:6px">↺ Boshlang‘ich holat</button></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a11-ure'); if(!w) return;
+    var G=[['Umumiy',['read']],['Maqolalar',['edit_posts','edit_others_posts','edit_published_posts','edit_private_posts','publish_posts','delete_posts','delete_others_posts','delete_published_posts','delete_private_posts','read_private_posts']],['Sahifalar',['edit_pages','edit_others_pages','edit_published_pages','publish_pages','delete_pages','delete_others_pages','delete_published_pages']],['Media va izohlar',['upload_files','moderate_comments','manage_categories','unfiltered_html']],['Tashqi ko‘rinish',['edit_theme_options','switch_themes','edit_themes','install_themes']],['Plaginlar',['activate_plugins','install_plugins','edit_plugins','delete_plugins']],['Foydalanuvchilar',['list_users','create_users','edit_users','delete_users','promote_users']],['Sozlamalar va tizim',['manage_options','update_core','import','export']]];
+    var ALL=[]; G.forEach(function(g){ ALL=ALL.concat(g[1]); });
+    var A=['read','upload_files','edit_posts','edit_published_posts','publish_posts','delete_posts','delete_published_posts'];
+    var E=A.concat(['edit_others_posts','edit_private_posts','delete_others_posts','delete_private_posts','read_private_posts','edit_pages','edit_others_pages','edit_published_pages','publish_pages','delete_pages','delete_others_pages','delete_published_pages','moderate_comments','manage_categories','unfiltered_html']);
+    var DEF={administrator:['Administrator',ALL.slice()],editor:['Muharrir (Editor)',E],author:['Muallif (Author)',A],contributor:['Ishtirokchi (Contributor)',['read','edit_posts','delete_posts']],subscriber:['Obunachi (Subscriber)',['read']]};
+    var USERS0=[['aziz','Sayt egasi','administrator'],['malika','Bosh muharrir','administrator'],['dilnoza','Jurnalist','author'],['bekzod','Stajyor','subscriber'],['sardor','SEO mutaxassisi','author'],['javohir','O‘quvchi','subscriber']];
+    var R,U,cur;
+    function init(){ R={}; Object.keys(DEF).forEach(function(k){ R[k]={n:DEF[k][0],c:DEF[k][1].slice()}; }); U=USERS0.map(function(u){ return u.slice(); }); cur='editor'; }
+    function q(s){ return w.querySelector(s); }
+    function log(php,cli){ var l=q('.a11-log'); l.innerHTML+='\n'+php.replace(/</g,'&lt;')+'\n<span class="c">$ '+cli.replace(/</g,'&lt;')+'</span>'; l.scrollTop=1e5; }
+    function msg(t,ok){ var m=q('.a11-msg'); m.style.color=ok?'var(--ok)':'var(--bad)'; m.textContent=t; }
+    function roleOpts(sel,val){ var h=''; Object.keys(R).forEach(function(k){ h+='<option value="'+k+'"'+(k===val?' selected':'')+'>'+R[k].n+' — '+k+'</option>'; }); sel.innerHTML=h; }
+    function drawCaps(){
+      var box=q('.a11-caps'), h='', isA=cur==='administrator';
+      G.forEach(function(g){ h+='<h6>'+g[0]+'</h6>'; g[1].forEach(function(c){ h+='<label><input type="checkbox" data-c="'+c+'"'+(R[cur].c.indexOf(c)>-1?' checked':'')+(isA?' disabled':'')+'> '+c+'</label>'; }); });
+      box.innerHTML=h;
+      q('.a11-cnt').textContent=R[cur].c.length+' ta imkoniyat'+(isA?' · administrator himoyalangan':'');
+      box.querySelectorAll('input').forEach(function(i){ i.addEventListener('change',function(){
+        var c=i.dataset.c, a=R[cur].c, k=a.indexOf(c);
+        if(i.checked&&k<0){ a.push(c); log("get_role( '"+cur+"' )->add_cap( '"+c+"' );","wp cap add "+cur+" "+c); }
+        if(!i.checked&&k>-1){ a.splice(k,1); log("get_role( '"+cur+"' )->remove_cap( '"+c+"' );","wp cap remove "+cur+" "+c); }
+        q('.a11-cnt').textContent=a.length+' ta imkoniyat'; check(); test();
+      }); });
+    }
+    function drawUsers(){
+      var tb=q('.a11-users'); tb.innerHTML='';
+      U.forEach(function(u,i){
+        var tr=document.createElement('tr'); tr.innerHTML='<td><b>'+u[0]+'</b></td><td style="font-size:.78rem;color:var(--text-2)">'+u[1]+'</td><td><select aria-label="rol"></select></td>';
+        var s=tr.querySelector('select'); roleOpts(s,u[2]); s.querySelectorAll('option').forEach(function(o){ o.textContent=R[o.value].n; });
+        s.addEventListener('change',function(){ u[2]=s.value; log("( new WP_User( "+(i+1)+" ) )->set_role( '"+s.value+"' );","wp user set-role "+u[0]+" "+s.value); check(); test(); });
+        tb.appendChild(tr);
+      });
+      var tu=q('.a11-tu'); tu.innerHTML=U.map(function(u,i){ return '<option value="'+i+'">'+u[0]+'</option>'; }).join('');
+    }
+    function test(){
+      var u=U[+q('.a11-tu').value||0], c=q('.a11-tc').value, r=R[u[2]], ok=!!r&&r.c.indexOf(c)>-1;
+      var t=q('.a11-tr'); t.style.color=ok?'var(--ok)':'var(--bad)'; t.textContent="user_can( '"+u[0]+"', '"+c+"' ) → "+(ok?'true':'false')+(r?'':' (rol yo‘q!)');
+    }
+    function has(r,c){ return !!R[r]&&R[r].c.indexOf(c)>-1; }
+    function check(){
+      var s=R.seo_manager, M=[
+        ['<code>seo_manager</code> («SEO menejer») roli yaratilgan',!!s],
+        ['seo_manager: read, edit_posts, edit_others_posts, edit_published_posts bor; publish_posts, barcha delete_* va manage_options yo‘q',!!s&&['read','edit_posts','edit_others_posts','edit_published_posts'].every(function(c){return has('seo_manager',c);})&&!['publish_posts','delete_posts','delete_others_posts','delete_published_posts','delete_private_posts','manage_options','delete_pages'].some(function(c){return has('seo_manager',c);})],
+        ['Sardor — seo_manager rolida',U[4][2]==='seo_manager'],
+        ['Bekzod — Contributor, Contributor rolida upload_files bor (lekin publish_posts yo‘q)',U[3][2]==='contributor'&&has('contributor','upload_files')&&!has('contributor','publish_posts')],
+        ['Muharrir menyularni boshqara oladi (edit_theme_options), lekin plagin faollashtira olmaydi',has('editor','edit_theme_options')&&!has('editor','activate_plugins')&&!has('editor','manage_options')],
+        ['Muallif nashr qila oladi, lekin nashr qilingan maqolasini o‘chira olmaydi',has('author','publish_posts')&&!has('author','delete_published_posts')],
+        ['Administrator faqat bitta (aziz); Malika — Muharrir; Javohir — Obunachi',U.filter(function(u){return u[2]==='administrator';}).length===1&&U[0][2]==='administrator'&&U[1][2]==='editor'&&U[5][2]==='subscriber']];
+      var ol=q('.a11-ml'), n=0; ol.innerHTML='';
+      M.forEach(function(m){ var li=document.createElement('li'); li.className=m[1]?'done':''; li.innerHTML=m[0]; ol.appendChild(li); if(m[1]) n++; });
+      q('.a11-sc').textContent=n+' / 7'+(n===7?' — tahririyat siyosati joriy qilindi! +70 XP':'');
+    }
+    function full(){ roleOpts(q('.a11-role'),cur); roleOpts(q('.a11-copy'),''); q('.a11-copy').insertAdjacentHTML('afterbegin','<option value="" selected>— nusxasiz (bo‘sh) —</option>'); drawCaps(); drawUsers(); check(); test(); }
+    q('.a11-tc').innerHTML=ALL.map(function(c){ return '<option'+(c==='publish_posts'?' selected':'')+'>'+c+'</option>'; }).join('');
+    q('.a11-tu').addEventListener('change',test); q('.a11-tc').addEventListener('change',test);
+    q('.a11-role').addEventListener('change',function(e){ cur=e.target.value; drawCaps(); });
+    q('.a11-add').addEventListener('click',function(){
+      var sl=q('.a11-slug').value.trim(), nm=q('.a11-name').value.trim()||sl, cp=q('.a11-copy').value;
+      if(!/^[a-z][a-z0-9_]{2,30}$/.test(sl)){ msg('Slug faqat kichik lotin harflari, raqam va _ dan iborat bo‘lsin (masalan, seo_manager).'); return; }
+      if(R[sl]){ msg('Bunday rol bor — add_role() hech narsa qilmaydi. Imkoniyatlarni katakchalar bilan o‘zgartiring.'); return; }
+      R[sl]={n:nm,c:cp?R[cp].c.slice():['read']}; cur=sl;
+      log("add_role( '"+sl+"', '"+nm+"', "+(cp?"get_role( '"+cp+"' )->capabilities":"[ 'read' => true ]")+" );","wp role create "+sl+' "'+nm+'"'+(cp?' --clone='+cp:''));
+      msg('Rol yaratildi: '+nm+(cp?' ('+cp+' nusxasi — ortiqchasini olib tashlang!)':''),true); full();
+    });
+    q('.a11-del').addEventListener('click',function(){
+      if(DEF[cur]){ msg('Standart rollarni o‘chirmang — keyinchalik muammo chiqaradi (simulyatorda taqiqlangan).'); return; }
+      var n=U.filter(function(u){ return u[2]===cur; }); if(n.length){ msg('Avval '+n.map(function(u){return u[0];}).join(', ')+' ni boshqa rolga o‘tkazing — aks holda ular rolsiz qoladi.'); return; }
+      log("remove_role( '"+cur+"' );","wp role delete "+cur); delete R[cur]; cur='editor'; msg('Rol o‘chirildi.',true); full();
+    });
+    q('.a11-reset').addEventListener('click',function(){ init(); q('.a11-log').innerHTML='<span class="c">// Boshlang‘ich holat tiklandi ( $ wp role reset --all )</span>'; msg('',true); full(); });
+    init(); full();
+  })();
+  </script>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"Ishtirokchi + upload_files","task":"<p>Simulyatorda Contributor’ga <code>upload_files</code> qo‘shing. Bekzod endi maqola yozib, rasm qo‘shadi.</p>","predict":{"q":"Bekzod maqolani o‘zi nashr qila oladimi?","o":["Ha, rasm yuklash nashrni ham ochadi","Yo‘q — «Ko‘rib chiqishga yuborish» (Submit for Review) tugmasi chiqadi","Faqat sahifalarni nashr qiladi","Maqola avtomatik nashr bo‘ladi"],"a":1},"result":"Yo‘q. Tugma «Submit for Review».","why":"Nashr uchun <code>publish_posts</code> kerak; <code>upload_files</code> faqat Media’ni ochadi.","more":"Tekshirish vidjetida: bekzod + publish_posts → false."},
+   {"t":"Muallifdan edit_posts olib tashlandi","task":"<p>Author rolidan <code>edit_posts</code> ni olib tashlang (keyin qaytaring!).</p>","predict":{"q":"Dilnoza admin panelda «Posts» menyusini ko‘radimi?","o":["Ha, publish_posts bor-ku","Yo‘q — Posts menyusi edit_posts’ga bog‘langan","Ko‘radi, lekin bo‘sh","Faqat «Add New» qoladi"],"a":1},"result":"Posts menyusi yo‘qoladi.","why":"Menyu bandlari imkoniyatga bog‘langan: Posts — <code>edit_posts</code>. Boshqa imkoniyatlar bor bo‘lsa ham, kirish nuqtasi yopiladi.","more":"Shuning uchun rolni noldan qurganda <code>read</code> va asosiy <code>edit_*</code> ni unutmang."},
+   {"t":"add_role() qayta chaqirildi","task":"<p>Plagin kodida <code>seo_manager</code> ga <code>moderate_comments</code> qo‘shib, <code>add_role()</code> massiviga yozdingiz va sahifani yangiladingiz (plagin allaqachon faol).</p>","predict":{"q":"SEO menejerda moderate_comments paydo bo‘ladimi?","o":["Ha, darhol","Yo‘q — rol mavjud, add_role() uni o‘zgartirmaydi","Faqat administratorlar uchun","Sayt xato beradi"],"a":1},"result":"Yo‘q.","why":"Faollashtirish hook’i qayta ishga tushmadi, ishga tushsa ham add_role() mavjud rolni yangilamaydi.","more":"Yechim: <code>get_role('seo_manager')-&gt;add_cap('moderate_comments')</code> yoki plaginni o‘chirib-yoqish (deactivation’da remove_role bo‘lsa)."},
+   {"t":"Rol o‘chirilgan foydalanuvchi","task":"<p>Sardor <code>seo_manager</code> rolida. Siz Members’da shu rolni o‘chirdingiz.</p>","predict":{"q":"Sardor bilan nima bo‘ladi?","o":["Avtomatik Subscriber bo‘ladi","Rolsiz qoladi — admin panelga kira olmaydi","Administrator bo‘lib qoladi","Hisobi o‘chiriladi"],"a":1},"result":"Rolsiz qoladi («No role for this site»).","why":"wp_usermeta’da <code>wp_capabilities</code> mavjud bo‘lmagan rolga ishora qiladi — imkoniyatlar bo‘sh.","more":"Ba’zi plaginlar o‘chirishda «foydalanuvchilarni qaysi rolga o‘tkazay?» deb so‘raydi — har doim shunday qiling."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">1–7 topshiriqlar yuqoridagi simulyatorda avtomatik tekshiriladi — ularni bajarib, keyin <b>aynan shu o‘zgarishlarni o‘z saytingizda</b> takrorlang. Quyida 8–11: rollar bazada qanday saqlanishini SQL bilan tekshirasiz va huquqlarni hisoblash mantiqini Python’da yozasiz.</p>
+
+  <div class="w-sql" data-title="8. Har bir rolda nechta foydalanuvchi?" data-desc="wp_usermeta dagi wp_capabilities qatorlaridan rol nomini CASE bilan aniqlab (administrator, editor, author, contributor, subscriber, seo_manager; boshqasi — 'rolsiz'), rol bo‘yicha guruhlang. Ustunlar: rol, soni. Tartib: soni kamayish, keyin rol bo‘yicha.">
+  <script type="text/plain" class="baza">
+CREATE TABLE wp_users (ID INTEGER PRIMARY KEY, user_login TEXT, user_email TEXT);
+INSERT INTO wp_users VALUES (1,'aziz','aziz@example.test'),(2,'malika','malika@example.test'),(3,'dilnoza','dilnoza@example.test'),(4,'bekzod','bekzod@example.test'),(5,'sardor','sardor@example.test'),(6,'javohir','javohir@example.test'),(7,'nodira','nodira@example.test'),(8,'umid','umid@example.test'),(9,'eski_stajyor','eski@example.test');
+CREATE TABLE wp_usermeta (umeta_id INTEGER PRIMARY KEY, user_id INTEGER, meta_key TEXT, meta_value TEXT);
+INSERT INTO wp_usermeta (user_id, meta_key, meta_value) VALUES
+(1,'wp_capabilities','a:1:{s:13:"administrator";b:1;}'),
+(2,'wp_capabilities','a:1:{s:6:"editor";b:1;}'),
+(3,'wp_capabilities','a:1:{s:6:"author";b:1;}'),
+(4,'wp_capabilities','a:1:{s:11:"contributor";b:1;}'),
+(5,'wp_capabilities','a:1:{s:11:"seo_manager";b:1;}'),
+(6,'wp_capabilities','a:1:{s:10:"subscriber";b:1;}'),
+(7,'wp_capabilities','a:1:{s:6:"author";b:1;}'),
+(8,'wp_capabilities','a:1:{s:10:"subscriber";b:1;}'),
+(9,'wp_capabilities','a:0:{}'),
+(3,'nickname','Dilnoza'),(1,'wp_user_level','10');
+  </script>
+  <script type="text/plain" class="kod">
+SELECT
+  CASE
+    WHEN meta_value LIKE '%"administrator"%' THEN 'administrator'
+    -- qolgan rollarni qo‘shing
+    ELSE 'rolsiz'
+  END AS rol,
+  COUNT(*) AS soni
+FROM wp_usermeta
+WHERE meta_key = 'wp_capabilities'
+GROUP BY rol
+ORDER BY soni DESC, rol;
+  </script>
+  <script type="text/plain" class="yechim">
+SELECT
+  CASE
+    WHEN meta_value LIKE '%"administrator"%' THEN 'administrator'
+    WHEN meta_value LIKE '%"editor"%' THEN 'editor'
+    WHEN meta_value LIKE '%"author"%' THEN 'author'
+    WHEN meta_value LIKE '%"contributor"%' THEN 'contributor'
+    WHEN meta_value LIKE '%"subscriber"%' THEN 'subscriber'
+    WHEN meta_value LIKE '%"seo_manager"%' THEN 'seo_manager'
+    ELSE 'rolsiz'
+  END AS rol,
+  COUNT(*) AS soni
+FROM wp_usermeta
+WHERE meta_key = 'wp_capabilities'
+GROUP BY rol
+ORDER BY soni DESC, rol;
+  </script></div>
+
+  <div class="w-sql" data-title="9. Rolsiz va «yetim» hisoblarni toping" data-desc="Ikki xil muammoli hisobni toping: (a) wp_capabilities qiymati 'a:0:{}' bo‘lganlar, (b) wp_capabilities qatori umuman yo‘q bo‘lganlar. user_login ni alifbo tartibida chiqaring. Maslahat: LEFT JOIN … AND m.meta_key = 'wp_capabilities'.">
+  <script type="text/plain" class="baza">
+CREATE TABLE wp_users (ID INTEGER PRIMARY KEY, user_login TEXT, user_email TEXT);
+INSERT INTO wp_users VALUES (1,'aziz','aziz@example.test'),(2,'malika','malika@example.test'),(3,'dilnoza','dilnoza@example.test'),(4,'bekzod','bekzod@example.test'),(9,'eski_stajyor','eski@example.test'),(10,'test_user','test@example.test');
+CREATE TABLE wp_usermeta (umeta_id INTEGER PRIMARY KEY, user_id INTEGER, meta_key TEXT, meta_value TEXT);
+INSERT INTO wp_usermeta (user_id, meta_key, meta_value) VALUES
+(1,'wp_capabilities','a:1:{s:13:"administrator";b:1;}'),
+(2,'wp_capabilities','a:1:{s:6:"editor";b:1;}'),
+(3,'wp_capabilities','a:1:{s:6:"author";b:1;}'),
+(4,'wp_capabilities','a:1:{s:11:"contributor";b:1;}'),
+(9,'wp_capabilities','a:0:{}'),
+(10,'nickname','test');
+  </script>
+  <script type="text/plain" class="kod">
+SELECT u.user_login
+FROM wp_users u
+LEFT JOIN wp_usermeta m
+  ON m.user_id = u.ID AND m.meta_key = 'wp_capabilities'
+-- WHERE shartini yozing
+ORDER BY u.user_login;
+  </script>
+  <script type="text/plain" class="yechim">
+SELECT u.user_login
+FROM wp_users u
+LEFT JOIN wp_usermeta m
+  ON m.user_id = u.ID AND m.meta_key = 'wp_capabilities'
+WHERE m.meta_value = 'a:0:{}' OR m.umeta_id IS NULL
+ORDER BY u.user_login;
+  </script></div>
+
+  <div class="w-sql" data-title="10. Bekzodni ishtirokchi qiling (bazada)" data-tekshir="SELECT user_id, meta_key, meta_value FROM wp_usermeta WHERE user_id = 4 ORDER BY meta_key" data-desc="Bekzod (ID 4) hozir obunachi. Uning wp_capabilities qiymatini contributor’ga (a:1:{s:11:&quot;contributor&quot;;b:1;}) va wp_user_level ni 1 ga o‘zgartiring. Faqat uning qatorlari o‘zgarsin.">
+  <script type="text/plain" class="baza">
+CREATE TABLE wp_usermeta (umeta_id INTEGER PRIMARY KEY, user_id INTEGER, meta_key TEXT, meta_value TEXT);
+INSERT INTO wp_usermeta (user_id, meta_key, meta_value) VALUES
+(3,'wp_capabilities','a:1:{s:6:"author";b:1;}'),(3,'wp_user_level','2'),
+(4,'wp_capabilities','a:1:{s:10:"subscriber";b:1;}'),(4,'wp_user_level','0'),(4,'nickname','Bekzod'),
+(6,'wp_capabilities','a:1:{s:10:"subscriber";b:1;}'),(6,'wp_user_level','0');
+  </script>
+  <script type="text/plain" class="kod">
+UPDATE wp_usermeta
+SET meta_value = 'a:1:{s:11:"contributor";b:1;}'
+WHERE meta_key = 'wp_capabilities';
+SELECT * FROM wp_usermeta ORDER BY user_id, meta_key;
+  </script>
+  <script type="text/plain" class="yechim">
+UPDATE wp_usermeta
+SET meta_value = 'a:1:{s:11:"contributor";b:1;}'
+WHERE user_id = 4 AND meta_key = 'wp_capabilities';
+UPDATE wp_usermeta
+SET meta_value = '1'
+WHERE user_id = 4 AND meta_key = 'wp_user_level';
+SELECT * FROM wp_usermeta ORDER BY user_id, meta_key;
+  </script></div>
+  <div class="callout warn"><span class="ct">Boshlang‘ich so‘rovdagi tuzoq</span><p>Boshlang‘ich koddagi <code>UPDATE</code> da <code>user_id</code> sharti yo‘q — u <b>hammani</b> ishtirokchi qilib qo‘yadi, shu jumladan administratorni ham! Real saytda bunday xato bilan administrator admin panelga kira olmay qoladi. Shuning uchun: avval <code>SELECT … WHERE …</code> bilan qaysi qatorlar o‘zgarishini ko‘ring, zaxira oling, keyin <code>UPDATE</code>. Va iloji bo‘lsa — <code>wp user set-role</code>.</p></div>
+
+  <div class="w-py" data-title="11. Bir nechta rol + shaxsiy imkoniyatlar" data-stdin="author,seo_manager\n-edit_others_posts\nedit_others_posts" data-desc="1-qator: foydalanuvchi rollari (vergul bilan). 2-qator: shaxsiy o‘zgarishlar, bo‘sh joy bilan ajratilgan: +cap — qo‘shish, -cap — taqiqlash (bo‘sh bo‘lishi mumkin). 3-qator: tekshiriladigan imkoniyat. Avval rollar imkoniyatlari birlashtiriladi, keyin shaxsiy o‘zgarishlar qo‘llanadi (taqiq ham ustun). Natija: «ha» yoki «yo‘q».">
+  <script type="text/plain" class="kod">
+AUTHOR = {"read", "upload_files", "edit_posts", "edit_published_posts", "publish_posts",
+          "delete_posts", "delete_published_posts"}
+ROLLAR = {
+    "subscriber": {"read"},
+    "contributor": {"read", "edit_posts", "delete_posts"},
+    "author": AUTHOR,
+    "editor": AUTHOR | {"edit_others_posts", "delete_others_posts", "moderate_comments"},
+    "seo_manager": {"read", "edit_posts", "edit_others_posts", "edit_published_posts"},
+}
+rollar = input().split(",")
+ozgarish = input().split()
+cap = input()
+# 1) rollar imkoniyatlarini birlashtiring (to‘plamlar birlashmasi)
+# 2) +cap va -cap ni qo‘llang
+# 3) natijani chiqaring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"contributor\n+upload_files\nupload_files","out":"ha","nom":"shaxsiy +upload_files"},{"in":"author\n-delete_published_posts\ndelete_published_posts","out":"yo‘q","nom":"shaxsiy taqiq"},{"in":"author,seo_manager\n\nedit_others_posts","out":"ha","nom":"ikki rol birlashmasi"},{"in":"author,seo_manager\n-edit_others_posts\nedit_others_posts","out":"yo‘q","nom":"taqiq roldan ustun"},{"in":"subscriber\n\nedit_posts","out":"yo‘q"},{"in":"contributor,subscriber\n+publish_posts -edit_posts\npublish_posts","out":"ha"}]</script>
+  <script type="text/plain" class="yechim">
+AUTHOR = {"read", "upload_files", "edit_posts", "edit_published_posts", "publish_posts",
+          "delete_posts", "delete_published_posts"}
+ROLLAR = {
+    "subscriber": {"read"},
+    "contributor": {"read", "edit_posts", "delete_posts"},
+    "author": AUTHOR,
+    "editor": AUTHOR | {"edit_others_posts", "delete_others_posts", "moderate_comments"},
+    "seo_manager": {"read", "edit_posts", "edit_others_posts", "edit_published_posts"},
+}
+rollar = input().split(",")
+ozgarish = input().split()
+cap = input()
+caps = set()
+for r in rollar:
+    caps |= ROLLAR.get(r.strip(), set())
+for o in ozgarish:
+    if o.startswith("+"):
+        caps.add(o[1:])
+    elif o.startswith("-"):
+        caps.discard(o[1:])
+print("ha" if cap in caps else "yo‘q")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Yangi rolni «Editor nusxasi» qilib, ortiqchasini olib tashlamaslik</td><td>SEO menejer maqola o‘chiradi va sahifalarni nashr qiladi</td><td>Nusxadan keyin har bir <code>delete_*</code>, <code>publish_*</code> ni tekshirib chiqing</td></tr>
+    <tr><td>Rol slug’ida bo‘sh joy yoki kirill harflari</td><td>Kodda va WP-CLI’da murojaat qilish qiyin, xatolar</td><td><code>seo_manager</code> — kichik lotin harflari va <code>_</code></td></tr>
+    <tr><td>Administrator rolini tahrirlash</td><td>O‘zingizni Settings yoki Users’dan «qulflab» qo‘yish</td><td>Administratorga tegmang; zarur bo‘lsa <code>wp role reset administrator</code></td></tr>
+    <tr><td>Rolni o‘chirishdan oldin foydalanuvchilarni ko‘chirmaslik</td><td>Rolsiz hisoblar, kira olmaydigan xodimlar</td><td>Avval boshqa rolga o‘tkazish, keyin o‘chirish</td></tr>
+    <tr><td>Bazada <code>wp_capabilities</code> ni qo‘lda yozishda uzunlikni xato berish (<code>s:10:"contributor"</code>)</td><td>Serializatsiya buziladi — foydalanuvchi rolsiz ko‘rinadi</td><td><code>s:11</code> — satr uzunligi aniq bo‘lsin; yaxshisi WP-CLI yoki admin panel</td></tr>
+    <tr><td>Ikki rol-plaginini (Members va User Role Editor) birga ishlatish</td><td>Sozlamalar chalkashadi</td><td>Bittasini tanlang</td></tr>
+    <tr><td>Tekshirmasdan topshirish</td><td>«Menyu chiqmayapti» kabi kutilmagan muammolar</td><td>User Switching yoki inkognito oynada har bir rolni sinash</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: meta imkoniyatlar hakami</h3>
+    <p>WordPress <code>current_user_can( 'edit_post', $id )</code> ni qanday hal qilishini o‘zingiz yozasiz. Bitta qatorda to‘rt so‘z kiritiladi: <b>rol</b>, <b>amal</b> (<code>edit_post</code>, <code>delete_post</code>, <code>publish_post</code>), <b>egasi</b> (<code>o‘zi</code> yoki <code>boshqa</code>) va <b>holat</b> (<code>draft</code> yoki <code>publish</code>). <span class="xp">+80 XP</span></p>
+    <ul>
+      <li><code>edit_post</code>/<code>delete_post</code>: kerak — <code>edit_posts</code> (yoki <code>delete_posts</code>); boshqaniki bo‘lsa + <code>*_others_posts</code>; nashr qilingan bo‘lsa + <code>*_published_posts</code> (shu tartibda).</li>
+      <li><code>publish_post</code>: faqat <code>publish_posts</code>.</li>
+      <li>Hammasi bor bo‘lsa — <code>ha</code>; yo‘q bo‘lsa — <code>yo‘q: </code> va yetishmayotganlar vergul bilan (tartib saqlansin); noma’lum rol — <code>rol topilmadi</code>.</li>
+    </ul>
+    <div class="w-py" data-title="Meta imkoniyatlar hakami" data-stdin="seo_manager delete_post boshqa publish" data-rows="16">
+    <script type="text/plain" class="kod">
+AUTHOR = {"read", "upload_files", "edit_posts", "edit_published_posts", "publish_posts",
+          "delete_posts", "delete_published_posts"}
+ROLLAR = {
+    "subscriber": {"read"},
+    "contributor": {"read", "edit_posts", "delete_posts"},
+    "author": AUTHOR,
+    "editor": AUTHOR | {"edit_others_posts", "delete_others_posts", "moderate_comments"},
+    "seo_manager": {"read", "edit_posts", "edit_others_posts", "edit_published_posts"},
+}
+
+def kerak(amal, egasi, holat):
+    # kerakli primitiv imkoniyatlar ro‘yxatini qaytaring
+    return []
+
+rol, amal, egasi, holat = input().split()
+# hakam mantiqini yozing
+    </script>
+    <script type="application/json" class="testlar">[{"in":"author edit_post o‘zi publish","out":"ha","nom":"muallif o‘z nashrini tahrirlaydi"},{"in":"author edit_post boshqa draft","out":"yo‘q: edit_others_posts"},{"in":"contributor edit_post o‘zi publish","out":"yo‘q: edit_published_posts","nom":"stajyor nashr qilinganni tahrirlay olmaydi"},{"in":"contributor delete_post o‘zi draft","out":"ha"},{"in":"seo_manager edit_post boshqa publish","out":"ha","nom":"SEO menejer — asosiy vazifa"},{"in":"seo_manager delete_post boshqa publish","out":"yo‘q: delete_posts, delete_others_posts, delete_published_posts"},{"in":"seo_manager publish_post o‘zi draft","out":"yo‘q: publish_posts"},{"in":"editor delete_post boshqa publish","out":"ha"},{"in":"admin edit_post o‘zi draft","out":"rol topilmadi"}]</script>
+    <script type="text/plain" class="yechim">
+AUTHOR = {"read", "upload_files", "edit_posts", "edit_published_posts", "publish_posts",
+          "delete_posts", "delete_published_posts"}
+ROLLAR = {
+    "subscriber": {"read"},
+    "contributor": {"read", "edit_posts", "delete_posts"},
+    "author": AUTHOR,
+    "editor": AUTHOR | {"edit_others_posts", "delete_others_posts", "moderate_comments"},
+    "seo_manager": {"read", "edit_posts", "edit_others_posts", "edit_published_posts"},
+}
+
+def kerak(amal, egasi, holat):
+    if amal == "publish_post":
+        return ["publish_posts"]
+    asos = amal.split("_")[0]          # edit yoki delete
+    r = [asos + "_posts"]
+    if egasi == "boshqa":
+        r.append(asos + "_others_posts")
+    if holat == "publish":
+        r.append(asos + "_published_posts")
+    return r
+
+rol, amal, egasi, holat = input().split()
+if rol not in ROLLAR:
+    print("rol topilmadi")
+else:
+    yoq = [c for c in kerak(amal, egasi, holat) if c not in ROLLAR[rol]]
+    if yoq:
+        print("yo‘q:", ", ".join(yoq))
+    else:
+        print("ha")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Yangi rolni kod bilan yaratishning eng to‘g‘ri joyi?","o":["<code>register_activation_hook</code> ichida <code>add_role()</code>","Har sahifada <code>init</code> ichida <code>add_role()</code>","<code>wp-config.php</code> ga yozish","<code>header.php</code> shabloni ichida"],"a":0,"e":"Rol bazaga yoziladi — faollashtirishda bir marta."},
+   {"q":"Contributor rasm yuklay olishi uchun nima qilinadi?","o":["<code>get_role( 'contributor' )-&gt;add_cap( 'upload_files' )</code>","Unga Author roli beriladi","<code>publish_posts</code> qo‘shiladi","Media papkasiga 777 huquq beriladi"],"a":0,"e":"Faqat kerakli bitta imkoniyat qo‘shiladi — nashr huquqi bermasdan."},
+   {"q":"WP-CLI’da rolga imkoniyat qo‘shuvchi buyruq?","o":["<code>wp cap add editor edit_theme_options</code>","<code>wp role add-cap editor</code>","<code>wp user cap editor</code>","<code>wp option update editor</code>"],"a":0,"e":"wp cap add &lt;rol&gt; &lt;imkoniyat&gt;..."},
+   {"q":"<code>a:1:{s:11:\"contributor\";b:1;}</code> dagi 11 nimani bildiradi?","o":["«contributor» satrining uzunligini","Foydalanuvchi ID’sini","Rol darajasini (user_level)","Imkoniyatlar sonini"],"a":0,"e":"PHP serializatsiyasida s:N — N belgili satr."},
+   {"q":"Rolni o‘chirishdan oldin nima qilish kerak?","o":["Shu roldagi foydalanuvchilarni boshqa rolga o‘tkazish","Saytni o‘chirib qo‘yish","Barcha plaginlarni o‘chirish","Hech narsa — WordPress o‘zi hal qiladi"],"a":0,"e":"Aks holda ular rolsiz qoladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>WordPress’da yangi rolni qanday usullar bilan yaratish mumkin?</summary><p>Plagin orqali (Members, User Role Editor), PHP kodda <code>add_role()</code> (faollashtirish hook’ida) va WP-CLI’da <code>wp role create</code>.</p></details>
+    <details class="qa"><summary>Rolni klonlashning afzalligi va xavfi nimada?</summary><p>Afzalligi — tez, kerakli imkoniyatlarning ko‘pi tayyor. Xavfi — ortiqcha imkoniyatlar (masalan, delete_*) ham ko‘chadi; ularni qo‘lda olib tashlash kerak.</p></details>
+    <details class="qa"><summary>add_cap() va remove_cap() natijasi qayerda saqlanadi va qachon chaqirilishi kerak?</summary><p>Bazada, <code>wp_options</code> jadvalidagi <code>wp_user_roles</code> yozuvida. Bir marta — faollashtirish/yangilash paytida; har sahifa yuklanishida emas.</p></details>
+    <details class="qa"><summary>Foydalanuvchining roli bazada qayerda va qanday ko‘rinishda saqlanadi?</summary><p><code>wp_usermeta</code> jadvalida, <code>meta_key = 'wp_capabilities'</code>, qiymati PHP-serializatsiya qilingan massiv: <code>a:1:{s:6:"editor";b:1;}</code>.</p></details>
+    <details class="qa"><summary>Har bir rolning admin panelini qanday tekshirasiz?</summary><p>User Switching plagini bilan «Switch To» orqali yoki inkognito oynada o‘sha foydalanuvchi bilan kirib.</p></details>
+    <details class="qa"><summary>Foydalanuvchida ikkita rol bo‘lsa, uning imkoniyatlari qanday aniqlanadi?</summary><p>Rollar imkoniyatlari birlashtiriladi; ustiga foydalanuvchiga shaxsan berilgan yoki taqiqlangan imkoniyatlar qo‘llanadi.</p></details>
+    <details class="qa"><summary><code>wp role reset</code> buyrug‘i nima uchun kerak?</summary><p>Standart rolni WordPress’ning asl imkoniyatlariga qaytaradi — noto‘g‘ri tahrir qilingan rolni tiklash uchun.</p></details>
+    <details class="qa"><summary>SEO menejer roli uchun qaysi imkoniyatlar kerak va qaysilari kerak emas? Asoslang.</summary><p>Kerak: <code>read</code>, <code>edit_posts</code>, <code>edit_others_posts</code>, <code>edit_published_posts</code> (sarlavha, tavsif, slug’ni tuzatish). Kerak emas: <code>publish_posts</code>, <code>delete_*</code>, <code>manage_options</code>, plaginlar — vazifasiga aloqasi yo‘q, eng kam imtiyoz tamoyili.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Foydalanuvchi rollari va ruxsatlarini boshqarish tizimini o‘rganish»</b> (6 soat).</p>
+  <p>Variantingizdagi tashkilot uchun mahalliy WordPress’da <b>to‘liq rollar tizimini</b> joriy qiling: rollar matritsasi (jadval), kamida 2 ta maxsus rol (PHP plagin ko‘rinishida, faollashtirish/o‘chirish hook’lari bilan), har bir rol uchun test foydalanuvchi va ularning admin menyusi ekran rasmlari, hamda WP-CLI buyruqlari ro‘yxati (<code>wp role list</code>, <code>wp cap list …</code>, <code>wp user list --fields=user_login,roles</code>).</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Yangiliklar portali: «SEO menejer» va «Fotomuxbir» (faqat media yuklaydi va o‘z qoralamasini yozadi) rollari.",
+   "Universitet fakulteti: «Kafedra muharriri» (sahifalarni tahrirlaydi, o‘chirmaydi) va «Talabalar kengashi» (faqat e’lon qoralamasi) rollari.",
+   "Onlayn do‘kon: «Kontent menejer» (mahsulot tavsiflari = postlar) va «Sharh moderatori» (moderate_comments + edit_posts) rollari.",
+   "Restoran: «Menyu menejeri» (maxsus CPT uchun imkoniyatlar nomini rejalashtiring) va «Blog muallifi» rollari.",
+   "Sayohat agentligi: «Tur menejeri» va «Gid-bloger» (nashr qiladi, rasm yuklaydi, o‘chirmaydi) rollari.",
+   "Maktab sayti: «Sinf rahbari» (o‘z sinfi e’lonlari) va «Ota-ona» (faqat yopiq — private — sahifalarni o‘qiydi: read_private_pages) rollari.",
+   "Klinika: «Shifokor-muallif» (maqolasi bosh shifokor tasdig‘idan o‘tadi) va «Registrator» (faqat sahifalarni tahrirlaydi) rollari.",
+   "IT o‘quv markazi: «Mentor» (o‘z kurs postlari) va «Metodist» (barcha kurs postlarini tahrirlaydi, o‘chirmaydi) rollari.",
+   "Sport klubi: «Matbuot kotibi» (nashr qiladi, menyularni boshqaradi) va «Fotograf» rollari.",
+   "Hokimiyat axborot xizmati: «Bo‘lim mutaxassisi» (qoralama) va «Tarjimon» (boshqalarning maqolalarini tahrirlaydi, nashr qilmaydi) rollari.",
+   "Kitob nashriyoti: «Korrektor» (barcha maqolalarni tahrirlaydi, nashr qilmaydi, o‘chirmaydi) va «Muallif-hamkor» rollari.",
+   "Startap hujjatlar portali: «Texnik yozuvchi» (sahifalarni nashr qiladi) va «Qo‘llab-quvvatlash» (izohlarni moderatsiya qiladi) rollari."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Rollar matritsasi to‘liq, eng kam imtiyoz tamoyiliga mos</td><td>1</td></tr>
+    <tr><td>Maxsus rollar PHP plaginda to‘g‘ri (activation/deactivation hook’lari bilan) yaratilgan</td><td>2</td></tr>
+    <tr><td>Har bir rol test foydalanuvchi bilan tekshirilgan (ekran rasmlari)</td><td>1</td></tr>
+    <tr><td>WP-CLI buyruqlari va natijalari ilova qilingan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Uch usul</b>Plagin (Members / User Role Editor), PHP kod (add_role), WP-CLI (wp role, wp cap).</div>
+    <div><b>Yangi rol</b>Slug — lotin va _, imkoniyatlar — eng kam yetarli to‘plam; klondan keyin ortiqchasini olib tashlang.</div>
+    <div><b>Imkoniyatni o‘zgartirish</b>get_role()-&gt;add_cap() / remove_cap() — bir marta, faollashtirishda.</div>
+    <div><b>Bazada</b>wp_options.wp_user_roles va wp_usermeta.wp_capabilities (serializatsiya, s:N uzunlik).</div>
+    <div><b>Birlashtirish</b>Bir nechta rol — imkoniyatlar birlashmasi; shaxsiy taqiq — ustun.</div>
+    <div><b>Meta imkoniyatlar</b>edit_post → edit_posts + (others) + (published): egasi va holatiga qarab.</div>
+    <div><b>Tekshiruv</b>User Switching yoki inkognito — har bir rolni o‘z ko‘zi bilan ko‘ring.</div>
+    <div><b>Keyingi qadam</b>12-laboratoriyada — SSL, login himoyasi va xavfsizlik plaginlari.</div>
+  </div>
+</section>

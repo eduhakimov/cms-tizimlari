@@ -1,0 +1,530 @@
+<!--meta
+{
+  "lead": "Uzum Market, Texnomart yoki kichik Instagram do‘koni — barchasining yuragida bir xil jarayon: <b>mahsulot → savat → to‘lov → buyurtma → yetkazish</b>. Bu darsda bu jarayonni CMS ustida qanday qurishni o‘rganasiz: WooCommerce, Magento va Easy Digital Downloads’ni solishtirasiz, brauzerdagi mini-do‘kon simulyatorida mahsulot qo‘shib, kupon, yetkazib berish va QQS bilan buyurtma rasmiylashtirasiz, PayPal/Stripe hamda Payme/Click to‘lovlari qanday ishlashini va do‘kon xavfsizligini tushunasiz.",
+  "goals": [
+    "WooCommerce, Magento va Easy Digital Downloads platformalarini vazifa, ko‘lam va narx bo‘yicha qiyoslab, loyiha uchun mosini tanlay olasiz",
+    "WooCommerce’da mahsulot turlarini (oddiy, o‘zgaruvchan, guruhlangan, tashqi, virtual/yuklab olinadigan) va ularning narx/zaxira maydonlarini farqlay olasiz",
+    "savat hisobini (chegirma narxi, kupon, yetkazib berish zonasi, soliq) qadamma-qadam bajara olasiz",
+    "PayPal, Stripe hamda mahalliy to‘lov tizimlari orqali to‘lov oqimini va buyurtma holatlarini (pending, processing, completed, refunded) tushuntira olasiz",
+    "soliq sozlamalari (narx soliq bilan/soliqsiz, soliq sinflari, stavkalar jadvali) va QQS hisobini bajara olasiz",
+    "elektron do‘kon xavfsizligi choralarini (SSL, karta ma’lumotini saqlamaslik, narxni serverda tekshirish, yangilanishlar) asoslay olasiz"
+  ],
+  "z": "Do‘konni bloklardan yig‘amiz",
+  "pyto": "Do‘kon simulyatorida bemalol tajriba qiling: mahsulot qo‘shing, kupon kiriting, to‘lovni «muvaffaqiyatsiz» qilib ko‘ring. Haqiqiy do‘konda bunday xatolar pul turadi — bu yerda esa bepul saboq."
+}
+-->
+<div class="hook"><b class="q">Nega 50 000 so‘mlik do‘ppi savatda 0 so‘m bo‘lib qoldi?</b><p>Bir dasturchi do‘kon saytida narxni yashirin maydon orqali brauzerdan serverga yuborardi. Ziyrak «xaridor» brauzer konsolida narxni 0 ga o‘zgartirdi va buyurtma o‘tib ketdi. Elektron tijorat — bu chiroyli vitrina emas, balki <b>pul, soliq va ishonch</b> bilan ishlaydigan tizim. CMS’lar aynan shuning uchun tayyor, sinalgan e-commerce modullarini taklif qiladi. Bugun ular bilan tanishamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lug‘at">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Elektron tijorat (e-commerce)","d":"Tovar va xizmatlarni internet orqali sotish: katalog, savat, to‘lov, yetkazib berish va buyurtmalarni boshqarish."},
+   {"t":"WooCommerce","d":"WordPress uchun bepul, ochiq kodli e-commerce plagini. Mahsulotlar <code>product</code> nomli kontent turi sifatida saqlanadi."},
+   {"t":"SKU (Stock Keeping Unit)","d":"Mahsulotning ombordagi noyob kodi, masalan <code>DOPPI-CHUST-01</code>. Hisob va inventarizatsiya uchun."},
+   {"t":"O‘zgaruvchan mahsulot (variable)","d":"Bir nechta variantga ega mahsulot: o‘lcham (S, M, L), rang. Har bir variantning o‘z narxi, SKU va zaxirasi bo‘lishi mumkin."},
+   {"t":"Savat (cart) va rasmiylashtirish (checkout)","d":"Savat — tanlangan mahsulotlar; checkout — manzil, yetkazib berish va to‘lov usulini kiritib, buyurtma berish bosqichi."},
+   {"t":"To‘lov shlyuzi (payment gateway)","d":"Do‘kon va bank/to‘lov tizimi o‘rtasidagi vositachi: PayPal, Stripe, Payme, Click. Karta ma’lumotini do‘kon o‘rniga u qayta ishlaydi."},
+   {"t":"Kupon","d":"Chegirma kodi: foizli, savatga qat’iy summa yoki mahsulotga qat’iy summa ko‘rinishida."},
+   {"t":"Yetkazib berish zonasi","d":"Hudud (davlat, viloyat, pochta indeksi) va unga mos usullar: qat’iy narx, bepul yetkazish, do‘kondan olib ketish."},
+   {"t":"QQS (VAT)","d":"Qo‘shilgan qiymat solig‘i. Do‘kon narxlarni soliq bilan yoki soliqsiz kiritishi va hisobni shunga qarab sozlashi kerak."},
+   {"t":"PCI DSS","d":"To‘lov kartalari ma’lumotlari xavfsizligi standarti. Karta raqamini o‘zi saqlamaydigan, shlyuzga ishonadigan do‘kon uchun talablar ancha yengil."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Platformalar" data-sub="15.1-mavzu">
+  <h2>WooCommerce, Magento, Easy Digital Downloads</h2>
+  <p class="lead-p">E-commerce uchun CMS tanlash — oyoq kiyim tanlashga o‘xshaydi: marafon uchun krossovka, to‘y uchun tufli. Kichik hunarmandchilik do‘koni, minglab mahsulotli marketpleys va faqat elektron kitob sotadigan sayt uchun turli vositalar mos keladi.</p>
+
+  <div class="grid c3">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">WooCommerce</h4><p>WordPress plagini (Automattic kompaniyasi qo‘llab-quvvatlaydi). Bepul yadro + minglab kengaytma (to‘lov, yetkazib berish, obuna). WordPress’ni biladigan har kim boshlay oladi. Kichik va o‘rta do‘konlar uchun eng ommabop tanlovlardan biri.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">Magento</h4><p>Alohida, e-commerce uchun maxsus yaratilgan PHP platforma. Bepul <b>Magento Open Source</b> va pullik <b>Adobe Commerce</b> (2018-yilda Adobe sotib olgan). Ko‘p do‘konli, ko‘p valyutali, katta katalogli korxonalar uchun; kuchli server va tajribali jamoa talab qiladi.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">Easy Digital Downloads</h4><p>WordPress plagini, faqat <b>raqamli</b> mahsulotlar uchun: elektron kitob, kurs, dastur, litsenziya kaliti, shrift. Yetkazib berish va ombor yo‘q — xarid qilgach, yuklab olish havolasi beriladi.</p></div>
+  </div>
+
+  <div class="table-wrap"><div class="cap">15.1-jadval. Uch platformaning qiyosiy tahlili</div>
+  <table><thead><tr><th>Mezon</th><th>WooCommerce</th><th>Magento</th><th>Easy Digital Downloads</th></tr></thead><tbody>
+    <tr><td>Asos</td><td>WordPress plagini</td><td>Mustaqil platforma</td><td>WordPress plagini</td></tr>
+    <tr><td>Mahsulot turi</td><td>Jismoniy + raqamli + xizmat</td><td>Jismoniy + raqamli, B2B</td><td>Faqat raqamli</td></tr>
+    <tr><td>O‘rganish qiyinligi</td><td>Past–o‘rta</td><td>Yuqori</td><td>Past</td></tr>
+    <tr><td>Server talabi</td><td>Oddiy hosting yetadi (kichik do‘kon)</td><td>VPS/bulut, Elasticsearch/OpenSearch, kesh</td><td>Oddiy hosting</td></tr>
+    <tr><td>Ko‘p do‘kon, ko‘p til, ko‘p valyuta</td><td>Kengaytmalar bilan</td><td>Yadroda kuchli</td><td>Cheklangan</td></tr>
+    <tr><td>Tipik misol</td><td>Hunarmandchilik, kiyim, kafe do‘koni</td><td>Yirik riteyl, distribyutor</td><td>Kurslar, e-kitob, plaginlar sotuvchisi</td></tr>
+  </tbody></table></div>
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p>CMS’siz yechimlar ham bor: <b>Shopify</b> (bulutli SaaS — server bilan ishlamaysiz, oylik obuna), <b>OpenCart</b> va <b>PrestaShop</b> (ochiq kodli e-commerce dvigatellari). Lekin blog, sahifalar va do‘konni <b>bitta</b> tizimda boshqarish kerak bo‘lsa, WordPress + WooCommerce juftligi juda qulay.</p></div>
+
+  <h3>Qaysi platforma mos? Maslahatchi</h3>
+  <p>Quyidagi to‘rtta savolga loyihangiz bo‘yicha javob bering — maslahatchi tavsiyani sababi bilan ko‘rsatadi.</p>
+  <div class="card" id="m15-tan">
+    <style>
+      #m15-tan .m15t-q{margin:8px 0}
+      #m15-tan .m15t-q b{display:block;margin-bottom:4px}
+      #m15-tan .m15t-o{display:flex;flex-wrap:wrap;gap:6px}
+      #m15-tan .m15t-o button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+      #m15-tan .m15t-r{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--surface-2);border-left:4px solid var(--accent)}
+    </style>
+    <h4 style="margin-top:0">:ik-kompas: Platforma tanlash maslahatchisi</h4>
+    <div class="m15t-q" data-k="tur"><b>1. Nima sotasiz?</b><div class="m15t-o"><button class="btn sm" type="button" data-v="j">Jismoniy tovarlar</button><button class="btn sm" type="button" data-v="r">Faqat raqamli (kurs, e-kitob)</button><button class="btn sm" type="button" data-v="a">Aralash</button></div></div>
+    <div class="m15t-q" data-k="hajm"><b>2. Katalog hajmi?</b><div class="m15t-o"><button class="btn sm" type="button" data-v="k">100 tagacha</button><button class="btn sm" type="button" data-v="o">100–10 000</button><button class="btn sm" type="button" data-v="y">10 000 dan ko‘p, bir necha ombor</button></div></div>
+    <div class="m15t-q" data-k="jamoa"><b>3. Jamoa?</b><div class="m15t-o"><button class="btn sm" type="button" data-v="1">Bir o‘zim / 2–3 kishi</button><button class="btn sm" type="button" data-v="d">Dasturchilar jamoasi bor</button></div></div>
+    <div class="m15t-q" data-k="blog"><b>4. Blog va kontent sahifalari ham muhimmi?</b><div class="m15t-o"><button class="btn sm" type="button" data-v="h">Ha, juda</button><button class="btn sm" type="button" data-v="y">Unchalik emas</button></div></div>
+    <div class="m15t-r">Savollarga javob bering…</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m15-tan'); if(!w) return; var A={};
+    w.querySelectorAll('.m15t-q').forEach(function(q){ q.querySelectorAll('button').forEach(function(b){ b.addEventListener('click',function(){ q.querySelectorAll('button').forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); A[q.getAttribute('data-k')]=b.getAttribute('data-v'); upd(); }); }); });
+    function upd(){
+      var r=w.querySelector('.m15t-r'); if(Object.keys(A).length<4){ r.textContent='Yana '+(4-Object.keys(A).length)+' ta savolga javob bering…'; return; }
+      var s={woo:0,mag:0,edd:0}, why=[];
+      if(A.tur==='r'){s.edd+=3; s.woo+=1; why.push('faqat raqamli tovar: ombor va yetkazib berish kerak emas');}
+      if(A.tur==='j'){s.woo+=2; s.mag+=2; why.push('jismoniy tovar: zaxira, yetkazib berish zonalari kerak');}
+      if(A.tur==='a'){s.woo+=3; s.mag+=1; why.push('aralash katalog: WooCommerce’da jismoniy, virtual va yuklab olinadigan mahsulotlar birga ishlaydi');}
+      if(A.hajm==='k'){s.woo+=2; s.edd+=2; why.push('kichik katalog oddiy hostingda ham bemalol ishlaydi');}
+      if(A.hajm==='o'){s.woo+=2; s.mag+=1; why.push('o‘rta katalog: yaxshi hosting va keshlash bilan WooCommerce yetadi');}
+      if(A.hajm==='y'){s.mag+=3; why.push('juda katta katalog va bir necha ombor: korxona darajasidagi imkoniyatlar kerak');}
+      if(A.jamoa==='1'){s.woo+=2; s.edd+=2; s.mag-=2; why.push('kichik jamoa: o‘rnatish va qo‘llab-quvvatlash sodda bo‘lishi kerak');}
+      if(A.jamoa==='d'){s.mag+=2; why.push('dasturchilar jamoasi murakkab platformani boshqara oladi');}
+      if(A.blog==='h'){s.woo+=2; s.edd+=2; why.push('kontent muhim: WordPress’ning bloki va sahifalari tayyor');}
+      var best=Object.keys(s).sort(function(a,b){return s[b]-s[a];})[0];
+      var nom={woo:'WordPress + WooCommerce',mag:'Magento (Open Source yoki Adobe Commerce)',edd:'WordPress + Easy Digital Downloads'}[best];
+      r.innerHTML=':ik-maqsad: Tavsiya: <b>'+nom+'</b><br><small>Sabablar: '+why.join('; ')+'.</small>';
+    }
+  })();
+  </script>
+
+  <h3>WooCommerce ichida nima bor?</h3>
+  <p>WooCommerce WordPress’ning o‘zidagi g‘ishtlardan foydalanadi: mahsulot — <code>product</code> kontent turi, mahsulot kategoriyalari va teglari — <code>product_cat</code> va <code>product_tag</code> taksonomiyalari, narx va zaxira — <b>meta maydonlar</b> (<code>_regular_price</code>, <code>_sale_price</code>, <code>_price</code>, <code>_sku</code>, <code>_stock</code>, <code>_stock_status</code>). Buyurtmalar uchun yangi versiyalarda alohida, tezkor jadvallar (HPOS — High-Performance Order Storage) ishlatiladi.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 680 190" role="img" aria-label="WooCommerce ma’lumotlari WordPress bazasida">
+      <g font-family="Inter, sans-serif" font-size="12.5">
+        <rect x="10" y="20" width="200" height="150" rx="14" fill="#EEF2FF" stroke="#3858E9" stroke-width="2"/>
+        <text x="110" y="44" text-anchor="middle" font-weight="700" fill="#1E2A78">wp_posts</text>
+        <text x="24" y="70" fill="#424A66" font-family="JetBrains Mono, monospace" font-size="11.5">ID: 201</text>
+        <text x="24" y="90" fill="#424A66" font-family="JetBrains Mono, monospace" font-size="11.5">post_title: Do‘ppi</text>
+        <text x="24" y="110" fill="#424A66" font-family="JetBrains Mono, monospace" font-size="11.5">post_type: product</text>
+        <text x="24" y="130" fill="#424A66" font-family="JetBrains Mono, monospace" font-size="11.5">post_status: publish</text>
+        <rect x="250" y="20" width="230" height="150" rx="14" fill="#FFF7ED" stroke="#EA580C" stroke-width="2"/>
+        <text x="365" y="44" text-anchor="middle" font-weight="700" fill="#7C2D12">wp_postmeta (post_id = 201)</text>
+        <text x="264" y="70" fill="#7C2D12" font-family="JetBrains Mono, monospace" font-size="11.5">_regular_price: 120000</text>
+        <text x="264" y="90" fill="#7C2D12" font-family="JetBrains Mono, monospace" font-size="11.5">_sale_price: 99000</text>
+        <text x="264" y="110" fill="#7C2D12" font-family="JetBrains Mono, monospace" font-size="11.5">_price: 99000</text>
+        <text x="264" y="130" fill="#7C2D12" font-family="JetBrains Mono, monospace" font-size="11.5">_sku: DOPPI-01 · _stock: 5</text>
+        <rect x="520" y="20" width="150" height="150" rx="14" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+        <text x="595" y="44" text-anchor="middle" font-weight="700" fill="#064E3B">taksonomiya</text>
+        <text x="595" y="80" text-anchor="middle" fill="#064E3B" font-family="JetBrains Mono, monospace" font-size="11.5">product_cat:</text>
+        <text x="595" y="100" text-anchor="middle" fill="#064E3B">Milliy kiyim</text>
+        <text x="595" y="130" text-anchor="middle" fill="#064E3B" font-family="JetBrains Mono, monospace" font-size="11.5">product_tag:</text>
+        <text x="595" y="150" text-anchor="middle" fill="#064E3B">sovg‘a, chust</text>
+        <line x1="210" y1="95" x2="248" y2="95" stroke="#3858E9" stroke-width="2"/>
+        <line x1="480" y1="95" x2="518" y2="95" stroke="#3858E9" stroke-width="2"/>
+      </g>
+    </svg>
+    <figcaption><b>15.1-rasm.</b> Mahsulot = post (product) + meta maydonlar + taksonomiyalar</figcaption>
+  </figure>
+  <p>Buni SQL bilan o‘zingiz ko‘ring. Quyidagi bazada uchta mahsulot va ularning meta maydonlari bor. Har bir mahsulot nomi va <b>joriy narxi</b> (<code>_price</code>) ni narx bo‘yicha o‘sish tartibida chiqaring.</p>
+  <div class="w-sql" data-title="Mahsulotlar va narxlar (wp_posts + wp_postmeta)">
+  <script type="text/plain" class="baza">
+CREATE TABLE wp_posts (ID INTEGER PRIMARY KEY, post_title TEXT, post_type TEXT, post_status TEXT);
+CREATE TABLE wp_postmeta (meta_id INTEGER PRIMARY KEY, post_id INTEGER, meta_key TEXT, meta_value TEXT);
+INSERT INTO wp_posts VALUES (201,'Do‘ppi (Chust)','product','publish'),(202,'Atlas ro‘mol','product','publish'),(203,'Chinni choynak','product','publish'),(204,'Do‘kon haqida','page','publish'),(205,'Kulolchilik to‘plami','product','draft');
+INSERT INTO wp_postmeta (post_id,meta_key,meta_value) VALUES
+(201,'_regular_price','120000'),(201,'_sale_price','99000'),(201,'_price','99000'),(201,'_sku','DOPPI-01'),(201,'_stock','5'),(201,'_stock_status','instock'),
+(202,'_regular_price','180000'),(202,'_price','180000'),(202,'_sku','ATLAS-02'),(202,'_stock','0'),(202,'_stock_status','outofstock'),
+(203,'_regular_price','95000'),(203,'_price','95000'),(203,'_sku','CHOY-03'),(203,'_stock','12'),(203,'_stock_status','instock'),
+(205,'_regular_price','300000'),(205,'_price','300000'),(205,'_sku','KUL-05');
+  </script>
+  <script type="text/plain" class="kod">
+SELECT p.post_title, m.meta_value AS narx
+FROM wp_posts p
+JOIN wp_postmeta m ON m.post_id = p.ID
+WHERE p.post_type = 'product'
+  </script>
+  <script type="text/plain" class="yechim">
+SELECT p.post_title, m.meta_value AS narx
+FROM wp_posts p
+JOIN wp_postmeta m ON m.post_id = p.ID
+WHERE p.post_type = 'product'
+  AND p.post_status = 'publish'
+  AND m.meta_key = '_price'
+ORDER BY CAST(m.meta_value AS INTEGER);
+  </script></div>
+  <div class="callout tip"><span class="ct">E’tibor bering</span><p>Uchta tuzoq bor: (1) <code>meta_key = '_price'</code> filtrsiz har bir mahsulot 6 marta chiqadi; (2) <code>post_status = 'publish'</code> siz qoralama ham ko‘rinadi; (3) <code>meta_value</code> — matn, shuning uchun saralashda <code>CAST(… AS INTEGER)</code> kerak (aks holda «95000» «120000» dan katta bo‘lib chiqadi). Amalda WooCommerce kodida bunday so‘rovni qo‘lda yozmaysiz — <code>wc_get_products()</code> funksiyasi bor, lekin ichida aynan shu mantiq.</p></div>
+  <pre class="code"><span class="code-cap">PHP: WooCommerce API orqali mahsulotlar</span>$arzonlar = <span class="tb">wc_get_products</span>( <span class="tb">array</span>(
+    <span class="ts">'status'</span>       =&gt; <span class="ts">'publish'</span>,
+    <span class="ts">'stock_status'</span> =&gt; <span class="ts">'instock'</span>,
+    <span class="ts">'orderby'</span>      =&gt; <span class="ts">'price'</span>,
+    <span class="ts">'order'</span>        =&gt; <span class="ts">'ASC'</span>,
+    <span class="ts">'limit'</span>        =&gt; <span class="tn">10</span>,
+) );
+<span class="tk">foreach</span> ( $arzonlar <span class="tk">as</span> $m ) {
+    <span class="tk">echo</span> $m-&gt;<span class="tb">get_name</span>() . <span class="ts">': '</span> . <span class="tb">wc_price</span>( $m-&gt;<span class="tb">get_price</span>() );
+}</pre>
+
+  <div class="w-match" data-title="Vazifa va mos platforma"><script type="application/json">
+  [["Onlayn kurslar va e-kitoblarni sotish, litsenziya kaliti berish","Easy Digital Downloads"],["Blogi bor kichik hunarmandchilik do‘koni","WooCommerce"],["Bir necha mamlakatda ombori bor yirik distribyutor","Magento / Adobe Commerce"],["Server bilan umuman shug‘ullanmaslik, oylik obuna","Shopify (SaaS)"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mahsulot, savat, to‘lov" data-sub="15.2-mavzu">
+  <h2>Mahsulotlarni boshqarish, savat, to‘lovlarni qayta ishlash (PayPal, Stripe)</h2>
+  <p class="lead-p">Xaridor uchun hammasi 30 soniya: «Savatga» → «Rasmiylashtirish» → «To‘lash». Do‘kon egasi uchun esa ortida o‘nlab qoidalar: chegirma qachon tugaydi, zaxira qancha qoldi, Andijonga yetkazish necha pul, kupon kimga amal qiladi, to‘lov o‘tdimi?</p>
+
+  <h3>WooCommerce mahsulot turlari</h3>
+  <div class="table-wrap"><div class="cap">15.2-jadval. Mahsulot turlari va qo‘llanilishi</div>
+  <table><thead><tr><th>Tur</th><th>Qachon</th><th>Misol</th></tr></thead><tbody>
+    <tr><td>Oddiy (Simple)</td><td>Bitta narx, bitta SKU</td><td>Chinni choynak</td></tr>
+    <tr><td>O‘zgaruvchan (Variable)</td><td>Atributlar bo‘yicha variantlar (har birining narxi/zaxirasi)</td><td>Futbolka: S/M/L, oq/qora</td></tr>
+    <tr><td>Guruhlangan (Grouped)</td><td>Bir sahifada bir nechta alohida mahsulot</td><td>«Dasturxon to‘plami»: choynak + 6 piyola</td></tr>
+    <tr><td>Tashqi (External/Affiliate)</td><td>Tugma boshqa saytga olib boradi</td><td>Hamkor marketpleysdagi mahsulot</td></tr>
+    <tr><td>+ Virtual</td><td>Yetkazib berish kerak emas</td><td>Master-klassga chipta</td></tr>
+    <tr><td>+ Yuklab olinadigan (Downloadable)</td><td>Xariddan keyin fayl havolasi</td><td>PDF retsept kitobi</td></tr>
+  </tbody></table></div>
+  <ol class="steps">
+    <li><div class="st-title">Mahsulot qo‘shish</div><p><b>Mahsulotlar → Yangi qo‘shish</b>: nom, tavsif, «Mahsulot ma’lumotlari» blokida tur, <b>Odatiy narx</b> (Regular price) va ixtiyoriy <b>Chegirma narxi</b> (Sale price, sana oralig‘i bilan).</p></li>
+    <li><div class="st-title">Zaxira (Inventory)</div><p>SKU, «Zaxirani boshqarish» belgisi, miqdor, kam qolganda ogohlantirish chegarasi va «oldindan buyurtma» (backorders) ruxsati.</p></li>
+    <li><div class="st-title">Yetkazib berish va bog‘liq mahsulotlar</div><p>Og‘irlik, o‘lchamlar, yetkazib berish sinfi; «Upsell» va «Cross-sell» — savatda «bunga qo‘shib oling» tavsiyalari.</p></li>
+    <li><div class="st-title">Rasm va kategoriya</div><p>Asosiy rasm + galereya; <code>product_cat</code> kategoriyasi va teglar. Keyin «Nashr qilish».</p></li>
+  </ol>
+
+  <h3>Laboratoriya: mini-WooCommerce simulyatori</h3>
+  <p>Chap tomonda — do‘kon egasining paneli, o‘ngda — vitrina va savat, pastda — buyurtmalar. «Andijon hunarmandlari» do‘konida 8 ta missiyani bajaring. Hisob WooCommerce mantiqiga yaqin: avval chegirmali narxlar, keyin kupon, keyin yetkazib berish; QQS narx ichida (12%) deb olingan.</p>
+  <div class="card" id="m15-shop">
+    <style>
+      #m15-shop .m15-g{display:grid;grid-template-columns:260px 1fr;gap:14px}
+      @media (max-width:760px){#m15-shop .m15-g{grid-template-columns:1fr}}
+      #m15-shop .m15-p{background:var(--surface-2);border-radius:12px;padding:10px 12px}
+      #m15-shop .m15-p h5{margin:0 0 8px;font-size:.95rem}
+      #m15-shop input[type=text],#m15-shop input[type=number],#m15-shop select{width:100%;box-sizing:border-box;padding:7px 9px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);font:inherit;font-size:.88rem;margin-bottom:6px}
+      #m15-shop .m15-msg{font-size:.82rem;min-height:1.2em;margin-top:4px}
+      #m15-shop .m15-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+      #m15-shop .m15-c{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:.86rem}
+      #m15-shop .m15-c b{display:block;margin-bottom:2px}
+      #m15-shop .m15-c del{color:var(--muted)}
+      #m15-shop .m15-c .pr{color:var(--accent);font-weight:700}
+      #m15-shop .m15-c .st{font-size:.76rem;color:var(--muted)}
+      #m15-shop .m15-c .st.no{color:var(--bad)}
+      #m15-shop .m15-cart{margin-top:10px;font-size:.88rem}
+      #m15-shop .m15-cart table{width:100%;border-collapse:collapse}
+      #m15-shop .m15-cart td{padding:4px 6px;border-bottom:1px dashed var(--line)}
+      #m15-shop .m15-cart td:last-child{text-align:right;font-family:var(--f-mono)}
+      #m15-shop .m15-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px}
+      #m15-shop .m15-row input,#m15-shop .m15-row select{width:auto;flex:1;min-width:120px;margin:0}
+      #m15-shop .m15-tot td{font-weight:700}
+      #m15-shop .m15-ord{margin-top:12px;font-size:.86rem}
+      #m15-shop .m15-o{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 8px;border-radius:10px;background:var(--surface-2);margin-bottom:6px}
+      #m15-shop .m15-badge{padding:2px 8px;border-radius:999px;font-size:.75rem;font-weight:700;background:#E0E7FF;color:#3730A3}
+      #m15-shop .m15-badge.processing{background:#D1FAE5;color:#065F46}#m15-shop .m15-badge.pending{background:#FEF3C7;color:#92400E}
+      #m15-shop .m15-badge.completed{background:#DBEAFE;color:#1E40AF}#m15-shop .m15-badge.failed,#m15-shop .m15-badge.cancelled{background:#FEE2E2;color:#991B1B}
+      #m15-shop .m15-badge.refunded{background:#EDE9FE;color:#5B21B6}
+      #m15-shop .m15-ms{list-style:none;padding:0;margin:12px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+      @media (max-width:640px){#m15-shop .m15-ms{grid-template-columns:1fr}}
+      #m15-shop .m15-ms li{padding:6px 10px;border-radius:10px;background:var(--surface-2);font-size:.85rem;border:1px solid transparent}
+      #m15-shop .m15-ms li.ok{border-color:var(--ok);background:rgba(16,185,129,.1)}
+      #m15-shop label{font-size:.86rem;display:flex;gap:6px;align-items:center}
+    </style>
+    <h4 style="margin-top:0">:ik-savat: Andijon hunarmandlari — do‘kon simulyatori</h4>
+    <div class="m15-g">
+      <div class="m15-p">
+        <h5>:ik-sozlama: Admin: yangi mahsulot</h5>
+        <input type="text" class="m15-n" placeholder="Mahsulot nomi" aria-label="Mahsulot nomi">
+        <input type="number" class="m15-r" placeholder="Odatiy narx (so‘m)" aria-label="Odatiy narx">
+        <input type="number" class="m15-s" placeholder="Chegirma narxi (ixtiyoriy)" aria-label="Chegirma narxi">
+        <input type="number" class="m15-k" placeholder="Zaxira (dona)" aria-label="Zaxira">
+        <button class="btn sm primary m15-add" type="button">Nashr qilish</button>
+        <div class="m15-msg m15-am"></div>
+        <h5 style="margin-top:12px">:ik-sozlama: Soliq</h5>
+        <label><input type="checkbox" class="m15-tax"> Soliqni yoqish (QQS 12%, narxlar soliq bilan)</label>
+      </div>
+      <div>
+        <div class="m15-cards"></div>
+        <div class="m15-cart"></div>
+      </div>
+    </div>
+    <div class="m15-ord"></div>
+    <ol class="m15-ms">
+      <li data-m="1">1. Yangi mahsulot qo‘shing</li>
+      <li data-m="2">2. Chegirma narxi bilan mahsulot qo‘shing</li>
+      <li data-m="3">3. Savatga jami kamida 3 dona soling</li>
+      <li data-m="4">4. TALABA10 kuponini qo‘llang</li>
+      <li data-m="5">5. Bepul yetkazib berishga erishing (500 000 dan)</li>
+      <li data-m="6">6. Soliqni yoqib, QQS summasini ko‘ring</li>
+      <li data-m="7">7. Buyurtmani rasmiylashtiring</li>
+      <li data-m="8">8. Onlayn to‘lovli buyurtmani «Ishlanmoqda» holatiga o‘tkazing</li>
+    </ol>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m15-shop'); if(!w) return;
+    var q=function(s){return w.querySelector(s);};
+    var P=[{id:1,n:"Do‘ppi (Chust)",r:120000,s:99000,k:5},{id:2,n:"Atlas ro‘mol",r:180000,s:0,k:3},{id:3,n:"Chinni choynak",r:95000,s:0,k:12}];
+    var nid=4, cart={}, coupon=null, ship='kuryer', orders=[], oid=1045, done={};
+    var COUP={TALABA10:{t:'foiz',v:10,nom:'10% chegirma'},YANGI20000:{t:'qat',v:20000,nom:'savatdan 20 000 so‘m'}};
+    var SHIP={kuryer:{nom:'Andijon shahri — kuryer',narx:15000},pochta:{nom:'O‘zbekiston bo‘ylab — pochta',narx:30000},olib:{nom:'Do‘kondan olib ketish',narx:0}};
+    function so(x){return Math.round(x).toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' so‘m';}
+    function price(p){return p.s>0?p.s:p.r;}
+    function ms(n){ if(done[n]) return; done[n]=1; var li=w.querySelector('.m15-ms li[data-m="'+n+'"]'); if(li){li.className='ok'; li.textContent=':ik-ok: '+li.textContent;} var c=Object.keys(done).length; if(window.KG&&window.KG.setScore) window.KG.setScore('m15-shop',c,8,'Do‘kon simulyatori missiyalari'); if(c===8&&window.KG&&window.KG.toast) window.KG.toast(':ik-kubok: Do‘koningiz tayyor — 8/8!'); }
+    function byId(id){ for(var i=0;i<P.length;i++) if(P[i].id===id) return P[i]; }
+    function calc(){
+      var sub=0, items=0; Object.keys(cart).forEach(function(id){ var p=byId(+id); sub+=price(p)*cart[id]; items+=cart[id]; });
+      var disc=0; if(coupon){ disc=COUP[coupon].t==='foiz'?sub*COUP[coupon].v/100:Math.min(COUP[coupon].v,sub); }
+      var after=sub-disc, free=after>=500000, sh=(ship==='olib')?0:(free?0:SHIP[ship].narx);
+      var tax=q('.m15-tax').checked?Math.round(after*12/112):0;
+      return {sub:sub,disc:disc,after:after,sh:sh,free:free,total:after+sh,tax:tax,items:items};
+    }
+    function render(){
+      var html='';
+      P.forEach(function(p){ var inCart=cart[p.id]||0, left=p.k-inCart;
+        html+='<div class="m15-c"><b>'+p.n+'</b>'+(p.s>0?'<del>'+so(p.r)+'</del> ':'')+'<span class="pr">'+so(price(p))+'</span><div class="st'+(p.k<=0?' no':'')+'">'+(p.k<=0?'Zaxirada yo‘q':'Zaxirada: '+p.k+' dona')+'</div><button class="btn sm" type="button" data-add="'+p.id+'"'+(left<=0?' disabled':'')+'>Savatga</button></div>'; });
+      q('.m15-cards').innerHTML=html;
+      var c=calc(), rows='';
+      Object.keys(cart).forEach(function(id){ var p=byId(+id); rows+='<tr><td>'+p.n+' × '+cart[id]+' <button class="btn sm" type="button" data-del="'+id+'">−</button></td><td>'+so(price(p)*cart[id])+'</td></tr>'; });
+      var opts=''; Object.keys(SHIP).forEach(function(k){ opts+='<option value="'+k+'"'+(k===ship?' selected':'')+'>'+SHIP[k].nom+' ('+so(SHIP[k].narx)+')</option>'; });
+      q('.m15-cart').innerHTML='<h5 style="margin:6px 0">:ik-savat: Savat ('+c.items+' dona)</h5>'+(rows?'<table>'+rows+
+        '<tr><td>Oraliq jami</td><td>'+so(c.sub)+'</td></tr>'+(coupon?'<tr><td>Kupon '+coupon+' ('+COUP[coupon].nom+')</td><td>−'+so(c.disc)+'</td></tr>':'')+
+        '<tr><td>Yetkazib berish'+(c.free&&ship!=='olib'?' (bepul: 500 000 dan oshdi)':'')+'</td><td>'+so(c.sh)+'</td></tr>'+
+        '<tr class="m15-tot"><td>Jami</td><td>'+so(c.total)+'</td></tr>'+(c.tax?'<tr><td>shu jumladan QQS (12%)</td><td>'+so(c.tax)+'</td></tr>':'')+'</table>'+
+        '<div class="m15-row"><input type="text" class="m15-cp" placeholder="Kupon kodi" aria-label="Kupon kodi"><button class="btn sm" type="button" data-coupon="1">Qo‘llash</button></div><div class="m15-msg m15-cm"></div>'+
+        '<div class="m15-row"><select class="m15-sh" aria-label="Yetkazib berish">'+opts+'</select></div>'+
+        '<div class="m15-row"><select class="m15-pay" aria-label="To‘lov usuli"><option value="cod">Naqd — yetkazilganda</option><option value="payme">Payme</option><option value="stripe">Stripe (karta)</option><option value="paypal">PayPal</option></select><button class="btn sm primary" type="button" data-order="1">Buyurtma berish</button></div>'
+        :'<p style="margin:0;color:var(--muted)">Savat bo‘sh.</p>');
+      if(c.items>=3) ms(3); if(c.free && rows) ms(5); if(c.tax && rows) ms(6);
+      var oh='';
+      orders.forEach(function(o){
+        var acts='';
+        if(o.st==='pending') acts='<button class="btn sm" type="button" data-pay="'+o.id+'|ok">To‘lov muvaffaqiyatli</button><button class="btn sm" type="button" data-pay="'+o.id+'|fail">To‘lov rad etildi</button>';
+        if(o.st==='processing') acts='<button class="btn sm" type="button" data-st="'+o.id+'|completed">Yuborildi → Bajarildi</button><button class="btn sm" type="button" data-st="'+o.id+'|refunded">Pulni qaytarish</button>';
+        if(o.st==='completed') acts='<button class="btn sm" type="button" data-st="'+o.id+'|refunded">Pulni qaytarish</button>';
+        if(o.st==='failed') acts='<button class="btn sm" type="button" data-st="'+o.id+'|cancelled">Bekor qilish</button>';
+        oh+='<div class="m15-o"><b>#'+o.id+'</b> '+so(o.total)+' · '+o.payNom+' <span class="m15-badge '+o.st+'">'+{pending:'To‘lov kutilmoqda',processing:'Ishlanmoqda',completed:'Bajarildi',failed:'Muvaffaqiyatsiz',cancelled:'Bekor qilingan',refunded:'Qaytarilgan'}[o.st]+'</span> '+acts+'</div>';
+      });
+      q('.m15-ord').innerHTML=orders.length?'<h5 style="margin:0 0 6px">:ik-royxat: Buyurtmalar (WooCommerce → Buyurtmalar)</h5>'+oh:'';
+    }
+    function reduceStock(o){ if(o.reduced) return; o.reduced=true; Object.keys(o.items).forEach(function(id){ var p=byId(+id); if(p) p.k=Math.max(0,p.k-o.items[id]); }); }
+    function restock(o){ if(!o.reduced) return; o.reduced=false; Object.keys(o.items).forEach(function(id){ var p=byId(+id); if(p) p.k+=o.items[id]; }); }
+    q('.m15-add').addEventListener('click',function(){
+      var n=q('.m15-n').value.trim(), r=parseInt(q('.m15-r').value,10), s=parseInt(q('.m15-s').value,10)||0, k=parseInt(q('.m15-k').value,10), m=q('.m15-am');
+      if(!n){ m.style.color='var(--bad)'; m.textContent='Mahsulot nomini kiriting.'; return; }
+      if(!(r>0)){ m.style.color='var(--bad)'; m.textContent='Odatiy narx musbat son bo‘lishi kerak.'; return; }
+      if(s && s>=r){ m.style.color='var(--bad)'; m.textContent='Chegirma narxi odatiy narxdan kichik bo‘lishi kerak.'; return; }
+      if(!(k>=0)) k=0;
+      P.push({id:nid++,n:n,r:r,s:s,k:k}); m.style.color='var(--ok)'; m.textContent='«'+n+'» nashr qilindi.'; ms(1); if(s) ms(2);
+      q('.m15-n').value=''; q('.m15-r').value=''; q('.m15-s').value=''; q('.m15-k').value=''; render();
+    });
+    q('.m15-tax').addEventListener('change',render);
+    w.addEventListener('change',function(e){ if(e.target.classList.contains('m15-sh')){ ship=e.target.value; render(); } });
+    w.addEventListener('click',function(e){
+      var b=e.target.closest('button'); if(!b||!w.contains(b)) return;
+      if(b.dataset.add){ var p=byId(+b.dataset.add); if((cart[p.id]||0)<p.k){ cart[p.id]=(cart[p.id]||0)+1; } render(); }
+      else if(b.dataset.del){ cart[b.dataset.del]--; if(cart[b.dataset.del]<=0) delete cart[b.dataset.del]; render(); }
+      else if(b.dataset.coupon){ var code=(q('.m15-cp').value||'').trim().toUpperCase(); if(COUP[code]){ coupon=code; render(); q('.m15-cm').style.color='var(--ok)'; q('.m15-cm').textContent='Kupon qo‘llandi: '+COUP[code].nom+'.'; if(code==='TALABA10') ms(4); } else { q('.m15-cm').style.color='var(--bad)'; q('.m15-cm').textContent='«'+code+'» kuponi mavjud emas. (Sinab ko‘ring: TALABA10, YANGI20000)'; } }
+      else if(b.dataset.order){ var c=calc(), pay=q('.m15-pay').value; var o={id:oid++,total:c.total,items:JSON.parse(JSON.stringify(cart)),pay:pay,payNom:{cod:'Naqd',payme:'Payme',stripe:'Stripe',paypal:'PayPal'}[pay],st:pay==='cod'?'processing':'pending'};
+        if(o.st==='processing') reduceStock(o); orders.unshift(o); cart={}; coupon=null; ms(7); render(); }
+      else if(b.dataset.pay){ var a=b.dataset.pay.split('|'); orders.forEach(function(o){ if(o.id===+a[0]){ if(a[1]==='ok'){ o.st='processing'; reduceStock(o); if(o.pay!=='cod') ms(8);} else o.st='failed'; } }); render(); }
+      else if(b.dataset.st){ var s2=b.dataset.st.split('|'); orders.forEach(function(o){ if(o.id===+s2[0]){ o.st=s2[1]; if(s2[1]==='refunded'||s2[1]==='cancelled') restock(o); } }); render(); }
+    });
+    render();
+  })();
+  </script>
+
+  <h3>To‘lovni qayta ishlash: PayPal va Stripe</h3>
+  <p>WooCommerce yadrosida faqat «oflayn» usullar bor: bank o‘tkazmasi, chek va <b>yetkazilganda naqd to‘lov</b>. Onlayn to‘lov uchun to‘lov shlyuzi plagini o‘rnatiladi. Xalqaro misollar — fan dasturida ko‘rsatilgan PayPal va Stripe; O‘zbekistonda esa Payme, Click, Uzum kabi tizimlarning WooCommerce uchun modullari mavjud.</p>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">PayPal</h4><p>Xaridor PayPal hisobiga (yoki karta bilan PayPal oynasida) kiradi va to‘lovni tasdiqlaydi; do‘kon natijani PayPal’dan oladi. WooCommerce uchun rasmiy plagin: <b>WooCommerce PayPal Payments</b>. Xaridor uchun tanish, xalqaro savdoda qulay.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">Stripe</h4><p>Karta maydonlari sahifada ko‘rinadi, lekin aslida Stripe’ning xavfsiz elementlari ichida: karta raqami do‘kon serveriga umuman kelmaydi, uning o‘rniga <b>token</b> keladi. Plagin: <b>WooCommerce Stripe Payment Gateway</b>. Apple Pay / Google Pay ham qo‘llaydi.</p></div>
+  </div>
+  <div class="table-wrap"><div class="cap">15.3-jadval. WooCommerce buyurtma holatlari</div>
+  <table><thead><tr><th>Holat</th><th>Ma’nosi</th><th>Zaxira</th></tr></thead><tbody>
+    <tr><td>Pending payment (To‘lov kutilmoqda)</td><td>Buyurtma yaratildi, to‘lov hali kelmadi</td><td>kamaymaydi</td></tr>
+    <tr><td>Failed (Muvaffaqiyatsiz)</td><td>To‘lov rad etildi yoki xato</td><td>kamaymaydi</td></tr>
+    <tr><td>Processing (Ishlanmoqda)</td><td>To‘lov qabul qilindi, buyurtmani yig‘ish va jo‘natish kerak</td><td>kamaydi</td></tr>
+    <tr><td>On hold (Kutishda)</td><td>To‘lov tasdiqlanishi kutilmoqda (masalan, bank o‘tkazmasi)</td><td>kamaydi</td></tr>
+    <tr><td>Completed (Bajarildi)</td><td>Buyurtma yetkazildi/berildi</td><td>—</td></tr>
+    <tr><td>Cancelled / Refunded</td><td>Bekor qilindi / pul qaytarildi</td><td>qaytarilishi mumkin</td></tr>
+  </tbody></table></div>
+  <div class="callout warn"><span class="ct">Muhim</span><p>Buyurtmani «to‘landi» holatiga faqat <b>to‘lov tizimining server-server tasdig‘i</b> (callback/webhook, imzo bilan) o‘tkazadi. Xaridorning brauzeri «muvaffaqiyat» sahifasiga qaytgani to‘lov o‘tganini isbotlamaydi — u sahifani qo‘lda ham ochishi mumkin.</p></div>
+
+  <div class="w-trials" data-title="Bashorat qiling, keyin simulyatorda tekshiring"><script type="application/json">
+  [{"t":"Kupon va bepul yetkazish","task":"<p>Simulyatorda savatga 3 ta Atlas ro‘mol (3 × 180 000 = 540 000) soling va <code>TALABA10</code> kuponini qo‘llang.</p>","predict":{"q":"Yetkazib berish bepul bo‘ladimi?","o":["Ha, oraliq jami 540 000","Yo‘q: chegirmadan keyin 486 000 — chegaradan past","Kupon yetkazishga ta’sir qilmaydi, har doim bepul","Kupon qo‘llanmaydi"],"a":1},"result":"Yetkazib berish pullik: 15 000 so‘m","why":"Bepul yetkazish sharti chegirmadan <b>keyingi</b> summa bo‘yicha tekshiriladi: 540 000 − 54 000 = 486 000 &lt; 500 000.","more":"Haqiqiy WooCommerce’da «Bepul yetkazib berish» usulida minimal summa chegirmadan oldin yoki keyin hisoblanishini alohida belgilash mumkin."},
+   {"t":"Rad etilgan to‘lov va zaxira","task":"<p>Do‘ppi (zaxira 5) dan 2 tasini Payme orqali buyurtma qiling, keyin «To‘lov rad etildi» tugmasini bosing.</p>","predict":{"q":"Do‘ppi zaxirasi qancha bo‘ladi?","o":["3","5","0","7"],"a":1},"result":"5 dona — o‘zgarmadi","why":"Zaxira to‘lov tasdiqlanganda (processing) kamayadi. Muvaffaqiyatsiz to‘lov zaxirani kamaytirmaydi.","more":"Yetkazilganda naqd to‘lovda buyurtma darhol «Ishlanmoqda» bo‘ladi va zaxira darhol kamayadi."},
+   {"t":"Noto‘g‘ri chegirma","task":"<p>Admin panelida odatiy narxi 100 000, chegirma narxi 120 000 bo‘lgan mahsulot qo‘shishga urinib ko‘ring.</p>","predict":{"q":"Nima bo‘ladi?","o":["Mahsulot 120 000 dan sotiladi","Xato: chegirma narxi odatiy narxdan kichik bo‘lishi kerak","Mahsulot bepul bo‘ladi","Chegirma 20% bo‘ladi"],"a":1},"result":"Xato xabari, mahsulot qo‘shilmaydi","why":"Chegirma narxi mantiqan odatiy narxdan kichik bo‘lishi kerak; WooCommerce admin panelida ham bu haqda ogohlantiradi.","more":"Chegirmani muddatli qilish mumkin: «Rejalashtirish» havolasi orqali boshlanish va tugash sanasi."}]
+  </script></div>
+
+  <div class="w-sql" data-title="Zaxirani yangilash: omborga yangi partiya keldi" data-desc="Atlas ro‘mol (post_id 202) uchun omborga 10 dona keldi. _stock qiymatini 10 ga, _stock_status ni 'instock' ga o‘zgartiring." data-tekshir="SELECT post_id, meta_key, meta_value FROM wp_postmeta WHERE post_id=202 AND meta_key IN ('_stock','_stock_status') ORDER BY meta_key">
+  <script type="text/plain" class="baza">
+CREATE TABLE wp_postmeta (meta_id INTEGER PRIMARY KEY, post_id INTEGER, meta_key TEXT, meta_value TEXT);
+INSERT INTO wp_postmeta (post_id,meta_key,meta_value) VALUES
+(201,'_stock','5'),(201,'_stock_status','instock'),(202,'_stock','0'),(202,'_stock_status','outofstock'),(203,'_stock','12'),(203,'_stock_status','instock');
+  </script>
+  <script type="text/plain" class="kod">
+UPDATE wp_postmeta SET meta_value = '10'
+WHERE post_id = 202 AND meta_key = '_stock';
+  </script>
+  <script type="text/plain" class="yechim">
+UPDATE wp_postmeta SET meta_value = '10'
+WHERE post_id = 202 AND meta_key = '_stock';
+UPDATE wp_postmeta SET meta_value = 'instock'
+WHERE post_id = 202 AND meta_key = '_stock_status';
+  </script></div>
+  <div class="callout note"><span class="ct">Haqiqiy loyihada</span><p>Bazani qo‘lda o‘zgartirish o‘quv mashqi uchun. Amalda <code>wc_update_product_stock( $mahsulot, 10 )</code> yoki admin panel ishlatiladi: ular kesh va qidiruv jadvallarini (<code>wc_product_meta_lookup</code>) ham yangilaydi. Faqat meta’ni o‘zgartirsangiz, do‘kon filtrlari eski ma’lumotni ko‘rsatishi mumkin.</p></div>
+</section>
+
+<section class="sec" data-toc="Xavfsizlik va soliq" data-sub="15.3-mavzu">
+  <h2>Xavfsizlik va soliq sozlamalari</h2>
+  <p class="lead-p">Do‘kon saytiga hujum qilish blog saytiga hujum qilishdan ko‘ra «foydaliroq»: bu yerda xaridorlarning ismi, telefoni, manzili va pul aylanishi bor. Soliq esa — davlat oldidagi majburiyat: noto‘g‘ri sozlangan QQS butun hisobotni buzadi.</p>
+
+  <h3>Elektron do‘kon xavfsizligi</h3>
+  <div class="grid c2">
+    <div class="feature"><div class="ic">1</div><h4>SSL — majburiy</h4><p>Butun sayt HTTPS’da. Login, checkout va «Mening hisobim» sahifalari ochiq HTTP’da bo‘lsa, parol va manzil tarmoqda ochiq ketadi.</p></div>
+    <div class="feature"><div class="ic">2</div><h4>Karta ma’lumotini saqlamang</h4><p>Kartani to‘lov tizimi (Stripe, Payme, Click) qabul qilsin. Shunda PCI DSS talablari minimal, oqib ketish xavfi yo‘q.</p></div>
+    <div class="feature"><div class="ic">3</div><h4>Narx — faqat serverda</h4><p>Narx, chegirma va jami har doim bazadan qayta hisoblanadi. Brauzerdan kelgan narxga hech qachon ishonmang (darsning boshidagi «0 so‘mlik do‘ppi»).</p></div>
+    <div class="feature"><div class="ic">4</div><h4>Yangilanish va zaxira nusxa</h4><p>WordPress, WooCommerce, mavzu va to‘lov plaginlari muntazam yangilanadi; buyurtmalar bazasidan muntazam backup olinadi.</p></div>
+    <div class="feature"><div class="ic">5</div><h4>Admin himoyasi</h4><p>Kuchli parol, ikki faktorli autentifikatsiya, «Do‘kon menejeri» (shop_manager) roli — hamma xodimga administrator huquqi bermang.</p></div>
+    <div class="feature"><div class="ic">6</div><h4>Shaxsiy ma’lumotlar</h4><p>Maxfiylik siyosati sahifasi, ma’lumotlarni minimal yig‘ish. O‘zbekistonda «Shaxsga doir ma’lumotlar to‘g‘risida»gi qonun talablariga rioya qilinadi.</p></div>
+  </div>
+  <pre class="code"><span class="code-cap">PHP: narx serverda qayta hisoblanadi (soddalashtirilgan g‘oya)</span><span class="tc">// NOTO‘G‘RI: $narx = $_POST['narx'];  — brauzer istalgan sonni yuboradi!</span>
+$mahsulot = <span class="tb">wc_get_product</span>( <span class="tb">absint</span>( $_POST[<span class="ts">'product_id'</span>] ) );
+$soni     = <span class="tb">max</span>( <span class="tn">1</span>, <span class="tb">absint</span>( $_POST[<span class="ts">'soni'</span>] ) );
+$narx     = (<span class="tn">float</span>) $mahsulot-&gt;<span class="tb">get_price</span>();   <span class="tc">// TO‘G‘RI: narx bazadan</span>
+$jami     = $narx * $soni;</pre>
+
+  <h3>Soliq sozlamalari WooCommerce’da</h3>
+  <ol class="steps">
+    <li><div class="st-title">Soliqni yoqish</div><p><b>WooCommerce → Sozlamalar → Umumiy</b>: «Soliq stavkalari va hisob-kitoblarini yoqish» belgisi. Shundan keyin «Soliq» yorlig‘i paydo bo‘ladi.</p></li>
+    <li><div class="st-title">Narxlar qanday kiritilgan?</div><p>«Narxlar soliq bilan kiritilganmi?» — <b>Ha</b> (narx ichida QQS bor, O‘zbekistondagi chakana savdoda odatiy) yoki <b>Yo‘q</b> (soliq ustiga qo‘shiladi).</p></li>
+    <li><div class="st-title">Hisoblash asosi</div><p>Soliq xaridorning yetkazib berish manzili, to‘lov manzili yoki do‘kon manzili bo‘yicha hisoblanadi.</p></li>
+    <li><div class="st-title">Soliq sinflari va stavkalar</div><p>Sinflar: <i>Standart</i>, <i>Pasaytirilgan</i>, <i>Nol stavka</i>. Har bir sinf uchun jadval: davlat kodi (UZ), viloyat, pochta indeksi, shahar, stavka %, nomi (QQS), ustuvorlik, murakkab (compound), yetkazishga ham qo‘llanishi.</p></li>
+    <li><div class="st-title">Ko‘rsatish</div><p>Do‘konda va savatda narxlar soliq bilan yoki soliqsiz ko‘rsatilishi, jami ostida «shu jumladan QQS» yozuvi.</p></li>
+  </ol>
+  <div class="callout info"><span class="ct">QQS stavkasi</span><p>O‘zbekistonda qo‘shilgan qiymat solig‘ining umumiy stavkasi hozirda <b>12%</b> (2023-yildan). Stavkalar va imtiyozlar qonunchilikka qarab o‘zgarishi mumkin — haqiqiy do‘konda har doim amaldagi Soliq kodeksini va buxgalter maslahatini tekshiring. Shuningdek, savdo uchun fiskal chek talablari ham hisobga olinadi.</p></div>
+
+  <h3>Narx ichidagi QQS’ni ajratish</h3>
+  <p>Narx soliq bilan kiritilgan bo‘lsa, soliqsiz qism: <code>soliqsiz = narx × 100 / (100 + stavka)</code>, QQS esa <code>narx − soliqsiz</code>. Masalan, 112 000 so‘mlik mahsulotda 12% bilan: soliqsiz 100 000, QQS 12 000. E’tibor bering: 112 000 ning 12% i (13 440) emas!</p>
+  <div class="w-py" data-title="QQS kalkulyatori" data-desc="Ikki qator kiritiladi: soliq bilan narx (butun son) va stavka (foiz, butun son). Soliqsiz qismni round() bilan yaxlitlab, «Soliqsiz: X so‘m, QQS: Y so‘m» ko‘rinishida chiqaring." data-stdin="112000\n12">
+  <script type="text/plain" class="kod">
+narx = int(input())
+stavka = int(input())
+# soliqsiz = ?
+# qqs = ?
+  </script>
+  <script type="application/json" class="testlar">[{"in":"112000\n12","out":"Soliqsiz: 100000 so‘m, QQS: 12000 so‘m"},{"in":"250000\n12","out":"Soliqsiz: 223214 so‘m, QQS: 26786 so‘m"},{"in":"99000\n12","out":"Soliqsiz: 88393 so‘m, QQS: 10607 so‘m","nom":"chegirmali do‘ppi"},{"in":"50000\n0","out":"Soliqsiz: 50000 so‘m, QQS: 0 so‘m","nom":"nol stavka"},{"in":"118000\n18","out":"Soliqsiz: 100000 so‘m, QQS: 18000 so‘m","nom":"boshqa stavka"}]</script>
+  <script type="text/plain" class="yechim">
+narx = int(input())
+stavka = int(input())
+soliqsiz = round(narx * 100 / (100 + stavka))
+qqs = narx - soliqsiz
+print(f"Soliqsiz: {soliqsiz} so‘m, QQS: {qqs} so‘m")
+  </script></div>
+
+  <div class="w-tf" data-title="Tez tekshiruv: 15.3-mavzu"><script type="application/json">
+  [{"s":"Narxlar soliq bilan kiritilgan bo‘lsa, 112 000 so‘mlik mahsulotdagi 12% QQS 13 440 so‘m.","a":false,"e":"Narx ichidagi soliq: 112 000 × 12 / 112 = 12 000. 13 440 — bu soliq ustiga qo‘shilganda bo‘lardi."},
+   {"s":"Stripe bilan ishlaganda karta raqami do‘kon serveriga kelmaydi, uning o‘rniga token keladi.","a":true,"e":"Shu sabab do‘kon uchun xavf va PCI DSS talablari kamayadi."},
+   {"s":"Xaridor «Rahmat, to‘lov o‘tdi» sahifasiga qaytgani buyurtmani «to‘landi» deb belgilash uchun yetarli.","a":false,"e":"Faqat to‘lov tizimining server-server tasdig‘i (imzo bilan) ishonchli."},
+   {"s":"Ombor xodimiga administrator emas, «Do‘kon menejeri» roli berish xavfsizroq.","a":true,"e":"Eng kam imtiyoz tamoyili: xodim faqat buyurtma va mahsulotlar bilan ishlaydi, plagin o‘rnata olmaydi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Do‘kon HTTP’da (SSL yo‘q)</td><td>Brauzer «xavfsiz emas» deydi, xaridor ketadi; ma’lumot ochiq</td><td>Bepul Let’s Encrypt sertifikati, barcha sahifalar HTTPS</td></tr>
+    <tr><td>Narx yoki chegirma brauzerdan olinadi</td><td>«0 so‘mlik» buyurtmalar</td><td>Narx har doim bazadan qayta hisoblanadi</td></tr>
+    <tr><td>To‘lov sinov rejimida (test/sandbox) qoldi</td><td>Buyurtmalar «to‘langan», pul esa kelmagan</td><td>Ishga tushirishdan oldin jonli kalitlarga o‘tish, haqiqiy kichik to‘lov bilan sinash</td></tr>
+    <tr><td>Zaxirani boshqarish o‘chirilgan</td><td>Yo‘q mahsulot sotiladi, xaridor norozi</td><td>«Zaxirani boshqarish» + kam qolganda email</td></tr>
+    <tr><td>Narx soliq bilan kiritilgan, lekin sozlamada «Yo‘q» tanlangan</td><td>QQS ikki marta qo‘shiladi, narx 12% oshib ketadi</td><td>Sozlama narx kiritish amaliyotiga mos bo‘lsin</td></tr>
+    <tr><td>Barcha xodimlarga administrator roli</td><td>Bitta o‘g‘irlangan parol — butun do‘kon</td><td>shop_manager roli, 2FA</td></tr>
+    <tr><td>Yangilanishdan oldin zaxira nusxa olinmaydi</td><td>Plagin ziddiyati, buyurtmalar yo‘qolishi</td><td>Avval staging/backup, keyin yangilash</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>WooCommerce — WordPress plagini (jismoniy + raqamli); Magento — yirik korxona platformasi; EDD — faqat raqamli tovarlar.</li>
+    <li>Mahsulot = <code>product</code> post + meta (<code>_regular_price</code>, <code>_sale_price</code>, <code>_price</code>, <code>_sku</code>, <code>_stock</code>) + <code>product_cat</code>.</li>
+    <li>Savat hisobi: chegirma narxi → kupon → yetkazib berish → soliq.</li>
+    <li>To‘lov: PayPal/Stripe/Payme/Click shlyuzlari; karta ma’lumoti do‘konda saqlanmaydi; tasdiq — server-server.</li>
+    <li>Holatlar: pending → processing → completed (yoki failed / cancelled / refunded).</li>
+    <li>QQS narx ichida: soliq = narx × stavka / (100 + stavka).</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-savat:</span><b>Marketpleys</b>Uzum kabi platformalarda ham xuddi shu tushunchalar: SKU, zaxira, buyurtma holati, qaytarish.</div>
+    <div><span class="e">:ik-kitob:</span><b>Onlayn kurs</b>IT-markaz kurslarni virtual + yuklab olinadigan mahsulot (yoki EDD) sifatida sotadi.</div>
+    <div><span class="e">:ik-pul:</span><b>Restoran</b>Payme orqali oldindan to‘lov, webhook bilan oshxona ekraniga buyurtma, olib ketish — bepul.</div>
+  </div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"Easy Digital Downloads jismoniy tovarlarni yetkazib berish zonalari bilan sotish uchun mo‘ljallangan.","a":false,"e":"EDD — raqamli mahsulotlar uchun."},
+   {"s":"O‘zgaruvchan mahsulotning har bir variantida alohida narx va zaxira bo‘lishi mumkin.","a":true,"e":"Masalan, L o‘lcham qimmatroq va zaxirasi boshqacha."},
+   {"s":"WooCommerce yadrosida «yetkazilganda naqd to‘lov» usuli mavjud.","a":true,"e":"Cash on delivery — oflayn usullardan biri."},
+   {"s":"«Processing» holati to‘lov hali kelmaganini bildiradi.","a":false,"e":"Bu «Pending payment». Processing — to‘lov qabul qilingan, buyurtma tayyorlanmoqda."},
+   {"s":"Magento’ning bepul versiyasi Magento Open Source deb ataladi.","a":true,"e":"Pullik korporativ versiyasi — Adobe Commerce."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="15-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"WooCommerce nima?","o":["WordPress uchun ochiq kodli e-commerce plagini","Mustaqil CMS","To‘lov tizimi","Hosting turi"],"a":0,"e":"WordPress ustiga o‘rnatiladi."},
+   {"q":"Faqat elektron kitob va onlayn kurslar sotadigan WordPress sayti uchun eng yengil yechim?","o":["Easy Digital Downloads","Magento","OpenCart","Joomla VirtueMart"],"a":0,"e":"EDD raqamli mahsulotlarga ixtisoslashgan."},
+   {"q":"WooCommerce’da mahsulotlar qaysi kontent turi sifatida saqlanadi?","o":["<code>product</code>","<code>page</code>","<code>shop_item</code>","<code>attachment</code>"],"a":0,"e":"Kategoriyalari — <code>product_cat</code> taksonomiyasi."},
+   {"q":"Futbolkani S, M, L o‘lchamlarda turli narxda sotish uchun qaysi mahsulot turi kerak?","o":["O‘zgaruvchan (Variable)","Oddiy (Simple)","Tashqi (External)","Guruhlangan (Grouped)"],"a":0,"e":"Atributlar asosida variantlar."},
+   {"q":"Stripe integratsiyasida karta raqami qayerda qayta ishlanadi?","o":["Stripe tomonida, do‘konga token keladi","WordPress bazasida","Do‘kon egasining Excel faylida","Brauzer cookie’sida"],"a":0,"e":"Shuning uchun do‘kon karta ma’lumotini saqlamaydi."},
+   {"q":"To‘lov qabul qilingan, buyurtma tayyorlanayotgan holat?","o":["Processing","Pending payment","Failed","On hold"],"a":0,"e":"Ishlanmoqda — jo‘natish kerak."},
+   {"q":"Narx soliq bilan 224 000 so‘m, QQS 12%. Soliq summasi?","o":["24 000","26 880","22 400","12 000"],"a":0,"e":"224 000 × 12 / 112 = 24 000."},
+   {"q":"WooCommerce’da soliq stavkalari jadvalida nimalar ko‘rsatiladi?","o":["Davlat, viloyat, indeks, shahar, stavka, nomi, ustuvorlik","Faqat mahsulot nomi","Kupon kodlari","Mijoz paroli"],"a":0,"e":"Hudud + stavka + qo‘shimcha parametrlar."},
+   {"q":"«0 so‘mlik buyurtma» hujumining oldini olish usuli?","o":["Narxni har doim serverda bazadan qayta hisoblash","Narxni yashirin input’da saqlash","Savat tugmasini yashirish","Sahifani rasmga aylantirish"],"a":0,"e":"Mijozdan kelgan narxga ishonilmaydi."},
+   {"q":"Magento qaysi holatda ko‘proq mos?","o":["Katta katalog, bir necha ombor va dasturchilar jamoasi bor korxona","Bitta hunarmandning 10 ta mahsuloti","Shaxsiy blog","Faqat PDF sotish"],"a":0,"e":"Magento kuchli, lekin murakkab va resurs talab qiladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Elektron tijoratning asosiy jarayonini bosqichlarda ayting.</summary><p>Katalog (mahsulot) → savat → rasmiylashtirish (manzil, yetkazish, to‘lov usuli) → to‘lov → buyurtmani qayta ishlash → yetkazib berish → (zarur bo‘lsa) qaytarish.</p></details>
+    <details class="qa"><summary>WooCommerce, Magento va Easy Digital Downloads’ning farqi nimada?</summary><p>WooCommerce — WordPress plagini, universal, kichik-o‘rta do‘konlar uchun; Magento — mustaqil korporativ platforma, katta kataloglar uchun; EDD — WordPress plagini, faqat raqamli mahsulotlar uchun.</p></details>
+    <details class="qa"><summary>WooCommerce mahsulot turlarini sanab bering.</summary><p>Oddiy, o‘zgaruvchan, guruhlangan, tashqi (affiliate); qo‘shimcha belgilar — virtual va yuklab olinadigan.</p></details>
+    <details class="qa"><summary>WooCommerce mahsulot ma’lumotlarini bazada qanday saqlaydi?</summary><p><code>wp_posts</code> da <code>post_type = 'product'</code>, narx/zaxira/SKU — <code>wp_postmeta</code> da (<code>_price</code>, <code>_regular_price</code>, <code>_sale_price</code>, <code>_sku</code>, <code>_stock</code>), kategoriya — <code>product_cat</code> taksonomiyasi.</p></details>
+    <details class="qa"><summary>Kupon turlarini ayting.</summary><p>Foizli chegirma, savatga qat’iy summa, mahsulotga qat’iy summa; cheklovlar: minimal summa, muddat, foydalanish soni, ma’lum mahsulot/kategoriya.</p></details>
+    <details class="qa"><summary>Yetkazib berish zonasi nima?</summary><p>Geografik hudud (davlat/viloyat/indeks) va unga biriktirilgan usullar (qat’iy narx, bepul yetkazish shart bilan, olib ketish).</p></details>
+    <details class="qa"><summary>PayPal va Stripe integratsiyasi qanday farqlanadi?</summary><p>PayPal’da xaridor odatda PayPal oynasida tasdiqlaydi; Stripe’da karta maydonlari sahifada ko‘rinadi, lekin Stripe elementlari ichida qayta ishlanadi va do‘konga token keladi. Ikkalasida ham tasdiq server-server keladi.</p></details>
+    <details class="qa"><summary>Buyurtma holatlari va zaxira qachon kamayishini tushuntiring.</summary><p>Pending (to‘lov kutilmoqda) va Failed’da zaxira kamaymaydi; Processing/On hold’da kamayadi; Cancelled/Refunded’da qaytarilishi mumkin; Completed — yakun.</p></details>
+    <details class="qa"><summary>WooCommerce’da soliqni sozlash bosqichlari qanday?</summary><p>Umumiy sozlamalarda soliqni yoqish → narxlar soliq bilan kiritilganmi → hisoblash asosi → soliq sinflari va stavkalar jadvali → ko‘rsatish usuli.</p></details>
+    <details class="qa"><summary>Elektron do‘kon xavfsizligi uchun 5 ta chora ayting.</summary><p>SSL; karta ma’lumotini saqlamaslik (shlyuz); narxni serverda hisoblash; yangilanish va backup; rollar (shop_manager) va 2FA.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Elektron tijorat modullari (WooCommerce, Magento) ni o‘rganish»</b> (6 soat). Variantingizdagi biznes uchun:</p>
+  <ol class="num-list">
+    <li>WooCommerce va Magento’ni (zarur bo‘lsa EDD yoki Shopify bilan ham) 6 ta mezon bo‘yicha qiyosiy jadvalda solishtirib, tanlovingizni asoslang.</li>
+    <li>Mahalliy WordPress’da WooCommerce’ni o‘rnating; kamida 5 ta mahsulot (shulardan 1 ta o‘zgaruvchan, 1 ta chegirmali) yarating.</li>
+    <li>2 ta yetkazib berish zonasi, 1 ta kupon va QQS (narxlar soliq bilan) sozlang; sinov buyurtmasining savat va jami hisobini ekran rasmi bilan qayd eting.</li>
+    <li>To‘lov oqimini (xaridor → shlyuz → callback → buyurtma holati) sxema ko‘rinishida chizing va xavfsizlik choralarini yozing.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Hunarmandchilik do‘koni (Rishton kulolchiligi): o‘zgaruvchan mahsulot — piyola o‘lchami; zona — Farg‘ona vodiysi / Toshkent.","Kitob do‘koni: qog‘oz kitob + elektron versiya (yuklab olinadigan); kupon — talabalar uchun 15%.","Gul yetkazib berish: virtual «tabriknoma» qo‘shimchasi; zona — Andijon shahri, olib ketish bepul.","Sport anjomlari: futbolka (S/M/L, rang); 1 000 000 dan bepul yetkazish.","Onlayn kurslar markazi: faqat raqamli — WooCommerce va EDD ni solishtiring.","Shirinliklar do‘koni (tort buyurtma): oldindan to‘lov Payme orqali, yetkazish sanasi maydoni.","Maishiy texnika: katta katalog — WooCommerce va Magento’ni ombor soni bo‘yicha solishtiring.","Milliy kiyimlar (atlas, adras): metrlab sotish — o‘zgaruvchan mahsulot yoki maxsus maydon.","Kompyuter ehtiyot qismlari: SKU va zaxira ogohlantirishi; guruhlangan mahsulot — «Yig‘ma kompyuter».","Kafe (olib ketish): menyu mahsulotlari, olib ketish bepul, kuryer — 15 000.","Bolalar o‘yinchoqlari: yosh bo‘yicha kategoriya, sovg‘a qadoqlash — pullik qo‘shimcha.","Sayohat agentligi: tur paketi — virtual mahsulot, avans 30% (kupon yoki qisman to‘lov g‘oyasi)."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Platformalar qiyosi va tanlov asoslangan</td><td>1</td></tr>
+    <tr><td>Mahsulotlar (o‘zgaruvchan, chegirmali), zona, kupon to‘g‘ri sozlangan</td><td>2</td></tr>
+    <tr><td>Soliq sozlamalari va sinov buyurtmasi hisobi to‘g‘ri</td><td>1</td></tr>
+    <tr><td>To‘lov oqimi sxemasi va xavfsizlik choralari</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Platforma tanlovi</b>WooCommerce — universal va oson; Magento — yirik korxona; EDD — raqamli tovarlar.</div>
+    <div><b>Mahsulot</b>product post + meta (narx, SKU, zaxira) + product_cat; turlari: oddiy, o‘zgaruvchan, guruhlangan, tashqi.</div>
+    <div><b>Savat</b>Chegirma narxi → kupon → yetkazib berish zonasi → soliq → jami.</div>
+    <div><b>To‘lov</b>PayPal, Stripe, Payme, Click — shlyuz orqali; karta do‘konda saqlanmaydi.</div>
+    <div><b>Holatlar</b>pending → processing → completed; failed, cancelled, refunded; zaxira to‘lovda kamayadi.</div>
+    <div><b>Soliq</b>Narx soliq bilan yoki soliqsiz; sinflar va stavkalar jadvali; QQS = narx × s / (100 + s).</div>
+    <div><b>Xavfsizlik</b>SSL, serverda narx hisobi, server-server tasdiq, yangilanish, backup, rollar va 2FA.</div>
+  </div>
+</section>

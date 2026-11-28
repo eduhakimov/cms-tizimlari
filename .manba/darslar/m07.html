@@ -1,0 +1,778 @@
+<!--meta
+{
+  "lead": "Bitta WordPress sayti bugun «Andijon Kofe» kofexonasi bo‘lib ko‘rinadi, ertaga mavzu almashtirilsa — yangiliklar portali bo‘lib ochiladi, ammo maqolalar, sahifalar va foydalanuvchilar joyida qoladi. Buning siri — <b>mavzu (theme)</b>: kontentni «kiyintiradigan» shablon fayllar to‘plami. Bu darsda WordPress so‘rovga qarab qaysi shablon faylini tanlashini (shablonlar ierarxiyasi), mavjud mavzuni Customizer va CSS bilan moslashtirishni, noldan mavzu yaratishni hamda sayt telefon va kompyuterda birdek chiroyli ko‘rinishini ta’minlashni o‘rganasiz.",
+  "goals": [
+    "WordPress shablonlar ierarxiyasi bo‘yicha istalgan so‘rov (yozuv, sahifa, kategoriya, arxiv, 404) uchun qaysi fayl ishlashini aniqlay olasiz",
+    "Customizer va «Qo‘shimcha CSS» yordamida mavjud mavzuni kod yozmasdan va kod bilan moslashtira olasiz",
+    "klassik mavzuning minimal tarkibini (style.css, index.php, functions.php) va asosiy shablon teglarini tushuntira olasiz",
+    "Loop (tsikl), get_header(), wp_head(), wp_enqueue_style() kabi funksiyalarning vazifasini ayta olasiz",
+    "blokli (block) mavzu va klassik mavzu farqini, theme.json o‘rnini tushuntira olasiz",
+    "responsive va adaptiv dizaynni farqlab, media so‘rovlar yordamida moslashuvchan maket tuza olasiz"
+  ],
+  "z": "Kontent bir, kiyimi ming",
+  "pyto": "Mavzu — saytning «kiyimi», kontent — «tanasi». Kiyimni almashtirsangiz, tana o‘zgarmaydi. Shuning uchun kontentni hech qachon shablon fayllarga qattiq yozmang: matn — admin panelda, ko‘rinish — mavzuda."
+}
+-->
+<div class="hook"><b class="q">Nega bitta sayt ertalab kofexona, kechqurun gazeta bo‘lib ko‘rinishi mumkin?</b><p>Telefoningizda Telegram mavzusini (temasini) almashtirsangiz, chatlar va xabarlar o‘chib ketmaydi — faqat ranglar, fon va shriftlar o‘zgaradi. WordPress’da ham xuddi shunday: <b>Tashqi ko‘rinish → Mavzular</b> bo‘limida bir tugmani bossangiz, butun sayt yangi «kiyim» kiyadi. Lekin dasturchi uchun qiziqroq savol bor: <b>/category/sport/</b> manzili ochilganda WordPress mavzu papkasidagi o‘nlab fayllardan aynan qaysi birini tanlaydi? Bugun shu «sehrni» ochamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lug‘at">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Atamaning ma’nosini avval o‘zingiz eslang, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Mavzu (theme)","d":"Saytning tashqi ko‘rinishini belgilovchi fayllar to‘plami: shablonlar (PHP yoki HTML), CSS, JS, rasmlar. <code>wp-content/themes/</code> papkasida saqlanadi."},
+   {"t":"Shablon fayl (template file)","d":"Muayyan turdagi sahifani chiqaruvchi fayl: <code>single.php</code> — bitta yozuv, <code>page.php</code> — sahifa, <code>archive.php</code> — ro‘yxat."},
+   {"t":"Shablonlar ierarxiyasi (template hierarchy)","d":"WordPress so‘rovga mos shablonni qidirish tartibi: eng aniq fayldan umumiyroqqa, oxiri — <code>index.php</code>."},
+   {"t":"Shablon qismi (template part)","d":"Qayta ishlatiladigan bo‘lak: <code>header.php</code>, <code>footer.php</code>, <code>sidebar.php</code> yoki <code>get_template_part()</code> bilan chaqiriladigan fayl."},
+   {"t":"Loop (tsikl)","d":"Joriy so‘rov topgan yozuvlarni birma-bir chiqaruvchi PHP sikl: <code>while ( have_posts() ) : the_post(); … endwhile;</code>"},
+   {"t":"functions.php","d":"Mavzuning «miyasi»: imkoniyatlarni yoqish (<code>add_theme_support</code>), menyu joylarini ro‘yxatga olish, CSS/JS ulash. Mavzu faol bo‘lganda avtomatik yuklanadi."},
+   {"t":"Customizer (Moslash)","d":"<b>Tashqi ko‘rinish → Moslash</b> oynasi: sayt nomi, logotip, ranglar, menyular, «Qo‘shimcha CSS» — o‘zgarishlarni nashr qilishdan oldin jonli ko‘rish."},
+   {"t":"Blokli mavzu (block theme)","d":"Shablonlari HTML va bloklardan iborat mavzu (<code>templates/index.html</code>). Sayt muharriri (Site Editor) orqali vizual tahrirlanadi."},
+   {"t":"theme.json","d":"Mavzuning global sozlamalari va uslublari fayli: ranglar palitrasi, shriftlar, kenglik, bloklar uslubi. WordPress 5.8 dan beri qo‘llanadi."},
+   {"t":"Media so‘rov (media query)","d":"Ekran kengligiga qarab CSS qoidalarini yoqish: <code>@media (max-width: 600px) { … }</code>. Responsive dizaynning asosiy quroli."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Shablonlar ierarxiyasi" data-sub="7.1-mavzu">
+  <h2>Shablonlar ierarxiyasi</h2>
+  <p class="lead-p">Kun.uz kabi yangiliklar portalini tasavvur qiling: bosh sahifa, bitta maqola, «Sport» rubrikasi, muallif sahifasi, qidiruv natijalari, «sahifa topilmadi» xabari. Har biri boshqacha ko‘rinadi. WordPress’da bularning har biri uchun alohida fayl yozish <b>mumkin</b>, lekin <b>shart emas</b> — fayl bo‘lmasa, WordPress umumiyrog‘ini oladi.</p>
+
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Shablonlar ierarxiyasi</strong> (template hierarchy) — WordPress joriy so‘rov turi (yozuv, sahifa, kategoriya, arxiv va h.k.) bo‘yicha mavzu papkasida shablon fayllarni <b>eng aniqdan eng umumiyga</b> qarab qidiradigan qoidalar tizimi. Birinchi topilgan fayl ishlatiladi; hech narsa topilmasa — <code>index.php</code>.</p></div>
+
+  <h3>So‘rovdan sahifagacha: 4 qadam</h3>
+  <ol class="steps">
+    <li><div class="st-title">Manzil tahlili</div><p>Brauzer <code>/category/sport/</code> ni so‘raydi. WordPress rewrite qoidalari (doimiy havolalar) yordamida buni «kategoriya = sport» deb tushunadi.</p></li>
+    <li><div class="st-title">Asosiy so‘rov (main query)</div><p>Ma’lumotlar bazasidan shu kategoriyadagi yozuvlar olinadi (<code>WP_Query</code>). Endi WordPress so‘rov turini biladi: bu — <b>kategoriya arxivi</b>.</p></li>
+    <li><div class="st-title">Shablon qidiruvi</div><p>Ierarxiya bo‘yicha fayllar ketma-ket tekshiriladi: <code>category-sport.php</code> → <code>category-5.php</code> → <code>category.php</code> → <code>archive.php</code> → <code>index.php</code>.</p></li>
+    <li><div class="st-title">Natija</div><p>Birinchi topilgan fayl bajariladi; u ichida Loop yozuvlarni chiqaradi, <code>get_header()</code> va <code>get_footer()</code> sarlavha va pastki qismni ulaydi.</p></li>
+  </ol>
+
+  <figure class="fig">
+    <svg viewBox="0 0 700 250" role="img" aria-label="Kategoriya arxivi uchun shablon qidiruv zanjiri">
+      <defs><marker id="m07ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3858E9"/></marker></defs>
+      <g font-family="JetBrains Mono, monospace" font-size="13">
+        <rect x="10" y="20" width="160" height="40" rx="10" fill="#EEF2FF" stroke="#3858E9"/><text x="90" y="45" text-anchor="middle" fill="#1E2A6B">/category/sport/</text>
+        <line x1="170" y1="40" x2="205" y2="40" stroke="#3858E9" stroke-width="2" marker-end="url(#m07ar)"/>
+        <rect x="210" y="20" width="170" height="40" rx="10" fill="#fff" stroke="#94A3B8" stroke-dasharray="5 4"/><text x="295" y="45" text-anchor="middle" fill="#64748B">category-sport.php</text>
+        <text x="390" y="45" fill="#DC2626">yo‘q</text>
+        <rect x="210" y="75" width="170" height="40" rx="10" fill="#fff" stroke="#94A3B8" stroke-dasharray="5 4"/><text x="295" y="100" text-anchor="middle" fill="#64748B">category-5.php</text>
+        <text x="390" y="100" fill="#DC2626">yo‘q</text>
+        <rect x="210" y="130" width="170" height="40" rx="10" fill="#DCFCE7" stroke="#059669" stroke-width="2"/><text x="295" y="155" text-anchor="middle" fill="#065F46">category.php</text>
+        <text x="390" y="155" fill="#059669" font-weight="700">TOPILDI → ishlatiladi</text>
+        <rect x="210" y="185" width="80" height="34" rx="9" fill="#fff" stroke="#CBD5E1"/><text x="250" y="207" text-anchor="middle" fill="#94A3B8" font-size="12">archive.php</text>
+        <rect x="300" y="185" width="80" height="34" rx="9" fill="#fff" stroke="#CBD5E1"/><text x="340" y="207" text-anchor="middle" fill="#94A3B8" font-size="12">index.php</text>
+        <text x="390" y="207" fill="#94A3B8" font-size="12">tekshirilmaydi</text>
+        <line x1="295" y1="60" x2="295" y2="73" stroke="#3858E9" stroke-width="2" marker-end="url(#m07ar)"/>
+        <line x1="295" y1="115" x2="295" y2="128" stroke="#3858E9" stroke-width="2" marker-end="url(#m07ar)"/>
+        <text x="560" y="40" text-anchor="middle" fill="#424A66" font-family="Inter, sans-serif" font-size="13">aniq</text>
+        <line x1="560" y1="50" x2="560" y2="200" stroke="#EA580C" stroke-width="3" marker-end="url(#m07ar)"/>
+        <text x="560" y="225" text-anchor="middle" fill="#424A66" font-family="Inter, sans-serif" font-size="13">umumiy</text>
+      </g>
+    </svg>
+    <figcaption><b>7.1-rasm.</b> Kategoriya arxivi uchun qidiruv: birinchi topilgan fayl g‘olib, qolganlari hatto tekshirilmaydi</figcaption>
+  </figure>
+
+  <div class="table-wrap"><div class="cap">7.1-jadval. Asosiy so‘rov turlari uchun ierarxiya (klassik mavzu)</div>
+  <table><thead><tr><th>So‘rov turi</th><th>Qidiruv tartibi (chapdan o‘ngga)</th></tr></thead><tbody>
+    <tr><td>Bosh sahifa (so‘nggi yozuvlar)</td><td><code>front-page.php</code> → <code>home.php</code> → <code>index.php</code></td></tr>
+    <tr><td>Bitta yozuv (post)</td><td><code>single-post-{slug}.php</code> → <code>single-post.php</code> → <code>single.php</code> → <code>singular.php</code> → <code>index.php</code></td></tr>
+    <tr><td>Maxsus tur yozuvi (masalan, <code>taom</code>)</td><td><code>single-taom-{slug}.php</code> → <code>single-taom.php</code> → <code>single.php</code> → <code>singular.php</code> → <code>index.php</code></td></tr>
+    <tr><td>Sahifa (page)</td><td>tanlangan maxsus shablon → <code>page-{slug}.php</code> → <code>page-{id}.php</code> → <code>page.php</code> → <code>singular.php</code> → <code>index.php</code></td></tr>
+    <tr><td>Kategoriya</td><td><code>category-{slug}.php</code> → <code>category-{id}.php</code> → <code>category.php</code> → <code>archive.php</code> → <code>index.php</code></td></tr>
+    <tr><td>Teg</td><td><code>tag-{slug}.php</code> → <code>tag-{id}.php</code> → <code>tag.php</code> → <code>archive.php</code> → <code>index.php</code></td></tr>
+    <tr><td>Maxsus taksonomiya</td><td><code>taxonomy-{tax}-{term}.php</code> → <code>taxonomy-{tax}.php</code> → <code>taxonomy.php</code> → <code>archive.php</code> → <code>index.php</code></td></tr>
+    <tr><td>Maxsus tur arxivi</td><td><code>archive-{post_type}.php</code> → <code>archive.php</code> → <code>index.php</code></td></tr>
+    <tr><td>Muallif</td><td><code>author-{nicename}.php</code> → <code>author-{id}.php</code> → <code>author.php</code> → <code>archive.php</code> → <code>index.php</code></td></tr>
+    <tr><td>Qidiruv / 404</td><td><code>search.php</code> → <code>index.php</code>; &nbsp; <code>404.php</code> → <code>index.php</code></td></tr>
+  </tbody></table></div>
+
+  <div class="callout tip"><span class="ct">Eslab qolish usuli</span><p>Ierarxiya — <b>«slug → ID → tur → umumiy → index»</b>. Slug ID’dan oldin keladi, chunki u odam uchun tushunarli va sayt boshqa serverga ko‘chirilganda ham o‘zgarmaydi. Shuning uchun amalda <code>category-sport.php</code> ko‘proq ishlatiladi.</p></div>
+
+  <h3>Simulyator: shablon detektivi</h3>
+  <p>Chapda mavzu papkasidagi fayllar. Ularni bosib qo‘shing yoki olib tashlang, yuqoridan so‘rov turini tanlang — o‘ngda WordPress qidiruv zanjirini qanday bosib o‘tishini ko‘rasiz. Pastdagi 5 ta missiyani bajaring (holat avtomatik tekshiriladi).</p>
+
+  <div class="card" id="m07-th">
+    <style>
+      #m07-th .m07-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+      #m07-th select{padding:7px 10px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);font:600 .92rem var(--f-body);max-width:100%}
+      #m07-th .m07-g{display:grid;grid-template-columns:1.1fr 1fr;gap:14px}
+      @media (max-width:720px){#m07-th .m07-g{grid-template-columns:1fr}}
+      #m07-th .m07-box{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--surface-2)}
+      #m07-th .m07-box h5{margin:0 0 8px;font:700 .85rem var(--f-body);color:var(--text-2);text-transform:uppercase;letter-spacing:.04em}
+      #m07-th .m07-files{display:flex;flex-wrap:wrap;gap:6px}
+      #m07-th .m07-f{font:600 .76rem var(--f-mono);padding:5px 8px;border-radius:8px;border:1px dashed var(--line-2);background:transparent;color:var(--muted);cursor:pointer}
+      #m07-th .m07-f.on{border-style:solid;border-color:var(--accent);background:rgba(var(--accent-rgb),.12);color:var(--text)}
+      #m07-th .m07-f.lock{cursor:not-allowed;opacity:.85}
+      #m07-th .m07-ch{list-style:none;margin:0;padding:0}
+      #m07-th .m07-ch li{display:flex;justify-content:space-between;gap:8px;font:600 .82rem var(--f-mono);padding:7px 10px;border-radius:9px;margin-bottom:5px;border:1px solid var(--line)}
+      #m07-th .m07-ch li.miss{color:var(--muted)}
+      #m07-th .m07-ch li.miss span{color:var(--bad)}
+      #m07-th .m07-ch li.hit{background:rgba(5,150,105,.12);border-color:var(--ok);color:var(--text)}
+      #m07-th .m07-ch li.hit span{color:var(--ok)}
+      #m07-th .m07-ch li.skip{opacity:.45}
+      #m07-th .m07-url{font:600 .85rem var(--f-mono);color:var(--accent)}
+      #m07-th .m07-ms{margin-top:12px;display:grid;gap:6px}
+      #m07-th .m07-m{padding:8px 12px;border-radius:10px;border:1px solid var(--line);font-size:.9rem}
+      #m07-th .m07-m.ok{border-color:var(--ok);background:rgba(5,150,105,.08)}
+      #m07-th .m07-m b{font-family:var(--f-mono)}
+      #m07-th .m07-sc{font:700 1rem var(--f-mono);color:var(--accent)}
+    </style>
+    <div class="m07-top"><b>So‘rov:</b> <select class="m07-req" aria-label="So‘rov turi"></select> <span class="m07-url"></span></div>
+    <div class="m07-g">
+      <div class="m07-box"><h5>Mavzu papkasi: wp-content/themes/kafe/</h5><div class="m07-files"></div></div>
+      <div class="m07-box"><h5>WordPress qidiruv zanjiri</h5><ul class="m07-ch"></ul></div>
+    </div>
+    <div class="m07-ms"></div>
+    <p style="margin:10px 0 0">Bajarilgan missiyalar: <span class="m07-sc">0 / 5</span></p>
+  </div>
+  <script>
+  (function(){
+    var W=document.getElementById('m07-th'); if(!W) return;
+    var R=[
+      {nom:'Bosh sahifa (so‘nggi yozuvlar)',url:'/',ch:['front-page.php','home.php','index.php']},
+      {nom:'Yozuv: «Yangi o‘quv binosi»',url:'/yangi-oquv-binosi/',ch:['single-post-yangi-oquv-binosi.php','single-post.php','single.php','singular.php','index.php']},
+      {nom:'Sahifa: Aloqa (ID 42)',url:'/aloqa/',ch:['page-aloqa.php','page-42.php','page.php','singular.php','index.php']},
+      {nom:'Kategoriya: Sport (ID 5)',url:'/category/sport/',ch:['category-sport.php','category-5.php','category.php','archive.php','index.php']},
+      {nom:'Teg: futbol (ID 12)',url:'/tag/futbol/',ch:['tag-futbol.php','tag-12.php','tag.php','archive.php','index.php']},
+      {nom:'Taom (maxsus tur): Osh',url:'/taom/osh/',ch:['single-taom-osh.php','single-taom.php','single.php','singular.php','index.php']},
+      {nom:'Taomlar arxivi',url:'/taom/',ch:['archive-taom.php','archive.php','index.php']},
+      {nom:'Taksonomiya: oshxona = milliy',url:'/oshxona/milliy/',ch:['taxonomy-oshxona-milliy.php','taxonomy-oshxona.php','taxonomy.php','archive.php','index.php']},
+      {nom:'Muallif: aziz (ID 3)',url:'/author/aziz/',ch:['author-aziz.php','author-3.php','author.php','archive.php','index.php']},
+      {nom:'Qidiruv: «osh»',url:'/?s=osh',ch:['search.php','index.php']},
+      {nom:'Mavjud bo‘lmagan manzil (404)',url:'/eski-sahifa/',ch:['404.php','index.php']}
+    ];
+    var LOCK=['style.css','index.php','functions.php'];
+    var all=LOCK.slice(); R.forEach(function(r){r.ch.forEach(function(f){ if(all.indexOf(f)<0) all.push(f); });});
+    var have={'style.css':1,'index.php':1,'functions.php':1,'header.php':1,'footer.php':1,'single.php':1,'page.php':1,'archive.php':1};
+    if(all.indexOf('header.php')<0) all.splice(3,0,'header.php','footer.php');
+    var sel=W.querySelector('.m07-req'), fl=W.querySelector('.m07-files'), ch=W.querySelector('.m07-ch'), ms=W.querySelector('.m07-ms');
+    R.forEach(function(r,i){ var o=document.createElement('option'); o.value=i; o.textContent=r.nom; sel.appendChild(o); });
+    function pick(r){ for(var i=0;i<r.ch.length;i++){ if(have[r.ch[i]]) return r.ch[i]; } return null; }
+    function pickN(n){ return pick(R[n]); }
+    var M=[
+      {t:'«Sport» rubrikasi o‘z dizayniga ega bo‘lsin: <b>/category/sport/</b> uchun aynan <b>category-sport.php</b> tanlansin.',f:function(){return pickN(3)==='category-sport.php';}},
+      {t:'Yo‘qolgan sahifalar uchun chiroyli xabar: 404 so‘rovi <b>index.php</b> ga tushmasin.',f:function(){return pickN(10)==='404.php';}},
+      {t:'Taomlar oddiy yozuvlardan farqli ko‘rinsin: <b>/taom/osh/</b> uchun <b>single-taom.php</b> ishlasin (boshqa barcha yozuvlar esa single.php da qolsin).',f:function(){return pickN(5)==='single-taom.php'&&pickN(1)==='single.php';}},
+      {t:'Teg arxivi kategoriya bilan umumiy dizaynda: <b>/tag/futbol/</b> <b>archive.php</b> ni ishlatsin.',f:function(){return pickN(4)==='archive.php';}},
+      {t:'Minimal mavzu sinovi: faqat <b>index.php</b> qolsin — barcha 11 so‘rov index.php ga tushganini ko‘ring.',f:function(){for(var i=0;i<R.length;i++){ if(pickN(i)!=='index.php') return false;} return true;}}
+    ];
+    var done=M.map(function(){return false;});
+    function draw(){
+      fl.innerHTML='';
+      all.forEach(function(f){ var b=document.createElement('button'); b.type='button'; b.className='m07-f'+(have[f]?' on':'')+(LOCK.indexOf(f)>=0?' lock':''); b.textContent=f; b.title=LOCK.indexOf(f)>=0?'Majburiy fayl':'Qo‘shish / olib tashlash';
+        b.onclick=function(){ if(LOCK.indexOf(f)>=0) return; if(have[f]) delete have[f]; else have[f]=1; draw(); }; fl.appendChild(b); });
+      var r=R[+sel.value]; W.querySelector('.m07-url').textContent=r.url;
+      var p=pick(r), past=false; ch.innerHTML='';
+      r.ch.forEach(function(f){ var li=document.createElement('li'); var s=document.createElement('span');
+        if(past){ li.className='skip'; s.textContent='tekshirilmaydi'; }
+        else if(f===p){ li.className='hit'; s.textContent='✓ ishlatiladi'; past=true; }
+        else { li.className='miss'; s.textContent='✗ yo‘q'; }
+        li.textContent=f; li.appendChild(s); ch.appendChild(li); });
+      ms.innerHTML='';
+      M.forEach(function(m,i){ if(!done[i]&&m.f()) done[i]=true; var d=document.createElement('div'); d.className='m07-m'+(done[i]?' ok':''); d.innerHTML=(done[i]?':ik-ok: ':':ik-maqsad: ')+(i+1)+'-missiya. '+m.t; ms.appendChild(d); });
+      W.querySelector('.m07-sc').textContent=done.filter(Boolean).length+' / '+M.length;
+    }
+    sel.onchange=draw; draw();
+  })();
+  </script>
+
+  <h3>Blokli mavzularda ierarxiya</h3>
+  <p>WordPress 5.9 dan boshlab <b>blokli mavzular</b> (Twenty Twenty-Two, Twenty Twenty-Three, Twenty Twenty-Four, Twenty Twenty-Five) keng tarqaldi. Ularda shablonlar PHP emas, <b>HTML + blok belgilari</b>dan iborat va <code>templates/</code> papkasida turadi: <code>templates/single.html</code>, <code>templates/archive.html</code>, <code>templates/index.html</code>. Qismlar <code>parts/header.html</code>, <code>parts/footer.html</code>. Eng muhimi — <b>ierarxiya qoidalari o‘sha-o‘sha</b>, faqat kengaytma <code>.php</code> o‘rniga <code>.html</code>.</p>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">Klassik mavzu</h4><pre class="code">kafe/
+├── style.css        <span class="tc">← majburiy</span>
+├── index.php        <span class="tc">← majburiy</span>
+├── functions.php
+├── header.php / footer.php
+├── single.php / page.php
+└── archive.php / 404.php</pre></div>
+    <div class="card"><h4 style="margin-top:0">Blokli mavzu</h4><pre class="code">kafe-blok/
+├── style.css            <span class="tc">← majburiy</span>
+├── theme.json
+├── templates/
+│   ├── index.html       <span class="tc">← majburiy</span>
+│   └── single.html …
+└── parts/
+    ├── header.html
+    └── footer.html</pre></div>
+  </div>
+
+  <p>Endi ierarxiyani o‘zingiz «dasturlang». Quyidagi Python dasturi WordPress’ning kategoriya uchun qidiruvini modellashtiradi.</p>
+  <div class="w-py" data-title="Ierarxiya modeli: kategoriya shabloni" data-desc="Kiritish: 1-qator — kategoriya slugi, 2-qator — ID, 3-qator — mavzudagi fayllar (bo‘sh joy bilan). Ierarxiya bo‘yicha tanlanadigan fayl nomini chiqaring." data-stdin="sport\n5\nindex.php archive.php category.php">
+  <script type="text/plain" class="kod">
+slug = input()
+cid = input()
+fayllar = input().split()
+# nomzodlar ro‘yxatini ierarxiya tartibida tuzing va birinchi mavjudini chiqaring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"sport\n5\nindex.php archive.php category.php","out":"category.php","nom":"category.php bor"},{"in":"sport\n5\nindex.php category-5.php category-sport.php","out":"category-sport.php","nom":"slug ID’dan oldin"},{"in":"iqtisod\n7\nindex.php archive.php","out":"archive.php","nom":"faqat archive"},{"in":"iqtisod\n7\nindex.php","out":"index.php","nom":"minimal mavzu"},{"in":"talim\n9\nindex.php category-9.php category.php","out":"category-9.php","nom":"ID bo‘yicha"}]</script>
+  <script type="text/plain" class="yechim">
+slug = input()
+cid = input()
+fayllar = input().split()
+nomzodlar = [f"category-{slug}.php", f"category-{cid}.php", "category.php", "archive.php", "index.php"]
+for f in nomzodlar:
+    if f in fayllar:
+        print(f)
+        break
+  </script></div>
+
+  <div class="w-tf" data-title="Tez tekshiruv: 7.1-mavzu"><script type="application/json">
+  [{"s":"Klassik mavzuda <code>index.php</code> bo‘lmasa, WordPress mavzuni buzilgan (broken) deb hisoblaydi.","a":true,"e":"Klassik mavzu uchun <code>style.css</code> va <code>index.php</code> majburiy. <code>index.php</code> — barcha ierarxiyalarning oxirgi zaxirasi."},
+   {"s":"Kategoriya uchun <code>category-5.php</code> fayli <code>category-sport.php</code> dan oldin tekshiriladi.","a":false,"e":"Tartib: slug → ID. Avval <code>category-sport.php</code>, keyin <code>category-5.php</code>."},
+   {"s":"<code>singular.php</code> ham yozuvlar, ham sahifalar uchun umumiy zaxira bo‘la oladi.","a":true,"e":"U <code>single.php</code> va <code>page.php</code> dan keyin, <code>index.php</code> dan oldin tekshiriladi."},
+   {"s":"Blokli mavzuda ierarxiya qoidalari butunlay boshqacha.","a":false,"e":"Qoidalar bir xil, faqat fayllar <code>templates/*.html</code> ko‘rinishida."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Customizer va CSS" data-sub="7.2-mavzu">
+  <h2>Mavjud mavzularni moslashtirish (Customizer, CSS)</h2>
+  <p class="lead-p">Mijoz — Andijondagi kofexona egasi — «Tayyor mavzu yoqdi, faqat bizning rangimiz, logotipimiz va shiorimiz bo‘lsin» deydi. Buning uchun mavzuni noldan yozish shart emas: WordPress’da mavzuni moslashtirishning <b>uch darajasi</b> bor.</p>
+
+  <div class="grid c3">
+    <div class="feature"><div class="ic">1</div><h4>Customizer</h4><p>Kodsiz: <b>Tashqi ko‘rinish → Moslash</b>. Sayt nomi, shior, logotip, sayt belgisi (favicon), ranglar, menyular, bosh sahifa sozlamalari.</p></div>
+    <div class="feature"><div class="ic">2</div><h4>Qo‘shimcha CSS</h4><p>Customizer ichidagi <b>Additional CSS</b> maydoni (WordPress 4.7 dan). Kichik uslub tuzatishlari, mavzu yangilansa ham saqlanadi.</p></div>
+    <div class="feature"><div class="ic">3</div><h4>Child theme</h4><p>Katta o‘zgarishlar: shablon fayllarni almashtirish, PHP funksiyalar qo‘shish. Bu — 7-laboratoriya ishining mavzusi.</p></div>
+  </div>
+
+  <div class="callout warn"><span class="ct">Diqqat</span><p>Mavzu fayllarini (masalan, <code>style.css</code>) <b>to‘g‘ridan-to‘g‘ri tahrirlash</b> — eng ko‘p uchraydigan xato. Mavzu muallifi yangilanish chiqarsa, WordPress fayllarni yangisiga almashtiradi va sizning o‘zgarishlaringiz <b>izsiz yo‘qoladi</b>. Shuning uchun: Customizer → Qo‘shimcha CSS → child theme.</p></div>
+
+  <h3>Customizer qanday ishlaydi?</h3>
+  <p>Customizer’ning asosiy g‘oyasi — <b>«avval ko‘r, keyin nashr qil»</b>. Chap paneldagi har bir o‘zgarish o‘ngdagi jonli ko‘rinishda darhol aks etadi, lekin saytga tashrif buyuruvchilar uni <b>Nashr qilish</b> (Publish) tugmasi bosilmaguncha ko‘rmaydi. Zamonaviy versiyalarda o‘zgarishni qoralama sifatida saqlash yoki ma’lum vaqtga rejalashtirish ham mumkin.</p>
+  <div class="table-wrap"><div class="cap">7.2-jadval. Customizer’ning odatiy bo‘limlari</div>
+  <table><thead><tr><th>Bo‘lim</th><th>Nimani sozlaydi</th><th>Bazada qayerda saqlanadi</th></tr></thead><tbody>
+    <tr><td>Site Identity (Sayt identifikatsiyasi)</td><td>Sayt nomi, shior, logotip, sayt belgisi</td><td><code>wp_options</code>: <code>blogname</code>, <code>blogdescription</code>, <code>site_icon</code></td></tr>
+    <tr><td>Colors (Ranglar)</td><td>Fon, matn, aksent rangi (mavzuga bog‘liq)</td><td><code>theme_mods_{mavzu}</code> yozuvi</td></tr>
+    <tr><td>Menus (Menyular)</td><td>Menyu yaratish va menyu joylariga biriktirish</td><td>menyu — <code>nav_menu</code> taksonomiyasi</td></tr>
+    <tr><td>Widgets (Vidjetlar)</td><td>Yon panel va footer vidjetlari</td><td><code>wp_options</code>: <code>sidebars_widgets</code></td></tr>
+    <tr><td>Homepage Settings</td><td>Bosh sahifada so‘nggi yozuvlar yoki statik sahifa</td><td><code>show_on_front</code>, <code>page_on_front</code></td></tr>
+    <tr><td>Additional CSS</td><td>Qo‘shimcha CSS kodi</td><td><code>custom_css</code> turidagi maxsus yozuv</td></tr>
+  </tbody></table></div>
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p>Mavzuga xos sozlamalar (<b>theme mods</b>) har bir mavzu uchun alohida saqlanadi. Shuning uchun boshqa mavzuga o‘tib, keyin qaytsangiz, eski mavzuning ranglari va logotipi joyida turadi. Blokli mavzularda esa Customizer o‘rnini <b>Sayt muharriri</b> (Tashqi ko‘rinish → Muharrir) va «Uslublar» (Styles) paneli egallaydi.</p></div>
+
+  <h3>Simulyator: «Andijon Kofe» Customizer</h3>
+  <p>Chapdagi boshqaruv elementlarini o‘zgartiring — o‘ngdagi ko‘rinish darhol yangilanadi. Lekin «sayt» faqat <b>Nashr qilish</b>dan keyin o‘zgaradi. Missiyalar avtomatik tekshiriladi.</p>
+
+  <div class="card" id="m07-cz">
+    <style>
+      #m07-cz{padding:0;overflow:hidden}
+      #m07-cz .m07-wrap{display:grid;grid-template-columns:270px 1fr;min-height:430px}
+      @media (max-width:760px){#m07-cz .m07-wrap{grid-template-columns:1fr}}
+      #m07-cz .m07-pan{background:#f0f0f1;color:#1d2327;padding:12px;border-right:1px solid #dcdcde;font:14px/1.4 -apple-system,"Segoe UI",Roboto,sans-serif}
+      #m07-cz .m07-pan h5{margin:0 0 8px;font-size:13px;text-transform:uppercase;color:#50575e;letter-spacing:.04em}
+      #m07-cz .m07-pan label{display:block;font-weight:600;font-size:13px;margin:10px 0 4px}
+      #m07-cz .m07-pan input[type=text],#m07-cz .m07-pan textarea,#m07-cz .m07-pan select{width:100%;box-sizing:border-box;padding:6px 8px;border:1px solid #8c8f94;border-radius:4px;background:#fff;color:#1d2327;font:13px -apple-system,"Segoe UI",sans-serif}
+      #m07-cz .m07-pan textarea{font-family:Consolas,monospace;min-height:84px}
+      #m07-cz .m07-pan input[type=range]{width:100%}
+      #m07-cz .m07-bar{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px}
+      #m07-cz .m07-pub{background:#2271b1;color:#fff;border:0;border-radius:4px;padding:7px 12px;font-weight:600;cursor:pointer}
+      #m07-cz .m07-pub[disabled]{background:#a7aaad;cursor:default}
+      #m07-cz .m07-st{font-size:12px;color:#50575e}
+      #m07-cz .m07-st.dirty{color:#b32d2e;font-weight:600}
+      #m07-cz iframe{width:100%;height:100%;min-height:430px;border:0;background:#fff;display:block}
+      #m07-cz .m07-ms{padding:10px 14px;border-top:1px solid var(--line);display:grid;gap:6px}
+      #m07-cz .m07-m{padding:7px 10px;border-radius:9px;border:1px solid var(--line);font-size:.9rem}
+      #m07-cz .m07-m.ok{border-color:var(--ok);background:rgba(5,150,105,.08)}
+      #m07-cz .m07-ct{font:600 12px Consolas,monospace;color:#50575e;margin-top:3px}
+    </style>
+    <div class="m07-wrap">
+      <div class="m07-pan">
+        <div class="m07-bar"><span class="m07-st">Nashr qilingan</span><button type="button" class="m07-pub" disabled>Nashr qilish</button></div>
+        <h5>Sayt identifikatsiyasi</h5>
+        <label for="m07-t">Sayt nomi</label><input type="text" id="m07-t" value="Andijon Kofe">
+        <label for="m07-d">Shior (tagline)</label><input type="text" id="m07-d" value="Yana bir WordPress sayti">
+        <h5 style="margin-top:12px">Ranglar va maket</h5>
+        <label for="m07-c">Aksent rangi</label><input type="color" id="m07-c" value="#f4a261">
+        <div class="m07-ct">Oq matn bilan kontrast: <b class="m07-cr">—</b></div>
+        <label for="m07-l">Sarlavha joylashuvi</label><select id="m07-l"><option value="chap">Logotip chapda, menyu o‘ngda</option><option value="markaz">Hammasi markazda</option></select>
+        <label for="m07-r">Tugma burchagi: <span class="m07-rv">6</span>px</label><input type="range" id="m07-r" min="0" max="30" value="6">
+        <h5 style="margin-top:12px">Qo‘shimcha CSS</h5>
+        <textarea id="m07-css" spellcheck="false" placeholder="/* masalan: .menu a { … } */"></textarea>
+      </div>
+      <iframe class="m07-ifr" title="Sayt ko‘rinishi"></iframe>
+    </div>
+    <div class="m07-ms"></div>
+  </div>
+  <script>
+  (function(){
+    var W=document.getElementById('m07-cz'); if(!W) return;
+    var $=function(s){return W.querySelector(s);};
+    var t=$('#m07-t'),d=$('#m07-d'),c=$('#m07-c'),l=$('#m07-l'),r=$('#m07-r'),css=$('#m07-css'),ifr=$('.m07-ifr'),pub=$('.m07-pub'),st=$('.m07-st');
+    function esc(s){return String(s).replace(/[&<>"]/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch];});}
+    function lum(hex){var v=[1,3,5].map(function(i){var x=parseInt(hex.substr(i,2),16)/255;return x<=0.03928?x/12.92:Math.pow((x+0.055)/1.055,2.4);});return 0.2126*v[0]+0.7152*v[1]+0.0722*v[2];}
+    function kontrast(hex){return 1.05/(lum(hex)+0.05);}
+    function holat(){return {t:t.value,d:d.value,c:c.value,l:l.value,r:r.value,css:css.value};}
+    var nashr=JSON.stringify(holat()), birOzgardi=false;
+    function doc(s){
+      var cen=s.l==='markaz';
+      var base='*{box-sizing:border-box}body{margin:0;font-family:Georgia,serif;color:#2b2118;background:#fffaf3}'+
+        'header{background:'+s.c+';color:#fff;padding:18px 22px;display:flex;'+(cen?'flex-direction:column;align-items:center;text-align:center;gap:6px':'justify-content:space-between;align-items:center')+'}'+
+        '.logo{font:700 22px Georgia,serif;margin:0}.tag{margin:2px 0 0;font-size:13px;opacity:.9}'+
+        '.menu{display:flex;gap:16px}.menu a{color:#fff;text-decoration:none;font:600 14px sans-serif}'+
+        '.hero{padding:34px 22px;text-align:center;background:linear-gradient(180deg,#fff3e2,#fffaf3)}.hero h2{margin:0 0 10px;font-size:26px}'+
+        '.btn{display:inline-block;background:'+s.c+';color:#fff;padding:10px 18px;border-radius:'+s.r+'px;text-decoration:none;font:600 14px sans-serif}'+
+        '.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:16px 22px}.card{background:#fff;border:1px solid #eadfce;border-radius:10px;padding:12px;font-size:13px}.card b{display:block;font-size:15px;margin-bottom:4px}'+
+        'footer{padding:14px 22px;font:12px sans-serif;color:#7a6a58;border-top:1px solid #eadfce}';
+      return '<!doctype html><html><head><meta charset="utf-8"><style>'+base+'</style><style>'+s.css+'</style></head><body>'+
+        '<header><div><p class="logo">'+esc(s.t)+'</p><p class="tag">'+esc(s.d)+'</p></div><nav class="menu"><a href="#">Bosh sahifa</a><a href="#">Menyu</a><a href="#">Aloqa</a></nav></header>'+
+        '<section class="hero"><h2>Ertalabki qahva — kunning eng yaxshi boshlanishi</h2><a class="btn" href="#">Stol band qilish</a></section>'+
+        '<div class="cards"><div class="card"><b>Kapuchino</b>18 000 so‘m</div><div class="card"><b>Latte</b>20 000 so‘m</div><div class="card"><b>Somsa</b>8 000 so‘m</div></div>'+
+        '<footer>© '+esc(s.t)+' · Andijon, Bobur shoh ko‘chasi</footer></body></html>';
+    }
+    var M=[
+      {t:'Sayt nomini <b>Bobur Kofe</b> ga, shiorni o‘zingiz yoqtirgan jumlaga o‘zgartiring (standart «Yana bir WordPress sayti» qolmasin).',f:function(s){return s.t.trim()==='Bobur Kofe'&&s.d.trim()!==''&&s.d.trim()!=='Yana bir WordPress sayti';}},
+      {t:'Aksent rangini shunday tanlangki, oq matn bilan kontrast kamida <b>4.5 : 1</b> bo‘lsin (WCAG AA talabi).',f:function(s){return kontrast(s.c)>=4.5;}},
+      {t:'Sarlavhani <b>markazga</b> joylang va tugma burchagini kamida <b>16px</b> qiling.',f:function(s){return s.l==='markaz'&&+s.r>=16;}},
+      {t:'Qo‘shimcha CSS bilan menyu havolalarini <b>KATTA HARFLI</b> qiling (text-transform).',f:function(){try{var a=ifr.contentDocument.querySelector('.menu a');return getComputedStyle(a).textTransform==='uppercase';}catch(e){return false;}}},
+      {t:'Barcha o‘zgarishlarni <b>Nashr qiling</b>: saqlanmagan o‘zgarish qolmasin.',f:function(){return birOzgardi&&JSON.stringify(holat())===nashr;}}
+    ];
+    var done=M.map(function(){return false;});
+    function check(){
+      var s=holat(), ms=$('.m07-ms'); ms.innerHTML='';
+      M.forEach(function(m,i){ if(!done[i]&&m.f(s)) done[i]=true; var e=document.createElement('div'); e.className='m07-m'+(done[i]?' ok':''); e.innerHTML=(done[i]?':ik-ok: ':':ik-maqsad: ')+(i+1)+'. '+m.t; ms.appendChild(e); });
+    }
+    function upd(){
+      var s=holat(); $('.m07-rv').textContent=s.r;
+      var k=kontrast(s.c); $('.m07-cr').textContent=k.toFixed(2)+' : 1 '+(k>=4.5?'✓ AA':'✗ yetarli emas');
+      ifr.srcdoc=doc(s);
+      var dirty=JSON.stringify(s)!==nashr; pub.disabled=!dirty; st.textContent=dirty?'Saqlanmagan o‘zgarishlar bor':'Nashr qilingan'; st.className='m07-st'+(dirty?' dirty':'');
+    }
+    ifr.addEventListener('load',check);
+    [t,d,c,l,r,css].forEach(function(e){ e.addEventListener('input',upd); e.addEventListener('change',upd); });
+    pub.onclick=function(){ nashr=JSON.stringify(holat()); birOzgardi=true; upd(); };
+    upd();
+  })();
+  </script>
+
+  <h3>Qo‘shimcha CSS: qayerga, nima yoziladi?</h3>
+  <p>Mavzu CSS’ini «yengish» uchun ikki narsani bilish kerak: <b>selektor</b> (qaysi elementni) va <b>kaskad</b> (qaysi qoida g‘olib). Qo‘shimcha CSS sahifada mavzu uslubidan <b>keyin</b> yuklanadi, shuning uchun bir xil kuchdagi selektor bilan yozilgan qoida g‘olib chiqadi. Kerakli selektorni topish uchun brauzerda <b>F12 → Elements</b> panelida elementni tanlang.</p>
+  <pre class="code"><span class="code-cap">Additional CSS: namunaviy tuzatishlar</span><span class="tc">/* 1. Sarlavhadagi sayt nomini kattalashtirish */</span>
+.site-title { font-size: <span class="tn">2rem</span>; letter-spacing: <span class="tn">.02em</span>; }
+
+<span class="tc">/* 2. «Batafsil» tugmalariga brend rangi */</span>
+.wp-block-button__link { background: <span class="ts">#6F4E37</span>; border-radius: <span class="tn">999px</span>; }
+
+<span class="tc">/* 3. Faqat bosh sahifada sarlavhani yashirish (body_class() beradigan sinf) */</span>
+.home .entry-title { display: none; }</pre>
+  <div class="callout tip"><span class="ct">Maslahat</span><p>WordPress <code>&lt;body&gt;</code> tegiga <code>body_class()</code> funksiyasi orqali foydali sinflar qo‘shadi: <code>home</code>, <code>single</code>, <code>page-id-42</code>, <code>category-sport</code>, <code>logged-in</code>. Ular yordamida CSS’ni faqat kerakli sahifaga yo‘naltirasiz — yangi shablon yaratmasdan.</p></div>
+
+  <div class="w-web" data-title="Topshiriq: kofexona mavzusini Qo‘shimcha CSS bilan moslang" data-height="300">
+  <script type="text/plain" class="html">
+<!-- Bu "mavzu" HTML'i. Uni o'zgartirmang - faqat CSS yorlig'ida ishlang -->
+<body class="home blog">
+<header class="site-header">
+  <p class="site-title">Andijon Kofe</p>
+  <nav class="main-navigation"><a href="#">Bosh sahifa</a> <a href="#">Menyu</a> <a href="#">Aloqa</a></nav>
+</header>
+<main>
+  <article class="post"><h2 class="entry-title">Yangi kuzgi menyu</h2><p>Qovoqli latte va issiq somsa endi har kuni.</p>
+  <a class="more-link" href="#">Batafsil</a></article>
+</main>
+</body>
+  </script>
+  <script type="text/plain" class="css">
+/* Mavzu uslubi (asl) */
+body{font-family:Georgia,serif;margin:0;background:#fff}
+.site-header{padding:14px 18px;background:#eee}
+.site-title{margin:0;font-size:20px}
+.main-navigation a{color:#333}
+.post{padding:16px 18px}
+.more-link{color:blue}
+
+/* === Qo'shimcha CSS: shu yerdan pastga yozing === */
+  </script>
+  <script type="application/json" class="talablar">[{"js":"return getComputedStyle(document.querySelector('.site-header')).backgroundColor==='rgb(111, 78, 55)';","nom":"Sarlavha foni kofe rangida: #6F4E37"},{"js":"return getComputedStyle(document.querySelector('.site-title')).color==='rgb(255, 255, 255)';","nom":"Sayt nomi oq rangda"},{"js":"return getComputedStyle(document.querySelector('.main-navigation a')).color==='rgb(255, 255, 255)'&&getComputedStyle(document.querySelector('.main-navigation a')).textDecorationLine==='none';","nom":"Menyu havolalari oq va tagi chizilmagan"},{"js":"var s=getComputedStyle(document.querySelector('.more-link'));return s.display==='inline-block'&&parseFloat(s.borderTopLeftRadius)>=8&&s.backgroundColor==='rgb(111, 78, 55)';","nom":"«Batafsil» — tugma ko‘rinishida (inline-block, burchak ≥ 8px, kofe fon)"}]</script>
+  <script type="text/plain" class="yechim-css">
+/* Mavzu uslubi (asl) */
+body{font-family:Georgia,serif;margin:0;background:#fff}
+.site-header{padding:14px 18px;background:#eee}
+.site-title{margin:0;font-size:20px}
+.main-navigation a{color:#333}
+.post{padding:16px 18px}
+.more-link{color:blue}
+
+/* === Qo'shimcha CSS === */
+.site-header{background:#6F4E37}
+.site-title{color:#fff}
+.main-navigation a{color:#fff;text-decoration:none;margin-right:12px}
+.more-link{display:inline-block;background:#6F4E37;color:#fff;padding:8px 14px;border-radius:10px;text-decoration:none}
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yangi mavzu yaratish" data-sub="7.3-mavzu">
+  <h2>Yangi mavzu yaratish (template files, functions.php)</h2>
+  <p class="lead-p">Universitet fakulteti uchun o‘ziga xos sayt kerak bo‘lsa, tayyor mavzu ortiqcha imkoniyatlar bilan og‘ir bo‘lishi mumkin. Unda o‘z mavzuingizni yozasiz. Klassik mavzuning minimal ishlaydigan varianti — <b>ikkita fayl</b>.</p>
+
+  <h3>1-qadam. style.css — mavzuning «pasporti»</h3>
+  <p>Fayl boshidagi izoh bloki (header) WordPress’ga mavzu haqida ma’lumot beradi. <code>Theme Name</code> — yagona majburiy maydon; qolganlari tavsiya etiladi.</p>
+  <pre class="code"><span class="code-cap">wp-content/themes/fakultet/style.css</span><span class="tc">/*
+Theme Name:   Fakultet
+Theme URI:    https://example.uz/fakultet
+Author:       KI-31 guruhi
+Description:  ADU fakulteti uchun yengil mavzu
+Version:      1.0.0
+Requires at least: 6.0
+Requires PHP: 7.4
+License:      GNU General Public License v2 or later
+Text Domain:  fakultet
+*/</span>
+body { font-family: <span class="ts">"Inter"</span>, sans-serif; margin: <span class="tn">0</span>; }</pre>
+
+  <h3>2-qadam. index.php va Loop</h3>
+  <p><b>Loop</b> (tsikl) — WordPress mavzusining yuragi. Asosiy so‘rov qancha yozuv topgan bo‘lsa, Loop shuncha marta aylanadi va har birida <b>shablon teglari</b> (template tags) joriy yozuv ma’lumotini chiqaradi.</p>
+  <pre class="code"><span class="code-cap">index.php</span><span class="tk">&lt;?php</span> get_header(); <span class="tk">?&gt;</span>
+&lt;main class="sayt-asosiy"&gt;
+<span class="tk">&lt;?php</span> <span class="tk">if</span> ( have_posts() ) : <span class="tk">while</span> ( have_posts() ) : the_post(); <span class="tk">?&gt;</span>
+  &lt;article id="post-<span class="tk">&lt;?php</span> the_ID(); <span class="tk">?&gt;</span>" <span class="tk">&lt;?php</span> post_class(); <span class="tk">?&gt;</span>&gt;
+    &lt;h2&gt;&lt;a href="<span class="tk">&lt;?php</span> the_permalink(); <span class="tk">?&gt;</span>"&gt;<span class="tk">&lt;?php</span> the_title(); <span class="tk">?&gt;</span>&lt;/a&gt;&lt;/h2&gt;
+    &lt;p class="sana"&gt;<span class="tk">&lt;?php</span> echo get_the_date(); <span class="tk">?&gt;</span>&lt;/p&gt;
+    <span class="tk">&lt;?php</span> the_excerpt(); <span class="tk">?&gt;</span>
+  &lt;/article&gt;
+<span class="tk">&lt;?php</span> <span class="tk">endwhile</span>; the_posts_pagination(); <span class="tk">else</span> : <span class="tk">?&gt;</span>
+  &lt;p&gt;Hozircha yozuvlar yo‘q.&lt;/p&gt;
+<span class="tk">&lt;?php</span> <span class="tk">endif</span>; <span class="tk">?&gt;</span>
+&lt;/main&gt;
+<span class="tk">&lt;?php</span> get_footer(); <span class="tk">?&gt;</span></pre>
+
+  <div class="table-wrap"><div class="cap">7.3-jadval. Eng ko‘p ishlatiladigan shablon teglari</div>
+  <table><thead><tr><th>Teg</th><th>Nima qiladi</th><th>«get_» varianti</th></tr></thead><tbody>
+    <tr><td><code>the_title()</code></td><td>Yozuv sarlavhasini chiqaradi</td><td><code>get_the_title()</code> — qaytaradi (echo qilmaydi)</td></tr>
+    <tr><td><code>the_content()</code></td><td>To‘liq matn (filtrlar, bloklar, qisqa kodlar bilan)</td><td><code>get_the_content()</code></td></tr>
+    <tr><td><code>the_excerpt()</code></td><td>Qisqa parcha</td><td><code>get_the_excerpt()</code></td></tr>
+    <tr><td><code>the_permalink()</code></td><td>Yozuvning doimiy havolasi</td><td><code>get_permalink()</code></td></tr>
+    <tr><td><code>the_post_thumbnail()</code></td><td>Asosiy rasm (featured image)</td><td><code>get_the_post_thumbnail()</code></td></tr>
+    <tr><td><code>get_header()</code>, <code>get_footer()</code>, <code>get_sidebar()</code></td><td><code>header.php</code>, <code>footer.php</code>, <code>sidebar.php</code> ni ulaydi</td><td>—</td></tr>
+    <tr><td><code>get_template_part('parts/karta')</code></td><td><code>parts/karta.php</code> qismini ulaydi</td><td>—</td></tr>
+  </tbody></table></div>
+  <div class="callout note"><span class="ct">Qoida</span><p><code>the_…</code> funksiyalari natijani darhol <b>chiqaradi</b> (echo), <code>get_…</code> funksiyalari esa <b>qaytaradi</b> — uni o‘zgaruvchiga olib, qayta ishlash mumkin. Bu farq plagin yozganda ham juda muhim (8-ma’ruza).</p></div>
+
+  <h3>3-qadam. header.php, footer.php va ikki «ilgak»</h3>
+  <p><code>header.php</code> ichida <code>wp_head()</code>, <code>footer.php</code> ichida <code>wp_footer()</code> albatta chaqirilishi kerak. Bular — plaginlar va WordPress’ning o‘zi CSS, JS, meta teglarni joylaydigan <b>hook nuqtalari</b>. Ularni unutsangiz, SEO plagini meta teglarni qo‘sha olmaydi, administrator paneli (admin bar) ko‘rinmaydi, ko‘p plaginlar «jim» ishlamay qoladi.</p>
+  <pre class="code"><span class="code-cap">header.php</span>&lt;!doctype html&gt;
+&lt;html <span class="tk">&lt;?php</span> language_attributes(); <span class="tk">?&gt;</span>&gt;
+&lt;head&gt;
+  &lt;meta charset="<span class="tk">&lt;?php</span> bloginfo( <span class="ts">'charset'</span> ); <span class="tk">?&gt;</span>"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  <span class="tk">&lt;?php</span> wp_head(); <span class="tk">?&gt;</span>
+&lt;/head&gt;
+&lt;body <span class="tk">&lt;?php</span> body_class(); <span class="tk">?&gt;</span>&gt;
+<span class="tk">&lt;?php</span> wp_body_open(); <span class="tk">?&gt;</span>
+&lt;header class="sayt-sarlavha"&gt;
+  &lt;a href="<span class="tk">&lt;?php</span> echo esc_url( home_url( <span class="ts">'/'</span> ) ); <span class="tk">?&gt;</span>"&gt;<span class="tk">&lt;?php</span> bloginfo( <span class="ts">'name'</span> ); <span class="tk">?&gt;</span>&lt;/a&gt;
+  <span class="tk">&lt;?php</span> wp_nav_menu( [ <span class="ts">'theme_location'</span> =&gt; <span class="ts">'asosiy'</span> ] ); <span class="tk">?&gt;</span>
+&lt;/header&gt;</pre>
+
+  <h3>4-qadam. functions.php — imkoniyatlarni yoqish</h3>
+  <pre class="code"><span class="code-cap">functions.php</span><span class="tk">&lt;?php</span>
+<span class="tc">// 1) Mavzu imkoniyatlari: after_setup_theme hook’ida</span>
+<span class="tk">function</span> fakultet_sozla() {
+    add_theme_support( <span class="ts">'title-tag'</span> );          <span class="tc">// &lt;title&gt; ni WordPress o‘zi boshqaradi</span>
+    add_theme_support( <span class="ts">'post-thumbnails'</span> );    <span class="tc">// asosiy rasm</span>
+    add_theme_support( <span class="ts">'custom-logo'</span> );        <span class="tc">// Customizer’da logotip</span>
+    register_nav_menus( [ <span class="ts">'asosiy'</span> =&gt; <span class="ts">'Asosiy menyu'</span>, <span class="ts">'pastki'</span> =&gt; <span class="ts">'Footer menyusi'</span> ] );
+}
+add_action( <span class="ts">'after_setup_theme'</span>, <span class="ts">'fakultet_sozla'</span> );
+
+<span class="tc">// 2) CSS va JS ni to‘g‘ri ulash (&lt;link&gt; ni header.php ga qo‘lda yozmang!)</span>
+<span class="tk">function</span> fakultet_resurslar() {
+    wp_enqueue_style( <span class="ts">'fakultet-uslub'</span>, get_stylesheet_uri(), [], <span class="ts">'1.0.0'</span> );
+    wp_enqueue_script( <span class="ts">'fakultet-menyu'</span>, get_template_directory_uri() . <span class="ts">'/js/menyu.js'</span>, [], <span class="ts">'1.0.0'</span>, <span class="tk">true</span> );
+}
+add_action( <span class="ts">'wp_enqueue_scripts'</span>, <span class="ts">'fakultet_resurslar'</span> );</pre>
+  <div class="callout tip"><span class="ct">Nega wp_enqueue?</span><p>Agar ikkita plagin ham jQuery yoki bir xil kutubxonani o‘z <code>&lt;script&gt;</code> tegi bilan ulasa, u ikki marta yuklanadi va to‘qnashadi. <code>wp_enqueue_script()</code> esa har bir resursni nomi (handle) bo‘yicha <b>bir marta</b> ulaydi, bog‘liqliklarni (dependencies) to‘g‘ri tartibda yuklaydi, keshlash uchun versiya qo‘shadi.</p></div>
+
+  <h3>Loop’ni brauzerda sinab ko‘ramiz</h3>
+  <p>PHP brauzerda ishlamaydi, ammo Loop g‘oyasini JavaScript bilan aynan takrorlash mumkin: <code>posts</code> massivi — «asosiy so‘rov natijasi», <code>forEach</code> — <code>while ( have_posts() )</code>, shablon satri — <code>the_title()</code> va <code>the_excerpt()</code>.</p>
+  <div class="w-web" data-title="Topshiriq: Loop’ni JavaScript’da yozing" data-height="320">
+  <script type="text/plain" class="html">
+<main id="loop"></main>
+  </script>
+  <script type="text/plain" class="css">
+body{font-family:system-ui;margin:0;padding:12px;background:#f8fafc}
+article{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;margin-bottom:10px}
+article h2{margin:0 0 4px;font-size:1.1rem}
+article h2 a{color:#3858E9;text-decoration:none}
+.sana{color:#64748b;font-size:.8rem;margin:0 0 6px}
+  </script>
+  <script type="text/plain" class="js">
+// "Asosiy so'rov" natijasi (WP_Query topgan yozuvlar)
+const posts = [
+  { id: 101, title: "Fakultetda IT-hakaton", slug: "it-hakaton", date: "2026-11-20", excerpt: "48 soatlik musobaqada 12 jamoa qatnashdi." },
+  { id: 102, title: "Yangi kompyuter sinfi ochildi", slug: "yangi-sinf", date: "2026-11-18", excerpt: "30 ta zamonaviy ish o'rni." },
+  { id: 103, title: "Stipendiya tanlovi natijalari", slug: "stipendiya", date: "2026-11-15", excerpt: "G'oliblar ro'yxati e'lon qilindi." }
+];
+const main = document.getElementById("loop");
+// VAZIFA: har bir yozuv uchun <article id="post-ID" class="post"> yarating:
+//  ichida <h2><a href="/slug/">sarlavha</a></h2>, <p class="sana">sana</p> va <p>parcha</p>
+// Agar posts bo'sh bo'lsa - "Hozircha yozuvlar yo'q." deb chiqaring.
+  </script>
+  <script type="application/json" class="talablar">[{"sel":"main#loop article.post","min":3,"nom":"3 ta article.post chiqarilgan"},{"js":"var a=document.querySelector('#post-102');return !!a&&a.querySelector('h2 a').getAttribute('href')==='/yangi-sinf/';","nom":"id=\"post-102\" va havola /yangi-sinf/"},{"js":"var s=document.querySelectorAll('article .sana');return s.length===3&&s[0].textContent.indexOf('2026-11-20')>=0;","nom":"Har birida p.sana bilan sana"},{"js":"var a=document.querySelectorAll('article');return a.length===3&&a[2].textContent.indexOf('G\\'oliblar')>=0;","nom":"Parcha (excerpt) ham chiqarilgan"}]</script>
+  <script type="text/plain" class="yechim-js">
+const posts = [
+  { id: 101, title: "Fakultetda IT-hakaton", slug: "it-hakaton", date: "2026-11-20", excerpt: "48 soatlik musobaqada 12 jamoa qatnashdi." },
+  { id: 102, title: "Yangi kompyuter sinfi ochildi", slug: "yangi-sinf", date: "2026-11-18", excerpt: "30 ta zamonaviy ish o'rni." },
+  { id: 103, title: "Stipendiya tanlovi natijalari", slug: "stipendiya", date: "2026-11-15", excerpt: "G'oliblar ro'yxati e'lon qilindi." }
+];
+const main = document.getElementById("loop");
+if (posts.length) {
+  posts.forEach(p => {
+    main.innerHTML += `<article id="post-${p.id}" class="post">
+      <h2><a href="/${p.slug}/">${p.title}</a></h2>
+      <p class="sana">${p.date}</p>
+      <p>${p.excerpt}</p>
+    </article>`;
+  });
+} else {
+  main.innerHTML = "<p>Hozircha yozuvlar yo'q.</p>";
+}
+  </script></div>
+
+  <h3>Blokli mavzu: theme.json bilan dizayn tizimi</h3>
+  <p>Blokli mavzuda ranglar, shriftlar va kenglik CSS’da emas, <code>theme.json</code> faylida e’lon qilinadi. WordPress ulardan CSS o‘zgaruvchilari yasaydi (masalan, <code>--wp--preset--color--kofe</code>) va muharrirdagi rang tanlagichiga ham qo‘shadi — muharrir va sayt bir xil ko‘rinadi.</p>
+  <pre class="code"><span class="code-cap">theme.json (qisqartirilgan)</span>{
+  <span class="ts">"version"</span>: <span class="tn">3</span>,
+  <span class="ts">"settings"</span>: {
+    <span class="ts">"color"</span>: { <span class="ts">"palette"</span>: [
+      { <span class="ts">"slug"</span>: <span class="ts">"kofe"</span>, <span class="ts">"name"</span>: <span class="ts">"Kofe"</span>, <span class="ts">"color"</span>: <span class="ts">"#6F4E37"</span> },
+      { <span class="ts">"slug"</span>: <span class="ts">"sut"</span>,  <span class="ts">"name"</span>: <span class="ts">"Sut"</span>,  <span class="ts">"color"</span>: <span class="ts">"#FFF8EE"</span> }
+    ] },
+    <span class="ts">"layout"</span>: { <span class="ts">"contentSize"</span>: <span class="ts">"720px"</span>, <span class="ts">"wideSize"</span>: <span class="ts">"1100px"</span> }
+  },
+  <span class="ts">"styles"</span>: { <span class="ts">"color"</span>: { <span class="ts">"background"</span>: <span class="ts">"var(--wp--preset--color--sut)"</span> } }
+}</pre>
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p><code>theme.json</code> ning <code>version</code> qiymati fayl sxemasining versiyasi, WordPress versiyasi emas. Yangi mavzularda odatda 2 yoki 3 uchraydi; qaysi WordPress versiyasidan boshlab qo‘llanishini rasmiy hujjatlardan (developer.wordpress.org) tekshiring.</p></div>
+
+  <div class="w-order" data-title="Klassik mavzuni noldan yaratish tartibi" data-desc="Qadamlarni to‘g‘ri ketma-ketlikka keltiring."><script type="application/json">
+  ["<code>wp-content/themes/</code> ichida <code>fakultet</code> papkasini yaratish","<code>style.css</code> ga Theme Name bilan header yozish","Loop’li <code>index.php</code> yozish","<code>header.php</code> (wp_head) va <code>footer.php</code> (wp_footer) ga ajratish","<code>functions.php</code> da add_theme_support va wp_enqueue_style","Tashqi ko‘rinish → Mavzular’da faollashtirish va sinash"]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Responsive va adaptiv" data-sub="7.4-mavzu">
+  <h2>Responsive va adaptiv dizayn</h2>
+  <p class="lead-p">O‘zbekistonda internetga kirishning asosiy qurilmasi — smartfon. Agar fakultet sayti telefonda kichkina, surib o‘qiladigan bo‘lsa, abituriyent uni yopib, Telegram kanalga o‘tib ketadi. Shuning uchun har bir zamonaviy mavzu turli ekranlarga moslashishi shart.</p>
+
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">Responsive (moslashuvchan) dizayn</h4><p style="margin:0">Bitta maket <b>suyuq</b> (foiz, fr, max-width) o‘lchamlar va <b>media so‘rovlar</b> bilan istalgan kenglikka silliq moslashadi. Bitta HTML, bitta CSS. WordPress mavzularining aksariyati shu yondashuvda.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent-2)">Adaptiv (adaptive) dizayn</h4><p style="margin:0">Bir nechta <b>qat’iy</b> maket (masalan, 360, 768, 1200 px) tayyorlanadi; ekran kengligiga qarab eng yaqini tanlanadi. Ba’zan server qurilma turiga qarab boshqa HTML ham yuboradi. Oraliq kengliklarda bo‘shliqlar paydo bo‘ladi.</p></div>
+  </div>
+
+  <h3>Uch tayanch</h3>
+  <ol class="steps">
+    <li><div class="st-title">Viewport meta tegi</div><p><code>&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;</code> — u bo‘lmasa, telefon sahifani 980 px kenglikdagi «kompyuter sahifasi» deb kichraytirib ko‘rsatadi va media so‘rovlar kutilgandek ishlamaydi.</p></li>
+    <li><div class="st-title">Suyuq to‘r (fluid grid)</div><p>Px o‘rniga <code>%</code>, <code>fr</code>, <code>minmax()</code>, <code>max-width</code>; rasmlar uchun <code>img { max-width: 100%; height: auto; }</code>.</p></li>
+    <li><div class="st-title">Media so‘rovlar (mobile-first)</div><p>Avval telefon uchun oddiy bir ustunli uslub, keyin <code>@media (min-width: 768px)</code> bilan kattaroq ekranlarga qo‘shimchalar.</p></li>
+  </ol>
+  <div class="callout info"><span class="ct">WordPress yordam beradi</span><p>WordPress 4.4 dan beri yuklangan rasmlarning bir nechta o‘lchamini yaratadi va <code>&lt;img&gt;</code> ga avtomatik <code>srcset</code> va <code>sizes</code> atributlarini qo‘shadi — telefon kichik, kompyuter katta faylni yuklaydi. Blokli mavzularda esa «Columns» bloki kichik ekranda ustunlarni avtomatik ustma-ust joylashtiradi.</p></div>
+
+  <h3>Simulyator: ekranni «cho‘zing»</h3>
+  <p>Quyidagi ramka ichida haqiqiy CSS media so‘rovlari ishlaydi. Slayderni suring yoki qurilma tugmalarini bosing. Rejimni «Adaptiv»ga almashtirib, farqni solishtiring: adaptivda maket kenglik o‘zgarganda silliq emas, <b>sakrab</b> o‘zgaradi.</p>
+
+  <div class="card" id="m07-rs">
+    <style>
+      #m07-rs .m07-tb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+      #m07-rs .m07-tb button{padding:6px 10px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);font:600 .82rem var(--f-body);cursor:pointer}
+      #m07-rs .m07-tb button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+      #m07-rs input[type=range]{flex:1;min-width:160px;accent-color:#3858E9}
+      #m07-rs .m07-w{font:700 1rem var(--f-mono);color:var(--accent);min-width:74px}
+      #m07-rs .m07-stage{border:1px dashed var(--line-2);border-radius:12px;overflow:hidden;background:var(--surface-2);position:relative}
+      #m07-rs .m07-stage iframe{border:0;background:#fff;transform-origin:0 0;display:block}
+      #m07-rs .m07-info{margin-top:8px;font:600 .9rem var(--f-mono)}
+    </style>
+    <div class="m07-tb">
+      <button type="button" data-w="360">Telefon 360</button><button type="button" data-w="768">Planshet 768</button><button type="button" data-w="1280">Noutbuk 1280</button>
+      <span class="m07-w">360px</span><input type="range" min="320" max="1280" value="360" aria-label="Ekran kengligi">
+    </div>
+    <div class="m07-tb"><b>Rejim:</b> <button type="button" class="m07-md on" data-m="r">Responsive</button><button type="button" class="m07-md" data-m="a">Adaptiv</button></div>
+    <div class="m07-stage"><iframe title="Mavzu ko‘rinishi" scrolling="no"></iframe></div>
+    <div class="m07-info"></div>
+  </div>
+  <script>
+  (function(){
+    var W=document.getElementById('m07-rs'); if(!W) return;
+    var ifr=W.querySelector('iframe'), sl=W.querySelector('input[type=range]'), stage=W.querySelector('.m07-stage'), mode='r';
+    var common='*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#f6f7fb;color:#1d2327}'+
+      'header{background:#3858E9;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}header b{font-size:18px}'+
+      'nav a{color:#fff;margin-left:14px;text-decoration:none;font-size:14px}.burger{display:none;font-size:22px}'+
+      '.wrap{margin:0 auto;padding:14px;display:grid;gap:14px}.posts{display:grid;gap:12px}'+
+      '.post{background:#fff;border-radius:10px;padding:12px;border:1px solid #e3e6ef}.post i{display:block;height:70px;border-radius:8px;background:linear-gradient(135deg,#c7d2fe,#fed7aa);margin-bottom:8px}'+
+      'aside{background:#fff;border-radius:10px;padding:12px;border:1px solid #e3e6ef;font-size:14px}';
+    var resp=common+'.wrap{max-width:1180px}.posts{grid-template-columns:1fr}aside{display:none}'+
+      '@media (max-width:599px){nav{display:none}.burger{display:block}}'+
+      '@media (min-width:600px){.posts{grid-template-columns:1fr 1fr}}'+
+      '@media (min-width:960px){.wrap{grid-template-columns:1fr 260px}.posts{grid-template-columns:repeat(3,1fr)}aside{display:block}}';
+    var adap=common+'.wrap{width:340px}.posts{grid-template-columns:1fr}aside{display:none}nav{display:none}.burger{display:block}'+
+      '@media (min-width:768px){.wrap{width:740px}.posts{grid-template-columns:1fr 1fr}nav{display:block}.burger{display:none}}'+
+      '@media (min-width:1200px){.wrap{width:1160px;grid-template-columns:1fr 260px}.posts{grid-template-columns:repeat(3,1fr)}aside{display:block}}';
+    var body='<header><b>Fakultet</b><nav><a href="#">Yangiliklar</a><a href="#">Kafedralar</a><a href="#">Aloqa</a></nav><span class="burger">≡</span></header>'+
+      '<div class="wrap"><div class="posts">'+[1,2,3,4,5,6].map(function(i){return '<div class="post"><i></i><b>'+i+'-yangilik</b><br><small>2026-yil noyabr</small></div>';}).join('')+'</div>'+
+      '<aside><b>Yon panel</b><br>E’lonlar, taqvim, havolalar</aside></div>';
+    function render(){
+      var w=+sl.value; W.querySelector('.m07-w').textContent=w+'px';
+      ifr.srcdoc='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>'+(mode==='r'?resp:adap)+'</style></head><body>'+body+'</body></html>';
+      size();
+      var info;
+      if(mode==='r') info = w<600 ? '1 ustun, gamburger menyu (max-width: 599px)' : (w<960 ? '2 ustun, to‘liq menyu (min-width: 600px)' : '3 ustun + yon panel (min-width: 960px)');
+      else info = w<768 ? 'Telefon maketi: qat’iy 340px — atrofida bo‘sh joy' : (w<1200 ? 'Planshet maketi: qat’iy 740px' : 'Kompyuter maketi: qat’iy 1160px');
+      W.querySelector('.m07-info').textContent=(mode==='r'?'Responsive → ':'Adaptiv → ')+info;
+    }
+    function size(){
+      var w=+sl.value, avail=stage.clientWidth||700, k=Math.min(1,avail/w), h=480;
+      ifr.style.width=w+'px'; ifr.style.height=h+'px'; ifr.style.transform='scale('+k+')'; stage.style.height=(h*k)+'px';
+    }
+    sl.addEventListener('input',render);
+    W.querySelectorAll('[data-w]').forEach(function(b){ b.onclick=function(){ sl.value=b.getAttribute('data-w'); render(); }; });
+    W.querySelectorAll('.m07-md').forEach(function(b){ b.onclick=function(){ mode=b.getAttribute('data-m'); W.querySelectorAll('.m07-md').forEach(function(x){x.classList.toggle('on',x===b);}); render(); }; });
+    window.addEventListener('resize',size);
+    render();
+  })();
+  </script>
+
+  <div class="table-wrap"><div class="cap">7.4-jadval. Responsive va adaptiv: taqqoslash</div>
+  <table><thead><tr><th>Mezon</th><th>Responsive</th><th>Adaptiv</th></tr></thead><tbody>
+    <tr><td>Maketlar soni</td><td>Bitta, suyuq</td><td>Bir nechta qat’iy</td></tr>
+    <tr><td>Oraliq ekranlar</td><td>Silliq moslashadi</td><td>Eng yaqin maket; bo‘sh joy qolishi mumkin</td></tr>
+    <tr><td>Ishlab chiqish</td><td>Bitta kod, qo‘llab-quvvatlash oson</td><td>Har bir maketga alohida ish</td></tr>
+    <tr><td>Nazorat</td><td>Har bir o‘lchamni piksel aniqlikda nazorat qilish qiyinroq</td><td>Har bir maket aniq chiziladi</td></tr>
+    <tr><td>WordPress’da</td><td>Deyarli barcha zamonaviy mavzular</td><td>Ba’zi eski «mobil plagin» yechimlari</td></tr>
+  </tbody></table></div>
+
+  <div class="w-web" data-title="Topshiriq: yangiliklar to‘rini moslashuvchan qiling" data-height="280">
+  <script type="text/plain" class="html">
+<div class="posts">
+  <article>Hakaton</article><article>Sport kuni</article><article>Stipendiya</article>
+  <article>Kutubxona</article><article>Olimpiada</article><article>Konferensiya</article>
+</div>
+  </script>
+  <script type="text/plain" class="css">
+body{font-family:system-ui;margin:0;padding:10px}
+article{background:#EEF2FF;border-radius:10px;padding:18px;text-align:center}
+img{max-width:100%}
+/* VAZIFA (mobile-first):
+   1) .posts - grid, 1 ustun, gap 12px
+   2) @media (min-width: 600px) - 2 ustun
+   3) @media (min-width: 960px) - 3 ustun */
+  </script>
+  <script type="application/json" class="talablar">[{"js":"var s=getComputedStyle(document.querySelector('.posts'));return s.display==='grid'&&s.rowGap==='12px';","nom":".posts — grid, gap 12px"},{"js":"var n=0;for(var i=0;i<document.styleSheets.length;i++){var r=document.styleSheets[i].cssRules;for(var j=0;j<r.length;j++){if(r[j].media&&/min-width:\\s*600px/.test(r[j].media.mediaText))n++;}}return n>0;","nom":"@media (min-width: 600px) qoidasi bor"},{"js":"var n=0;for(var i=0;i<document.styleSheets.length;i++){var r=document.styleSheets[i].cssRules;for(var j=0;j<r.length;j++){if(r[j].media&&/min-width:\\s*960px/.test(r[j].media.mediaText))n++;}}return n>0;","nom":"@media (min-width: 960px) qoidasi bor"},{"js":"var w=document.documentElement.clientWidth,c=getComputedStyle(document.querySelector('.posts')).gridTemplateColumns.trim().split(/\\s+/).length;return w>=960?c===3:(w>=600?c===2:c===1);","nom":"Joriy kenglikda ustunlar soni to‘g‘ri"}]</script>
+  <script type="text/plain" class="yechim-css">
+body{font-family:system-ui;margin:0;padding:10px}
+article{background:#EEF2FF;border-radius:10px;padding:18px;text-align:center}
+img{max-width:100%}
+.posts{display:grid;grid-template-columns:1fr;gap:12px}
+@media (min-width: 600px){ .posts{grid-template-columns:1fr 1fr} }
+@media (min-width: 960px){ .posts{grid-template-columns:repeat(3,1fr)} }
+  </script></div>
+
+  <div class="w-quiz" data-title="7.4-mavzu bo‘yicha tez test"><script type="application/json">
+  [{"q":"Viewport meta tegi bo‘lmasa, telefonda nima bo‘ladi?","o":["Sahifa kompyuter kengligida chizilib, kichraytirilgan holda ko‘rinadi","Sayt umuman ochilmaydi","Rasmlar yuklanmaydi","CSS o‘chib qoladi"],"a":0,"e":"Mobil brauzer «virtual» keng ekran (odatda 980 px atrofida) deb hisoblaydi va sahifani kichraytiradi."},
+   {"q":"«Mobile-first» yondashuvida qaysi media so‘rov ko‘proq ishlatiladi?","o":["min-width","max-width","orientation","print"],"a":0,"e":"Avval kichik ekran uchun uslub, keyin min-width bilan kattalashib boradi."},
+   {"q":"Adaptiv dizaynning asosiy belgisi qaysi?","o":["Bir nechta qat’iy kenglikdagi maketlar","Faqat foizli o‘lchamlar","Media so‘rovlarsiz ishlash","Faqat blokli mavzularda ishlashi"],"a":0,"e":"Adaptiv — tayyor qat’iy maketlar to‘plami."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Tayyor mavzuning <code>style.css</code> yoki <code>footer.php</code> sini to‘g‘ridan-to‘g‘ri tahrirlash</td><td>Mavzu yangilanganda o‘zgarishlar yo‘qoladi</td><td>Qo‘shimcha CSS yoki child theme</td></tr>
+    <tr><td><code>header.php</code> da <code>wp_head()</code> yo‘q</td><td>Plaginlar CSS/JS va meta teglarni qo‘sha olmaydi, admin bar ko‘rinmaydi</td><td><code>&lt;/head&gt;</code> dan oldin <code>wp_head()</code>, <code>&lt;/body&gt;</code> dan oldin <code>wp_footer()</code></td></tr>
+    <tr><td>CSS’ni <code>&lt;link href="style.css"&gt;</code> bilan qo‘lda ulash</td><td>Nisbiy yo‘l noto‘g‘ri ishlaydi, takroriy yuklash, keshdan yangilanmaslik</td><td><code>wp_enqueue_style()</code> + <code>get_stylesheet_uri()</code></td></tr>
+    <tr><td><code>category-5.php</code> ishlatish va saytni ko‘chirish</td><td>Yangi bazada ID boshqacha — shablon «yo‘qoladi»</td><td>Slug bo‘yicha: <code>category-sport.php</code></td></tr>
+    <tr><td>Kontentni (telefon, manzil) shablon faylga qattiq yozish</td><td>Har bir o‘zgarish uchun dasturchi kerak</td><td>Customizer sozlamasi, vidjet yoki sahifa</td></tr>
+    <tr><td>Viewport meta tegini unutish</td><td>Telefonda sayt mayda, media so‘rovlar «ishlamaydi»</td><td><code>width=device-width, initial-scale=1</code></td></tr>
+    <tr><td>Rasmga qat’iy <code>width: 800px</code></td><td>Telefonda gorizontal aylantirish paydo bo‘ladi</td><td><code>max-width: 100%; height: auto;</code></td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Ierarxiya: <b>slug → ID → tur → umumiy → index.php</b>; birinchi topilgan fayl g‘olib.</li>
+    <li>Klassik mavzu minimumi: <code>style.css</code> (Theme Name) + <code>index.php</code>; blokli: <code>style.css</code> + <code>templates/index.html</code>.</li>
+    <li>Moslash zinapoyasi: Customizer → Qo‘shimcha CSS → child theme. Asl mavzu fayllariga tegmang.</li>
+    <li>Loop: <code>while ( have_posts() ) : the_post();</code> + shablon teglari; <code>the_</code> chiqaradi, <code>get_</code> qaytaradi.</li>
+    <li><code>wp_head()</code>/<code>wp_footer()</code> — plaginlar uchun eshik; resurslar — <code>wp_enqueue_*</code>.</li>
+    <li>Responsive = suyuq to‘r + media so‘rovlar; adaptiv = bir nechta qat’iy maket.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-sumka:</span><b>Uzum’dagi do‘kon</b>Mahsulot sahifasi va kategoriya sahifasi turlicha ko‘rinadi — WordPress’da bu <code>single-product</code> va <code>archive</code> shablonlari.</div>
+    <div><span class="e">:ik-bino:</span><b>Fakultet sayti</b>«Kafedralar» sahifasi uchun <code>page-kafedralar.php</code> — boshqa sahifalarga tegmasdan.</div>
+    <div><span class="e">:ik-telefon:</span><b>Telefon</b>Abituriyentlarning aksariyati saytni smartfondan ochadi — avval mobil maket.</div>
+  </div>
+  <div class="w-match" data-title="So‘rov va unga birinchi bo‘lib tekshiriladigan fayl"><script type="application/json">
+  [["<code>/category/iqtisod/</code>","<code>category-iqtisod.php</code>"],["<code>/tag/hakaton/</code>","<code>tag-hakaton.php</code>"],["<code>/author/malika/</code>","<code>author-malika.php</code>"],["Qidiruv natijalari","<code>search.php</code>"],["Topilmagan manzil","<code>404.php</code>"],["<code>/taom/</code> arxivi","<code>archive-taom.php</code>"]]
+  </script></div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"Customizer’dagi o‘zgarishlar «Nashr qilish» bosilmaguncha tashrif buyuruvchilarga ko‘rinmaydi.","a":true,"e":"Customizer — jonli ko‘rinish; saytga faqat nashrdan keyin chiqadi."},
+   {"s":"<code>the_title()</code> sarlavhani qaytaradi, uni o‘zgaruvchiga yozish mumkin.","a":false,"e":"<code>the_title()</code> chiqaradi (echo). Qaytarish uchun <code>get_the_title()</code>."},
+   {"s":"Qo‘shimcha CSS mavzu yangilanganda o‘chib ketadi.","a":false,"e":"U ma’lumotlar bazasida alohida saqlanadi va mavzu fayllariga bog‘liq emas."},
+   {"s":"Blokli mavzularda Customizer o‘rniga asosan Sayt muharriri ishlatiladi.","a":true,"e":"Tashqi ko‘rinish → Muharrir (Site Editor) va Uslublar paneli."},
+   {"s":"Responsive dizaynda har bir qurilma uchun alohida HTML fayl yoziladi.","a":false,"e":"Responsive — bitta HTML va CSS, media so‘rovlar bilan."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="7-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"Mavzuda <code>single.php</code>, <code>singular.php</code> va <code>index.php</code> bor. Oddiy yozuv ochilganda qaysi fayl ishlaydi?","o":["single.php","singular.php","index.php","page.php"],"a":0,"e":"single-post-{slug}.php va single-post.php yo‘q, keyingisi — single.php."},
+   {"q":"<code>/aloqa/</code> sahifasi (ID 42) uchun <code>page-42.php</code> va <code>page-aloqa.php</code> bor. Qaysi biri tanlanadi?","o":["page-aloqa.php","page-42.php","page.php","Ikkalasi birga"],"a":0,"e":"Slug ID’dan oldin tekshiriladi."},
+   {"q":"Klassik mavzu ishlashi uchun minimal fayllar qaysilar?","o":["style.css va index.php","functions.php va index.php","header.php va footer.php","theme.json va index.html"],"a":0,"e":"style.css (Theme Name bilan) va index.php."},
+   {"q":"<code>wp_head()</code> nima uchun kerak?","o":["Plaginlar va WordPress &lt;head&gt; ga CSS, JS, meta teglar qo‘shadigan hook nuqtasi","Sarlavhani chiqaradi","Menyuni chiqaradi","Mavzuni faollashtiradi"],"a":0,"e":"U ‘wp_head’ action hook’ini ishga tushiradi."},
+   {"q":"Mavzuga CSS faylni to‘g‘ri ulash usuli qaysi?","o":["wp_enqueue_style() ni wp_enqueue_scripts hook’ida chaqirish","header.php ga &lt;link&gt; yozish","style.css ga @import yozish","Customizer’ga fayl yo‘lini yozish"],"a":0,"e":"Bog‘liqliklar, versiya va takrorlanishni WordPress boshqaradi."},
+   {"q":"Tayyor mavzuga kichik uslub tuzatishi kerak. Eng xavfsiz va tez yo‘l?","o":["Customizer → Qo‘shimcha CSS","Mavzuning style.css ini tahrirlash","Yangi mavzu yozish","wp-includes papkasini tahrirlash"],"a":0,"e":"Mavzu yangilansa ham saqlanadi."},
+   {"q":"Loop’dagi <code>the_post()</code> nima qiladi?","o":["Navbatdagi yozuvni joriy (global $post) qilib o‘rnatadi","Yozuvni bazaga saqlaydi","Yozuvni o‘chiradi","Yangi yozuv yaratadi"],"a":0,"e":"Shundan so‘ng the_title() kabi teglar shu yozuv ma’lumotini chiqaradi."},
+   {"q":"Blokli mavzuda shablonlar qayerda saqlanadi?","o":["templates/ papkasida .html fayllar","Faqat functions.php ichida","wp-content/uploads da","Ma’lumotlar bazasining wp_users jadvalida"],"a":0,"e":"templates/*.html va parts/*.html; foydalanuvchi o‘zgartirgan nusxalar bazada ham saqlanishi mumkin."},
+   {"q":"Media so‘rovlar to‘g‘ri ishlashi uchun HTML’da nima bo‘lishi shart?","o":["&lt;meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"&gt;","&lt;meta charset=\"utf-8\"&gt;","&lt;base href=\"/\"&gt;","&lt;link rel=\"icon\"&gt;"],"a":0,"e":"Viewport meta tegisiz mobil brauzer virtual keng ekranni ishlatadi."},
+   {"q":"Muallif sahifasi uchun <code>author.php</code> yo‘q, <code>archive.php</code> bor. Natija?","o":["archive.php ishlatiladi","404 xatosi","index.php ishlatiladi","Sahifa bo‘sh qoladi"],"a":0,"e":"author-… → author.php → archive.php → index.php."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Shablonlar ierarxiyasi nima va u qanday ishlaydi?</summary><p>So‘rov turiga mos shablon faylni eng aniqdan eng umumiyga qarab qidirish qoidalari. Birinchi topilgan fayl ishlatiladi, oxirgi zaxira — <code>index.php</code>.</p></details>
+    <details class="qa"><summary>Kategoriya arxivi uchun qidiruv zanjirini yozing.</summary><p><code>category-{slug}.php</code> → <code>category-{id}.php</code> → <code>category.php</code> → <code>archive.php</code> → <code>index.php</code>.</p></details>
+    <details class="qa"><summary>Nima uchun slug bo‘yicha shablon ID bo‘yicha shablondan qulayroq?</summary><p>Slug o‘qiladi va sayt boshqa bazaga ko‘chirilganda o‘zgarmaydi; ID esa yangi o‘rnatishda boshqacha bo‘lishi mumkin.</p></details>
+    <details class="qa"><summary>Customizer’da nimalarni sozlash mumkin va o‘zgarishlar qachon saytga chiqadi?</summary><p>Sayt nomi, shior, logotip, ranglar, menyular, vidjetlar, bosh sahifa, Qo‘shimcha CSS. O‘zgarishlar jonli ko‘rinishda ko‘rinadi, saytga «Nashr qilish»dan keyin chiqadi.</p></details>
+    <details class="qa"><summary>Mavzu fayllarini to‘g‘ridan-to‘g‘ri tahrirlash nega xavfli?</summary><p>Mavzu yangilanganda fayllar almashtiriladi va o‘zgarishlar yo‘qoladi. Qo‘shimcha CSS yoki child theme ishlatish kerak.</p></details>
+    <details class="qa"><summary>Klassik va blokli mavzuning minimal tarkibi qanday?</summary><p>Klassik: <code>style.css</code> + <code>index.php</code>. Blokli: <code>style.css</code> + <code>templates/index.html</code> (odatda <code>theme.json</code> ham bo‘ladi).</p></details>
+    <details class="qa"><summary>Loop nima? Uning tarkibiy qismlarini ayting.</summary><p>Asosiy so‘rov topgan yozuvlarni chiqaruvchi sikl: <code>have_posts()</code> — yozuv bormi, <code>the_post()</code> — navbatdagisini joriy qilish, shablon teglari — ma’lumotni chiqarish.</p></details>
+    <details class="qa"><summary>functions.php da odatda nimalar yoziladi?</summary><p><code>add_theme_support()</code> (title-tag, post-thumbnails, custom-logo), <code>register_nav_menus()</code>, <code>wp_enqueue_style/script()</code>, vidjet maydonlari, boshqa hook’lar.</p></details>
+    <details class="qa"><summary>Responsive va adaptiv dizaynning farqi nimada?</summary><p>Responsive — bitta suyuq maket media so‘rovlar bilan silliq moslashadi; adaptiv — bir nechta qat’iy maketdan ekranga eng mosi tanlanadi.</p></details>
+    <details class="qa"><summary>WordPress responsive rasmlar uchun nima qiladi?</summary><p>Rasmning bir nechta o‘lchamini yaratadi va <code>&lt;img&gt;</code> ga <code>srcset</code>/<code>sizes</code> qo‘shadi — brauzer ekranga mos faylni tanlaydi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Mavzu (theme) ishlab chiqish: PHP, CSS, JavaScript integratsiyasi»</b> (6 soat). Variantingiz bo‘yicha LocalWP yoki XAMPP’dagi WordPress’da kichik klassik mavzu yarating.</p>
+  <ol class="num-list">
+    <li>Mavzu papkasi: <code>style.css</code> (to‘liq header), <code>index.php</code> (Loop), <code>header.php</code>, <code>footer.php</code>, <code>functions.php</code> (title-tag, post-thumbnails, menyu joyi, enqueue).</li>
+    <li>Variantdagi sahifa turi uchun ierarxiyaga mos alohida shablon fayl yarating va nega aynan shu nomni tanlaganingizni izohlang.</li>
+    <li>Kamida bitta JS fayl (masalan, mobil menyu tugmasi) ni <code>wp_enqueue_script()</code> bilan ulang; maket 360, 768 va 1280 px da to‘g‘ri ko‘rinsin.</li>
+    <li>Hisobot: fayllar daraxti, asosiy kod parchalari, uch o‘lchamdagi ekran rasmlari.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["«Andijon Kofe» kofexonasi: menyu yozuvlari uchun category-menyu.php va mobil gamburger menyu.","Fakultet yangiliklari portali: single.php da muallif va sana bloki, 3 ustunli bosh sahifa.","Sayohat agentligi: page-turlar.php sahifa shabloni, katta hero-rasm va responsive kartalar.","Restoran: archive-taom.php (taom maxsus turi uchun) va narxlar jadvali, telefonda 1 ustun.","Kitob do‘koni bloglari: tag.php orqali teg sahifalari va yon panel (sidebar.php).","Sport klubi: category-futbol.php va category-kurash.php — ikki xil rangli sarlavha.","IT-kurslar markazi: front-page.php da kurslar ro‘yxati va «Ro‘yxatdan o‘tish» tugmasi.","Shaxsiy portfolio: single.php da loyiha galereyasi, 404.php da hazil xabar va qidiruv formasi.","Kutubxona sayti: search.php da natijalar soni va «hech narsa topilmadi» holati.","Mahalliy yangiliklar (kun.uz uslubida): home.php da so‘nggi 10 yangilik va pagination.","Avtosalon: page-aloqa.php da xarita joyi va ish vaqti jadvali, responsive.","Talabalar turar joyi: author.php da tarbiyachi profili va uning e’lonlari ro‘yxati."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Mavzu faollashadi, Loop yozuvlarni to‘g‘ri chiqaradi, wp_head/wp_footer bor</td><td>2</td></tr>
+    <tr><td>Variantdagi shablon fayl ierarxiyaga mos nomlangan va ishlaydi</td><td>1</td></tr>
+    <tr><td>CSS/JS wp_enqueue orqali ulangan, functions.php toza va izohlangan</td><td>1</td></tr>
+    <tr><td>Maket 3 ta o‘lchamda to‘g‘ri, hisobotda ekran rasmlari bor</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Mavzu = kiyim</b>Kontent bazada, ko‘rinish mavzuda; mavzu almashsa ham kontent qoladi.</div>
+    <div><b>Ierarxiya</b>Slug → ID → tur → umumiy → index.php; birinchi topilgan fayl ishlaydi.</div>
+    <div><b>Blokli mavzu</b>templates/*.html, parts/*.html, theme.json; qoidalar o‘sha-o‘sha.</div>
+    <div><b>Moslash zinapoyasi</b>Customizer → Qo‘shimcha CSS → child theme; asl fayllarga tegmang.</div>
+    <div><b>Minimal mavzu</b>style.css (Theme Name) + index.php; Loop — mavzu yuragi.</div>
+    <div><b>functions.php</b>add_theme_support, register_nav_menus, wp_enqueue_style/script.</div>
+    <div><b>Hook nuqtalari</b>wp_head() va wp_footer() — plaginlar uchun eshik, ularsiz ko‘p narsa ishlamaydi.</div>
+    <div><b>Moslashuvchanlik</b>Viewport + suyuq to‘r + mobile-first media so‘rovlar; adaptiv — qat’iy maketlar.</div>
+  </div>
+</section>

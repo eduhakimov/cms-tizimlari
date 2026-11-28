@@ -1,0 +1,995 @@
+<!--meta
+{
+  "lead": "Universitet saytida yangilik chiqdi — u avtomatik ravishda fakultet saytida, abituriyentlar portalida va kutubxona ekranida ham paydo bo‘lishi kerak. Bu laboratoriya ishida WordPress REST API’dan ma’lumot olib, uni <b>boshqa (tashqi) saytda</b> ko‘rsatasiz: so‘rov manzilini parametrlar bilan quramiz, javobdagi JSON’ni o‘qiymiz, sahifalash, kategoriyalar, rasmlar va xatolarni qayta ishlaymiz. Hammasi avval brauzerdagi simulyator va jonli muharrirlarda, keyin o‘z kompyuteringizda LocalWP bilan.",
+  "goals": [
+    "WordPress REST API so‘rov manzilini (per_page, page, categories, search, order, _embed, _fields) vazifaga mos tuza olasiz",
+    "fetch() va Promise yordamida JSON javobni olib, DOM’da ro‘yxat va kartalar ko‘rinishida chiqara olasiz",
+    "_embed orqali asosiy rasm va muallif ismini, alohida so‘rov orqali kategoriya nomlarini olib ko‘rsata olasiz",
+    "X-WP-TotalPages sarlavhasi asosida sahifalash va «Yana yuklash» tugmasini yasay olasiz",
+    "javob xatolarini (404, tarmoq xatosi) qayta ishlab, foydalanuvchiga tushunarli xabar ko‘rsata olasiz",
+    "boshqa WordPress saytida wp_remote_get() va transient kesh bilan tashqi yangiliklarni qisqa kod orqali chiqarishni tushuntira olasiz"
+  ],
+  "z": "Bir manba — ko‘p vitrina",
+  "pyto": "Lab sirri: avval brauzerda manzilni ochib, JSON’ga <b>ko‘z bilan</b> qarang. Qaysi maydon qayerda yotganini bilsangiz, JS kodi o‘zi yoziladi: <code>p.title.rendered</code>, <code>p._embedded['wp:featuredmedia'][0].source_url</code>."
+}
+-->
+<div class="hook"><b class="q">Nega yangilikni uchta saytga qo‘lda ko‘chirish kerak emas?</b><p>Matbuot xizmati xodimi har kuni universitet, fakultet va abituriyent saytlariga bir xil yangilikni uch marta joylaydi. Bir joyda sanani tuzatsa, qolgan ikkitasida eski qoladi. Yechim oddiy: yangilik <b>bitta</b> WordPress’da yoziladi, qolgan saytlar uni REST API orqali «o‘qib» oladi. Bugun aynan shunday tashqi «vitrina» yasaymiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lug‘at">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Tashqi sayt (iste’molchi)","d":"WordPress’dan API orqali ma’lumot oladigan boshqa sayt yoki ilova. U WordPress bazasiga to‘g‘ridan-to‘g‘ri kirmaydi."},
+   {"t":"fetch()","d":"Brauzerda HTTP so‘rov yuboruvchi JS funksiyasi. Promise qaytaradi: <code>fetch(url).then(r =&gt; r.json())</code>."},
+   {"t":"Promise","d":"Kelajakda tayyor bo‘ladigan natija. <code>.then()</code> — tayyor bo‘lganda, <code>.catch()</code> — xato bo‘lganda bajariladi."},
+   {"t":"_embed","d":"Javobga bog‘liq obyektlarni (muallif, asosiy rasm, atamalar) <code>_embedded</code> kaliti ichida qo‘shib beruvchi parametr."},
+   {"t":"X-WP-TotalPages","d":"Javob sarlavhasi: joriy <code>per_page</code> bilan jami nechta sahifa borligini bildiradi."},
+   {"t":"CORS","d":"Cross-Origin Resource Sharing — brauzer boshqa domendagi API’ga so‘rovga ruxsat berishini belgilovchi sarlavhalar (<code>Access-Control-Allow-Origin</code>)."},
+   {"t":"Transient","d":"WordPress’ning muddatli kesh mexanizmi: <code>set_transient( kalit, qiymat, muddat )</code>. Tashqi API’ga har sahifada murojaat qilmaslik uchun."},
+   {"t":"Headless CMS","d":"Faqat kontent va API beradigan, ko‘rinishni (front-end) boshqa texnologiya chizadigan CMS ishlatish usuli."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Laboratoriya ishi haqida" data-sub="Kirish">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Ishning maqsadi</h4><p>WordPress REST API orqali kontentni (postlar, kategoriyalar, media, mualliflar) olish, javobni tahlil qilish va uni mustaqil tashqi veb-sahifada qulay ko‘rinishda (ro‘yxat, kartalar, sahifalash, qidiruv) ko‘rsatish ko‘nikmasini shakllantirish.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Jihozlar va dasturlar</h4><p>Kompyuter; <b>LocalWP</b> (yoki XAMPP + WordPress 6.x); zamonaviy brauzer va uning DevTools paneli; <b>VS Code</b> + «Live Server» kengaytmasi (tashqi sayt uchun); ixtiyoriy — Postman yoki Insomnia. Brauzerdagi mashqlar uchun hech narsa o‘rnatish shart emas.</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>«Nazariy eslatma»ni o‘qing va so‘rov quruvchi simulyatorda 6 ta missiyani bajaring.</li>
+    <li>Namunaviy topshiriqni o‘z kompyuteringizda qadamma-qadam takrorlang: LocalWP sayt → JSON → tashqi sahifa.</li>
+    <li>Sinov ishlarida natijani avval bashorat qiling, keyin tekshiring.</li>
+    <li>7 ta mustaqil topshiriqni jonli muharrirda bajaring va har birida «Tekshirish» tugmasini bosing.</li>
+    <li>Boss level’dagi «Universitet yangiliklari vidjeti»ni yakunlang va o‘z LocalWP saytingizga ulab sinang; hisobot tayyorlang.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul: fan, laboratoriya ishi raqami va mavzusi, F.I.Sh., guruh</li>
+    <li data-pts="2">LocalWP saytingizdagi <code>/wp-json/wp/v2/posts</code> va <code>/categories</code> javoblarining ekran rasmi; 5 ta turli parametrli so‘rov va natijasi jadvali</li>
+    <li data-pts="2">DevTools → Network: so‘rov, status kodi, <code>X-WP-Total</code>, <code>X-WP-TotalPages</code> va <code>Access-Control-Allow-Origin</code> sarlavhalari</li>
+    <li data-pts="3">Mustaqil topshiriqlar kodi va «Tekshirish» natijalari (barcha talablar yashil)</li>
+    <li data-pts="2">Boss level: tashqi sahifa (Live Server) LocalWP ma’lumotlarini ko‘rsatayotgan ekran rasmi va kodi</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="table-wrap"><div class="cap">15.1-jadval. Tashqi sayt uchun eng kerakli so‘rovlar</div>
+  <table><thead><tr><th>Vazifa</th><th>So‘rov</th></tr></thead><tbody>
+    <tr><td>Oxirgi 4 ta yangilik</td><td><code>/wp-json/wp/v2/posts?per_page=4</code></td></tr>
+    <tr><td>Rasm va muallif bilan</td><td><code>…/posts?_embed&amp;per_page=4</code></td></tr>
+    <tr><td>Faqat bitta kategoriya</td><td><code>…/posts?categories=2</code> (ID ni <code>/categories</code> dan oling)</td></tr>
+    <tr><td>Qidiruv</td><td><code>…/posts?search=qabul</code></td></tr>
+    <tr><td>Eng eskisidan</td><td><code>…/posts?order=asc</code> (sukut bo‘yicha <code>orderby=date&amp;order=desc</code>)</td></tr>
+    <tr><td>Sahifalash</td><td><code>…/posts?per_page=2&amp;page=2</code> + sarlavha <code>X-WP-TotalPages</code></td></tr>
+    <tr><td>Yengil javob</td><td><code>…/posts?_fields=id,title,link</code></td></tr>
+  </tbody></table></div>
+  <pre class="code"><span class="code-cap">JS: tashqi saytdagi asosiy shablon</span><span class="tk">const</span> API = <span class="ts">"http://universitet.local/wp-json/wp/v2"</span>;
+
+<span class="tb">fetch</span>(API + <span class="ts">"/posts?_embed&amp;per_page=4"</span>)
+  .<span class="tb">then</span>(javob =&gt; {
+    <span class="tk">if</span> (!javob.ok) <span class="tk">throw new</span> <span class="tb">Error</span>(<span class="ts">"HTTP "</span> + javob.status);
+    <span class="tb">console</span>.<span class="tb">log</span>(<span class="ts">"Jami sahifa:"</span>, javob.headers.<span class="tb">get</span>(<span class="ts">"X-WP-TotalPages"</span>));
+    <span class="tk">return</span> javob.<span class="tb">json</span>();
+  })
+  .<span class="tb">then</span>(postlar =&gt; postlar.<span class="tb">forEach</span>(p =&gt; <span class="tb">console</span>.<span class="tb">log</span>(p.title.rendered)))
+  .<span class="tb">catch</span>(xato =&gt; <span class="tb">console</span>.<span class="tb">error</span>(<span class="ts">"Yuklab bo‘lmadi:"</span>, xato.message));</pre>
+  <div class="callout info"><span class="ct">CORS haqida</span><p>Tashqi sayt boshqa domen (masalan, <code>127.0.0.1:5500</code>) bo‘lgani uchun brauzer CORS qoidalarini tekshiradi. WordPress REST API sukut bo‘yicha javobga <code>Access-Control-Allow-Origin</code> sarlavhasini qo‘shadi, shuning uchun ochiq GET so‘rovlar odatda muammosiz ishlaydi. Muammo ba’zan xavfsizlik plaginlari, server sozlamasi yoki <b>aralash kontent</b> (tashqi sayt HTTPS, WordPress esa HTTP) tufayli chiqadi.</p></div>
+
+  <h3>Simulyator: so‘rov quruvchi</h3>
+  <p>Parametrlarni tanlang — manzil o‘zi yig‘iladi. «Yuborish»ni bosing va javob sarlavhalari, JSON hamda tashqi saytdagi ko‘rinishni kuzating. 6 ta missiya avtomatik tekshiriladi.</p>
+  <div class="card" id="a15-qb">
+    <style>
+      #a15-qb .a15-g{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+      @media (max-width:760px){#a15-qb .a15-g{grid-template-columns:1fr 1fr}}
+      #a15-qb label{font-size:.8rem;color:var(--muted);display:block}
+      #a15-qb select,#a15-qb input[type=text],#a15-qb input[type=number]{width:100%;box-sizing:border-box;padding:6px 8px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);font:600 .85rem var(--f-mono)}
+      #a15-qb .a15-chk{display:flex;gap:6px;align-items:center;font-size:.86rem;color:var(--text);margin-top:16px}
+      #a15-qb .a15-url{margin:10px 0;padding:10px 12px;border-radius:10px;background:var(--code-bg);color:#93C5FD;font:.84rem var(--f-mono);word-break:break-all}
+      #a15-qb .a15-res{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+      @media (max-width:760px){#a15-qb .a15-res{grid-template-columns:1fr}}
+      #a15-qb pre{margin:0;background:var(--code-bg);color:#E2E8F0;border-radius:10px;padding:10px;font:.76rem/1.45 var(--f-mono);white-space:pre-wrap;max-height:280px;overflow:auto}
+      #a15-qb .a15-site{background:#fff;color:#141A2E;border:1px solid var(--line);border-radius:12px;padding:10px;max-height:280px;overflow:auto}
+      #a15-qb .a15-site h5{margin:0 0 8px;color:#3858E9}
+      #a15-qb .a15-k{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px solid #EEF0F4;font-size:.84rem}
+      #a15-qb .a15-k i{display:block;width:54px;height:36px;border-radius:6px;flex:none;background:#E5E7EB}
+      #a15-qb .a15-k small{color:#64748B;display:block}
+      #a15-qb .a15-ms{list-style:none;padding:0;margin:12px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+      @media (max-width:640px){#a15-qb .a15-ms{grid-template-columns:1fr}}
+      #a15-qb .a15-ms li{padding:6px 10px;border-radius:10px;background:var(--surface-2);font-size:.85rem;border:1px solid transparent}
+      #a15-qb .a15-ms li.ok{border-color:var(--ok);background:rgba(16,185,129,.1)}
+    </style>
+    <h4 style="margin-top:0">:ik-asbob: REST so‘rov quruvchi — universitet.local</h4>
+    <div class="a15-g">
+      <div><label>endpoint</label><select class="a15-ep"><option>posts</option><option>categories</option></select></div>
+      <div><label>per_page (1–100)</label><input type="number" class="a15-pp" min="1" max="100" value="10"></div>
+      <div><label>page</label><input type="number" class="a15-pg" min="1" value="1"></div>
+      <div><label>categories</label><select class="a15-cat"><option value="">— hammasi —</option><option value="1">1 (Yangiliklar)</option><option value="2">2 (E’lonlar)</option><option value="3">3 (Tadbirlar)</option></select></div>
+      <div><label>search</label><input type="text" class="a15-s" placeholder="masalan: qabul"></div>
+      <div><label>order</label><select class="a15-or"><option value="">desc (sukut)</option><option value="asc">asc</option></select></div>
+      <div><label>_fields</label><input type="text" class="a15-f" placeholder="id,title,link"></div>
+      <div><span class="a15-chk"><input type="checkbox" class="a15-em" id="a15-em"><label for="a15-em" style="display:inline;color:var(--text)">_embed</label></span></div>
+    </div>
+    <div class="a15-url"></div>
+    <button class="btn sm primary a15-go" type="button">:ik-yuborish: Yuborish</button>
+    <div class="a15-res"><pre class="a15-out">Javob shu yerda chiqadi.</pre><div class="a15-site"><h5>Tashqi sayt ko‘rinishi</h5><div class="a15-cards" style="color:#64748B">—</div></div></div>
+    <ol class="a15-ms">
+      <li data-m="1">1. Eng yangi 4 ta post</li>
+      <li data-m="2">2. Faqat «E’lonlar» kategoriyasi</li>
+      <li data-m="3">3. Rasm va muallif bilan (_embed)</li>
+      <li data-m="4">4. Yengil javob: faqat id, title, link</li>
+      <li data-m="5">5. Eng eskisidan boshlab tartiblash</li>
+      <li data-m="6">6. Har sahifada 2 ta — 2-sahifani oling</li>
+    </ol>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a15-qb'); if(!w) return;
+    var q=function(s){return w.querySelector(s);}, done={};
+    var CATS=[{id:1,name:"Yangiliklar",slug:"yangiliklar",count:2},{id:2,name:"E’lonlar",slug:"elonlar",count:2},{id:3,name:"Tadbirlar",slug:"tadbirlar",count:2}];
+    var POSTS=[[58,"2026-11-24","Qabul-2027: yangi yo‘nalishlar e’lon qilindi",2,"Matbuot xizmati","#3858E9"],[57,"2026-11-21","Kompyuter injiniringi talabalari xakatonda g‘olib",1,"Dilnoza Karimova","#059669"],[55,"2026-11-18","WordPress bo‘yicha ochiq master-klass",3,"Sardor Aliyev",""],[54,"2026-11-15","Kutubxonaga 500 ta yangi kitob keldi",1,"Matbuot xizmati","#EA580C"],[52,"2026-11-10","Stipendiya to‘lovi jadvali",2,"Buxgalteriya","#7C3AED"],[50,"2026-11-05","Talabalar sport spartakiadasi boshlandi",3,"Sport klubi","#DC2626"]];
+    function ms(n){ if(done[n]) return; done[n]=1; var li=w.querySelector('.a15-ms li[data-m="'+n+'"]'); if(li){li.className='ok'; li.textContent=':ik-ok: '+li.textContent;} var c=Object.keys(done).length; if(window.KG&&window.KG.setScore) window.KG.setScore('a15-qb',c,6,'So‘rov quruvchi missiyalari'); }
+    function par(){ var p=[], ep=q('.a15-ep').value;
+      if(ep==='posts'){ var pp=q('.a15-pp').value, pg=q('.a15-pg').value;
+        if(q('.a15-em').checked) p.push('_embed'); if(pp&&pp!=='10') p.push('per_page='+pp); if(pg&&pg!=='1') p.push('page='+pg);
+        if(q('.a15-cat').value) p.push('categories='+q('.a15-cat').value); if(q('.a15-s').value.trim()) p.push('search='+encodeURIComponent(q('.a15-s').value.trim()));
+        if(q('.a15-or').value) p.push('order=asc'); if(q('.a15-f').value.trim()) p.push('_fields='+q('.a15-f').value.replace(/\s/g,'')); }
+      return {ep:ep,p:p,url:'http://universitet.local/wp-json/wp/v2/'+ep+(p.length?'?'+p.join('&'):'')}; }
+    function showUrl(){ q('.a15-url').textContent='GET '+par().url; }
+    w.querySelectorAll('input,select').forEach(function(e){ e.addEventListener('input',showUrl); e.addEventListener('change',showUrl); });
+    q('.a15-go').addEventListener('click',function(){
+      var r=par(), out=q('.a15-out'), cards=q('.a15-cards');
+      if(r.ep==='categories'){ out.textContent='HTTP/1.1 200 OK\nX-WP-Total: 3\nX-WP-TotalPages: 1\n\n'+JSON.stringify(CATS,null,2); cards.textContent='Kategoriyalar: '+CATS.map(function(c){return c.id+' = '+c.name;}).join(', '); return; }
+      var pp=parseInt(q('.a15-pp').value,10)||10, pg=parseInt(q('.a15-pg').value,10)||1, cat=q('.a15-cat').value, s=q('.a15-s').value.trim().toLowerCase(), asc=q('.a15-or').value==='asc', em=q('.a15-em').checked, f=q('.a15-f').value.replace(/\s/g,'');
+      if(pp<1||pp>100){ out.textContent='HTTP/1.1 400 Bad Request\n\n{"code":"rest_invalid_param","message":"Invalid parameter(s): per_page"}'; cards.textContent='Xato: per_page 1–100 oralig‘ida bo‘lishi kerak.'; return; }
+      var L=POSTS.filter(function(x){return (!cat||x[3]==+cat)&&(!s||x[2].toLowerCase().indexOf(s)>=0);}); if(asc) L=L.slice().reverse();
+      var tot=L.length, pages=Math.ceil(tot/pp);
+      if(pg>1&&pg>pages){ out.textContent='HTTP/1.1 400 Bad Request\n\n{"code":"rest_post_invalid_page_number"}'; cards.textContent='Bunday sahifa yo‘q.'; return; }
+      var page=L.slice((pg-1)*pp,pg*pp);
+      var json=page.map(function(x){ var o={id:x[0],date:x[1]+'T09:00:00',link:'http://universitet.local/?p='+x[0],title:{rendered:x[2]},excerpt:{rendered:'<p>…</p>'},author:1,featured_media:x[5]?100+x[0]:0,categories:[x[3]]};
+        if(em){ o._embedded={author:[{name:x[4]}]}; if(x[5]) o._embedded['wp:featuredmedia']=[{source_url:'http://universitet.local/wp-content/uploads/2026/11/'+x[0]+'.jpg'}]; }
+        if(f){ var r2={}; f.split(',').forEach(function(k){ if(k in o) r2[k]=o[k]; }); return r2; } return o; });
+      out.textContent='HTTP/1.1 200 OK\nX-WP-Total: '+tot+'\nX-WP-TotalPages: '+pages+'\nAccess-Control-Allow-Origin: http://127.0.0.1:5500\n\n'+JSON.stringify(json,null,2);
+      cards.innerHTML=''; page.forEach(function(x){ var d=document.createElement('div'); d.className='a15-k'; var i=document.createElement('i'); if(em&&x[5]) i.style.background=x[5]; d.appendChild(i);
+        var t=document.createElement('div'); t.textContent=(f&&f.split(',').indexOf('title')<0)?'(title so‘ralmagan)':x[2]; var sm=document.createElement('small'); sm.textContent=x[1].split('-').reverse().join('.')+(em?' · '+x[4]:''); t.appendChild(sm); d.appendChild(t); cards.appendChild(d); });
+      if(!page.length) cards.textContent='Hech narsa topilmadi.';
+      var clean=!cat&&!s&&!asc&&!f;
+      if(pp===4&&pg===1&&clean) ms(1); if(cat==='2') ms(2); if(em) ms(3);
+      if(f && ['id','title','link'].every(function(k){return f.split(',').indexOf(k)>=0;}) && f.split(',').length===3) ms(4);
+      if(asc) ms(5); if(pp===2&&pg===2) ms(6);
+    });
+    showUrl();
+  })();
+  </script>
+</section>
+
+<section class="sec" data-toc="REST API va tashqi sayt" data-sub="15.1-mavzu">
+  <h2>CMS REST API dan foydalanib, ma’lumotlarni olish va tashqi saytda ko‘rsatish</h2>
+  <p class="lead-p">Namunaviy topshiriqni o‘z kompyuteringizda bajaramiz: LocalWP’dagi «universitet» saytidan yangiliklarni olib, VS Code’da yaratilgan alohida sahifada ko‘rsatamiz. Har bir qadamdan keyin «Bajardim» belgisini qo‘ying.</p>
+
+  <h3>Namunaviy topshiriq 1. Manba saytni tayyorlash</h3>
+  <ol class="steps">
+    <li><div class="st-title">LocalWP’da sayt yarating</div><p>LocalWP → «+» → «Create a new site» → nomi <code>universitet</code> → «Preferred» muhit → admin login/parol. Sayt manzili: <code>http://universitet.local</code>. (XAMPP’da: <code>http://localhost/universitet</code>.)</p></li>
+    <li><div class="st-title">Doimiy havolalarni sozlang</div><p><b>Sozlamalar → Doimiy havolalar</b> → «Yozuv nomi» (Post name) → Saqlash. Shunda API manzili <code>/wp-json/…</code> ko‘rinishida ishlaydi. «Oddiy» havolalarda <code>/?rest_route=/wp/v2/posts</code> ishlatiladi.</p></li>
+    <li><div class="st-title">Kontent qo‘shing</div><p>3 ta kategoriya (Yangiliklar, E’lonlar, Tadbirlar) va kamida 6 ta post; 4–5 tasiga <b>asosiy rasm</b> (Featured image) qo‘ying, bittasini ataylab rasmsiz qoldiring.</p></li>
+    <li><div class="st-title">JSON’ni ko‘ring</div><p>Brauzerda <code>http://universitet.local/wp-json/wp/v2/posts</code> ni oching. Firefox JSON’ni chiroyli ko‘rsatadi; Chrome’da «Pretty-print» belgisini bosing. <code>id</code>, <code>date</code>, <code>title.rendered</code>, <code>link</code>, <code>categories</code> maydonlarini toping.</p></li>
+    <li><div class="st-title">Kategoriya ID larini yozib oling</div><p><code>/wp-json/wp/v2/categories</code> — har birining <code>id</code> si kerak bo‘ladi (filtr nom bo‘yicha emas, ID bo‘yicha!).</p></li>
+  </ol>
+
+  <h3>Namunaviy topshiriq 2. Tashqi sahifa</h3>
+  <ol class="steps">
+    <li><div class="st-title">Alohida papka</div><p>Ish stolida <code>tashqi-sayt</code> papkasi: <code>index.html</code> va <code>app.js</code>. VS Code’da oching, «Live Server» bilan ishga tushiring — manzil <code>http://127.0.0.1:5500</code> bo‘ladi. Bu WordPress’dan <b>boshqa domen</b>.</p></li>
+    <li><div class="st-title">HTML karkas</div><p><code>&lt;h1&gt;Universitet yangiliklari&lt;/h1&gt;&lt;div id="lenta"&gt;Yuklanmoqda…&lt;/div&gt;&lt;script src="app.js"&gt;&lt;/script&gt;</code></p></li>
+    <li><div class="st-title">app.js</div><p>Nazariy eslatmadagi shablonni yozing, <code>console.log</code> o‘rniga kartalar yarating. Quyidagi jonli muharrirda xuddi shu kod bor — farqi faqat <code>fetch</code> o‘rniga o‘quv <code>wpFetch</code> ishlatilgan.</p></li>
+    <li><div class="st-title">DevTools → Network</div><p>F12 → Network → sahifani yangilang → <code>posts?_embed…</code> so‘rovini tanlang. Headers bo‘limida <code>X-WP-Total</code>, <code>X-WP-TotalPages</code>, <code>Access-Control-Allow-Origin</code> ni toping va ekran rasmini oling.</p></li>
+  </ol>
+  <div class="w-web" data-title="Namuna: kartalar (rasm, muallif, sana)" data-height="380">
+  <script type="text/plain" class="html">
+<h2>Universitet yangiliklari</h2>
+<div id="lenta">Yuklanmoqda...</div>
+  </script>
+  <script type="text/plain" class="css">
+body{font-family:system-ui;background:#FBF9F4;color:#141A2E}
+h2{color:#3858E9;margin:0 0 10px}
+#lenta{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.karta{background:#fff;border:1px solid #E2E8F0;border-radius:12px;overflow:hidden}
+.karta img,.karta .rasmsiz{display:block;width:100%;height:80px;object-fit:cover;background:#E5E7EB}
+.karta div.ich{padding:8px 10px}
+.karta h3{font-size:.92rem;margin:0 0 4px}
+.karta small{color:#64748B}
+  </script>
+  <script type="text/plain" class="js">
+// ===== O‘quv REST API: adu.test (o‘zgartirmang; javob tuzilishi — WordPress bilan bir xil) =====
+const rang=c=>"data:image/svg+xml,"+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='400' height='200'><rect width='400' height='200' fill='"+c+"'/></svg>");
+const CATS=[{id:1,name:"Yangiliklar"},{id:2,name:"E’lonlar"},{id:3,name:"Tadbirlar"}];
+const POSTS=[[58,"2026-11-24T09:00:00","qabul-2027",2,"Qabul-2027: yangi yo‘nalishlar e’lon qilindi","Universitetda 3 ta yangi bakalavr yo‘nalishi ochiladi.","Matbuot xizmati","#3858E9"],[57,"2026-11-21T15:30:00","xakaton",1,"Kompyuter injiniringi talabalari xakatonda g‘olib","Jamoa mobil ilova bilan birinchi o‘rinni oldi.","Dilnoza Karimova","#059669"],[55,"2026-11-18T10:00:00","master-klass",3,"WordPress bo‘yicha ochiq master-klass","Shanba kuni 3-binoda, kirish bepul.","Sardor Aliyev",""],[54,"2026-11-15T12:00:00","kutubxona",1,"Kutubxonaga 500 ta yangi kitob keldi","Ular orasida dasturlash va dizayn bo‘yicha adabiyotlar bor.","Matbuot xizmati","#EA580C"],[52,"2026-11-10T08:00:00","stipendiya",2,"Stipendiya to‘lovi jadvali","Noyabr oyi stipendiyasi 25-sanagacha o‘tkaziladi.","Buxgalteriya","#7C3AED"],[50,"2026-11-05T07:10:00","spartakiada",3,"Talabalar sport spartakiadasi boshlandi","Futbol, voleybol va shaxmat bo‘yicha musobaqalar.","Sport klubi","#DC2626"]]
+  .map(([id,date,slug,cat,t,e,a,c])=>({id,date,link:"https://adu.test/"+slug+"/",categories:[cat],title:{rendered:t},excerpt:{rendered:"<p>"+e+"</p>"},_embedded:Object.assign({author:[{name:a}]},c?{"wp:featuredmedia":[{source_url:rang(c)}]}:{})}));
+function javob(b,h,s){return new Promise(ok=>setTimeout(()=>ok({ok:s<300,status:s,headers:{get:k=>k in h?String(h[k]):null},json:()=>Promise.resolve(JSON.parse(JSON.stringify(b)))}),30));}
+function wpFetch(url){const u=new URL(url,"https://adu.test"),p=u.searchParams,y=u.pathname.replace(/\/$/,"");
+  if(y.endsWith("/wp/v2/categories"))return javob(CATS,{"X-WP-Total":3,"X-WP-TotalPages":1},200);
+  if(!y.endsWith("/wp/v2/posts"))return javob({code:"rest_no_route",message:"No route was found matching the URL and request method."},{},404);
+  let r=POSTS.slice();
+  if(p.get("categories"))r=r.filter(x=>x.categories.includes(+p.get("categories")));
+  if(p.get("search"))r=r.filter(x=>(x.title.rendered+x.excerpt.rendered).toLowerCase().includes(p.get("search").toLowerCase()));
+  if(p.get("order")==="asc")r.reverse();
+  const pp=+(p.get("per_page")||10),pg=+(p.get("page")||1),n=r.length;r=r.slice((pg-1)*pp,pg*pp);
+  if(!p.has("_embed"))r=r.map(x=>{const z=Object.assign({},x);delete z._embedded;return z;});
+  return javob(r,{"X-WP-Total":n,"X-WP-TotalPages":Math.ceil(n/pp)},200);}
+// ===== sizning kodingiz pastda =====
+wpFetch("/wp-json/wp/v2/posts?_embed&per_page=4")
+  .then(javob => javob.json())
+  .then(postlar => {
+    const lenta = document.getElementById("lenta");
+    lenta.innerHTML = "";
+    postlar.forEach(p => {
+      const rasm = p._embedded["wp:featuredmedia"];
+      const muallif = p._embedded.author[0].name;
+      lenta.insertAdjacentHTML("beforeend", `
+        <article class="karta">
+          ${rasm ? `<img src="${rasm[0].source_url}" alt="">` : `<div class="rasmsiz"></div>`}
+          <div class="ich"><h3>${p.title.rendered}</h3>
+          <small>${p.date.slice(0, 10)} · ${muallif}</small></div>
+        </article>`);
+    });
+  });
+  </script></div>
+  <div class="callout tip"><span class="ct">Diqqat</span><p>Rasmsiz postda <code>_embedded["wp:featuredmedia"]</code> umuman bo‘lmaydi. Shuning uchun avval tekshiramiz (<code>rasm ? … : …</code>), aks holda <code>undefined[0]</code> — «Cannot read properties of undefined» xatosi va butun lenta to‘xtaydi.</p></div>
+
+  <h3>Boshqa WordPress saytida ko‘rsatish (PHP yo‘li)</h3>
+  <p>Agar «tashqi sayt» ham WordPress bo‘lsa (masalan, fakultet sayti), JS o‘rniga server tomonda <code>wp_remote_get()</code> ishlatib, natijani qisqa kod orqali istalgan sahifaga qo‘yish mumkin. Har sahifa ochilganda universitet saytiga murojaat qilmaslik uchun javob 10 daqiqaga <b>transient</b> keshda saqlanadi.</p>
+  <pre class="code"><span class="code-cap">PHP (fakultet saytining plagini): [adu_yangiliklar soni="3"]</span><span class="tb">add_shortcode</span>( <span class="ts">'adu_yangiliklar'</span>, <span class="tk">function</span> ( $atts ) {
+    $a     = <span class="tb">shortcode_atts</span>( <span class="tb">array</span>( <span class="ts">'soni'</span> =&gt; <span class="tn">3</span> ), $atts );
+    $soni  = <span class="tb">min</span>( <span class="tn">20</span>, <span class="tb">absint</span>( $a[<span class="ts">'soni'</span>] ) );
+    $kalit = <span class="ts">'adu_yangiliklar_'</span> . $soni;
+    $postlar = <span class="tb">get_transient</span>( $kalit );
+    <span class="tk">if</span> ( <span class="tk">false</span> === $postlar ) {
+        $javob = <span class="tb">wp_remote_get</span>( <span class="ts">'https://adu.test/wp-json/wp/v2/posts?_fields=title,link&amp;per_page='</span> . $soni );
+        <span class="tk">if</span> ( <span class="tb">is_wp_error</span>( $javob ) || <span class="tn">200</span> !== <span class="tb">wp_remote_retrieve_response_code</span>( $javob ) ) {
+            <span class="tk">return</span> <span class="ts">'&lt;p&gt;Yangiliklar vaqtincha mavjud emas.&lt;/p&gt;'</span>;
+        }
+        $postlar = <span class="tb">json_decode</span>( <span class="tb">wp_remote_retrieve_body</span>( $javob ), <span class="tk">true</span> );
+        <span class="tb">set_transient</span>( $kalit, $postlar, <span class="tn">10</span> * MINUTE_IN_SECONDS );
+    }
+    $html = <span class="ts">'&lt;ul class="adu-yangiliklar"&gt;'</span>;
+    <span class="tk">foreach</span> ( $postlar <span class="tk">as</span> $p ) {
+        $html .= <span class="ts">'&lt;li&gt;&lt;a href="'</span> . <span class="tb">esc_url</span>( $p[<span class="ts">'link'</span>] ) . <span class="ts">'"&gt;'</span>
+               . <span class="tb">esc_html</span>( <span class="tb">html_entity_decode</span>( $p[<span class="ts">'title'</span>][<span class="ts">'rendered'</span>] ) ) . <span class="ts">'&lt;/a&gt;&lt;/li&gt;'</span>;
+    }
+    <span class="tk">return</span> $html . <span class="ts">'&lt;/ul&gt;'</span>;
+} );</pre>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"_embed’siz rasm","task":"<p>Namuna muharririda manzildan <code>_embed&amp;</code> qismini o‘chiring.</p>","predict":{"q":"Nima bo‘ladi?","o":["Rasmlar baribir chiqadi","Kartalar o‘rniga JS xato chiqadi","Faqat muallif yo‘qoladi","Sahifa bo‘sh, xatosiz"],"a":1},"result":"«JS xato: Cannot read properties of undefined (reading 'wp:featuredmedia')»","why":"<code>_embed</code> bo‘lmasa javobda <code>_embedded</code> kaliti umuman yo‘q, demak <code>p._embedded[…]</code> — undefined’dan xossa o‘qish.","more":"Himoyalangan yozuv: <code>p._embedded?.author?.[0]?.name ?? \"Noma’lum\"</code> (optional chaining)."},
+   {"t":"Kategoriya nomi bilan filtr","task":"<p>Simulyatorda «search» bo‘sh, manzilni qo‘lda <code>posts?categories=E’lonlar</code> deb yozdingiz deb tasavvur qiling.</p>","predict":{"q":"Haqiqiy WordPress nima qaytaradi?","o":["E’lonlar postlari","400 xato: categories butun sonlar ro‘yxati bo‘lishi kerak","Barcha postlar","404"],"a":1},"result":"<code>400 rest_invalid_param</code>","why":"<code>categories</code> parametri faqat ID’lar ro‘yxatini qabul qiladi. Nom/slug bo‘yicha avval <code>/categories?slug=elonlar</code> dan ID olinadi.","more":"Bu ikki bosqichli so‘rov tashqi saytlarda juda ko‘p uchraydi."},
+   {"t":"Sahifalar soni","task":"<p>Simulyatorda per_page = 4, boshqa filtrlar yo‘q. Jami 6 ta post.</p>","predict":{"q":"X-WP-TotalPages qancha?","o":["1","2","4","6"],"a":1},"result":"<code>X-WP-TotalPages: 2</code>","why":"6 / 4 = 1.5 → yuqoriga yaxlitlanadi: 2 sahifa (4 + 2).","more":"«Yana yuklash» tugmasi joriy sahifa X-WP-TotalPages ga yetganda yashiriladi."},
+   {"t":"Sarlavhadagi belgi","task":"<p>Muallif WordPress’da sarlavhani <code>Qabul - 2027</code> deb yozdi (oddiy defis atrofida bo‘sh joy).</p>","predict":{"q":"title.rendered ichida nima bo‘lishi mumkin?","o":["Aynan Qabul - 2027","Qabul &amp;#8211; 2027 (HTML belgi kodi)","Bo‘sh satr","Xato"],"a":1},"result":"<code>Qabul &amp;#8211; 2027</code>","why":"WordPress <code>wptexturize</code> orqali tipografik belgilarni (tire, qo‘shtirnoq) HTML entity’larga aylantiradi. <code>rendered</code> — HTML.","more":"Ishonchli manba bo‘lsa <code>innerHTML</code> bilan ko‘rsating, aks holda entity’larni dekodlab <code>textContent</code> ishlating."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">Oson → qiyin tartibida 7 ta topshiriq. Har bir muharrirning yuqori qismida o‘quv API (<code>wpFetch</code>) turibdi — uni o‘zgartirmang, kodingizni pastga yozing. So‘rov manzilini ham o‘zingiz tuzasiz: tekshiruv natijaga qarab baholaydi.</p>
+
+  <div class="w-web" data-title="1. Sarlavhalar ro‘yxati" data-height="220" data-desc="Eng yangi 5 ta postni oling (per_page) va har birining sarlavhasini ul#lenta ichida li sifatida chiqaring.">
+  <script type="text/plain" class="html">
+<h3>So‘nggi yangiliklar</h3>
+<ul id="lenta"></ul>
+  </script>
+  <script type="text/plain" class="js">
+// ===== O‘quv REST API: adu.test (o‘zgartirmang; javob tuzilishi — WordPress bilan bir xil) =====
+const rang=c=>"data:image/svg+xml,"+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='400' height='200'><rect width='400' height='200' fill='"+c+"'/></svg>");
+const CATS=[{id:1,name:"Yangiliklar"},{id:2,name:"E’lonlar"},{id:3,name:"Tadbirlar"}];
+const POSTS=[[58,"2026-11-24T09:00:00","qabul-2027",2,"Qabul-2027: yangi yo‘nalishlar e’lon qilindi","Universitetda 3 ta yangi bakalavr yo‘nalishi ochiladi.","Matbuot xizmati","#3858E9"],[57,"2026-11-21T15:30:00","xakaton",1,"Kompyuter injiniringi talabalari xakatonda g‘olib","Jamoa mobil ilova bilan birinchi o‘rinni oldi.","Dilnoza Karimova","#059669"],[55,"2026-11-18T10:00:00","master-klass",3,"WordPress bo‘yicha ochiq master-klass","Shanba kuni 3-binoda, kirish bepul.","Sardor Aliyev",""],[54,"2026-11-15T12:00:00","kutubxona",1,"Kutubxonaga 500 ta yangi kitob keldi","Ular orasida dasturlash va dizayn bo‘yicha adabiyotlar bor.","Matbuot xizmati","#EA580C"],[52,"2026-11-10T08:00:00","stipendiya",2,"Stipendiya to‘lovi jadvali","Noyabr oyi stipendiyasi 25-sanagacha o‘tkaziladi.","Buxgalteriya","#7C3AED"],[50,"2026-11-05T07:10:00","spartakiada",3,"Talabalar sport spartakiadasi boshlandi","Futbol, voleybol va shaxmat bo‘yicha musobaqalar.","Sport klubi","#DC2626"]]
+  .map(([id,date,slug,cat,t,e,a,c])=>({id,date,link:"https://adu.test/"+slug+"/",categories:[cat],title:{rendered:t},excerpt:{rendered:"<p>"+e+"</p>"},_embedded:Object.assign({author:[{name:a}]},c?{"wp:featuredmedia":[{source_url:rang(c)}]}:{})}));
+function javob(b,h,s){return new Promise(ok=>setTimeout(()=>ok({ok:s<300,status:s,headers:{get:k=>k in h?String(h[k]):null},json:()=>Promise.resolve(JSON.parse(JSON.stringify(b)))}),30));}
+function wpFetch(url){const u=new URL(url,"https://adu.test"),p=u.searchParams,y=u.pathname.replace(/\/$/,"");
+  if(y.endsWith("/wp/v2/categories"))return javob(CATS,{"X-WP-Total":3,"X-WP-TotalPages":1},200);
+  if(!y.endsWith("/wp/v2/posts"))return javob({code:"rest_no_route",message:"No route was found matching the URL and request method."},{},404);
+  let r=POSTS.slice();
+  if(p.get("categories"))r=r.filter(x=>x.categories.includes(+p.get("categories")));
+  if(p.get("search"))r=r.filter(x=>(x.title.rendered+x.excerpt.rendered).toLowerCase().includes(p.get("search").toLowerCase()));
+  if(p.get("order")==="asc")r.reverse();
+  const pp=+(p.get("per_page")||10),pg=+(p.get("page")||1),n=r.length;r=r.slice((pg-1)*pp,pg*pp);
+  if(!p.has("_embed"))r=r.map(x=>{const z=Object.assign({},x);delete z._embedded;return z;});
+  return javob(r,{"X-WP-Total":n,"X-WP-TotalPages":Math.ceil(n/pp)},200);}
+// ===== sizning kodingiz pastda =====
+wpFetch("/wp-json/wp/v2/posts")
+  .then(javob => javob.json())
+  .then(postlar => {
+    // har bir post uchun <li> qo‘shing
+  });
+  </script>
+  <script type="application/json" class="talablar">[
+    {"js":"return document.querySelectorAll('#lenta li').length===5","nom":"Aynan 5 ta li (per_page=5)"},
+    {"js":"var l=document.querySelector('#lenta li'); return !!l && l.textContent.indexOf('Qabul-2027')>=0","nom":"Birinchi — eng yangi post sarlavhasi"}
+  ]</script>
+  <script type="text/plain" class="yechim-js">
+// ===== O‘quv REST API: adu.test (o‘zgartirmang; javob tuzilishi — WordPress bilan bir xil) =====
+const rang=c=>"data:image/svg+xml,"+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='400' height='200'><rect width='400' height='200' fill='"+c+"'/></svg>");
+const CATS=[{id:1,name:"Yangiliklar"},{id:2,name:"E’lonlar"},{id:3,name:"Tadbirlar"}];
+const POSTS=[[58,"2026-11-24T09:00:00","qabul-2027",2,"Qabul-2027: yangi yo‘nalishlar e’lon qilindi","Universitetda 3 ta yangi bakalavr yo‘nalishi ochiladi.","Matbuot xizmati","#3858E9"],[57,"2026-11-21T15:30:00","xakaton",1,"Kompyuter injiniringi talabalari xakatonda g‘olib","Jamoa mobil ilova bilan birinchi o‘rinni oldi.","Dilnoza Karimova","#059669"],[55,"2026-11-18T10:00:00","master-klass",3,"WordPress bo‘yicha ochiq master-klass","Shanba kuni 3-binoda, kirish bepul.","Sardor Aliyev",""],[54,"2026-11-15T12:00:00","kutubxona",1,"Kutubxonaga 500 ta yangi kitob keldi","Ular orasida dasturlash va dizayn bo‘yicha adabiyotlar bor.","Matbuot xizmati","#EA580C"],[52,"2026-11-10T08:00:00","stipendiya",2,"Stipendiya to‘lovi jadvali","Noyabr oyi stipendiyasi 25-sanagacha o‘tkaziladi.","Buxgalteriya","#7C3AED"],[50,"2026-11-05T07:10:00","spartakiada",3,"Talabalar sport spartakiadasi boshlandi","Futbol, voleybol va shaxmat bo‘yicha musobaqalar.","Sport klubi","#DC2626"]]
+  .map(([id,date,slug,cat,t,e,a,c])=>({id,date,link:"https://adu.test/"+slug+"/",categories:[cat],title:{rendered:t},excerpt:{rendered:"<p>"+e+"</p>"},_embedded:Object.assign({author:[{name:a}]},c?{"wp:featuredmedia":[{source_url:rang(c)}]}:{})}));
+function javob(b,h,s){return new Promise(ok=>setTimeout(()=>ok({ok:s<300,status:s,headers:{get:k=>k in h?String(h[k]):null},json:()=>Promise.resolve(JSON.parse(JSON.stringify(b)))}),30));}
+function wpFetch(url){const u=new URL(url,"https://adu.test"),p=u.searchParams,y=u.pathname.replace(/\/$/,"");
+  if(y.endsWith("/wp/v2/categories"))return javob(CATS,{"X-WP-Total":3,"X-WP-TotalPages":1},200);
+  if(!y.endsWith("/wp/v2/posts"))return javob({code:"rest_no_route",message:"No route was found matching the URL and request method."},{},404);
+  let r=POSTS.slice();
+  if(p.get("categories"))r=r.filter(x=>x.categories.includes(+p.get("categories")));
+  if(p.get("search"))r=r.filter(x=>(x.title.rendered+x.excerpt.rendered).toLowerCase().includes(p.get("search").toLowerCase()));
+  if(p.get("order")==="asc")r.reverse();
+  const pp=+(p.get("per_page")||10),pg=+(p.get("page")||1),n=r.length;r=r.slice((pg-1)*pp,pg*pp);
+  if(!p.has("_embed"))r=r.map(x=>{const z=Object.assign({},x);delete z._embedded;return z;});
+  return javob(r,{"X-WP-Total":n,"X-WP-TotalPages":Math.ceil(n/pp)},200);}
+// ===== sizning kodingiz pastda =====
+wpFetch("/wp-json/wp/v2/posts?per_page=5")
+  .then(javob => javob.json())
+  .then(postlar => {
+    const ul = document.getElementById("lenta");
+    postlar.forEach(p => {
+      const li = document.createElement("li");
+      li.innerHTML = p.title.rendered;
+      ul.append(li);
+    });
+  });
+  </script></div>
+
+  <div class="w-web" data-title="2. Sana formati" data-height="220" data-desc="function sana(iso) yozing: «2026-11-24T09:00:00» → «24.11.2026». Har bir li: «24.11.2026 — Sarlavha». Barcha postlar (sukut bo‘yicha) chiqsin.">
+  <script type="text/plain" class="html">
+<ul id="lenta"></ul>
+  </script>
+  <script type="text/plain" class="js">
+// ===== O‘quv REST API: adu.test (o‘zgartirmang; javob tuzilishi — WordPress bilan bir xil) =====
+const rang=c=>"data:image/svg+xml,"+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='400' height='200'><rect width='400' height='200' fill='"+c+"'/></svg>");
+const CATS=[{id:1,name:"Yangiliklar"},{id:2,name:"E’lonlar"},{id:3,name:"Tadbirlar"}];
+const POSTS=[[58,"2026-11-24T09:00:00","qabul-2027",2,"Qabul-2027: yangi yo‘nalishlar e’lon qilindi","Universitetda 3 ta yangi bakalavr yo‘nalishi ochiladi.","Matbuot xizmati","#3858E9"],[57,"2026-11-21T15:30:00","xakaton",1,"Kompyuter injiniringi talabalari xakatonda g‘olib","Jamoa mobil ilova bilan birinchi o‘rinni oldi.","Dilnoza Karimova","#059669"],[55,"2026-11-18T10:00:00","master-klass",3,"WordPress bo‘yicha ochiq master-klass","Shanba kuni 3-binoda, kirish bepul.","Sardor Aliyev",""],[54,"2026-11-15T12:00:00","kutubxona",1,"Kutubxonaga 500 ta yangi kitob keldi","Ular orasida dasturlash va dizayn bo‘yicha adabiyotlar bor.","Matbuot xizmati","#EA580C"],[52,"2026-11-10T08:00:00","stipendiya",2,"Stipendiya to‘lovi jadvali","Noyabr oyi stipendiyasi 25-sanagacha o‘tkaziladi.","Buxgalteriya","#7C3AED"],[50,"2026-11-05T07:10:00","spartakiada",3,"Talabalar sport spartakiadasi boshlandi","Futbol, voleybol va shaxmat bo‘yicha musobaqalar.","Sport klubi","#DC2626"]]
+  .map(([id,date,slug,cat,t,e,a,c])=>({id,date,link:"https://adu.test/"+slug+"/",categories:[cat],title:{rendered:t},excerpt:{rendered:"<p>"+e+"</p>"},_embedded:Object.assign({author:[{name:a}]},c?{"wp:featuredmedia":[{source_url:rang(c)}]}:{})}));
+function javob(b,h,s){return new Promise(ok=>setTimeout(()=>ok({ok:s<300,status:s,headers:{get:k=>k in h?String(h[k]):null},json:()=>Promise.resolve(JSON.parse(JSON.stringify(b)))}),30));}
+function wpFetch(url){const u=new URL(url,"https://adu.test"),p=u.searchParams,y=u.pathname.replace(/\/$/,"");
+  if(y.endsWith("/wp/v2/categories"))return javob(CATS,{"X-WP-Total":3,"X-WP-TotalPages":1},200);
+  if(!y.endsWith("/wp/v2/posts"))return javob({code:"rest_no_route",message:"No route was found matching the URL and request method."},{},404);
+  let r=POSTS.slice();
+  if(p.get("categories"))r=r.filter(x=>x.categories.includes(+p.get("categories")));
+  if(p.get("search"))r=r.filter(x=>(x.title.rendered+x.excerpt.rendered).toLowerCase().includes(p.get("search").toLowerCase()));
+  if(p.get("order")==="asc")r.reverse();
+  const pp=+(p.get("per_page")||10),pg=+(p.get("page")||1),n=r.length;r=r.slice((pg-1)*pp,pg*pp);
+  if(!p.has("_embed"))r=r.map(x=>{const z=Object.assign({},x);delete z._embedded;return z;});
+  return javob(r,{"X-WP-Total":n,"X-WP-TotalPages":Math.ceil(n/pp)},200);}
+// ===== sizning kodingiz pastda =====
+function sana(iso) {
+  // "2026-11-24T09:00:00" -> "24.11.2026"
+}
+
+wpFetch("/wp-json/wp/v2/posts")
+  .then(javob => javob.json())
+  .then(postlar => {
+    const ul = document.getElementById("lenta");
+    postlar.forEach(p => {
+      const li = document.createElement("li");
+      li.textContent = p.title.rendered;
+      ul.append(li);
+    });
+  });
+  </script>
+  <script type="application/json" class="talablar">[
+    {"js":"return typeof window.sana==='function' && window.sana('2026-11-05T07:10:00')==='05.11.2026'","nom":"sana('2026-11-05T07:10:00') === '05.11.2026'"},
+    {"js":"var l=document.querySelector('#lenta li'); return !!l && l.textContent.indexOf('24.11.2026 — ')===0","nom":"li «24.11.2026 — …» bilan boshlanadi"},
+    {"js":"return document.querySelectorAll('#lenta li').length===6","nom":"Barcha 6 ta post chiqqan"}
+  ]</script>
+  <script type="text/plain" class="yechim-js">
+// ===== O‘quv REST API: adu.test (o‘zgartirmang; javob tuzilishi — WordPress bilan bir xil) =====
+const rang=c=>"data:image/svg+xml,"+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='400' height='200'><rect width='400' height='200' fill='"+c+"'/></svg>");
+const CATS=[{id:1,name:"Yangiliklar"},{id:2,name:"E’lonlar"},{id:3,name:"Tadbirlar"}];
+const POSTS=[[58,"2026-11-24T09:00:00","qabul-2027",2,"Qabul-2027: yangi yo‘nalishlar e’lon qilindi","Universitetda 3 ta yangi bakalavr yo‘nalishi ochiladi.","Matbuot xizmati","#3858E9"],[57,"2026-11-21T15:30:00","xakaton",1,"Kompyuter injiniringi talabalari xakatonda g‘olib","Jamoa mobil ilova bilan birinchi o‘rinni oldi.","Dilnoza Karimova","#059669"],[55,"2026-11-18T10:00:00","master-klass",3,"WordPress bo‘yicha ochiq master-klass","Shanba kuni 3-binoda, kirish bepul.","Sardor Aliyev",""],[54,"2026-11-15T12:00:00","kutubxona",1,"Kutubxonaga 500 ta yangi kitob keldi","Ular orasida dasturlash va dizayn bo‘yicha adabiyotlar bor.","Matbuot xizmati","#EA580C"],[52,"2026-11-10T08:00:00","stipendiya",2,"Stipendiya to‘lovi jadvali","Noyabr oyi stipendiyasi 25-sanagacha o‘tkaziladi.","Buxgalteriya","#7C3AED"],[50,"2026-11-05T07:10:00","spartakiada",3,"Talabalar sport spartakiadasi boshlandi","Futbol, voleybol va shaxmat bo‘yicha musobaqalar.","Sport klubi","#DC2626"]]
+  .map(([id,date,slug,cat,t,e,a,c])=>({id,date,link:"https://adu.test/"+slug+"/",categories:[cat],title:{rendered:t},excerpt:{rendered:"<p>"+e+"</p>"},_embedded:Object.assign({author:[{name:a}]},c?{"wp:featuredmedia":[{source_url:rang(c)}]}:{})}));
+function javob(b,h,s){return new Promise(ok=>setTimeout(()=>ok({ok:s<300,status:s,headers:{get:k=>k in h?String(h[k]):null},json:()=>Promise.resolve(JSON.parse(JSON.stringify(b)))}),30));}
+function wpFetch(url){const u=new URL(url,"https://adu.test"),p=u.searchParams,y=u.pathname.replace(/\/$/,"");
+  if(y.endsWith("/wp/v2/categories"))return javob(CATS,{"X-WP-Total":3,"X-WP-TotalPages":1},200);
+  if(!y.endsWith("/wp/v2/posts"))return javob({code:"rest_no_route",message:"No route was found matching the URL and request method."},{},404);
+  let r=POSTS.slice();
+  if(p.get("categories"))r=r.filter(x=>x.categories.includes(+p.get("categories")));
+  if(p.get("search"))r=r.filter(x=>(x.title.rendered+x.excerpt.rendered).toLowerCase().includes(p.get("search").toLowerCase()));
+  if(p.get("order")==="asc")r.reverse();
+  const pp=+(p.get("per_page")||10),pg=+(p.get("page")||1),n=r.length;r=r.slice((pg-1)*pp,pg*pp);
+  if(!p.has("_embed"))r=r.map(x=>{const z=Object.assign({},x);delete z._embedded;return z;});
+  return javob(r,{"X-WP-Total":n,"X-WP-TotalPages":Math.ceil(n/pp)},200);}
+// ===== sizning kodingiz pastda =====
+function sana(iso) {
+  const [y, m, d] = iso.slice(0, 10).split("-");
+  return `${d}.${m}.${y}`;
+}
+
+wpFetch("/wp-json/wp/v2/posts")
+  .then(javob => javob.json())
+  .then(postlar => {
+    const ul = document.getElementById("lenta");
+    postlar.forEach(p => {
+      const li = document.createElement("li");
+      li.textContent = sana(p.date) + " — " + p.title.rendered;
+      ul.append(li);
+    });
+  });
+  </script></div>
+
+  <div class="w-web" data-title="3. Kategoriya nomlari (ikki so‘rov)" data-height="230" data-desc="Postlar va kategoriyalarni Promise.all bilan parallel oling. Har bir li: «[Kategoriya nomi] Sarlavha», masalan «[E’lonlar] Qabul-2027: …».">
+  <script type="text/plain" class="html">
+<ul id="lenta"></ul>
+  </script>
+  <script type="text/plain" class="js">
+// ===== O‘quv REST API: adu.test (o‘zgartirmang; javob tuzilishi — WordPress bilan bir xil) =====
+const rang=c=>"data:image/svg+xml,"+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='400' height='200'><rect width='400' height='200' fill='"+c+"'/></svg>");
+const CATS=[{id:1,name:"Yangiliklar"},{id:2,name:"E’lonlar"},{id:3,name:"Tadbirlar"}];
+const POSTS=[[58,"2026-11-24T09:00:00","qabul-2027",2,"Qabul-2027: yangi yo‘nalishlar e’lon qilindi","Universitetda 3 ta yangi bakalavr yo‘nalishi ochiladi.","Matbuot xizmati","#3858E9"],[57,"2026-11-21T15:30:00","xakaton",1,"Kompyuter injiniringi talabalari xakatonda g‘olib","Jamoa mobil ilova bilan birinchi o‘rinni oldi.","Dilnoza Karimova","#059669"],[55,"2026-11-18T10:00:00","master-klass",3,"WordPress bo‘yicha ochiq master-klass","Shanba kuni 3-binoda, kirish bepul.","Sardor Aliyev",""],[54,"2026-11-15T12:00:00","kutubxona",1,"Kutubxonaga 500 ta yangi kitob keldi","Ular orasida dasturlash va dizayn bo‘yicha adabiyotlar bor.","Matbuot xizmati","#EA580C"],[52,"2026-11-10T08:00:00","stipendiya",2,"Stipendiya to‘lovi jadvali","Noyabr oyi stipendiyasi 25-sanagacha o‘tkaziladi.","Buxgalteriya","#7C3AED"],[50,"2026-11-05T07:10:00","spartakiada",3,"Talabalar sport spartakiadasi boshlandi","Futbol, voleybol va shaxmat bo‘yicha musobaqalar.","Sport klubi","#DC2626"]]
+  .map(([id,date,slug,cat,t,e,a,c])=>({id,date,link:"https://adu.test/"+slug+"/",categories:[cat],title:{rendered:t},excerpt:{rendered:"<p>"+e+"</p>"},_embedded:Object.assign({author:[{name:a}]},c?{"wp:featuredmedia":[{source_url:rang(c)}]}:{})}));
+function javob(b,h,s){return new Promise(ok=>setTimeout(()=>ok({ok:s<300,status:s,headers:{get:k=>k in h?String(h[k]):null},json:()=>Promise.resolve(JSON.parse(JSON.stringify(b)))}),30));}
+function wpFetch(url){const u=new URL(url,"https://adu.test"),p=u.searchParams,y=u.pathname.replace(/\/$/,"");
+  if(y.endsWith("/wp/v2/categories"))return javob(CATS,{"X-WP-Total":3,"X-WP-TotalPages":1},200);
+  if(!y.endsWith("/wp/v2/posts"))return javob({code:"rest_no_route",message:"No route was found matching the URL and request method."},{},404);
+  let r=POSTS.slice();
+  if(p.get("categories"))r=r.filter(x=>x.categories.includes(+p.get("categories")));
+  if(p.get("search"))r=r.filter(x=>(x.title.rendered+x.excerpt.rendered).toLowerCase().includes(p.get("search").toLowerCase()));
+  if(p.get("order")==="asc")r.reverse();
+  const pp=+(p.get("per_page")||10),pg=+(p.get("page")||1),n=r.length;r=r.slice((pg-1)*pp,pg*pp);
+  if(!p.has("_embed"))r=r.map(x=>{const z=Object.assign({},x);delete z._embedded;return z;});
+  return javob(r,{"X-WP-Total":n,"X-WP-TotalPages":Math.ceil(n/pp)},200);}
+// ===== sizning kodingiz pastda =====
+Promise.all([
+  wpFetch("/wp-json/wp/v2/posts").then(r => r.json()),
+  wpFetch("/wp-json/wp/v2/categories").then(r => r.json())
+]).then(([postlar, kategoriyalar]) => {
+  // 1) id -> nom lug‘ati: { 1: "Yangiliklar", 2: "E’lonlar", ... }
+  // 2) har bir post uchun li: [nom] sarlavha
+});
+  </script>
+  <script type="application/json" class="talablar">[
+    {"js":"var l=document.querySelectorAll('#lenta li'); return l.length===6 && l[0].textContent.indexOf('[E’lonlar]')===0","nom":"1-li: [E’lonlar] …"},
+    {"js":"var l=document.querySelectorAll('#lenta li'); return l.length===6 && l[2].textContent.indexOf('[Tadbirlar] WordPress')===0","nom":"3-li: [Tadbirlar] WordPress …"}
+  ]</script>
+  <script type="text/plain" class="yechim-js">
+// ===== O‘quv REST API: adu.test (o‘zgartirmang; javob tuzilishi — WordPress bilan bir xil) =====
+const rang=c=>"data:image/svg+xml,"+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='400' height='200'><rect width='400' height='200' fill='"+c+"'/></svg>");
+const CATS=[{id:1,name:"Yangiliklar"},{id:2,name:"E’lonlar"},{id:3,name:"Tadbirlar"}];
+const POSTS=[[58,"2026-11-24T09:00:00","qabul-2027",2,"Qabul-2027: yangi yo‘nalishlar e’lon qilindi","Universitetda 3 ta yangi bakalavr yo‘nalishi ochiladi.","Matbuot xizmati","#3858E9"],[57,"2026-11-21T15:30:00","xakaton",1,"Kompyuter injiniringi talabalari xakatonda g‘olib","Jamoa mobil ilova bilan birinchi o‘rinni oldi.","Dilnoza Karimova","#059669"],[55,"2026-11-18T10:00:00","master-klass",3,"WordPress bo‘yicha ochiq master-klass","Shanba kuni 3-binoda, kirish bepul.","Sardor Aliyev",""],[54,"2026-11-15T12:00:00","kutubxona",1,"Kutubxonaga 500 ta yangi kitob keldi","Ular orasida dasturlash va dizayn bo‘yicha adabiyotlar bor.","Matbuot xizmati","#EA580C"],[52,"2026-11-10T08:00:00","stipendiya",2,"Stipendiya to‘lovi jadvali","Noyabr oyi stipendiyasi 25-sanagacha o‘tkaziladi.","Buxgalteriya","#7C3AED"],[50,"2026-11-05T07:10:00","spartakiada",3,"Talabalar sport spartakiadasi boshlandi","Futbol, voleybol va shaxmat bo‘yicha musobaqalar.","Sport klubi","#DC2626"]]
+  .map(([id,date,slug,cat,t,e,a,c])=>({id,date,link:"https://adu.test/"+slug+"/",categories:[cat],title:{rendered:t},excerpt:{rendered:"<p>"+e+"</p>"},_embedded:Object.assign({author:[{name:a}]},c?{"wp:featuredmedia":[{source_url:rang(c)}]}:{})}));
+function javob(b,h,s){return new Promise(ok=>setTimeout(()=>ok({ok:s<300,status:s,headers:{get:k=>k in h?String(h[k]):null},json:()=>Promise.resolve(JSON.parse(JSON.stringify(b)))}),30));}
+function wpFetch(url){const u=new URL(url,"https://adu.test"),p=u.searchParams,y=u.pathname.replace(/\/$/,"");
+  if(y.endsWith("/wp/v2/categories"))return javob(CATS,{"X-WP-Total":3,"X-WP-TotalPages":1},200);
+  if(!y.endsWith("/wp/v2/posts"))return javob({code:"rest_no_route",message:"No route was found matching the URL and request method."},{},404);
+  let r=POSTS.slice();
+  if(p.get("categories"))r=r.filter(x=>x.categories.includes(+p.get("categories")));
+  if(p.get("search"))r=r.filter(x=>(x.title.rendered+x.excerpt.rendered).toLowerCase().includes(p.get("search").toLowerCase()));
+  if(p.get("order")==="asc")r.reverse();
+  const pp=+(p.get("per_page")||10),pg=+(p.get("page")||1),n=r.length;r=r.slice((pg-1)*pp,pg*pp);
+  if(!p.has("_embed"))r=r.map(x=>{const z=Object.assign({},x);delete z._embedded;return z;});
+  return javob(r,{"X-WP-Total":n,"X-WP-TotalPages":Math.ceil(n/pp)},200);}
+// ===== sizning kodingiz pastda =====
+Promise.all([
+  wpFetch("/wp-json/wp/v2/posts").then(r => r.json()),
+  wpFetch("/wp-json/wp/v2/categories").then(r => r.json())
+]).then(([postlar, kategoriyalar]) => {
+  const nom = {};
+  kategoriyalar.forEach(k => { nom[k.id] = k.name; });
+  const ul = document.getElementById("lenta");
+  postlar.forEach(p => {
+    const li = document.createElement("li");
+    li.textContent = "[" + nom[p.categories[0]] + "] " + p.title.rendered;
+    ul.append(li);
+  });
+});
+  </script></div>
+
+  <div class="w-web" data-title="4. Rasmli kartalar va zaxira rasm" data-height="320" data-desc="3 ta eng yangi postni _embed bilan oling. Har biri: article.karta; rasm bo‘lsa img, bo‘lmasa div.rasmsiz; muallif ismi span.muallif ichida.">
+  <script type="text/plain" class="html">
+<div id="lenta"></div>
+  </script>
+  <script type="text/plain" class="css">
+body{font-family:system-ui}
+#lenta{display:flex;gap:10px;flex-wrap:wrap}
+.karta{width:170px;border:1px solid #E2E8F0;border-radius:12px;overflow:hidden}
+.karta img,.rasmsiz{width:100%;height:80px;display:block;object-fit:cover;background:repeating-linear-gradient(45deg,#E5E7EB 0 10px,#F3F4F6 10px 20px)}
+.karta h4{margin:6px 8px 2px;font-size:.88rem}
+.muallif{display:block;margin:0 8px 8px;color:#64748B;font-size:.8rem}
+  </script>
+  <script type="text/plain" class="js">
+// ===== O‘quv REST API: adu.test (o‘zgartirmang; javob tuzilishi — WordPress bilan bir xil) =====
+const rang=c=>"data:image/svg+xml,"+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='400' height='200'><rect width='400' height='200' fill='"+c+"'/></svg>");
+const CATS=[{id:1,name:"Yangiliklar"},{id:2,name:"E’lonlar"},{id:3,name:"Tadbirlar"}];
+const POSTS=[[58,"2026-11-24T09:00:00","qabul-2027",2,"Qabul-2027: yangi yo‘nalishlar e’lon qilindi","Universitetda 3 ta yangi bakalavr yo‘nalishi ochiladi.","Matbuot xizmati","#3858E9"],[57,"2026-11-21T15:30:00","xakaton",1,"Kompyuter injiniringi talabalari xakatonda g‘olib","Jamoa mobil ilova bilan birinchi o‘rinni oldi.","Dilnoza Karimova","#059669"],[55,"2026-11-18T10:00:00","master-klass",3,"WordPress bo‘yicha ochiq master-klass","Shanba kuni 3-binoda, kirish bepul.","Sardor Aliyev",""],[54,"2026-11-15T12:00:00","kutubxona",1,"Kutubxonaga 500 ta yangi kitob keldi","Ular orasida dasturlash va dizayn bo‘yicha adabiyotlar bor.","Matbuot xizmati","#EA580C"],[52,"2026-11-10T08:00:00","stipendiya",2,"Stipendiya to‘lovi jadvali","Noyabr oyi stipendiyasi 25-sanagacha o‘tkaziladi.","Buxgalteriya","#7C3AED"],[50,"2026-11-05T07:10:00","spartakiada",3,"Talabalar sport spartakiadasi boshlandi","Futbol, voleybol va shaxmat bo‘yicha musobaqalar.","Sport klubi","#DC2626"]]
+  .map(([id,date,slug,cat,t,e,a,c])=>({id,date,link:"https://adu.test/"+slug+"/",categories:[cat],title:{rendered:t},excerpt:{rendered:"<p>"+e+"</p>"},_embedded:Object.assign({author:[{name:a}]},c?{"wp:featuredmedia":[{source_url:rang(c)}]}:{})}));
+function javob(b,h,s){return new Promise(ok=>setTimeout(()=>ok({ok:s<300,status:s,headers:{get:k=>k in h?String(h[k]):null},json:()=>Promise.resolve(JSON.parse(JSON.stringify(b)))}),30));}
+function wpFetch(url){const u=new URL(url,"https://adu.test"),p=u.searchParams,y=u.pathname.replace(/\/$/,"");
+  if(y.endsWith("/wp/v2/categories"))return javob(CATS,{"X-WP-Total":3,"X-WP-TotalPages":1},200);
+  if(!y.endsWith("/wp/v2/posts"))return javob({code:"rest_no_route",message:"No route was found matching the URL and request method."},{},404);
+  let r=POSTS.slice();
+  if(p.get("categories"))r=r.filter(x=>x.categories.includes(+p.get("categories")));
+  if(p.get("search"))r=r.filter(x=>(x.title.rendered+x.excerpt.rendered).toLowerCase().includes(p.get("search").toLowerCase()));
+  if(p.get("order")==="asc")r.reverse();
+  const pp=+(p.get("per_page")||10),pg=+(p.get("page")||1),n=r.length;r=r.slice((pg-1)*pp,pg*pp);
+  if(!p.has("_embed"))r=r.map(x=>{const z=Object.assign({},x);delete z._embedded;return z;});
+  return javob(r,{"X-WP-Total":n,"X-WP-TotalPages":Math.ceil(n/pp)},200);}
+// ===== sizning kodingiz pastda =====
+wpFetch("/wp-json/wp/v2/posts?per_page=3")
+  .then(r => r.json())
+  .then(postlar => {
+    const lenta = document.getElementById("lenta");
+    // kartalarni yarating
+  });
+  </script>
+  <script type="application/json" class="talablar">[
+    {"sel":"#lenta article.karta","min":3,"nom":"3 ta article.karta"},
+    {"js":"return document.querySelectorAll('#lenta article.karta img').length===2 && document.querySelectorAll('#lenta article.karta .rasmsiz').length===1","nom":"2 ta rasm + 1 ta .rasmsiz (master-klass postida rasm yo‘q)"},
+    {"js":"var m=document.querySelector('.karta .muallif'); return !!m && m.textContent.indexOf('Matbuot xizmati')>=0","nom":"Muallif ismi .muallif ichida"}
+  ]</script>
+  <script type="text/plain" class="yechim-js">
+// ===== O‘quv REST API: adu.test (o‘zgartirmang; javob tuzilishi — WordPress bilan bir xil) =====
+const rang=c=>"data:image/svg+xml,"+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='400' height='200'><rect width='400' height='200' fill='"+c+"'/></svg>");
+const CATS=[{id:1,name:"Yangiliklar"},{id:2,name:"E’lonlar"},{id:3,name:"Tadbirlar"}];
+const POSTS=[[58,"2026-11-24T09:00:00","qabul-2027",2,"Qabul-2027: yangi yo‘nalishlar e’lon qilindi","Universitetda 3 ta yangi bakalavr yo‘nalishi ochiladi.","Matbuot xizmati","#3858E9"],[57,"2026-11-21T15:30:00","xakaton",1,"Kompyuter injiniringi talabalari xakatonda g‘olib","Jamoa mobil ilova bilan birinchi o‘rinni oldi.","Dilnoza Karimova","#059669"],[55,"2026-11-18T10:00:00","master-klass",3,"WordPress bo‘yicha ochiq master-klass","Shanba kuni 3-binoda, kirish bepul.","Sardor Aliyev",""],[54,"2026-11-15T12:00:00","kutubxona",1,"Kutubxonaga 500 ta yangi kitob keldi","Ular orasida dasturlash va dizayn bo‘yicha adabiyotlar bor.","Matbuot xizmati","#EA580C"],[52,"2026-11-10T08:00:00","stipendiya",2,"Stipendiya to‘lovi jadvali","Noyabr oyi stipendiyasi 25-sanagacha o‘tkaziladi.","Buxgalteriya","#7C3AED"],[50,"2026-11-05T07:10:00","spartakiada",3,"Talabalar sport spartakiadasi boshlandi","Futbol, voleybol va shaxmat bo‘yicha musobaqalar.","Sport klubi","#DC2626"]]
+  .map(([id,date,slug,cat,t,e,a,c])=>({id,date,link:"https://adu.test/"+slug+"/",categories:[cat],title:{rendered:t},excerpt:{rendered:"<p>"+e+"</p>"},_embedded:Object.assign({author:[{name:a}]},c?{"wp:featuredmedia":[{source_url:rang(c)}]}:{})}));
+function javob(b,h,s){return new Promise(ok=>setTimeout(()=>ok({ok:s<300,status:s,headers:{get:k=>k in h?String(h[k]):null},json:()=>Promise.resolve(JSON.parse(JSON.stringify(b)))}),30));}
+function wpFetch(url){const u=new URL(url,"https://adu.test"),p=u.searchParams,y=u.pathname.replace(/\/$/,"");
+  if(y.endsWith("/wp/v2/categories"))return javob(CATS,{"X-WP-Total":3,"X-WP-TotalPages":1},200);
+  if(!y.endsWith("/wp/v2/posts"))return javob({code:"rest_no_route",message:"No route was found matching the URL and request method."},{},404);
+  let r=POSTS.slice();
+  if(p.get("categories"))r=r.filter(x=>x.categories.includes(+p.get("categories")));
+  if(p.get("search"))r=r.filter(x=>(x.title.rendered+x.excerpt.rendered).toLowerCase().includes(p.get("search").toLowerCase()));
+  if(p.get("order")==="asc")r.reverse();
+  const pp=+(p.get("per_page")||10),pg=+(p.get("page")||1),n=r.length;r=r.slice((pg-1)*pp,pg*pp);
+  if(!p.has("_embed"))r=r.map(x=>{const z=Object.assign({},x);delete z._embedded;return z;});
+  return javob(r,{"X-WP-Total":n,"X-WP-TotalPages":Math.ceil(n/pp)},200);}
+// ===== sizning kodingiz pastda =====
+wpFetch("/wp-json/wp/v2/posts?_embed&per_page=3")
+  .then(r => r.json())
+  .then(postlar => {
+    const lenta = document.getElementById("lenta");
+    postlar.forEach(p => {
+      const media = p._embedded["wp:featuredmedia"];
+      const rasm = media ? `<img src="${media[0].source_url}" alt="">` : `<div class="rasmsiz"></div>`;
+      lenta.insertAdjacentHTML("beforeend",
+        `<article class="karta">${rasm}<h4>${p.title.rendered}</h4><span class="muallif">${p._embedded.author[0].name}</span></article>`);
+    });
+  });
+  </script></div>
+
+  <div class="w-web" data-title="5. Sahifalash tugmalari" data-height="230" data-desc="Har sahifada 2 ta post. Birinchi sahifani chiqaring, X-WP-TotalPages sarlavhasini o‘qib, #sahifalar ichida shuncha button yarating (matni 1, 2, 3). Tugma bosilganda o‘sha sahifa yuklanadi.">
+  <script type="text/plain" class="html">
+<ul id="lenta"></ul>
+<div id="sahifalar"></div>
+  </script>
+  <script type="text/plain" class="css">
+body{font-family:system-ui}
+#sahifalar button{margin-right:4px;padding:4px 10px;border-radius:8px;border:1px solid #3858E9;background:#fff;color:#3858E9}
+#sahifalar button.faol{background:#3858E9;color:#fff}
+  </script>
+  <script type="text/plain" class="js">
+// ===== O‘quv REST API: adu.test (o‘zgartirmang; javob tuzilishi — WordPress bilan bir xil) =====
+const rang=c=>"data:image/svg+xml,"+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='400' height='200'><rect width='400' height='200' fill='"+c+"'/></svg>");
+const CATS=[{id:1,name:"Yangiliklar"},{id:2,name:"E’lonlar"},{id:3,name:"Tadbirlar"}];
+const POSTS=[[58,"2026-11-24T09:00:00","qabul-2027",2,"Qabul-2027: yangi yo‘nalishlar e’lon qilindi","Universitetda 3 ta yangi bakalavr yo‘nalishi ochiladi.","Matbuot xizmati","#3858E9"],[57,"2026-11-21T15:30:00","xakaton",1,"Kompyuter injiniringi talabalari xakatonda g‘olib","Jamoa mobil ilova bilan birinchi o‘rinni oldi.","Dilnoza Karimova","#059669"],[55,"2026-11-18T10:00:00","master-klass",3,"WordPress bo‘yicha ochiq master-klass","Shanba kuni 3-binoda, kirish bepul.","Sardor Aliyev",""],[54,"2026-11-15T12:00:00","kutubxona",1,"Kutubxonaga 500 ta yangi kitob keldi","Ular orasida dasturlash va dizayn bo‘yicha adabiyotlar bor.","Matbuot xizmati","#EA580C"],[52,"2026-11-10T08:00:00","stipendiya",2,"Stipendiya to‘lovi jadvali","Noyabr oyi stipendiyasi 25-sanagacha o‘tkaziladi.","Buxgalteriya","#7C3AED"],[50,"2026-11-05T07:10:00","spartakiada",3,"Talabalar sport spartakiadasi boshlandi","Futbol, voleybol va shaxmat bo‘yicha musobaqalar.","Sport klubi","#DC2626"]]
+  .map(([id,date,slug,cat,t,e,a,c])=>({id,date,link:"https://adu.test/"+slug+"/",categories:[cat],title:{rendered:t},excerpt:{rendered:"<p>"+e+"</p>"},_embedded:Object.assign({author:[{name:a}]},c?{"wp:featuredmedia":[{source_url:rang(c)}]}:{})}));
+function javob(b,h,s){return new Promise(ok=>setTimeout(()=>ok({ok:s<300,status:s,headers:{get:k=>k in h?String(h[k]):null},json:()=>Promise.resolve(JSON.parse(JSON.stringify(b)))}),30));}
+function wpFetch(url){const u=new URL(url,"https://adu.test"),p=u.searchParams,y=u.pathname.replace(/\/$/,"");
+  if(y.endsWith("/wp/v2/categories"))return javob(CATS,{"X-WP-Total":3,"X-WP-TotalPages":1},200);
+  if(!y.endsWith("/wp/v2/posts"))return javob({code:"rest_no_route",message:"No route was found matching the URL and request method."},{},404);
+  let r=POSTS.slice();
+  if(p.get("categories"))r=r.filter(x=>x.categories.includes(+p.get("categories")));
+  if(p.get("search"))r=r.filter(x=>(x.title.rendered+x.excerpt.rendered).toLowerCase().includes(p.get("search").toLowerCase()));
+  if(p.get("order")==="asc")r.reverse();
+  const pp=+(p.get("per_page")||10),pg=+(p.get("page")||1),n=r.length;r=r.slice((pg-1)*pp,pg*pp);
+  if(!p.has("_embed"))r=r.map(x=>{const z=Object.assign({},x);delete z._embedded;return z;});
+  return javob(r,{"X-WP-Total":n,"X-WP-TotalPages":Math.ceil(n/pp)},200);}
+// ===== sizning kodingiz pastda =====
+function yukla(sahifa) {
+  wpFetch("/wp-json/wp/v2/posts?per_page=2&page=" + sahifa)
+    .then(javob => {
+      const jami = +javob.headers.get("X-WP-TotalPages");
+      // tugmalarni chizing (bir marta yetarli)
+      return javob.json();
+    })
+    .then(postlar => {
+      // #lenta ni tozalab, postlarni chiqaring
+    });
+}
+yukla(1);
+  </script>
+  <script type="application/json" class="talablar">[
+    {"js":"return document.querySelectorAll('#sahifalar button').length===3","nom":"3 ta tugma (6 post / 2)"},
+    {"js":"var b=document.querySelectorAll('#sahifalar button'); return b.length===3 && b[0].textContent.trim()==='1' && b[2].textContent.trim()==='3'","nom":"Tugmalar matni: 1, 2, 3"},
+    {"js":"var l=document.querySelectorAll('#lenta li'); return l.length===2 && l[0].textContent.indexOf('Qabul')>=0","nom":"1-sahifada 2 ta post"}
+  ]</script>
+  <script type="text/plain" class="yechim-js">
+// ===== O‘quv REST API: adu.test (o‘zgartirmang; javob tuzilishi — WordPress bilan bir xil) =====
+const rang=c=>"data:image/svg+xml,"+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='400' height='200'><rect width='400' height='200' fill='"+c+"'/></svg>");
+const CATS=[{id:1,name:"Yangiliklar"},{id:2,name:"E’lonlar"},{id:3,name:"Tadbirlar"}];
+const POSTS=[[58,"2026-11-24T09:00:00","qabul-2027",2,"Qabul-2027: yangi yo‘nalishlar e’lon qilindi","Universitetda 3 ta yangi bakalavr yo‘nalishi ochiladi.","Matbuot xizmati","#3858E9"],[57,"2026-11-21T15:30:00","xakaton",1,"Kompyuter injiniringi talabalari xakatonda g‘olib","Jamoa mobil ilova bilan birinchi o‘rinni oldi.","Dilnoza Karimova","#059669"],[55,"2026-11-18T10:00:00","master-klass",3,"WordPress bo‘yicha ochiq master-klass","Shanba kuni 3-binoda, kirish bepul.","Sardor Aliyev",""],[54,"2026-11-15T12:00:00","kutubxona",1,"Kutubxonaga 500 ta yangi kitob keldi","Ular orasida dasturlash va dizayn bo‘yicha adabiyotlar bor.","Matbuot xizmati","#EA580C"],[52,"2026-11-10T08:00:00","stipendiya",2,"Stipendiya to‘lovi jadvali","Noyabr oyi stipendiyasi 25-sanagacha o‘tkaziladi.","Buxgalteriya","#7C3AED"],[50,"2026-11-05T07:10:00","spartakiada",3,"Talabalar sport spartakiadasi boshlandi","Futbol, voleybol va shaxmat bo‘yicha musobaqalar.","Sport klubi","#DC2626"]]
+  .map(([id,date,slug,cat,t,e,a,c])=>({id,date,link:"https://adu.test/"+slug+"/",categories:[cat],title:{rendered:t},excerpt:{rendered:"<p>"+e+"</p>"},_embedded:Object.assign({author:[{name:a}]},c?{"wp:featuredmedia":[{source_url:rang(c)}]}:{})}));
+function javob(b,h,s){return new Promise(ok=>setTimeout(()=>ok({ok:s<300,status:s,headers:{get:k=>k in h?String(h[k]):null},json:()=>Promise.resolve(JSON.parse(JSON.stringify(b)))}),30));}
+function wpFetch(url){const u=new URL(url,"https://adu.test"),p=u.searchParams,y=u.pathname.replace(/\/$/,"");
+  if(y.endsWith("/wp/v2/categories"))return javob(CATS,{"X-WP-Total":3,"X-WP-TotalPages":1},200);
+  if(!y.endsWith("/wp/v2/posts"))return javob({code:"rest_no_route",message:"No route was found matching the URL and request method."},{},404);
+  let r=POSTS.slice();
+  if(p.get("categories"))r=r.filter(x=>x.categories.includes(+p.get("categories")));
+  if(p.get("search"))r=r.filter(x=>(x.title.rendered+x.excerpt.rendered).toLowerCase().includes(p.get("search").toLowerCase()));
+  if(p.get("order")==="asc")r.reverse();
+  const pp=+(p.get("per_page")||10),pg=+(p.get("page")||1),n=r.length;r=r.slice((pg-1)*pp,pg*pp);
+  if(!p.has("_embed"))r=r.map(x=>{const z=Object.assign({},x);delete z._embedded;return z;});
+  return javob(r,{"X-WP-Total":n,"X-WP-TotalPages":Math.ceil(n/pp)},200);}
+// ===== sizning kodingiz pastda =====
+function yukla(sahifa) {
+  wpFetch("/wp-json/wp/v2/posts?per_page=2&page=" + sahifa)
+    .then(javob => {
+      const jami = +javob.headers.get("X-WP-TotalPages");
+      const box = document.getElementById("sahifalar");
+      box.innerHTML = "";
+      for (let i = 1; i <= jami; i++) {
+        const b = document.createElement("button");
+        b.textContent = i;
+        if (i === sahifa) b.className = "faol";
+        b.onclick = () => yukla(i);
+        box.append(b);
+      }
+      return javob.json();
+    })
+    .then(postlar => {
+      const ul = document.getElementById("lenta");
+      ul.innerHTML = "";
+      postlar.forEach(p => {
+        const li = document.createElement("li");
+        li.textContent = p.title.rendered;
+        ul.append(li);
+      });
+    });
+}
+yukla(1);
+  </script></div>
+
+  <div class="w-web" data-title="6. Jonli qidiruv" data-height="250" data-desc="Barcha postlarni bir marta yuklang. input#qidir ga yozilganda sarlavhasida shu matn (katta-kichik harfsiz) bo‘lmagan li’larni yashiring (li.hidden = true).">
+  <script type="text/plain" class="html">
+<input id="qidir" placeholder="Qidirish...">
+<ul id="lenta"></ul>
+  </script>
+  <script type="text/plain" class="js">
+// ===== O‘quv REST API: adu.test (o‘zgartirmang; javob tuzilishi — WordPress bilan bir xil) =====
+const rang=c=>"data:image/svg+xml,"+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='400' height='200'><rect width='400' height='200' fill='"+c+"'/></svg>");
+const CATS=[{id:1,name:"Yangiliklar"},{id:2,name:"E’lonlar"},{id:3,name:"Tadbirlar"}];
+const POSTS=[[58,"2026-11-24T09:00:00","qabul-2027",2,"Qabul-2027: yangi yo‘nalishlar e’lon qilindi","Universitetda 3 ta yangi bakalavr yo‘nalishi ochiladi.","Matbuot xizmati","#3858E9"],[57,"2026-11-21T15:30:00","xakaton",1,"Kompyuter injiniringi talabalari xakatonda g‘olib","Jamoa mobil ilova bilan birinchi o‘rinni oldi.","Dilnoza Karimova","#059669"],[55,"2026-11-18T10:00:00","master-klass",3,"WordPress bo‘yicha ochiq master-klass","Shanba kuni 3-binoda, kirish bepul.","Sardor Aliyev",""],[54,"2026-11-15T12:00:00","kutubxona",1,"Kutubxonaga 500 ta yangi kitob keldi","Ular orasida dasturlash va dizayn bo‘yicha adabiyotlar bor.","Matbuot xizmati","#EA580C"],[52,"2026-11-10T08:00:00","stipendiya",2,"Stipendiya to‘lovi jadvali","Noyabr oyi stipendiyasi 25-sanagacha o‘tkaziladi.","Buxgalteriya","#7C3AED"],[50,"2026-11-05T07:10:00","spartakiada",3,"Talabalar sport spartakiadasi boshlandi","Futbol, voleybol va shaxmat bo‘yicha musobaqalar.","Sport klubi","#DC2626"]]
+  .map(([id,date,slug,cat,t,e,a,c])=>({id,date,link:"https://adu.test/"+slug+"/",categories:[cat],title:{rendered:t},excerpt:{rendered:"<p>"+e+"</p>"},_embedded:Object.assign({author:[{name:a}]},c?{"wp:featuredmedia":[{source_url:rang(c)}]}:{})}));
+function javob(b,h,s){return new Promise(ok=>setTimeout(()=>ok({ok:s<300,status:s,headers:{get:k=>k in h?String(h[k]):null},json:()=>Promise.resolve(JSON.parse(JSON.stringify(b)))}),30));}
+function wpFetch(url){const u=new URL(url,"https://adu.test"),p=u.searchParams,y=u.pathname.replace(/\/$/,"");
+  if(y.endsWith("/wp/v2/categories"))return javob(CATS,{"X-WP-Total":3,"X-WP-TotalPages":1},200);
+  if(!y.endsWith("/wp/v2/posts"))return javob({code:"rest_no_route",message:"No route was found matching the URL and request method."},{},404);
+  let r=POSTS.slice();
+  if(p.get("categories"))r=r.filter(x=>x.categories.includes(+p.get("categories")));
+  if(p.get("search"))r=r.filter(x=>(x.title.rendered+x.excerpt.rendered).toLowerCase().includes(p.get("search").toLowerCase()));
+  if(p.get("order")==="asc")r.reverse();
+  const pp=+(p.get("per_page")||10),pg=+(p.get("page")||1),n=r.length;r=r.slice((pg-1)*pp,pg*pp);
+  if(!p.has("_embed"))r=r.map(x=>{const z=Object.assign({},x);delete z._embedded;return z;});
+  return javob(r,{"X-WP-Total":n,"X-WP-TotalPages":Math.ceil(n/pp)},200);}
+// ===== sizning kodingiz pastda =====
+wpFetch("/wp-json/wp/v2/posts")
+  .then(r => r.json())
+  .then(postlar => {
+    const ul = document.getElementById("lenta");
+    postlar.forEach(p => {
+      const li = document.createElement("li");
+      li.textContent = p.title.rendered;
+      ul.append(li);
+    });
+  });
+
+document.getElementById("qidir").addEventListener("input", e => {
+  const matn = e.target.value.toLowerCase();
+  // har bir li uchun: mos kelmasa li.hidden = true, aks holda false
+});
+  </script>
+  <script type="application/json" class="talablar">[
+    {"js":"var i=document.querySelector('#qidir'); i.value='KITOB'; i.dispatchEvent(new Event('input')); var v=[].filter.call(document.querySelectorAll('#lenta li'),function(l){return !l.hidden && l.style.display!=='none';}); return v.length===1 && v[0].textContent.indexOf('Kutubxona')>=0","nom":"«KITOB» → faqat 1 ta (kutubxona) post"},
+    {"js":"var i=document.querySelector('#qidir'); i.value=''; i.dispatchEvent(new Event('input')); var v=[].filter.call(document.querySelectorAll('#lenta li'),function(l){return !l.hidden && l.style.display!=='none';}); return v.length===6","nom":"Bo‘sh qidiruv → barcha 6 ta"}
+  ]</script>
+  <script type="text/plain" class="yechim-js">
+// ===== O‘quv REST API: adu.test (o‘zgartirmang; javob tuzilishi — WordPress bilan bir xil) =====
+const rang=c=>"data:image/svg+xml,"+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='400' height='200'><rect width='400' height='200' fill='"+c+"'/></svg>");
+const CATS=[{id:1,name:"Yangiliklar"},{id:2,name:"E’lonlar"},{id:3,name:"Tadbirlar"}];
+const POSTS=[[58,"2026-11-24T09:00:00","qabul-2027",2,"Qabul-2027: yangi yo‘nalishlar e’lon qilindi","Universitetda 3 ta yangi bakalavr yo‘nalishi ochiladi.","Matbuot xizmati","#3858E9"],[57,"2026-11-21T15:30:00","xakaton",1,"Kompyuter injiniringi talabalari xakatonda g‘olib","Jamoa mobil ilova bilan birinchi o‘rinni oldi.","Dilnoza Karimova","#059669"],[55,"2026-11-18T10:00:00","master-klass",3,"WordPress bo‘yicha ochiq master-klass","Shanba kuni 3-binoda, kirish bepul.","Sardor Aliyev",""],[54,"2026-11-15T12:00:00","kutubxona",1,"Kutubxonaga 500 ta yangi kitob keldi","Ular orasida dasturlash va dizayn bo‘yicha adabiyotlar bor.","Matbuot xizmati","#EA580C"],[52,"2026-11-10T08:00:00","stipendiya",2,"Stipendiya to‘lovi jadvali","Noyabr oyi stipendiyasi 25-sanagacha o‘tkaziladi.","Buxgalteriya","#7C3AED"],[50,"2026-11-05T07:10:00","spartakiada",3,"Talabalar sport spartakiadasi boshlandi","Futbol, voleybol va shaxmat bo‘yicha musobaqalar.","Sport klubi","#DC2626"]]
+  .map(([id,date,slug,cat,t,e,a,c])=>({id,date,link:"https://adu.test/"+slug+"/",categories:[cat],title:{rendered:t},excerpt:{rendered:"<p>"+e+"</p>"},_embedded:Object.assign({author:[{name:a}]},c?{"wp:featuredmedia":[{source_url:rang(c)}]}:{})}));
+function javob(b,h,s){return new Promise(ok=>setTimeout(()=>ok({ok:s<300,status:s,headers:{get:k=>k in h?String(h[k]):null},json:()=>Promise.resolve(JSON.parse(JSON.stringify(b)))}),30));}
+function wpFetch(url){const u=new URL(url,"https://adu.test"),p=u.searchParams,y=u.pathname.replace(/\/$/,"");
+  if(y.endsWith("/wp/v2/categories"))return javob(CATS,{"X-WP-Total":3,"X-WP-TotalPages":1},200);
+  if(!y.endsWith("/wp/v2/posts"))return javob({code:"rest_no_route",message:"No route was found matching the URL and request method."},{},404);
+  let r=POSTS.slice();
+  if(p.get("categories"))r=r.filter(x=>x.categories.includes(+p.get("categories")));
+  if(p.get("search"))r=r.filter(x=>(x.title.rendered+x.excerpt.rendered).toLowerCase().includes(p.get("search").toLowerCase()));
+  if(p.get("order")==="asc")r.reverse();
+  const pp=+(p.get("per_page")||10),pg=+(p.get("page")||1),n=r.length;r=r.slice((pg-1)*pp,pg*pp);
+  if(!p.has("_embed"))r=r.map(x=>{const z=Object.assign({},x);delete z._embedded;return z;});
+  return javob(r,{"X-WP-Total":n,"X-WP-TotalPages":Math.ceil(n/pp)},200);}
+// ===== sizning kodingiz pastda =====
+wpFetch("/wp-json/wp/v2/posts")
+  .then(r => r.json())
+  .then(postlar => {
+    const ul = document.getElementById("lenta");
+    postlar.forEach(p => {
+      const li = document.createElement("li");
+      li.textContent = p.title.rendered;
+      ul.append(li);
+    });
+  });
+
+document.getElementById("qidir").addEventListener("input", e => {
+  const matn = e.target.value.toLowerCase();
+  document.querySelectorAll("#lenta li").forEach(li => {
+    li.hidden = !li.textContent.toLowerCase().includes(matn);
+  });
+});
+  </script></div>
+
+  <div class="w-web" data-title="7. Xatoni foydalanuvchiga ko‘rsatish" data-height="200" data-desc="Kodda endpoint ataylab xato yozilgan (/yangiliklar). javob.ok ni tekshiring: false bo‘lsa #xato ichiga «Yangiliklarni yuklab bo‘lmadi (404)» yozing (status kodi javobdan olinsin). JS xato chiqmasin.">
+  <script type="text/plain" class="html">
+<ul id="lenta"></ul>
+<p id="xato" style="color:#DC2626"></p>
+  </script>
+  <script type="text/plain" class="js">
+// ===== O‘quv REST API: adu.test (o‘zgartirmang; javob tuzilishi — WordPress bilan bir xil) =====
+const rang=c=>"data:image/svg+xml,"+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='400' height='200'><rect width='400' height='200' fill='"+c+"'/></svg>");
+const CATS=[{id:1,name:"Yangiliklar"},{id:2,name:"E’lonlar"},{id:3,name:"Tadbirlar"}];
+const POSTS=[[58,"2026-11-24T09:00:00","qabul-2027",2,"Qabul-2027: yangi yo‘nalishlar e’lon qilindi","Universitetda 3 ta yangi bakalavr yo‘nalishi ochiladi.","Matbuot xizmati","#3858E9"],[57,"2026-11-21T15:30:00","xakaton",1,"Kompyuter injiniringi talabalari xakatonda g‘olib","Jamoa mobil ilova bilan birinchi o‘rinni oldi.","Dilnoza Karimova","#059669"],[55,"2026-11-18T10:00:00","master-klass",3,"WordPress bo‘yicha ochiq master-klass","Shanba kuni 3-binoda, kirish bepul.","Sardor Aliyev",""],[54,"2026-11-15T12:00:00","kutubxona",1,"Kutubxonaga 500 ta yangi kitob keldi","Ular orasida dasturlash va dizayn bo‘yicha adabiyotlar bor.","Matbuot xizmati","#EA580C"],[52,"2026-11-10T08:00:00","stipendiya",2,"Stipendiya to‘lovi jadvali","Noyabr oyi stipendiyasi 25-sanagacha o‘tkaziladi.","Buxgalteriya","#7C3AED"],[50,"2026-11-05T07:10:00","spartakiada",3,"Talabalar sport spartakiadasi boshlandi","Futbol, voleybol va shaxmat bo‘yicha musobaqalar.","Sport klubi","#DC2626"]]
+  .map(([id,date,slug,cat,t,e,a,c])=>({id,date,link:"https://adu.test/"+slug+"/",categories:[cat],title:{rendered:t},excerpt:{rendered:"<p>"+e+"</p>"},_embedded:Object.assign({author:[{name:a}]},c?{"wp:featuredmedia":[{source_url:rang(c)}]}:{})}));
+function javob(b,h,s){return new Promise(ok=>setTimeout(()=>ok({ok:s<300,status:s,headers:{get:k=>k in h?String(h[k]):null},json:()=>Promise.resolve(JSON.parse(JSON.stringify(b)))}),30));}
+function wpFetch(url){const u=new URL(url,"https://adu.test"),p=u.searchParams,y=u.pathname.replace(/\/$/,"");
+  if(y.endsWith("/wp/v2/categories"))return javob(CATS,{"X-WP-Total":3,"X-WP-TotalPages":1},200);
+  if(!y.endsWith("/wp/v2/posts"))return javob({code:"rest_no_route",message:"No route was found matching the URL and request method."},{},404);
+  let r=POSTS.slice();
+  if(p.get("categories"))r=r.filter(x=>x.categories.includes(+p.get("categories")));
+  if(p.get("search"))r=r.filter(x=>(x.title.rendered+x.excerpt.rendered).toLowerCase().includes(p.get("search").toLowerCase()));
+  if(p.get("order")==="asc")r.reverse();
+  const pp=+(p.get("per_page")||10),pg=+(p.get("page")||1),n=r.length;r=r.slice((pg-1)*pp,pg*pp);
+  if(!p.has("_embed"))r=r.map(x=>{const z=Object.assign({},x);delete z._embedded;return z;});
+  return javob(r,{"X-WP-Total":n,"X-WP-TotalPages":Math.ceil(n/pp)},200);}
+// ===== sizning kodingiz pastda =====
+wpFetch("/wp-json/wp/v2/yangiliklar")
+  .then(javob => javob.json())
+  .then(postlar => {
+    postlar.forEach(p => {
+      document.getElementById("lenta").insertAdjacentHTML("beforeend", "<li>" + p.title.rendered + "</li>");
+    });
+  })
+  .catch(x => { document.getElementById("xato").textContent = "JS xato: " + x.message; });
+  </script>
+  <script type="application/json" class="talablar">[
+    {"js":"return document.getElementById('xato').textContent.indexOf('Yangiliklarni yuklab bo‘lmadi (404)')>=0","nom":"#xato: «Yangiliklarni yuklab bo‘lmadi (404)»"},
+    {"js":"return !document.querySelector('pre') ","nom":"Sahifada JS xato yo‘q"}
+  ]</script>
+  <script type="text/plain" class="yechim-js">
+// ===== O‘quv REST API: adu.test (o‘zgartirmang; javob tuzilishi — WordPress bilan bir xil) =====
+const rang=c=>"data:image/svg+xml,"+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='400' height='200'><rect width='400' height='200' fill='"+c+"'/></svg>");
+const CATS=[{id:1,name:"Yangiliklar"},{id:2,name:"E’lonlar"},{id:3,name:"Tadbirlar"}];
+const POSTS=[[58,"2026-11-24T09:00:00","qabul-2027",2,"Qabul-2027: yangi yo‘nalishlar e’lon qilindi","Universitetda 3 ta yangi bakalavr yo‘nalishi ochiladi.","Matbuot xizmati","#3858E9"],[57,"2026-11-21T15:30:00","xakaton",1,"Kompyuter injiniringi talabalari xakatonda g‘olib","Jamoa mobil ilova bilan birinchi o‘rinni oldi.","Dilnoza Karimova","#059669"],[55,"2026-11-18T10:00:00","master-klass",3,"WordPress bo‘yicha ochiq master-klass","Shanba kuni 3-binoda, kirish bepul.","Sardor Aliyev",""],[54,"2026-11-15T12:00:00","kutubxona",1,"Kutubxonaga 500 ta yangi kitob keldi","Ular orasida dasturlash va dizayn bo‘yicha adabiyotlar bor.","Matbuot xizmati","#EA580C"],[52,"2026-11-10T08:00:00","stipendiya",2,"Stipendiya to‘lovi jadvali","Noyabr oyi stipendiyasi 25-sanagacha o‘tkaziladi.","Buxgalteriya","#7C3AED"],[50,"2026-11-05T07:10:00","spartakiada",3,"Talabalar sport spartakiadasi boshlandi","Futbol, voleybol va shaxmat bo‘yicha musobaqalar.","Sport klubi","#DC2626"]]
+  .map(([id,date,slug,cat,t,e,a,c])=>({id,date,link:"https://adu.test/"+slug+"/",categories:[cat],title:{rendered:t},excerpt:{rendered:"<p>"+e+"</p>"},_embedded:Object.assign({author:[{name:a}]},c?{"wp:featuredmedia":[{source_url:rang(c)}]}:{})}));
+function javob(b,h,s){return new Promise(ok=>setTimeout(()=>ok({ok:s<300,status:s,headers:{get:k=>k in h?String(h[k]):null},json:()=>Promise.resolve(JSON.parse(JSON.stringify(b)))}),30));}
+function wpFetch(url){const u=new URL(url,"https://adu.test"),p=u.searchParams,y=u.pathname.replace(/\/$/,"");
+  if(y.endsWith("/wp/v2/categories"))return javob(CATS,{"X-WP-Total":3,"X-WP-TotalPages":1},200);
+  if(!y.endsWith("/wp/v2/posts"))return javob({code:"rest_no_route",message:"No route was found matching the URL and request method."},{},404);
+  let r=POSTS.slice();
+  if(p.get("categories"))r=r.filter(x=>x.categories.includes(+p.get("categories")));
+  if(p.get("search"))r=r.filter(x=>(x.title.rendered+x.excerpt.rendered).toLowerCase().includes(p.get("search").toLowerCase()));
+  if(p.get("order")==="asc")r.reverse();
+  const pp=+(p.get("per_page")||10),pg=+(p.get("page")||1),n=r.length;r=r.slice((pg-1)*pp,pg*pp);
+  if(!p.has("_embed"))r=r.map(x=>{const z=Object.assign({},x);delete z._embedded;return z;});
+  return javob(r,{"X-WP-Total":n,"X-WP-TotalPages":Math.ceil(n/pp)},200);}
+// ===== sizning kodingiz pastda =====
+wpFetch("/wp-json/wp/v2/yangiliklar")
+  .then(javob => {
+    if (!javob.ok) throw new Error("Yangiliklarni yuklab bo‘lmadi (" + javob.status + ")");
+    return javob.json();
+  })
+  .then(postlar => {
+    postlar.forEach(p => {
+      document.getElementById("lenta").insertAdjacentHTML("beforeend", "<li>" + p.title.rendered + "</li>");
+    });
+  })
+  .catch(x => { document.getElementById("xato").textContent = x.message; });
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Belgisi</th><th>Yechim</th></tr></thead><tbody>
+    <tr><td>Doimiy havolalar «Oddiy» rejimda</td><td><code>/wp-json/</code> 404 beradi</td><td>«Yozuv nomi» rejimi yoki <code>?rest_route=/wp/v2/posts</code></td></tr>
+    <tr><td><code>_embed</code> unutilgan</td><td><code>Cannot read properties of undefined</code></td><td>Manzilga <code>_embed</code>; yo‘q maydonni tekshirish (<code>?.</code>)</td></tr>
+    <tr><td>Kategoriya nomi bilan filtr</td><td>400 <code>rest_invalid_param</code></td><td>Avval <code>/categories</code> dan ID</td></tr>
+    <tr><td><code>javob.ok</code> tekshirilmaydi</td><td>404 javobidagi obyektda <code>forEach</code> yo‘q → JS xato</td><td><code>if (!javob.ok) throw …</code> + <code>.catch()</code></td></tr>
+    <tr><td>Tashqi sayt HTTPS, WordPress HTTP</td><td>Konsolda «Mixed Content» bloklandi</td><td>Ikkalasi bir xil protokolda; LocalWP’da SSL’ni yoqish</td></tr>
+    <tr><td><code>title.rendered</code> ni ishonchsiz manbadan innerHTML bilan qo‘yish</td><td>XSS xavfi</td><td>O‘z saytingiz bo‘lmasa — <code>textContent</code> yoki tozalash</td></tr>
+    <tr><td>Har sahifa ochilishida tashqi API’ga so‘rov (PHP)</td><td>Sekin sahifa, manba saytga yuk</td><td><code>set_transient()</code> bilan kesh</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: «Universitet yangiliklari» vidjeti</h3>
+    <p>Abituriyentlar portali uchun to‘liq vidjet yasang. Talablar: 4 ta post (<code>_embed</code>) + kategoriyalar parallel yuklanadi; har bir <code>article.karta</code> ichida rasm (yoki <code>.rasmsiz</code>), <code>span.kategoriya</code> (nomi), <code>time</code> («24.11.2026» formatida), <code>h3</code> sarlavha, HTML teglarsiz <code>p</code> qisqa matn va <code>a.batafsil</code> havolasi (<code>link</code>). Pastda <code>button#yana</code> — keyingi sahifani qo‘shadi va oxirgi sahifada yashirinadi. <span class="xp">+60 XP</span></p>
+    <p><b>Maslahat:</b> qisqa matndan teglarni olib tashlash uchun vaqtinchalik element: <code>const t = document.createElement("div"); t.innerHTML = html; t.textContent</code>. Sahifa raqamini o‘zgaruvchida saqlang.</p>
+    <div class="w-web" data-title="Universitet yangiliklari vidjeti" data-height="420">
+    <script type="text/plain" class="html">
+<h2>Universitet yangiliklari</h2>
+<div id="lenta"></div>
+<button id="yana">Yana yuklash</button>
+    </script>
+    <script type="text/plain" class="css">
+body{font-family:system-ui;background:#FBF9F4;color:#141A2E}
+h2{color:#3858E9;margin:0 0 10px}
+#lenta{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.karta{background:#fff;border:1px solid #E2E8F0;border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.karta img,.rasmsiz{width:100%;height:80px;object-fit:cover;display:block;background:#E5E7EB}
+.karta .ich{padding:8px 10px}
+.kategoriya{display:inline-block;background:#EEF2FF;color:#3858E9;border-radius:999px;padding:1px 8px;font-size:.72rem;font-weight:700}
+.karta time{color:#64748B;font-size:.78rem;margin-left:6px}
+.karta h3{font-size:.92rem;margin:6px 0 4px}
+.karta p{font-size:.82rem;color:#424A66;margin:0 0 6px}
+.batafsil{color:#3858E9;font-size:.82rem}
+#yana{margin-top:12px;padding:8px 16px;border-radius:10px;border:0;background:#3858E9;color:#fff;cursor:pointer}
+    </script>
+    <script type="text/plain" class="js">
+// ===== O‘quv REST API: adu.test (o‘zgartirmang; javob tuzilishi — WordPress bilan bir xil) =====
+const rang=c=>"data:image/svg+xml,"+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='400' height='200'><rect width='400' height='200' fill='"+c+"'/></svg>");
+const CATS=[{id:1,name:"Yangiliklar"},{id:2,name:"E’lonlar"},{id:3,name:"Tadbirlar"}];
+const POSTS=[[58,"2026-11-24T09:00:00","qabul-2027",2,"Qabul-2027: yangi yo‘nalishlar e’lon qilindi","Universitetda 3 ta yangi bakalavr yo‘nalishi ochiladi.","Matbuot xizmati","#3858E9"],[57,"2026-11-21T15:30:00","xakaton",1,"Kompyuter injiniringi talabalari xakatonda g‘olib","Jamoa mobil ilova bilan birinchi o‘rinni oldi.","Dilnoza Karimova","#059669"],[55,"2026-11-18T10:00:00","master-klass",3,"WordPress bo‘yicha ochiq master-klass","Shanba kuni 3-binoda, kirish bepul.","Sardor Aliyev",""],[54,"2026-11-15T12:00:00","kutubxona",1,"Kutubxonaga 500 ta yangi kitob keldi","Ular orasida dasturlash va dizayn bo‘yicha adabiyotlar bor.","Matbuot xizmati","#EA580C"],[52,"2026-11-10T08:00:00","stipendiya",2,"Stipendiya to‘lovi jadvali","Noyabr oyi stipendiyasi 25-sanagacha o‘tkaziladi.","Buxgalteriya","#7C3AED"],[50,"2026-11-05T07:10:00","spartakiada",3,"Talabalar sport spartakiadasi boshlandi","Futbol, voleybol va shaxmat bo‘yicha musobaqalar.","Sport klubi","#DC2626"]]
+  .map(([id,date,slug,cat,t,e,a,c])=>({id,date,link:"https://adu.test/"+slug+"/",categories:[cat],title:{rendered:t},excerpt:{rendered:"<p>"+e+"</p>"},_embedded:Object.assign({author:[{name:a}]},c?{"wp:featuredmedia":[{source_url:rang(c)}]}:{})}));
+function javob(b,h,s){return new Promise(ok=>setTimeout(()=>ok({ok:s<300,status:s,headers:{get:k=>k in h?String(h[k]):null},json:()=>Promise.resolve(JSON.parse(JSON.stringify(b)))}),30));}
+function wpFetch(url){const u=new URL(url,"https://adu.test"),p=u.searchParams,y=u.pathname.replace(/\/$/,"");
+  if(y.endsWith("/wp/v2/categories"))return javob(CATS,{"X-WP-Total":3,"X-WP-TotalPages":1},200);
+  if(!y.endsWith("/wp/v2/posts"))return javob({code:"rest_no_route",message:"No route was found matching the URL and request method."},{},404);
+  let r=POSTS.slice();
+  if(p.get("categories"))r=r.filter(x=>x.categories.includes(+p.get("categories")));
+  if(p.get("search"))r=r.filter(x=>(x.title.rendered+x.excerpt.rendered).toLowerCase().includes(p.get("search").toLowerCase()));
+  if(p.get("order")==="asc")r.reverse();
+  const pp=+(p.get("per_page")||10),pg=+(p.get("page")||1),n=r.length;r=r.slice((pg-1)*pp,pg*pp);
+  if(!p.has("_embed"))r=r.map(x=>{const z=Object.assign({},x);delete z._embedded;return z;});
+  return javob(r,{"X-WP-Total":n,"X-WP-TotalPages":Math.ceil(n/pp)},200);}
+// ===== sizning kodingiz pastda =====
+let sahifa = 1, jamiSahifa = 1, nomlar = {};
+
+function yukla() {
+  // 1) posts?_embed&per_page=4&page=sahifa (birinchi marta categories bilan birga)
+  // 2) X-WP-TotalPages ni o‘qing
+  // 3) kartalarni #lenta ga qo‘shing
+  // 4) oxirgi sahifada #yana ni yashiring
+}
+
+document.getElementById("yana").addEventListener("click", () => { sahifa++; yukla(); });
+yukla();
+    </script>
+    <script type="application/json" class="talablar">[
+      {"sel":"#lenta article.karta","min":4,"nom":"Kamida 4 ta karta"},
+      {"js":"var k=document.querySelector('.karta .kategoriya'); return !!k && k.textContent.trim()==='E’lonlar'","nom":"1-kartada kategoriya nomi «E’lonlar»"},
+      {"js":"var t=document.querySelector('.karta time'); return !!t && t.textContent.trim()==='24.11.2026'","nom":"Sana 24.11.2026 formatida"},
+      {"js":"var p=document.querySelector('.karta p'); return !!p && p.textContent.indexOf('3 ta yangi')>=0 && p.innerHTML.indexOf('&lt;p')<0 && !p.querySelector('p')","nom":"Qisqa matn HTML teglarsiz"},
+      {"js":"var a=document.querySelector('.karta a.batafsil'); return !!a && a.getAttribute('href')==='https://adu.test/qabul-2027/'","nom":"a.batafsil — post havolasi"},
+      {"js":"return document.querySelectorAll('.karta .rasmsiz').length===1 && document.querySelectorAll('.karta img').length===3","nom":"Rasmsiz post uchun .rasmsiz"}
+    ]</script>
+    <script type="text/plain" class="yechim-js">
+// ===== O‘quv REST API: adu.test (o‘zgartirmang; javob tuzilishi — WordPress bilan bir xil) =====
+const rang=c=>"data:image/svg+xml,"+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='400' height='200'><rect width='400' height='200' fill='"+c+"'/></svg>");
+const CATS=[{id:1,name:"Yangiliklar"},{id:2,name:"E’lonlar"},{id:3,name:"Tadbirlar"}];
+const POSTS=[[58,"2026-11-24T09:00:00","qabul-2027",2,"Qabul-2027: yangi yo‘nalishlar e’lon qilindi","Universitetda 3 ta yangi bakalavr yo‘nalishi ochiladi.","Matbuot xizmati","#3858E9"],[57,"2026-11-21T15:30:00","xakaton",1,"Kompyuter injiniringi talabalari xakatonda g‘olib","Jamoa mobil ilova bilan birinchi o‘rinni oldi.","Dilnoza Karimova","#059669"],[55,"2026-11-18T10:00:00","master-klass",3,"WordPress bo‘yicha ochiq master-klass","Shanba kuni 3-binoda, kirish bepul.","Sardor Aliyev",""],[54,"2026-11-15T12:00:00","kutubxona",1,"Kutubxonaga 500 ta yangi kitob keldi","Ular orasida dasturlash va dizayn bo‘yicha adabiyotlar bor.","Matbuot xizmati","#EA580C"],[52,"2026-11-10T08:00:00","stipendiya",2,"Stipendiya to‘lovi jadvali","Noyabr oyi stipendiyasi 25-sanagacha o‘tkaziladi.","Buxgalteriya","#7C3AED"],[50,"2026-11-05T07:10:00","spartakiada",3,"Talabalar sport spartakiadasi boshlandi","Futbol, voleybol va shaxmat bo‘yicha musobaqalar.","Sport klubi","#DC2626"]]
+  .map(([id,date,slug,cat,t,e,a,c])=>({id,date,link:"https://adu.test/"+slug+"/",categories:[cat],title:{rendered:t},excerpt:{rendered:"<p>"+e+"</p>"},_embedded:Object.assign({author:[{name:a}]},c?{"wp:featuredmedia":[{source_url:rang(c)}]}:{})}));
+function javob(b,h,s){return new Promise(ok=>setTimeout(()=>ok({ok:s<300,status:s,headers:{get:k=>k in h?String(h[k]):null},json:()=>Promise.resolve(JSON.parse(JSON.stringify(b)))}),30));}
+function wpFetch(url){const u=new URL(url,"https://adu.test"),p=u.searchParams,y=u.pathname.replace(/\/$/,"");
+  if(y.endsWith("/wp/v2/categories"))return javob(CATS,{"X-WP-Total":3,"X-WP-TotalPages":1},200);
+  if(!y.endsWith("/wp/v2/posts"))return javob({code:"rest_no_route",message:"No route was found matching the URL and request method."},{},404);
+  let r=POSTS.slice();
+  if(p.get("categories"))r=r.filter(x=>x.categories.includes(+p.get("categories")));
+  if(p.get("search"))r=r.filter(x=>(x.title.rendered+x.excerpt.rendered).toLowerCase().includes(p.get("search").toLowerCase()));
+  if(p.get("order")==="asc")r.reverse();
+  const pp=+(p.get("per_page")||10),pg=+(p.get("page")||1),n=r.length;r=r.slice((pg-1)*pp,pg*pp);
+  if(!p.has("_embed"))r=r.map(x=>{const z=Object.assign({},x);delete z._embedded;return z;});
+  return javob(r,{"X-WP-Total":n,"X-WP-TotalPages":Math.ceil(n/pp)},200);}
+// ===== sizning kodingiz pastda =====
+let sahifa = 1, jamiSahifa = 1, nomlar = {};
+
+function sana(iso) {
+  const [y, m, d] = iso.slice(0, 10).split("-");
+  return `${d}.${m}.${y}`;
+}
+function matn(html) {
+  const t = document.createElement("div");
+  t.innerHTML = html;
+  return t.textContent.trim();
+}
+
+function yukla() {
+  const kat = Object.keys(nomlar).length ? Promise.resolve(null)
+    : wpFetch("/wp-json/wp/v2/categories").then(r => r.json());
+  const pst = wpFetch("/wp-json/wp/v2/posts?_embed&per_page=4&page=" + sahifa).then(r => {
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    jamiSahifa = +r.headers.get("X-WP-TotalPages");
+    return r.json();
+  });
+  Promise.all([pst, kat]).then(([postlar, kategoriyalar]) => {
+    if (kategoriyalar) kategoriyalar.forEach(k => { nomlar[k.id] = k.name; });
+    const lenta = document.getElementById("lenta");
+    postlar.forEach(p => {
+      const media = p._embedded["wp:featuredmedia"];
+      lenta.insertAdjacentHTML("beforeend", `
+        <article class="karta">
+          ${media ? `<img src="${media[0].source_url}" alt="">` : `<div class="rasmsiz"></div>`}
+          <div class="ich">
+            <span class="kategoriya">${nomlar[p.categories[0]]}</span><time>${sana(p.date)}</time>
+            <h3>${p.title.rendered}</h3>
+            <p>${matn(p.excerpt.rendered)}</p>
+            <a class="batafsil" href="${p.link}">Batafsil</a>
+          </div>
+        </article>`);
+    });
+    document.getElementById("yana").hidden = sahifa >= jamiSahifa;
+  }).catch(x => { document.getElementById("lenta").textContent = "Yuklab bo‘lmadi: " + x.message; });
+}
+
+document.getElementById("yana").addEventListener("click", () => { sahifa++; yukla(); });
+yukla();
+    </script></div>
+    <p style="margin-top:10px"><b>Kompyuteringizda:</b> <code>wpFetch</code> blokini o‘chirib, <code>wpFetch("/wp-json/…")</code> ni <code>fetch("http://universitet.local/wp-json/…")</code> ga almashtiring va Live Server’da oching. LocalWP saytingizdagi haqiqiy postlar chiqsa — boss yengildi.</p>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Postlar bilan birga asosiy rasm URL’ini ham olish uchun qaysi parametr kerak?","o":["<code>_embed</code>","<code>_fields=image</code>","<code>with=media</code>","<code>include=media</code>"],"a":0,"e":"Rasm <code>_embedded['wp:featuredmedia'][0].source_url</code> da keladi."},
+   {"q":"per_page=4 va jami 10 ta post. X-WP-TotalPages = ?","o":["3","2","4","10"],"a":0,"e":"10/4 = 2.5 → 3."},
+   {"q":"Tashqi saytda kategoriya nomini ko‘rsatishning to‘g‘ri yo‘li?","o":["<code>/categories</code> dan id→nom lug‘atini olib, post.categories bo‘yicha topish","Post sarlavhasidan ajratib olish","<code>?categories=nom</code> yozish","Faqat ID ni ko‘rsatish"],"a":0,"e":"Ikkinchi so‘rov (yoki _embed’dagi <code>wp:term</code>)."},
+   {"q":"404 javobida <code>javob.json()</code> nima qaytaradi?","o":["Xato obyekti <code>{code, message, data}</code>","Bo‘sh massiv","Postlar ro‘yxati","null"],"a":0,"e":"Shuning uchun avval <code>javob.ok</code> tekshiriladi."},
+   {"q":"Fakultet saytida (PHP) tashqi yangiliklarni har ochilishda qayta yuklamaslik uchun nima ishlatiladi?","o":["<code>set_transient()</code> / <code>get_transient()</code>","<code>wp_mail()</code>","<code>add_menu_page()</code>","<code>flush_rewrite_rules()</code>"],"a":0,"e":"Muddatli kesh: masalan, 10 daqiqa."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Tashqi sayt WordPress ma’lumotlarini qanday oladi?</summary><p>HTTP orqali REST API endpoint’lariga (masalan, <code>/wp-json/wp/v2/posts</code>) so‘rov yuborib, JSON javobni o‘qiydi; bazaga bevosita ulanmaydi.</p></details>
+    <details class="qa"><summary><code>_embed</code> parametri nima beradi?</summary><p>Muallif, asosiy rasm, taksonomiya atamalari kabi bog‘liq obyektlarni <code>_embedded</code> ichida bitta javobda qaytaradi.</p></details>
+    <details class="qa"><summary>Sahifalash uchun qaysi parametrlar va sarlavhalar ishlatiladi?</summary><p><code>per_page</code> va <code>page</code> parametrlari; javobdagi <code>X-WP-Total</code> va <code>X-WP-TotalPages</code> sarlavhalari.</p></details>
+    <details class="qa"><summary>CORS nima va WordPress REST API bilan qanday muammo chiqishi mumkin?</summary><p>Boshqa domendan so‘rovga brauzer ruxsati. WordPress sukut bo‘yicha CORS sarlavhasini beradi; muammo server/plagin sozlamasi yoki aralash kontent (HTTPS va HTTP) tufayli chiqadi.</p></details>
+    <details class="qa"><summary><code>fetch</code> da xatolarni qanday qayta ishlaysiz?</summary><p><code>javob.ok</code> / <code>javob.status</code> ni tekshirib, xato bo‘lsa <code>throw</code>; zanjir oxirida <code>.catch()</code> da foydalanuvchiga tushunarli xabar chiqariladi. Tarmoq xatosi ham <code>.catch()</code> ga tushadi.</p></details>
+    <details class="qa"><summary>Nega <code>title.rendered</code> ni ehtiyotkorlik bilan ko‘rsatish kerak?</summary><p>U HTML (entity va teglar) bo‘lishi mumkin. Ishonchli manbada <code>innerHTML</code>, aks holda tozalab yoki <code>textContent</code> bilan ko‘rsatiladi — XSS’dan himoya.</p></details>
+    <details class="qa"><summary>Promise.all qachon foydali?</summary><p>Bir-biriga bog‘liq bo‘lmagan bir nechta so‘rovni (postlar va kategoriyalar) parallel yuborib, hammasi tayyor bo‘lganda birga qayta ishlash uchun.</p></details>
+    <details class="qa"><summary>PHP tomonda tashqi API ma’lumotini ko‘rsatish qadamlari qanday?</summary><p><code>wp_remote_get()</code> → xato va status tekshiruvi → <code>json_decode</code> → <code>set_transient</code> bilan kesh → <code>esc_url</code>/<code>esc_html</code> bilan xavfsiz chiqarish (odatda qisqa kod orqali).</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Headless CMS va JAMstack arxitekturasi»</b> (6 soat). Bugungi tashqi sahifa — headless yondashuvning kichik namunasi: WordPress faqat kontent beradi, ko‘rinishni esa alohida sahifa chizadi. Variantingiz bo‘yicha:</p>
+  <ol class="num-list">
+    <li>LocalWP’da variantdagi kontentni (kamida 8 ta post, 3 kategoriya, rasmlar) tayyorlang.</li>
+    <li>Alohida «JAMstack» sahifa (HTML + JS) yarating: ro‘yxat/kartalar, kategoriya filtri, sahifalash yoki qidiruv, xatoni ko‘rsatish.</li>
+    <li>Headless va an’anaviy (WordPress mavzusi) yondashuvni 5 ta mezon bo‘yicha solishtiring: tezlik, SEO, xavfsizlik, ishlab chiqish qiyinligi, hosting.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Abituriyent portali: «E’lonlar» kategoriyasidagi postlar, sana bo‘yicha saralash, «Yana yuklash».","Fakultet sayti: kafedralar bo‘yicha filtr (kategoriya tugmalari), har biri uchun kartalar.","Kutubxona ekrani: yangi kitoblar (rasm + muallif), har 60 soniyada avtomatik yangilanish.","Talabalar gazetasi: qidiruv maydoni (search parametri bilan serverda qidirish).","Sport klubi: tadbirlar ro‘yxati, o‘tgan va bo‘lajak tadbirlarni sana bo‘yicha ajratish.","Restoran: menyu postlari (kategoriya = taom turi), narx custom field sifatida (meta ni REST’da ko‘rsatish g‘oyasi).","Sayohat agentligi: tur paketlari kartalari, rasmsiz postlar uchun zaxira rasm.","IT-kurslar markazi: kurslar ro‘yxati _fields bilan yengil so‘rov, sahifalash.","Shahar yangiliklari: oxirgi 5 ta yangilik «ticker» (yuguruvchi satr) ko‘rinishida.","Musiqa maktabi: konsertlar e’loni, muallif (o‘qituvchi) ismi _embed orqali.","Klinika: shifokorlar maqolalari, kategoriya nomi + qisqa matn (HTML teglarsiz).","Ko‘chmas mulk: e’lonlar ro‘yxati, order=asc/desc almashtirish tugmasi."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>REST so‘rovlari to‘g‘ri tuzilgan, LocalWP ma’lumotlari tashqi sahifada chiqadi</td><td>2</td></tr>
+    <tr><td>Variantdagi qo‘shimcha funksiya (filtr, sahifalash, qidiruv…) ishlaydi</td><td>1</td></tr>
+    <tr><td>Xatolar (404, rasmsiz post, tarmoq) to‘g‘ri qayta ishlangan</td><td>1</td></tr>
+    <tr><td>Headless va an’anaviy yondashuv qiyosi asoslangan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Bir manba</b>Kontent bitta WordPress’da yoziladi, tashqi saytlar uni REST API orqali oladi.</div>
+    <div><b>So‘rov tuzish</b>per_page, page, categories (ID), search, order, _fields, _embed.</div>
+    <div><b>Javob</b>JSON tana + X-WP-Total, X-WP-TotalPages sarlavhalari.</div>
+    <div><b>_embed</b>Rasm va muallif <code>_embedded</code> da; rasmsiz postni tekshiring.</div>
+    <div><b>Parallel so‘rov</b>Promise.all — postlar va kategoriyalar birga.</div>
+    <div><b>Xatolar</b>javob.ok + throw + catch; foydalanuvchiga tushunarli xabar.</div>
+    <div><b>PHP yo‘li</b>wp_remote_get + transient kesh + esc_url/esc_html; qisqa kod orqali chiqarish.</div>
+  </div>
+</section>

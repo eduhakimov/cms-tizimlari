@@ -1,0 +1,582 @@
+<!--meta
+{
+  "lead": "Sayt tayyor, sozlamalar joyida — endi uni <b>kontent</b> bilan to‘ldiramiz. Bugun blokli muharrir (Gutenberg) yordamida yangilik yozasiz, sarlavha, rasm, ro‘yxat va tugmalarni bloklardan yig‘asiz, kategoriya, teg, muqova rasmi va parchani belgilaysiz, sahifalar ierarxiyasini (ota va bola sahifalar) quraysiz, media kutubxonaga fayl yuklab, rasmlarga alt matn yozasiz. Hammasi avval <b>WordPress muharriri simulyatori</b>da, so‘ng o‘z mahalliy saytingizda.",
+  "goals": [
+    "post (yozuv) va sahifaning farqini bilib, vazifaga mosini tanlay olasiz",
+    "blokli muharrirda paragraf, sarlavha, rasm, ro‘yxat, iqtibos, tugma bloklaridan kontent yig‘a olasiz",
+    "postga kategoriya, teg, muqova rasmi, parcha va slug berib, uni nashr qila yoki rejalashtira olasiz",
+    "ota va bola sahifalardan iborat sahifalar ierarxiyasini qura olasiz",
+    "media kutubxonaga fayl yuklab, alt matn, sarlavha va izoh bilan boshqara olasiz; yuklash cheklovlarini tushuntira olasiz",
+    "blok kontentining bazada qanday saqlanishini (blok izohlari bilan HTML) o‘qiy va yoza olasiz"
+  ],
+  "z": "Bloklardan yig‘ilgan kontent",
+  "pyto": "Muharrirda har bir element — alohida blok. Blokni qo‘shish uchun «+» tugmasini bosing. «Kod muharriri» tugmasi ekrandagi bloklar bazaga qanday yozilishini ko‘rsatadi — u yerga albatta bir qarab qo‘ying."
+}
+-->
+<div class="hook"><b class="q">Nega bir xil yangilik bir saytda chiroyli, boshqasida esa «matn devori»?</b><p>Ikki kafedra bir xil xabarni joyladi: «Talabalar xakatonda g‘olib bo‘ldi». Birinchisida — sarlavha, ikki qisqa abzas, g‘oliblar surati (rasm tagida izoh), muqova rasmi, «Yangiliklar» rubrikasi va <code>/xakatonda-golib/</code> manzili. Ikkinchisida — bitta uzun abzas, rasm yo‘q, manzil <code>/?p=57</code>, kategoriya «Kategoriyasiz». Farq dizaynda emas — <b>kontentni to‘g‘ri yaratish</b>da. Bugun shu hunarni o‘rganamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lug‘at">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Post (yozuv)","d":"Vaqt bo‘yicha tartiblanadigan kontent: yangilik, e’lon, blog maqolasi. Kategoriya va teglarga ega, RSS lentaga tushadi."},
+   {"t":"Sahifa (page)","d":"Vaqtga bog‘liq bo‘lmagan, doimiy kontent: «Kafedra haqida», «Aloqa». Ierarxik (ota — bola), kategoriya va teglari yo‘q, shablon tanlash mumkin."},
+   {"t":"Blok (block)","d":"Gutenberg muharriridagi kontent bo‘lagi: paragraf, sarlavha, rasm, ro‘yxat, tugma, ustunlar… Har biri o‘z sozlamalariga ega."},
+   {"t":"Kategoriya va teg","d":"Postlarni guruhlash: kategoriya — ierarxik rubrika («Yangiliklar» → «Sport»), teg — erkin kalit so‘z («xakaton», «robototexnika»)."},
+   {"t":"Muqova rasmi (featured image)","d":"Postni ifodalovchi asosiy rasm: ro‘yxatlarda, ijtimoiy tarmoqda ulashganda ko‘rinadi. <code>_thumbnail_id</code> meta maydonida saqlanadi."},
+   {"t":"Parcha (excerpt)","d":"Postning qisqa mazmuni: ro‘yxat sahifalarida, qidiruv natijalarida va ba’zi SEO plaginlarida ishlatiladi."},
+   {"t":"Media kutubxona","d":"Yuklangan barcha fayllar ro‘yxati. Har fayl — <code>wp_posts</code> dagi <code>attachment</code> yozuvi, fayl o‘zi — <code>wp-content/uploads/YYYY/MM/</code>."},
+   {"t":"Alt matn (alternativ matn)","d":"Rasmni so‘z bilan tasvirlovchi matn. Ko‘zi ojizlar uchun ekran o‘quvchi dasturlar va qidiruv tizimlari uni o‘qiydi; rasm yuklanmasa, o‘rnida chiqadi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">:ik-maqsad: Ishning maqsadi</h4><p style="margin:0">WordPress’da post va sahifalar yaratish, blokli muharrir bilan kontentni tuzish, kategoriya, teg, muqova rasmi va parchani boshqarish, sahifalar ierarxiyasini qurish hamda media fayllarni yuklash, tavsiflash va boshqarish ko‘nikmalarini hosil qilish.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-asbob: Jihozlar va dasturlar</h4><ul style="margin:0">
+      <li>Mahalliy WordPress (1–2-laboratoriya ishlarida sozlangan)</li>
+      <li>3–5 ta rasm (JPG/PNG/WebP), bitta PDF fayl — kafedra hayotidan</li>
+      <li>Ushbu sahifadagi muharrir simulyatori, HTML, Python va SQL vidjetlari</li></ul></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>Nazariy eslatmani o‘qing: post va sahifa farqi, bloklar, taksonomiya.</li>
+    <li>Simulyatorda 6 ta asosiy missiyani bajaring; «Kod muharriri»da bloklar qanday saqlanishini ko‘ring.</li>
+    <li>Namunaviy topshiriq bo‘yicha xuddi shu kontentni o‘z saytingizda yarating.</li>
+    <li>Sinov ishlari, HTML, Python va SQL topshiriqlarini bajaring.</li>
+    <li>Boss level: «Andijonda IT-festival» kontent to‘plami.</li>
+    <li>Hisobotni Discord’dagi dars postiga yuboring.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul: fan, laboratoriya ishi raqami va mavzusi, F.I.Sh., guruh</li>
+    <li data-pts="2">O‘z saytingizdagi yangilik posti: muharrir ko‘rinishi (bloklar va o‘ng panel) va saytdagi ko‘rinishi</li>
+    <li data-pts="1">Sahifalar ro‘yxati: ota va bola sahifalar (ierarxiya ko‘rinib turgan)</li>
+    <li data-pts="1">Media kutubxona: alt matni to‘ldirilgan rasmlar; bitta rasmning «Fayl tafsilotlari» oynasi</li>
+    <li data-pts="2">Simulyator (6/6 va boss), HTML, Python va SQL topshiriqlari natijalari</li>
+    <li data-pts="1">Xulosa: post va sahifa farqi, alt matn nima uchun kerak (3–5 gap)</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="table-wrap"><div class="cap">3.1-jadval. Post va sahifa</div>
+  <table><thead><tr><th>Xususiyat</th><th>Post (yozuv)</th><th>Sahifa (page)</th></tr></thead><tbody>
+    <tr><td>Vazifasi</td><td>Yangilik, e’lon, maqola — vaqt bilan eskiradigan</td><td>Doimiy ma’lumot: «Biz haqimizda», «Aloqa», «Qabul»</td></tr>
+    <tr><td>Tartib</td><td>Sana bo‘yicha (yangisi tepada)</td><td>Ierarxiya (ota — bola) va tartib raqami</td></tr>
+    <tr><td>Kategoriya va teglar</td><td>Bor</td><td>Yo‘q (standart holatda)</td></tr>
+    <tr><td>RSS lenta, arxivlar</td><td>Tushadi</td><td>Tushmaydi</td></tr>
+    <tr><td>Shablon tanlash</td><td>Mavzuga bog‘liq</td><td>Bor (masalan, «To‘liq kenglik»)</td></tr>
+    <tr><td>Bazada</td><td><code>post_type = 'post'</code></td><td><code>post_type = 'page'</code>, <code>post_parent</code></td></tr>
+  </tbody></table></div>
+  <p>Blokli muharrir (Gutenberg) WordPress 5.0 (2018) dan beri standart. U kontentni oddiy HTML ko‘rinishida saqlaydi, lekin har bir blok boshi va oxirini maxsus <b>HTML izohlari</b> bilan belgilaydi — shu tufayli muharrir keyin bloklarni qayta «taniy» oladi:</p>
+  <pre class="code"><span class="code-cap">post_content — bazada saqlanadigan ko‘rinish</span><span class="tc">&lt;!-- wp:heading --&gt;</span>
+&lt;h2 class="wp-block-heading"&gt;G‘oliblar kimlar?&lt;/h2&gt;
+<span class="tc">&lt;!-- /wp:heading --&gt;</span>
+
+<span class="tc">&lt;!-- wp:paragraph --&gt;</span>
+&lt;p&gt;Jamoa «Aqlli bekat» loyihasini taqdim etdi.&lt;/p&gt;
+<span class="tc">&lt;!-- /wp:paragraph --&gt;</span>
+
+<span class="tc">&lt;!-- wp:image {"id":12} --&gt;</span>
+&lt;figure class="wp-block-image"&gt;&lt;img src="…/2026/03/xakaton.jpg" alt="G‘olib jamoa sahnada" class="wp-image-12"/&gt;&lt;/figure&gt;
+<span class="tc">&lt;!-- /wp:image --&gt;</span></pre>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"«Kafedra haqida» ma’lumoti uchun sahifa (page) mosroq.","a":true,"e":"Doimiy, vaqtga bog‘liq bo‘lmagan kontent — sahifa."},
+   {"s":"Sahifalarga standart holatda kategoriya berish mumkin.","a":false,"e":"Kategoriya va teglar — postlar uchun; sahifalar ierarxiya bilan tartiblanadi."},
+   {"s":"Rasmning alt matni ko‘zi ojiz foydalanuvchilar va qidiruv tizimlari uchun muhim.","a":true,"e":"Ekran o‘quvchi dasturlar rasm o‘rniga alt matnni o‘qiydi."},
+   {"s":"Gutenberg bloklarni bazada alohida jadvalda saqlaydi.","a":false,"e":"Hammasi <code>wp_posts.post_content</code> ichida — HTML va <code>&lt;!-- wp:… --&gt;</code> izohlari ko‘rinishida."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Kontent yaratish" data-sub="3-laboratoriya">
+  <h2>Kontent yaratish: sahifalar, maqolalar, media fayllarni yuklash va boshqarish</h2>
+  <p class="lead-p">Simulyator — WordPress’ning Postlar, Sahifalar va Media bo‘limlari hamda blokli muharririning soddalashtirilgan nusxasi. Bloklar qo‘shiladi, ko‘chiriladi, o‘chiriladi; «Ko‘rib chiqish» saytdagi ko‘rinishni, «Kod muharriri» esa bazaga yoziladigan kodni ko‘rsatadi.</p>
+
+  <h3>Simulyator: Postlar, Sahifalar, Media va blokli muharrir</h3>
+  <div class="card" id="a03-ed">
+    <style>
+      #a03-ed{padding:10px}
+      #a03-ed .a03-sw{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;align-items:center}
+      #a03-ed .a03-ad{border:1px solid #c3c4c7;border-radius:8px;overflow:hidden;font:13px/1.5 -apple-system,"Segoe UI",Roboto,sans-serif;color:#1d2327;background:#f0f0f1}
+      #a03-ed .a03-main{display:grid;grid-template-columns:130px 1fr;min-height:470px}
+      @media (max-width:700px){#a03-ed .a03-main{grid-template-columns:1fr}}
+      #a03-ed .a03-menu{background:#1d2327;color:#f0f0f1;padding:6px 0}
+      #a03-ed .a03-menu div{padding:7px 12px;cursor:pointer}
+      #a03-ed .a03-menu div.on{background:#2271b1;color:#fff}
+      #a03-ed .a03-wrap{padding:12px 14px;overflow:auto;min-width:0}
+      #a03-ed h1{font-size:20px;font-weight:400;margin:0 0 8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+      #a03-ed .bt{border:1px solid #2271b1;color:#2271b1;background:#f6f7f7;border-radius:3px;padding:3px 10px;cursor:pointer;font:inherit;font-size:13px}
+      #a03-ed .bp{border:1px solid #2271b1;background:#2271b1;color:#fff;border-radius:3px;padding:5px 12px;cursor:pointer;font:inherit}
+      #a03-ed .bd{border:1px solid #d63638;color:#d63638;background:#fff;border-radius:3px;padding:2px 8px;cursor:pointer;font:inherit;font-size:12px}
+      #a03-ed .flt{font-size:12.5px;margin-bottom:6px} #a03-ed .flt a{cursor:pointer;color:#2271b1;text-decoration:none} #a03-ed .flt a.on{color:#1d2327;font-weight:700}
+      #a03-ed table.lt{width:100%;border-collapse:collapse;background:#fff;border:1px solid #c3c4c7}
+      #a03-ed table.lt td,#a03-ed table.lt th{padding:6px 8px;border-bottom:1px solid #f0f0f1;text-align:left;vertical-align:top;font-size:12.5px}
+      #a03-ed table.lt .ra{font-size:12px} #a03-ed table.lt .ra a{color:#2271b1;cursor:pointer;margin-right:8px} #a03-ed table.lt .ra a.del{color:#b32d2e}
+      #a03-ed input[type=text],#a03-ed input[type=date],#a03-ed input[type=number],#a03-ed select,#a03-ed textarea{border:1px solid #8c8f94;border-radius:4px;padding:3px 7px;font:inherit;color:#1d2327;background:#fff;max-width:100%;box-sizing:border-box}
+      #a03-ed .ed{display:grid;grid-template-columns:1fr 230px;gap:10px}
+      @media (max-width:860px){#a03-ed .ed{grid-template-columns:1fr}}
+      #a03-ed .canvas{background:#fff;border:1px solid #dcdcde;padding:14px;min-width:0}
+      #a03-ed .ttl{width:100%;border:0!important;font:600 22px/1.3 Georgia,serif!important;padding:4px!important;margin-bottom:8px}
+      #a03-ed .blk{position:relative;border:1px dashed transparent;border-radius:4px;padding:4px 6px 4px 6px;margin:4px 0}
+      #a03-ed .blk:hover{border-color:#c3c4c7}
+      #a03-ed .blk .tb{display:flex;gap:4px;align-items:center;font-size:11px;color:#646970;margin-bottom:2px}
+      #a03-ed .blk .tb button{border:1px solid #dcdcde;background:#fff;border-radius:3px;cursor:pointer;font-size:11px;padding:0 6px;color:#1d2327}
+      #a03-ed .blk textarea{width:100%;border:1px solid #f0f0f1!important;resize:vertical}
+      #a03-ed .blk.h textarea{font:600 17px Georgia,serif}
+      #a03-ed .ins{position:relative;margin-top:6px}
+      #a03-ed .ins .menu{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+      #a03-ed .ins .menu button{border:1px solid #c3c4c7;background:#fff;border-radius:4px;padding:4px 8px;cursor:pointer;font-size:12px;color:#1d2327}
+      #a03-ed .side{background:#fff;border:1px solid #dcdcde;padding:8px 10px;font-size:12.5px}
+      #a03-ed .side h4{margin:8px 0 4px;font-size:12.5px;text-transform:uppercase;letter-spacing:.03em;color:#1d2327}
+      #a03-ed .side label{display:block;cursor:pointer}
+      #a03-ed .side input[type=text],#a03-ed .side select,#a03-ed .side textarea{width:100%}
+      #a03-ed .thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+      #a03-ed .th{border:2px solid transparent;border-radius:4px;cursor:pointer;background:#fff;padding:3px;font-size:10.5px;text-align:center;word-break:break-all}
+      #a03-ed .th.on{border-color:#2271b1}
+      #a03-ed .th .im{height:58px;border-radius:3px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:11px}
+      #a03-ed .th .warn{color:#d63638;font-weight:700}
+      #a03-ed .up{background:#fff;border:2px dashed #c3c4c7;padding:8px;margin-bottom:8px;border-radius:4px}
+      #a03-ed .up button{margin:2px}
+      #a03-ed .note{border-left:4px solid #00a32a;background:#fff;padding:6px 10px;margin:0 0 8px}
+      #a03-ed .note.e{border-color:#d63638} #a03-ed .note.w{border-color:#dba617}
+      #a03-ed .code{width:100%;min-height:200px;font:12px/1.5 Consolas,monospace;background:#1e1e1e!important;color:#d4d4d4!important}
+      #a03-ed .pv{background:#fff;border:1px solid #dcdcde;padding:14px 18px;margin-top:8px;font-family:Georgia,serif}
+      #a03-ed .pv figure{margin:8px 0} #a03-ed .pv .ph{height:110px;border-radius:4px;display:flex;align-items:center;justify-content:center;color:#fff;font:700 14px system-ui}
+      #a03-ed .pv figcaption{font-size:12px;color:#646970}
+      #a03-ed .pv .wbtn{display:inline-block;background:#1d2327;color:#fff;padding:6px 14px;border-radius:999px;font:13px system-ui}
+      #a03-ed .pv blockquote{border-left:4px solid #1d2327;margin:8px 0;padding:4px 12px;font-style:italic}
+      #a03-ed .ms{border:1px solid var(--line-2);border-radius:10px;padding:8px;background:var(--surface);margin-top:10px}
+      #a03-ed .ms div{font-size:.82rem;padding:4px 6px;border-radius:7px;margin:3px 0;border:1px solid var(--line)}
+      #a03-ed .ms div.ok{border-color:var(--ok);background:rgba(5,150,105,.09)}
+    </style>
+    <div class="a03-sw"><b style="font-size:.9rem">Missiyalar:</b><button class="btn sm primary" type="button" data-set="main">Asosiy (kafedra)</button><button class="btn sm" type="button" data-set="boss">Boss: IT-festival</button><button class="btn sm" type="button" data-act="reset">Qayta boshlash</button></div>
+    <div class="a03-ad"><div class="a03-main"><div class="a03-menu"></div><div class="a03-wrap"></div></div></div>
+    <div class="ms"><b style="font-size:.88rem">Missiyalar</b><div class="ml"></div><div class="mt" style="font:700 .85rem var(--f-mono);margin-top:4px"></div></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a03-ed'); if(!w) return;
+    function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+    function slug(t){ return String(t).toLowerCase().replace(/[‘’ʻʼ'`]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,''); }
+    function nrm(t){ return slug(t).replace(/-/g,' '); }
+    var FILES=[['xakaton-goliblar.jpg','image',2.4,2400,1600,'#2563eb'],['laboratoriya.png','image',0.8,1200,800,'#059669'],['festival-afisha.webp','image',0.5,1080,1350,'#db2777'],['bitiruvchilar.jpg','image',4.1,4000,2600,'#ea580c'],['logo.svg','svg',0.02,0,0,'#64748b'],['ochiq-eshiklar-kuni.mp4','video',120,0,0,'#0f172a'],['dars-jadvali.pdf','pdf',0.3,0,0,'#b91c1c']];
+    var LIMIT=40, S, set='main', view='posts', flt='all', editId=null, selMedia=null, note='', code=false, prev=false, insOpen=false;
+    function reset(){ S={nid:20,media:[],cats:['Kategoriyasiz','Yangiliklar','E’lonlar','Tadbirlar'],posts:[
+      {id:1,type:'post',title:'Salom dunyo!',status:'publish',blocks:[{t:'p',v:'WordPress’ga xush kelibsiz. Bu sizning birinchi postingiz.'}],cats:['Kategoriyasiz'],tags:[],thumb:null,slug:'salom-dunyo',excerpt:'',date:'2026-09-15',parent:0,tpl:'Standart',prevStatus:''},
+      {id:2,type:'page',title:'Namuna sahifa',status:'draft',blocks:[{t:'p',v:'Bu namuna sahifa.'}],cats:[],tags:[],thumb:null,slug:'namuna-sahifa',excerpt:'',date:'2026-09-15',parent:0,tpl:'Standart',prevStatus:''}]}; view='posts'; flt='all'; editId=null; selMedia=null; note=''; code=false; prev=false; }
+    function P(id){ for(var i=0;i<S.posts.length;i++) if(S.posts[i].id===id) return S.posts[i]; return null; }
+    function M(id){ for(var i=0;i<S.media.length;i++) if(S.media[i].id===id) return S.media[i]; return null; }
+    function find(type,title){ var r=null; S.posts.forEach(function(p){ if(p.type===type&&p.status!=='trash'&&nrm(p.title)===nrm(title)) r=p; }); return r; }
+    function cnt(b,t){ return b.filter(function(x){return x.t===t&&(t==='img'?!!x.m:(t==='sep'||String(x.v||'').trim().length>0));}).length; }
+    var MS={main:[
+      ['Media: kamida 3 ta rasm yuklangan va har birida alt matn (5+ belgi)',function(){ var im=S.media.filter(function(m){return m.kind==='image';}); return im.length>=3&&im.every(function(m){return m.alt.trim().length>=5;}); }],
+      ['Post: sarlavhada «xakaton», kamida 1 sarlavha, 2 paragraf va 1 rasm bloki, nashr qilingan',function(){ return S.posts.some(function(p){ return p.type==='post'&&p.status==='publish'&&/xakaton/i.test(p.title)&&cnt(p.blocks,'h')>=1&&cnt(p.blocks,'p')>=2&&cnt(p.blocks,'img')>=1; }); }],
+      ['O‘sha post: «Yangiliklar» kategoriyasi, 2+ teg, muqova rasmi, parcha (20+ belgi)',function(){ return S.posts.some(function(p){ return p.type==='post'&&/xakaton/i.test(p.title)&&p.status!=='trash'&&p.cats.indexOf('Yangiliklar')>=0&&p.tags.length>=2&&p.thumb&&p.excerpt.trim().length>=20; }); }],
+      ['Sahifalar: «Kafedra haqida» va uning bolasi «O‘qituvchilar» (ikkalasi nashr qilingan)',function(){ var a=find('page','Kafedra haqida'), b=find('page','O‘qituvchilar'); return !!(a&&b&&a.status==='publish'&&b.status==='publish'&&b.parent===a.id); }],
+      ['Kamida bitta post kelajak sanaga rejalashtirilgan (future)',function(){ return S.posts.some(function(p){return p.type==='post'&&p.status==='future';}); }],
+      ['Standart «Salom dunyo!» posti savatchaga tashlangan',function(){ return P(1).status==='trash'; }]],
+     boss:[
+      ['Post sarlavhasida «festival»: sarlavha, ro‘yxat (3+ band), iqtibos va tugma bloklari',function(){ return S.posts.some(function(p){ return p.type==='post'&&p.status!=='trash'&&/festival/i.test(p.title)&&cnt(p.blocks,'h')>=1&&cnt(p.blocks,'quote')>=1&&cnt(p.blocks,'btn')>=1&&p.blocks.some(function(b){return b.t==='list'&&String(b.v).split('\n').filter(function(x){return x.trim();}).length>=3;}); }); }],
+      ['Yangi «Festival» kategoriyasi yaratilgan va postga berilgan',function(){ return S.posts.some(function(p){ return /festival/i.test(p.title)&&p.status!=='trash'&&p.cats.indexOf('Festival')>=0; }); }],
+      ['Festival posti: muqova rasmi, parcha va rejalashtirilgan holat (future)',function(){ return S.posts.some(function(p){ return /festival/i.test(p.title)&&p.thumb&&p.excerpt.trim().length>=20&&p.status==='future'; }); }],
+      ['«Aloqa» sahifasi «Kafedra haqida» ning bolasi, shabloni «To‘liq kenglik», nashr qilingan',function(){ var a=find('page','Kafedra haqida'), b=find('page','Aloqa'); return !!(a&&b&&b.parent===a.id&&b.tpl==='To‘liq kenglik'&&b.status==='publish'); }],
+      ['PDF fayl yuklangan va sarlavhasi «Dars jadvali»',function(){ return S.media.some(function(m){ return m.kind==='pdf'&&m.title.trim()==='Dars jadvali'; }); }]]};
+    function missions(){ var L=MS[set], n=0, h=''; L.forEach(function(m,i){ var ok=!!m[1](); if(ok)n++; h+='<div class="'+(ok?'ok':'')+'">'+(ok?'✓ ':'• ')+(i+1)+'. '+m[0]+'</div>'; });
+      w.querySelector('.ml').innerHTML=h; w.querySelector('.mt').textContent=n+' / '+L.length;
+      if(window.KG&&window.KG.setScore) window.KG.setScore('a03-ed-'+set,n,L.length,set==='main'?'Muharrir: asosiy missiyalar':'Muharrir: boss (IT-festival)'); }
+    function menu(){ var m=w.querySelector('.a03-menu'); m.innerHTML='';
+      [['posts','Postlar'],['pages','Sahifalar'],['media','Media']].forEach(function(x){ var d=document.createElement('div'); d.textContent=x[1]; if(view===x[0]||(view==='edit'&&P(editId)&&(P(editId).type==='post'?'posts':'pages')===x[0])) d.className='on';
+        d.addEventListener('click',function(){ view=x[0]; flt='all'; note=''; prev=false; code=false; draw(); }); m.appendChild(d); }); }
+    var ST={publish:'Nashr qilingan',draft:'Qoralama',pending:'Ko‘rib chiqish kutilmoqda',future:'Rejalashtirilgan',trash:'Savatda'};
+    function list(type){
+      var all=S.posts.filter(function(p){return p.type===type;}), c=function(s){ return all.filter(function(p){return s==='all'?p.status!=='trash':p.status===s;}).length; };
+      var h='<h1>'+(type==='post'?'Postlar':'Sahifalar')+' <button class="bt" data-a="new">Yangi qo‘shish</button></h1>'+(note?'<div class="note'+(note[0]==='!'?' e':'')+'">'+note.replace(/^!/,'')+'</div>':'');
+      h+='<div class="flt">'+[['all','Hammasi'],['publish','Nashr qilingan'],['draft','Qoralamalar'],['future','Rejalashtirilgan'],['trash','Savat']].map(function(f){ return '<a data-f="'+f[0]+'" class="'+(flt===f[0]?'on':'')+'">'+f[1]+' ('+c(f[0])+')</a>'; }).join(' | ')+'</div>';
+      var rows=all.filter(function(p){ return flt==='all'?p.status!=='trash':p.status===flt; });
+      if(type==='page'){ var ord=[], ids=rows.map(function(p){return p.id;}); (function add(par,dep){ rows.filter(function(p){ return par===0?(p.parent===0||ids.indexOf(p.parent)<0):p.parent===par; }).forEach(function(p){ if(ord.indexOf(p)<0){ p._d=dep; ord.push(p); add(p.id,dep+1); } }); })(0,0); rows=ord; }
+      h+='<table class="lt"><tr><th>Sarlavha</th>'+(type==='post'?'<th>Kategoriyalar</th><th>Teglar</th>':'<th>Shablon</th>')+'<th>Holat / sana</th></tr>';
+      if(!rows.length) h+='<tr><td colspan="4"><i>Hech narsa topilmadi.</i></td></tr>';
+      rows.forEach(function(p){ var dash=type==='page'?new Array((p._d||0)+1).join('— '):'';
+        h+='<tr><td><b>'+dash+esc(p.title||'(sarlavhasiz)')+'</b>'+(p.status!=='publish'&&p.status!=='trash'?' — <i>'+ST[p.status]+'</i>':'')+'<div class="ra">'+(p.status==='trash'?'<a data-r="'+p.id+'">Tiklash</a><a class="del" data-x="'+p.id+'">Butunlay o‘chirish</a>':'<a data-e="'+p.id+'">Tahrirlash</a><a class="del" data-t="'+p.id+'">Savatga</a>')+'</div></td>'+
+          (type==='post'?'<td>'+esc(p.cats.join(', '))+'</td><td>'+esc(p.tags.join(', ')||'—')+'</td>':'<td>'+esc(p.tpl)+'</td>')+'<td>'+ST[p.status]+'<br>'+esc(p.date)+'</td></tr>'; });
+      return h+'</table>';
+    }
+    function media(){
+      var h='<h1>Media kutubxona</h1>'+(note?'<div class="note'+(note[0]==='!'?' e':(note[0]==='?'?' w':''))+'">'+note.replace(/^[!?]/,'')+'</div>':'');
+      h+='<div class="up"><b>Fayl yuklash</b> <small>(maksimal hajm: '+LIMIT+' MB — php.ini dagi upload_max_filesize)</small><br>'+FILES.map(function(f,i){ return '<button class="bt" data-u="'+i+'">'+f[0]+' · '+f[2]+' MB</button>'; }).join('')+'</div>';
+      h+='<div style="display:grid;grid-template-columns:1fr 220px;gap:10px"><div class="thumbs">'+(S.media.length?'':'<i>Kutubxona bo‘sh.</i>')+S.media.map(function(m){ return '<div class="th'+(selMedia===m.id?' on':'')+'" data-m="'+m.id+'"><div class="im" style="background:'+m.col+'">'+(m.kind==='image'?'RASM':m.kind.toUpperCase())+'</div>'+esc(m.name)+(m.kind==='image'&&m.alt.trim().length<5?'<div class="warn">alt yo‘q</div>':'')+'</div>'; }).join('')+'</div>';
+      var s=M(selMedia);
+      h+='<div class="side">'+(s?'<h4>Fayl tafsilotlari</h4><p style="margin:0 0 4px">'+esc(s.name)+'<br>'+(s.kind==='image'?s.w+' × '+s.h+' px · ':'')+s.mb+' MB<br><code style="font-size:11px">wp-content/uploads/2026/11/'+esc(s.file)+'</code></p>'+(s.kind==='image'?'<label>Alt matn<textarea data-mf="alt" rows="2">'+esc(s.alt)+'</textarea></label><small>Rasm nimani ko‘rsatishini qisqa yozing. Bezak rasmlar uchun bo‘sh qoldiriladi.</small>':'')+'<label>Sarlavha<input type="text" data-mf="title" value="'+esc(s.title)+'"></label><label>Izoh (caption)<input type="text" data-mf="caption" value="'+esc(s.caption)+'"></label><p><button class="bd" data-md="'+s.id+'">Butunlay o‘chirish</button></p>':'<i>Faylni tanlang</i>')+'</div></div>';
+      return h;
+    }
+    function ser(p){ return p.blocks.map(function(b){ var v=esc(b.v||'');
+      if(b.t==='p') return '<!-- wp:paragraph -->\n<p>'+v+'</p>\n<!-- /wp:paragraph -->';
+      if(b.t==='h') return '<!-- wp:heading'+(b.l==3?' {"level":3}':'')+' -->\n<h'+(b.l||2)+' class="wp-block-heading">'+v+'</h'+(b.l||2)+'>\n<!-- /wp:heading -->';
+      if(b.t==='img'){ var m=M(b.m); return m?'<!-- wp:image {"id":'+m.id+'} -->\n<figure class="wp-block-image"><img src="/wp-content/uploads/2026/11/'+esc(m.file)+'" alt="'+esc(m.alt)+'" class="wp-image-'+m.id+'"/>'+(m.caption?'<figcaption class="wp-element-caption">'+esc(m.caption)+'</figcaption>':'')+'</figure>\n<!-- /wp:image -->':'<!-- wp:image /-->'; }
+      if(b.t==='list') return '<!-- wp:list -->\n<ul class="wp-block-list">'+String(b.v||'').split('\n').filter(function(x){return x.trim();}).map(function(x){return '<!-- wp:list-item -->\n<li>'+esc(x)+'</li>\n<!-- /wp:list-item -->';}).join('\n')+'</ul>\n<!-- /wp:list -->';
+      if(b.t==='quote') return '<!-- wp:quote -->\n<blockquote class="wp-block-quote"><!-- wp:paragraph -->\n<p>'+v+'</p>\n<!-- /wp:paragraph --></blockquote>\n<!-- /wp:quote -->';
+      if(b.t==='btn') return '<!-- wp:buttons -->\n<div class="wp-block-buttons"><!-- wp:button -->\n<div class="wp-block-button"><a class="wp-block-button__link wp-element-button">'+v+'</a></div>\n<!-- /wp:button --></div>\n<!-- /wp:buttons -->';
+      return '<!-- wp:separator -->\n<hr class="wp-block-separator has-alpha-channel-opacity"/>\n<!-- /wp:separator -->'; }).join('\n\n'); }
+    function render(p){ var th=M(p.thumb); var h='<div style="font:12px system-ui;color:#646970">http://localhost/kafedra/'+(p.type==='page'&&p.parent&&P(p.parent)?esc(P(p.parent).slug)+'/':'')+esc(p.slug)+'/</div>'+(th?'<div class="ph" style="background:'+th.col+';height:90px;border-radius:4px;display:flex;align-items:center;justify-content:center;color:#fff;font:700 13px system-ui;margin:6px 0">Muqova: '+esc(th.alt||th.name)+'</div>':'')+'<h2 style="margin:6px 0">'+esc(p.title)+'</h2>'+(p.type==='post'?'<div style="font:12px system-ui;color:#646970">'+esc(p.date)+' · '+esc(p.cats.join(', '))+'</div>':'');
+      p.blocks.forEach(function(b){ var v=esc(b.v||'');
+        if(b.t==='p') h+='<p>'+v+'</p>'; else if(b.t==='h') h+='<h'+(b.l||2)+'>'+v+'</h'+(b.l||2)+'>';
+        else if(b.t==='img'){ var m=M(b.m); h+=m?'<figure><div class="ph" style="background:'+m.col+'">'+esc(m.alt?'alt: '+m.alt:'(alt matn yo‘q!)')+'</div>'+(m.caption?'<figcaption>'+esc(m.caption)+'</figcaption>':'')+'</figure>':'<p><i>[bo‘sh rasm bloki]</i></p>'; }
+        else if(b.t==='list') h+='<ul>'+String(b.v||'').split('\n').filter(function(x){return x.trim();}).map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>';
+        else if(b.t==='quote') h+='<blockquote>'+v+'</blockquote>'; else if(b.t==='btn') h+='<p><span class="wbtn">'+v+'</span></p>'; else h+='<hr>'; });
+      if(p.type==='post'&&p.tags.length) h+='<p style="font:12px system-ui">Teglar: '+esc(p.tags.join(', '))+'</p>'; return h; }
+    var BN={p:'Paragraf',h:'Sarlavha',img:'Rasm',list:'Ro‘yxat',quote:'Iqtibos',btn:'Tugma',sep:'Ajratkich'};
+    function editor(){
+      var p=P(editId); if(!p){ view='posts'; return list('post'); }
+      var h='<h1>'+(p.type==='post'?'Postni tahrirlash':'Sahifani tahrirlash')+' <button class="bt" data-a="code">'+(code?'Vizual muharrir':'Kod muharriri')+'</button><button class="bt" data-a="prev">'+(prev?'Muharrirga qaytish':'Ko‘rib chiqish')+'</button><button class="bt" data-a="back">← Ro‘yxatga</button></h1>'+(note?'<div class="note'+(note[0]==='!'?' e':(note[0]==='?'?' w':''))+'">'+note.replace(/^[!?]/,'')+'</div>':'');
+      h+='<div class="ed"><div>';
+      if(prev) h+='<div class="pv">'+render(p)+'</div>';
+      else if(code) h+='<div class="canvas"><p style="margin:0 0 4px;font-size:12px;color:#646970">post_content (faqat o‘qish uchun — bazaga aynan shu yoziladi):</p><textarea class="code" readonly>'+esc(ser(p))+'</textarea></div>';
+      else { h+='<div class="canvas"><input type="text" class="ttl" data-f="title" placeholder="Sarlavha qo‘shing" value="'+esc(p.title)+'">';
+        p.blocks.forEach(function(b,i){ h+='<div class="blk '+b.t+'"><div class="tb"><b>'+BN[b.t]+'</b>'+(b.t==='h'?' <select data-bl="'+i+'"><option value="2"'+(b.l!=3?' selected':'')+'>H2</option><option value="3"'+(b.l==3?' selected':'')+'>H3</option></select>':'')+'<span style="margin-left:auto"></span><button data-mv="'+i+'" data-d="-1" title="Yuqoriga">↑</button><button data-mv="'+i+'" data-d="1" title="Pastga">↓</button><button data-rm="'+i+'" title="O‘chirish">✕</button></div>';
+          if(b.t==='img') h+='<select data-bm="'+i+'"><option value="">— Media kutubxonadan tanlang —</option>'+S.media.filter(function(m){return m.kind==='image';}).map(function(m){return '<option value="'+m.id+'"'+(b.m===m.id?' selected':'')+'>'+esc(m.name)+'</option>';}).join('')+'</select>'+(b.m&&M(b.m)&&!M(b.m).alt?' <small style="color:#d63638">Bu rasmda alt matn yo‘q (Media bo‘limida qo‘shing)</small>':'');
+          else if(b.t==='sep') h+='<hr>';
+          else h+='<textarea data-bv="'+i+'" rows="'+(b.t==='list'?3:(b.t==='h'?1:2))+'" placeholder="'+(b.t==='list'?'Har band — yangi qatorda':(b.t==='btn'?'Tugma matni':'Yozing…'))+'">'+esc(b.v||'')+'</textarea>';
+          h+='</div>'; });
+        h+='<div class="ins"><button class="bt" data-a="ins">+ Blok qo‘shish</button>'+(insOpen?'<div class="menu">'+Object.keys(BN).map(function(k){return '<button data-add="'+k+'">'+BN[k]+'</button>';}).join('')+'</div>':'')+'</div></div>'; }
+      h+='</div><div class="side"><h4>'+(p.type==='post'?'Post':'Sahifa')+'</h4><label>Holat<select data-f="status">'+['draft','pending','publish','future'].map(function(s){return '<option value="'+s+'"'+(p.status===s?' selected':'')+'>'+ST[s]+'</option>';}).join('')+'</select></label><label>Sana<input type="date" data-f="date" value="'+esc(p.date)+'"></label><small>Bugun: 2026-11-28. Rejalashtirish uchun kelajak sanani tanlang.</small>'+
+        '<label>Slug (URL)<input type="text" data-f="slug" value="'+esc(p.slug)+'"></label>';
+      if(p.type==='post'){ h+='<h4>Kategoriyalar</h4>'+S.cats.map(function(c){return '<label><input type="checkbox" data-cat="'+esc(c)+'"'+(p.cats.indexOf(c)>=0?' checked':'')+'> '+esc(c)+'</label>';}).join('')+'<input type="text" class="nc" placeholder="Yangi kategoriya" style="margin-top:3px"><button class="bt" data-a="nc" style="margin-top:3px">Qo‘shish</button>'+
+        '<h4>Teglar</h4><input type="text" data-f="tags" value="'+esc(p.tags.join(', '))+'" placeholder="vergul bilan ajrating">'+
+        '<h4>Parcha</h4><textarea data-f="excerpt" rows="2">'+esc(p.excerpt)+'</textarea>'; }
+      else { h+='<h4>Sahifa atributlari</h4><label>Ota sahifa<select data-f="parent"><option value="0">(ota yo‘q)</option>'+S.posts.filter(function(q){return q.type==='page'&&q.id!==p.id&&q.status!=='trash';}).map(function(q){return '<option value="'+q.id+'"'+(p.parent===q.id?' selected':'')+'>'+esc(q.title||'(sarlavhasiz)')+'</option>';}).join('')+'</select></label><label>Shablon<select data-f="tpl">'+['Standart','To‘liq kenglik','Yon panelsiz'].map(function(t){return '<option'+(p.tpl===t?' selected':'')+'>'+t+'</option>';}).join('')+'</select></label>'; }
+      h+='<h4>Muqova rasmi</h4><select data-f="thumb"><option value="">— yo‘q —</option>'+S.media.filter(function(m){return m.kind==='image';}).map(function(m){return '<option value="'+m.id+'"'+(p.thumb===m.id?' selected':'')+'>'+esc(m.name)+'</option>';}).join('')+'</select>';
+      h+='<p><button class="bp" data-a="save">'+(p.status==='publish'?'Yangilash':(p.status==='future'?'Rejalashtirish':'Saqlash'))+'</button></p></div></div>';
+      return h;
+    }
+    function draw(){ menu(); var wr=w.querySelector('.a03-wrap'); wr.innerHTML=view==='posts'?list('post'):(view==='pages'?list('page'):(view==='media'?media():editor())); bind(wr); missions();
+      [].forEach.call(w.querySelectorAll('[data-set]'),function(b){ b.classList.toggle('primary',b.dataset.set===set); }); }
+    function bind(wr){
+      function on(sel,f){ [].forEach.call(wr.querySelectorAll(sel),function(e){ e.addEventListener('click',function(ev){ ev.preventDefault(); f(e); }); }); }
+      on('a[data-f]',function(e){ flt=e.dataset.f; note=''; draw(); });
+      on('[data-a=new]',function(){ var t=view==='pages'?'page':'post'; var id=S.nid++; S.posts.push({id:id,type:t,title:'',status:'draft',blocks:[{t:'p',v:''}],cats:t==='post'?[]:[],tags:[],thumb:null,slug:'',excerpt:'',date:'2026-11-28',parent:0,tpl:'Standart',prevStatus:''}); editId=id; view='edit'; note=''; code=false; prev=false; insOpen=false; draw(); });
+      on('[data-e]',function(e){ editId=+e.dataset.e; view='edit'; note=''; code=false; prev=false; draw(); });
+      on('[data-t]',function(e){ var p=P(+e.dataset.t); p.prevStatus=p.status; p.status='trash'; note='1 ta element savatga ko‘chirildi. <a data-r="'+p.id+'">Bekor qilish</a>'; draw(); });
+      on('[data-r]',function(e){ var p=P(+e.dataset.r); p.status='draft'; note='Savatdan tiklandi (qoralama holatida).'; draw(); });
+      on('[data-x]',function(e){ if(!confirm('Butunlay o‘chiriladi va tiklab bo‘lmaydi. Davom etasizmi?')) return; var id=+e.dataset.x; S.posts=S.posts.filter(function(p){return p.id!==id;}); note='Butunlay o‘chirildi.'; draw(); });
+      on('[data-u]',function(e){ var f=FILES[+e.dataset.u];
+        if(f[1]==='svg'){ note='!«'+f[0]+'»: Kechirasiz, xavfsizlik nuqtai nazaridan bu fayl turini yuklashga ruxsat yo‘q. (SVG ichida skript bo‘lishi mumkin — WordPress standart holatda SVG ni qabul qilmaydi.)'; }
+        else if(f[2]>LIMIT){ note='!«'+f[0]+'»: fayl hajmi ('+f[2]+' MB) sayt uchun belgilangan maksimal yuklash hajmidan ('+LIMIT+' MB) katta. Videoni siqing yoki YouTube’ga joylab, «Embed» bloki bilan qo‘ying.'; }
+        else { var id=S.nid++, base=f[0].replace(/\.[^.]+$/,''), ext=f[0].split('.').pop(), n=S.media.filter(function(m){return m.name===f[0];}).length, file=base+(n?'-'+n:'')+'.'+ext, big=f[1]==='image'&&Math.max(f[3],f[4])>2560;
+          if(big) file=base+(n?'-'+n:'')+'-scaled.'+ext;
+          S.media.push({id:id,name:f[0],file:file,kind:f[1],mb:f[2],w:f[3],h:f[4],col:f[5],alt:'',title:base.replace(/-/g,' '),caption:''}); selMedia=id;
+          note=(big?'?':'')+'«'+f[0]+'» yuklandi.'+(big?' Rasm juda katta ('+f[3]+'×'+f[4]+'): WordPress avtomatik ravishda 2560 px li «-scaled» nusxa yaratdi.':'')+(f[1]==='image'?' Endi o‘ngda alt matn yozing.':''); }
+        draw(); });
+      on('[data-m]',function(e){ selMedia=+e.dataset.m; note=''; draw(); });
+      on('[data-md]',function(e){ if(!confirm('Fayl serverdan butunlay o‘chiriladi. Davom etasizmi?')) return; var id=+e.dataset.md; S.media=S.media.filter(function(m){return m.id!==id;}); S.posts.forEach(function(p){ if(p.thumb===id) p.thumb=null; p.blocks.forEach(function(b){ if(b.m===id) b.m=null; }); }); selMedia=null; note='Fayl o‘chirildi.'; draw(); });
+      [].forEach.call(wr.querySelectorAll('[data-mf]'),function(e){ e.addEventListener('input',function(){ var s=M(selMedia); if(s){ s[e.dataset.mf]=e.value; var t=wr.querySelector('.th.on .warn'); if(e.dataset.mf==='alt'&&t&&e.value.trim().length>=5) t.remove(); missions(); } }); });
+      var p=P(editId); if(view!=='edit'||!p) return;
+      on('[data-a=back]',function(){ view=p.type==='post'?'posts':'pages'; note=''; draw(); });
+      on('[data-a=code]',function(){ code=!code; prev=false; draw(); });
+      on('[data-a=prev]',function(){ prev=!prev; code=false; draw(); });
+      on('[data-a=ins]',function(){ insOpen=!insOpen; draw(); });
+      on('[data-add]',function(e){ var t=e.dataset.add; p.blocks.push({t:t,v:t==='btn'?'Batafsil':'',l:2,m:null}); insOpen=false; draw(); });
+      on('[data-rm]',function(e){ p.blocks.splice(+e.dataset.rm,1); draw(); });
+      on('[data-mv]',function(e){ var i=+e.dataset.mv, j=i+(+e.dataset.d); if(j<0||j>=p.blocks.length) return; var t=p.blocks[i]; p.blocks[i]=p.blocks[j]; p.blocks[j]=t; draw(); });
+      on('[data-a=nc]',function(){ var v=wr.querySelector('.nc').value.trim(); if(!v) return; if(S.cats.indexOf(v)<0) S.cats.push(v); if(p.cats.indexOf(v)<0) p.cats.push(v); draw(); });
+      [].forEach.call(wr.querySelectorAll('[data-bv]'),function(e){ e.addEventListener('input',function(){ p.blocks[+e.dataset.bv].v=e.value; missions(); }); });
+      [].forEach.call(wr.querySelectorAll('[data-bl]'),function(e){ e.addEventListener('change',function(){ p.blocks[+e.dataset.bl].l=+e.value; }); });
+      [].forEach.call(wr.querySelectorAll('[data-bm]'),function(e){ e.addEventListener('change',function(){ p.blocks[+e.dataset.bm].m=e.value?+e.value:null; draw(); }); });
+      [].forEach.call(wr.querySelectorAll('[data-cat]'),function(e){ e.addEventListener('change',function(){ var c=e.dataset.cat; if(e.checked){ if(p.cats.indexOf(c)<0) p.cats.push(c);} else p.cats=p.cats.filter(function(x){return x!==c;}); missions(); }); });
+      var ti=wr.querySelector('.ttl'); if(ti) ti.addEventListener('input',function(){ p.title=ti.value; if(!p._slugEdited){ p.slug=slug(ti.value); var si=wr.querySelector('[data-f=slug]'); if(si) si.value=p.slug; } });
+      var si=wr.querySelector('[data-f=slug]'); if(si) si.addEventListener('input',function(){ p._slugEdited=true; });
+      on('[data-a=save]',function(){
+        var g=function(k){ var e=wr.querySelector('[data-f='+k+']'); return e?e.value:null; };
+        var st=g('status'), dt=g('date')||'2026-11-28', sl=slug(g('slug')||p.title);
+        if(!p.title.trim()){ note='!Sarlavha bo‘sh. Avval sarlavha yozing.'; return draw(); }
+        if(st==='future'&&dt<='2026-11-28'){ note='!Rejalashtirish uchun bugundan keyingi sanani tanlang.'; return draw(); }
+        if(st==='publish'&&dt>'2026-11-28') st='future';
+        p.status=st; p.date=dt; p.slug=sl||('post-'+p.id);
+        if(S.posts.some(function(q){return q!==p&&q.type===p.type&&q.slug===p.slug&&q.status!=='trash';})) p.slug+='-2';
+        if(p.type==='post'){ p.tags=(g('tags')||'').split(',').map(function(x){return x.trim();}).filter(Boolean); p.excerpt=g('excerpt')||''; if(!p.cats.length&&(st==='publish'||st==='future')) p.cats=['Kategoriyasiz']; }
+        else { p.parent=+g('parent')||0; p.tpl=g('tpl'); }
+        p.thumb=g('thumb')?+g('thumb'):null;
+        var tips=[]; if(p.type==='post'&&p.cats.length===1&&p.cats[0]==='Kategoriyasiz') tips.push('kategoriya tanlanmagan — «Kategoriyasiz» qo‘yildi');
+        if(!p.thumb&&p.type==='post') tips.push('muqova rasmi yo‘q');
+        p.blocks.forEach(function(b){ if(b.t==='img'&&b.m&&M(b.m)&&!M(b.m).alt) tips.push('rasm blokidagi rasmda alt matn yo‘q'); });
+        note=(tips.length?'?':'')+({publish:'Nashr qilindi.',future:'Rejalashtirildi: '+dt+'.',draft:'Qoralama saqlandi.',pending:'Ko‘rib chiqishga yuborildi.'})[p.status]+' Manzil: /'+(p.type==='page'&&p.parent&&P(p.parent)?esc(P(p.parent).slug)+'/':'')+esc(p.slug)+'/'+(tips.length?' Maslahat: '+tips.join('; ')+'.':'');
+        draw(); });
+    }
+    [].forEach.call(w.querySelectorAll('[data-set]'),function(b){ b.addEventListener('click',function(){ set=b.dataset.set; draw(); }); });
+    w.querySelector('[data-act=reset]').addEventListener('click',function(){ if(!confirm('Barcha kontent o‘chib, boshlang‘ich holat tiklanadi. Davom etasizmi?')) return; reset(); draw(); });
+    reset(); draw();
+  })();
+  </script>
+
+  <div class="callout tip"><span class="ct">Simulyator bo‘yicha maslahat</span><p>Tartib: <b>Media</b> → 3 ta rasm yuklang (SVG va MP4 ni ham sinab ko‘ring — nima bo‘ladi?), har biriga alt matn → <b>Postlar → Yangi qo‘shish</b> → sarlavha «ADU talabalari xakatonda g‘olib» → «+ Blok qo‘shish»: Sarlavha, Paragraf, Rasm → o‘ng panel: «Yangiliklar», teglar, muqova, parcha → Holat «Nashr qilingan» → Saqlash. Sahifalar: avval «Kafedra haqida», so‘ng «O‘qituvchilar» (ota sahifa — Kafedra haqida). Rejalashtirish uchun holat «Rejalashtirilgan» va kelajak sana.</p></div>
+
+  <h3>Namunaviy topshiriq. O‘z saytingizda kafedra yangiligi va sahifalar</h3>
+  <ol class="steps">
+    <li><div class="st-title">Media yuklash</div><p><b>Media → Yangi media fayl qo‘shish</b> → 3 ta rasmni sudrab tashlang. Har birini bosib, «Fayl tafsilotlari» oynasida <b>Alt matn</b>, sarlavha va izohni to‘ldiring. Fayl URL’iga qarang: <code>…/wp-content/uploads/2026/11/…</code>.</p></li>
+    <li><div class="st-title">Kategoriyalar</div><p><b>Postlar → Kategoriyalar</b>: «Yangiliklar», «E’lonlar», «Tadbirlar» yarating (slug: <code>yangiliklar</code> …). «Kategoriyasiz» ni «Yangiliklar» ga qayta nomlash ham mumkin.</p></li>
+    <li><div class="st-title">Yangi post</div><p><b>Postlar → Yangi qo‘shish</b>. Sarlavha yozing. Bo‘sh joyda <code>/</code> belgisini yozsangiz, bloklar ro‘yxati chiqadi (masalan, <code>/heading</code>, <code>/image</code>). Kamida: 1 ta sarlavha (H2), 2 ta paragraf, 1 ta rasm (kutubxonadan), 1 ta ro‘yxat.</p></li>
+    <li><div class="st-title">Post sozlamalari (o‘ng panel)</div><p>«Post» yorlig‘ida: kategoriya, teglar (vergul bilan), muqova rasmi, parcha, URL (slug) — lotin harflari va chiziqchalar. Muharrirning yuqori o‘ng burchagidagi «Parametrlar» (uch nuqta) menyusidan <b>Kod muharriri</b>ni oching va blok izohlarini toping.</p></li>
+    <li><div class="st-title">Nashr va rejalashtirish</div><p>«Nashr qilish» → nashrdan oldingi tekshiruv oynasi → yana «Nashr qilish». Ikkinchi postni yozib, «Nashr qilish» yonidagi sanani kelajakka o‘zgartiring — tugma «Rejalashtirish» ga aylanadi.</p></li>
+    <li><div class="st-title">Sahifalar ierarxiyasi</div><p><b>Sahifalar → Yangi qo‘shish</b>: «Kafedra haqida» (nashr). So‘ng «O‘qituvchilar» — o‘ng panel → «Sahifa atributlari» / «Ota sahifa» → «Kafedra haqida». Manzil: <code>/kafedra-haqida/oqituvchilar/</code>. Sahifalar ro‘yxatida bola sahifa «— » belgisi bilan ko‘rinadi.</p></li>
+    <li><div class="st-title">Savat va revisiyalar</div><p>«Salom dunyo!» postini savatga tashlang. Postni bir necha marta tahrirlab saqlang — o‘ng panelda «Revisiyalar» bandi paydo bo‘ladi: u yerda eski versiyalarni solishtirib, tiklash mumkin.</p></li>
+  </ol>
+
+  <h3>Sinov ishlari: avval bashorat, keyin simulyatorda tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"SVG logotip","task":"<p>Media bo‘limida <code>logo.svg</code> ni yuklang.</p>","predict":{"q":"Nima bo‘ladi?","o":["Oddiy rasm kabi yuklanadi","Xavfsizlik sababli rad etiladi","Avtomatik PNG ga aylanadi","Faqat administrator yuklay oladi"],"a":1},"result":"«Bu fayl turini yuklashga ruxsat yo‘q»","why":"SVG — XML fayl, ichiga JavaScript joylash mumkin. WordPress standart holatda ruxsat etilgan MIME turlari ro‘yxatida SVG yo‘q.","more":"SVG kerak bo‘lsa, uni tozalovchi (sanitize) maxsus plagin orqali yuklanadi."},
+   {"t":"Kategoriyasiz nashr","task":"<p>Yangi post yozing, kategoriyani belgilamay «Nashr qilingan» holatida saqlang.</p>","predict":{"q":"Post qaysi kategoriyada bo‘ladi?","o":["Hech qaysi","«Kategoriyasiz» (standart kategoriya)","«Yangiliklar»","Xato chiqadi"],"a":1},"result":"«Kategoriyasiz»","why":"Har bir post kamida bitta kategoriyaga ega bo‘ladi; tanlanmasa — Sozlamalar → Yozish dagi standart kategoriya qo‘yiladi.","more":"Standart kategoriyani «Yangiliklar» qilib qo‘yish — yaxshi amaliyot (2-laboratoriya)."},
+   {"t":"O‘zbekcha sarlavhadan slug","task":"<p>Sarlavhaga «ADU talabalari xakatonda g‘olib!» deb yozing va Slug maydoniga qarang.</p>","predict":{"q":"Slug qanday bo‘ladi?","o":["ADU-talabalari-xakatonda-g‘olib!","adu-talabalari-xakatonda-golib","adu_talabalari_xakatonda_golib","%D0%B0du-talabalari"],"a":1},"result":"<code>adu-talabalari-xakatonda-golib</code>","why":"Kichik harflar, bo‘sh joy o‘rniga chiziqcha, tutuq belgisi va «!» olib tashlanadi.","more":"Kirill harfli sarlavhada WordPress slug’ni kodlangan (%D0…) ko‘rinishda qoldiradi — uni qo‘lda lotincha yozgan ma’qul."},
+   {"t":"Juda katta rasm","task":"<p><code>bitiruvchilar.jpg</code> (4000×2600) ni yuklang va fayl yo‘liga qarang.</p>","predict":{"q":"Serverda qaysi fayl asosiy bo‘ladi?","o":["bitiruvchilar.jpg (4000 px)","bitiruvchilar-scaled.jpg (2560 px gacha kichraytirilgan)","bitiruvchilar.webp","Yuklanmaydi"],"a":1},"result":"<code>bitiruvchilar-scaled.jpg</code>","why":"WordPress 5.3 dan boshlab 2560 px dan katta rasmlar uchun kichraytirilgan «-scaled» nusxa yaratiladi va saytda shu ishlatiladi (asl fayl ham saqlanadi).","more":"Baribir rasmni yuklashdan oldin o‘zingiz siqing: sahifa tezligi uchun bu juda muhim (12-ma’ruza)."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">1–6-topshiriqlar — simulyatorning asosiy missiyalari. Quyidagi topshiriqlar avtomatik tekshiriladi.</p>
+
+  <div class="w-web" data-title="7. Kod muharriri: post_content ni qo‘lda yozing" data-height="300" data-rows="16" data-desc="Gutenberg formatida yangilik matnini yozing: kamida 4 ta blok izohi (<code>&lt;!-- wp:… --&gt;</code>), bitta H2 sarlavha, kamida 2 ta paragraf, alt matni bo‘sh bo‘lmagan rasm (figure ichida) va kamida 3 bandli ro‘yxat. Har bir ochilgan blok izohi yopilsin (<code>&lt;!-- /wp:… --&gt;</code>).">
+  <script type="text/plain" class="html">
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Xakaton natijalari</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Bu yerga birinchi abzasni yozing.</p>
+<!-- /wp:paragraph -->
+
+<!-- qolgan bloklarni qo'shing: paragraf, rasm, ro'yxat -->
+  </script>
+  <script type="text/plain" class="css">
+body { font-family: Georgia, serif; max-width: 640px; }
+.wp-block-image img { width: 100%; height: 140px; object-fit: cover; background: #c7d2fe; border-radius: 6px; }
+figcaption { font-size: 13px; color: #64748b; }
+  </script>
+  <script type="application/json" class="talablar">[{"js":"var n=0,w=document.createTreeWalker(document.body,NodeFilter.SHOW_COMMENT); while(w.nextNode()){ if(/^\\s*wp:[a-z-]+/.test(w.currentNode.nodeValue)) n++; } return n>=4;","nom":"Kamida 4 ta ochuvchi blok izohi «wp:…»"},{"js":"var o=0,c=0,w=document.createTreeWalker(document.body,NodeFilter.SHOW_COMMENT); while(w.nextNode()){ var v=w.currentNode.nodeValue; if(/^\\s*wp:[a-z-]+/.test(v)&&!/\\/\\s*$/.test(v)) o++; if(/^\\s*\\/wp:[a-z-]+/.test(v)) c++; } return o>0&&o===c;","nom":"Har bir blok izohi yopilgan («/wp:…»)"},{"sel":"h2","nom":"H2 sarlavha bor"},{"sel":"p","min":2,"nom":"Kamida 2 ta paragraf"},{"js":"var i=document.querySelector('figure img'); return !!(i&&i.getAttribute('alt')&&i.getAttribute('alt').trim().length>=5);","nom":"figure ichida alt matni (5+ belgi) bor rasm"},{"sel":"ul li","min":3,"nom":"Kamida 3 bandli ro‘yxat"}]</script>
+  <script type="text/plain" class="yechim">
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Xakaton natijalari</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Kafedra talabalari mintaqaviy xakatonda birinchi o‘rinni egalladi.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":12} -->
+<figure class="wp-block-image"><img src="xakaton.jpg" alt="G‘olib jamoa sahnada diplom bilan" class="wp-image-12"/><figcaption>G‘oliblar taqdirlash marosimida</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Jamoa «Aqlli bekat» loyihasini 48 soatda ishlab chiqdi.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><li>Aziz — backend</li><li>Malika — dizayn</li><li>Bobur — taqdimot</li></ul>
+<!-- /wp:list -->
+<style>
+body { font-family: Georgia, serif; max-width: 640px; }
+.wp-block-image img { width: 100%; height: 140px; object-fit: cover; background: #c7d2fe; border-radius: 6px; }
+figcaption { font-size: 13px; color: #64748b; }
+</style>
+  </script></div>
+
+  <div class="w-py" data-title="8. Slug generatori" data-desc="Sarlavha kiritiladi. Slug yasang: kichik harflarga o‘tkazing; tutuq va apostroflarni (‘ ’ ʻ ') olib tashlang; lotin harfi yoki raqam bo‘lmagan har qanday belgilar ketma-ketligini bitta «-» ga almashtiring; boshi va oxiridagi «-» ni olib tashlang." data-stdin="ADU talabalari xakatonda g‘olib!">
+  <script type="text/plain" class="kod">
+sarlavha = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"ADU talabalari xakatonda g‘olib!","out":"adu-talabalari-xakatonda-golib"},{"in":"Yangi o‘quv yili: 2026–2027","out":"yangi-oquv-yili-2026-2027"},{"in":"   Bahor   sayli  ","out":"bahor-sayli","nom":"ortiqcha bo‘sh joylar"},{"in":"O‘ZBEKISTON — kelajak!!!","out":"ozbekiston-kelajak"},{"in":"Ma’ruza #5 (CMS)","out":"maruza-5-cms"}]</script>
+  <script type="text/plain" class="yechim">
+sarlavha = input()
+s = sarlavha.lower()
+for ch in "‘’ʻ'":
+    s = s.replace(ch, "")
+natija = ""
+for ch in s:
+    if ("a" <= ch <= "z") or ("0" <= ch <= "9"):
+        natija += ch
+    elif not natija.endswith("-"):
+        natija += "-"
+print(natija.strip("-"))
+  </script></div>
+
+  <div class="w-py" data-title="9. Yuklash tekshiruvchisi" data-desc="Fayl nomi va hajmi (MB, kasr bo‘lishi mumkin) kiritiladi. Ruxsat etilgan kengaytmalar: jpg, jpeg, png, gif, webp, pdf, docx, mp4. Agar kengaytma ruxsat etilmagan bo‘lsa — «Xato: fayl turi ruxsat etilmagan»; hajm 40 dan katta bo‘lsa — «Xato: hajm 40 MB dan katta». Aks holda — «Yuklandi: wp-content/uploads/2026/11/NOM», bunda NOM kichik harflarda va bo‘sh joylar «-» bilan almashtirilgan. Kengaytma katta harfda bo‘lishi ham mumkin." data-stdin="Xakaton Goliblar.JPG\n2.4">
+  <script type="text/plain" class="kod">
+nom = input()
+hajm = float(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Xakaton Goliblar.JPG\n2.4","out":"Yuklandi: wp-content/uploads/2026/11/xakaton-goliblar.jpg"},{"in":"logo.svg\n0.02","out":"Xato: fayl turi ruxsat etilmagan"},{"in":"ochiq eshiklar.mp4\n120","out":"Xato: hajm 40 MB dan katta"},{"in":"dars jadvali.pdf\n0.3","out":"Yuklandi: wp-content/uploads/2026/11/dars-jadvali.pdf"},{"in":"virus.exe\n1","out":"Xato: fayl turi ruxsat etilmagan"},{"in":"afisha.webp\n40","out":"Yuklandi: wp-content/uploads/2026/11/afisha.webp","nom":"aynan 40 MB"}]</script>
+  <script type="text/plain" class="yechim">
+nom = input()
+hajm = float(input())
+ruxsat = ["jpg", "jpeg", "png", "gif", "webp", "pdf", "docx", "mp4"]
+kengaytma = nom.rsplit(".", 1)[-1].lower() if "." in nom else ""
+if kengaytma not in ruxsat:
+    print("Xato: fayl turi ruxsat etilmagan")
+elif hajm > 40:
+    print("Xato: hajm 40 MB dan katta")
+else:
+    print("Yuklandi: wp-content/uploads/2026/11/" + nom.lower().replace(" ", "-"))
+  </script></div>
+
+  <div class="w-sql" data-title="10. Alt matni yo‘q rasmlar (audit)" data-desc="Kafedra saytida rasmlar auditi: alt matni <b>yo‘q yoki bo‘sh</b> bo‘lgan barcha rasm (post_type = 'attachment', post_mime_type 'image/' bilan boshlanadi) sarlavhalarini (post_title) ID bo‘yicha chiqaring. Alt matn <code>wp_postmeta</code> da <code>_wp_attachment_image_alt</code> kaliti bilan saqlanadi. Maslahat: LEFT JOIN.">
+  <script type="text/plain" class="baza">
+CREATE TABLE wp_posts (ID INTEGER PRIMARY KEY, post_title TEXT, post_status TEXT, post_type TEXT, post_mime_type TEXT, post_parent INTEGER, guid TEXT);
+INSERT INTO wp_posts VALUES
+(10,'xakaton-goliblar','inherit','attachment','image/jpeg',0,'http://localhost/kafedra/wp-content/uploads/2026/11/xakaton-goliblar.jpg'),
+(11,'laboratoriya','inherit','attachment','image/png',0,'http://localhost/kafedra/wp-content/uploads/2026/11/laboratoriya.png'),
+(12,'festival-afisha','inherit','attachment','image/webp',0,'http://localhost/kafedra/wp-content/uploads/2026/11/festival-afisha.webp'),
+(13,'dars-jadvali','inherit','attachment','application/pdf',0,'http://localhost/kafedra/wp-content/uploads/2026/11/dars-jadvali.pdf'),
+(14,'bitiruvchilar','inherit','attachment','image/jpeg',0,'http://localhost/kafedra/wp-content/uploads/2026/11/bitiruvchilar-scaled.jpg'),
+(20,'ADU talabalari xakatonda g‘olib','publish','post','',0,'http://localhost/kafedra/?p=20');
+CREATE TABLE wp_postmeta (meta_id INTEGER PRIMARY KEY, post_id INTEGER, meta_key TEXT, meta_value TEXT);
+INSERT INTO wp_postmeta VALUES (1,10,'_wp_attachment_image_alt','G‘olib jamoa sahnada'),(2,11,'_wp_attachment_image_alt',''),(3,10,'_wp_attached_file','2026/11/xakaton-goliblar.jpg'),(4,12,'_wp_attached_file','2026/11/festival-afisha.webp'),(5,14,'_wp_attachment_image_alt','Bitiruvchilar 2026'),(6,20,'_thumbnail_id','10');
+  </script>
+  <script type="text/plain" class="kod">
+SELECT p.ID, p.post_title, p.post_mime_type
+FROM wp_posts AS p
+WHERE p.post_type = 'attachment';
+  </script>
+  <script type="text/plain" class="yechim">
+SELECT p.post_title
+FROM wp_posts AS p
+LEFT JOIN wp_postmeta AS m ON m.post_id = p.ID AND m.meta_key = '_wp_attachment_image_alt'
+WHERE p.post_type = 'attachment'
+  AND p.post_mime_type LIKE 'image/%'
+  AND (m.meta_value IS NULL OR m.meta_value = '')
+ORDER BY p.ID;
+  </script></div>
+
+  <div class="w-sql" data-title="11. Sahifalar ierarxiyasi" data-desc="«Kafedra haqida» sahifasining (ID = 30) barcha <b>nashr qilingan bola sahifalari</b>ni chiqaring: post_title va menu_order, menu_order bo‘yicha o‘sish tartibida. Bola sahifa — <code>post_parent</code> ota sahifa ID siga teng.">
+  <script type="text/plain" class="baza">
+CREATE TABLE wp_posts (ID INTEGER PRIMARY KEY, post_title TEXT, post_name TEXT, post_status TEXT, post_type TEXT, post_parent INTEGER, menu_order INTEGER);
+INSERT INTO wp_posts VALUES
+(30,'Kafedra haqida','kafedra-haqida','publish','page',0,1),
+(31,'O‘qituvchilar','oqituvchilar','publish','page',30,2),
+(32,'Tarix','tarix','publish','page',30,1),
+(33,'Laboratoriyalar','laboratoriyalar','draft','page',30,3),
+(34,'Aloqa','aloqa','publish','page',30,4),
+(35,'Qabul','qabul','publish','page',0,2),
+(36,'Bakalavriat','bakalavriat','publish','page',35,1),
+(20,'ADU talabalari xakatonda g‘olib','adu-talabalari-xakatonda-golib','publish','post',0,0);
+  </script>
+  <script type="text/plain" class="kod">
+SELECT post_title, post_parent, post_status
+FROM wp_posts
+WHERE post_type = 'page';
+  </script>
+  <script type="text/plain" class="yechim">
+SELECT post_title, menu_order
+FROM wp_posts
+WHERE post_type = 'page' AND post_parent = 30 AND post_status = 'publish'
+ORDER BY menu_order;
+  </script></div>
+
+  <div class="w-sql" data-title="12. Postning muqova rasmi" data-desc="Har bir nashr qilingan post uchun uning sarlavhasi (<code>post</code>) va muqova rasmining fayl manzili (<code>rasm</code>, ya’ni attachment’ning guid’i) chiqsin. Muqova rasm ID si postmeta’dagi <code>_thumbnail_id</code> da. Ustun nomlari aynan: post, rasm.">
+  <script type="text/plain" class="baza">
+CREATE TABLE wp_posts (ID INTEGER PRIMARY KEY, post_title TEXT, post_status TEXT, post_type TEXT, guid TEXT);
+INSERT INTO wp_posts VALUES
+(10,'xakaton-goliblar','inherit','attachment','http://localhost/kafedra/wp-content/uploads/2026/11/xakaton-goliblar.jpg'),
+(12,'festival-afisha','inherit','attachment','http://localhost/kafedra/wp-content/uploads/2026/11/festival-afisha.webp'),
+(20,'ADU talabalari xakatonda g‘olib','publish','post','http://localhost/kafedra/?p=20'),
+(21,'Andijonda IT-festival','future','post','http://localhost/kafedra/?p=21'),
+(22,'Yangi laboratoriya','publish','post','http://localhost/kafedra/?p=22');
+CREATE TABLE wp_postmeta (meta_id INTEGER PRIMARY KEY, post_id INTEGER, meta_key TEXT, meta_value TEXT);
+INSERT INTO wp_postmeta VALUES (1,20,'_thumbnail_id','10'),(2,21,'_thumbnail_id','12'),(3,20,'_edit_lock','1764320000:1'),(4,22,'views','15');
+  </script>
+  <script type="text/plain" class="kod">
+SELECT p.post_title, m.meta_value
+FROM wp_posts AS p
+JOIN wp_postmeta AS m ON m.post_id = p.ID
+WHERE m.meta_key = '_thumbnail_id';
+  </script>
+  <script type="text/plain" class="yechim">
+SELECT p.post_title AS post, a.guid AS rasm
+FROM wp_posts AS p
+JOIN wp_postmeta AS m ON m.post_id = p.ID AND m.meta_key = '_thumbnail_id'
+JOIN wp_posts AS a ON a.ID = CAST(m.meta_value AS INTEGER)
+WHERE p.post_type = 'post' AND p.post_status = 'publish';
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>«Kafedra haqida» ni post qilib yozish</td><td>Yangiliklar orasida «yo‘qolib» ketadi, sanasi eskiradi</td><td>Doimiy ma’lumot — sahifa</td></tr>
+    <tr><td>Sarlavha o‘rniga paragrafni qalin (bold) qilish</td><td>Matn tuzilmasi buziladi: ekran o‘quvchi va Google sarlavhani ko‘rmaydi</td><td>Sarlavha bloki (H2, H3)</td></tr>
+    <tr><td>Post ichida H1 ishlatish</td><td>Sahifada ikkita H1 (post sarlavhasi allaqachon H1)</td><td>Ichki bo‘limlar — H2 dan boshlanadi</td></tr>
+    <tr><td>Rasmlarga alt matn yozmaslik</td><td>Qulaylik (accessibility) va SEO yomonlashadi</td><td>Har bir mazmunli rasmga qisqa, aniq alt matn</td></tr>
+    <tr><td>Telefondagi 8 MB li rasmni to‘g‘ridan-to‘g‘ri yuklash</td><td>Sahifa sekin ochiladi, hosting joyi tez to‘ladi</td><td>Oldindan siqish (masalan, 1600 px, WebP/JPG)</td></tr>
+    <tr><td>Kirillcha yoki «g‘olib!» kabi slug</td><td>Uzun kodlangan URL, ulashishda xunuk</td><td>Slug’ni lotincha va qisqa qilib qo‘lda yozing</td></tr>
+    <tr><td>Media’dan rasmni o‘chirib yuborish</td><td>U ishlatilgan postlarda «singan» rasm</td><td>O‘chirishdan oldin qayerda ishlatilganini tekshiring</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: «Andijonda IT-festival» kontent to‘plami</h3>
+    <p>Kafedra kelasi oy IT-festival o‘tkazadi. Matbuot xizmati sifatida simulyatorda <b>«Boss: IT-festival»</b> to‘plamini tanlang va quyidagilarni bajaring: sarlavhasida «festival» bo‘lgan post — H2 sarlavha, kamida 3 bandli ro‘yxat (dastur), iqtibos (rektor so‘zi) va «Ro‘yxatdan o‘tish» tugmasi bilan; yangi <b>«Festival»</b> kategoriyasi; muqova rasmi va parcha; post kelajak sanaga <b>rejalashtirilgan</b>. Shuningdek, «Kafedra haqida» ning bola sahifasi <b>«Aloqa»</b> («To‘liq kenglik» shabloni bilan) va media kutubxonada sarlavhasi «Dars jadvali» bo‘lgan PDF. <span class="xp">+70 XP</span></p>
+    <p><b>O‘z saytingizda:</b> xuddi shu to‘plamni yarating, postni «Ko‘rib chiqish» (Preview) rejimida telefon o‘lchamida tekshiring (muharrirdagi «Ko‘rinish» → «Mobil») va ekran rasmini hisobotga qo‘shing.</p>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Bola sahifaning ota sahifasi bazada qaysi ustunda saqlanadi?","o":["post_parent","menu_order","post_name","guid"],"a":0,"e":"post_parent = ota sahifaning ID si."},
+   {"q":"Gutenberg bloklarini muharrir qanday «taniydi»?","o":["post_content dagi &lt;!-- wp:… --&gt; izohlari orqali","Alohida wp_blocks jadvali orqali","CSS klasslari orqali","JSON fayl orqali"],"a":0,"e":"Bloklar HTML izohlari bilan belgilanadi."},
+   {"q":"Media kutubxonaga yuklangan rasm haqidagi yozuv qaysi jadvalda?","o":["wp_posts (post_type = attachment)","wp_media","wp_options","wp_terms"],"a":0,"e":"Fayl diskda, yozuv — wp_posts da, alt — wp_postmeta da."},
+   {"q":"Postni kelajak sanaga belgilab saqlasangiz, holati qanday bo‘ladi?","o":["future","draft","pending","private"],"a":0,"e":"Vaqti kelganda avtomatik publish bo‘ladi."},
+   {"q":"Qaysi kontent uchun teglar (tags) ishlatiladi?","o":["Postlarni erkin kalit so‘zlar bo‘yicha bog‘lash uchun","Sahifalar ierarxiyasi uchun","Rasm o‘lchamlari uchun","Foydalanuvchi rollari uchun"],"a":0,"e":"Teg — ierarxiyasiz taksonomiya."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Post va sahifaning farqlarini ayting.</summary><p>Post — vaqtga bog‘liq, sana bo‘yicha tartiblanadi, kategoriya va teglari bor, RSS ga tushadi. Sahifa — doimiy, ierarxik, shablon tanlanadi, kategoriyasi yo‘q.</p></details>
+    <details class="qa"><summary>Blokli muharrirda qanday bloklar bilan ishladingiz va ularni qanday qo‘shasiz?</summary><p>Paragraf, sarlavha, rasm, ro‘yxat, iqtibos, tugma, ajratkich va boshqalar; «+» tugmasi yoki bo‘sh qatorda «/» yozib qo‘shiladi.</p></details>
+    <details class="qa"><summary>Kategoriya va tegning farqi nimada?</summary><p>Kategoriya — ierarxik, asosiy rubrika (odatda kam sonli); teg — ierarxiyasiz, erkin kalit so‘zlar.</p></details>
+    <details class="qa"><summary>Muqova rasmi va parcha qayerda ko‘rinadi?</summary><p>Postlar ro‘yxatida, arxiv va bosh sahifada, ijtimoiy tarmoqlarda ulashganda (SEO plagini orqali), qidiruv natijalarida.</p></details>
+    <details class="qa"><summary>Sahifalar ierarxiyasi qanday quriladi va URL’ga qanday ta’sir qiladi?</summary><p>Bola sahifada «Ota sahifa» tanlanadi; URL <code>/ota-slug/bola-slug/</code> ko‘rinishida bo‘ladi.</p></details>
+    <details class="qa"><summary>Media fayl yuklanganda WordPress nimalar qiladi?</summary><p>Faylni uploads/YYYY/MM ga saqlaydi, wp_posts ga attachment yozuvi qo‘shadi, rasm uchun bir nechta o‘lchamli nusxalar (thumbnail, medium, large) va kerak bo‘lsa «-scaled» nusxa yaratadi, metama’lumotlarni postmeta ga yozadi.</p></details>
+    <details class="qa"><summary>Nima uchun ba’zi fayllarni yuklab bo‘lmaydi?</summary><p>Xavfsizlik uchun ruxsat etilgan turlar (MIME) ro‘yxati cheklangan (SVG, EXE yo‘q) va hajm php.ini dagi upload_max_filesize, post_max_size bilan cheklangan.</p></details>
+    <details class="qa"><summary>Alt matn nima va uni qanday yozish kerak?</summary><p>Rasmning matnli tavsifi; qisqa, aniq, rasm mazmunini aytadigan («G‘olib jamoa sahnada diplom bilan»), «rasm», «foto» so‘zlarisiz; bezak rasmlar uchun bo‘sh.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Kontent modellashtirish va taksonomiya tamoyillarini o‘rganish»</b> (6 soat). Bugun siz WordPress’ning tayyor kontent turlari (post, sahifa, media) va taksonomiyalari (kategoriya, teg) bilan ishladingiz. Endi o‘z loyihangiz uchun kontent modelini loyihalang.</p>
+  <ol class="num-list">
+    <li>Variantingizdagi sayt uchun kontent turlarini aniqlang: qaysilari post, qaysilari sahifa, qaysilari uchun kelajakda <b>maxsus kontent turi</b> kerak (4-laboratoriya ishi).</li>
+    <li>Har bir kontent turi uchun maydonlar ro‘yxatini tuzing (sarlavha, matn, rasm, sana, narx…).</li>
+    <li>Taksonomiyalarni loyihalang: kategoriyalar daraxti (kamida 2 daraja) va teglar namunasi.</li>
+    <li>Sahifalar ierarxiyasi (sayt xaritasi) sxemasini chizing va o‘z mahalliy saytingizda kamida 6 ta sahifa va 4 ta post bilan amalga oshiring.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq: sayt"><script type="application/json">
+  ["Fakultet sayti: yangiliklar, e’lonlar, kafedralar, o‘qituvchilar, dars jadvallari.","Yangiliklar portali (kun.uz uslubida): rubrikalar, mualliflar, foto- va videoreportajlar.","Restoran: menyu bo‘limlari, taomlar, aksiyalar, filiallar.","Turistik agentlik: turlar, yo‘nalishlar (mamlakat → shahar), mehmonxonalar.","Onlayn kurslar markazi: kurslar, o‘qituvchilar, darajalar, sharhlar.","Maktab sayti: sinflar, o‘qituvchilar, to‘garaklar, tadbirlar.","Xususiy klinika: bo‘limlar, shifokorlar, xizmatlar va narxlar.","Sport klubi: jamoalar, o‘yinchilar, o‘yinlar taqvimi, natijalar.","Kitob do‘koni: kitoblar, mualliflar, janrlar, nashriyotlar.","IT-kompaniya: xizmatlar, portfolio loyihalari, vakansiyalar, blog.","Shahar teatri: spektakllar, aktyorlar, afishada sanalar, mavsumlar.","Ko‘chmas mulk agentligi: obyektlar (kvartira, uy), tumanlar, narx oralig‘i."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Kontent turlari va maydonlari to‘g‘ri ajratilgan (post / sahifa / maxsus tur)</td><td>2</td></tr>
+    <tr><td>Taksonomiyalar loyihasi (ierarxik va ierarxiyasiz)</td><td>1</td></tr>
+    <tr><td>Sayt xaritasi sxemasi va mahalliy saytda amalga oshirilgan (ekran rasmlari)</td><td>1</td></tr>
+    <tr><td>Media: alt matnlar, optimallashtirilgan rasmlar; xulosa</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Post yoki sahifa</b>Vaqtga bog‘liq yangilik — post; doimiy ma’lumot — sahifa.</div>
+    <div><b>Bloklar</b>Har element — blok: «+» yoki «/»; bazada HTML + &lt;!-- wp:… --&gt; izohlari.</div>
+    <div><b>Post paneli</b>Kategoriya, teg, muqova rasmi, parcha, slug, holat va sana.</div>
+    <div><b>Holatlar</b>Qoralama, ko‘rib chiqish, nashr, rejalashtirilgan (future), savat.</div>
+    <div><b>Ierarxiya</b>Ota — bola sahifalar: post_parent va /ota/bola/ URL.</div>
+    <div><b>Media</b>uploads/YYYY/MM, attachment yozuvi, bir necha o‘lcham, 2560 px dan katta — «-scaled».</div>
+    <div><b>Cheklovlar</b>Ruxsat etilgan fayl turlari (SVG yo‘q) va upload_max_filesize.</div>
+    <div><b>Alt matn</b>Har mazmunli rasmga — qulaylik va SEO uchun.</div>
+  </div>
+</section>

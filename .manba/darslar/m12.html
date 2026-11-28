@@ -1,0 +1,644 @@
+<!--meta
+{
+  "lead": "Onlayn do‘kon aksiya kuni reklama qildi — tashrifchilar oqib keldi, sayt esa 8 soniyada ochilyapti va xaridorlar savatni tashlab ketyapti. Server kuchsizmi? Ko‘pincha yo‘q: sayt har bir tashrifchi uchun bir xil sahifani qaytadan «pishiradi», 3 MB lik rasmlarni siqmasdan yuboradi va Toshkentdagi xaridorga Frankfurtdan javob beradi. Bu darsda WordPress saytini tezlashtirishning uch tayanchini — <b>keshlashtirish</b>, <b>yuklanishni yengillashtirish</b> va <b>CDN</b>ni simulyatorlarda o‘lchab-o‘lchab o‘rganasiz.",
+  "goals": [
+    "WordPress sahifasi qanday «yig‘ilishini» (PHP + MySQL + mavzu) va TTFB nimaga bog‘liqligini tushuntira olasiz",
+    "page cache, object cache (Redis/Memcached, transient), browser cache farqini va qaysi biri qachon kerakligini aniqlay olasiz",
+    "rasmlarni optimallashtirish (WebP/AVIF, o‘lcham, srcset, lazy loading) va CSS/JS minify, siqish (gzip/Brotli), defer usullarini qo‘llay olasiz",
+    "Core Web Vitals (LCP, INP, CLS) ko‘rsatkichlarini o‘qib, sahifa og‘irligini hisoblay olasiz",
+    "CDN ishlash prinsipini (origin, edge/PoP, HIT/MISS) tushuntirib, WordPress saytiga ulash yo‘llarini tanlay olasiz",
+    "kesh hit ratio va kechikishni Python’da hisoblab, optimallashtirish natijasini raqamlar bilan asoslay olasiz"
+  ],
+  "z": "Tez sayt — sotadigan sayt",
+  "pyto": "Bu darsdagi asosiy odat: <b>avval o‘lchang, keyin tuzating, yana o‘lchang</b>. «Tezlashdi shekilli» degan his emas, TTFB, LCP va sahifa hajmi raqamlari gapirsin. Simulyatorlarda har bir tugmani bosib, raqam qanday o‘zgarishini kuzating."
+}
+-->
+<div class="hook"><b class="q">Nega bir xil sahifani 1000 marta «pishirish» kerak?</b><p>Oshxonada har bir mijoz uchun palovni noldan damlash — sabzi to‘g‘rash, go‘sht qovurish, 1,5 soat kutish — aqldan emas. Oshpaz bir qozonni damlaydi va tayyor oshni suzib beraveradi. Oddiy WordPress esa aynan «har mijozga yangi qozon» uslubida ishlaydi: har bir tashrifda PHP ishga tushadi, MySQL’ga o‘nlab so‘rov ketadi, mavzu HTML’ni qaytadan yig‘adi. <b>Kesh</b> — tayyor qozon, <b>optimallashtirish</b> — yengil likopcha, <b>CDN</b> — har mahallada bitta filial. Bugun uchalasini ham ishga tushiramiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lug‘at">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Kesh (cache)","d":"Bir marta hisoblangan yoki yuklab olingan natijaning tez olinadigan joyda saqlangan nusxasi. Keyingi so‘rovda natija qaytadan hisoblanmaydi."},
+   {"t":"TTFB (Time To First Byte)","d":"So‘rov yuborilgandan serverdan birinchi bayt kelguncha o‘tgan vaqt. Sekin PHP va ko‘p SQL so‘rovlar TTFB ni oshiradi."},
+   {"t":"Page cache (sahifa keshi)","d":"Tayyor HTML sahifani fayl yoki xotirada saqlab, keyingi tashrifchilarga PHP va MySQL’siz berish. Eng katta yutuq shu yerda."},
+   {"t":"Object cache (obyekt keshi)","d":"SQL so‘rovlar natijalari va PHP obyektlarini xotirada (Redis, Memcached) saqlash. WordPress’da <code>wp_cache_get()</code> / <code>wp_cache_set()</code>."},
+   {"t":"Browser cache (brauzer keshi)","d":"CSS, JS, rasm va shriftlarni foydalanuvchi brauzerida saqlash. Server <code>Cache-Control</code>, <code>Expires</code> sarlavhalari bilan boshqaradi."},
+   {"t":"Hit / Miss","d":"HIT — so‘ralgan narsa keshda topildi (tez). MISS — keshda yo‘q, asl manbadan olinadi (sekin). Hit ratio = HIT / jami so‘rovlar."},
+   {"t":"Minify (kichraytirish)","d":"CSS, JS, HTML koddan bo‘sh joy, izoh va ortiqcha belgilarni olib tashlab, fayl hajmini kamaytirish. Kod ishlashi o‘zgarmaydi."},
+   {"t":"Lazy loading (dangasa yuklash)","d":"Ekranda ko‘rinmayotgan rasm va iframe’larni foydalanuvchi ularga yaqinlashgandagina yuklash: <code>loading=\"lazy\"</code>."},
+   {"t":"CDN (Content Delivery Network)","d":"Statik fayllar nusxasini dunyoning turli nuqtalaridagi (edge/PoP) serverlarda saqlab, foydalanuvchiga eng yaqinidan beruvchi tarmoq."},
+   {"t":"Core Web Vitals","d":"Google’ning foydalanuvchi tajribasi ko‘rsatkichlari: LCP (asosiy kontent yuklanishi), INP (javob berish tezligi), CLS (sahifa «sakrashi»)."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Keshlashtirish" data-sub="12.1-mavzu">
+  <h2>Keshlashtirish strategiyalari (page cache, object cache, browser cache)</h2>
+  <p class="lead-p">Keshni tushunish uchun avval WordPress sahifasi qanday tug‘ilishini ko‘rib chiqamiz. Foydalanuvchi <code>uzbekshop.uz/telefonlar/</code> manzilini ochganda server ichida butun bir konveyer ishlaydi.</p>
+
+  <figure class="fig">
+    <svg viewBox="0 0 720 230" role="img" aria-label="WordPress so‘rovining yo‘li">
+      <defs><marker id="m12ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3858E9"/></marker></defs>
+      <g font-family="Inter, sans-serif" font-size="13">
+        <rect x="10" y="80" width="100" height="64" rx="12" fill="#EEF2FF" stroke="#3858E9" stroke-width="2"/><text x="60" y="108" text-anchor="middle" font-weight="700" fill="#141A2E">Brauzer</text><text x="60" y="127" text-anchor="middle" fill="#424A66" font-size="11">browser cache</text>
+        <rect x="150" y="80" width="110" height="64" rx="12" fill="#FFF7ED" stroke="#EA580C" stroke-width="2"/><text x="205" y="104" text-anchor="middle" font-weight="700" fill="#141A2E">CDN / Nginx</text><text x="205" y="123" text-anchor="middle" fill="#424A66" font-size="11">page cache</text><text x="205" y="138" text-anchor="middle" fill="#424A66" font-size="11">(tayyor HTML)</text>
+        <rect x="300" y="80" width="120" height="64" rx="12" fill="#F1F5F9" stroke="#64748B" stroke-width="2"/><text x="360" y="104" text-anchor="middle" font-weight="700" fill="#141A2E">PHP + WordPress</text><text x="360" y="123" text-anchor="middle" fill="#424A66" font-size="11">yadro, plaginlar,</text><text x="360" y="138" text-anchor="middle" fill="#424A66" font-size="11">mavzu</text>
+        <rect x="460" y="80" width="110" height="64" rx="12" fill="#ECFDF5" stroke="#059669" stroke-width="2"/><text x="515" y="104" text-anchor="middle" font-weight="700" fill="#141A2E">Redis</text><text x="515" y="123" text-anchor="middle" fill="#424A66" font-size="11">object cache</text>
+        <rect x="610" y="80" width="100" height="64" rx="12" fill="#FEF2F2" stroke="#DC2626" stroke-width="2"/><text x="660" y="108" text-anchor="middle" font-weight="700" fill="#141A2E">MySQL</text><text x="660" y="127" text-anchor="middle" fill="#424A66" font-size="11">wp_posts…</text>
+        <line x1="110" y1="100" x2="148" y2="100" stroke="#3858E9" stroke-width="2" marker-end="url(#m12ar)"/>
+        <line x1="260" y1="100" x2="298" y2="100" stroke="#3858E9" stroke-width="2" marker-end="url(#m12ar)"/>
+        <line x1="420" y1="100" x2="458" y2="100" stroke="#3858E9" stroke-width="2" marker-end="url(#m12ar)"/>
+        <line x1="570" y1="100" x2="608" y2="100" stroke="#3858E9" stroke-width="2" marker-end="url(#m12ar)"/>
+        <text x="205" y="40" text-anchor="middle" fill="#059669" font-weight="700">HIT → shu yerdan qaytadi (~10–30 ms)</text>
+        <path d="M205 78 V50" stroke="#059669" stroke-width="2" stroke-dasharray="4 3"/>
+        <text x="515" y="185" text-anchor="middle" fill="#059669" font-weight="700">HIT → SQL’ga bormaydi</text>
+        <text x="360" y="215" text-anchor="middle" fill="#DC2626">To‘liq MISS: PHP + 30–100 ta SQL so‘rov + HTML yig‘ish = yuzlab ms</text>
+      </g>
+    </svg>
+    <figcaption><b>12.1-rasm.</b> So‘rov yo‘lidagi uch kesh qatlami: qaysi qatlamda HIT bo‘lsa, keyingi bosqichlarga borilmaydi</figcaption>
+  </figure>
+
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Keshlashtirish (caching)</strong> — qimmat (sekin) amal natijasini vaqtincha arzon (tez) xotirada saqlab, takroriy so‘rovlarda qayta ishlatish strategiyasi. Kesh har doim ikki savolga javob beradi: <b>nimani</b> saqlaymiz va <b>qachon eskirgan</b> deb hisoblab tozalaymiz (invalidation).</p></div>
+
+  <h3>Uch qatlam — uch xil vazifa</h3>
+  <div class="table-wrap"><div class="cap">12.1-jadval. WordPress’dagi asosiy kesh turlari</div>
+  <table><thead><tr><th>Kesh turi</th><th>Nimani saqlaydi</th><th>Qayerda</th><th>WordPress’da qanday</th><th>Qachon eng foydali</th></tr></thead><tbody>
+    <tr><td><b>Page cache</b></td><td>Tayyor HTML sahifa</td><td>Disk (fayl), Nginx FastCGI cache, Varnish, CDN</td><td>W3 Total Cache, WP Super Cache, LiteSpeed Cache plaginlari; <code>WP_CACHE</code> va <code>advanced-cache.php</code></td><td>Mehmonlar (login qilmagan) ko‘p bo‘lgan blog, yangiliklar, katalog</td></tr>
+    <tr><td><b>Object cache</b></td><td>SQL natijalari, <code>WP_Query</code>, sozlamalar, transient’lar</td><td>Operativ xotira: Redis, Memcached</td><td><code>wp_cache_*()</code> funksiyalari + <code>object-cache.php</code> drop-in fayli</td><td>Shaxsiylashtirilgan sahifalar: savat, kabinet, forum, WooCommerce</td></tr>
+    <tr><td><b>Browser cache</b></td><td>CSS, JS, rasm, shrift</td><td>Foydalanuvchi brauzeri</td><td><code>.htaccess</code> / Nginx sarlavhalari, kesh plaginlari</td><td>Qaytib keladigan tashrifchilar, ko‘p sahifa ko‘ruvchilar</td></tr>
+  </tbody></table></div>
+
+  <h3>Kesh simulyatori: so‘rovlarni o‘zingiz yuboring</h3>
+  <p>Quyida «Uzbekshop» do‘konining serveri. Kesh qatlamlarini yoqib-o‘chiring va so‘rov yuboring. Har bir qatorda nima bo‘lganini — HIT yoki MISS, nechta SQL so‘rov ketdi, TTFB va yuklangan hajm — kuzating. Keyin «Mahsulot yangilandi» tugmasini bosing: kesh tozalanadi va birinchi tashrifchi yana sekin sahifani oladi.</p>
+
+  <div class="card" id="m12-sim">
+    <style>
+      #m12-sim .m12-tg{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
+      #m12-sim .m12-tg label{display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface-2);cursor:pointer;font-weight:600;font-size:.9rem}
+      #m12-sim .m12-tg input{accent-color:var(--accent)}
+      #m12-sim .m12-log{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:12px;margin-top:10px}
+      #m12-sim table{width:100%;border-collapse:collapse;font:12.5px var(--f-mono)}
+      #m12-sim th,#m12-sim td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+      #m12-sim th{position:sticky;top:0;background:var(--surface);font-family:var(--f-body)}
+      #m12-sim .hit{color:var(--ok);font-weight:700}#m12-sim .miss{color:var(--bad);font-weight:700}
+      #m12-sim .m12-st{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+      @media (max-width:640px){#m12-sim .m12-st{grid-template-columns:1fr 1fr}}
+      #m12-sim .m12-st div{background:var(--surface-2);border-radius:12px;padding:8px 10px}
+      #m12-sim .m12-st b{display:block;font:700 1.25rem var(--f-mono);color:var(--accent)}
+      #m12-sim .m12-st small{color:var(--muted)}
+      #m12-sim .m12-bar{display:flex;height:22px;border-radius:8px;overflow:hidden;margin-top:10px;background:var(--surface-2);font:11px var(--f-mono);color:#fff}
+      #m12-sim .m12-bar span{display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;transition:width .4s}
+      #m12-sim .m12-ms{margin-top:12px;display:grid;gap:6px}
+      #m12-sim .m12-ms div{padding:6px 10px;border-radius:10px;border:1px dashed var(--line-2);font-size:.9rem}
+      #m12-sim .m12-ms div.ok{border:1px solid var(--ok);background:rgba(5,150,105,.08)}
+    </style>
+    <h4 style="margin-top:0">:ik-server: Uzbekshop serveri — kesh simulyatori</h4>
+    <div class="m12-tg">
+      <label><input type="checkbox" class="m12-pc"> Page cache</label>
+      <label><input type="checkbox" class="m12-oc"> Object cache (Redis)</label>
+      <label><input type="checkbox" class="m12-bc"> Browser cache</label>
+    </div>
+    <div class="row">
+      <button class="btn sm primary m12-one" type="button">▶ 1 ta so‘rov</button>
+      <button class="btn sm m12-many" type="button">▶▶ 20 ta so‘rov</button>
+      <button class="btn sm m12-purge" type="button">Mahsulot yangilandi (purge)</button>
+      <button class="btn sm m12-reset" type="button">↺ Boshidan</button>
+    </div>
+    <div class="m12-bar"></div>
+    <div class="m12-log"><div class="table-wrap"><table><thead><tr><th>#</th><th>Tashrifchi</th><th>Page</th><th>Object</th><th>SQL</th><th>TTFB</th><th>Yuklandi</th></tr></thead><tbody></tbody></table></div></div>
+    <div class="m12-st">
+      <div><small>So‘rovlar</small><b class="m12-n">0</b></div>
+      <div><small>Page cache hit ratio</small><b class="m12-hr">—</b></div>
+      <div><small>O‘rtacha TTFB</small><b class="m12-avg">—</b></div>
+      <div><small>Jami trafik</small><b class="m12-tr">0 KB</b></div>
+    </div>
+    <div class="m12-ms">
+      <div data-m="1">Missiya 1: 20 ta so‘rovda o‘rtacha TTFB 150 ms dan past bo‘lsin.</div>
+      <div data-m="2">Missiya 2: «purge» dan keyingi birinchi so‘rovda MISS ni ko‘ring va nima uchun shunday ekanini tushuning.</div>
+      <div data-m="3">Missiya 3: qaytgan tashrifchi sahifani 100 KB dan kam trafik bilan olsin.</div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m12-sim'); if(!w) return;
+    var q=function(s){return w.querySelector(s);};
+    var pc=q('.m12-pc'), oc=q('.m12-oc'), bc=q('.m12-bc'), tb=q('tbody');
+    var S, ms={1:false,2:false,3:false};
+    function reset(){ S={n:0,hit:0,sum:0,tr:0,pageWarm:false,objWarm:false,afterPurge:false,seen:0}; tb.innerHTML=''; stats(); q('.m12-bar').innerHTML=''; }
+    function stats(){
+      q('.m12-n').textContent=S.n;
+      q('.m12-hr').textContent=S.n?Math.round(S.hit*100/S.n)+'%':'—';
+      q('.m12-avg').textContent=S.n?Math.round(S.sum/S.n)+' ms':'—';
+      q('.m12-tr').textContent=S.tr>=1024?(S.tr/1024).toFixed(1)+' MB':S.tr+' KB';
+    }
+    function mark(k){ if(ms[k]) return; ms[k]=true; var d=w.querySelector('.m12-ms div[data-m="'+k+'"]'); d.classList.add('ok'); d.textContent='✓ '+d.textContent; }
+    function req(batch){
+      S.n++; S.seen++;
+      var ret = S.seen>1 && Math.random()<0.45;
+      var net=60, php=0, sql=0, nq=0, tpl=0, page='—', obj='—';
+      if(pc.checked && S.pageWarm){ page='HIT'; S.hit++; php=12; }
+      else {
+        page=pc.checked?'MISS':'—';
+        php=110; tpl=85;
+        if(oc.checked){ if(S.objWarm){ obj='HIT'; nq=4; } else { obj='MISS'; nq=42; S.objWarm=true; } }
+        else nq=42;
+        sql=nq*4;
+        if(pc.checked) S.pageWarm=true;
+      }
+      var ttfb=net+php+sql+tpl+Math.round(Math.random()*12);
+      var kb=60+(ret&&bc.checked?0:1180);
+      S.sum+=ttfb; S.tr+=kb;
+      var tr=document.createElement('tr');
+      tr.innerHTML='<td>'+S.n+'</td><td>'+(ret?'qaytgan':'yangi')+'</td><td class="'+(page==='HIT'?'hit':page==='MISS'?'miss':'')+'">'+page+'</td><td class="'+(obj==='HIT'?'hit':obj==='MISS'?'miss':'')+'">'+obj+'</td><td>'+nq+'</td><td>'+ttfb+' ms</td><td>'+kb+' KB'+(ret&&bc.checked?' (304/kesh)':'')+'</td>';
+      tb.appendChild(tr); q('.m12-log').scrollTop=1e6;
+      var tot=Math.max(ttfb,1), bar=q('.m12-bar');
+      bar.innerHTML='<span style="width:'+(net*100/tot)+'%;background:#64748B">tarmoq</span><span style="width:'+(php*100/tot)+'%;background:#3858E9">PHP</span><span style="width:'+(sql*100/tot)+'%;background:#DC2626">SQL×'+nq+'</span><span style="width:'+(tpl*100/tot)+'%;background:#EA580C">mavzu</span>';
+      if(S.afterPurge && page==='MISS'){ mark(2); }
+      S.afterPurge=false;
+      if(ret && bc.checked && kb<100) mark(3);
+      stats();
+      if(!batch) return ttfb;
+    }
+    q('.m12-one').onclick=function(){ req(false); };
+    q('.m12-many').onclick=function(){ var start=S.n, sum0=S.sum; for(var i=0;i<20;i++) req(true); if((S.sum-sum0)/20<150) mark(1); };
+    q('.m12-purge').onclick=function(){ S.pageWarm=false; S.afterPurge=true; var tr=document.createElement('tr'); tr.innerHTML='<td colspan="7" style="color:var(--warn)">— Mahsulot narxi o‘zgardi: sahifa keshi tozalandi (purge). Object cache’dagi tegishli kalitlar ham yangilanadi —</td>'; tb.appendChild(tr); };
+    q('.m12-reset').onclick=reset;
+    [pc,oc,bc].forEach(function(c){ c.onchange=function(){ if(!pc.checked) S.pageWarm=false; if(!oc.checked) S.objWarm=false; }; });
+    reset();
+  })();
+  </script>
+
+  <div class="callout tip"><span class="ct">Kuzatuv</span><p>Page cache yoqilganda <b>birinchi</b> so‘rov baribir MISS: keshni kimdir «isitishi» kerak. Shuning uchun kesh plaginlarida <b>preload</b> (oldindan isitish) funksiyasi bor — sayt xaritasi bo‘yicha barcha sahifalarni o‘zi bir marta ochib chiqadi.</p></div>
+
+  <h3>Page cache: sahifani bir marta pishirib, ko‘p marta suzish</h3>
+  <p>Page cache yoqilganda WordPress <code>wp-config.php</code> faylida <code>define( 'WP_CACHE', true );</code> qatori paydo bo‘ladi va <code>wp-content/advanced-cache.php</code> «drop-in» fayli yaratiladi. WordPress yuklanishining eng boshida bu fayl tekshiradi: shu URL uchun tayyor HTML bormi? Bo‘lsa — darhol qaytaradi, plaginlar, mavzu va SQL’gacha yetib bormaydi.</p>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--ok)">✓ Keshlansa bo‘ladi</h4><ul><li>Bosh sahifa, maqolalar, kategoriya arxivlari</li><li>Mahsulot kartochkalari (narx o‘zgarsa — purge)</li><li>«Biz haqimizda», «Aloqa» kabi sahifalar</li></ul></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--bad)">✗ Keshlanmasligi kerak</h4><ul><li>Login qilgan foydalanuvchi sahifalari, <code>/wp-admin/</code></li><li>Savat (<code>/cart/</code>), to‘lov (<code>/checkout/</code>), «Mening hisobim»</li><li>POST so‘rovlar (forma yuborish), shaxsiy ma’lumotli sahifalar</li></ul></div>
+  </div>
+  <div class="callout warn"><span class="ct">Xavfli xato</span><p>Agar savat sahifasi keshlanib qolsa, bir xaridorning savati boshqasiga ko‘rinib qolishi mumkin. Yaxshi kesh plaginlari WooCommerce sahifalarini va <code>wordpress_logged_in_…</code>, <code>woocommerce_items_in_cart</code> cookie’lari bor so‘rovlarni avtomatik istisno qiladi — lekin sozlamalarni albatta tekshiring.</p></div>
+
+  <h3>Object cache va transient’lar: SQL’ni tejash</h3>
+  <p>WordPress ichida <code>WP_Object_Cache</code> klassi bor. Sukut bo‘yicha u <b>faqat bitta so‘rov davomida</b> yashaydi (persistent emas): sahifa tayyor bo‘lgach, xotira tozalanadi. Redis yoki Memcached bilan <code>object-cache.php</code> drop-in o‘rnatilsa, kesh so‘rovlar orasida saqlanadi. Dasturchi uchun eng qulay vosita — <b>Transients API</b>: «bu natijani 1 soatga eslab qol».</p>
+  <pre class="code"><span class="code-cap">functions.php — eng ko‘p o‘qilgan 5 ta maqola, 1 soatlik kesh bilan</span><span class="tk">function</span> <span class="tb">uzs_top_maqolalar</span>() {
+    $top = <span class="tb">get_transient</span>( <span class="ts">'uzs_top5'</span> );          <span class="tc">// 1) keshdan so‘raymiz</span>
+    <span class="tk">if</span> ( <span class="tk">false</span> === $top ) {                          <span class="tc">// 2) MISS — hisoblaymiz</span>
+        $q = <span class="tk">new</span> <span class="tb">WP_Query</span>( <span class="tk">array</span>(
+            <span class="ts">'posts_per_page'</span> =&gt; <span class="tn">5</span>,
+            <span class="ts">'meta_key'</span>       =&gt; <span class="ts">'korishlar'</span>,
+            <span class="ts">'orderby'</span>        =&gt; <span class="ts">'meta_value_num'</span>,
+            <span class="ts">'no_found_rows'</span>  =&gt; <span class="tk">true</span>,             <span class="tc">// sahifalash kerak emas — 1 ta SQL kam</span>
+        ) );
+        $top = <span class="tb">wp_list_pluck</span>( $q-&gt;posts, <span class="ts">'ID'</span> );
+        <span class="tb">set_transient</span>( <span class="ts">'uzs_top5'</span>, $top, HOUR_IN_SECONDS ); <span class="tc">// 3) saqlaymiz</span>
+    }
+    <span class="tk">return</span> $top;
+}
+<span class="tc">// Maqola saqlanganda eski natijani o‘chiramiz (invalidation):</span>
+<span class="tb">add_action</span>( <span class="ts">'save_post'</span>, <span class="tk">function</span>() { <span class="tb">delete_transient</span>( <span class="ts">'uzs_top5'</span> ); } );</pre>
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p>Persistent object cache bo‘lmasa, transient’lar <code>wp_options</code> jadvalida saqlanadi (<code>_transient_uzs_top5</code> va <code>_transient_timeout_uzs_top5</code> qatorlari). Redis ulanganda esa ular to‘g‘ridan-to‘g‘ri xotiraga yoziladi — kod o‘zgarmaydi. Bu «API orqali ishlash»ning go‘zalligi.</p></div>
+
+  <h3>Browser cache: fayllarni foydalanuvchining o‘zida saqlash</h3>
+  <p>Logotip, <code>style.css</code> va shriftlar haftalab o‘zgarmaydi. Server ularni yuborishda brauzerga «buni 1 yil saqlab qo‘y» deb aytadi. Apache’da bu <code>.htaccess</code> orqali, Nginx’da <code>expires</code> direktivasi orqali qilinadi:</p>
+  <pre class="code"><span class="code-cap">.htaccess — mod_expires va mod_headers</span>&lt;IfModule mod_expires.c&gt;
+  ExpiresActive On
+  ExpiresByType image/webp              <span class="ts">"access plus 1 year"</span>
+  ExpiresByType image/jpeg              <span class="ts">"access plus 1 year"</span>
+  ExpiresByType font/woff2              <span class="ts">"access plus 1 year"</span>
+  ExpiresByType text/css                <span class="ts">"access plus 1 month"</span>
+  ExpiresByType application/javascript  <span class="ts">"access plus 1 month"</span>
+&lt;/IfModule&gt;
+&lt;IfModule mod_headers.c&gt;
+  &lt;FilesMatch <span class="ts">"\.(css|js|webp|jpg|woff2)$"</span>&gt;
+    Header set Cache-Control <span class="ts">"public, max-age=2592000"</span>
+  &lt;/FilesMatch&gt;
+&lt;/IfModule&gt;</pre>
+  <p>«Fayl o‘zgarsa-chi?» degan savol tug‘iladi. WordPress buni <b>versiya parametri</b> bilan hal qiladi: <code>wp_enqueue_style( 'uzs', get_stylesheet_uri(), array(), '1.4.2' )</code> → <code>style.css?ver=1.4.2</code>. Versiya o‘zgarsa, URL o‘zgaradi va brauzer yangi faylni yuklaydi (cache busting).</p>
+
+  <div class="table-wrap"><div class="cap">12.2-jadval. Muhim HTTP kesh sarlavhalari</div>
+  <table><thead><tr><th>Sarlavha</th><th>Misol</th><th>Ma’nosi</th></tr></thead><tbody>
+    <tr><td><code>Cache-Control</code></td><td><code>public, max-age=31536000</code></td><td>1 yil (soniyada) saqlash mumkin, oraliq keshlar (CDN) ham saqlay oladi</td></tr>
+    <tr><td><code>Cache-Control</code></td><td><code>no-store</code></td><td>Umuman saqlamang (to‘lov, kabinet sahifalari)</td></tr>
+    <tr><td><code>ETag</code></td><td><code>"5f1a-62b"</code></td><td>Fayl «barmoq izi»; brauzer qayta so‘rasa, o‘zgarmagan bo‘lsa server <b>304 Not Modified</b> beradi</td></tr>
+    <tr><td><code>Expires</code></td><td><code>Thu, 01 Jan 2027 00:00:00 GMT</code></td><td>Eskiroq usul: aniq muddat sanasi</td></tr>
+    <tr><td><code>X-Cache</code> / <code>CF-Cache-Status</code></td><td><code>HIT</code></td><td>Nostandart, lekin keng tarqalgan: CDN yoki proxy keshdan berganini bildiradi</td></tr>
+  </tbody></table></div>
+
+  <h3>Hit ratio’ni o‘zingiz hisoblang</h3>
+  <p>Kesh samaradorligining asosiy ko‘rsatkichi — <b>hit ratio</b>. Server jurnalidan HIT va MISS qatorlarini sanab hisoblaymiz.</p>
+  <div class="w-py" data-title="Kesh hit ratio kalkulyatori" data-desc="Birinchi qatorda so‘rovlar soni N, keyingi N qatorda HIT yoki MISS. Natija: «Hit ratio: X.X%» (bir xona aniqlikda). Qo‘shimcha: 80% va undan yuqori bo‘lsa «Yaxshi», aks holda «Keshni sozlang»." data-stdin="5\nHIT\nMISS\nHIT\nHIT\nHIT">
+  <script type="text/plain" class="kod">
+n = int(input())
+hit = 0
+for _ in range(n):
+    holat = input().strip().upper()
+    # HIT bo‘lsa sanang
+
+# natijani chiqaring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"5\nHIT\nMISS\nHIT\nHIT\nHIT","out":"Hit ratio: 80.0%\nYaxshi","nom":"4/5 = 80%"},{"in":"4\nMISS\nMISS\nHIT\nMISS","out":"Hit ratio: 25.0%\nKeshni sozlang","nom":"1/4"},{"in":"3\nhit\nHit\nmiss","out":"Hit ratio: 66.7%\nKeshni sozlang","nom":"kichik harflar"},{"in":"2\nHIT\nHIT","out":"Hit ratio: 100.0%\nYaxshi"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+hit = 0
+for _ in range(n):
+    holat = input().strip().upper()
+    if holat == "HIT":
+        hit += 1
+foiz = hit * 100 / n
+print(f"Hit ratio: {foiz:.1f}%")
+if foiz >= 80:
+    print("Yaxshi")
+else:
+    print("Keshni sozlang")
+  </script></div>
+
+  <div class="w-tf" data-title="Tez tekshiruv: 12.1-mavzu"><script type="application/json">
+  [{"s":"Page cache yoqilgan saytda login qilgan administrator ham odatda keshdagi sahifani ko‘radi.","a":false,"e":"Login qilgan foydalanuvchilar (admin paneli, tahrir tugmalari bor) odatda keshdan chetlatiladi — aks holda admin paneli mehmonlarga ko‘rinib qolishi mumkin."},
+   {"s":"Redis va Memcached — object cache uchun ishlatiladigan xotiradagi ma’lumotlar omborlari.","a":true,"e":"Ular kalit-qiymat juftliklarini operativ xotirada saqlaydi va WordPress’ga <code>object-cache.php</code> drop-in orqali ulanadi."},
+   {"s":"Transient’lar faqat Redis o‘rnatilgan serverda ishlaydi.","a":false,"e":"Persistent object cache bo‘lmasa, transient’lar <code>wp_options</code> jadvaliga yoziladi. API bir xil."},
+   {"s":"<code>style.css?ver=1.4.3</code> — brauzer keshini «aldab», yangi faylni yuklatishning usuli.","a":true,"e":"URL o‘zgargani uchun brauzer uni yangi resurs deb qabul qiladi (cache busting)."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yuklanishni optimallashtirish" data-sub="12.2-mavzu">
+  <h2>Yuklanish vaqtini optimallashtirish (image optimization, minify)</h2>
+  <p class="lead-p">Kesh serverni tezlashtiradi, lekin foydalanuvchi baribir sahifaning barcha fayllarini yuklab olishi kerak. Tipik WordPress sahifasida eng og‘ir qism — <b>rasmlar</b>, ikkinchi o‘rinda — plaginlar qo‘shgan <b>CSS va JavaScript</b>. Mobil internetda har bir megabayt soniyalarga aylanadi.</p>
+
+  <div class="grid c3">
+    <div class="feature"><div class="ic">:ik-rasm:</div><h4>Rasmlar</h4><p>To‘g‘ri format (WebP/AVIF), to‘g‘ri o‘lcham (srcset), siqish, lazy loading.</p></div>
+    <div class="feature"><div class="ic">:ik-kod:</div><h4>CSS / JS</h4><p>Minify, keraksiz plaginlarni o‘chirish, JS ni <code>defer</code> qilish, kritik CSS.</p></div>
+    <div class="feature"><div class="ic">:ik-quti:</div><h4>Uzatish</h4><p>gzip / Brotli siqish, HTTP/2–HTTP/3, kesh sarlavhalari, CDN.</p></div>
+  </div>
+
+  <h3>Core Web Vitals — Google nimani o‘lchaydi?</h3>
+  <div class="table-wrap"><div class="cap">12.3-jadval. Core Web Vitals va «yaxshi» chegaralari</div>
+  <table><thead><tr><th>Ko‘rsatkich</th><th>Nimani o‘lchaydi</th><th>Yaxshi</th><th>Yomon</th><th>Ko‘p uchraydigan sabab</th></tr></thead><tbody>
+    <tr><td><b>LCP</b> (Largest Contentful Paint)</td><td>Ekrandagi eng katta element (banner, sarlavha) chiqqan vaqt</td><td>≤ 2,5 s</td><td>&gt; 4 s</td><td>Og‘ir hero-rasm, sekin TTFB, render’ni to‘suvchi CSS/JS</td></tr>
+    <tr><td><b>INP</b> (Interaction to Next Paint)</td><td>Bosish/tegishdan keyin sahifa qancha tez javob beradi</td><td>≤ 200 ms</td><td>&gt; 500 ms</td><td>Og‘ir JavaScript, ko‘p plagin skriptlari</td></tr>
+    <tr><td><b>CLS</b> (Cumulative Layout Shift)</td><td>Yuklanish paytida kontent qancha «sakraydi»</td><td>≤ 0,1</td><td>&gt; 0,25</td><td>O‘lchami ko‘rsatilmagan rasm, kech chiqadigan reklama</td></tr>
+  </tbody></table></div>
+  <div class="callout note"><span class="ct">Eslatma</span><p>INP 2024-yil mart oyida avvalgi FID (First Input Delay) ko‘rsatkichi o‘rnini egalladi. Ko‘rsatkichlarni Chrome’dagi <b>Lighthouse</b> (DevTools → Lighthouse), <b>PageSpeed Insights</b> va Search Console’dagi «Core Web Vitals» hisobotida ko‘rasiz.</p></div>
+
+  <h3>WordPress rasmlar bilan nima qiladi?</h3>
+  <p>Media kutubxonasiga bitta rasm yuklasangiz, WordPress uning bir nechta nusxasini yaratadi: <code>thumbnail</code> (150×150), <code>medium</code> (300), <code>medium_large</code> (768), <code>large</code> (1024) va katta ekranlar uchun yana ikki o‘lcham. Mavzu <code>the_post_thumbnail()</code> chaqirganda WordPress <code>&lt;img&gt;</code> tegiga avtomatik <code>srcset</code> va <code>sizes</code> qo‘shadi — telefon kichik nusxani, monitor kattasini oladi. 5.5-versiyadan boshlab rasmlarga <code>loading="lazy"</code> ham avtomatik qo‘shiladi, 5.8 dan WebP, 6.5 dan AVIF yuklash qo‘llab-quvvatlanadi.</p>
+  <pre class="code"><span class="code-cap">WordPress chiqargan rasm (soddalashtirilgan)</span>&lt;img src=<span class="ts">"/uploads/2026/11/iphone-1024x683.webp"</span>
+     srcset=<span class="ts">"/uploads/2026/11/iphone-300x200.webp 300w,
+             /uploads/2026/11/iphone-768x512.webp 768w,
+             /uploads/2026/11/iphone-1024x683.webp 1024w"</span>
+     sizes=<span class="ts">"(max-width: 768px) 100vw, 1024px"</span>
+     width=<span class="ts">"1024"</span> height=<span class="ts">"683"</span>        <span class="tc">&lt;!-- CLS’ga qarshi: joy oldindan ajratiladi --&gt;</span>
+     loading=<span class="ts">"lazy"</span> decoding=<span class="ts">"async"</span> alt=<span class="ts">"iPhone 15, qora rang"</span>&gt;</pre>
+  <div class="callout warn"><span class="ct">Diqqat</span><p>Birinchi ekrandagi asosiy banner (LCP elementi) <b>lazy bo‘lmasligi</b> kerak — aks holda u kech yuklanadi va LCP yomonlashadi. Yangi WordPress versiyalari birinchi katta rasmga <code>fetchpriority="high"</code> qo‘yib, lazy’ni olib tashlashga harakat qiladi; maxsus mavzularda buni o‘zingiz tekshiring.</p></div>
+
+  <h3>Laboratoriya: sahifa og‘irligi va LCP</h3>
+  <p>Do‘konning bosh sahifasi: hero-banner, 6 ta mahsulot rasmi (pastroqda), mavzu va plaginlar CSS/JS fayllari. Optimallashtirish usullarini birma-bir yoqing va <b>bayt</b>, <b>so‘rovlar</b> va <b>taxminiy LCP</b> qanday o‘zgarishini kuzating. Tarmoq turini ham almashtiring: Andijondagi talaba 4G’da, qishloqdagi mijoz 3G’da bo‘lishi mumkin.</p>
+
+  <div class="card" id="m12-yuk">
+    <style>
+      #m12-yuk .m12-tg{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+      #m12-yuk .m12-tg label{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface-2);cursor:pointer;font-size:.86rem;font-weight:600}
+      #m12-yuk .m12-tg input{accent-color:var(--accent)}
+      #m12-yuk select{padding:6px 10px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);font-weight:600}
+      #m12-yuk .m12-wf{border:1px solid var(--line);border-radius:12px;padding:8px;font:12px var(--f-mono)}
+      #m12-yuk .m12-r{display:grid;grid-template-columns:150px 70px 1fr;gap:8px;align-items:center;padding:2px 0}
+      @media (max-width:640px){#m12-yuk .m12-r{grid-template-columns:110px 60px 1fr}}
+      #m12-yuk .m12-r .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      #m12-yuk .m12-r .b{height:12px;border-radius:6px;min-width:2px;transition:width .4s,margin-left .4s}
+      #m12-yuk .m12-r.off{opacity:.35}
+      #m12-yuk .m12-sum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+      @media (max-width:640px){#m12-yuk .m12-sum{grid-template-columns:1fr 1fr}}
+      #m12-yuk .m12-sum div{background:var(--surface-2);border-radius:12px;padding:8px 10px}
+      #m12-yuk .m12-sum b{display:block;font:700 1.2rem var(--f-mono)}
+      #m12-yuk .g{color:var(--ok)}#m12-yuk .o{color:var(--warn)}#m12-yuk .p{color:var(--bad)}
+      #m12-yuk .m12-msg{margin-top:10px;padding:8px 12px;border-radius:10px;background:var(--surface-2);font-size:.92rem}
+    </style>
+    <h4 style="margin-top:0">:ik-grafik: Sahifa og‘irligi laboratoriyasi</h4>
+    <div class="row"><label>Tarmoq: <select class="m12-net"><option value="3g">Sekin 3G</option><option value="4g" selected>4G (mobil)</option><option value="wifi">Wi-Fi</option></select></label></div>
+    <div class="m12-tg">
+      <label><input type="checkbox" data-o="img"> Rasm: WebP + to‘g‘ri o‘lcham</label>
+      <label><input type="checkbox" data-o="lazy"> Lazy loading (pastdagi rasmlar)</label>
+      <label><input type="checkbox" data-o="min"> CSS/JS minify</label>
+      <label><input type="checkbox" data-o="gz"> gzip / Brotli</label>
+      <label><input type="checkbox" data-o="defer"> JS defer</label>
+      <label><input type="checkbox" data-o="plug"> Keraksiz slayder plaginini o‘chirish</label>
+    </div>
+    <div class="m12-wf"></div>
+    <div class="m12-sum">
+      <div><small>Dastlabki yuklanish</small><b class="m12-kb">—</b></div>
+      <div><small>So‘rovlar</small><b class="m12-rq">—</b></div>
+      <div><small>Render’ni to‘sadi</small><b class="m12-bl">—</b></div>
+      <div><small>Taxminiy LCP</small><b class="m12-lcp">—</b></div>
+    </div>
+    <div class="m12-msg">Maqsad: 4G’da LCP ≤ 2,5 s va sekin 3G’da LCP ≤ 4 s ga erishing.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m12-yuk'); if(!w) return;
+    var R=[
+      {n:'index.html',t:'html',kb:62},
+      {n:'theme/style.css',t:'css',kb:160,blk:1},
+      {n:'plugins/slider.css',t:'css',kb:48,blk:1,pl:1},
+      {n:'plugins/forms.css',t:'css',kb:40,blk:1},
+      {n:'jquery.min.js',t:'js',kb:88,blk:1,mn:1},
+      {n:'theme/main.js',t:'js',kb:140,blk:1},
+      {n:'plugins/slider.js',t:'js',kb:112,blk:1,pl:1},
+      {n:'hero-banner.jpg',t:'hero',kb:2400},
+      {n:'shrift.woff2',t:'font',kb:42},
+      {n:'mahsulot-1.jpg',t:'img',kb:620},{n:'mahsulot-2.jpg',t:'img',kb:580},{n:'mahsulot-3.jpg',t:'img',kb:640},
+      {n:'mahsulot-4.jpg',t:'img',kb:600},{n:'mahsulot-5.jpg',t:'img',kb:590},{n:'mahsulot-6.jpg',t:'img',kb:610}
+    ];
+    var NET={'3g':{bw:200,rtt:300},'4g':{bw:1250,rtt:80},'wifi':{bw:3750,rtt:30}};
+    var col={html:'#64748B',css:'#3858E9',js:'#EA580C',hero:'#DB2777',img:'#A855F7',font:'#059669'};
+    var ok4=false, ok3=false;
+    function on(k){ return w.querySelector('input[data-o="'+k+'"]').checked; }
+    function calc(netKey){
+      var net=NET[netKey], list=[], tot=0, req=0, blk=0, gall=0, hero=0, html=0;
+      R.forEach(function(r){
+        var kb=r.kb, skip=false, lazy=false;
+        if(r.pl && on('plug')) skip=true;
+        if((r.t==='css'||r.t==='js') && on('min') && !r.mn) kb=Math.round(kb*0.7);
+        if((r.t==='css'||r.t==='js'||r.t==='html') && on('gz')) kb=Math.round(kb*0.3);
+        if(r.t==='hero' && on('img')) kb=netKey==='wifi'?240:180;
+        if(r.t==='img' && on('img')) kb=Math.round(kb*0.18);
+        if(r.t==='img' && on('lazy')) lazy=true;
+        var isBlk = r.blk && !(r.t==='js' && on('defer'));
+        list.push({r:r,kb:kb,skip:skip,lazy:lazy,blk:isBlk});
+        if(skip||lazy) return;
+        tot+=kb; req++;
+        if(isBlk) blk+=kb;
+        if(r.t==='hero') hero=kb; if(r.t==='img') gall+=kb; if(r.t==='html') html=kb;
+      });
+      var lcp=(net.rtt*3 + (html+blk+hero+gall*0.5)/net.bw*1000)/1000;
+      return {list:list,tot:tot,req:req,blk:blk,lcp:lcp};
+    }
+    function draw(){
+      var nk=w.querySelector('.m12-net').value, c=calc(nk), max=0;
+      c.list.forEach(function(x){ if(x.kb>max) max=x.kb; });
+      w.querySelector('.m12-wf').innerHTML=c.list.map(function(x){
+        var lab=x.skip?'o‘chirildi':x.lazy?'lazy':x.kb+' KB';
+        return '<div class="m12-r'+(x.skip||x.lazy?' off':'')+'"><span class="nm">'+x.r.n+(x.blk&&!x.skip?' •':'')+'</span><span>'+lab+'</span><span><span class="b" style="display:block;width:'+Math.max(1,x.kb*100/max)+'%;background:'+col[x.r.t]+'"></span></span></div>';
+      }).join('');
+      w.querySelector('.m12-kb').textContent=c.tot>=1024?(c.tot/1024).toFixed(2)+' MB':c.tot+' KB';
+      w.querySelector('.m12-rq').textContent=c.req;
+      w.querySelector('.m12-bl').textContent=c.blk+' KB';
+      var l=w.querySelector('.m12-lcp'); l.textContent=c.lcp.toFixed(2)+' s';
+      l.className='m12-lcp '+(c.lcp<=2.5?'g':c.lcp<=4?'o':'p');
+      var l4=calc('4g').lcp, l3=calc('3g').lcp;
+      if(l4<=2.5) ok4=true; if(l3<=4) ok3=true;
+      var m=w.querySelector('.m12-msg');
+      m.innerHTML=(ok4?'✓':'○')+' 4G’da LCP ≤ 2,5 s (hozir '+l4.toFixed(2)+' s) &nbsp; '+(ok3?'✓':'○')+' Sekin 3G’da LCP ≤ 4 s (hozir '+l3.toFixed(2)+' s)'+(ok4&&ok3?'<br><b>Zo‘r! Qaysi usul eng katta yutuq berganini daftaringizga yozing.</b>':'<br><small>• belgisi — render’ni to‘suvchi fayl (u yuklanmaguncha sahifa chizilmaydi).</small>');
+    }
+    w.querySelectorAll('input,select').forEach(function(e){ e.addEventListener('change',draw); });
+    draw();
+  })();
+  </script>
+  <div class="callout tip"><span class="ct">Xulosa chiqaring</span><p>Simulyatorda eng katta yutuqni deyarli har doim <b>rasmlar</b> beradi. Minify 20–30% tejaydi, siqish (gzip/Brotli) esa matnli fayllarni bir necha barobar kichraytiradi. <code>defer</code> bayt kamaytirmaydi, lekin sahifaning <b>birinchi chizilishi</b>ni tezlashtiradi.</p></div>
+
+  <h3>Minify: kodni «quritish»</h3>
+  <p>Dasturchi uchun chiroyli formatlangan kod brauzerga kerak emas. Minify quyidagilarni olib tashlaydi: izohlar, qator ko‘chirishlar, ortiqcha bo‘sh joylar, oxirgi <code>;</code>. JS minifikatorlar o‘zgaruvchi nomlarini ham qisqartiradi.</p>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">Oldin (~120 bayt)</h4><pre class="code">/* Mahsulot kartochkasi */
+.product-card {
+    padding : 16px ;
+    border-radius : 12px ;
+    color : #141A2E ;
+}</pre></div>
+    <div class="card"><h4 style="margin-top:0">Keyin (~60 bayt)</h4><pre class="code">.product-card{padding:16px;border-radius:12px;color:#141A2E}</pre></div>
+  </div>
+  <p>Endi eng sodda CSS minifikatorni o‘zingiz yozing. Haqiqiy vositalar (masalan, W3 Total Cache ichidagi yoki <code>cssnano</code>) ancha murakkab, lekin g‘oya aynan shu.</p>
+  <div class="w-py" data-title="Mini CSS minifikator" data-desc="Bitta qator CSS kiritiladi. 1) /* … */ izohlarni olib tashlang; 2) ketma-ket bo‘sh joylarni bitta qiling; 3) { } : ; , belgilari atrofidagi bo‘sh joylarni olib tashlang; 4) «;}» ni «}» ga almashtiring; 5) bosh va oxiridagi bo‘sh joylarni olib tashlang. Maslahat: re.sub." data-stdin="/* karta */ .card { padding : 16px ; color : red ; }">
+  <script type="text/plain" class="kod">
+import re
+css = input()
+# 1) izohlar: re.sub(r"/\*.*?\*/", "", css)
+
+print(css)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"/* karta */ .card { padding : 16px ; color : red ; }","out":".card{padding:16px;color:red}","nom":"izoh + bo‘sh joylar"},{"in":"h1 , h2 { margin : 0 }","out":"h1,h2{margin:0}","nom":"vergul"},{"in":"a{color:blue;}   /* havola */   p { line-height : 1.6 ; }","out":"a{color:blue}p{line-height:1.6}","nom":"ikki qoida"},{"in":".btn   {   font-family :  Inter ,  sans-serif ; }","out":".btn{font-family:Inter,sans-serif}","nom":"ketma-ket bo‘sh joylar"}]</script>
+  <script type="text/plain" class="yechim">
+import re
+css = input()
+css = re.sub(r"/\*.*?\*/", "", css)
+css = re.sub(r"\s+", " ", css)
+css = re.sub(r"\s*([{}:;,])\s*", r"\1", css)
+css = css.replace(";}", "}")
+print(css.strip())
+  </script></div>
+
+  <div class="table-wrap"><div class="cap">12.4-jadval. WordPress’da yuklanishni optimallashtirish vositalari (misollar)</div>
+  <table><thead><tr><th>Vazifa</th><th>Plagin / vosita</th><th>Izoh</th></tr></thead><tbody>
+    <tr><td>Rasmlarni siqish va WebP/AVIF</td><td>EWWW Image Optimizer, Smush, ShortPixel, Imagify</td><td>Yuklashda avtomatik siqadi; mavjud kutubxonani ham ommaviy siqish mumkin</td></tr>
+    <tr><td>Minify, birlashtirish, defer</td><td>W3 Total Cache, Autoptimize, LiteSpeed Cache, WP Rocket (pullik)</td><td>Har bir o‘zgarishdan keyin sayt ko‘rinishini tekshiring — birlashtirish ba’zan skriptlarni buzadi</td></tr>
+    <tr><td>Keraksiz skriptlarni o‘chirish</td><td>Asset CleanUp, Perfmatters (pullik)</td><td>Masalan, kontakt forma CSS’ini faqat «Aloqa» sahifasida qoldirish</td></tr>
+    <tr><td>Serverda siqish</td><td>Apache <code>mod_deflate</code>/Brotli, Nginx <code>gzip on;</code></td><td>Ko‘p hostinglarda allaqachon yoqilgan bo‘ladi — DevTools’da <code>Content-Encoding</code> ni tekshiring</td></tr>
+  </tbody></table></div>
+
+  <div class="w-match" data-title="Muammo → yechim"><script type="application/json">
+  [["Hero-banner 2,4 MB JPEG","WebP/AVIF ga o‘tkazish va to‘g‘ri o‘lcham"],["Sahifa pastidagi 30 ta mahsulot rasmi darhol yuklanadi","loading=\"lazy\""],["Rasm yuklanganda matn pastga «sakraydi» (CLS)","&lt;img&gt; ga width va height berish"],["&lt;head&gt; dagi 5 ta JS fayl sahifa chizilishini to‘xtatadi","defer atributi"],["style.css izohlar va bo‘sh joylarga to‘la","Minify"],["Server HTML’ni siqmasdan yuboradi","gzip yoki Brotli"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="CDN integratsiyasi" data-sub="12.3-mavzu">
+  <h2>CDN integratsiyasi</h2>
+  <p class="lead-p">Saytingiz Frankfurtdagi serverda. Andijondagi xaridor uchun har bir so‘rov minglab kilometr yo‘l bosib, qaytib keladi. Yorug‘lik tezligini tezlashtira olmaymiz, lekin fayllarni foydalanuvchiga <b>yaqinroq</b> joylashtira olamiz — CDN aynan shuni qiladi.</p>
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>CDN (Content Delivery Network — kontent yetkazish tarmog‘i)</strong> — turli shahar va mamlakatlardagi <b>edge</b> serverlar (PoP — Point of Presence) to‘plami. Foydalanuvchi so‘rovi eng yaqin edge serverga boradi; fayl u yerda keshlangan bo‘lsa (HIT) — darhol qaytadi, bo‘lmasa (MISS) edge uni asl serverdan (<b>origin</b>) olib, keyingilar uchun saqlab qo‘yadi.</p></div>
+
+  <h3>Simulyator: Andijondan Frankfurtgacha</h3>
+  <p>Shaharni tanlang va «So‘rov yuborish»ni bosing. CDN o‘chiq bo‘lsa, so‘rov to‘g‘ri origin’ga boradi. CDN yoqilsa — eng yaqin PoP’ga. Hit ratio slayderi CDN keshida fayllarning qancha qismi topilishini belgilaydi. Kechikish (RTT) qiymatlari <b>o‘quv maqsadida taxminiy</b> olingan.</p>
+  <div class="card" id="m12-cdn">
+    <style>
+      #m12-cdn svg{width:100%;height:auto;background:var(--surface-2);border-radius:14px}
+      #m12-cdn .m12-c{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+      #m12-cdn .m12-c button{padding:6px 10px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);cursor:pointer;font-weight:600;font-size:.85rem}
+      #m12-cdn .m12-c button.on{border-color:var(--accent);background:rgba(var(--accent-rgb),.14)}
+      #m12-cdn .m12-out{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--surface-2);font:13px/1.6 var(--f-mono);white-space:pre-wrap}
+      #m12-cdn .m12-ln{stroke-dasharray:6 5;animation:m12dash 1s linear infinite}
+      @keyframes m12dash{to{stroke-dashoffset:-22}}
+    </style>
+    <h4 style="margin-top:0">:ik-globus: CDN simulyatori</h4>
+    <svg viewBox="0 0 640 260" aria-label="CDN xaritasi">
+      <g font-family="Inter, sans-serif" font-size="12">
+        <path d="M20 200 C120 150 200 170 260 120 S420 60 620 90" stroke="var(--line-2)" fill="none"/>
+        <g class="m12-lines"></g>
+        <g class="m12-nodes"></g>
+      </g>
+    </svg>
+    <div class="m12-c m12-city"></div>
+    <div class="row">
+      <label style="display:flex;align-items:center;gap:6px;font-weight:600"><input type="checkbox" class="m12-on" style="accent-color:var(--accent)"> CDN yoqilgan</label>
+      <label style="display:flex;align-items:center;gap:6px">Hit ratio: <input type="range" class="m12-hr" min="0" max="100" value="90"> <b class="m12-hrv">90%</b></label>
+      <button class="btn sm primary m12-go" type="button">▶ So‘rov yuborish</button>
+    </div>
+    <div class="m12-out">Shaharni tanlang.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m12-cdn'); if(!w) return;
+    var C={nyu:{n:'Nyu-York',x:60,y:150,o:95,e:6,pop:'nyc'},fra:{n:'Frankfurt',x:250,y:110,o:4,e:3,pop:'fra'},mos:{n:'Moskva',x:350,y:80,o:45,e:5,pop:'mow'},tas:{n:'Toshkent',x:500,y:150,o:105,e:8,pop:'tas'},and:{n:'Andijon',x:575,y:135,o:115,e:14,pop:'tas'},sam:{n:'Samarqand',x:465,y:175,o:110,e:12,pop:'tas'}};
+    var P={nyc:{x:80,y:185,n:'PoP NY'},fra:{x:250,y:150,n:'PoP Frankfurt'},mow:{x:370,y:120,n:'PoP Moskva'},tas:{x:520,y:195,n:'Yaqin PoP (misol)'}};
+    var O={x:230,y:60};
+    var cur='and';
+    var nodes=w.querySelector('.m12-nodes'), lines=w.querySelector('.m12-lines');
+    var s='<rect x="'+(O.x-55)+'" y="'+(O.y-22)+'" width="110" height="30" rx="8" fill="#FEF2F2" stroke="#DC2626"/><text x="'+O.x+'" y="'+(O.y-3)+'" text-anchor="middle" fill="#141A2E" font-weight="700">Origin (hosting)</text>';
+    Object.keys(P).forEach(function(k){ var p=P[k]; s+='<rect x="'+(p.x-8)+'" y="'+(p.y-8)+'" width="16" height="16" rx="4" fill="#EA580C"/><text x="'+p.x+'" y="'+(p.y+22)+'" text-anchor="middle" fill="var(--text-2)">'+p.n+'</text>'; });
+    Object.keys(C).forEach(function(k){ var c=C[k]; s+='<circle cx="'+c.x+'" cy="'+c.y+'" r="7" fill="#3858E9"/><text x="'+c.x+'" y="'+(c.y-12)+'" text-anchor="middle" fill="var(--text)" font-weight="600">'+c.n+'</text>'; });
+    nodes.innerHTML=s;
+    var cb=w.querySelector('.m12-city');
+    Object.keys(C).forEach(function(k){ var b=document.createElement('button'); b.type='button'; b.textContent=C[k].n; b.dataset.k=k; if(k===cur) b.className='on'; b.onclick=function(){ cur=k; [].forEach.call(cb.children,function(x){x.classList.toggle('on',x.dataset.k===k);}); }; cb.appendChild(b); });
+    var hr=w.querySelector('.m12-hr'); hr.oninput=function(){ w.querySelector('.m12-hrv').textContent=hr.value+'%'; };
+    w.querySelector('.m12-go').onclick=function(){
+      var c=C[cur], on=w.querySelector('.m12-on').checked, h=hr.value/100, trips=6, out='', ln='';
+      if(!on){
+        var t=c.o*trips+150;
+        ln='<line class="m12-ln" x1="'+c.x+'" y1="'+c.y+'" x2="'+O.x+'" y2="'+O.y+'" stroke="#DC2626" stroke-width="3"/>';
+        out=c.n+' → Origin (CDN yo‘q)\nRTT ≈ '+c.o+' ms × '+trips+' marta (DNS, TCP, TLS, HTML, CSS, rasm…)\n+ server ishlovi ≈ 150 ms\nTaxminiy yuklanish: '+t+' ms';
+      } else {
+        var p=P[c.pop], eo=Math.max(4,c.o-c.e);
+        var hitT=c.e*trips+20, missT=c.e*trips+eo*2+150, t=Math.round(h*hitT+(1-h)*missT);
+        ln='<line class="m12-ln" x1="'+c.x+'" y1="'+c.y+'" x2="'+p.x+'" y2="'+p.y+'" stroke="#059669" stroke-width="3"/>';
+        if(h<1) ln+='<line class="m12-ln" x1="'+p.x+'" y1="'+p.y+'" x2="'+O.x+'" y2="'+O.y+'" stroke="#EA580C" stroke-width="1.5" opacity="'+(0.3+0.7*(1-h))+'"/>';
+        out=c.n+' → '+p.n+' (CDN)\nHIT: RTT ≈ '+c.e+' ms × '+trips+' + 20 ms = '+hitT+' ms\nMISS: edge origin’ga boradi = '+missT+' ms\nHit ratio '+Math.round(h*100)+'% bo‘lganda o‘rtacha ≈ '+t+' ms\nCDN’siz: '+(c.o*trips+150)+' ms → tejash ≈ '+Math.max(0,Math.round(100-t*100/(c.o*trips+150)))+'%';
+      }
+      lines.innerHTML=ln; w.querySelector('.m12-out').textContent=out;
+    };
+  })();
+  </script>
+  <div class="callout tip"><span class="ct">Kuzatuv</span><p>Frankfurtdagi foydalanuvchi uchun CDN deyarli foyda bermaydi — u allaqachon origin yonida. Andijon va Nyu-York uchun esa farq katta. Hit ratio’ni 0% ga tushiring: CDN hatto sekinlashtirishi mumkin (ortiqcha bo‘g‘in). Demak, CDN’ning qiymati — <b>yaxshi keshlashda</b>.</p></div>
+
+  <h3>WordPress saytini CDN’ga ulashning ikki yo‘li</h3>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">1. Reverse proxy (DNS orqali)</h4><p>Domen NS yozuvlari CDN provayderiga (masalan, Cloudflare) yo‘naltiriladi. <b>Butun trafik</b> CDN orqali o‘tadi: statik fayllar keshlanadi, qo‘shimcha ravishda DDoS himoyasi, bepul SSL, Brotli beriladi. WordPress’da kod o‘zgarmaydi; kerak bo‘lsa, rasmiy plagin orqali kesh tozalash avtomatlashtiriladi.</p></div>
+    <div class="card"><h4 style="margin-top:0">2. Pull zone (URL qayta yozish)</h4><p>CDN provayderida (masalan, BunnyCDN, Amazon CloudFront) <code>cdn.uzbekshop.uz</code> kabi zona ochiladi, origin sifatida saytingiz ko‘rsatiladi. Kesh plagini (W3 Total Cache → CDN, CDN Enabler va h.k.) <code>/wp-content/uploads/</code> va <code>/wp-includes/</code> manzillarini <code>cdn.</code> subdomeniga qayta yozadi.</p></div>
+  </div>
+  <pre class="code"><span class="code-cap">Qayta yozishdan oldin va keyin</span>&lt;img src=<span class="ts">"https://uzbekshop.uz/wp-content/uploads/2026/11/hero.webp"</span>&gt;
+<span class="tc">&lt;!-- CDN plagini yoqilgach: --&gt;</span>
+&lt;img src=<span class="ts">"https://cdn.uzbekshop.uz/wp-content/uploads/2026/11/hero.webp"</span>&gt;</pre>
+  <ol class="steps">
+    <li><div class="st-title">Provayder tanlang</div><p>Auditoriya qayerda? O‘zbekiston va MDH uchun yaqin PoP’lari bor provayderni tanlang (provayderlarning PoP xaritasini saytida tekshiring).</p></li>
+    <li><div class="st-title">Zona yarating</div><p>Pull zone yoki DNS proxy. Origin manzili — saytingiz domeni yoki server IP’si.</p></li>
+    <li><div class="st-title">WordPress’ni ulang</div><p>Kesh plaginining CDN bo‘limiga CDN manzilini (CNAME) kiriting yoki provayderning rasmiy plaginini o‘rnating.</p></li>
+    <li><div class="st-title">Tekshiring</div><p>DevTools → Network: rasm manzili <code>cdn.</code> bilan boshlanadimi, javob sarlavhasida <code>HIT</code> bormi? Sayt HTTPS bo‘lsa, CDN ham HTTPS bo‘lishi shart (aralash kontent xatosi bo‘lmasin).</p></li>
+    <li><div class="st-title">Purge’ni avtomatlashtiring</div><p>Rasm yoki CSS yangilanganda CDN keshini tozalash kerak: versiya parametri (<code>?ver=</code>) yoki plaginning «Purge CDN» funksiyasi.</p></li>
+  </ol>
+
+  <div class="table-wrap"><div class="cap">12.5-jadval. CDN’dan nima keshlanadi?</div>
+  <table><thead><tr><th>Resurs</th><th>CDN keshida</th><th>Sabab</th></tr></thead><tbody>
+    <tr><td>Rasmlar, videolar, shriftlar</td><td>Ha, uzoq muddat</td><td>Kam o‘zgaradi, eng og‘ir</td></tr>
+    <tr><td>CSS, JS (<code>?ver=</code> bilan)</td><td>Ha</td><td>Versiya o‘zgarsa, URL o‘zgaradi</td></tr>
+    <tr><td>Ommaviy HTML sahifalar</td><td>Ixtiyoriy («cache everything» qoidalari bilan)</td><td>Kontent yangilanganda purge kerak</td></tr>
+    <tr><td><code>/wp-admin/</code>, savat, checkout, login</td><td>Yo‘q</td><td>Shaxsiy va o‘zgaruvchan</td></tr>
+  </tbody></table></div>
+
+  <div class="w-trials" data-title="Bashorat qiling, keyin tekshiring"><script type="application/json">
+  [{"t":"CDN va yangi logotip","task":"<p>Siz <code>logo.png</code> faylini xuddi shu nom bilan yangisiga almashtirdingiz. CDN’da fayl 30 kunlik <code>max-age</code> bilan keshlangan.</p>","predict":{"q":"Tashrifchilar nimani ko‘radi?","o":["Darhol yangi logotipni","Kesh muddati tugaguncha yoki purge qilinguncha eski logotipni","Logotip umuman ko‘rinmaydi","Faqat Frankfurtdagilar yangisini"],"a":1},"result":"Ko‘pchilik <b>eski</b> logotipni ko‘radi.","why":"Edge serverlar va brauzerlar faylni muddati tugaguncha qayta so‘ramaydi. Yechim: fayl nomini/versiyasini o‘zgartirish (<code>logo-v2.png</code>, <code>?ver=2</code>) yoki CDN panelidan purge.","more":"Shuning uchun statik fayllarga uzoq kesh + versiya parametri — eng to‘g‘ri juftlik."},
+   {"t":"HTTPS sayt, HTTP CDN","task":"<p>Sayt <code>https://</code> da, CDN manzili esa <code>http://cdn.uzbekshop.uz</code> deb kiritildi.</p>","predict":{"q":"Brauzer nima qiladi?","o":["Hammasi ishlaydi","Rasmlar va CSS bloklanadi (mixed content)","Sayt tezlashadi","CDN avtomatik HTTPS ga o‘tadi"],"a":1},"result":"Konsolda <b>Mixed Content</b> xatolari, CSS/JS yuklanmaydi.","why":"Xavfsiz sahifa ichida xavfsiz bo‘lmagan resurslar zamonaviy brauzerlarda bloklanadi yoki avtomatik HTTPS ga ko‘tariladi va xato beradi.","more":"CDN manzilini har doim <code>https://</code> bilan kiriting."},
+   {"t":"Login qilgan foydalanuvchi","task":"<p>DNS proxy CDN’da «Cache Everything» qoidasi butun saytga qo‘llandi, istisnolarsiz.</p>","predict":{"q":"Qanday xavf bor?","o":["Hech qanday","Admin panel yoki boshqa foydalanuvchining sahifasi keshlanib, begonalarga ko‘rinishi mumkin","Sayt sekinlashadi","SEO yaxshilanadi"],"a":1},"result":"Shaxsiy sahifalar keshlanib qolish xavfi.","why":"Keshlash qoidalariga albatta istisnolar qo‘shiladi: <code>/wp-admin/*</code>, <code>/wp-login.php</code>, savat, checkout va login cookie’lari bor so‘rovlar.","more":"Ko‘p CDN’lar WordPress uchun tayyor qoidalar yoki rasmiy plagin taklif qiladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Bir vaqtda ikkita kesh plagini (W3 Total Cache + WP Super Cache)</td><td>Ziddiyat, oq ekran, eski sahifalar</td><td>Bitta page cache plagini; boshqasini o‘chirib, <code>advanced-cache.php</code> ni tekshiring</td></tr>
+    <tr><td>Savat/checkout sahifalarini keshlash</td><td>Begonaning savati ko‘rinadi, to‘lov buziladi</td><td>WooCommerce sahifalari va login cookie’larini istisno qilish</td></tr>
+    <tr><td>Kontent yangilanganda purge qilmaslik</td><td>Narx o‘zgardi, saytda esa eski narx</td><td>Saqlashda avtomatik purge (plagin sozlamasi) yoki qo‘lda «Empty all caches»</td></tr>
+    <tr><td>Hero-rasmga <code>loading="lazy"</code></td><td>LCP yomonlashadi</td><td>Birinchi ekrandagi rasm lazy emas, <code>fetchpriority="high"</code></td></tr>
+    <tr><td>Rasmlarga <code>width</code>/<code>height</code> yo‘q</td><td>CLS — matn «sakraydi»</td><td>O‘lchamlarni ko‘rsatish yoki CSS <code>aspect-ratio</code></td></tr>
+    <tr><td>JS birlashtirish/minify’dan keyin tekshirmaslik</td><td>Slayder, menyu, savat tugmasi ishlamaydi</td><td>Har o‘zgarishdan keyin asosiy sahifalarni sinash; muammoli faylni istisnoga qo‘shish</td></tr>
+    <tr><td>O‘lchovni faqat login qilgan holda, faqat kompyuterda qilish</td><td>Natija haqiqiy foydalanuvchinikidan farq qiladi</td><td>Inkognito oyna, mobil emulyatsiya, Lighthouse «Mobile» rejimi</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li><b>Page cache</b> — tayyor HTML; <b>object cache</b> — SQL natijalari (Redis/Memcached, transient); <b>browser cache</b> — statik fayllar foydalanuvchida.</li>
+    <li>Kesh = saqlash + <b>invalidation</b> (purge). Shaxsiy sahifalar (savat, kabinet, admin) keshlanmaydi.</li>
+    <li>Eng og‘ir qism — rasmlar: WebP/AVIF, srcset, lazy (hero’dan tashqari), width/height.</li>
+    <li>Minify + gzip/Brotli matnli fayllarni kichraytiradi; <code>defer</code> render’ni tezlashtiradi.</li>
+    <li>Core Web Vitals: LCP ≤ 2,5 s, INP ≤ 200 ms, CLS ≤ 0,1.</li>
+    <li>CDN — fayllarni foydalanuvchiga yaqin edge serverlardan berish; qiymati hit ratio’ga bog‘liq.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-savat:</span><b>Onlayn do‘kon</b>Aksiya kuni page cache va CDN serverni «qulashdan» saqlaydi; savat esa object cache bilan tezlashadi.</div>
+    <div><span class="e">:ik-hujjat:</span><b>Yangiliklar portali</b>Kun.uz kabi saytlarda bir maqolani minglab odam o‘qiydi — page cache’siz har biri uchun SQL ketardi.</div>
+    <div><span class="e">:ik-telefon:</span><b>Mobil foydalanuvchi</b>Metroda 3G — har megabayt soniyalarga aylanadi. WebP va lazy loading aynan unga yordam beradi.</div>
+  </div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"CDN faqat videolar uchun kerak.","a":false,"e":"CDN rasm, CSS, JS, shrift va hatto HTML sahifalarni ham yetkazadi."},
+   {"s":"<code>defer</code> atributi JS fayl hajmini kamaytiradi.","a":false,"e":"Hajm o‘zgarmaydi; fayl parallel yuklanadi va HTML tahlilidan keyin bajariladi — sahifa tezroq chiziladi."},
+   {"s":"Page cache TTFB ni keskin kamaytiradi.","a":true,"e":"PHP va SQL bosqichlari chetlab o‘tiladi, tayyor HTML darhol beriladi."},
+   {"s":"Rasmlarga width va height berish CLS ko‘rsatkichini yaxshilaydi.","a":true,"e":"Brauzer joyni oldindan ajratadi, kontent sakramaydi."},
+   {"s":"Hit ratio 20% bo‘lgan CDN ham har doim saytni sezilarli tezlashtiradi.","a":false,"e":"MISS’larda so‘rov edge → origin yo‘lini bosadi; past hit ratio’da foyda kam, ba’zan zarar."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="12-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"Qaysi kesh turi tayyor HTML sahifani saqlaydi?","o":["Page cache","Object cache","Browser cache","Opcode cache"],"a":0,"e":"Page cache butun sahifani saqlab, PHP va SQL’ni chetlab o‘tadi."},
+   {"q":"WordPress’da persistent object cache uchun ko‘pincha nima ishlatiladi?","o":["Redis yoki Memcached","wp-config.php","CDN",".htaccess"],"a":0,"e":"Xotiradagi kalit-qiymat omborlari <code>object-cache.php</code> drop-in orqali ulanadi."},
+   {"q":"<code>set_transient( 'kalit', $qiymat, HOUR_IN_SECONDS )</code> nimani bildiradi?","o":["Qiymatni 1 soatga keshlash","Qiymatni 1 soatdan keyin o‘chirish va hech qachon saqlamaslik","Har soatda cron ishga tushirish","Sahifani 1 soat bloklash"],"a":0,"e":"Transient — muddatli kesh yozuvi."},
+   {"q":"Qaysi sahifani page cache’ga olish XAVFLI?","o":["WooCommerce savati (/cart/)","«Biz haqimizda» sahifasi","Blog maqolasi","Kategoriya arxivi"],"a":0,"e":"Savat har bir foydalanuvchi uchun shaxsiy."},
+   {"q":"Brauzer keshida faylni 1 yil saqlashni bildiruvchi sarlavha?","o":["Cache-Control: public, max-age=31536000","Cache-Control: no-store","Content-Encoding: gzip","X-Cache: MISS"],"a":0,"e":"max-age soniyalarda: 365 × 24 × 3600 = 31 536 000."},
+   {"q":"LCP ning «yaxshi» chegarasi?","o":["2,5 soniya va undan kam","0,1","200 ms","10 soniya"],"a":0,"e":"0,1 — CLS, 200 ms — INP chegarasi."},
+   {"q":"Birinchi ekrandagi asosiy banner rasmiga nima qilmaslik kerak?","o":["loading=\"lazy\" qo‘yish","WebP ga o‘tkazish","width/height berish","srcset qo‘shish"],"a":0,"e":"Lazy loading LCP elementini kechiktiradi."},
+   {"q":"Minify natijasida nima o‘zgaradi?","o":["Fayl hajmi kamayadi, ishlashi o‘zgarmaydi","Kod tezroq bajariladigan algoritmga aylanadi","Rasmlar siqiladi","Fayl shifrlanadi"],"a":0,"e":"Izoh va bo‘sh joylar olib tashlanadi."},
+   {"q":"CDN’da «edge server» nima?","o":["Foydalanuvchiga yaqin joylashgan kesh serveri","Saytning asl serveri","DNS serveri","Ma’lumotlar bazasi serveri"],"a":0,"e":"Asl server — origin; edge/PoP — tarqatilgan kesh tugunlari."},
+   {"q":"<code>style.css?ver=2.1</code> dagi versiya parametri nima uchun?","o":["Fayl yangilanganda brauzer/CDN keshini chetlab o‘tish (cache busting)","CSS ni minify qilish","Faylni himoyalash","SEO uchun"],"a":0,"e":"URL o‘zgarsa, kesh uni yangi resurs deb oladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Keshlashtirish nima va nima uchun u invalidation (tozalash) bilan birga o‘ylanishi kerak?</summary><p>Qimmat amal natijasini tez xotirada saqlab qayta ishlatish. Asl ma’lumot o‘zgarganda kesh eskiradi; o‘z vaqtida purge qilinmasa, foydalanuvchi noto‘g‘ri (eski) ma’lumot ko‘radi.</p></details>
+    <details class="qa"><summary>Page cache, object cache va browser cache farqini jadval ko‘rinishida tushuntiring.</summary><p>Page — tayyor HTML (disk/proxy/CDN), mehmonlar uchun; object — SQL va PHP obyektlari (Redis/Memcached), shaxsiy sahifalar uchun ham; browser — statik fayllar foydalanuvchi brauzerida, Cache-Control/Expires bilan.</p></details>
+    <details class="qa"><summary>WordPress’da page cache texnik jihatdan qanday ulanadi?</summary><p><code>wp-config.php</code> da <code>WP_CACHE</code> true qilinadi, <code>wp-content/advanced-cache.php</code> drop-in yuklanish boshida tayyor sahifani qidiradi va topsa darhol qaytaradi.</p></details>
+    <details class="qa"><summary>Transients API qanday ishlaydi va qayerda saqlanadi?</summary><p><code>set_transient</code>/<code>get_transient</code>/<code>delete_transient</code> — muddatli kalit-qiymat. Persistent object cache bo‘lsa — Redis/Memcached’da, bo‘lmasa <code>wp_options</code> jadvalida.</p></details>
+    <details class="qa"><summary>Qaysi sahifalar keshlanmasligi kerak va nima uchun?</summary><p>Admin panel, login, savat, checkout, «Mening hisobim», POST so‘rovlar — shaxsiy yoki o‘zgaruvchan ma’lumot; keshlansa boshqa foydalanuvchilarga ko‘rinadi.</p></details>
+    <details class="qa"><summary>Rasmlarni optimallashtirishning 4 ta usulini ayting.</summary><p>Zamonaviy format (WebP/AVIF), to‘g‘ri o‘lcham va srcset, siqish (sifat 75–85%), pastdagi rasmlar uchun lazy loading; qo‘shimcha — width/height.</p></details>
+    <details class="qa"><summary>Core Web Vitals’ning uchta ko‘rsatkichi va chegaralari qanday?</summary><p>LCP ≤ 2,5 s, INP ≤ 200 ms, CLS ≤ 0,1 — «yaxshi» chegaralar.</p></details>
+    <details class="qa"><summary>Minify va gzip/Brotli siqish o‘rtasidagi farq nima?</summary><p>Minify — fayl matnini qisqartiradi (doimiy); gzip/Brotli — uzatish paytida server siqadi, brauzer ochadi. Ikkalasi birga ishlatiladi.</p></details>
+    <details class="qa"><summary>CDN qanday ishlaydi? Origin, edge, HIT va MISS tushunchalarini izohlang.</summary><p>Foydalanuvchi eng yaqin edge’ga murojaat qiladi; fayl edge keshida bo‘lsa HIT — darhol beriladi, bo‘lmasa MISS — edge origin’dan olib, saqlab qo‘yadi.</p></details>
+    <details class="qa"><summary>WordPress saytini CDN’ga ulashning ikki usulini taqqoslang.</summary><p>DNS reverse proxy (butun trafik CDN orqali, qo‘shimcha himoya) va pull zone + URL qayta yozish (faqat statik fayllar <code>cdn.</code> subdomeniga).</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Keshlashtirish va unumdorlikni optimallashtirish strategiyalari»</b> (6 soat). Variantingizdagi sayt uchun optimallashtirish rejasini tuzasiz va LocalWP’dagi sinov saytida o‘lchaysiz.</p>
+  <ol class="num-list">
+    <li>LocalWP yoki XAMPP’da WordPress saytini oching, variantingizga mos 5–10 ta sahifa/mahsulot va og‘ir rasmlar qo‘shing.</li>
+    <li>Chrome DevTools → Lighthouse (Mobile) bilan <b>boshlang‘ich</b> o‘lchov: Performance bali, LCP, CLS, TBT, sahifa hajmi, so‘rovlar soni. Ekran rasmini saqlang.</li>
+    <li>Variantingiz uchun kesh strategiyasini yozing: nima keshlanadi, nima keshlanmaydi, kesh qachon tozalanadi (jadval ko‘rinishida).</li>
+    <li>Kamida 3 ta optimallashtirishni amalga oshiring (page cache plagini, rasmlarni WebP’ga o‘tkazish, minify/defer) va qayta o‘lchang.</li>
+    <li>«Oldin / keyin» jadvali va 1 sahifalik xulosa: qaysi usul eng katta yutuq berdi va nima uchun.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Onlayn kiyim do‘koni (WooCommerce): 20 ta mahsulot, katta rasmli katalog, savat va checkout istisnolari.","Yangiliklar portali: kuniga 30 ta maqola, bosh sahifadagi «eng ko‘p o‘qilganlar» bloki (transient bilan).","Universitet fakulteti sayti: yangiliklar, o‘qituvchilar ro‘yxati, PDF fayllar, dars jadvali sahifasi.","Restoran sayti: menyu galereyasi (40+ rasm), stol bron qilish formasi (keshlanmasin).","Sayohat agentligi: tur paketlari, katta fon rasmlari va video, Toshkent va Moskvadagi mijozlar (CDN tahlili).","Fotograf portfoliosi: yuqori sifatli rasmlar, WebP/AVIF va lazy loading ustida tajriba.","Onlayn kurslar platformasi: login qilgan talabalar ko‘p — object cache (Redis) zarurligini asoslang.","Avtosalon sayti: avtomobil kartochkalari, 360° rasmlar, kredit kalkulyatori (JS defer).","Tibbiyot klinikasi: shifokorlar sahifalari, onlayn navbat formasi, mobil foydalanuvchilar 80%.","Kitob do‘koni: 500+ mahsulot, qidiruv sahifasi (keshlash muammosi), kategoriya arxivlari.","Sport klubi: mashg‘ulot jadvali (tez-tez yangilanadi — purge strategiyasi), galereya.","Shaxsiy blog: 3 ta og‘ir plagin (slayder, ijtimoiy tarmoq tugmalari, forma) — qaysi biri sekinlatayotganini toping."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Boshlang‘ich va yakuniy Lighthouse o‘lchovlari (ekran rasmlari, jadval)</td><td>2</td></tr>
+    <tr><td>Kesh strategiyasi: keshlanadigan/keshlanmaydigan sahifalar va purge qoidalari asoslangan</td><td>1</td></tr>
+    <tr><td>Kamida 3 ta optimallashtirish amalda bajarilgan va sayt to‘g‘ri ishlayapti</td><td>1</td></tr>
+    <tr><td>Xulosa: raqamlarga asoslangan tahlil, CDN kerakmi-yo‘qmi degan savolga javob</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Avval o‘lchang</b>Lighthouse, PageSpeed Insights, DevTools Network — raqamsiz optimallashtirish yo‘q.</div>
+    <div><b>Page cache</b>Tayyor HTML; TTFB ni yuzlab ms dan o‘nlab ms ga tushiradi. WP_CACHE + advanced-cache.php.</div>
+    <div><b>Object cache</b>Redis/Memcached va transient’lar SQL so‘rovlarini tejaydi — ayniqsa WooCommerce’da.</div>
+    <div><b>Browser cache</b>Cache-Control/Expires + ?ver= versiyalash: uzoq kesh, xavfsiz yangilanish.</div>
+    <div><b>Invalidation</b>Kontent o‘zgarsa purge; shaxsiy sahifalar hech qachon keshlanmaydi.</div>
+    <div><b>Rasmlar</b>WebP/AVIF, srcset, lazy (hero’dan tashqari), width/height — eng katta yutuq.</div>
+    <div><b>Kod</b>Minify, gzip/Brotli, defer, keraksiz plaginlardan voz kechish.</div>
+    <div><b>CDN</b>Edge serverlar foydalanuvchiga yaqin; foyda hit ratio va auditoriya geografiyasiga bog‘liq.</div>
+  </div>
+</section>

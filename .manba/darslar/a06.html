@@ -1,0 +1,565 @@
+<!--meta
+{
+  "lead": "Kontent o‘sha-o‘sha, lekin bitta tugma bilan sayt butunlay boshqacha ko‘rinadi — bu WordPress mavzularining kuchi. Bugun «Andijon Tour» saytiga mavzu tanlaysiz, o‘rnatasiz va <b>Customizer</b> (Appearance → Customize) yordamida uni brendga moslashtirasiz: sarlavha va shior, sayt ikonkasi, ranglar, bosh sahifa sozlamalari va qo‘shimcha CSS. Klassik va blok mavzular farqini ko‘rasiz, rang kontrastini (WCAG) hisoblaysiz va mavzu chiqaradigan HTML’ni o‘z CSS’ingiz bilan qayta bezaysiz.",
+  "goals": [
+    "mavzuni katalogdan, .zip fayldan va FTP orqali o‘rnatish, oldindan ko‘rish (Live Preview) va faollashtirish yo‘llarini farqlay olasiz",
+    "klassik va blok mavzularning farqini (Customizer va Sayt muharriri) tushuntira olasiz",
+    "Customizer’da sayt identifikatsiyasi, ranglar, bosh sahifa sozlamalari va qo‘shimcha CSS’ni sozlab, o‘zgarishlarni xavfsiz nashr qila olasiz",
+    "rang tanlashda WCAG kontrast talablarini hisoblab, o‘qiladigan dizayn tanlay olasiz",
+    "mavzu HTML’idagi WordPress klasslari va theme.json CSS o‘zgaruvchilari orqali ko‘rinishni o‘zgartira olasiz",
+    "mavzu sozlamalari bazada qayerda saqlanishini va mavzu almashganda nima saqlanib qolishini ayta olasiz"
+  ],
+  "z": "Bitta kontent — ming ko‘rinish",
+  "pyto": "Customizer’ning oltin qoidasi: o‘ng tomondagi ko‘rinish — hali <b>qoralama</b>. Mehmonlar o‘zgarishni faqat <b>Publish</b> bosilgandan keyin ko‘radi. Shuning uchun bemalol tajriba qiling, lekin oxirida nashr qilishni unutmang."
+}
+-->
+<div class="hook"><b class="q">Nega bir xil WordPress’da yangiliklar portali ham, restoran ham, universitet sayti ham qurilgan, lekin ular bir-biriga o‘xshamaydi?</b><p>Chunki WordPress kontentni (postlar, sahifalar, menyular) va ko‘rinishni (<b>mavzu</b>) bir-biridan ajratadi. Mavzu — saytning «kiyimi»: uni almashtirsangiz, maqolalar o‘chmaydi, faqat boshqacha «kiyinadi». Bugun «Andijon Tour» uchun kiyim tanlaymiz va uni dasturchi chaqirmasdan, Customizer orqali brendga moslab «tikib» chiqamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lug‘at">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Mavzu (theme)","d":"Sayt ko‘rinishini belgilovchi fayllar to‘plami: shablonlar, style.css, functions.php, rasmlar. <code>wp-content/themes/</code> papkasida."},
+   {"t":"Klassik mavzu","d":"PHP shablonlar (header.php, single.php…) asosidagi mavzu. Ko‘rinish Appearance → Customize (Customizer) orqali sozlanadi."},
+   {"t":"Blok mavzu","d":"HTML blok shablonlari va theme.json asosidagi mavzu (Twenty Twenty-Four, Twenty Twenty-Five). Sayt muharriri (Appearance → Editor) orqali tahrirlanadi."},
+   {"t":"Customizer","d":"Appearance → Customize: o‘zgarishlarni jonli oldindan ko‘rish bilan sozlash paneli. O‘zgarishlar Publish bosilganda nashr qilinadi."},
+   {"t":"Live Preview","d":"Mavzuni faollashtirishdan oldin saytingiz kontenti bilan qanday ko‘rinishini tekshirish."},
+   {"t":"Additional CSS","d":"Customizer bo‘limi: mavzu fayllariga tegmasdan o‘z CSS qoidalaringizni qo‘shish. Har bir mavzu uchun alohida saqlanadi."},
+   {"t":"theme.json","d":"Blok mavzu sozlamalari: rang palitrasi, shriftlar, o‘lchamlar. Ulardan CSS o‘zgaruvchilari yasaladi: <code>--wp--preset--color--primary</code>."},
+   {"t":"Kontrast (WCAG)","d":"Matn va fon yorqinligi nisbati. Oddiy matn uchun kamida 4.5:1 (AA), katta matn uchun 3:1 tavsiya etiladi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Ish maqsadi</h4><p style="margin:0">WordPress mavzularini tanlash, o‘rnatish va faollashtirish, Customizer orqali sayt identifikatsiyasi, ranglar, bosh sahifa va qo‘shimcha CSS’ni sozlash, klassik va blok mavzularni farqlash hamda brend ranglarini kontrast talablariga muvofiq tanlash ko‘nikmasini hosil qilish.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Jihozlar va dasturlar</h4><p style="margin:0">Kompyuter; lokal WordPress (XAMPP yoki Local) va oldingi ishlardagi kontent (sahifalar, postlar, menyu); mavzular: <b>Twenty Twenty-One</b> (klassik), <b>Astra</b> yoki <b>Kadence</b> (mashhur bepul klassik mavzular), <b>Twenty Twenty-Five</b> (blok); logotip va 512×512 piksellik kvadrat ikonka rasmi; brauzer DevTools.</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>Nazariy eslatmani o‘qing va isinish testini bajaring (10 daqiqa).</li>
+    <li>Namunaviy topshiriq (A — mavzu o‘rnatish, B — Customizer) bo‘yicha simulyatordagi 8 ta missiyani bajaring.</li>
+    <li>Xuddi shu ishlarni o‘z WordPress’ingizda bajaring; blok mavzuni Live Preview qilib, Sayt muharririni ko‘ring.</li>
+    <li>Sinov ishlarida natijani avval bashorat qiling.</li>
+    <li>Mustaqil topshiriqlarni (kontrast kalkulyatori, theme.json, qo‘shimcha CSS) bajaring va tekshiring.</li>
+    <li>Boss level (rebrending) ni bajaring va hisobotni Discord’dagi dars postiga yuboring.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul: F.I.Sh., guruh, laboratoriya ishi nomi va sanasi</li>
+    <li data-pts="1">Appearance → Themes: o‘rnatilgan mavzular va faol mavzu; Live Preview ekran rasmi</li>
+    <li data-pts="1">Customizer: Site Identity, Colors, Homepage Settings va Additional CSS bo‘limlari (ekran rasmlari)</li>
+    <li data-pts="1">Sayt ko‘rinishi kompyuter va telefon (DevTools → device toolbar) rejimida, oldin/keyin</li>
+    <li data-pts="1">Brend ranglari jadvali va har bir juftlik uchun kontrast natijasi; mustaqil topshiriqlar natijalari</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <h3>Mavzuni o‘rnatishning uch yo‘li</h3>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">1</div><h4>Katalogdan</h4><p>Appearance → Themes → <b>Add New Theme</b> → qidiruv → Install → Activate. WordPress.org katalogidagi mavzular tekshiruvdan o‘tgan va bepul.</p></div>
+    <div class="feature"><div class="ic">2</div><h4>.zip yuklash</h4><p>Add New Theme → <b>Upload Theme</b> → .zip faylni tanlash → Install Now. Tijorat mavzular odatda shunday o‘rnatiladi.</p></div>
+    <div class="feature"><div class="ic">3</div><h4>FTP / fayl menejeri</h4><p>Arxivdan chiqarilgan papkani <code>wp-content/themes/</code> ga nusxalash. Katta mavzular yoki yuklash cheklovi bo‘lsa.</p></div>
+  </div>
+  <div class="callout warn"><span class="ct">Xavfsizlik</span><p>Mavzuni faqat ishonchli manbadan oling: WordPress.org katalogi yoki rasmiy ishlab chiquvchi sayti. «Bepul qilingan» (nulled) pullik mavzular ko‘pincha zararli kod saqlaydi. Ishlatilmaydigan mavzularni o‘chirib tashlang, lekin bitta standart mavzuni zaxira sifatida qoldiring.</p></div>
+
+  <h3>Klassik va blok mavzular</h3>
+  <div class="table-wrap"><div class="cap">6.1-jadval. Ko‘rinishni sozlashning ikki dunyosi</div>
+  <table><thead><tr><th></th><th>Klassik mavzu</th><th>Blok mavzu</th></tr></thead><tbody>
+    <tr><td>Misollar</td><td>Twenty Twenty-One, Astra, Kadence, GeneratePress</td><td>Twenty Twenty-Four, Twenty Twenty-Five</td></tr>
+    <tr><td>Shablonlar</td><td>PHP fayllar: header.php, index.php, single.php</td><td>HTML blok shablonlari: templates/*.html, parts/*.html</td></tr>
+    <tr><td>Ko‘rinishni sozlash</td><td>Appearance → <b>Customize</b> (Customizer)</td><td>Appearance → <b>Editor</b> → Styles (Global Styles)</td></tr>
+    <tr><td>Ranglar va shriftlar</td><td>Mavzu Customizer’ga qo‘shgan bo‘limlar</td><td>theme.json palitrasi va Styles paneli</td></tr>
+    <tr><td>Qo‘shimcha CSS</td><td>Customize → Additional CSS</td><td>Editor → Styles → Additional CSS</td></tr>
+    <tr><td>Menyular</td><td>Appearance → Menus</td><td>Navigation bloki</td></tr>
+  </tbody></table></div>
+  <p>Customizer’dagi bo‘limlar <b>mavzuga bog‘liq</b>: WordPress yadrosi Site Identity, Menus, Widgets, Homepage Settings va Additional CSS’ni beradi, qolganlarini (ranglar, tipografiya, header sozlamalari) mavzu qo‘shadi. Shuning uchun Twenty Twenty-One’da faqat fon rangi, Astra’da esa o‘nlab rang va shrift sozlamalari bor.</p>
+  <div class="callout info"><span class="ct">Sozlamalar qayerda saqlanadi?</span><p>Customizer’dagi mavzu sozlamalari <code>wp_options</code> jadvalidagi <code>theme_mods_{mavzu-papkasi}</code> qatorida saqlanadi — har bir mavzu uchun alohida. Sayt nomi va shiori esa umumiy sozlamalar (<code>blogname</code>, <code>blogdescription</code>), Additional CSS — <code>custom_css</code> turidagi yozuv. Shuning uchun mavzu almashtirilsa, sayt nomi saqlanadi, lekin ranglar va qo‘shimcha CSS yangi mavzuga «ko‘chmaydi».</p></div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"Mavzu almashtirilganda barcha postlar va sahifalar o‘chib ketadi.","a":false,"e":"Kontent bazada qoladi; faqat ko‘rinish o‘zgaradi (va mavzuga xos sozlamalar)."},
+   {"s":"Customizer’da o‘zgartirilgan rang mehmonlarga darhol ko‘rinadi.","a":false,"e":"Publish bosilmaguncha bu — oldindan ko‘rish (qoralama)."},
+   {"s":"Blok mavzularda ranglar va shriftlar Appearance → Editor → Styles’da sozlanadi.","a":true,"e":"Global Styles theme.json asosida ishlaydi."},
+   {"s":"Additional CSS bir mavzuda yozilsa, boshqa mavzuga o‘tganda ham ishlaydi.","a":false,"e":"U har bir mavzu uchun alohida saqlanadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mavzu va Customizer" data-sub="6-laboratoriya">
+  <h2>Mavzularni o‘rnatish va sozlash; mavzu ko‘rinishini moslashtirish (Customizer)</h2>
+
+  <h3>Namunaviy topshiriq. A qism: mavzuni o‘rnatish</h3>
+  <ol class="steps">
+    <li><div class="st-title">Katalogdan qidirish</div><p><b>Appearance → Themes → Add New Theme</b>. Qidiruvga <code>Astra</code> (yoki <code>Kadence</code>) yozing. «Feature Filter» bilan rang, ustunlar soni, funksiyalar bo‘yicha saralash mumkin.</p></li>
+    <li><div class="st-title">O‘rnatish va oldindan ko‘rish</div><p><b>Install</b> → <b>Live Preview</b>: Customizer ochiladi va saytingiz yangi mavzuda ko‘rinadi, lekin mehmonlar hali eski mavzuni ko‘radi.</p></li>
+    <li><div class="st-title">Faollashtirish</div><p>Ko‘rinish yoqsa — <b>Activate &amp; Publish</b> (yoki Themes sahifasida <b>Activate</b>). Ba’zi mavzular «tavsiya etilgan plaginlar» yoki «demo import» taklif qiladi — o‘quv saytida bu shart emas.</p></li>
+    <li><div class="st-title">Blok mavzuni ko‘rib chiqing</div><p>Twenty Twenty-Five’ni ham Live Preview qiling: Customizer o‘rniga Sayt muharriri ochilishiga e’tibor bering.</p></li>
+  </ol>
+  <h3>Namunaviy topshiriq. B qism: Customizer</h3>
+  <ol class="steps">
+    <li><div class="st-title">Site Identity</div><p><b>Appearance → Customize → Site Identity</b>: Site Title — <code>Andijon Tour</code>, Tagline — <code>Vodiy bo‘ylab unutilmas sayohatlar</code>, Logo, <b>Site Icon</b> (kvadrat, kamida 512×512 piksel — brauzer yorlig‘i va telefon ekranidagi ikonka).</p></li>
+    <li><div class="st-title">Ranglar</div><p>Mavzuning ranglar bo‘limida brend rangini tanlang. Tugma matni oq bo‘lsa, rang va oq orasidagi kontrast kamida <b>4.5:1</b> bo‘lsin (pastdagi kalkulyator yordam beradi).</p></li>
+    <li><div class="st-title">Homepage Settings</div><p><b>Your homepage displays: A static page</b> → Homepage: «Bosh sahifa», Posts page: «Yangiliklar» (ikkalasi oldindan yaratilgan bo‘sh sahifalar bo‘lishi mumkin). Ular bir xil bo‘lmasligi kerak.</p></li>
+    <li><div class="st-title">Additional CSS</div><p>Masalan, tugmalarni yumaloqroq qilish: <code>.wp-block-button__link { border-radius: 12px; }</code> (klass nomlari mavzuga qarab farq qiladi — DevTools’da tekshiring).</p></li>
+    <li><div class="st-title">Qurilmalarda tekshirish va nashr</div><p>Pastdagi kompyuter / planshet / telefon tugmalari bilan ko‘rinishni tekshiring → <b>Publish</b>. Kerak bo‘lsa, Publish yonidagi tishli belgi orqali <b>Save Draft</b> yoki <b>Schedule</b> (rejalashtirish) mumkin.</p></li>
+  </ol>
+
+  <div class="card" id="a06-cz">
+    <style>
+      #a06-cz .a06-top{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+      #a06-cz .a06-themes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+      @media (max-width:760px){#a06-cz .a06-themes{grid-template-columns:1fr}}
+      #a06-cz .a06-th{border:1px solid var(--line-2);border-radius:12px;overflow:hidden;background:var(--surface)}
+      #a06-cz .a06-shot{height:90px;display:grid;place-items:center;font:800 1rem var(--f-display);color:#fff}
+      #a06-cz .a06-th .b{padding:8px 10px;font-size:.85rem}
+      #a06-cz .a06-th .b small{display:block;color:var(--muted)}
+      #a06-cz .a06-th.act{outline:3px solid var(--accent)}
+      #a06-cz .a06-cz{display:grid;grid-template-columns:250px minmax(0,1fr);gap:0;border:1px solid var(--line-2);border-radius:12px;overflow:hidden;min-height:440px}
+      @media (max-width:760px){#a06-cz .a06-cz{grid-template-columns:1fr}}
+      #a06-cz .a06-pan{background:#f0f0f1;color:#1d2327;font:13px/1.45 var(--f-body);padding:8px;overflow:auto;max-height:560px}
+      #a06-cz .a06-pan details{background:#fff;border:1px solid #dcdcde;border-radius:4px;margin-bottom:6px}
+      #a06-cz .a06-pan summary{padding:8px 10px;cursor:pointer;font-weight:600}
+      #a06-cz .a06-pan .in{padding:4px 10px 10px}
+      #a06-cz .a06-pan label{display:block;margin:6px 0 2px;font-size:12.5px}
+      #a06-cz .a06-pan input[type=text],#a06-cz .a06-pan select,#a06-cz .a06-pan textarea{width:100%;box-sizing:border-box;padding:5px 7px;border:1px solid #8c8f94;border-radius:4px;background:#fff;color:#1d2327;font:13px var(--f-body)}
+      #a06-cz .a06-pan textarea{font:12px/1.45 var(--f-mono)}
+      #a06-cz .a06-pan input[type=color]{width:60px;height:30px;border:1px solid #8c8f94;padding:0;background:#fff}
+      #a06-cz .a06-pub{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 2px 8px}
+      #a06-cz .wb{background:#2271b1;color:#fff;border:0;border-radius:3px;padding:6px 12px;font:600 12.5px var(--f-body);cursor:pointer}
+      #a06-cz .wb:disabled{background:#a7aaad;cursor:default}
+      #a06-cz .wb.sec{background:#f6f7f7;color:#2271b1;border:1px solid #2271b1}
+      #a06-cz .a06-dev{display:flex;gap:4px;padding-top:6px;border-top:1px solid #dcdcde;margin-top:6px}
+      #a06-cz .a06-dev button{flex:1;border:1px solid #c3c4c7;background:#f6f7f7;border-radius:3px;padding:4px;cursor:pointer;font-size:12px;color:#1d2327}
+      #a06-cz .a06-dev button.on{background:#2271b1;color:#fff}
+      #a06-cz .a06-vw{background:repeating-linear-gradient(45deg,#e2e8f0,#e2e8f0 10px,#edf2f7 10px,#edf2f7 20px);padding:12px;display:flex;justify-content:center;overflow:auto}
+      #a06-cz .a06-frame{width:100%;transition:max-width .3s;background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,.12)}
+      #a06-cz .a06-tab{display:flex;align-items:center;gap:6px;background:#dee1e6;padding:6px 10px;font:12px var(--f-body);color:#333}
+      #a06-cz .a06-fav{width:16px;height:16px;border-radius:4px;display:grid;place-items:center;font:800 9px var(--f-body);color:#fff;background:#999}
+      #a06-cz .a06-site{--acc:#F59E0B;--bg:#FFFFFF;--tx:#1F2937;background:var(--bg);color:var(--tx);font-family:system-ui,sans-serif;font-size:14px}
+      #a06-cz .a06-site header{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid rgba(0,0,0,.08)}
+      #a06-cz .a06-site .logo{width:34px;height:34px;border-radius:8px;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:800}
+      #a06-cz .a06-site .ttl{font-weight:800;font-size:17px;line-height:1.1}
+      #a06-cz .a06-site .tg{font-size:12px;opacity:.7}
+      #a06-cz .a06-site nav{margin-left:auto;display:flex;gap:12px;font-size:13px}
+      #a06-cz .a06-site nav a{color:var(--tx);text-decoration:none}
+      #a06-cz .a06-site .hero{padding:22px 16px;background:linear-gradient(135deg,rgba(0,0,0,.03),rgba(0,0,0,.08))}
+      #a06-cz .a06-site h2{margin:0 0 8px;font-size:22px}
+      #a06-cz .a06-site .btn{display:inline-block;background:var(--acc);color:#fff;padding:8px 16px;text-decoration:none;font-weight:700;border-radius:0}
+      #a06-cz .a06-site .posts{padding:12px 16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+      #a06-cz .a06-site .posts div{border:1px solid rgba(0,0,0,.1);border-radius:6px;padding:8px}
+      #a06-cz .a06-site footer{padding:10px 16px;font-size:12px;opacity:.75;border-top:1px solid rgba(0,0,0,.08)}
+      #a06-cz .a06-site.mob nav{display:none}
+      #a06-cz .a06-blk{padding:20px;font-size:14px;line-height:1.6}
+      #a06-cz .a06-cr{font:600 12px var(--f-mono);margin-top:4px}
+      #a06-cz ul.a06-ms{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:4px;font-size:.88rem}
+      #a06-cz ul.a06-ms li{padding:5px 10px;border-radius:8px;background:var(--surface-2)}
+      #a06-cz ul.a06-ms li.ok{background:rgba(5,150,105,.12);color:var(--ok);font-weight:600}
+      #a06-cz .a06-msg{font-size:12.5px;margin:4px 0;min-height:1.1em}
+    </style>
+    <h4 style="margin-top:0">:ik-rasm: Mavzu va Customizer simulyatori</h4>
+    <div class="a06-top"><button class="btn sm primary" type="button" data-v="themes">Appearance → Themes</button><button class="btn sm a06-czbtn" type="button" data-v="cz">Appearance → Customize</button></div>
+    <div class="a06-v" data-v="themes"><div class="a06-themes"></div><div class="a06-msg a06-tmsg"></div></div>
+    <div class="a06-v" data-v="cz" hidden><div class="a06-cz"><div class="a06-pan"></div><div class="a06-vw"><div class="a06-frame"><div class="a06-tab"><span class="a06-fav">W</span><span class="a06-tabt"></span></div><div class="a06-site"></div></div></div></div></div>
+    <ul class="a06-ms">
+      <li data-m="1">1. Astra o‘rnatildi, Live Preview qilindi va faollashtirildi</li>
+      <li data-m="2">2. Site Identity: sarlavha «Andijon Tour» va bo‘sh bo‘lmagan shior (nashr qilingan)</li>
+      <li data-m="3">3. Sayt ikonkasi (Site Icon) o‘rnatilgan</li>
+      <li data-m="4">4. Brend rangi o‘zgartirilgan va oq tugma matni bilan kontrast ≥ 4.5:1</li>
+      <li data-m="5">5. Bosh sahifa — «Bosh sahifa», postlar sahifasi — «Yangiliklar» (statik)</li>
+      <li data-m="6">6. Additional CSS: tugma (.btn) burchak radiusi kamida 8px</li>
+      <li data-m="7">7. Telefon ko‘rinishida tekshirildi va barcha o‘zgarishlar nashr qilingan</li>
+      <li data-m="8">8. Blok mavzu (Twenty Twenty-Five) Live Preview qilindi</li>
+    </ul>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a06-cz'); if(!w) return;
+    var TH=[{k:'tt21',n:'Twenty Twenty-One',t:'klassik',inst:true,c:'#D1E4DD',fg:'#28303D'},{k:'astra',n:'Astra',t:'klassik',inst:false,c:'#046BD2',fg:'#fff'},{k:'tt25',n:'Twenty Twenty-Five',t:'blok',inst:true,c:'#111111',fg:'#fff'}];
+    var DEF={title:'Mening saytim',tag:'',icon:false,acc:'#F59E0B',bg:'#FFFFFF',tx:'#1F2937',font:'system-ui',home:'posts',front:'',pp:'',css:''};
+    var active='tt21', prevTh=null, pub=JSON.parse(JSON.stringify(DEF)), draft=JSON.parse(JSON.stringify(DEF)), dev='d', M={}, sawMob=false, astraPrev=false, blkPrev=false;
+    function q(s){ return w.querySelector(s); }
+    function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
+    function th(k){ return TH.filter(function(t){return t.k===k;})[0]; }
+    function lum(h){ h=h.replace('#',''); if(h.length===3) h=h.split('').map(function(c){return c+c;}).join(''); var v=[0,2,4].map(function(i){ var c=parseInt(h.substr(i,2),16)/255; return c<=0.03928?c/12.92:Math.pow((c+0.055)/1.055,2.4); }); return 0.2126*v[0]+0.7152*v[1]+0.0722*v[2]; }
+    function ratio(a,b){ var x=lum(a), y=lum(b); if(x<y){ var t=x; x=y; y=t; } return (x+0.05)/(y+0.05); }
+    function view(v){ [].forEach.call(w.querySelectorAll('.a06-v'),function(p){ p.hidden=p.dataset.v!==v; }); [].forEach.call(w.querySelectorAll('.a06-top [data-v]'),function(b){ b.classList.toggle('primary',b.dataset.v===v); }); if(v==='cz') drawCz(); else drawThemes(); }
+    function drawThemes(){
+      q('.a06-czbtn').textContent=th(active).t==='blok'?'Appearance → Editor':'Appearance → Customize';
+      q('.a06-themes').innerHTML=TH.map(function(t){
+        var a=t.k===active;
+        return '<div class="a06-th'+(a?' act':'')+'"><div class="a06-shot" style="background:'+t.c+';color:'+t.fg+'">'+esc(t.n)+'</div><div class="b"><b>'+esc(t.n)+'</b><small>'+t.t+' mavzu'+(a?' · Faol':'')+'</small>'+(t.inst?(a?'<button class="wb sec" type="button" data-a="cz" data-k="'+t.k+'">Customize</button>':'<button class="wb" type="button" data-a="act" data-k="'+t.k+'">Activate</button> <button class="wb sec" type="button" data-a="lp" data-k="'+t.k+'">Live Preview</button>'):'<button class="wb" type="button" data-a="inst" data-k="'+t.k+'">Install</button>')+'</div></div>';
+      }).join('');
+      [].forEach.call(q('.a06-themes').querySelectorAll('button'),function(b){ b.addEventListener('click',function(){ var t=th(b.dataset.k), m=q('.a06-tmsg');
+        if(b.dataset.a==='inst'){ t.inst=true; m.textContent='«'+t.n+'» o‘rnatildi. Endi Live Preview yoki Activate.'; drawThemes(); }
+        else if(b.dataset.a==='act'){ active=t.k; prevTh=null; m.textContent='Yangi mavzu faollashtirildi.'; check(); drawThemes(); }
+        else if(b.dataset.a==='lp'){ prevTh=t.k; if(t.k==='astra') astraPrev=true; if(t.k==='tt25') blkPrev=true; check(); view('cz'); }
+        else { prevTh=null; view('cz'); }
+      }); });
+    }
+    function curTh(){ return prevTh||active; }
+    function dirty(){ return JSON.stringify(draft)!==JSON.stringify(pub)||(prevTh&&prevTh!==active); }
+    function drawCz(){
+      var t=th(curTh()), P=q('.a06-pan');
+      if(t.t==='blok'){
+        P.innerHTML='<div class="a06-pub"><b>'+esc(t.n)+'</b>'+(prevTh?'<button class="wb a06-actp" type="button">Activate</button>':'')+'</div><p>Bu <b>blok mavzu</b>. Uning ko‘rinishi Customizer’da emas, <b>Appearance → Editor → Styles</b> (Sayt muharriri)da sozlanadi: ranglar palitrasi, tipografiya, bloklar uslublari — theme.json asosida.</p><p>Sayt nomi va shiori umumiy sozlamalar bo‘lgani uchun saqlanib qoladi. Menyu esa Navigation blokida.</p><button class="wb sec a06-back" type="button">← Mavzular</button>';
+        q('.a06-site').innerHTML='<div class="a06-blk" style="font-family:Georgia,serif;background:#FFFFFF;color:#111"><div style="display:flex;justify-content:space-between;border-bottom:1px solid #ddd;padding-bottom:8px"><b>'+esc(pub.title)+'</b><span>Turlar · Aloqa</span></div><h2 style="font-size:34px;font-weight:400;margin:24px 0 8px">Vodiy bo‘ylab sayohatlar</h2><p>Twenty Twenty-Five: katta tipografiya, oq-qora uslub. Ranglarni Styles panelida o‘zgartirasiz.</p></div>';
+        q('.a06-tabt').textContent=pub.title;
+        P.querySelector('.a06-back').addEventListener('click',function(){ prevTh=null; view('themes'); });
+        var ap=P.querySelector('.a06-actp'); if(ap) ap.addEventListener('click',function(){ active=prevTh; prevTh=null; check(); view('themes'); });
+        return;
+      }
+      var astra=t.k==='astra';
+      P.innerHTML='<div class="a06-pub"><span>Siz sozlayapsiz: <b>'+esc(t.n)+'</b>'+(prevTh?' (Live Preview)':'')+'</span><button class="wb a06-pb" type="button">'+(prevTh?'Activate &amp; Publish':'Publish')+'</button></div>'+
+        '<details open><summary>Site Identity</summary><div class="in"><label>Site Title</label><input type="text" data-f="title" value="'+esc(draft.title)+'"><label>Tagline</label><input type="text" data-f="tag" value="'+esc(draft.tag)+'"><label>Site Icon</label><button class="wb sec a06-ic" type="button">'+(draft.icon?'Change Site Icon':'Select site icon')+'</button>'+(draft.icon?' <button class="wb sec a06-icr" type="button">Remove</button>':'')+'</div></details>'+
+        '<details><summary>'+(astra?'Global → Colors':'Colors &amp; Dark Mode')+'</summary><div class="in">'+(astra?'<label>Brend (accent) rangi</label><input type="color" data-f="acc" value="'+draft.acc+'"> <code>'+draft.acc+'</code><div class="a06-cr"></div><label>Matn rangi</label><input type="color" data-f="tx" value="'+draft.tx+'">':'<p style="margin:4px 0">Twenty Twenty-One bu yerda faqat fon rangini beradi (brend rangi yo‘q).</p>')+'<label>Fon rangi</label><input type="color" data-f="bg" value="'+draft.bg+'"></div></details>'+
+        (astra?'<details><summary>Global → Typography</summary><div class="in"><label>Asosiy shrift</label><select data-f="font"><option value="system-ui">Tizim shrifti</option><option value="Georgia, serif">Georgia (serif)</option><option value="Verdana, sans-serif">Verdana</option><option value="Trebuchet MS, sans-serif">Trebuchet MS</option></select></div></details>':'')+
+        '<details><summary>Homepage Settings</summary><div class="in"><label><input type="radio" name="a06h" value="posts"'+(draft.home==='posts'?' checked':'')+'> Your latest posts</label><label><input type="radio" name="a06h" value="page"'+(draft.home==='page'?' checked':'')+'> A static page</label>'+(draft.home==='page'?'<label>Homepage</label><select data-f="front">'+pageOpts(draft.front)+'</select><label>Posts page</label><select data-f="pp">'+pageOpts(draft.pp)+'</select>'+(draft.front&&draft.front===draft.pp?'<p style="color:#d63638;margin:6px 0 0">Warning: these pages should not be the same!</p>':''):'')+'</div></details>'+
+        '<details><summary>Additional CSS</summary><div class="in"><textarea rows="6" data-f="css" spellcheck="false" placeholder=".btn { border-radius: 12px; }">'+esc(draft.css)+'</textarea><small>Simulyatorda oddiy qoidalar ishlaydi (@media — yo‘q).</small></div></details>'+
+        '<div class="a06-dev"><button type="button" data-d="d">Kompyuter</button><button type="button" data-d="t">Planshet</button><button type="button" data-d="m">Telefon</button></div><div class="a06-msg a06-cmsg"></div>';
+      if(astra) P.querySelector('[data-f="font"]').value=draft.font;
+      [].forEach.call(P.querySelectorAll('[data-f]'),function(el){ el.addEventListener('input',function(){ draft[el.dataset.f]=el.value; if(el.type==='color'&&el.nextElementSibling&&el.nextElementSibling.tagName==='CODE') el.nextElementSibling.textContent=el.value; if(el.tagName==='SELECT'&&el.dataset.f!=='font') drawCz(); else render(); }); });
+      [].forEach.call(P.querySelectorAll('input[name=a06h]'),function(r){ r.addEventListener('change',function(){ draft.home=r.value; drawCz(); }); });
+      P.querySelector('.a06-ic').addEventListener('click',function(){ draft.icon=true; drawCz(); });
+      var icr=P.querySelector('.a06-icr'); if(icr) icr.addEventListener('click',function(){ draft.icon=false; drawCz(); });
+      P.querySelector('.a06-pb').addEventListener('click',function(){ pub=JSON.parse(JSON.stringify(draft)); if(prevTh){ active=prevTh; prevTh=null; } q('.a06-cmsg').textContent='Published. O‘zgarishlar endi mehmonlarga ko‘rinadi.'; render(); check(); drawCzBtn(); });
+      [].forEach.call(P.querySelectorAll('[data-d]'),function(b){ b.classList.toggle('on',b.dataset.d===dev); b.addEventListener('click',function(){ dev=b.dataset.d; if(dev==='m') sawMob=true; drawCz(); }); });
+      render(); drawCzBtn();
+    }
+    function drawCzBtn(){ var b=q('.a06-pb'); if(!b) return; var d=dirty(); b.disabled=!d; if(!prevTh) b.textContent=d?'Publish':'Published'; }
+    function pageOpts(sel){ return '<option value="">— Select —</option>'+['Bosh sahifa','Yangiliklar','Biz haqimizda','Aloqa'].map(function(p){return '<option'+(p===sel?' selected':'')+'>'+p+'</option>';}).join(''); }
+    function scope(css){ return css.replace(/\/\*[\s\S]*?\*\//g,'').replace(/(^|\})\s*([^{}@]+)\{/g,function(m,a,sel){ return a+sel.split(',').map(function(s){ return '#a06-cz .a06-site '+s.trim(); }).join(', ')+'{'; }); }
+    function render(){
+      var S=q('.a06-site'), d=draft, astra=th(curTh()).k==='astra';
+      q('.a06-frame').style.maxWidth=dev==='d'?'100%':(dev==='t'?'560px':'340px');
+      S.className='a06-site'+(dev==='m'?' mob':'');
+      S.style.setProperty('--acc',astra?d.acc:'#28303D'); S.style.setProperty('--bg',d.bg); S.style.setProperty('--tx',astra?d.tx:'#28303D'); S.style.fontFamily=astra?d.font:'system-ui,sans-serif';
+      var body;
+      if(d.home==='page'&&d.front) body='<div class="hero"><h2>'+esc(d.front==='Bosh sahifa'?'Vodiy bo‘ylab sayohatlar':d.front)+'</h2><p>Samarqand, Buxoro, Xiva — 2 kundan 7 kungacha turlar.</p><a class="btn" href="#" onclick="return false">Bron qilish</a></div>';
+      else body='<div class="posts"><div><b>Navro‘z turlari</b><p>Bayram kunlari uchun maxsus narxlar.</p><a class="btn" href="#" onclick="return false">Batafsil</a></div><div><b>Xiva: tarix bag‘rida</b><p>Ichan qal’a bo‘ylab sayr.</p><a class="btn" href="#" onclick="return false">Batafsil</a></div><div><b>Chorvoq dam olish</b><p>Oilaviy hordiq.</p><a class="btn" href="#" onclick="return false">Batafsil</a></div></div>';
+      S.innerHTML='<style>'+scope(d.css||'')+'</style><header>'+(d.icon?'<div class="logo">AT</div>':'')+'<div><div class="ttl">'+esc(d.title||'')+'</div><div class="tg">'+esc(d.tag||'')+'</div></div><nav><a href="#" onclick="return false">Turlar</a><a href="#" onclick="return false">Yangiliklar</a><a href="#" onclick="return false">Aloqa</a></nav></header>'+body+'<footer>© 2026 '+esc(d.title||'')+'</footer>';
+      q('.a06-tabt').textContent=(d.title||'')+(d.tag?' – '+d.tag:'');
+      var fv=q('.a06-fav'); fv.textContent=d.icon?'AT':'W'; fv.style.background=d.icon?(astra?d.acc:'#28303D'):'#999';
+      var cr=q('.a06-cr'); if(cr){ var r=ratio(d.acc,'#FFFFFF'); cr.textContent='Oq matn bilan kontrast: '+r.toFixed(2)+':1 '+(r>=4.5?'✓ AA':'✗ 4.5 dan kam'); cr.style.color=r>=4.5?'#00a32a':'#d63638'; }
+      drawCzBtn(); check();
+    }
+    function check(){
+      M[1]=th('astra').inst&&astraPrev&&active==='astra';
+      M[2]=pub.title.trim()==='Andijon Tour'&&pub.tag.trim().length>0;
+      M[3]=pub.icon;
+      M[4]=active==='astra'&&pub.acc.toLowerCase()!==DEF.acc.toLowerCase()&&ratio(pub.acc,'#FFFFFF')>=4.5;
+      M[5]=pub.home==='page'&&pub.front==='Bosh sahifa'&&pub.pp==='Yangiliklar';
+      var b=w.querySelector('.a06-site .btn'); M[6]=!!(pub.css&&b&&draft.css===pub.css&&parseFloat(getComputedStyle(b).borderTopLeftRadius)>=8);
+      M[7]=sawMob&&!dirty()&&M[2];
+      M[8]=blkPrev;
+      for(var i=1;i<=8;i++){ var li=q('li[data-m="'+i+'"]'); li.className=M[i]?'ok':''; li.textContent=li.textContent.replace(/^✓ /,''); if(M[i]) li.textContent='✓ '+li.textContent; }
+    }
+    [].forEach.call(w.querySelectorAll('.a06-top [data-v]'),function(b){ b.addEventListener('click',function(){ if(b.dataset.v==='cz') prevTh=null; view(b.dataset.v); }); });
+    view('themes'); check();
+  })();
+  </script>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"Publish’siz chiqish","task":"<p>Talaba Customizer’da sarlavha va rangni o‘zgartirdi, o‘ng tomonda natija chiroyli ko‘rindi. Keyin brauzer yorlig‘ini yopdi.</p>","predict":{"q":"Mehmonlar nimani ko‘radi?","o":["Yangi sarlavha va rang","Eski holat","Bo‘sh sayt","Xato sahifa"],"a":1},"result":"Eski holat.","why":"Customizer o‘zgarishlari Publish (yoki Save Draft) qilinmaguncha faqat oldindan ko‘rishda. Yopishda brauzer «saqlanmagan o‘zgarishlar» haqida ogohlantiradi.","more":"Save Draft — qoralamani saqlaydi, Schedule — belgilangan vaqtda avtomatik nashr qiladi."},
+   {"t":"Mavzu almashdi — CSS qayerda?","task":"<p>Astra’da Additional CSS’ga 40 qator yozilgan. Administrator Kadence mavzusiga o‘tdi.</p>","predict":{"q":"Yozilgan CSS nima bo‘ladi?","o":["Kadence’da ham ishlaydi","Yangi mavzuda ishlamaydi, lekin Astra’ga qaytilsa yana paydo bo‘ladi","Butunlay o‘chib ketadi","Kontentga aylanadi"],"a":1},"result":"Har mavzuning o‘z Additional CSS’i bor.","why":"Additional CSS custom_css yozuvi sifatida mavzu bilan bog‘lanib saqlanadi. Muhim CSS’ni child theme’ga (7-laboratoriya) yoki plaginga ko‘chirish ishonchliroq."},
+   {"t":"To‘q sariq tugma","task":"<p>Brend rangi <code>#EA580C</code> (to‘q sariq), tugmadagi matn oq.</p>","predict":{"q":"WCAG AA (oddiy matn, 4.5:1) talabiga mos keladimi?","o":["Ha, 7:1 dan yuqori","Ha, aynan 4.5:1","Yo‘q, taxminan 3.6:1","Yo‘q, 1.5:1 dan kam"],"a":2},"result":"≈ 3.56:1 — oddiy matn uchun yetarli emas.","why":"Yorqin to‘q sariq ustida oq matn o‘qilishi qiyin. Yechim: rangni biroz to‘qroq qilish (masalan, #C2410C ≈ 5.18:1) yoki matnni katta va qalin qilish (katta matn uchun 3:1 yetarli).","more":"Pastdagi kontrast kalkulyatorida o‘zingiz hisoblang."},
+   {"t":"Bir xil sahifa","task":"<p>Homepage Settings’da Homepage ham, Posts page ham «Bosh sahifa» qilib tanlandi.</p>","predict":{"q":"Nima bo‘ladi?","o":["Hammasi normal","WordPress ogohlantiradi: sahifalar bir xil bo‘lmasligi kerak","Sayt o‘chadi","Postlar o‘chadi"],"a":1},"result":"Customizer «these pages should not be the same» deb ogohlantiradi.","why":"Bir sahifa bir vaqtda statik bosh sahifa ham, postlar arxivi ham bo‘la olmaydi — natija kutilmagan bo‘ladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">Simulyatordagi missiyalar — 1-topshiriq. Keyingilari dizaynning «muhandislik» tomoni: kontrastni hisoblash, theme.json’dan CSS o‘zgaruvchilarini yasash va mavzu HTML’ini qo‘shimcha CSS bilan bezash.</p>
+
+  <div class="w-py" data-title="2. WCAG kontrast kalkulyatori" data-stdin="#3858E9 #FFFFFF" data-desc="Bir qatorda ikkita HEX rang kiritiladi (katta yoki kichik harf). Kontrast nisbatini 2 xona aniqlikda va bahoni chiqaring: ≥ 7 — «AAA», ≥ 4.5 — «AA», ≥ 3 — «katta matn», aks holda — «yaroqsiz». Formula: kanal c = qiymat/255; c ≤ 0.03928 bo‘lsa c/12.92, aks holda ((c+0.055)/1.055)^2.4; L = 0.2126R + 0.7152G + 0.0722B; nisbat = (L_yorug‘ + 0.05) / (L_qorong‘i + 0.05).">
+  <script type="text/plain" class="kod">
+a, b = input().split()
+
+def yorqinlik(hex_rang):
+    h = hex_rang.lstrip("#")
+    # R, G, B kanallarini hisoblang
+    return 0
+
+# nisbat va bahoni chiqaring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"#FFFFFF #000000","out":"21.00 AAA","nom":"oq va qora"},{"in":"#3858E9 #FFFFFF","out":"5.61 AA","nom":"WordPress ko‘ki"},{"in":"#EA580C #FFFFFF","out":"3.56 katta matn","nom":"to‘q sariq"},{"in":"#FBBF24 #FFFFFF","out":"1.67 yaroqsiz","nom":"sariq"},{"in":"#777777 #ffffff","out":"4.48 katta matn","nom":"kulrang (chegarada!)"},{"in":"#FFFFFF #0F3D5E","out":"11.35 AAA","nom":"tartib teskari"}]</script>
+  <script type="text/plain" class="yechim">
+a, b = input().split()
+
+def kanal(c):
+    c = c / 255
+    return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+
+def yorqinlik(hex_rang):
+    h = hex_rang.lstrip("#")
+    r, g, bb = (int(h[i:i + 2], 16) for i in (0, 2, 4))
+    return 0.2126 * kanal(r) + 0.7152 * kanal(g) + 0.0722 * kanal(bb)
+
+l1, l2 = sorted([yorqinlik(a), yorqinlik(b)], reverse=True)
+n = (l1 + 0.05) / (l2 + 0.05)
+if n >= 7:
+    baho = "AAA"
+elif n >= 4.5:
+    baho = "AA"
+elif n >= 3:
+    baho = "katta matn"
+else:
+    baho = "yaroqsiz"
+print(f"{n:.2f} {baho}")
+  </script></div>
+
+  <div class="w-py" data-title="3. theme.json → CSS o‘zgaruvchilari" data-stdin="{&quot;version&quot;: 3, &quot;settings&quot;: {&quot;color&quot;: {&quot;palette&quot;: [{&quot;slug&quot;: &quot;primary&quot;, &quot;color&quot;: &quot;#0F3D5E&quot;, &quot;name&quot;: &quot;Asosiy&quot;}, {&quot;slug&quot;: &quot;accent&quot;, &quot;color&quot;: &quot;#C2410C&quot;, &quot;name&quot;: &quot;Urg‘u&quot;}]}, &quot;typography&quot;: {&quot;fontSizes&quot;: [{&quot;slug&quot;: &quot;small&quot;, &quot;size&quot;: &quot;14px&quot;, &quot;name&quot;: &quot;Kichik&quot;}]}}}" data-desc="Bir qatorda theme.json matni kiritiladi. WordPress undan CSS o‘zgaruvchilarini yasaydi. Avval settings.color.palette dagi har bir rang uchun «--wp--preset--color--SLUG: RANG;», keyin settings.typography.fontSizes dagi har bir o‘lcham uchun «--wp--preset--font-size--SLUG: O‘LCHAM;» qatorini chiqaring (bo‘lim bo‘lmasa — o‘tkazib yuboring).">
+  <script type="text/plain" class="kod">
+import json
+t = json.loads(input())
+s = t.get("settings", {})
+# palitra va shrift o‘lchamlarini chiqaring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"{\"version\": 3, \"settings\": {\"color\": {\"palette\": [{\"slug\": \"primary\", \"color\": \"#0F3D5E\", \"name\": \"Asosiy\"}, {\"slug\": \"accent\", \"color\": \"#C2410C\", \"name\": \"Urg‘u\"}]}, \"typography\": {\"fontSizes\": [{\"slug\": \"small\", \"size\": \"14px\", \"name\": \"Kichik\"}]}}}","out":"--wp--preset--color--primary: #0F3D5E;\n--wp--preset--color--accent: #C2410C;\n--wp--preset--font-size--small: 14px;","nom":"ranglar va o‘lcham"},{"in":"{\"version\": 3, \"settings\": {\"color\": {\"palette\": [{\"slug\": \"base\", \"color\": \"#FFFFFF\", \"name\": \"Fon\"}]}}}","out":"--wp--preset--color--base: #FFFFFF;","nom":"faqat ranglar"},{"in":"{\"version\": 3, \"settings\": {\"typography\": {\"fontSizes\": [{\"slug\": \"medium\", \"size\": \"18px\"}, {\"slug\": \"x-large\", \"size\": \"clamp(28px, 4vw, 42px)\"}]}}}","out":"--wp--preset--font-size--medium: 18px;\n--wp--preset--font-size--x-large: clamp(28px, 4vw, 42px);","nom":"faqat o‘lchamlar"},{"in":"{\"version\": 3}","out":"","nom":"bo‘sh sozlamalar"}]</script>
+  <script type="text/plain" class="yechim">
+import json
+t = json.loads(input())
+s = t.get("settings", {})
+for r in s.get("color", {}).get("palette", []):
+    print(f"--wp--preset--color--{r['slug']}: {r['color']};")
+for f in s.get("typography", {}).get("fontSizes", []):
+    print(f"--wp--preset--font-size--{f['slug']}: {f['size']};")
+  </script></div>
+
+  <div class="w-web" data-title="4. Additional CSS: klassik mavzuni bezash" data-desc="HTML — klassik mavzu chiqaradigan tuzilma (unga tegmang). Faqat CSS yozing: .site-header foni #0F3D5E; .site-title a — oq (#FFFFFF) va tagchiziqsiz; .site-description rangi #CBD5E1; tugma .wp-block-button__link — fon #C2410C, matn oq, burchak radiusi kamida 8px; .entry-title — Georgia shrifti (zaxira serif); 600px dan tor ekranda (@media (max-width: 600px)) .site-description yashirilsin." data-height="320">
+  <script type="text/plain" class="html">
+<header class="site-header">
+  <div class="site-branding">
+    <p class="site-title"><a href="#">Andijon Tour</a></p>
+    <p class="site-description">Vodiy bo‘ylab unutilmas sayohatlar</p>
+  </div>
+</header>
+<main class="site-main">
+  <article class="post">
+    <h2 class="entry-title">Samarqandga 2 kunlik tur</h2>
+    <div class="entry-content">
+      <p>Registon, Shohi Zinda va Siyob bozori — gid hamrohligida.</p>
+      <div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="#">Bron qilish</a></div>
+    </div>
+  </article>
+</main>
+<footer class="site-footer"><p>© 2026 Andijon Tour</p></footer>
+  </script>
+  <script type="text/plain" class="css">
+/* Additional CSS */
+  </script>
+  <script type="application/json" class="talablar">[
+    {"js":"return window.getComputedStyle(document.querySelector('.site-header')).backgroundColor==='rgb(15, 61, 94)'","nom":".site-header foni #0F3D5E"},
+    {"js":"var s=window.getComputedStyle(document.querySelector('.site-title a'));return s.color==='rgb(255, 255, 255)'&&s.textDecorationLine==='none'","nom":".site-title a — oq va tagchiziqsiz"},
+    {"js":"return window.getComputedStyle(document.querySelector('.site-description')).color==='rgb(203, 213, 225)'","nom":".site-description rangi #CBD5E1"},
+    {"js":"var s=window.getComputedStyle(document.querySelector('.wp-block-button__link'));return s.backgroundColor==='rgb(194, 65, 12)'&&s.color==='rgb(255, 255, 255)'&&parseFloat(s.borderTopLeftRadius)>=8","nom":"Tugma: fon #C2410C, oq matn, radius ≥ 8px"},
+    {"js":"var f=window.getComputedStyle(document.querySelector('.entry-title')).fontFamily;return /georgia/i.test(f)&&/serif/.test(f)","nom":".entry-title — Georgia, serif"},
+    {"js":"var ok=false;[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){if(r.media&&/max-width:\\s*600px/.test(r.conditionText||r.media.mediaText)){[].forEach.call(r.cssRules,function(x){if(/site-description/.test(x.selectorText)&&x.style.display==='none')ok=true})}})});return ok","nom":"@media (max-width: 600px) da .site-description yashirin"}
+  ]</script>
+  <script type="text/plain" class="yechim-css">
+/* Additional CSS */
+.site-header { background-color: #0F3D5E; padding: 12px 16px; }
+.site-title { margin: 0; font-size: 22px; font-weight: 800; }
+.site-title a { color: #FFFFFF; text-decoration: none; }
+.site-description { color: #CBD5E1; margin: 4px 0 0; }
+.entry-title { font-family: Georgia, serif; }
+.wp-block-button__link { display: inline-block; background-color: #C2410C; color: #FFFFFF; padding: 10px 18px; border-radius: 10px; text-decoration: none; }
+@media (max-width: 600px) {
+  .site-description { display: none; }
+}
+  </script></div>
+
+  <div class="w-web" data-title="5. Blok mavzu: palitrani o‘zgaruvchilar orqali almashtirish" data-desc="Blok mavzularda rang klasslari CSS o‘zgaruvchilariga tayanadi (.has-primary-background-color → var(--wp--preset--color--primary)). Klass qoidalariga TEGMANG — faqat :root dagi o‘zgaruvchilarni o‘zgartiring: primary = #0F3D5E, accent = #C2410C, base = #FFFBF5." data-height="260">
+  <script type="text/plain" class="html">
+<div class="has-base-background-color" style="padding:16px">
+  <h2 class="has-primary-color">Andijon Tour</h2>
+  <p>Brend ranglari faqat :root da o‘zgaradi — butun sayt avtomatik yangilanadi.</p>
+  <a class="has-accent-background-color has-base-color" href="#" style="padding:8px 14px;display:inline-block">Bron qilish</a>
+  <div class="has-primary-background-color has-base-color" style="margin-top:12px;padding:10px">Footer</div>
+</div>
+  </script>
+  <script type="text/plain" class="css">
+:root {
+  --wp--preset--color--base: #FFFFFF;
+  --wp--preset--color--primary: #111111;
+  --wp--preset--color--accent: #FBBF24;
+}
+/* WordPress yaratadigan klasslar — o‘zgartirmang */
+.has-base-color { color: var(--wp--preset--color--base) !important; }
+.has-primary-color { color: var(--wp--preset--color--primary) !important; }
+.has-base-background-color { background-color: var(--wp--preset--color--base) !important; }
+.has-primary-background-color { background-color: var(--wp--preset--color--primary) !important; }
+.has-accent-background-color { background-color: var(--wp--preset--color--accent) !important; }
+  </script>
+  <script type="application/json" class="talablar">[
+    {"js":"return window.getComputedStyle(document.querySelector('h2.has-primary-color')).color==='rgb(15, 61, 94)'","nom":"Sarlavha (primary) — #0F3D5E"},
+    {"js":"return window.getComputedStyle(document.querySelector('a.has-accent-background-color')).backgroundColor==='rgb(194, 65, 12)'","nom":"Tugma foni (accent) — #C2410C"},
+    {"js":"return window.getComputedStyle(document.querySelector('div.has-base-background-color')).backgroundColor==='rgb(255, 251, 245)'","nom":"Fon (base) — #FFFBF5"},
+    {"js":"var t='';[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){t+=r.cssText})});return /\\.has-primary-color\\s*\\{[^}]*var\\(--wp--preset--color--primary\\)/.test(t)&&/\\.has-accent-background-color\\s*\\{[^}]*var\\(--wp--preset--color--accent\\)/.test(t)","nom":"Klass qoidalari hamon var(--wp--preset--…) dan foydalanadi"}
+  ]</script>
+  <script type="text/plain" class="yechim-css">
+:root {
+  --wp--preset--color--base: #FFFBF5;
+  --wp--preset--color--primary: #0F3D5E;
+  --wp--preset--color--accent: #C2410C;
+}
+/* WordPress yaratadigan klasslar — o‘zgartirmang */
+.has-base-color { color: var(--wp--preset--color--base) !important; }
+.has-primary-color { color: var(--wp--preset--color--primary) !important; }
+.has-base-background-color { background-color: var(--wp--preset--color--base) !important; }
+.has-primary-background-color { background-color: var(--wp--preset--color--primary) !important; }
+.has-accent-background-color { background-color: var(--wp--preset--color--accent) !important; }
+  </script></div>
+  <pre class="code"><span class="code-cap">theme.json (bo‘lak) — xuddi shu palitra blok mavzuda</span>{
+  <span class="ts">"version"</span>: <span class="tn">3</span>,
+  <span class="ts">"settings"</span>: {
+    <span class="ts">"color"</span>: {
+      <span class="ts">"palette"</span>: [
+        { <span class="ts">"slug"</span>: <span class="ts">"base"</span>,    <span class="ts">"color"</span>: <span class="ts">"#FFFBF5"</span>, <span class="ts">"name"</span>: <span class="ts">"Fon"</span> },
+        { <span class="ts">"slug"</span>: <span class="ts">"primary"</span>, <span class="ts">"color"</span>: <span class="ts">"#0F3D5E"</span>, <span class="ts">"name"</span>: <span class="ts">"Asosiy"</span> },
+        { <span class="ts">"slug"</span>: <span class="ts">"accent"</span>,  <span class="ts">"color"</span>: <span class="ts">"#C2410C"</span>, <span class="ts">"name"</span>: <span class="ts">"Urg‘u"</span> }
+      ]
+    }
+  }
+}</pre>
+  <div class="callout tip"><span class="ct">Amaliy maslahat</span><p>Mavzu qaysi klasslarni ishlatishini bilish uchun saytda elementni sichqonchaning o‘ng tugmasi bilan bosib <b>Inspect</b> (Tekshirish) ni tanlang. Additional CSS’da shu klasslarga yozing — mavzu fayllarini tahrirlamang: mavzu yangilanganda ular qayta yoziladi va o‘zgarishlaringiz yo‘qoladi (buning uchun child theme bor — 7-laboratoriya).</p></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Customizer’da Publish bosilmadi</td><td>Mehmonlar o‘zgarishni ko‘rmaydi</td><td>Publish (yoki Save Draft / Schedule)</td></tr>
+    <tr><td>Mavzu fayllarini (style.css, header.php) to‘g‘ridan-to‘g‘ri tahrirlash</td><td>Mavzu yangilanishida o‘zgarishlar yo‘qoladi</td><td>Additional CSS yoki child theme</td></tr>
+    <tr><td>«Nulled» pullik mavzu yuklab olish</td><td>Zararli kod, sayt buzilishi</td><td>WordPress.org yoki rasmiy sotuvchi</td></tr>
+    <tr><td>Brend rangi yorqin, ustida oq matn</td><td>Matn o‘qilmaydi (kontrast &lt; 4.5:1)</td><td>To‘qroq ton yoki kattaroq qalin matn</td></tr>
+    <tr><td>Homepage va Posts page bir xil sahifa</td><td>Bosh sahifa kutilmagan ko‘rinadi</td><td>Ikki xil sahifa</td></tr>
+    <tr><td>Blok mavzuda «Customize» menyusini qidirish</td><td>Sozlamalar «topilmaydi»</td><td>Appearance → Editor → Styles</td></tr>
+    <tr><td>Telefon ko‘rinishini tekshirmaslik</td><td>Mobil foydalanuvchilarda menyu va matn buziladi</td><td>Customizer qurilma tugmalari, DevTools device toolbar</td></tr>
+    <tr><td>Ishlatilmaydigan o‘nlab mavzular o‘rnatilgan holda</td><td>Ortiqcha xavf va yangilash yuki</td><td>Faol + bitta zaxira standart mavzu</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: kafedra saytini rebrending qilish</h3>
+    <p>Kafedra sayti klassik mavzuda. HTML’ga tegmasdan, faqat Additional CSS bilan yangi brendni qo‘llang. Talablar <span class="xp">+80 XP</span>:</p>
+    <ul>
+      <li><code>:root</code> da <code>--brand</code> o‘zgaruvchisi e’lon qilingan va CSS’da kamida 2 marta <code>var(--brand)</code> ishlatilgan;</li>
+      <li>header foni — <code>--brand</code> rangi; tugma (<code>.wp-block-button__link</code>) matni va foni orasidagi kontrast kamida <b>4.5:1</b> (tekshiruv haqiqatan hisoblaydi);</li>
+      <li><code>.site-main</code> — eng ko‘pi 960px kenglik va markazda (chap va o‘ng chekinish teng);</li>
+      <li>menyu (<code>.primary-navigation ul</code>) — flex; 768px dan tor ekranda ustun (<code>flex-direction: column</code>);</li>
+      <li>barcha havolalar tagchiziqsiz, <code>:focus-visible</code> holatida aniq ko‘rinadigan <code>outline</code>.</li>
+    </ul>
+    <div class="w-web" data-title="Rebrending" data-height="420">
+    <script type="text/plain" class="html">
+<header class="site-header">
+  <p class="site-title"><a href="#">Kompyuter injiniringi kafedrasi</a></p>
+  <nav class="primary-navigation">
+    <ul class="menu">
+      <li class="menu-item"><a href="#">Bosh sahifa</a></li>
+      <li class="menu-item"><a href="#">O‘qituvchilar</a></li>
+      <li class="menu-item"><a href="#">Fanlar</a></li>
+      <li class="menu-item"><a href="#">Aloqa</a></li>
+    </ul>
+  </nav>
+</header>
+<main class="site-main">
+  <article class="post">
+    <h2 class="entry-title">Hakaton-2026 ga ro‘yxatdan o‘tish boshlandi</h2>
+    <div class="entry-content">
+      <p>Jamoalar 3–5 kishidan iborat bo‘ladi. G‘oliblar IT-Parkda amaliyot o‘tash imkoniyatiga ega bo‘ladi.</p>
+      <div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="#">Ro‘yxatdan o‘tish</a></div>
+    </div>
+  </article>
+</main>
+<footer class="site-footer"><p>© 2026 ADU</p></footer>
+    </script>
+    <script type="text/plain" class="css">
+/* Additional CSS — rebrending */
+    </script>
+    <script type="application/json" class="talablar">[
+      {"js":"var b=window.getComputedStyle(document.documentElement).getPropertyValue('--brand').trim();var t='';[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){t+=r.cssText})});return b.length>0&&(t.match(/var\\(--brand\\)/g)||[]).length>=2","nom":":root da --brand va kamida 2 marta var(--brand)"},
+      {"js":"var b=window.getComputedStyle(document.documentElement).getPropertyValue('--brand').trim();var d=document.createElement('div');d.style.color=b;document.body.appendChild(d);var c=window.getComputedStyle(d).color;d.remove();return !!b&&window.getComputedStyle(document.querySelector('.site-header')).backgroundColor===c","nom":"Header foni — --brand rangi"},
+      {"js":"function L(s){var m=s.match(/\\d+(\\.\\d+)?/g).slice(0,3).map(function(v){v=v/255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)});return 0.2126*m[0]+0.7152*m[1]+0.0722*m[2]}var s=window.getComputedStyle(document.querySelector('.wp-block-button__link'));if(/rgba\\(0, 0, 0, 0\\)|transparent/.test(s.backgroundColor))return false;var a=L(s.color),b=L(s.backgroundColor);var r=(Math.max(a,b)+0.05)/(Math.min(a,b)+0.05);return r>=4.5","nom":"Tugma kontrasti ≥ 4.5:1 (hisoblanadi)"},
+      {"js":"var m=document.querySelector('.site-main'),s=window.getComputedStyle(m);return parseFloat(s.maxWidth)<=960&&s.marginLeft===s.marginRight&&(s.marginLeft!=='0px'||document.body.clientWidth<=960)","nom":".site-main ≤ 960px va markazda"},
+      {"js":"var u=document.querySelector('.primary-navigation ul');if(window.getComputedStyle(u).display!=='flex')return false;var ok=false;[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){if(r.media&&/max-width:\\s*768px/.test(r.conditionText||r.media.mediaText)){[].forEach.call(r.cssRules,function(x){if(/primary-navigation/.test(x.selectorText)&&x.style.flexDirection==='column')ok=true})}})});return ok","nom":"Menyu flex, 768px dan tor ekranda ustun"},
+      {"js":"var a=[].every.call(document.querySelectorAll('a'),function(e){return window.getComputedStyle(e).textDecorationLine==='none'});var ok=false;[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){if(r.selectorText&&/:focus-visible/.test(r.selectorText)&&/(solid|dashed|dotted|auto)/.test(r.style.outline+r.style.outlineStyle))ok=true})});return a&&ok","nom":"Havolalar tagchiziqsiz, :focus-visible da outline"}
+    ]</script>
+    <script type="text/plain" class="yechim-css">
+/* Additional CSS — rebrending */
+:root { --brand: #1E3A8A; }
+body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; }
+a { text-decoration: none; }
+a:focus-visible { outline: 3px solid #F59E0B; outline-offset: 2px; }
+.site-header { background-color: var(--brand); color: #fff; padding: 12px 16px; }
+.site-title a, .primary-navigation a { color: #fff; }
+.primary-navigation ul { display: flex; gap: 14px; list-style: none; margin: 8px 0 0; padding: 0; }
+.site-main { max-width: 960px; margin: 0 auto; padding: 16px; }
+.wp-block-button__link { display: inline-block; background-color: var(--brand); color: #FFFFFF; padding: 10px 18px; border-radius: 8px; }
+@media (max-width: 768px) {
+  .primary-navigation ul { flex-direction: column; }
+}
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Mavzuni faollashtirmasdan, saytingiz kontenti bilan qanday ko‘rinishini qanday tekshirasiz?","o":["Live Preview","Activate","Delete","Theme File Editor"],"a":0,"e":"Live Preview mavzuni Customizer’da oldindan ko‘rsatadi."},
+   {"q":"Blok mavzuda ranglar va tipografiya qayerda sozlanadi?","o":["Appearance → Editor → Styles","Appearance → Customize → Colors","Settings → General","Plugins"],"a":0,"e":"Blok mavzularda Global Styles (theme.json)."},
+   {"q":"Customizer’dagi o‘zgarishlar qachon mehmonlarga ko‘rinadi?","o":["Publish bosilganda","Rang tanlanganda","Brauzer yopilganda","Hech qachon"],"a":0,"e":"Undan oldin — faqat oldindan ko‘rish."},
+   {"q":"Oq tugma matni uchun WCAG AA (oddiy matn) talabiga mos fon?","o":["#C2410C (≈ 5.2:1)","#FBBF24 (≈ 1.7:1)","#EA580C (≈ 3.6:1)","#777777 (≈ 4.48:1)"],"a":0,"e":"Kamida 4.5:1 kerak."},
+   {"q":"Additional CSS mavzu almashtirilganda nima bo‘ladi?","o":["Har mavzu o‘z Additional CSS’iga ega — yangi mavzuda u ishlamaydi","Barcha mavzularda ishlaydi","O‘chib ketadi va tiklab bo‘lmaydi","style.css ga yoziladi"],"a":0,"e":"custom_css mavzu bilan bog‘lab saqlanadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>WordPress’ga mavzu o‘rnatishning qanday usullari bor?</summary><p>Katalogdan (Add New Theme → qidiruv → Install), .zip faylni yuklash (Upload Theme), FTP/fayl menejeri orqali wp-content/themes ga nusxalash.</p></details>
+    <details class="qa"><summary>Live Preview va Activate farqi nimada?</summary><p>Live Preview — mavzuni faollashtirmasdan Customizer’da ko‘rish; Activate — mavzuni hamma uchun yoqish.</p></details>
+    <details class="qa"><summary>Klassik va blok mavzularni sozlash qanday farq qiladi?</summary><p>Klassik — Customizer (Appearance → Customize), menyular Appearance → Menus; blok — Sayt muharriri (Appearance → Editor → Styles), theme.json, Navigation bloki.</p></details>
+    <details class="qa"><summary>Customizer’ning qaysi bo‘limlarini WordPress yadrosi beradi?</summary><p>Site Identity, Menus, Widgets, Homepage Settings, Additional CSS. Ranglar, tipografiya va boshqalarni mavzu qo‘shadi.</p></details>
+    <details class="qa"><summary>Site Icon nima va unga qanday talab bor?</summary><p>Brauzer yorlig‘i va mobil qurilmadagi sayt ikonkasi; kvadrat, kamida 512×512 piksel tavsiya etiladi.</p></details>
+    <details class="qa"><summary>Statik bosh sahifa qanday sozlanadi?</summary><p>Customize → Homepage Settings (yoki Settings → Reading) → A static page → Homepage va Posts page uchun ikki xil sahifa.</p></details>
+    <details class="qa"><summary>WCAG kontrast nisbati qanday hisoblanadi va qanday chegaralari bor?</summary><p>(L_yorug‘ + 0.05)/(L_qorong‘i + 0.05), L — nisbiy yorqinlik. AA: oddiy matn ≥ 4.5:1, katta matn ≥ 3:1; AAA: ≥ 7:1.</p></details>
+    <details class="qa"><summary>Mavzu sozlamalari bazada qayerda saqlanadi va mavzu almashganda nima saqlanib qoladi?</summary><p>Mavzu sozlamalari — wp_options’dagi theme_mods_{mavzu}; sayt nomi va shiori — blogname/blogdescription; Additional CSS — custom_css yozuvi. Almashganda kontent, sayt nomi va menyular qoladi; mavzuga xos ranglar va CSS ko‘chmaydi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Mavzu (theme) ishlab chiqish: PHP, CSS, JavaScript integratsiyasi»</b> (6 soat). Bu laboratoriyaga bog‘liq qismi — tayyor mavzuni tahlil qilish va CSS/JS orqali moslashtirish (keyingi ishlarda child theme va shablonlarga o‘tamiz).</p>
+  <ol class="num-list">
+    <li>Variantingizdagi sayt uchun ikkita mavzuni (biri klassik, biri blok) o‘rnatib, Live Preview’da solishtiring; tanlovni 5 ta mezon bo‘yicha jadvalda asoslang (moslashuvchanlik, tezlik, sozlamalar, qo‘llab-quvvatlash, yangilanishlar).</li>
+    <li>Brend uchun 3–5 rangli palitra tuzing va har bir «matn/fon» juftligining kontrastini hisoblang (yuqoridagi kalkulyator).</li>
+    <li>Klassik mavzuda Customizer orqali brendni qo‘llang; blok mavzuda xuddi shu palitrani Styles’da yoki theme.json’da sozlang.</li>
+    <li>Additional CSS bilan kamida 5 ta qoida yozing (jumladan, bitta @media), va <code>wp_enqueue_script</code> qanday ishlashi haqida qisqa izoh yozing (mavzuga JS qanday ulanadi).</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Sayohat agentligi: dengiz ko‘ki va qum rangi palitrasi; Astra vs Twenty Twenty-Five.","Milliy taomlar restorani: to‘q qizil va oltin; Kadence vs Twenty Twenty-Four.","Universitet kafedrasi: rasmiy to‘q ko‘k va oq; Twenty Twenty-One vs Twenty Twenty-Five.","IT o‘quv markazi: binafsha va yashil neon; Astra vs Twenty Twenty-Four.","Bolalar bog‘chasi: yumshoq pastel ranglar (kontrastga alohida e’tibor!); Kadence vs Twenty Twenty-Five.","Yuridik firma: qora, oq va oltin; GeneratePress vs Twenty Twenty-Four.","Fitnes klub: qora va yorqin yashil; Astra vs Twenty Twenty-Five.","Gul do‘koni: pushti va yashil; Kadence vs Twenty Twenty-Four.","Yangiliklar portali: oq fon, qizil urg‘u; Twenty Twenty-One vs Twenty Twenty-Five.","Ekologik loyiha: yashil tonlar; GeneratePress vs Twenty Twenty-Four.","Kofe-shop: jigarrang va krem; Astra vs Twenty Twenty-Five.","Kiberxavfsizlik startapi: to‘q fon (dark mode) va moviy urg‘u; Kadence vs Twenty Twenty-Four."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Ikki mavzuni taqqoslash jadvali va asoslangan tanlov</td><td>1</td></tr>
+    <tr><td>Palitra va barcha juftliklar uchun kontrast hisob-kitobi (AA talabiga mos)</td><td>1</td></tr>
+    <tr><td>Customizer va Styles/theme.json’da brend to‘g‘ri qo‘llangan (oldin/keyin ekran rasmlari)</td><td>2</td></tr>
+    <tr><td>Additional CSS (5+ qoida, @media) va JS ulanishi bo‘yicha izoh</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Mavzu = kiyim</b>Kontent saqlanadi, faqat ko‘rinish o‘zgaradi.</div>
+    <div><b>O‘rnatish</b>Katalog, .zip yoki FTP; avval Live Preview, keyin Activate; faqat ishonchli manbalar.</div>
+    <div><b>Klassik va blok</b>Customizer va Menus — yoki Sayt muharriri, Styles va theme.json.</div>
+    <div><b>Customizer</b>Site Identity, ranglar, Homepage Settings, Additional CSS; o‘zgarish faqat Publish’dan keyin.</div>
+    <div><b>Kontrast</b>Oddiy matn ≥ 4.5:1, katta matn ≥ 3:1 — rangni hisoblab tanlang.</div>
+    <div><b>CSS o‘zgaruvchilari</b>--wp--preset--color--slug: palitrani bir joyda o‘zgartirish.</div>
+    <div><b>Saqlanish</b>theme_mods_{mavzu}, custom_css — mavzuga xos; blogname — umumiy.</div>
+  </div>
+</section>

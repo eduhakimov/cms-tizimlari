@@ -1,0 +1,685 @@
+<!--meta
+{
+  "lead": "Restoraningiz Andijondagi eng mazali oshni pishiradi, lekin Google’da «Andijon oshi» deb qidirgan odam sizni 4-sahifada topadi — ya’ni hech qachon topmaydi. SEO (Search Engine Optimization) — qidiruv tizimlariga saytingizni <b>tushunarli</b> va <b>ishonchli</b> qilib ko‘rsatish san’ati. Bu darsda meta teglar, kalit so‘zlar va sayt xaritasini, Yoast hamda Rank Math plaginlarini va strukturalangan ma’lumotlarni (schema) snippet simulyatori va SEO tahlilchisi yordamida o‘rganasiz.",
+  "goals": [
+    "qidiruv tizimi saytni qanday topishi, indekslashi va saralashini (crawl → index → rank) tushuntira olasiz",
+    "title, meta description, robots, canonical va Open Graph teglarini to‘g‘ri yoza olasiz va ularning qidiruv natijasidagi ko‘rinishini oldindan baholay olasiz",
+    "kalit so‘z (keyphrase) tanlab, uni sarlavha, slug, kirish qismi va matnda me’yorida ishlata olasiz",
+    "sitemap.xml va robots.txt vazifasini tushuntirib, WordPress’dagi manzillarini topa olasiz",
+    "Yoast SEO va Rank Math imkoniyatlarini taqqoslab, sahifa tahlili natijalarini (yashil/to‘q sariq/qizil) tuzata olasiz",
+    "schema.org lug‘ati asosida JSON-LD strukturalangan ma’lumot (Product, Restaurant, Article) yarata olasiz"
+  ],
+  "z": "Topilmagan sayt — yo‘q sayt",
+  "pyto": "SEO’ning oltin qoidasi: <b>avval odam uchun yozing, keyin robot uchun bezang</b>. Kalit so‘zni 20 marta takrorlash bugun jazolanadi. Simulyatorda har bir qizil nuqtani bosib emas, <i>sababini tushunib</i> tuzating."
+}
+-->
+<div class="hook"><b class="q">Google sahifangizni qanday «o‘qiydi»?</b><p>Google’ning roboti (Googlebot) sahifangizni odamdek ko‘rmaydi: chiroyli banner ham, mazali osh rasmi ham unga hech narsa demaydi. U <b>matn</b>, <b>teglar</b> va <b>havolalarni</b> o‘qiydi. <code>&lt;title&gt;</code> da «Bosh sahifa» deb yozilgan bo‘lsa, robot sizni «bosh sahifa» haqidagi sayt deb o‘ylaydi. Bugun robot bilan uning tilida gaplashishni o‘rganamiz — va buni WordPress’da bir necha daqiqada qilish mumkinligini ko‘rasiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lug‘at">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"SEO (Search Engine Optimization)","d":"Saytni qidiruv tizimlarida (Google, Yandex, Bing) yuqoriroq va to‘g‘ri ko‘rinishi uchun texnik, kontent va havola jihatidan optimallashtirish."},
+   {"t":"SERP","d":"Search Engine Results Page — qidiruv natijalari sahifasi. Undagi har bir natija bloki «snippet» deyiladi."},
+   {"t":"Indekslash (indexing)","d":"Qidiruv tizimi sahifani o‘qib (crawl), o‘z bazasiga qo‘shishi. Indeksda yo‘q sahifa qidiruvda chiqmaydi."},
+   {"t":"Meta teglar","d":"&lt;head&gt; ichidagi sahifa haqidagi ma’lumot: <code>&lt;title&gt;</code>, <code>meta description</code>, <code>meta robots</code>, Open Graph va boshqalar."},
+   {"t":"Kalit ibora (focus keyphrase)","d":"Foydalanuvchi qidiruvga yozadigan va sahifa javob berishi kerak bo‘lgan asosiy so‘z yoki ibora: «Andijon oshi», «iPhone 15 narxi»."},
+   {"t":"Slug","d":"URL’dagi sahifani bildiruvchi qism: <code>/menyu/andijon-oshi/</code>. Qisqa, kichik harflarda, defis bilan."},
+   {"t":"Sitemap (sayt xaritasi)","d":"Saytdagi indekslanishi kerak bo‘lgan sahifalar ro‘yxati (XML). WordPress’da: <code>/wp-sitemap.xml</code>, Yoast’da: <code>/sitemap_index.xml</code>."},
+   {"t":"robots.txt","d":"Sayt ildizidagi fayl: qaysi qidiruv robotiga qaysi bo‘limlarni aylanib chiqish (crawl) mumkin emasligini aytadi."},
+   {"t":"Canonical","d":"<code>&lt;link rel=\"canonical\"&gt;</code> — bir xil kontentli bir nechta URL’dan qaysi biri «asosiy» ekanini bildiradi (dublikatga qarshi)."},
+   {"t":"Schema / JSON-LD","d":"schema.org lug‘ati asosidagi strukturalangan ma’lumot: «bu — mahsulot, narxi 12 mln so‘m, reytingi 4,8». Boyitilgan natijalar (rich results) uchun."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Meta teglar va sitemap" data-sub="13.1-mavzu">
+  <h2>Meta teglar, kalit so‘zlar, sayt xaritalari (sitemap)</h2>
+  <p class="lead-p">Qidiruv tizimi uch bosqichda ishlaydi: <b>aylanib chiqish</b> (crawl — robot havolalar bo‘ylab yuradi), <b>indekslash</b> (sahifa mazmunini tahlil qilib bazaga yozadi) va <b>saralash</b> (ranking — so‘rovga eng mos javoblarni tartiblaydi). SEO har uch bosqichga yordam beradi.</p>
+
+  <figure class="fig">
+    <svg viewBox="0 0 700 170" role="img" aria-label="Crawl, index, rank bosqichlari">
+      <defs><marker id="m13ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3858E9"/></marker></defs>
+      <g font-family="Inter, sans-serif" font-size="13">
+        <rect x="10" y="40" width="190" height="90" rx="14" fill="#EEF2FF" stroke="#3858E9" stroke-width="2"/>
+        <text x="105" y="68" text-anchor="middle" font-weight="700" fill="#141A2E">1. Crawl</text>
+        <text x="105" y="90" text-anchor="middle" fill="#424A66" font-size="12">robot havolalar va</text><text x="105" y="108" text-anchor="middle" fill="#424A66" font-size="12">sitemap bo‘yicha yuradi</text>
+        <rect x="255" y="40" width="190" height="90" rx="14" fill="#FFF7ED" stroke="#EA580C" stroke-width="2"/>
+        <text x="350" y="68" text-anchor="middle" font-weight="700" fill="#141A2E">2. Index</text>
+        <text x="350" y="90" text-anchor="middle" fill="#424A66" font-size="12">title, matn, schema,</text><text x="350" y="108" text-anchor="middle" fill="#424A66" font-size="12">canonical tahlil qilinadi</text>
+        <rect x="500" y="40" width="190" height="90" rx="14" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+        <text x="595" y="68" text-anchor="middle" font-weight="700" fill="#141A2E">3. Rank</text>
+        <text x="595" y="90" text-anchor="middle" fill="#424A66" font-size="12">moslik, sifat, tezlik,</text><text x="595" y="108" text-anchor="middle" fill="#424A66" font-size="12">mobil, havolalar</text>
+        <line x1="200" y1="85" x2="252" y2="85" stroke="#3858E9" stroke-width="2" marker-end="url(#m13ar)"/>
+        <line x1="445" y1="85" x2="497" y2="85" stroke="#3858E9" stroke-width="2" marker-end="url(#m13ar)"/>
+        <text x="105" y="155" text-anchor="middle" fill="#3858E9" font-size="12">robots.txt, sitemap.xml</text>
+        <text x="350" y="155" text-anchor="middle" fill="#EA580C" font-size="12">meta robots, canonical</text>
+        <text x="595" y="155" text-anchor="middle" fill="#059669" font-size="12">title, kontent, CWV</text>
+      </g>
+    </svg>
+    <figcaption><b>13.1-rasm.</b> Qidiruv tizimi ishining uch bosqichi va har biriga ta’sir qiluvchi vositalar</figcaption>
+  </figure>
+
+  <h3>Eng muhim meta teglar</h3>
+  <pre class="code"><span class="code-cap">&lt;head&gt; — «Andijon Osh Markazi» restoranining menyu sahifasi</span>&lt;html lang=<span class="ts">"uz"</span>&gt;
+&lt;head&gt;
+  &lt;meta charset=<span class="ts">"utf-8"</span>&gt;
+  &lt;title&gt;Andijon oshi — narxi va menyu | Andijon Osh Markazi&lt;/title&gt;
+  &lt;meta name=<span class="ts">"description"</span> content=<span class="ts">"Haqiqiy Andijon oshi: devzira guruch, qozonda olov ustida. Menyu, narxlar va yetkazib berish — Andijon shahri, har kuni 11:00 dan."</span>&gt;
+  &lt;meta name=<span class="ts">"robots"</span> content=<span class="ts">"index, follow"</span>&gt;
+  &lt;link rel=<span class="ts">"canonical"</span> href=<span class="ts">"https://oshmarkazi.uz/menyu/andijon-oshi/"</span>&gt;
+  <span class="tc">&lt;!-- Telegram, Facebook ulashganda chiqadigan kartochka --&gt;</span>
+  &lt;meta property=<span class="ts">"og:title"</span> content=<span class="ts">"Andijon oshi — Andijon Osh Markazi"</span>&gt;
+  &lt;meta property=<span class="ts">"og:image"</span> content=<span class="ts">"https://oshmarkazi.uz/uploads/osh.webp"</span>&gt;
+  &lt;meta name=<span class="ts">"viewport"</span> content=<span class="ts">"width=device-width, initial-scale=1"</span>&gt;
+&lt;/head&gt;</pre>
+  <div class="table-wrap"><div class="cap">13.1-jadval. Meta teglar va ularning vazifasi</div>
+  <table><thead><tr><th>Teg</th><th>Vazifasi</th><th>Tavsiya</th></tr></thead><tbody>
+    <tr><td><code>&lt;title&gt;</code></td><td>SERP’dagi ko‘k sarlavha, brauzer yorlig‘i nomi; saralashga kuchli ta’sir</td><td>Har sahifada noyob; kalit ibora boshiga yaqin; taxminan 50–60 belgi (Google piksel bo‘yicha qirqadi)</td></tr>
+    <tr><td><code>meta description</code></td><td>Snippetdagi kulrang matn; saralashga bevosita ta’sir qilmaydi, lekin <b>bosishlar</b>ga (CTR) ta’sir qiladi</td><td>Taxminan 120–160 belgi, harakatga chorlov; Google ba’zan o‘zi boshqa matn tanlaydi</td></tr>
+    <tr><td><code>meta robots</code></td><td><code>noindex</code> — indeksga qo‘shma; <code>nofollow</code> — havolalardan yurma</td><td>Savat, qidiruv natijalari, test sahifalar — <code>noindex</code></td></tr>
+    <tr><td><code>link rel="canonical"</code></td><td>Dublikat URL’larni bitta asosiyga «bog‘laydi»</td><td><code>?utm_source=…</code>, <code>?sort=price</code> kabi variantlar uchun</td></tr>
+    <tr><td><code>og:*</code>, <code>twitter:*</code></td><td>Ijtimoiy tarmoqlar va messenjerlardagi ko‘rinish</td><td>Rasm 1200×630 atrofida, sarlavha va tavsif</td></tr>
+    <tr><td><code>meta keywords</code></td><td>Kalit so‘zlar ro‘yxati</td><td><b>Google buni e’tiborga olmaydi</b> — vaqt sarflamang</td></tr>
+  </tbody></table></div>
+
+  <h3>Snippet simulyatori: qidiruvda qanday ko‘rinasiz?</h3>
+  <p>Sarlavha, slug va tavsifni yozing — o‘ngda Google natijasiga o‘xshash ko‘rinish chiqadi. Uzunlik chiziqlari yashil bo‘lsin. Uzun sarlavha «…» bilan qirqiladi va eng muhim so‘z ko‘rinmay qolishi mumkin.</p>
+  <div class="card" id="m13-serp">
+    <style>
+      #m13-serp .m13-g{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+      @media (max-width:720px){#m13-serp .m13-g{grid-template-columns:1fr}}
+      #m13-serp label{display:block;font-weight:600;font-size:.88rem;margin:8px 0 3px}
+      #m13-serp input,#m13-serp textarea{width:100%;box-sizing:border-box;padding:8px 10px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);font:14px var(--f-body)}
+      #m13-serp .m13-m{height:6px;border-radius:4px;background:var(--surface-2);margin-top:4px;overflow:hidden}
+      #m13-serp .m13-m i{display:block;height:100%;transition:width .2s}
+      #m13-serp .m13-h{font-size:.78rem;color:var(--muted)}
+      #m13-serp .m13-p{background:#fff;border-radius:14px;padding:14px 16px;border:1px solid #dadce0;font-family:Arial,sans-serif;color:#202124}
+      #m13-serp .m13-p .site{display:flex;align-items:center;gap:8px;font-size:13px}
+      #m13-serp .m13-p .ico{width:26px;height:26px;border-radius:50%;background:#EA580C;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px}
+      #m13-serp .m13-p .url{color:#4d5156;font-size:12px}
+      #m13-serp .m13-p .t{color:#1a0dab;font-size:19px;line-height:1.3;margin:6px 0 3px}
+      #m13-serp .m13-p .d{color:#4d5156;font-size:13.5px;line-height:1.55}
+      #m13-serp .m13-p b{color:#202124}
+      #m13-serp .m13-p.mob{max-width:360px}
+      #m13-serp .m13-ck{margin-top:10px;font-size:.9rem}
+      #m13-serp .m13-ck div{padding:2px 0}
+    </style>
+    <h4 style="margin-top:0">:ik-qidiruv: SERP snippet simulyatori</h4>
+    <div class="m13-g">
+      <div>
+        <label>Kalit ibora (qidiruv so‘rovi)</label><input class="m13-kp" value="andijon oshi">
+        <label>SEO sarlavha (title)</label><input class="m13-t" value="Bosh sahifa">
+        <div class="m13-m"><i class="m13-tm"></i></div><div class="m13-h m13-th"></div>
+        <label>Slug</label><input class="m13-s" value="?p=123">
+        <label>Meta description</label><textarea class="m13-d" rows="3"></textarea>
+        <div class="m13-m"><i class="m13-dm"></i></div><div class="m13-h m13-dh"></div>
+        <div class="row" style="margin-top:8px"><label style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" class="m13-mob" style="width:auto"> Mobil ko‘rinish</label></div>
+      </div>
+      <div>
+        <div class="m13-p">
+          <div class="site"><span class="ico">AO</span><span><span style="font-size:14px">Andijon Osh Markazi</span><br><span class="url m13-u"></span></span></div>
+          <div class="t m13-pt"></div>
+          <div class="d m13-pd"></div>
+        </div>
+        <div class="m13-ck"></div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m13-serp'); if(!w) return;
+    var q=function(s){return w.querySelector(s);};
+    function esc(s){return s.replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+    function norm(s){return s.toLowerCase().replace(/[‘’ʻʼ`']/g,"'");}
+    function bold(text,kp){ var t=esc(text); if(!kp) return t; var words=norm(kp).split(/\s+/).filter(Boolean); words.forEach(function(wd){ if(wd.length<3) return; var re=new RegExp('('+wd.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi'); t=t.replace(re,'<b>$1</b>'); }); return t; }
+    function meter(el,len,lo,hi,max){ el.style.width=Math.min(100,len*100/max)+'%'; el.style.background=len>=lo&&len<=hi?'#059669':(len>0&&len<=hi+10?'#D97706':'#DC2626'); }
+    function upd(){
+      var kp=q('.m13-kp').value.trim(), t=q('.m13-t').value, s=q('.m13-s').value, d=q('.m13-d').value, mob=q('.m13-mob').checked;
+      var tl=t.length, dl=d.length, tlim=mob?70:60, dlim=mob?120:158;
+      meter(q('.m13-tm'),tl,30,60,75); q('.m13-th').textContent=tl+' belgi (tavsiya: 30–60)';
+      meter(q('.m13-dm'),dl,120,158,190); q('.m13-dh').textContent=dl+' belgi (tavsiya: 120–158)';
+      var tt=tl>tlim?t.slice(0,tlim-1).replace(/\s+\S*$/,'')+' …':t, dd=dl>dlim?d.slice(0,dlim-1).replace(/\s+\S*$/,'')+' …':d;
+      q('.m13-pt').innerHTML=bold(tt||'(sarlavha yo‘q)',kp);
+      q('.m13-pd').innerHTML=dd?bold(dd,kp):'<i style="color:#9aa0a6">Tavsif yo‘q — Google sahifadan tasodifiy parcha oladi…</i>';
+      q('.m13-u').textContent='https://oshmarkazi.uz › '+(s.replace(/^\/+|\/+$/g,'').split('/').join(' › ')||'');
+      q('.m13-p').classList.toggle('mob',mob);
+      var n=norm(kp), ok=[
+        [tl>=30&&tl<=60,'Sarlavha uzunligi me’yorida'],
+        [n&&norm(t).indexOf(n)>=0,'Sarlavhada kalit ibora bor'],
+        [n&&norm(t).indexOf(n)>=0&&norm(t).indexOf(n)<20,'Kalit ibora sarlavha boshiga yaqin'],
+        [dl>=120&&dl<=158,'Tavsif uzunligi me’yorida'],
+        [n&&norm(d).indexOf(n)>=0,'Tavsifda kalit ibora bor'],
+        [/^([a-z0-9]+(-[a-z0-9]+)*\/)*[a-z0-9]+(-[a-z0-9]+)*\/?$/.test(s.replace(/^\//,''))&&n&&s.indexOf(n.replace(/\s+/g,'-'))>=0,'Slug: kichik lotin harflar, defis va kalit ibora']
+      ], g=0;
+      q('.m13-ck').innerHTML=ok.map(function(x){ if(x[0]) g++; return '<div style="color:'+(x[0]?'var(--ok)':'var(--bad)')+'">'+(x[0]?'✓ ':'✗ ')+x[1]+'</div>'; }).join('')+(g===ok.length?'<div style="margin-top:6px;font-weight:700;color:var(--ok)">Zo‘r snippet! Endi uni haqiqiy saytga ko‘chirishingiz mumkin.</div>':'');
+    }
+    w.querySelectorAll('input,textarea').forEach(function(e){ e.addEventListener('input',upd); e.addEventListener('change',upd); });
+    upd();
+  })();
+  </script>
+
+  <h3>Kalit so‘zlar: odamlar aslida nima yozadi?</h3>
+  <p>Kalit so‘z — siz o‘ylagan emas, <b>foydalanuvchi yozadigan</b> ibora. Restoran egasi «milliy taomlar majmuasi» deydi, odamlar esa «andijon oshi», «osh yetkazib berish andijon» deb qidiradi. Kalit so‘zlarni topish usullari:</p>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">:ik-qidiruv:</div><h4>Avtoto‘ldirish</h4><p>Google qidiruv qatoriga yozing — taklif qilingan variantlar real so‘rovlardir. Sahifa pastidagi «O‘xshash qidiruvlar» ham.</p></div>
+    <div class="feature"><div class="ic">:ik-grafik:</div><h4>Vositalar</h4><p>Google Search Console (saytingiz qaysi so‘rovlarda chiqyapti), Google Trends, Keyword Planner, Yandex Wordstat.</p></div>
+    <div class="feature"><div class="ic">:ik-odamlar:</div><h4>Raqobatchilar</h4><p>Birinchi o‘rindagi sahifalar qanday sarlavha va tuzilma ishlatgan? Siz undan yaxshiroq javob bera olasizmi?</p></div>
+  </div>
+  <div class="table-wrap"><div class="cap">13.2-jadval. Kalit so‘z turlari</div>
+  <table><thead><tr><th>Turi</th><th>Misol</th><th>Xususiyati</th></tr></thead><tbody>
+    <tr><td>Qisqa (head)</td><td>«osh»</td><td>Qidiruv ko‘p, raqobat juda yuqori, niyat noaniq</td></tr>
+    <tr><td>Uzun dumli (long-tail)</td><td>«andijon oshi yetkazib berish narxi»</td><td>Qidiruv kam, lekin niyat aniq — mijozga aylanish ehtimoli yuqori</td></tr>
+    <tr><td>Mahalliy (local)</td><td>«osh markazi Andijon», «yaqin atrofdagi oshxona»</td><td>Google Biznes profili va LocalBusiness schema bilan kuchayadi</td></tr>
+    <tr><td>Tranzaksion</td><td>«iphone 15 sotib olish»</td><td>Xarid niyati — mahsulot sahifasi uchun</td></tr>
+    <tr><td>Axborot</td><td>«osh qanday damlanadi»</td><td>Blog maqolasi uchun</td></tr>
+  </tbody></table></div>
+
+  <h3>Kalit ibora zichligini hisoblang</h3>
+  <p>Kalit ibora matnda bir necha marta tabiiy ravishda uchrashi kerak. Juda kam bo‘lsa — sahifa mavzusi noaniq, juda ko‘p bo‘lsa — <b>keyword stuffing</b> (spam). Yoast kabi plaginlar taxminan 0,5–3% oralig‘ini tavsiya qiladi.</p>
+  <div class="w-py" data-title="Kalit ibora zichligi" data-desc="1-qatorda kalit ibora, 2-qatorda matn. Katta-kichik harfni farqlamang. Zichlik = iboraning matnda uchrash soni / matndagi so‘zlar soni × 100. «Zichlik: X.X%» chiqaring; keyingi qatorda: 0.5 dan kam — «Kam», 3 dan ko‘p — «Spam xavfi», aks holda — «Me’yorida»." data-stdin="andijon oshi\nAndijon oshi devzira guruchdan damlanadi va andijon oshi mehmonlarga issiq tortiladi">
+  <script type="text/plain" class="kod">
+ibora = input().lower()
+matn = input().lower()
+sozlar = len(matn.split())
+# uchrash soni: matn.count(ibora)
+
+  </script>
+  <script type="application/json" class="testlar">[{"in":"andijon oshi\nAndijon oshi devzira guruchdan damlanadi va andijon oshi mehmonlarga issiq tortiladi","out":"Zichlik: 18.2%\nSpam xavfi","nom":"2 marta, 11 so‘z"},{"in":"osh\nbugun restoranimizda yangi menyu taqdim etildi","out":"Zichlik: 0.0%\nKam","nom":"umuman yo‘q"},{"in":"plov\nplov va salat buyurtma qiling mazali ovqat tez yetkaziladi har kuni ertalabdan kechgacha ishlaymiz mehmonlarni kutamiz yangi taomlar ko‘p chegirmalar bor uyga yetkazish bepul qo‘ng‘iroq qiling hozir buyurtma bering sifat kafolatlangan bizda eng yaxshi oshpazlar ishlaydi telefon raqamimiz saytda ko‘rsatilgan manzilimiz shahar markazida joylashgan avtoturargoh mavjud","out":"Zichlik: 2.2%\nMe’yorida","nom":"1 marta, 45 so‘z"}]</script>
+  <script type="text/plain" class="yechim">
+ibora = input().lower()
+matn = input().lower()
+sozlar = len(matn.split())
+soni = matn.count(ibora)
+z = soni / sozlar * 100
+print(f"Zichlik: {z:.1f}%")
+if z < 0.5:
+    print("Kam")
+elif z > 3:
+    print("Spam xavfi")
+else:
+    print("Me’yorida")
+  </script></div>
+
+  <h3>Sayt xaritasi (sitemap.xml) va robots.txt</h3>
+  <p><b>Sitemap</b> — qidiruv robotiga «mana mening barcha muhim sahifalarim va ular qachon yangilangan» deb beriladigan XML ro‘yxat. WordPress 5.5 versiyasidan boshlab yadro o‘zi <code>/wp-sitemap.xml</code> manzilida sayt xaritasini yaratadi. Yoast yoki Rank Math o‘rnatilsa, ular yadro xaritasini o‘chirib, o‘zinikini <code>/sitemap_index.xml</code> da beradi.</p>
+  <pre class="code"><span class="code-cap">sitemap.xml tuzilishi (sitemaps.org protokoli)</span>&lt;?xml version=<span class="ts">"1.0"</span> encoding=<span class="ts">"UTF-8"</span>?&gt;
+&lt;urlset xmlns=<span class="ts">"http://www.sitemaps.org/schemas/sitemap/0.9"</span>&gt;
+  &lt;url&gt;
+    &lt;loc&gt;https://oshmarkazi.uz/menyu/andijon-oshi/&lt;/loc&gt;
+    &lt;lastmod&gt;2026-11-20&lt;/lastmod&gt;
+  &lt;/url&gt;
+  &lt;url&gt;
+    &lt;loc&gt;https://oshmarkazi.uz/aloqa/&lt;/loc&gt;
+    &lt;lastmod&gt;2026-10-02&lt;/lastmod&gt;
+  &lt;/url&gt;
+&lt;/urlset&gt;</pre>
+  <p><b>robots.txt</b> esa teskari vazifani bajaradi: robotlarga qayerga <b>kirmaslik</b>ni aytadi. Agar sayt ildizida fizik fayl bo‘lmasa, WordPress «virtual» robots.txt ni o‘zi yaratadi:</p>
+  <pre class="code"><span class="code-cap">WordPress’ning standart (virtual) robots.txt fayli</span>User-agent: *
+Disallow: /wp-admin/
+Allow: /wp-admin/admin-ajax.php
+
+Sitemap: https://oshmarkazi.uz/wp-sitemap.xml</pre>
+  <div class="callout warn"><span class="ct">Muhim farq</span><p><code>robots.txt</code> dagi <code>Disallow</code> — «aylanib chiqma», lekin <b>indeksdan olib tashlash kafolati emas</b>: boshqa saytlardan havola bo‘lsa, URL baribir indeksda ko‘rinishi mumkin. Sahifani indeksdan chiqarish uchun uni <b>ochiq</b> qoldirib, <code>&lt;meta name="robots" content="noindex"&gt;</code> qo‘yish kerak. Va eng ko‘p uchraydigan xato: <b>Sozlamalar → O‘qish → «Qidiruv tizimlariga saytni indekslashni taqiqlash»</b> belgisi ishlab chiqish davrida qo‘yilib, sayt ishga tushganda olib tashlanmay qoladi.</p></div>
+
+  <p>Endi sitemap generatorini o‘zingiz yozing — SEO plaginlari ichida aynan shunday kod ishlaydi (faqat PHP’da va bazadan o‘qib).</p>
+  <div class="w-py" data-title="Mini sitemap generatori" data-desc="1-qatorda N, keyingi N qatorda «URL sana» (bo‘sh joy bilan). Namunadagidek XML chiqaring: sarlavha qatori, urlset ochilishi, har bir URL uchun bitta qator (2 bo‘sh joy chekinish bilan), urlset yopilishi." data-stdin="2\nhttps://oshmarkazi.uz/ 2026-11-25\nhttps://oshmarkazi.uz/menyu/ 2026-11-20">
+  <script type="text/plain" class="kod">
+n = int(input())
+print('<?xml version="1.0" encoding="UTF-8"?>')
+print('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">')
+# har bir URL uchun:  <url><loc>…</loc><lastmod>…</lastmod></url>
+
+print('</urlset>')
+  </script>
+  <script type="application/json" class="testlar">[{"in":"2\nhttps://oshmarkazi.uz/ 2026-11-25\nhttps://oshmarkazi.uz/menyu/ 2026-11-20","out":"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n  <url><loc>https://oshmarkazi.uz/</loc><lastmod>2026-11-25</lastmod></url>\n  <url><loc>https://oshmarkazi.uz/menyu/</loc><lastmod>2026-11-20</lastmod></url>\n</urlset>","nom":"2 ta URL"},{"in":"1\nhttps://fakultet.adu.uz/yangiliklar/ 2026-09-01","out":"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n  <url><loc>https://fakultet.adu.uz/yangiliklar/</loc><lastmod>2026-09-01</lastmod></url>\n</urlset>","nom":"1 ta URL"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+print('<?xml version="1.0" encoding="UTF-8"?>')
+print('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">')
+for _ in range(n):
+    url, sana = input().split()
+    print(f"  <url><loc>{url}</loc><lastmod>{sana}</lastmod></url>")
+print('</urlset>')
+  </script></div>
+
+  <h3>Amaliy: sahifa &lt;head&gt; qismini SEO uchun to‘ldiring</h3>
+  <div class="w-web" data-title="Meta teglar topshirig‘i" data-height="200" data-rows="14" data-desc="«Andijon Osh Markazi» menyu sahifasi uchun: title (30–60 belgi, «oshi» so‘zi bilan), meta description (120–160 belgi), meta robots «index, follow», canonical havola, og:title va og:image. Teglarni HTML yorlig‘ining boshiga yozing.">
+  <script type="text/plain" class="html">
+<!-- SEO teglarini shu yerga yozing -->
+
+<h1>Andijon oshi</h1>
+<p>Devzira guruch, qo‘y go‘shti va sabr — haqiqiy Andijon oshi shu.</p>
+  </script>
+  <script type="application/json" class="talablar">[
+    {"js":"var t=document.title; return t.length>=30 && t.length<=60","nom":"title uzunligi 30–60 belgi"},
+    {"js":"return /oshi/i.test(document.title)","nom":"title da «oshi» kalit so‘zi"},
+    {"js":"var m=document.querySelector('meta[name=description]'); return !!m && m.content.length>=120 && m.content.length<=160","nom":"meta description 120–160 belgi"},
+    {"js":"var m=document.querySelector('meta[name=robots]'); return !!m && /index/.test(m.content) && !/noindex/.test(m.content) && /follow/.test(m.content)","nom":"meta robots: index, follow"},
+    {"js":"var l=document.querySelector('link[rel=canonical]'); return !!l && /^https:\\/\\//.test(l.getAttribute('href'))","nom":"canonical — https:// bilan boshlanuvchi to‘liq URL"},
+    {"sel":"meta[property='og:title']","nom":"og:title bor"},
+    {"js":"var m=document.querySelector('meta[property=\"og:image\"]'); return !!m && /^https:\\/\\/.+\\.(jpg|jpeg|png|webp)$/i.test(m.content)","nom":"og:image — rasmga to‘liq https havola"}
+  ]</script>
+  <script type="text/plain" class="yechim">
+<title>Andijon oshi — narxi va menyu | Osh Markazi</title>
+<meta name="description" content="Haqiqiy Andijon oshi: devzira guruch, qozonda olov ustida damlanadi. Menyu, narxlar va yetkazib berish — Andijon shahri, har kuni 11:00 dan.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://oshmarkazi.uz/menyu/andijon-oshi/">
+<meta property="og:title" content="Andijon oshi — Andijon Osh Markazi">
+<meta property="og:image" content="https://oshmarkazi.uz/uploads/osh.webp">
+
+<h1>Andijon oshi</h1>
+<p>Devzira guruch, qo‘y go‘shti va sabr — haqiqiy Andijon oshi shu.</p>
+  </script></div>
+  <div class="callout info"><span class="ct">WordPress’da bu qayerda?</span><p>Siz bu teglarni qo‘lda yozmaysiz: mavzu <code>add_theme_support( 'title-tag' )</code> orqali <code>&lt;title&gt;</code> ni WordPress’ga topshiradi, qolganini SEO plagini <code>wp_head</code> hook’i orqali chiqaradi. Lekin ularni o‘qiy olish va brauzerda (Ctrl+U — sahifa kodi) tekshira olish shart.</p></div>
+</section>
+
+<section class="sec" data-toc="SEO plaginlari" data-sub="13.2-mavzu">
+  <h2>SEO plaginlari (Yoast, Rank Math)</h2>
+  <p class="lead-p">WordPress yadrosi SEO uchun asos beradi (toza URL’lar, title-tag, sitemap, robots), lekin har bir sahifaga alohida sarlavha, tavsif, schema va tahlil uchun plagin kerak. Eng mashhur ikkitasi — <b>Yoast SEO</b> va <b>Rank Math</b>. Ikkalasi ham WordPress.org katalogida bepul versiyaga ega, qo‘shimcha imkoniyatlar pullik versiyada.</p>
+
+  <div class="table-wrap"><div class="cap">13.3-jadval. Yoast SEO va Rank Math (bepul versiyalar, umumiy taqqoslash)</div>
+  <table><thead><tr><th>Imkoniyat</th><th>Yoast SEO</th><th>Rank Math</th></tr></thead><tbody>
+    <tr><td>Sahifa uchun SEO sarlavha, tavsif, snippet ko‘rinishi</td><td>Bor</td><td>Bor</td></tr>
+    <tr><td>Kalit ibora tahlili</td><td>1 ta focus keyphrase (bir nechtasi — Premium’da)</td><td>Bir nechta focus keyword</td></tr>
+    <tr><td>O‘qilishi oson (readability) tahlili</td><td>Bor (jumlalar uzunligi, passiv nisbat, o‘tish so‘zlari — tillarga qarab)</td><td>Bor (soddaroq)</td></tr>
+    <tr><td>XML sitemap</td><td><code>/sitemap_index.xml</code></td><td><code>/sitemap_index.xml</code></td></tr>
+    <tr><td>Schema (JSON-LD)</td><td>Avtomatik «schema graph» (Organization, WebSite, WebPage, Article…)</td><td>Avtomatik + qo‘lda schema turini tanlash</td></tr>
+    <tr><td>Yo‘naltirishlar (redirect), 404 monitor</td><td>Premium’da</td><td>Bepul versiyada bor</td></tr>
+    <tr><td>Breadcrumbs (non ushoqlari)</td><td>Bor</td><td>Bor</td></tr>
+    <tr><td>Boshqa plaginlardan import</td><td>Bor</td><td>Bor (Yoast, AIOSEO va boshqalardan)</td></tr>
+  </tbody></table></div>
+  <div class="callout tip"><span class="ct">Qoida</span><p>Bitta saytda <b>bitta</b> SEO plagini. Ikkitasi birga ishlasa, sahifada ikki xil <code>&lt;title&gt;</code>, ikki xil canonical va ikki sitemap paydo bo‘ladi — robotni chalg‘itadi. Plagin almashtirishda «import» vositasidan foydalaning.</p></div>
+
+  <h3>Yoast SEO qanday ishlaydi?</h3>
+  <ol class="steps">
+    <li><div class="st-title">O‘rnatish va birinchi sozlash</div><p><b>Plaginlar → Yangi qo‘shish</b> → «Yoast SEO» → O‘rnatish → Faollashtirish. Birinchi sozlash ustasi (First-time configuration) sayt kim nomidan (tashkilot yoki shaxs), logotip va ijtimoiy profillarni so‘raydi — bu schema’ga yoziladi.</p></li>
+    <li><div class="st-title">Sarlavha shablonlari</div><p><b>Yoast SEO → Settings → Content types</b>: maqola, sahifa, mahsulot uchun sarlavha shabloni, masalan <code>%%title%% %%sep%% %%sitename%%</code>. Shunda har bir yangi sahifa avtomatik to‘g‘ri sarlavha oladi.</p></li>
+    <li><div class="st-title">Muharrirdagi Yoast paneli</div><p>Maqola tahririda pastda (yoki o‘ng paneldagi) Yoast bloki: focus keyphrase, snippet preview (SEO title, slug, meta description), «SEO analysis» va «Readability analysis» rangli nuqtalar bilan.</p></li>
+    <li><div class="st-title">Sitemap va robots</div><p>Sitemap avtomatik yoqiladi. Qaysi kontent turlari va taksonomiyalar xaritaga va indeksga tushishini <b>Settings</b> da boshqarasiz (masalan, teg arxivlarini <code>noindex</code> qilish).</p></li>
+  </ol>
+
+  <h3>SEO tahlilchisi simulyatori</h3>
+  <p>Quyida Yoast paneliga o‘xshash tahlilchi. Maqola qoralamasi tayyor, lekin SEO jihatidan «qizil». Kalit ibora — <b>andijon oshi</b>. Maydonlarni va matnni tahrir qiling, har bir nuqta yashil bo‘lsin. Matnda oddiy HTML ishlating: <code>&lt;h2&gt;</code>, <code>&lt;a href="/menyu/"&gt;</code>, <code>&lt;img alt="…"&gt;</code>.</p>
+  <div class="card" id="m13-yoast">
+    <style>
+      #m13-yoast{--wp:#2271b1}
+      #m13-yoast .m13-top{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+      @media (max-width:720px){#m13-yoast .m13-top{grid-template-columns:1fr}}
+      #m13-yoast label{display:block;font-weight:600;font-size:.85rem;margin:6px 0 3px}
+      #m13-yoast input,#m13-yoast textarea{width:100%;box-sizing:border-box;padding:7px 9px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);font:13.5px var(--f-body)}
+      #m13-yoast textarea.m13-tx{font:12.5px/1.5 var(--f-mono);min-height:220px}
+      #m13-yoast .m13-hd{display:flex;align-items:center;gap:10px;background:#1d2327;color:#fff;border-radius:10px;padding:8px 12px;margin-bottom:10px}
+      #m13-yoast .m13-hd b{font-size:.95rem}
+      #m13-yoast .m13-dot{width:12px;height:12px;border-radius:50%;display:inline-block;flex:none}
+      #m13-yoast .m13-res{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+      #m13-yoast .m13-res div{display:flex;gap:8px;align-items:flex-start;padding:4px 0;font-size:.9rem;border-bottom:1px dashed var(--line)}
+      #m13-yoast .m13-res div:last-child{border-bottom:0}
+      #m13-yoast .gr{background:#7ad03a}#m13-yoast .or{background:#ee7c1b}#m13-yoast .rd{background:#dc3232}
+      #m13-yoast .m13-sc{font:700 1rem var(--f-mono)}
+    </style>
+    <div class="m13-hd"><span class="m13-dot m13-big rd"></span><b>Yoast SEO</b><span style="opacity:.75;font-size:.85rem">· SEO analysis (simulyator)</span><span class="m13-sc" style="margin-left:auto"></span></div>
+    <div class="m13-top">
+      <div><label>Focus keyphrase</label><input class="m13-kp" value="andijon oshi"></div>
+      <div><label>Slug</label><input class="m13-sl" value="maqola-12"></div>
+      <div><label>SEO title</label><input class="m13-ti" value="Bizning restoran haqida | Blog"></div>
+      <div><label>Meta description</label><input class="m13-md" value=""></div>
+    </div>
+    <label>Matn (HTML)</label>
+    <textarea class="m13-tx" spellcheck="false"><p>Restoranimizga xush kelibsiz! Biz ko‘p yillardan beri mehmonlarni milliy taomlar bilan siylab kelamiz. Bugun sizga eng sevimli taomimiz haqida so‘zlab beramiz.</p>
+<h2>Taom tarixi</h2>
+<p>Farg‘ona vodiysida osh har bir to‘y va ma’rakaning bezagi hisoblanadi. Andijonliklar oshni alohida mehr bilan damlaydi: guruch saralanadi, sabzi qo‘lda ingichka to‘g‘raladi, go‘sht esa yangi bo‘lishi shart. Oshpazlar qozonni tong saharda o‘tga qo‘yadi va mehmonlar kelguniga qadar taom tayyor bo‘ladi.</p>
+<p>Taomning sirli ta’mi devzira guruchida. Bu guruch navi vodiyda yetishtiriladi, u qizg‘ish rangli va pishganda donalari bir-biriga yopishmaydi. Zirvak uchun qo‘y go‘shti, sariq va qizil sabzi, piyoz, zira hamda bir oz no‘xat ishlatiladi. Ba’zi oshpazlar mayiz yoki behi ham qo‘shadi.</p>
+<h2>Bizda qanday tayyorlanadi?</h2>
+<p>Oshxonamizda katta cho‘yan qozonlar bor. Har kuni ertalab soat oltida olov yoqiladi. Zirvak bir yarim soat davomida sekin qaynaydi, so‘ng guruch solinib, ustidan yopiladi. Taom tushlik vaqtiga tayyor bo‘ladi va issiq holda tortiladi. Har bir porsiya bilan achchiq-chuchuk salat, non va ko‘k choy beriladi.</p>
+<p>Biz faqat yangi mahsulotlardan foydalanamiz. Go‘sht va sabzi har kuni mahalliy bozordan olinadi. Shu sababli mehmonlarimiz taomni qayta-qayta buyurtma qiladi va do‘stlariga ham tavsiya etadi.</p>
+<p>Oshni tanovul qilishning ham o‘z odobi bor. U katta lagan ustida tortiladi, ustiga go‘sht bo‘laklari va bedana tuxumi qo‘yiladi. Mehmonlar avval choy ichib, keyin taomga qo‘l uzatadi. Taomdan so‘ng albatta ko‘k choy ichiladi, chunki u hazmni yengillashtiradi va suhbatni davom ettirishga yordam beradi.</p>
+<img src="/uploads/osh.webp" alt="">
+<h2>Buyurtma va yetkazib berish</h2>
+<p>Taomni restoranda tanovul qilishingiz yoki uyingizga buyurtma berishingiz mumkin. Yetkazib berish shahar bo‘ylab bir soat ichida amalga oshiriladi. Katta tadbirlar, to‘ylar va korporativ kechalar uchun alohida qozon buyurtma qilish imkoniyati ham bor. Narxlar porsiya soniga qarab belgilanadi va doimiy mijozlarga chegirma beriladi.</p>
+<p>Ish vaqtimiz: har kuni soat o‘n birdan kechki to‘qqizgacha. Manzil: Andijon shahri, Bobur shoh ko‘chasi. Telefon orqali yoki Telegram botimiz orqali buyurtma qoldiring, operatorlarimiz sizga tez orada qo‘ng‘iroq qiladi.</p></textarea>
+    <div class="m13-res"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m13-yoast'); if(!w) return;
+    var q=function(s){return w.querySelector(s);}, done=false;
+    function norm(s){return (s||'').toLowerCase().replace(/[‘’ʻʼ`']/g,"'").replace(/\s+/g,' ').trim();}
+    function cnt(h,n){ if(!n) return 0; var c=0,i=0; while((i=h.indexOf(n,i))>=0){c++;i+=n.length;} return c; }
+    function an(){
+      var kp=norm(q('.m13-kp').value), ti=q('.m13-ti').value, sl=q('.m13-sl').value.trim(), md=q('.m13-md').value, tx=q('.m13-tx').value;
+      var d=document.createElement('div'); d.innerHTML=tx.replace(/<img/gi,'<i data-img');
+      var plain=norm(d.textContent), words=plain?plain.split(' ').length:0;
+      var p1=d.querySelector('p'), first=norm(p1?p1.textContent:''), hs=[].map.call(d.querySelectorAll('h2,h3'),function(h){return norm(h.textContent);});
+      var links=[].map.call(d.querySelectorAll('a[href]'),function(a){return a.getAttribute('href');});
+      var imgs=[].map.call(d.querySelectorAll('i[data-img]'),function(i){return norm(i.getAttribute('alt'));});
+      var occ=cnt(plain,kp), dens=words?occ*100/words:0, kw=kp?kp.split(' ').length:0, tl=ti.length, ml=md.length, nti=norm(ti);
+      var slugKp=kp.replace(/'/g,'').replace(/ /g,'-');
+      var R=[];
+      function add(c,t){R.push([c,t]);}
+      add(!kp?'rd':kw<=4?'gr':'or', !kp?'Kalit ibora kiritilmagan.':'Kalit ibora uzunligi: '+kw+' so‘z'+(kw<=4?' — yaxshi.':' — juda uzun, qisqartiring.'));
+      add(nti.indexOf(kp)===0&&kp?'gr':(kp&&nti.indexOf(kp)>0?'or':'rd'), nti.indexOf(kp)===0&&kp?'SEO sarlavha kalit ibora bilan boshlanadi.':(kp&&nti.indexOf(kp)>0?'Kalit ibora sarlavhada bor, lekin boshiga yaqinroq qo‘ying.':'SEO sarlavhada kalit ibora yo‘q.'));
+      add(tl>=30&&tl<=60?'gr':(tl>0&&tl<=70?'or':'rd'), 'SEO sarlavha uzunligi: '+tl+' belgi (tavsiya 30–60).');
+      add(ml>=120&&ml<=156?'gr':(ml>0?'or':'rd'), ml?'Meta tavsif uzunligi: '+ml+' belgi (tavsiya 120–156).':'Meta tavsif yozilmagan — Google o‘zi tasodifiy matn tanlaydi.');
+      add(kp&&norm(md).indexOf(kp)>=0?'gr':'rd', kp&&norm(md).indexOf(kp)>=0?'Meta tavsifda kalit ibora bor.':'Meta tavsifda kalit ibora yo‘q.');
+      add(slugKp&&sl.toLowerCase().indexOf(slugKp)>=0?'gr':'rd', slugKp&&sl.toLowerCase().indexOf(slugKp)>=0?'Slugda kalit ibora bor.':'Slugda kalit ibora yo‘q (masalan: '+slugKp+').');
+      add(kp&&first.indexOf(kp)>=0?'gr':'rd', kp&&first.indexOf(kp)>=0?'Kirish paragrafida kalit ibora bor.':'Kirish (birinchi) paragrafida kalit ibora yo‘q — o‘quvchi va robot mavzuni darhol ko‘rsin.');
+      add(dens>=0.5&&dens<=3?'gr':(dens>3?'rd':'or'), 'Kalit ibora zichligi: '+dens.toFixed(1)+'% ('+occ+' marta)'+(dens>3?' — spam xavfi!':dens<0.5?' — kam, yana 1–2 marta tabiiy qo‘shing.':' — me’yorida.'));
+      add(words>=300?'gr':(words>=200?'or':'rd'), 'Matn uzunligi: '+words+' so‘z (tavsiya kamida 300).');
+      add(hs.some(function(h){return kp&&h.indexOf(kp)>=0;})?'gr':'or', hs.some(function(h){return kp&&h.indexOf(kp)>=0;})?'Kichik sarlavhalardan birida kalit ibora bor.':'Hech bir &lt;h2&gt;/&lt;h3&gt; da kalit ibora yo‘q.');
+      add(links.some(function(h){return /^\/|oshmarkazi\.uz/.test(h);})?'gr':'rd', links.some(function(h){return /^\/|oshmarkazi\.uz/.test(h);})?'Ichki havola bor.':'Ichki havola yo‘q — saytingizning boshqa sahifasiga havola qo‘ying (masalan, /menyu/).');
+      add(links.some(function(h){return /^https?:\/\//.test(h)&&!/oshmarkazi\.uz/.test(h);})?'gr':'or', links.some(function(h){return /^https?:\/\//.test(h)&&!/oshmarkazi\.uz/.test(h);})?'Tashqi havola bor.':'Tashqi havola yo‘q — ishonchli manbaga havola foydali.');
+      add(imgs.length&&imgs.some(function(a){return kp&&a.indexOf(kp)>=0;})?'gr':(imgs.length?'or':'rd'), imgs.length?(imgs.some(function(a){return kp&&a.indexOf(kp)>=0;})?'Rasm alt matnida kalit ibora bor.':'Rasm bor, lekin alt bo‘sh yoki kalit iborasiz.'):'Matnda rasm yo‘q.');
+      var g=R.filter(function(r){return r[0]==='gr';}).length, rd=R.filter(function(r){return r[0]==='rd';}).length;
+      q('.m13-res').innerHTML=R.sort(function(a,b){var o={rd:0,or:1,gr:2};return o[a[0]]-o[b[0]];}).map(function(r){return '<div><span class="m13-dot '+r[0]+'" style="margin-top:4px"></span><span>'+r[1]+'</span></div>';}).join('');
+      var big=q('.m13-big'); big.className='m13-dot m13-big '+(g>=12?'gr':rd<=2?'or':'rd');
+      q('.m13-sc').textContent=g+' / '+R.length+' yashil';
+      if(g===R.length&&!done){ done=true; q('.m13-res').insertAdjacentHTML('afterbegin','<div style="color:var(--ok);font-weight:700">✓ Missiya bajarildi: barcha 13 ta tekshiruv yashil! Endi o‘qilishi osonligi (readability) haqida ham o‘ylang.</div>'); }
+    }
+    w.querySelectorAll('input,textarea').forEach(function(e){ e.addEventListener('input',an); });
+    an();
+  })();
+  </script>
+  <div class="callout note"><span class="ct">Esda tuting</span><p>Yoast’ning yashil nuqtalari — <b>tavsiya</b>, Google’ning qoidasi emas. Yashil, lekin foydasiz matn yuqoriga chiqmaydi; to‘q sariq nuqtali, ammo eng to‘liq javob beruvchi sahifa esa chiqishi mumkin. Plagin — nazorat ro‘yxati, sehrli tayoqcha emas.</p></div>
+
+  <h3>Plagin «ichida» nima bor: hook’lar</h3>
+  <p>SEO plaginlari ham oddiy WordPress API bilan ishlaydi: <code>wp_head</code> action’i orqali teglarni chiqaradi va o‘z filtrlarini beradi. Masalan, Yoast’ning <code>wpseo_title</code> va <code>wpseo_metadesc</code> filtrlari orqali sarlavha va tavsifni kod bilan o‘zgartirish mumkin:</p>
+  <pre class="code"><span class="code-cap">functions.php — mahsulot sahifalarida tavsifga narxni avtomatik qo‘shish (misol)</span><span class="tb">add_filter</span>( <span class="ts">'wpseo_metadesc'</span>, <span class="tk">function</span>( $tavsif ) {
+    <span class="tk">if</span> ( <span class="tb">is_singular</span>( <span class="ts">'product'</span> ) ) {
+        $narx = <span class="tb">get_post_meta</span>( <span class="tb">get_the_ID</span>(), <span class="ts">'_price'</span>, <span class="tk">true</span> );
+        $tavsif .= <span class="ts">' Narxi: '</span> . <span class="tb">number_format</span>( (<span class="tk">float</span>) $narx, <span class="tn">0</span>, <span class="ts">''</span>, <span class="ts">' '</span> ) . <span class="ts">' so‘m.'</span>;
+    }
+    <span class="tk">return</span> $tavsif;
+} );</pre>
+
+  <div class="w-match" data-title="Vazifa → qayerda sozlanadi"><script type="application/json">
+  [["Barcha maqolalar uchun sarlavha shabloni","Yoast → Settings → Content types"],["Bitta sahifaning tavsifi va slugi","Muharrirdagi Yoast paneli (snippet)"],["Saytni indekslashni butunlay taqiqlash","Sozlamalar → O‘qish (Reading)"],["Chiroyli URL tuzilmasi /%postname%/","Sozlamalar → Doimiy havolalar (Permalinks)"],["robots.txt faylini tahrirlash","Yoast → Tools → File editor"],["Sayt xaritasini Google’ga yuborish","Google Search Console → Sitemaps"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Strukturalangan ma’lumotlar" data-sub="13.3-mavzu">
+  <h2>Strukturalangan ma’lumotlar (schema)</h2>
+  <p class="lead-p">Matnni o‘qib, «4.8» raqami reyting ekanini, «12 500 000» esa narx ekanini robot har doim ham tushunmaydi. <b>Strukturalangan ma’lumotlar</b> — robotga aniq lug‘at bilan aytilgan «izoh»: «bu sahifa — Product, nomi — Samsung Galaxy A55, narxi — 4 800 000 UZS, reytingi — 4.7, 128 ta baho». Natijada qidiruvda yulduzchalar, narx, ish vaqti kabi <b>boyitilgan natijalar</b> (rich results) chiqishi mumkin.</p>
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Schema.org</strong> — Google, Microsoft, Yahoo va Yandex birgalikda yaratgan umumiy lug‘at (turlar va xossalar: Product, Offer, Restaurant, Article, Event, Person…). <strong>JSON-LD</strong> — bu lug‘atni sahifaga <code>&lt;script type="application/ld+json"&gt;</code> ichida JSON ko‘rinishida joylash formati. Google aynan JSON-LD formatini tavsiya qiladi.</p></div>
+  <pre class="code"><span class="code-cap">Restoran uchun JSON-LD (LocalBusiness → Restaurant)</span>&lt;script type=<span class="ts">"application/ld+json"</span>&gt;
+{
+  <span class="ts">"@context"</span>: <span class="ts">"https://schema.org"</span>,
+  <span class="ts">"@type"</span>: <span class="ts">"Restaurant"</span>,
+  <span class="ts">"name"</span>: <span class="ts">"Andijon Osh Markazi"</span>,
+  <span class="ts">"servesCuisine"</span>: <span class="ts">"O‘zbek milliy taomlari"</span>,
+  <span class="ts">"telephone"</span>: <span class="ts">"+998 74 000-00-00"</span>,
+  <span class="ts">"priceRange"</span>: <span class="ts">"$$"</span>,
+  <span class="ts">"address"</span>: {
+    <span class="ts">"@type"</span>: <span class="ts">"PostalAddress"</span>,
+    <span class="ts">"streetAddress"</span>: <span class="ts">"Bobur shoh ko‘chasi"</span>,
+    <span class="ts">"addressLocality"</span>: <span class="ts">"Andijon"</span>,
+    <span class="ts">"addressCountry"</span>: <span class="ts">"UZ"</span>
+  },
+  <span class="ts">"openingHours"</span>: <span class="ts">"Mo-Su 11:00-21:00"</span>
+}
+&lt;/script&gt;</pre>
+
+  <div class="table-wrap"><div class="cap">13.4-jadval. CMS saytlarida ko‘p ishlatiladigan schema turlari</div>
+  <table><thead><tr><th>Tur</th><th>Qayerda</th><th>Muhim xossalar</th><th>Qidiruvdagi ko‘rinish (imkoniyat)</th></tr></thead><tbody>
+    <tr><td><code>Article</code> / <code>NewsArticle</code></td><td>Blog, yangiliklar</td><td>headline, image, datePublished, author</td><td>Katta rasm, sana, muallif</td></tr>
+    <tr><td><code>Product</code> + <code>Offer</code></td><td>WooCommerce mahsuloti</td><td>name, image, offers (price, priceCurrency, availability), aggregateRating</td><td>Narx, mavjudlik, yulduzchalar</td></tr>
+    <tr><td><code>LocalBusiness</code> (<code>Restaurant</code>, <code>Store</code>…)</td><td>Kompaniya, restoran, klinika</td><td>name, address, telephone, openingHours, geo</td><td>Xarita, ish vaqti, telefon</td></tr>
+    <tr><td><code>BreadcrumbList</code></td><td>Barcha sahifalar</td><td>itemListElement</td><td>URL o‘rnida «Bosh sahifa › Menyu › Osh»</td></tr>
+    <tr><td><code>Event</code></td><td>Konsert, konferensiya</td><td>name, startDate, location, offers</td><td>Tadbirlar ro‘yxati</td></tr>
+    <tr><td><code>FAQPage</code></td><td>Savol-javob</td><td>mainEntity (Question/Answer)</td><td>2023-yildan Google buni asosan nufuzli davlat va sog‘liqni saqlash saytlarida ko‘rsatadi</td></tr>
+  </tbody></table></div>
+
+  <h3>Schema konstruktori</h3>
+  <p>Turini tanlang, maydonlarni to‘ldiring — konstruktor JSON-LD kodini yaratadi, majburiy xossalarni tekshiradi va boyitilgan natija qanday ko‘rinishi mumkinligini ko‘rsatadi.</p>
+  <div class="card" id="m13-schema">
+    <style>
+      #m13-schema .m13-tp{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+      #m13-schema .m13-tp button{padding:6px 12px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);cursor:pointer;font-weight:600}
+      #m13-schema .m13-tp button.on{border-color:var(--accent);background:rgba(var(--accent-rgb),.14)}
+      #m13-schema .m13-g{display:grid;grid-template-columns:1fr 1.15fr;gap:12px}
+      @media (max-width:720px){#m13-schema .m13-g{grid-template-columns:1fr}}
+      #m13-schema .m13-g>div,#m13-serp .m13-g>div,#m13-yoast .m13-top>div{min-width:0}
+      #m13-schema label{display:block;font-size:.82rem;font-weight:600;margin:5px 0 2px}
+      #m13-schema input{width:100%;box-sizing:border-box;padding:6px 9px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface);color:var(--text)}
+      #m13-schema pre{margin:0;max-height:260px;overflow:auto;font-size:12px}
+      #m13-schema .m13-rr{margin-top:10px;background:#fff;color:#202124;border:1px solid #dadce0;border-radius:12px;padding:10px 12px;font-family:Arial,sans-serif;font-size:13px}
+      #m13-schema .m13-rr .t{color:#1a0dab;font-size:17px}
+      #m13-schema .m13-rr .st{color:#e7711b;letter-spacing:1px}
+      #m13-schema .m13-v{margin-top:8px;font-size:.88rem}
+    </style>
+    <h4 style="margin-top:0">:ik-kubik: JSON-LD konstruktori</h4>
+    <div class="m13-tp"></div>
+    <div class="m13-g"><div class="m13-f"></div><div><pre class="code m13-out"></pre><div class="m13-rr"></div><div class="m13-v"></div></div></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m13-schema'); if(!w) return;
+    var T={
+      Product:{f:[['name','Nomi','Samsung Galaxy A55 128 GB',1],['image','Rasm URL','https://uzbekshop.uz/uploads/a55.webp',0],['price','Narx (UZS)','4800000',1],['availability','Mavjudlik (InStock/OutOfStock)','InStock',0],['rating','Reyting (1–5)','4.7',0],['count','Baholar soni','128',0]]},
+      Restaurant:{f:[['name','Nomi','Andijon Osh Markazi',1],['street','Ko‘cha','Bobur shoh ko‘chasi',1],['city','Shahar','Andijon',1],['telephone','Telefon','+998 74 000-00-00',0],['hours','Ish vaqti','Mo-Su 11:00-21:00',0],['cuisine','Oshxona','O‘zbek milliy taomlari',0]]},
+      Article:{f:[['headline','Sarlavha','Andijon oshi qanday damlanadi: 7 qadam',1],['author','Muallif','Dilnoza Karimova',0],['date','Nashr sanasi','2026-11-20',0],['image','Rasm URL','https://oshmarkazi.uz/uploads/osh.webp',0]]}
+    }, cur='Product', V={};
+    var tp=w.querySelector('.m13-tp');
+    Object.keys(T).forEach(function(k){ var b=document.createElement('button'); b.type='button'; b.textContent=k; b.dataset.k=k; b.onclick=function(){cur=k; form();}; tp.appendChild(b); });
+    function form(){
+      [].forEach.call(tp.children,function(b){b.classList.toggle('on',b.dataset.k===cur);});
+      w.querySelector('.m13-f').innerHTML=T[cur].f.map(function(f){ return '<label>'+f[1]+(f[3]?' *':'')+'</label><input data-k="'+f[0]+'" value="'+f[2].replace(/"/g,'&quot;')+'">'; }).join('');
+      w.querySelectorAll('.m13-f input').forEach(function(i){ i.addEventListener('input',gen); });
+      gen();
+    }
+    function v(k){ var i=w.querySelector('.m13-f input[data-k="'+k+'"]'); return i?i.value.trim():''; }
+    function gen(){
+      var o={'@context':'https://schema.org','@type':cur}, err=[], rr='';
+      if(cur==='Product'){
+        if(v('name')) o.name=v('name'); else err.push('name — majburiy');
+        if(v('image')) o.image=v('image');
+        if(v('price')){ o.offers={'@type':'Offer',price:v('price'),priceCurrency:'UZS',availability:'https://schema.org/'+(v('availability')||'InStock')}; }
+        if(v('rating')&&v('count')) o.aggregateRating={'@type':'AggregateRating',ratingValue:v('rating'),reviewCount:v('count')};
+        if(!o.offers&&!o.aggregateRating) err.push('offers yoki aggregateRating dan kamida bittasi kerak');
+        if(v('rating')&&(isNaN(+v('rating'))||+v('rating')<1||+v('rating')>5)) err.push('reyting 1–5 oralig‘idagi son bo‘lsin');
+        if(v('price')&&isNaN(+v('price'))) err.push('narx — faqat raqam (bo‘sh joysiz, valyutasiz)');
+        var r=+v('rating')||0, st=''; for(var i=1;i<=5;i++) st+='<svg width="13" height="13" viewBox="0 0 24 24" style="vertical-align:-2px"><path d="M12 2l3 6.9 7.5.7-5.7 5 1.7 7.4L12 18l-6.5 4 1.7-7.4-5.7-5 7.5-.7z" fill="'+(i<=Math.round(r)?'#e7711b':'#dadce0')+'"/></svg>';
+        rr='<div class="t">'+(o.name||'—')+' — Uzbekshop</div><div style="color:#4d5156">uzbekshop.uz › telefonlar</div>'+(o.aggregateRating?'<div><span class="st">'+st+'</span> Reyting: '+r+' · '+v('count')+' ta sharh</div>':'')+(o.offers?'<div>'+Number(v('price')).toLocaleString('ru-RU')+' so‘m · '+(v('availability')==='OutOfStock'?'Sotuvda yo‘q':'Sotuvda bor')+'</div>':'');
+      } else if(cur==='Restaurant'){
+        if(v('name')) o.name=v('name'); else err.push('name — majburiy');
+        if(v('cuisine')) o.servesCuisine=v('cuisine');
+        if(v('telephone')) o.telephone=v('telephone');
+        if(v('street')||v('city')) o.address={'@type':'PostalAddress',streetAddress:v('street'),addressLocality:v('city'),addressCountry:'UZ'};
+        if(!v('street')||!v('city')) err.push('address (ko‘cha va shahar) — majburiy');
+        if(v('hours')) o.openingHours=v('hours');
+        rr='<div class="t">'+(o.name||'—')+'</div><div>Restoran · '+(v('cuisine')||'')+'</div><div style="color:#4d5156">'+[v('street'),v('city')].filter(Boolean).join(', ')+'</div><div>'+(v('hours')?'Ish vaqti: '+v('hours'):'')+' '+(v('telephone')?'· '+v('telephone'):'')+'</div>';
+      } else {
+        if(v('headline')) o.headline=v('headline'); else err.push('headline — tavsiya etiladi');
+        if(v('image')) o.image=[v('image')];
+        if(v('date')) o.datePublished=v('date');
+        if(v('author')) o.author={'@type':'Person',name:v('author')};
+        if(v('date')&&!/^\d{4}-\d{2}-\d{2}/.test(v('date'))) err.push('datePublished ISO 8601 formatida bo‘lsin: YYYY-MM-DD');
+        rr='<div style="display:flex;gap:10px"><div style="width:70px;height:70px;border-radius:8px;background:linear-gradient(135deg,#EA580C,#3858E9);flex:none"></div><div><div class="t">'+(o.headline||'—')+'</div><div style="color:#4d5156">oshmarkazi.uz · '+(v('date')||'')+(v('author')?' · '+v('author'):'')+'</div></div></div>';
+      }
+      w.querySelector('.m13-out').textContent='<script type="application/ld+json">\n'+JSON.stringify(o,null,2)+'\n<\/script>';
+      w.querySelector('.m13-rr').innerHTML='<div style="font-size:11px;color:#70757a;margin-bottom:4px">Taxminiy ko‘rinish (Google ko‘rsatishni kafolatlamaydi)</div>'+rr;
+      w.querySelector('.m13-v').innerHTML=err.length?err.map(function(e){return '<div style="color:var(--bad)">✗ '+e+'</div>';}).join(''):'<div style="color:var(--ok)">✓ Majburiy xossalar to‘liq. Haqiqiy saytda Rich Results Test bilan tekshiring.</div>';
+    }
+    form();
+  })();
+  </script>
+
+  <h3>WordPress’da schema qanday paydo bo‘ladi?</h3>
+  <p>Yoast va Rank Math sahifa turiga qarab umumiy schema (Organization, WebSite, WebPage, Article, BreadcrumbList) ni avtomatik chiqaradi; WooCommerce mahsulot sahifalariga Product ma’lumotlarini qo‘shadi. Maxsus holatda (masalan, «Restoran» maxsus kontent turi) uni o‘zingiz chiqarasiz:</p>
+  <pre class="code"><span class="code-cap">functions.php — restoran sahifasi uchun JSON-LD</span><span class="tb">add_action</span>( <span class="ts">'wp_head'</span>, <span class="tk">function</span>() {
+    <span class="tk">if</span> ( ! <span class="tb">is_page</span>( <span class="ts">'aloqa'</span> ) ) { <span class="tk">return</span>; }
+    $schema = <span class="tk">array</span>(
+        <span class="ts">'@context'</span>  =&gt; <span class="ts">'https://schema.org'</span>,
+        <span class="ts">'@type'</span>     =&gt; <span class="ts">'Restaurant'</span>,
+        <span class="ts">'name'</span>      =&gt; <span class="tb">get_bloginfo</span>( <span class="ts">'name'</span> ),
+        <span class="ts">'telephone'</span> =&gt; <span class="tb">get_option</span>( <span class="ts">'osh_telefon'</span> ),
+        <span class="ts">'address'</span>   =&gt; <span class="tk">array</span>( <span class="ts">'@type'</span> =&gt; <span class="ts">'PostalAddress'</span>, <span class="ts">'addressLocality'</span> =&gt; <span class="ts">'Andijon'</span>, <span class="ts">'addressCountry'</span> =&gt; <span class="ts">'UZ'</span> ),
+    );
+    <span class="tk">echo</span> <span class="ts">'&lt;script type="application/ld+json"&gt;'</span> . <span class="tb">wp_json_encode</span>( $schema ) . <span class="ts">'&lt;/script&gt;'</span>;
+} );</pre>
+  <div class="callout tip"><span class="ct">Tekshirish vositalari</span><p><b>Rich Results Test</b> (Google) — sahifa boyitilgan natijaga yaroqlimi; <b>Schema Markup Validator</b> (validator.schema.org) — schema.org bo‘yicha sintaksis to‘g‘rimi. Search Console’da «Enhancements» bo‘limi esa butun saytdagi xatolarni ko‘rsatadi. Eslatma: to‘g‘ri schema boyitilgan natijani <b>kafolatlamaydi</b> — Google o‘zi qaror qiladi.</p></div>
+
+  <h3>Amaliy: mahsulot uchun JSON-LD</h3>
+  <p><code>&lt;script&gt;</code> tegini HTML yorlig‘iga yozib bo‘lmagani uchun (muharrir cheklovi) JSON-LD’ni JS yorlig‘ida obyekt sifatida yaratib, sahifaga qo‘shamiz — natija baribir <code>script[type="application/ld+json"]</code> bo‘ladi.</p>
+  <div class="w-web" data-title="Product schema" data-height="150" data-rows="16" data-desc="JS yorlig‘idagi schema obyektini to‘ldiring: @context https://schema.org, @type Product, name, image (https URL), offers (Offer: price — son yoki raqamli satr, priceCurrency UZS, availability https://schema.org/InStock), aggregateRating (ratingValue 1–5, reviewCount).">
+  <script type="text/plain" class="html">
+<h1>Samsung Galaxy A55 128 GB</h1>
+<p>Narxi: 4 800 000 so‘m · Reyting: 4.7 (128 ta sharh)</p>
+  </script>
+  <script type="text/plain" class="js">
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "Product"
+  // qolgan xossalarni qo‘shing
+};
+
+const s = document.createElement("script");
+s.type = "application/ld+json";
+s.textContent = JSON.stringify(schema);
+document.head.appendChild(s);
+  </script>
+  <script type="application/json" class="talablar">[
+    {"js":"var s=document.querySelector('script[type=\"application/ld+json\"]'); if(!s) return false; var o=JSON.parse(s.textContent); return o['@context']==='https://schema.org' && o['@type']==='Product'","nom":"@context va @type: Product"},
+    {"js":"var o=JSON.parse(document.querySelector('script[type=\"application/ld+json\"]').textContent); return typeof o.name==='string' && o.name.length>3","nom":"name to‘ldirilgan"},
+    {"js":"var o=JSON.parse(document.querySelector('script[type=\"application/ld+json\"]').textContent); var im=Array.isArray(o.image)?o.image[0]:o.image; return /^https:\\/\\//.test(im||'')","nom":"image — https URL"},
+    {"js":"var o=JSON.parse(document.querySelector('script[type=\"application/ld+json\"]').textContent).offers; return !!o && o['@type']==='Offer' && !isNaN(Number(o.price)) && Number(o.price)>0 && o.priceCurrency==='UZS'","nom":"offers: Offer, price (son), priceCurrency UZS"},
+    {"js":"var o=JSON.parse(document.querySelector('script[type=\"application/ld+json\"]').textContent).offers; return !!o && o.availability==='https://schema.org/InStock'","nom":"availability: https://schema.org/InStock"},
+    {"js":"var r=JSON.parse(document.querySelector('script[type=\"application/ld+json\"]').textContent).aggregateRating; return !!r && Number(r.ratingValue)>=1 && Number(r.ratingValue)<=5 && Number(r.reviewCount)>0","nom":"aggregateRating: ratingValue 1–5, reviewCount"}
+  ]</script>
+  <script type="text/plain" class="yechim-js">
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "Product",
+  "name": "Samsung Galaxy A55 128 GB",
+  "image": "https://uzbekshop.uz/uploads/a55.webp",
+  "offers": {
+    "@type": "Offer",
+    "price": "4800000",
+    "priceCurrency": "UZS",
+    "availability": "https://schema.org/InStock"
+  },
+  "aggregateRating": {
+    "@type": "AggregateRating",
+    "ratingValue": "4.7",
+    "reviewCount": "128"
+  }
+};
+
+const s = document.createElement("script");
+s.type = "application/ld+json";
+s.textContent = JSON.stringify(schema);
+document.head.appendChild(s);
+  </script></div>
+
+  <div class="w-trials" data-title="Bashorat qiling, keyin tekshiring"><script type="application/json">
+  [{"t":"Narx matn bilan","task":"<p>Offer ichida <code>\"price\": \"4 800 000 so‘m\"</code> yozildi.</p>","predict":{"q":"Rich Results Test nima deydi?","o":["Hammasi to‘g‘ri","price qiymati noto‘g‘ri formatda — xato/ogohlantirish","Reyting yo‘qoladi","Sahifa indeksdan chiqadi"],"a":1},"result":"<b>Invalid price</b> turidagi xabar.","why":"price — faqat son (nuqta bilan kasr), valyuta esa alohida <code>priceCurrency</code> da (ISO 4217: UZS, USD).","more":"To‘g‘risi: <code>\"price\": \"4800000\", \"priceCurrency\": \"UZS\"</code>."},
+   {"t":"Ko‘rinmas reyting","task":"<p>Sahifada hech qanday sharh yo‘q, lekin JSON-LD’ga <code>ratingValue: 5</code>, <code>reviewCount: 999</code> yozildi.</p>","predict":{"q":"Bu qanday baholanadi?","o":["SEO hiylasi — zo‘r","Google qoidalarini buzish: schema sahifadagi ko‘rinadigan kontentga mos bo‘lishi kerak, jarima (manual action) xavfi bor","Hech kim sezmaydi","Faqat Bing uchun muammo"],"a":1},"result":"Spam deb baholanadi.","why":"Strukturalangan ma’lumot foydalanuvchi ko‘radigan haqiqiy kontentni aks ettirishi shart.","more":"Soxta reytinglar uchun Google boyitilgan natijalarni o‘chirishi yoki qo‘lda choralar ko‘rishi mumkin."},
+   {"t":"Ikki SEO plagini","task":"<p>Saytda Yoast va Rank Math ikkalasi ham faol.</p>","predict":{"q":"Sahifa kodida nima bo‘ladi?","o":["Schema ikki baravar kuchli","Ikki xil title/canonical va takroriy schema bloklari — chalkashlik","Hech narsa o‘zgarmaydi","Sayt tezlashadi"],"a":1},"result":"Takroriy va ziddiyatli teglar.","why":"Har ikkala plagin ham <code>wp_head</code> ga o‘z teglarini chiqaradi.","more":"Bitta SEO plagini qoldiring, boshqasidan ma’lumotni import qiling."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>«Qidiruv tizimlariga indekslashni taqiqlash» belgisi qolib ketgan</td><td>Sayt Google’da umuman yo‘q</td><td>Ishga tushirishda Sozlamalar → O‘qish’ni tekshiring</td></tr>
+    <tr><td>Barcha sahifalarda bir xil title («Bosh sahifa»)</td><td>Robot sahifalarni farqlay olmaydi</td><td>Har sahifaga noyob sarlavha (Yoast shabloni + qo‘lda tahrir)</td></tr>
+    <tr><td>Doimiy havolalar «Oddiy» (<code>?p=123</code>)</td><td>URL’da ma’no va kalit so‘z yo‘q</td><td>Sozlamalar → Doimiy havolalar → «Yozuv nomi»; mavjud saytda o‘zgartirganda yo‘naltirish (301) sozlang</td></tr>
+    <tr><td>Kalit so‘zni 20 marta takrorlash</td><td>Keyword stuffing — pozitsiya tushadi</td><td>Tabiiy matn, sinonimlar, zichlik ~0,5–3%</td></tr>
+    <tr><td>Sahifani indeksdan chiqarish uchun robots.txt’da Disallow</td><td>Robot <code>noindex</code> ni o‘qiy olmaydi, URL indeksda qolishi mumkin</td><td>Sahifani ochiq qoldirib, <code>meta robots noindex</code></td></tr>
+    <tr><td>Rasm <code>alt</code> lari bo‘sh</td><td>Rasm qidiruvidan trafik yo‘q, ekran o‘quvchilar uchun ham yomon</td><td>Mazmunli alt: «Andijon oshi, qozonda»</td></tr>
+    <tr><td>Ikki SEO plagini birga</td><td>Takroriy teglar</td><td>Bitta plagin</td></tr>
+    <tr><td>Schema’da sahifada yo‘q ma’lumot</td><td>Qoidabuzarlik, rich results o‘chiriladi</td><td>Faqat ko‘rinadigan, haqiqiy ma’lumot</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Qidiruv: crawl → index → rank. robots.txt va sitemap crawl’ga, meta robots/canonical index’ga ta’sir qiladi.</li>
+    <li>Title ~50–60 belgi, noyob, kalit ibora boshida; description ~120–160 belgi, CTR uchun. meta keywords’ni Google o‘qimaydi.</li>
+    <li>Sitemap: WordPress — <code>/wp-sitemap.xml</code>, Yoast/Rank Math — <code>/sitemap_index.xml</code>.</li>
+    <li>Yoast/Rank Math: snippet, kalit ibora tahlili, sitemap, schema, breadcrumbs. Saytda faqat bittasi.</li>
+    <li>Schema.org + JSON-LD = robot uchun aniq lug‘at; Product, LocalBusiness, Article, BreadcrumbList.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-savat:</span><b>Marketpleys</b>Mahsulot sahifasidagi narx va yulduzchalar — Product schema ishi. Ular bosishlar sonini oshiradi.</div>
+    <div><span class="e">:ik-joy:</span><b>Mahalliy biznes</b>«Yaqin atrofdagi stomatologiya» — LocalBusiness schema va Google Biznes profili birgalikda ishlaydi.</div>
+    <div><span class="e">:ik-chat:</span><b>Telegram ulashish</b>Havolani kanalga tashlaganingizda chiqadigan rasmli kartochka — Open Graph teglari.</div>
+  </div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"meta description saralashga bevosita kuchli ta’sir qiladi.","a":false,"e":"Bevosita ta’siri yo‘q, lekin snippet orqali bosishlar soniga (CTR) ta’sir qiladi."},
+   {"s":"WordPress 5.5 dan boshlab yadro o‘zi sayt xaritasini yaratadi.","a":true,"e":"Manzil: <code>/wp-sitemap.xml</code>."},
+   {"s":"robots.txt dagi Disallow sahifani indeksdan albatta olib tashlaydi.","a":false,"e":"Disallow — faqat crawl taqiqi. Indeksdan chiqarish uchun <code>noindex</code>."},
+   {"s":"JSON-LD — Google tavsiya qiladigan strukturalangan ma’lumot formati.","a":true,"e":"Microdata va RDFa ham qo‘llab-quvvatlanadi, lekin JSON-LD tavsiya etiladi."},
+   {"s":"Yoast’da hamma nuqta yashil bo‘lsa, sahifa albatta birinchi o‘rinda chiqadi.","a":false,"e":"Tahlil — tavsiya. Saralashga kontent sifati, havolalar, tezlik va boshqa ko‘p omillar ta’sir qiladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="13-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"Qidiruv tizimi ishining to‘g‘ri tartibi?","o":["Crawl → Index → Rank","Index → Crawl → Rank","Rank → Index → Crawl","Crawl → Rank → Index"],"a":0,"e":"Avval aylanib chiqadi, keyin bazaga yozadi, so‘ng saralaydi."},
+   {"q":"Google qaysi meta tegni saralashda e’tiborga olmaydi?","o":["meta keywords","title","meta robots","canonical"],"a":0,"e":"meta keywords suiiste’mol qilingani uchun e’tiborsiz qoldiriladi."},
+   {"q":"Dublikat URL’lardan asosiysini ko‘rsatuvchi teg?","o":["&lt;link rel=\"canonical\"&gt;","&lt;meta name=\"robots\" content=\"noindex\"&gt;","&lt;meta charset&gt;","&lt;link rel=\"stylesheet\"&gt;"],"a":0,"e":"canonical — «bu sahifaning asl manzili mana bu»."},
+   {"q":"WordPress yadrosining standart sayt xaritasi manzili?","o":["/wp-sitemap.xml","/sitemap.html","/wp-admin/sitemap","/robots.xml"],"a":0,"e":"5.5-versiyadan beri."},
+   {"q":"Sahifani indeksdan chiqarishning to‘g‘ri usuli?","o":["Sahifani ochiq qoldirib, meta robots noindex qo‘yish","robots.txt da Disallow","Sahifa nomini o‘zgartirish","Sitemap’dan o‘chirish"],"a":0,"e":"Robot noindex’ni o‘qiy olishi uchun sahifa ochiq bo‘lishi kerak."},
+   {"q":"Yoast’da «Focus keyphrase» nima?","o":["Sahifa optimallashtiriladigan asosiy qidiruv iborasi","Sayt paroli","Sahifa slugi","Kategoriya nomi"],"a":0,"e":"Tahlil shu ibora bo‘yicha qilinadi."},
+   {"q":"Bir saytda Yoast va Rank Math birga ishlasa?","o":["Takroriy title, canonical va schema chiqadi","SEO ikki baravar yaxshilanadi","Sayt avtomatik tezlashadi","Hech narsa bo‘lmaydi"],"a":0,"e":"Faqat bitta SEO plagini tavsiya etiladi."},
+   {"q":"Mahsulot narxi va reytingini qidiruvda ko‘rsatish uchun qaysi schema turi?","o":["Product (Offer, AggregateRating)","Article","BreadcrumbList","Person"],"a":0,"e":"Product + offers + aggregateRating."},
+   {"q":"JSON-LD sahifaga qanday joylanadi?","o":["&lt;script type=\"application/ld+json\"&gt; ichida","&lt;meta name=\"schema\"&gt; ichida","CSS faylida","robots.txt da"],"a":0,"e":"Alohida script bloki, brauzer uni bajarmaydi."},
+   {"q":"Uzun dumli (long-tail) kalit so‘zning afzalligi?","o":["Raqobat kam, foydalanuvchi niyati aniq","Qidiruvlar soni eng ko‘p","Har qanday sahifaga mos","Google uni ikki baravar baholaydi"],"a":0,"e":"Masalan, «andijon oshi yetkazib berish narxi»."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>SEO nima va qidiruv tizimi qanday bosqichlarda ishlaydi?</summary><p>Qidiruvda yaxshiroq ko‘rinish uchun saytni optimallashtirish. Bosqichlar: crawl (aylanib chiqish), index (bazaga yozish), rank (saralash).</p></details>
+    <details class="qa"><summary>title va meta description’ga qanday talablar qo‘yiladi?</summary><p>Title — noyob, kalit ibora boshiga yaqin, taxminan 50–60 belgi. Description — 120–160 belgi atrofida, mazmunli va harakatga chorlovchi; saralashga emas, CTR’ga ta’sir qiladi.</p></details>
+    <details class="qa"><summary>meta robots, canonical va robots.txt ning farqi nimada?</summary><p>robots.txt — crawl taqiqi (sayt darajasida); meta robots — sahifani indekslash/havolalarni kuzatish (sahifa darajasida); canonical — dublikatlar ichida asosiy URL.</p></details>
+    <details class="qa"><summary>Kalit so‘zlar qanday topiladi va qanday turlari bor?</summary><p>Avtoto‘ldirish, Search Console, Trends, Keyword Planner, raqobatchilar tahlili. Turlari: qisqa, uzun dumli, mahalliy, tranzaksion, axborot.</p></details>
+    <details class="qa"><summary>Sitemap nima va WordPress’da qayerda joylashadi?</summary><p>Indekslanishi kerak bo‘lgan URL’lar XML ro‘yxati. Yadro: <code>/wp-sitemap.xml</code>; Yoast/Rank Math: <code>/sitemap_index.xml</code>. Search Console’ga yuboriladi.</p></details>
+    <details class="qa"><summary>Yoast SEO va Rank Math’ni taqqoslang.</summary><p>Ikkalasida snippet, tahlil, sitemap, schema, breadcrumbs bor. Rank Math bepul versiyada bir nechta kalit so‘z, redirect va 404 monitor beradi; Yoast’da ular Premium’da. Saytda faqat bittasi bo‘lishi kerak.</p></details>
+    <details class="qa"><summary>Yoast SEO tahlili qaysi jihatlarni tekshiradi?</summary><p>Kalit ibora sarlavha, slug, tavsif, kirish paragrafi va kichik sarlavhalarda; zichlik; matn uzunligi; ichki va tashqi havolalar; rasm alt; sarlavha va tavsif uzunligi.</p></details>
+    <details class="qa"><summary>Strukturalangan ma’lumotlar nima va nima uchun kerak?</summary><p>schema.org lug‘ati bo‘yicha sahifa mazmunining mashina o‘qiy oladigan tavsifi (JSON-LD). Robotga kontentni aniq tushuntiradi va boyitilgan natijalar imkonini beradi.</p></details>
+    <details class="qa"><summary>Product schema’ning muhim xossalarini sanab bering.</summary><p>name, image, offers (Offer: price, priceCurrency, availability), aggregateRating (ratingValue, reviewCount), review.</p></details>
+    <details class="qa"><summary>Schema to‘g‘riligini qanday tekshirasiz?</summary><p>Google Rich Results Test, Schema Markup Validator, Search Console’ning «Enhancements» hisobotlari.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«SEO asoslari va amaliy optimallashtirish usullari»</b> (6 soat). Variantingizdagi sayt uchun kichik SEO loyihasini bajarasiz.</p>
+  <ol class="num-list">
+    <li>Variantingiz bo‘yicha 10 ta kalit iborani toping (avtoto‘ldirish, «O‘xshash qidiruvlar»), ularni qisqa/uzun dumli/mahalliy turlarga ajrating.</li>
+    <li>LocalWP’dagi sinov saytida 3 ta sahifa yarating, har biriga alohida kalit ibora tanlang, Yoast yoki Rank Math bilan barcha asosiy tekshiruvlarni yashil qiling (ekran rasmlari).</li>
+    <li>Doimiy havolalarni «Yozuv nomi» ga o‘tkazing, sitemap manzilini oching va undagi URL’larni tahlil qiling.</li>
+    <li>Variantingizga mos schema turi uchun JSON-LD yozing va Schema Markup Validator’da tekshiring.</li>
+    <li>Hisobot: kalit so‘zlar jadvali, «oldin/keyin» snippetlar, sitemap va schema tekshiruvi skrinshotlari.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Andijondagi milliy taomlar restorani — Restaurant schema, mahalliy kalit so‘zlar.","Elektronika do‘koni (WooCommerce) — Product schema, «narxi» va «sotib olish» iboralari.","Universitet fakulteti sayti — EducationalOrganization schema, yangiliklar uchun NewsArticle.","Yangiliklar portali — NewsArticle, BreadcrumbList, toifalar arxivlarini indekslash siyosati.","Stomatologiya klinikasi — Dentist (LocalBusiness) schema, xizmatlar sahifalari.","Sayohat agentligi — tur paketlari sahifalari, Product/Offer yoki TouristTrip, «Samarqandga tur» iboralari.","Avtomaktab — LocalBusiness, kurslar narxi, «haydovchilik guvohnomasi Andijon» iboralari.","Kitob do‘koni — Book va Product schema, muallif sahifalari.","Konferensiya sayti — Event schema (sana, joy, chiptalar).","Fitnes klub — ExerciseGym schema, mashg‘ulot jadvali sahifasi.","Shaxsiy blog (dasturlash) — Article schema, Person (muallif), ichki havolalar strukturasi.","Mehmonxona — Hotel schema, xonalar sahifalari, ko‘p tilli kalit so‘zlar (uz/ru/en)."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Kalit so‘zlar tadqiqoti: 10 ta ibora, turlari va asoslash</td><td>1</td></tr>
+    <tr><td>3 ta sahifa: SEO plagini tahlili yashil, noyob title/description, to‘g‘ri slug</td><td>2</td></tr>
+    <tr><td>Sitemap va robots sozlamalari tekshirilgan, «indekslashni taqiqlash» o‘chiq</td><td>1</td></tr>
+    <tr><td>JSON-LD to‘g‘ri, validatorda xatosiz</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Crawl → Index → Rank</b>Har bosqichning o‘z vositasi: robots.txt/sitemap, meta robots/canonical, kontent/tezlik.</div>
+    <div><b>Title</b>Noyob, ~50–60 belgi, kalit ibora boshida — eng kuchli on-page signal.</div>
+    <div><b>Description</b>~120–160 belgi; saralash emas, bosish uchun yoziladi.</div>
+    <div><b>Kalit so‘z</b>Foydalanuvchi tilida; uzun dumli iboralar — aniq niyat; zichlik me’yorida.</div>
+    <div><b>Sitemap va robots</b>/wp-sitemap.xml yoki /sitemap_index.xml; Disallow ≠ noindex.</div>
+    <div><b>Yoast / Rank Math</b>Snippet, tahlil, sitemap, schema — saytda bitta plagin.</div>
+    <div><b>Schema</b>schema.org + JSON-LD: Product, LocalBusiness, Article, BreadcrumbList.</div>
+    <div><b>Halollik</b>Schema va matn haqiqiy kontentga mos; spam hiylalari jazolanadi.</div>
+  </div>
+</section>

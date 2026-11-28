@@ -1,0 +1,589 @@
+<!--meta
+{
+  "lead": "Ma’ruzada hujumlar qanday ishlashini ko‘rdingiz. Bugun himoyachi rolidasiz: «Andijon Yangiliklari» o‘quv saytini <b>HTTPS</b>ga o‘tkazasiz, <b>login sahifasini</b> brute force’dan himoyalaysiz, administratorlar uchun <b>ikki faktorli autentifikatsiya</b>ni yoqasiz, <b>xavfsizlik plaginini</b> sozlab, saytni skanerlaysiz va <code>wp-config.php</code> hamda <code>.htaccess</code>ni qattiqlashtirasiz. Brauzerdagi «Xavfsizlik auditi» simulyatorida esa har bir choraning ta’sirini hujumlar simulyatsiyasi bilan tekshirasiz.",
+  "goals": [
+    "mahalliy saytda (LocalWP yoki XAMPP) SSL sertifikatini o‘rnatib, WordPress’ni HTTPS’ga o‘tkaza olasiz",
+    "HTTP’dan HTTPS’ga 301 yo‘naltirish va aralash kontentni (mixed content) tuzatishni bajara olasiz",
+    "Limit Login Attempts Reloaded va WP 2FA (yoki Wordfence Login Security) bilan login sahifasini himoyalay olasiz",
+    "xavfsizlik plaginini (Wordfence yoki Solid Security) o‘rnatib, firewall va skanerni sozlay olasiz",
+    "wp-config.php va .htaccess orqali saytni qattiqlashtira olasiz",
+    "xavfsizlik auditi natijasini baholab, hisobotda asoslay olasiz"
+  ],
+  "z": "Qal’ani mustahkamlaymiz",
+  "pyto": "Ikki oltin qoida: 1) har bir katta o‘zgarishdan <b>oldin zaxira</b> (yoki LocalWP’da «Clone site»); 2) xavfsizlik plaginini sozlayotganda <b>o‘zingizni bloklab qo‘ymang</b> — bloklashni sinab bo‘lgach, IP’ingizni «oq ro‘yxat»ga qo‘shing va 2FA zaxira kodlarini saqlab qo‘ying."
+}
+-->
+<div class="hook"><b class="q">Qulf bitta, lekin eshik nechta?</b><p>Uyingiz eshigini temir qilib, derazani ochiq qoldirsangiz, o‘g‘ri derazadan kiradi. Sayt ham shunday: kuchli parol qo‘ydingiz, lekin plagin eski — buzg‘unchi plagindan kiradi; plaginlar yangi, lekin sayt HTTP’da — parol kafedagi Wi-Fi’da ushlanadi. Bugun barcha «eshik va derazalar»ni birma-bir yopamiz va har birini hujum simulyatsiyasi bilan sinaymiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lug‘at">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"SSL sertifikati","d":"Domen egasini tasdiqlovchi va TLS shifrlashni yoqadigan raqamli hujjat. Let’s Encrypt — bepul, 90 kunlik, avtomatik yangilanadi."},
+   {"t":"301 yo‘naltirish","d":"«Doimiy ko‘chdi» javobi: brauzer va qidiruv tizimi eski (HTTP) manzil o‘rniga yangisini (HTTPS) eslab qoladi."},
+   {"t":"Aralash kontent (mixed content)","d":"HTTPS sahifadagi HTTP manbalar (rasm, skript). Brauzer ularni bloklaydi yoki qulfni «xavfsiz emas» qiladi."},
+   {"t":"mkcert","d":"Mahalliy kompyuterda brauzer ishonadigan sertifikatlar yaratuvchi vosita: o‘z «mahalliy sertifikat markazi»ni o‘rnatadi."},
+   {"t":"Lockout (bloklash)","d":"Belgilangan sondagi xato urinishdan keyin IP manzilni ma’lum vaqtga login’dan to‘sib qo‘yish."},
+   {"t":"Zaxira kodlar (backup codes)","d":"Telefon yo‘qolganda 2FA’dan o‘tish uchun bir martalik kodlar. Xavfsiz joyda saqlanadi."},
+   {"t":"Firewall (WAF) va skaner","d":"WAF — zararli so‘rovlarni to‘sadi; skaner — fayllarni zararli kod va o‘zgarishlar bo‘yicha tekshiradi."},
+   {"t":"Hardening","d":"Qattiqlashtirish: fayl muharririni o‘chirish, debug’ni o‘chirish, papka ro‘yxatini yopish, uploads’da PHP’ni taqiqlash va h.k."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Ish maqsadi</h4><p style="margin:0">WordPress saytida asosiy xavfsizlik choralarini — SSL/HTTPS, login himoyasi (urinishlarni cheklash, 2FA), xavfsizlik plagini, konfiguratsiyani qattiqlashtirish va zaxira nusxani — amalda joriy qilish va ularning samaradorligini tekshirish ko‘nikmasini hosil qilish.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Jihozlar va dasturlar</h4><p style="margin:0">Kompyuter; <b>LocalWP</b> (SSL «Trust» funksiyasi bilan) yoki <b>XAMPP</b> (+ ixtiyoriy <b>mkcert</b>); o‘quv WordPress sayti; plaginlar: <b>Limit Login Attempts Reloaded</b>, <b>WP 2FA</b>, <b>Wordfence Security</b> (yoki Solid Security), <b>Really Simple Security</b>, <b>UpdraftPlus</b>; smartfonda Authenticator ilovasi (Google yoki Microsoft); brauzer DevTools.</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>Saytning zaxira nusxasini oling (LocalWP: Clone site yoki Export; XAMPP: papka + phpMyAdmin eksport).</li>
+    <li>Namunaviy topshiriq 1 — SSL va HTTPS (25 daqiqa).</li>
+    <li>Namunaviy topshiriq 2 — login himoyasi va 2FA (20 daqiqa).</li>
+    <li>Namunaviy topshiriq 3 — xavfsizlik plagini, skaner, wp-config va .htaccess (20 daqiqa).</li>
+    <li>Brauzerdagi «Xavfsizlik auditi» simulyatorida 1–7 topshiriqlarni bajaring, so‘ng 8–12 topshiriqlar (veb, SQL, Python).</li>
+    <li>Boss level — «Limit Login» mantiqini yozing.</li>
+    <li>Hisobotni tayyorlab, Discord’dagi dars postiga yuboring.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul: F.I.Sh., guruh, laboratoriya ishi nomi va sanasi</li>
+    <li data-pts="1">HTTPS isboti: manzil satridagi qulf, sertifikat ma’lumoti oynasi, HTTP manzil kiritilganda 301 yo‘naltirish (DevTools → Network)</li>
+    <li data-pts="1">Login himoyasi: bloklash xabari ekran rasmi va 2FA sozlangan profil sahifasi (QR-kodsiz — maxfiy kalitni oshkor qilmang!)</li>
+    <li data-pts="1">Xavfsizlik plagini skaneri natijasi, <code>wp-config.php</code> va <code>.htaccess</code> dagi qo‘shilgan qatorlar</li>
+    <li data-pts="1">Simulyatorning yakuniy bahosi (A) va «hujumlar» natijasi; qaysi chora qaysi hujumni to‘sgani haqida xulosa</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="table-wrap"><div class="cap">12.1-jadval. Tahdid → chora → vosita</div>
+  <table><thead><tr><th>Tahdid</th><th>Chora</th><th>Vosita (bugun)</th></tr></thead><tbody>
+    <tr><td>Trafikni tinglash (ochiq Wi-Fi)</td><td>HTTPS, 301, FORCE_SSL_ADMIN</td><td>LocalWP SSL / mkcert, Really Simple Security</td></tr>
+    <tr><td>Brute force (wp-login.php, xmlrpc.php)</td><td>Urinishlarni cheklash, <code>admin</code>siz login, kuchli parol</td><td>Limit Login Attempts Reloaded yoki Wordfence</td></tr>
+    <tr><td>O‘g‘irlangan parol</td><td>2FA</td><td>WP 2FA yoki Wordfence Login Security</td></tr>
+    <tr><td>Eski plagindagi zaiflik</td><td>Yangilash, keraksizini o‘chirish, WAF</td><td>Plugins sahifasi, Wordfence firewall</td></tr>
+    <tr><td>Fayl yuklash orqali PHP shell</td><td>uploads’da PHP bajarishni taqiqlash</td><td><code>.htaccess</code></td></tr>
+    <tr><td>Buzilgan admin hisobi orqali kod joylash</td><td>Fayl muharririni o‘chirish</td><td><code>DISALLOW_FILE_EDIT</code></td></tr>
+    <tr><td>Har qanday muvaffaqiyatli hujum</td><td>Tez tiklash</td><td>UpdraftPlus — tashqi (bulutli) zaxira</td></tr>
+  </tbody></table></div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"Mahalliy saytda (localhost) ham HTTPS’ni sinab ko‘rish mumkin.","a":true,"e":"LocalWP’da bir tugma, XAMPP’da — o‘z-o‘zidan imzolangan sertifikat yoki mkcert."},
+   {"s":"Let’s Encrypt sertifikati bir yil amal qiladi va qo‘lda yangilanadi.","a":false,"e":"90 kun; odatda avtomatik yangilanadi (Certbot yoki hosting paneli)."},
+   {"s":"2FA yoqilganda zaxira kodlarni saqlash shart emas.","a":false,"e":"Telefon yo‘qolsa, zaxira kodlarsiz o‘z saytingizga kira olmay qolasiz."},
+   {"s":"Bir vaqtda ikkita to‘liq xavfsizlik plaginini (Wordfence va Solid Security) yoqish tavsiya etiladi.","a":false,"e":"Funksiyalar takrorlanib, ziddiyat va sekinlik chiqaradi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Xavfsizlik choralari" data-sub="12.1-mavzu">
+  <h2>Xavfsizlik choralarini joriy qilish: SSL o‘rnatish, login himoyasi, xavfsizlik plaginlari</h2>
+  <p class="lead-p">Uchta namunaviy topshiriqni o‘z kompyuteringizda bajaring. Har birida — qadamlar, kod va tekshiruv usuli.</p>
+
+  <h3>Namunaviy topshiriq 1. SSL va HTTPS</h3>
+  <div class="tabs">
+    <div class="tab" data-label="LocalWP">
+      <ol class="steps">
+        <li><div class="st-title">Sertifikatga ishonish</div><p>LocalWP’da saytni tanlang → <b>Overview</b> bo‘limida <b>SSL</b> qatori → <b>Trust</b> tugmasi. Tizim parolini so‘rashi mumkin — sertifikat kompyuteringizning ishonchli sertifikatlar omboriga qo‘shiladi.</p></li>
+        <li><div class="st-title">HTTPS bilan ochish</div><p>Sayt manzilini <code>https://andijon-news.local</code> ko‘rinishida oching. Qulf belgisi chiqsa — sertifikat ishlayapti.</p></li>
+        <li><div class="st-title">WordPress manzillari</div><p><b>Settings → General</b>: WordPress Address va Site Address — <code>https://andijon-news.local</code>. Saqlagach, qayta login so‘raladi — normal holat.</p></li>
+      </ol>
+    </div>
+    <div class="tab" data-label="XAMPP">
+      <ol class="steps">
+        <li><div class="st-title">SSL moduli</div><p>XAMPP Apache’da SSL moduli va o‘z-o‘zidan imzolangan sertifikat odatda tayyor turadi (<code>xampp/apache/conf/extra/httpd-ssl.conf</code>). <code>https://localhost/sayt</code> ochilsa, brauzer «ishonchsiz sertifikat» ogohlantirishini beradi — o‘quv maqsadida davom etish mumkin.</p></li>
+        <li><div class="st-title">Ishonchli mahalliy sertifikat (ixtiyoriy)</div><p><b>mkcert</b> o‘rnating, so‘ng: <code>mkcert -install</code> va <code>mkcert localhost 127.0.0.1</code>. Hosil bo‘lgan <code>.pem</code> fayllarni <code>httpd-ssl.conf</code> dagi <code>SSLCertificateFile</code> va <code>SSLCertificateKeyFile</code> ga ko‘rsating, Apache’ni qayta ishga tushiring.</p></li>
+        <li><div class="st-title">WordPress manzillari</div><p>Settings → General’da manzillarni <code>https://localhost/sayt</code> ga o‘zgartiring.</p></li>
+      </ol>
+    </div>
+    <div class="tab" data-label="Real hosting">
+      <ol class="steps">
+        <li><div class="st-title">Sertifikat</div><p>cPanel: <b>SSL/TLS Status</b> → <b>Run AutoSSL</b> (yoki hosting panelidagi «Let’s Encrypt» bo‘limi). VPS’da: <code>sudo certbot --apache -d andijon-news.uz -d www.andijon-news.uz</code> (Nginx uchun <code>--nginx</code>).</p></li>
+        <li><div class="st-title">Avtomatik yangilanish</div><p>Certbot o‘zi taymer o‘rnatadi; tekshirish: <code>sudo certbot renew --dry-run</code>.</p></li>
+        <li><div class="st-title">Qolgan qadamlar</div><p>Manzillar, 301, aralash kontent va <code>FORCE_SSL_ADMIN</code> — pastdagi kabi.</p></li>
+      </ol>
+    </div>
+  </div>
+  <p>Keyin barcha HTTP so‘rovlarni HTTPS’ga yo‘naltiring va admin panelni majburan HTTPS qiling:</p>
+  <div class="grid c2">
+    <pre class="code"><span class="code-cap">.htaccess (WordPress blokidan YUQORIDA)</span>&lt;IfModule mod_rewrite.c&gt;
+RewriteEngine On
+RewriteCond %{HTTPS} off
+RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
+&lt;/IfModule&gt;</pre>
+    <pre class="code"><span class="code-cap">wp-config.php («That's all, stop editing!» dan oldin)</span><span class="tb">define</span>( <span class="ts">'FORCE_SSL_ADMIN'</span>, <span class="tk">true</span> );</pre>
+  </div>
+  <p><b>Aralash kontent.</b> Eski maqolalardagi rasmlar hali <code>http://</code> bilan yozilgan bo‘lishi mumkin. Brauzer DevTools → <b>Console</b> da «Mixed Content» ogohlantirishlarini qidiring. Tuzatish: <b>Really Simple Security</b> plagini yoki WP-CLI:</p>
+  <div class="term"><pre>$ wp search-replace 'http://andijon-news.local' 'https://andijon-news.local' --all-tables --dry-run
+$ wp search-replace 'http://andijon-news.local' 'https://andijon-news.local' --all-tables</pre></div>
+  <div class="callout tip"><span class="ct">Nega WP-CLI, oddiy SQL emas?</span><p><code>wp search-replace</code> serializatsiya qilingan ma’lumotlarni (vidjet sozlamalari, plagin opsiyalari) ham to‘g‘ri yangilaydi — <code>s:N</code> uzunliklarini qayta hisoblaydi. SQL’dagi <code>REPLACE()</code> esa ularni buzadi. <code>--dry-run</code> — avval nima o‘zgarishini ko‘rsatadi.</p></div>
+
+  <h3>Namunaviy topshiriq 2. Login himoyasi va 2FA</h3>
+  <ol class="steps">
+    <li><div class="st-title"><code>admin</code> loginidan qutuling</div><p>Agar loginingiz <code>admin</code> bo‘lsa: yangi administrator yarating (masalan, <code>aziz_boss</code>, kuchli parol bilan), u bilan kiring, eski <code>admin</code>ni o‘chiring — o‘chirishda «Attribute all content to» bilan kontentni yangi hisobga o‘tkazing.</p></li>
+    <li><div class="st-title">Limit Login Attempts Reloaded</div><p>Plugins → Add New → «Limit Login Attempts Reloaded» → Install → Activate. Sozlamalarda (Settings yoki o‘z menyusi) ruxsat etilgan urinishlar va bloklash vaqtini ko‘ring/o‘zgartiring; o‘z IP’ingizni «Safelist»ga qo‘shmang — sinab ko‘rishingiz kerak.</p></li>
+    <li><div class="st-title">Sinov</div><p>Inkognito oynada noto‘g‘ri parol bilan bir necha marta kiring. Har urinishda «qolgan urinishlar» xabari, oxirida bloklash xabari chiqishi kerak. Ekran rasmini oling. Blokdan chiqish: plagin sozlamalarida lockout’ni tozalash yoki vaqt o‘tishini kutish.</p></li>
+    <li><div class="st-title">WP 2FA</div><p>«WP 2FA» plaginini o‘rnating — sozlash ustasi (wizard) ochiladi. Usul: <b>One-time code (TOTP)</b>. Telefoningizdagi Authenticator ilovasi bilan QR-kodni skanerlang, 6 xonali kodni kiriting, <b>zaxira kodlarni</b> yuklab oling va xavfsiz saqlang.</p></li>
+    <li><div class="st-title">Siyosat</div><p>WP 2FA sozlamalarida 2FA’ni <b>Administrator va Editor</b> rollari uchun majburiy qiling. Chiqib, qayta kiring — parol so‘ng 2FA kodi so‘ralishi kerak.</p></li>
+  </ol>
+  <div class="callout warn"><span class="ct">O‘zingizni bloklamang</span><p>Agar baribir bloklanib qolsangiz (mahalliy saytda): LocalWP → «Open site shell» → <code>wp plugin deactivate limit-login-attempts-reloaded</code> yoki <code>wp plugin deactivate wp-2fa</code>. Yoki plagin papkasini vaqtincha qayta nomlang (<code>wp-content/plugins/</code>). Shu sababli bugungi ishni zaxiradan keyin boshladik.</p></div>
+
+  <h3>Namunaviy topshiriq 3. Xavfsizlik plagini va qattiqlashtirish</h3>
+  <ol class="steps">
+    <li><div class="st-title">Wordfence (yoki Solid Security)</div><p>O‘rnating va faollashtiring. Wordfence birinchi ishga tushganda email va litsenziya (bepul) so‘raydi. <b>Firewall</b> bo‘limida «Optimize the Wordfence Firewall» (Extended Protection) taklif qilinadi — u server konfiguratsiyasini o‘zgartiradi; mahalliy saytda sinab ko‘rish mumkin.</p></li>
+    <li><div class="st-title">Skaner</div><p><b>Wordfence → Scan → Start New Scan</b>. Natijalarni o‘qing: eskirgan plaginlar, o‘zgargan yadro fayllari, zaif parollar. Har bir topilmaga izoh yozing (hisobot uchun).</p></li>
+    <li><div class="st-title">Ziddiyatni oldini oling</div><p>Wordfence’da ham brute force himoyasi bor. Ikkalasi birga ishlasa, bittasidagi login cheklovini o‘chiring yoki Limit Login’ni deaktivatsiya qiling — bir vazifa, bitta vosita.</p></li>
+    <li><div class="st-title">wp-config.php va .htaccess</div><p>Quyidagi qatorlarni qo‘shing, har biridan keyin saytni tekshiring.</p></li>
+  </ol>
+  <div class="grid c2">
+    <pre class="code"><span class="code-cap">wp-config.php</span><span class="tb">define</span>( <span class="ts">'DISALLOW_FILE_EDIT'</span>, <span class="tk">true</span> );
+<span class="tb">define</span>( <span class="ts">'WP_DEBUG'</span>, <span class="tk">false</span> );
+<span class="tc">// ishlab chiqishda: WP_DEBUG true, lekin
+// WP_DEBUG_DISPLAY false va WP_DEBUG_LOG true</span></pre>
+    <pre class="code"><span class="code-cap">.htaccess (sayt ildizida)</span>Options -Indexes
+
+&lt;Files wp-config.php&gt;
+  Require all denied
+&lt;/Files&gt;
+
+<span class="tc"># XML-RPC kerak bo‘lmasa (Jetpack, mobil ilova ishlatilmasa)</span>
+&lt;Files xmlrpc.php&gt;
+  Require all denied
+&lt;/Files&gt;</pre>
+  </div>
+  <pre class="code"><span class="code-cap">wp-content/uploads/.htaccess — yuklanganlar orasida PHP bajarilmasin</span>&lt;FilesMatch "\.(php|phtml|php[0-9])$"&gt;
+  Require all denied
+&lt;/FilesMatch&gt;</pre>
+  <div class="callout note"><span class="ct">Apache va Nginx</span><p><code>Require all denied</code> — Apache 2.4 sintaksisi (XAMPP va ko‘p hostinglar). LocalWP’da veb-server sifatida Nginx tanlangan bo‘lsa, <code>.htaccess</code> o‘qilmaydi — bu qoidalar Nginx konfiguratsiyasida (<code>location</code> bloklarida) yoziladi yoki sayt sozlamasida Apache tanlanadi.</p></div>
+
+  <h3>Simulyator: «Xavfsizlik auditi»</h3>
+  <p>Brauzerdagi o‘quv sayti — sizning saytingizning «egizagi». Boshlang‘ich holat yomon: HTTP, <code>admin</code> login, eski plagin, debug yoqilgan… Bo‘limlar bo‘ylab yurib choralarni joriy qiling, keyin <b>«Hujumlarni boshlash»</b> tugmasi 8 ta tipik hujumni sinaydi. Mustaqil topshiriqlar 1–7 shu yerda avtomatik tekshiriladi.</p>
+
+  <div class="card" id="a12-audit">
+    <style>
+      #a12-audit{padding:0;overflow:hidden}
+      #a12-audit .a12-bar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--surface-2);border-bottom:1px solid var(--line);font:.85rem var(--f-mono)}
+      #a12-audit .a12-url{flex:1;padding:5px 10px;border-radius:999px;background:var(--surface);border:1px solid var(--line-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      #a12-audit .a12-url b.s{color:var(--ok)}#a12-audit .a12-url b.u{color:var(--bad)}
+      #a12-audit .a12-g{display:grid;grid-template-columns:1.3fr 1fr}
+      @media (max-width:820px){#a12-audit .a12-g{grid-template-columns:1fr}}
+      #a12-audit .a12-left{padding:10px 12px;border-right:1px solid var(--line)}
+      #a12-audit .a12-tabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+      #a12-audit .a12-tabs button.on{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+      #a12-audit .a12-pane{min-height:250px}
+      #a12-audit .a12-it{display:flex;gap:8px;align-items:flex-start;padding:7px 4px;border-bottom:1px dashed var(--line);font-size:.88rem}
+      #a12-audit .a12-it small{display:block;color:var(--muted);font-size:.76rem}
+      #a12-audit .a12-it code{font-size:.78rem}
+      #a12-audit .a12-it.dis{opacity:.5}
+      #a12-audit .a12-it .btn{margin-left:auto;white-space:nowrap}
+      #a12-audit .a12-right{padding:10px 12px}
+      #a12-audit .a12-grade{display:flex;align-items:center;gap:12px}
+      #a12-audit .a12-g1{width:64px;height:64px;border-radius:16px;display:grid;place-items:center;font:800 2rem var(--f-display);color:#fff}
+      #a12-audit .a12-mis li{font-size:.84rem;margin:3px 0}
+      #a12-audit .a12-mis li.done{color:var(--ok)}#a12-audit .a12-mis li.done:before{content:"✓ ";font-weight:700}
+      #a12-audit .a12-log{font-family:var(--f-mono);font-size:.74rem;background:var(--code-bg);color:#cbd5e1;border-radius:8px;padding:8px;max-height:190px;overflow:auto;white-space:pre-wrap;margin-top:8px}
+      #a12-audit .a12-log .y{color:#34D399}#a12-audit .a12-log .n{color:#FB7185}#a12-audit .a12-log .w{color:#FBBF24}
+      #a12-audit .a12-warn{font-size:.82rem;color:var(--bad);margin-top:6px;min-height:1.1em}
+    </style>
+    <div class="a12-bar"><span>◀ ▶ ↻</span><div class="a12-url"></div></div>
+    <div class="a12-g">
+      <div class="a12-left">
+        <div class="a12-tabs"></div>
+        <div class="a12-pane"></div>
+        <div class="a12-warn"></div>
+      </div>
+      <div class="a12-right">
+        <div class="a12-grade"><div class="a12-g1">F</div><div><b class="a12-pct">0%</b><br><small style="color:var(--muted)">xavfsizlik bahosi</small></div></div>
+        <div class="a12-mis" style="margin-top:8px"><b>:ik-maqsad: Topshiriqlar 1–7</b> <span class="a12-sc" style="font-family:var(--f-mono);color:var(--accent)"></span><ol class="a12-ml" style="margin:4px 0 0;padding-left:1.2em"></ol></div>
+        <button type="button" class="btn sm primary a12-atk">Hujumlarni boshlash (8 ta)</button>
+        <div class="a12-log">Hujumlar jurnali</div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a12-audit'); if(!w) return;
+    var S, tab='ssl';
+    function init(){ S={cert:false,url:false,r301:false,mixed:false,fsa:false,fileEdit:false,debug:true,admin:true,tfa:false,idx:false,upl:false,xmlrpc:false,backup:false,slider:'old',dolly:true,oldform:true,p:{wf:false,solid:false,llar:false,wp2fa:false,rss:false,updraft:false}}; }
+    var PL=[['wf','Wordfence Security','WAF, skaner, login himoyasi, 2FA'],['solid','Solid Security','qattiqlashtirish, brute force, 2FA'],['llar','Limit Login Attempts Reloaded','faqat urinishlarni cheklash'],['wp2fa','WP 2FA','faqat ikki faktorli autentifikatsiya'],['rss','Really Simple Security','HTTPS, aralash kontent'],['updraft','UpdraftPlus','zaxira nusxa va tiklash']];
+    var TABS=[['ssl','Server / SSL'],['set','Sozlamalar'],['usr','Foydalanuvchilar'],['plg','Plaginlar'],['cfg','wp-config.php'],['hta','.htaccess'],['bak','Zaxira']];
+    function q(s){ return w.querySelector(s); }
+    function warn(t){ q('.a12-warn').textContent=t||''; }
+    function limit(){ return S.p.llar||S.p.wf||S.p.solid; }
+    function tfaOk(){ return S.tfa&&(S.p.wp2fa||S.p.wf||S.p.solid); }
+    function https(){ return S.cert&&S.url; }
+    function item(lbl,note,on,dis,fn,btn){
+      var d=document.createElement('div'); d.className='a12-it'+(dis?' dis':'');
+      if(btn){ d.innerHTML='<div><span class="t"></span><small></small></div><button type="button" class="btn sm"></button>'; d.querySelector('button').textContent=btn; d.querySelector('button').disabled=!!dis; d.querySelector('button').addEventListener('click',fn); }
+      else { d.innerHTML='<input type="checkbox"'+(on?' checked':'')+(dis?' disabled':'')+'><div><span class="t"></span><small></small></div>'; d.querySelector('input').addEventListener('change',function(e){ fn(e.target.checked); }); }
+      d.querySelector('.t').innerHTML=lbl; d.querySelector('small').innerHTML=note||''; return d;
+    }
+    function pane(){
+      var p=q('.a12-pane'); p.innerHTML='';
+      function add(x){ p.appendChild(x); }
+      if(tab==='ssl'){
+        add(item('SSL sertifikati o‘rnatilgan (LocalWP «Trust» / mkcert / Let’s Encrypt)','Sertifikatsiz HTTPS ishlamaydi',S.cert,false,function(v){ S.cert=v; if(!v&&S.url) warn('Diqqat: manzillar https, lekin sertifikat yo‘q — sayt ochilmaydi!'); upd(); }));
+        add(item('PHP versiyasi: qo‘llab-quvvatlanayotgan versiya','Simulyatorda allaqachon to‘g‘ri',true,true,function(){}));
+      }
+      if(tab==='set'){
+        add(item('Settings → General: manzillar <code>https://</code>','WordPress Address va Site Address',S.url,false,function(v){ S.url=v; warn(v&&!S.cert?'Sertifikat yo‘q! Brauzer «Your connection is not private» deydi. Avval Server/SSL bo‘limi.':''); upd(); }));
+        add(item('Aralash kontentni tuzatish','Really Simple Security yoki <code>wp search-replace</code>',S.mixed,!https(),function(){ S.mixed=true; upd(); pane(); },S.mixed?'Tuzatildi ✓':'Tuzatish'));
+        add(item('New User Default Role = Subscriber','Simulyatorda allaqachon to‘g‘ri',true,true,function(){}));
+      }
+      if(tab==='usr'){
+        add(item('Administrator logini: <b>'+(S.admin?'admin':'aziz_boss')+'</b>',S.admin?'Yangi administrator yaratib, «admin»ni o‘chiring (kontentni o‘tkazib)':'«admin» hisobi o‘chirildi, kontent aziz_boss’ga o‘tkazildi',!S.admin,!S.admin,function(){ S.admin=false; upd(); pane(); },S.admin?'Almashtirish':'Bajarildi ✓'));
+        add(item('2FA administrator va muharrirlar uchun majburiy','Kerak: WP 2FA yoki Wordfence/Solid faol',S.tfa,!(S.p.wp2fa||S.p.wf||S.p.solid),function(v){ S.tfa=v; upd(); }));
+      }
+      if(tab==='plg'){
+        add(item('Slider Revo <b>'+(S.slider==='old'?'1.2 — xavfsizlik yangilanishi bor!':S.slider==='new'?'1.9 (yangilangan)':'— o‘chirilgan')+'</b>','Ma’lum zaifligi bor eski versiya',false,S.slider!=='old',function(){ S.slider='new'; upd(); pane(); },S.slider==='old'?'Yangilash':'✓'));
+        if(S.slider==='new') add(item('Slider Revo — umuman kerakmi?','Ishlatilmasa — o‘chirish yanada yaxshi',false,false,function(){ S.slider='del'; upd(); pane(); },'O‘chirish'));
+        add(item('Hello Dolly (faol emas)','Ishlatilmaydigan plagin — o‘chiring',false,!S.dolly,function(){ S.dolly=false; upd(); pane(); },S.dolly?'O‘chirish':'✓'));
+        add(item('Eski kontakt forma (faol emas, 3 yildan beri yangilanmagan)','O‘chiring',false,!S.oldform,function(){ S.oldform=false; upd(); pane(); },S.oldform?'O‘chirish':'✓'));
+        PL.forEach(function(x){ add(item('<b>'+x[1]+'</b>',x[2],S.p[x[0]],false,function(v){ S.p[x[0]]=v; if(!(S.p.wp2fa||S.p.wf||S.p.solid)) S.tfa=false; if(!S.p.updraft) S.backup=false; upd(); })); });
+      }
+      if(tab==='cfg'){
+        add(item("<code>define( 'DISALLOW_FILE_EDIT', true );</code>",'Admin paneldagi fayl muharriri o‘chadi',S.fileEdit,false,function(v){ S.fileEdit=v; upd(); }));
+        add(item("<code>define( 'WP_DEBUG', "+(S.debug?'true':'false')+" );</code>",'Belgilang = true (ishlab chiqish rejimi). Real saytda false bo‘lsin',S.debug,false,function(v){ S.debug=v; upd(); pane(); }));
+        add(item("<code>define( 'FORCE_SSL_ADMIN', true );</code>",'Faqat HTTPS ishlasa yoqing',S.fsa,!https(),function(v){ S.fsa=v; upd(); }));
+      }
+      if(tab==='hta'){
+        add(item('HTTP → HTTPS 301 yo‘naltirish','<code>RewriteCond %{HTTPS} off</code> …',S.r301,!https(),function(v){ S.r301=v; upd(); }));
+        add(item('<code>Options -Indexes</code>','Papka ichidagi fayllar ro‘yxati ko‘rinmaydi',S.idx,false,function(v){ S.idx=v; upd(); }));
+        add(item('uploads/.htaccess: PHP bajarish taqiqlangan','<code>&lt;FilesMatch "\\.(php|phtml)$"&gt; Require all denied</code>',S.upl,false,function(v){ S.upl=v; upd(); }));
+        add(item('<code>xmlrpc.php</code> yopilgan','Jetpack/mobil ilova ishlatilmaydi',S.xmlrpc,false,function(v){ S.xmlrpc=v; upd(); }));
+      }
+      if(tab==='bak'){
+        add(item('UpdraftPlus: har kuni, masofaviy joyga (Google Drive)','Kerak: UpdraftPlus faol. Zaxira server ichida emas!',S.backup,!S.p.updraft,function(v){ S.backup=v; upd(); }));
+      }
+    }
+    var tb=q('.a12-tabs'); TABS.forEach(function(t){ var b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.textContent=t[1]; b.dataset.t=t[0]; b.addEventListener('click',function(){ tab=t[0]; warn(''); tabs(); pane(); }); tb.appendChild(b); });
+    function tabs(){ tb.querySelectorAll('button').forEach(function(b){ b.classList.toggle('on',b.dataset.t===tab); }); }
+    function conflict(){ return S.p.wf&&S.p.solid; }
+    function missions(){
+      return [['Sayt HTTPS’da: sertifikat, https manzillar, 301, aralash kontent tuzatilgan',https()&&S.r301&&S.mixed],
+        ['Admin panel majburan HTTPS (FORCE_SSL_ADMIN)',https()&&S.fsa],
+        ['Login himoyasi: urinishlar cheklangan va «admin» logini yo‘q',limit()&&!S.admin],
+        ['Administratorlar uchun 2FA majburiy',tfaOk()],
+        ['wp-config: DISALLOW_FILE_EDIT = true, WP_DEBUG = false',S.fileEdit&&!S.debug],
+        ['Plaginlar: zaif plagin yangilangan/o‘chirilgan, keraksizlari o‘chirilgan, ziddiyat yo‘q',S.slider!=='old'&&!S.dolly&&!S.oldform&&!conflict()],
+        ['Server: Options -Indexes, uploads’da PHP taqiqlangan, tashqi zaxira yoqilgan',S.idx&&S.upl&&S.backup]];
+    }
+    function upd(){
+      var u=q('.a12-url'); u.innerHTML=https()?'<b class="s">● https://</b>andijon-news.local/wp-admin':(S.url&&!S.cert?'<b class="u">✕ Sertifikat xatosi</b> https://andijon-news.local':'<b class="u">Xavfsiz emas</b> http://andijon-news.local/wp-admin');
+      var M=missions(), ol=q('.a12-ml'), n=0; ol.innerHTML='';
+      M.forEach(function(m){ var li=document.createElement('li'); li.className=m[1]?'done':''; li.textContent=m[0]; ol.appendChild(li); if(m[1]) n++; });
+      q('.a12-sc').textContent=n+' / 7';
+      var C=[https(),S.r301,S.mixed,S.fsa,limit(),!S.admin,tfaOk(),S.fileEdit,!S.debug,S.slider!=='old',!S.dolly&&!S.oldform,S.idx,S.upl,S.xmlrpc||limit(),S.backup], c=C.filter(Boolean).length;
+      var pct=Math.round(c/C.length*100)-(conflict()?15:0); if(pct<0) pct=0;
+      var g=pct>=90?'A':pct>=75?'B':pct>=60?'C':pct>=40?'D':'F', col={A:'#059669',B:'#65A30D',C:'#CA8A04',D:'#EA580C',F:'#DC2626'}[g];
+      var G=q('.a12-g1'); G.textContent=g; G.style.background=col; q('.a12-pct').textContent=pct+'%'+(conflict()?' (−15: plaginlar ziddiyati)':'');
+    }
+    q('.a12-atk').addEventListener('click',function(){
+      var L=q('.a12-log'); L.innerHTML='';
+      var A=[['Kafedagi ochiq Wi-Fi’da parolni ushlash',https()&&S.r301&&S.fsa,'HTTPS + 301 + FORCE_SSL_ADMIN: trafik shifrlangan','parol ochiq matnda ketdi'],
+        ['Bot: wp-login.php ga 10 000 ta parol',limit()||tfaOk(),limit()?'4-urinishdan keyin IP bloklandi':'parol topilsa ham 2FA kodi yo‘q','cheklovsiz — «admin / admin123» topildi'],
+        ['XML-RPC orqali bitta so‘rovda yuzlab parol',S.xmlrpc||limit(),S.xmlrpc?'xmlrpc.php yopiq (403)':'login himoyasi XML-RPC’ni ham cheklaydi','xmlrpc.php ochiq va himoyasiz'],
+        ['Slider Revo 1.2 zaifligi (exploit)',S.slider!=='old','plagin yangilangan yoki o‘chirilgan',S.p.wf?'Wordfence WAF qisman to‘sdi, lekin zaif kod saytda qoldi':'eski plagin orqali kirildi'],
+        ['uploads/ ga shell.php yuklash va ishga tushirish',S.upl,'uploads’da PHP bajarilmaydi (403)','shell.php ishga tushdi — server qo‘lga olindi'],
+        ['O‘g‘irlangan admin paroli → Theme File Editor’da kod joylash',tfaOk()||S.fileEdit,tfaOk()?'2FA: kirish to‘xtatildi':'fayl muharriri o‘chirilgan','functions.php ga zararli kod qo‘shildi'],
+        ['Xato xabaridan server yo‘llarini bilib olish',!S.debug,'WP_DEBUG false — xatolar ko‘rinmaydi','sahifada /var/www/… yo‘llari va versiyalar chiqdi'],
+        ['Sayt buzildi — kecha holatiga tiklash',S.backup,'tashqi zaxiradan 15 daqiqada tiklandi','zaxira yo‘q — hammasi qo‘lda qayta tiklanadi']];
+      var ok=0;
+      A.forEach(function(a,i){ setTimeout(function(){ if(a[1]) ok++; L.innerHTML+='<span class="'+(a[1]?'y':(a[3].indexOf('qisman')>-1?'w':'n'))+'">'+(a[1]?'✓ TO‘SILDI  ':'✕ MUVAFFAQIYATLI HUJUM  ')+'</span>'+a[0]+'\n   → '+(a[1]?a[2]:a[3])+'\n'; L.scrollTop=1e5;
+        if(i===A.length-1) L.innerHTML+='\n'+(ok===A.length?'<span class="y">Barcha 8 ta hujum to‘sildi. Qal’a mustahkam! +80 XP</span>':'<span class="n">'+(A.length-ok)+' ta hujum o‘tdi. Tegishli bo‘limlarni qayta ko‘ring.</span>'); }, 220*i); });
+    });
+    init(); tabs(); pane(); upd();
+  })();
+  </script>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"Sertifikatsiz HTTPS manzil","task":"<p>Simulyatorda Server/SSL bo‘limiga tegmasdan, Sozlamalar’da manzillarni <code>https://</code> qiling.</p>","predict":{"q":"Nima bo‘ladi?","o":["Sayt HTTPS’da ishlay boshlaydi","Brauzer sertifikat xatosini ko‘rsatadi — sayt ochilmaydi","WordPress o‘zi sertifikat yaratadi","Hech narsa o‘zgarmaydi"],"a":1},"result":"Manzil satrida «Sertifikat xatosi».","why":"Manzilni o‘zgartirish shifrlashni yoqmaydi — server sertifikati bo‘lishi kerak. Real saytda bunda admin panelga ham kira olmay qolasiz.","more":"Tiklash: <code>wp-config.php</code> ga vaqtincha <code>define('WP_HOME','http://…'); define('WP_SITEURL','http://…');</code> yoki <code>wp option update home 'http://…'</code>."},
+   {"t":"Faqat 2FA, urinishlar cheklanmagan","task":"<p>WP 2FA ni yoqib, 2FA’ni majburiy qiling, lekin Limit Login, Wordfence va Solid’ni o‘chiring. Hujumlarni boshlang.</p>","predict":{"q":"«Bot: wp-login.php» hujumi natijasi?","o":["O‘tadi — parol topiladi va kiriladi","To‘siladi — parol topilsa ham 2FA kodi yo‘q","Sayt o‘chib qoladi","Bot 2FA’ni chetlab o‘tadi"],"a":1},"result":"To‘siladi.","why":"2FA bilan parolning o‘zi yetmaydi. Lekin botlar baribir server resursini sarflaydi — shuning uchun urinishlarni cheklash ham kerak (qatlamli himoya).","more":"Topshiriq 3 baribir bajarilmaydi: unda aynan urinishlarni cheklash talab qilingan."},
+   {"t":"Ikki «hammasi bir joyda» plagini","task":"<p>Plaginlar bo‘limida Wordfence va Solid Security’ni birga yoqing.</p>","predict":{"q":"Baho qanday o‘zgaradi?","o":["Oshadi — ikki baravar himoya","Kamayadi — ziddiyat uchun jarima","O‘zgarmaydi","Sayt avtomatik A oladi"],"a":1},"result":"−15 ball, 6-topshiriq bajarilmaydi.","why":"Ikki firewall va ikki login cheklovi bir-biriga xalaqit beradi: sekinlik, noto‘g‘ri bloklashlar.","more":"Bittasini qoldiring; yengil qo‘shimcha (WP 2FA, UpdraftPlus) — ziddiyat emas."},
+   {"t":"Zaxira server ichida","task":"<p>Tasavvur qiling: UpdraftPlus zaxiralarni <code>wp-content/updraft</code> papkasida saqlaydi, masofaviy joy tanlanmagan. Server diski ishdan chiqdi.</p>","predict":{"q":"Sayt tiklanadimi?","o":["Ha, zaxira bor-ku","Yo‘q — zaxira ham o‘sha diskda edi","Hosting avtomatik tiklaydi","WordPress.org tiklab beradi"],"a":1},"result":"Yo‘q.","why":"Zaxira asl ma’lumot bilan bir joyda bo‘lsa, ikkalasi birga yo‘qoladi. «3-2-1» qoidasi: 3 nusxa, 2 xil tashuvchi, 1 tasi boshqa joyda.","more":"UpdraftPlus’da Google Drive, Dropbox, S3 kabi masofaviy saqlash tanlanadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">1–7 — yuqoridagi simulyatorda (avtomatik tekshiriladi), so‘ng xuddi shuni o‘z saytingizda. 8–12 — veb, SQL va Python topshiriqlari, har biri «Tekshirish» tugmasi bilan sinanadi.</p>
+
+  <div class="w-web" data-title="8. Aralash kontentni tuzating" data-height="260" data-desc="Sahifa HTTPS’ga ko‘chdi, lekin kodda eski http:// havolalar qoldi. Barcha src, href va action qiymatlarini https:// ga o‘tkazing (begona saytlar ham https’ni qo‘llaydi deb hisoblang). Formani POST qiling.">
+  <script type="text/plain" class="html">
+<header>
+  <img src="http://andijon-news.local/wp-content/uploads/logo.png" alt="Andijon Yangiliklari" width="140">
+  <nav>
+    <a href="http://andijon-news.local/">Bosh sahifa</a> |
+    <a href="http://andijon-news.local/sport/">Sport</a> |
+    <a href="http://t.me/andijon_news">Telegram</a>
+  </nav>
+</header>
+<form action="http://andijon-news.local/obuna" method="get">
+  <input type="email" name="email" placeholder="Email">
+  <button>Obuna bo‘lish</button>
+</form>
+  </script>
+  <script type="application/json" class="talablar">[{"js":"return !Array.from(document.querySelectorAll('[src],[href],[action]')).some(function(e){var v=(e.getAttribute('src')||e.getAttribute('href')||e.getAttribute('action')||'').toLowerCase();return v.indexOf('http:')===0;})","nom":"Hech bir src/href/action http: bilan boshlanmaydi"},{"sel":"a[href^='https://']","min":3,"nom":"Uchala havola https://"},{"js":"return document.querySelector('img').getAttribute('src').indexOf('https://')===0","nom":"Logo https:// orqali yuklanadi"},{"js":"var f=document.querySelector('form');return f.getAttribute('action').indexOf('https://')===0&&f.method==='post'","nom":"Forma: https:// va POST"}]</script>
+  <script type="text/plain" class="yechim">
+<header>
+  <img src="https://andijon-news.local/wp-content/uploads/logo.png" alt="Andijon Yangiliklari" width="140">
+  <nav>
+    <a href="https://andijon-news.local/">Bosh sahifa</a> |
+    <a href="https://andijon-news.local/sport/">Sport</a> |
+    <a href="https://t.me/andijon_news">Telegram</a>
+  </nav>
+</header>
+<form action="https://andijon-news.local/obuna" method="post">
+  <input type="email" name="email" placeholder="Email">
+  <button>Obuna bo‘lish</button>
+</form>
+  </script></div>
+
+  <div class="w-web" data-title="9. Xavfsiz login formasi va parol kuchi o‘lchagichi" data-height="300" data-rows="12" data-desc="HTML: forma POST bo‘lsin; login maydoni autocomplete=&quot;username&quot; va required; parol maydoni type=&quot;password&quot;, autocomplete=&quot;current-password&quot;, required. JS: #parol ga yozilganda #kuch ichiga «kuchsiz», «o‘rtacha» yoki «kuchli» yozilsin. Ball: uzunlik ≥ 12, katta harf, kichik harf, raqam, maxsus belgi — har biri 1 ball; 5 — kuchli, 3–4 — o‘rtacha, 0–2 — kuchsiz.">
+  <script type="text/plain" class="html">
+<form class="login" action="https://andijon-news.local/wp-login.php" method="get">
+  <h3>Andijon Yangiliklari — kirish</h3>
+  <label>Login<br><input name="log" id="login" type="text"></label><br>
+  <label>Parol<br><input name="pwd" id="parol" type="text"></label>
+  <div id="kuch">—</div>
+  <button>Kirish</button>
+</form>
+  </script>
+  <script type="text/plain" class="css">
+.login { max-width: 300px; font-family: system-ui, sans-serif; }
+.login input { width: 100%; padding: 8px; margin: 4px 0 10px; box-sizing: border-box; }
+#kuch { font-weight: 700; margin-bottom: 10px; }
+  </script>
+  <script type="text/plain" class="js">
+var p = document.getElementById('parol');
+var k = document.getElementById('kuch');
+p.addEventListener('input', function () {
+  var s = p.value;
+  // ballni hisoblang va k.textContent ga natijani yozing
+});
+  </script>
+  <script type="application/json" class="talablar">[{"js":"return document.querySelector('form').method==='post'","nom":"Forma POST usulida (parol URL’da ko‘rinmaydi)"},{"js":"var i=document.getElementById('parol');return i.type==='password'&&i.getAttribute('autocomplete')==='current-password'&&i.required","nom":"Parol: type=password, autocomplete=current-password, required"},{"js":"var i=document.getElementById('login');return i.getAttribute('autocomplete')==='username'&&i.required","nom":"Login: autocomplete=username, required"},{"js":"var p=document.getElementById('parol');p.value='abc';p.dispatchEvent(new window.Event('input'));return document.getElementById('kuch').textContent.indexOf('kuchsiz')>-1","nom":"«abc» → kuchsiz"},{"js":"var p=document.getElementById('parol');p.value='Salom12345';p.dispatchEvent(new window.Event('input'));return document.getElementById('kuch').textContent.indexOf('rtacha')>-1","nom":"«Salom12345» → o‘rtacha"},{"js":"var p=document.getElementById('parol');p.value='T0g#ri-Kalit!2026';p.dispatchEvent(new window.Event('input'));var t=document.getElementById('kuch').textContent;return t.indexOf('kuchli')>-1&&t.indexOf('kuchsiz')<0","nom":"«T0g#ri-Kalit!2026» → kuchli"}]</script>
+  <script type="text/plain" class="yechim-html">
+<form class="login" action="https://andijon-news.local/wp-login.php" method="post">
+  <h3>Andijon Yangiliklari — kirish</h3>
+  <label>Login<br><input name="log" id="login" type="text" autocomplete="username" required></label><br>
+  <label>Parol<br><input name="pwd" id="parol" type="password" autocomplete="current-password" required></label>
+  <div id="kuch">—</div>
+  <button>Kirish</button>
+</form>
+  </script>
+  <script type="text/plain" class="yechim-js">
+var p = document.getElementById('parol');
+var k = document.getElementById('kuch');
+p.addEventListener('input', function () {
+  var s = p.value, ball = 0;
+  if (s.length >= 12) ball++;
+  if (/[A-Z]/.test(s)) ball++;
+  if (/[a-z]/.test(s)) ball++;
+  if (/[0-9]/.test(s)) ball++;
+  if (/[^A-Za-z0-9]/.test(s)) ball++;
+  k.textContent = ball === 5 ? 'kuchli' : ball >= 3 ? 'o‘rtacha' : 'kuchsiz';
+  k.style.color = ball === 5 ? 'green' : ball >= 3 ? 'darkorange' : 'crimson';
+});
+  </script></div>
+
+  <div class="w-sql" data-title="10. «admin» loginini almashtiring" data-tekshir="SELECT ID, user_login, user_nicename, display_name FROM wp_users ORDER BY ID" data-desc="WordPress admin panelda loginni o‘zgartirishga ruxsat bermaydi, shuning uchun ba’zan bu bazada qilinadi. «admin» foydalanuvchining user_login va user_nicename qiymatlarini aziz_boss ga o‘zgartiring. display_name o‘zgarmasin, boshqa foydalanuvchilarga tegmang.">
+  <script type="text/plain" class="baza">
+CREATE TABLE wp_users (ID INTEGER PRIMARY KEY, user_login TEXT, user_nicename TEXT, user_email TEXT, display_name TEXT);
+INSERT INTO wp_users VALUES
+(1,'admin','admin','aziz@example.test','Aziz Karimov'),
+(2,'malika','malika','malika@example.test','Malika Tursunova'),
+(3,'dilnoza','dilnoza','dilnoza@example.test','Dilnoza Ahmedova');
+  </script>
+  <script type="text/plain" class="kod">
+SELECT * FROM wp_users WHERE user_login = 'admin';
+-- UPDATE so‘rovini yozing
+  </script>
+  <script type="text/plain" class="yechim">
+UPDATE wp_users
+SET user_login = 'aziz_boss', user_nicename = 'aziz_boss'
+WHERE user_login = 'admin';
+SELECT * FROM wp_users;
+  </script></div>
+
+  <div class="w-sql" data-title="11. Manzillarni HTTPS’ga o‘tkazing (ehtiyotkorlik bilan)" data-tekshir="SELECT (SELECT group_concat(option_name || '=' || option_value, ' | ') FROM wp_options WHERE option_name IN ('home','siteurl')), (SELECT COUNT(*) FROM wp_posts WHERE post_content LIKE '%http://andijon-news.local%'), (SELECT option_value FROM wp_options WHERE option_name = 'widget_text')" data-desc="home va siteurl opsiyalarida hamda wp_posts.post_content da http://andijon-news.local ni https://andijon-news.local ga almashtiring (REPLACE). Serializatsiya qilingan widget_text opsiyasiga TEGMANG — uni faqat wp search-replace to‘g‘ri yangilaydi.">
+  <script type="text/plain" class="baza">
+CREATE TABLE wp_options (option_id INTEGER PRIMARY KEY, option_name TEXT, option_value TEXT);
+INSERT INTO wp_options (option_name, option_value) VALUES
+('siteurl','http://andijon-news.local'),('home','http://andijon-news.local'),('blogname','Andijon Yangiliklari'),
+('widget_text','a:1:{i:2;a:1:{s:4:"text";s:51:"<a href="http://andijon-news.local/aloqa">Aloqa</a>";}}');
+CREATE TABLE wp_posts (ID INTEGER PRIMARY KEY, post_title TEXT, post_content TEXT);
+INSERT INTO wp_posts VALUES
+(101,'Andijon «Navbahor»ni mag‘lub etdi','<img src="http://andijon-news.local/wp-content/uploads/2026/04/gol.jpg"> O‘yin 2:1 hisobida…'),
+(102,'Dollar kursi','Batafsil: <a href="http://andijon-news.local/iqtisod/">iqtisod</a>'),
+(103,'Aloqa','Telefon: +998 74 000 00 00');
+  </script>
+  <script type="text/plain" class="kod">
+-- 1) wp_options: faqat home va siteurl
+-- 2) wp_posts: post_content
+SELECT option_name, option_value FROM wp_options;
+  </script>
+  <script type="text/plain" class="yechim">
+UPDATE wp_options
+SET option_value = REPLACE(option_value, 'http://andijon-news.local', 'https://andijon-news.local')
+WHERE option_name IN ('home', 'siteurl');
+UPDATE wp_posts
+SET post_content = REPLACE(post_content, 'http://andijon-news.local', 'https://andijon-news.local');
+SELECT option_name, option_value FROM wp_options;
+  </script></div>
+  <div class="callout warn"><span class="ct">Nega widget_text ga tegmaslik kerak?</span><p>Unda <code>s:51:"…"</code> — satr uzunligi yozilgan. <code>http</code> → <code>https</code> bitta belgi qo‘shadi, uzunlik 52 bo‘ladi, lekin yozuvda 51 qoladi — PHP massivni o‘qiy olmaydi va vidjet yo‘qoladi. Real saytda bunday almashtirishni faqat <code>wp search-replace</code> yoki Better Search Replace bilan bajaring.</p></div>
+
+  <div class="w-py" data-title="12. Parol siyosati tekshiruvchisi" data-stdin="admin\nadmin123" data-desc="1-qator: login, 2-qator: yangi parol. Talablar (shu tartibda tekshiring): kamida 12 belgi; katta harf; kichik harf; raqam; maxsus belgi (harf/raqam bo‘lmagan); parolda login bo‘lmasin (katta-kichik harfsiz). Hammasi bajarilsa — «Parol qabul qilindi», aks holda «Rad: » va buzilgan talablar vergul bilan: «kamida 12 belgi», «katta harf yo‘q», «kichik harf yo‘q», «raqam yo‘q», «maxsus belgi yo‘q», «loginni o‘z ichiga oladi».">
+  <script type="text/plain" class="kod">
+login = input()
+p = input()
+xato = []
+# talablarni tekshirib, xato ro‘yxatiga qo‘shing
+  </script>
+  <script type="application/json" class="testlar">[{"in":"admin\nadmin123","out":"Rad: kamida 12 belgi, katta harf yo‘q, maxsus belgi yo‘q, loginni o‘z ichiga oladi"},{"in":"malika\nBahor-Gul-2026","out":"Parol qabul qilindi"},{"in":"aziz\nAziz#2026-kuz","out":"Rad: loginni o‘z ichiga oladi","nom":"login katta harf bilan yashiringan"},{"in":"dilnoza\nkitobqalamdaftar","out":"Rad: katta harf yo‘q, raqam yo‘q, maxsus belgi yo‘q"},{"in":"bek\nQWERTY12345!","out":"Rad: kichik harf yo‘q"}]</script>
+  <script type="text/plain" class="yechim">
+login = input()
+p = input()
+xato = []
+if len(p) < 12:
+    xato.append("kamida 12 belgi")
+if not any(c.isupper() for c in p):
+    xato.append("katta harf yo‘q")
+if not any(c.islower() for c in p):
+    xato.append("kichik harf yo‘q")
+if not any(c.isdigit() for c in p):
+    xato.append("raqam yo‘q")
+if all(c.isalnum() for c in p):
+    xato.append("maxsus belgi yo‘q")
+if login.lower() in p.lower():
+    xato.append("loginni o‘z ichiga oladi")
+print("Parol qabul qilindi" if not xato else "Rad: " + ", ".join(xato))
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Manzilni https qilib, sertifikatni o‘rnatmaslik</td><td>Sayt va admin panel ochilmaydi</td><td>Avval sertifikat, keyin manzillar; muammo bo‘lsa <code>wp option update home</code></td></tr>
+    <tr><td>301 qoidasini <code># BEGIN WordPress</code> blokining ichiga yozish</td><td>WordPress permalink’larni saqlaganda qoidani o‘chirib yuboradi</td><td>WordPress blokidan <b>yuqorida</b>, alohida</td></tr>
+    <tr><td>SQL <code>REPLACE()</code> bilan butun bazada http→https</td><td>Serializatsiya qilingan opsiyalar buziladi</td><td><code>wp search-replace … --all-tables</code></td></tr>
+    <tr><td>2FA zaxira kodlarini saqlamaslik</td><td>Telefon yo‘qolsa — o‘z saytingizdan tashqarida qolasiz</td><td>Kodlarni parol menejerida yoki qog‘ozda saqlang</td></tr>
+    <tr><td>Wordfence + Solid + Limit Login — hammasi birga</td><td>Ziddiyat, sekinlik, «o‘zini bloklash»</td><td>Bitta asosiy plagin + yengil qo‘shimchalar (WP 2FA, UpdraftPlus)</td></tr>
+    <tr><td>Skaner natijalarini o‘qimasdan «hammasini tuzatish»</td><td>Kerakli fayllar o‘chirilishi mumkin</td><td>Har bir topilmani tushunib, zaxiradan keyin harakat qilish</td></tr>
+    <tr><td>xmlrpc.php ni Jetpack yoki mobil ilova ishlatilayotgan saytda yopish</td><td>Ular ishlamay qoladi</td><td>Avval ehtiyojni tekshiring; kerak bo‘lsa faqat cheklang</td></tr>
+    <tr><td>Zaxirani sayt bilan bitta serverda saqlash</td><td>Server bilan birga yo‘qoladi</td><td>Masofaviy saqlash (bulut) va tiklashni sinab ko‘rish</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: o‘zingizning «Limit Login» mantiqingiz</h3>
+    <p>Login himoyasi plagini ichida nima bor? Hodisalar jurnalini qayta ishlaydigan dastur yozing. 1-qatorda hodisalar soni <code>n</code>, keyin har qatorda: <b>vaqt</b> (daqiqa, butun son, kamaymaydi), <b>IP</b> va <b>natija</b> (<code>1</code> — parol to‘g‘ri, <code>0</code> — xato). <span class="xp">+100 XP</span></p>
+    <ul>
+      <li>Har bir IP alohida hisoblanadi. Ketma-ket <b>3-xato</b> urinishda (u ham «XATO» deb chiqariladi) IP <b>20 daqiqaga</b> bloklanadi: <code>t + 20</code> gacha (shu vaqtning o‘zida emas) har qanday urinishga — <code>BLOK</code> (parol to‘g‘ri bo‘lsa ham!).</li>
+      <li>Blok tugagach hisoblagich nolga tushadi. Muvaffaqiyatli kirish (<code>OK</code>) ham hisoblagichni nolga tushiradi.</li>
+      <li>Har bir hodisa uchun bitta qator: <code>OK</code>, <code>XATO</code> yoki <code>BLOK</code>.</li>
+    </ul>
+    <div class="w-py" data-title="Limit Login hakami" data-stdin="6\n1 10.0.0.5 0\n2 10.0.0.5 0\n3 10.0.0.5 0\n4 10.0.0.5 1\n23 10.0.0.5 1\n24 10.0.0.9 0" data-rows="16">
+    <script type="text/plain" class="kod">
+n = int(input())
+holat = {}   # ip -> [xatolar_soni, blok_tugash_vaqti]
+for _ in range(n):
+    t, ip, ok = input().split()
+    t = int(t)
+    # mantiqni yozing
+    </script>
+    <script type="application/json" class="testlar">[{"in":"6\n1 10.0.0.5 0\n2 10.0.0.5 0\n3 10.0.0.5 0\n4 10.0.0.5 1\n23 10.0.0.5 1\n24 10.0.0.9 0","out":"XATO\nXATO\nXATO\nBLOK\nOK\nXATO","nom":"blok, keyin kirish"},{"in":"5\n1 1.1.1.1 0\n2 1.1.1.1 0\n3 1.1.1.1 1\n4 1.1.1.1 0\n5 1.1.1.1 0","out":"XATO\nXATO\nOK\nXATO\nXATO","nom":"OK hisoblagichni tozalaydi"},{"in":"8\n0 a 0\n0 b 0\n1 a 0\n2 a 0\n5 b 0\n6 b 0\n21 a 0\n22 a 1","out":"XATO\nXATO\nXATO\nXATO\nXATO\nXATO\nBLOK\nOK","nom":"ikki IP alohida, chegara 22"},{"in":"4\n0 x 0\n1 x 0\n2 x 0\n22 x 0","out":"XATO\nXATO\nXATO\nXATO","nom":"blokdan keyin hisob yangidan"}]</script>
+    <script type="text/plain" class="yechim">
+n = int(input())
+holat = {}   # ip -> [xatolar_soni, blok_tugash_vaqti]
+for _ in range(n):
+    t, ip, ok = input().split()
+    t = int(t)
+    xs, blok = holat.get(ip, [0, -1])
+    if t < blok:
+        print("BLOK")
+        continue
+    if blok != -1 and t >= blok:
+        xs, blok = 0, -1
+    if ok == "1":
+        print("OK")
+        xs = 0
+    else:
+        xs += 1
+        print("XATO")
+        if xs == 3:
+            blok = t + 20
+    holat[ip] = [xs, blok]
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"HTTPS’ga o‘tishda birinchi qadam qaysi?","o":["Serverda SSL sertifikatini o‘rnatish","Settings → General’da https yozish","FORCE_SSL_ADMIN ni yoqish","Barcha havolalarni almashtirish"],"a":0,"e":"Sertifikatsiz qolgan qadamlar saytni ochilmaydigan qiladi."},
+   {"q":"HTTP → HTTPS yo‘naltirish qoidasi .htaccess’ning qayeriga yoziladi?","o":["# BEGIN WordPress blokidan yuqoriga","# BEGIN WordPress blokining ichiga","wp-config.php ga","uploads/.htaccess ga"],"a":0,"e":"WordPress o‘z blokini qayta yozadi."},
+   {"q":"Mahalliy XAMPP’da brauzer ishonadigan sertifikat yaratish vositasi?","o":["mkcert","Duplicator","Yoast SEO","phpMyAdmin"],"a":0,"e":"mkcert mahalliy sertifikat markazini o‘rnatadi."},
+   {"q":"uploads papkasida PHP bajarilishini taqiqlash qaysi hujumga qarshi?","o":["Yuklangan veb-shell (shell.php)","XSS izohlarda","CSRF","Trafikni tinglash"],"a":0,"e":"Fayl yuklash zaifligidan foydalanilsa ham, kod ishga tushmaydi."},
+   {"q":"Bloklanib qolgan administrator mahalliy saytda tez chiqishi uchun nima qila oladi?","o":["<code>wp plugin deactivate</code> bilan himoya plaginini o‘chirish","Saytni qayta o‘rnatish","Brauzer keshini tozalash","DNS’ni o‘zgartirish"],"a":0,"e":"Yoki plagin papkasini vaqtincha qayta nomlash."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>WordPress saytini HTTPS’ga o‘tkazish bosqichlarini tartib bilan ayting.</summary><p>Zaxira → sertifikat (LocalWP Trust / mkcert / Let’s Encrypt) → Settings → General’da https manzillar → .htaccess’da 301 → aralash kontentni tuzatish (wp search-replace yoki Really Simple Security) → FORCE_SSL_ADMIN → tekshiruv (qulf, DevTools Console).</p></details>
+    <details class="qa"><summary>Aralash kontent nima va uni qanday aniqlaysiz?</summary><p>HTTPS sahifada HTTP orqali yuklanayotgan resurslar. DevTools → Console’dagi «Mixed Content» ogohlantirishlari yoki manzil satridagi qulf holati orqali aniqlanadi.</p></details>
+    <details class="qa"><summary>Nega serializatsiya qilingan ma’lumotlarda SQL REPLACE xavfli?</summary><p>Satr uzunligi (<code>s:N</code>) o‘zgarmay qoladi, PHP <code>unserialize()</code> xato beradi va sozlama yo‘qoladi. <code>wp search-replace</code> uzunliklarni qayta hisoblaydi.</p></details>
+    <details class="qa"><summary>Limit Login Attempts plagini qanday ishlaydi?</summary><p>Har IP uchun xato urinishlarni sanaydi; chegaradan o‘tsa IP’ni belgilangan vaqtga bloklaydi; takroriy bloklashlarda vaqtni uzaytirishi mumkin; muvaffaqiyatli kirish yoki blok tugashi hisobni tozalaydi.</p></details>
+    <details class="qa"><summary>2FA’ni sozlashda qaysi xavfsizlik qoidalariga rioya qilinadi?</summary><p>TOTP ilovasini tanlash, QR-kodni hech kimga ko‘rsatmaslik, zaxira kodlarni xavfsiz saqlash, 2FA’ni yuqori huquqli rollar uchun majburiy qilish.</p></details>
+    <details class="qa"><summary>Xavfsizlik plaginini tanlashda ziddiyatdan qanday qochiladi?</summary><p>Bitta asosiy plagin (Wordfence, Solid yoki Sucuri) tanlanadi; uning vazifalarini takrorlovchi boshqa plaginlar o‘chiriladi; faqat yopilmagan ehtiyojlar uchun yengil plaginlar qo‘shiladi.</p></details>
+    <details class="qa"><summary>wp-config.php va .htaccess’ga qaysi xavfsizlik qatorlarini qo‘shdingiz va nima uchun?</summary><p><code>DISALLOW_FILE_EDIT</code> (fayl muharririni o‘chirish), <code>WP_DEBUG false</code> (ma’lumot oshkor bo‘lmasin), <code>FORCE_SSL_ADMIN</code>; .htaccess’da 301, <code>Options -Indexes</code>, wp-config.php va kerak bo‘lmasa xmlrpc.php’ga kirishni yopish, uploads’da PHP’ni taqiqlash.</p></details>
+    <details class="qa"><summary>Zaxira strategiyasidagi «3-2-1» qoidasi nima?</summary><p>3 ta nusxa, 2 xil tashuvchida, 1 tasi boshqa joyda (masalan, bulutda). Tiklash ham muntazam sinab ko‘riladi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«CMS xavfsizlik zaifliklari va himoya mexanizmlari (SQL injection, XSS)»</b> (6 soat).</p>
+  <p>Variantingizdagi sayt uchun <b>xavfsizlik siyosati hujjati</b>ni (2–3 bet) tayyorlang va mahalliy saytda joriy qiling: tahdidlar ro‘yxati (kamida 8 ta, jumladan SQL injection va XSS), har biriga chora va vosita, tanlangan plaginlar to‘plami (asoslangan), <code>wp-config.php</code>/<code>.htaccess</code> o‘zgarishlari, parol va 2FA siyosati, zaxira rejasi. Xavfsizlik plagini skaneri hisobotini ilova qiling.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Yangiliklar portali: ko‘p muharrirli, izohlar ochiq — XSS va brute force asosiy tahdidlar.",
+   "Universitet fakulteti sayti: ko‘p kafedra muharrirlari — 2FA va eng kam imtiyoz.",
+   "WooCommerce do‘koni: to‘lov sahifasi, mijoz hisoblari — HTTPS, WAF, PCI talablari haqida umumiy tushuncha.",
+   "Restoran: onlayn bron formasi — CSRF, spam, forma validatsiyasi.",
+   "Sayohat agentligi: rezyume va hujjat yuklash — fayl yuklash xavfsizligi.",
+   "Maktab sayti: ota-onalar uchun yopiq sahifalar — login himoyasi va parol siyosati.",
+   "Tibbiyot klinikasi: navbatga yozilish formasi — shaxsiy ma’lumotlar himoyasi, HTTPS, zaxira.",
+   "IT o‘quv markazi: talabalar ro‘yxatdan o‘tadi — ochiq ro‘yxat, standart rol, bot himoyasi (CAPTCHA).",
+   "Sport klubi: ko‘p plaginli sayt — plaginlar auditi, yangilanish siyosati.",
+   "Hokimiyat axborot portali: yuqori ishonch talab qilinadi — WAF, faoliyat jurnali, zaxira.",
+   "Shaxsiy portfolio: minimal resurs — yengil plaginlar to‘plami.",
+   "Onlayn kurslar platformasi (LMS plagini bilan): ko‘p foydalanuvchi — brute force, sessiyalar, 2FA."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Tahdidlar ro‘yxati to‘liq, SQL injection va XSS mexanizmi to‘g‘ri tushuntirilgan</td><td>1</td></tr>
+    <tr><td>Choralar mahalliy saytda haqiqatan joriy qilingan (HTTPS, login himoyasi, 2FA) — ekran rasmlari bilan</td><td>2</td></tr>
+    <tr><td>Plaginlar to‘plami asoslangan, ziddiyatlar yo‘q; skaner hisoboti tahlil qilingan</td><td>1</td></tr>
+    <tr><td>Zaxira rejasi va tiklash sinovi tavsiflangan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>HTTPS tartibi</b>Sertifikat → https manzillar → 301 → aralash kontent → FORCE_SSL_ADMIN.</div>
+    <div><b>Mahalliy SSL</b>LocalWP «Trust», XAMPP — o‘z-o‘zidan imzolangan yoki mkcert; real hostingda Let’s Encrypt.</div>
+    <div><b>Login</b>admin loginidan voz kechish, urinishlarni cheklash, kuchli parol siyosati.</div>
+    <div><b>2FA</b>TOTP ilovasi, majburiy — administrator va muharrirlar uchun; zaxira kodlarni saqlang.</div>
+    <div><b>Plaginlar</b>Bitta asosiy xavfsizlik plagini + yengil qo‘shimchalar; skaner natijasini tahlil qiling.</div>
+    <div><b>Hardening</b>DISALLOW_FILE_EDIT, WP_DEBUG false, Options -Indexes, uploads’da PHP yo‘q, xmlrpc — ehtiyojga qarab.</div>
+    <div><b>Ma’lumotlar</b>http→https — wp search-replace bilan, SQL REPLACE serializatsiyani buzadi.</div>
+    <div><b>Zaxira</b>Tashqi joyda, avtomatik, tiklash sinab ko‘rilgan — oxirgi himoya chizig‘i.</div>
+  </div>
+</section>

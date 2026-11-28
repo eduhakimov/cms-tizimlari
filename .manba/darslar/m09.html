@@ -1,0 +1,645 @@
+<!--meta
+{
+  "lead": "Kun.uz kabi yangiliklar portalida o‘nlab jurnalist, muharrir, SEO mutaxassisi va dasturchi ishlaydi. Agar hammasiga «administrator» berilsa, bir kun kimdir tasodifan plaginni o‘chiradi yoki butun bosh sahifani o‘zgartirib yuboradi. Bu darsda WordPress’ning <b>rollar</b> va <b>imkoniyatlar (capabilities)</b> tizimini, Joomla va Drupal’dagi muqobillarini hamda katta tashkilotlar foydalanadigan <b>IAM</b> tushunchasini o‘rganasiz. Admin panel simulyatorida har bir rolni «uning ko‘zi bilan» ko‘rasiz.",
+  "goals": [
+    "WordPress’ning standart rollari (administrator, muharrir, muallif, ishtirokchi, obunachi) va ularning farqini tushuntira olasiz",
+    "vazifaga qarab xodimga eng kam yetarli rolni tanlay olasiz (eng kam imtiyoz tamoyili)",
+    "rol va imkoniyat (capability) farqini, primitiv va meta imkoniyatlarni ajrata olasiz",
+    "add_role(), add_cap(), remove_cap(), current_user_can() funksiyalarining vazifasini tushuntira olasiz",
+    "rollar va foydalanuvchi huquqlari ma’lumotlar bazasida (wp_options, wp_usermeta) qanday saqlanishini SQL bilan tekshira olasiz",
+    "IAM tushunchasini (identifikatsiya, autentifikatsiya, avtorizatsiya, audit), RBAC va SSO ni tushuntira olasiz",
+    "Joomla ACL va Drupal ruxsatlar tizimini WordPress bilan solishtira olasiz"
+  ],
+  "z": "Har kimga — o‘z kaliti",
+  "pyto": "Oltin qoida: <b>«Kerak bo‘lganicha, ortiq emas»</b>. Xodimga rol tanlashdan oldin «U aniq qaysi ishlarni qiladi?» deb so‘rang, keyin shu ishlarni bajara oladigan eng past rolni bering. Administrator — kalitlar dastasi, uni har kimga bermang."
+}
+-->
+<div class="hook"><b class="q">Nega stajyor jurnalist bosh sahifani «buzib» qo‘ydi?</b><p>Tasavvur qiling: viloyat yangiliklar saytiga yangi stajyor keldi. Shoshilinch paytda unga ham administrator huquqi berildi. Ertasi kuni u «chiroyliroq bo‘lsin» deb mavzuni almashtirdi, keraksiz deb bitta plaginni o‘chirdi — sayt yarim kun ishlamadi. Aybdor stajyor emas, <b>noto‘g‘ri berilgan huquq</b>. CMS’larda bunga qarshi qurol bor: <b>rollar</b> va <b>imkoniyatlar</b>. Bugun ularni sozlashni o‘rganamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lug‘at">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Atamaning ma’nosini avval o‘zingiz eslang, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Foydalanuvchi (user)","d":"Saytga login va parol bilan kiradigan shaxs. WordPress’da <code>wp_users</code> jadvalida saqlanadi."},
+   {"t":"Rol (role)","d":"Imkoniyatlar to‘plamiga berilgan nom: Administrator, Muharrir (Editor), Muallif (Author), Ishtirokchi (Contributor), Obunachi (Subscriber)."},
+   {"t":"Imkoniyat (capability)","d":"Bitta aniq ruxsat: <code>publish_posts</code> — maqola nashr qilish, <code>upload_files</code> — fayl yuklash, <code>manage_options</code> — sozlamalarni o‘zgartirish."},
+   {"t":"Meta imkoniyat","d":"Aniq obyektga bog‘liq ruxsat: <code>edit_post</code> (123-maqolani tahrirlash). WordPress uni <code>map_meta_cap()</code> orqali primitiv imkoniyatlarga aylantiradi."},
+   {"t":"current_user_can()","d":"Joriy foydalanuvchida imkoniyat bormi — tekshiruvchi funksiya. Har bir himoyalangan amaldan oldin chaqiriladi."},
+   {"t":"Eng kam imtiyoz (least privilege)","d":"Xavfsizlik tamoyili: har bir foydalanuvchiga faqat ishiga zarur bo‘lgan minimal huquq beriladi."},
+   {"t":"RBAC","d":"Role-Based Access Control — rollarga asoslangan kirish nazorati: huquq shaxsga emas, rolga beriladi, shaxs esa rolga biriktiriladi."},
+   {"t":"IAM","d":"Identity and Access Management — identifikatorlar va kirishni boshqarish: kim ekanini aniqlash, tekshirish, ruxsat berish va harakatlarni qayd etish tizimi."},
+   {"t":"Autentifikatsiya / avtorizatsiya","d":"Autentifikatsiya — «Siz kimsiz?» (login, parol, 2FA). Avtorizatsiya — «Sizga nima mumkin?» (rol va imkoniyatlar)."},
+   {"t":"SSO","d":"Single Sign-On — bir marta kirish: bitta hisob bilan bir nechta tizimga kirish (masalan, OneID orqali davlat xizmatlariga)."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Standart rollar" data-sub="9.1-mavzu">
+  <h2>Foydalanuvchi rollari (administrator, muharrir, muallif, obunachi)</h2>
+  <p class="lead-p">Telegram guruhini eslang: egasi (owner), adminlar (ba’zilari faqat xabar o‘chira oladi, ba’zilari a’zo qo‘sha oladi) va oddiy a’zolar bor. CMS ham xuddi shunday — har bir foydalanuvchi o‘z <b>roli</b> doirasida ishlaydi.</p>
+
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Foydalanuvchi roli</strong> — CMS’da foydalanuvchi bajara oladigan amallar (imkoniyatlar) to‘plamiga berilgan nom. Rol shaxsga emas, <b>lavozimga</b> mos keladi: «muharrir», «muallif». Bir xil vazifadagi barcha xodimlar bir xil rolni oladi.</p></div>
+
+  <p>WordPress o‘rnatilgandan keyin unda <b>beshta standart rol</b> bo‘ladi (ko‘p saytli — multisite — tarmoqda yana oltinchisi, <b>Super Admin</b> qo‘shiladi). Ular «zinapoya» kabi joylashgan: har bir yuqori rol pastdagisining deyarli barcha imkoniyatlariga ega va ustiga yangilarini qo‘shadi.</p>
+
+  <figure class="fig">
+    <svg viewBox="0 0 680 300" role="img" aria-label="WordPress rollari zinapoyasi">
+      <defs><linearGradient id="m09zg" x1="0" x2="1"><stop offset="0" stop-color="#3858E9" stop-opacity=".18"/><stop offset="1" stop-color="#3858E9" stop-opacity=".05"/></linearGradient></defs>
+      <g font-family="Inter, sans-serif" font-size="13">
+        <rect x="20" y="230" width="640" height="50" rx="10" fill="url(#m09zg)" stroke="#94A3B8"/>
+        <text x="36" y="252" font-weight="700" fill="#334155">Obunachi (Subscriber)</text><text x="36" y="270" fill="#64748B">o‘qiydi, profilini tahrirlaydi — read</text>
+        <rect x="80" y="178" width="580" height="50" rx="10" fill="url(#m09zg)" stroke="#60A5FA"/>
+        <text x="96" y="200" font-weight="700" fill="#1E3A8A">Ishtirokchi (Contributor)</text><text x="96" y="218" fill="#64748B">maqola yozadi, lekin nashr qila olmaydi — edit_posts</text>
+        <rect x="140" y="126" width="520" height="50" rx="10" fill="url(#m09zg)" stroke="#3B82F6"/>
+        <text x="156" y="148" font-weight="700" fill="#1E3A8A">Muallif (Author)</text><text x="156" y="166" fill="#64748B">o‘z maqolasini nashr qiladi, rasm yuklaydi — publish_posts</text>
+        <rect x="200" y="74" width="460" height="50" rx="10" fill="url(#m09zg)" stroke="#3858E9"/>
+        <text x="216" y="96" font-weight="700" fill="#1E3A8A">Muharrir (Editor)</text><text x="216" y="114" fill="#64748B">hammaning kontentini boshqaradi — edit_others_posts</text>
+        <rect x="260" y="22" width="400" height="50" rx="10" fill="#3858E9" fill-opacity=".22" stroke="#1E40AF" stroke-width="2"/>
+        <text x="276" y="44" font-weight="700" fill="#1E3A8A">Administrator</text><text x="276" y="62" fill="#475569">sayt egasi: plagin, mavzu, sozlama — manage_options</text>
+        <path d="M30 210 L30 40" stroke="#EA580C" stroke-width="2" marker-end="url(#m09ar)"/>
+        <defs><marker id="m09ar" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8z" fill="#EA580C"/></marker></defs>
+        <text x="40" y="120" fill="#EA580C" font-size="12" transform="rotate(-90 40 120)">imkoniyatlar ortadi</text>
+      </g>
+    </svg>
+    <figcaption><b>9.1-rasm.</b> WordPress’ning beshta standart roli: har bir pog‘ona pastdagisining imkoniyatlarini o‘z ichiga oladi</figcaption>
+  </figure>
+
+  <div class="table-wrap"><div class="cap">9.1-jadval. Standart rollar: kim nima qila oladi?</div>
+  <table><thead><tr><th>Rol</th><th>Asosiy vazifa</th><th>Muhim imkoniyatlari</th><th>Hayotiy misol (yangiliklar portali)</th></tr></thead><tbody>
+    <tr><td><b>Administrator</b></td><td>Saytni to‘liq boshqaradi</td><td><code>manage_options</code>, <code>install_plugins</code>, <code>activate_plugins</code>, <code>switch_themes</code>, <code>create_users</code>, <code>promote_users</code></td><td>Sayt egasi yoki texnik rahbar (1–2 kishi)</td></tr>
+    <tr><td><b>Muharrir (Editor)</b></td><td>Barcha kontentni boshqaradi</td><td><code>edit_others_posts</code>, <code>publish_pages</code>, <code>moderate_comments</code>, <code>manage_categories</code>, <code>unfiltered_html</code></td><td>Bosh muharrir, bo‘lim muharriri</td></tr>
+    <tr><td><b>Muallif (Author)</b></td><td>O‘z maqolalarini yozadi va nashr qiladi</td><td><code>publish_posts</code>, <code>upload_files</code>, <code>edit_published_posts</code></td><td>Tajribali jurnalist</td></tr>
+    <tr><td><b>Ishtirokchi (Contributor)</b></td><td>Maqola yozadi, ko‘rib chiqishga yuboradi</td><td><code>edit_posts</code>, <code>delete_posts</code> (faqat o‘z qoralamalari)</td><td>Stajyor, mehmon muallif</td></tr>
+    <tr><td><b>Obunachi (Subscriber)</b></td><td>O‘qiydi, profilini boshqaradi</td><td><code>read</code></td><td>Ro‘yxatdan o‘tgan o‘quvchi</td></tr>
+  </tbody></table></div>
+
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p>Ishtirokchi (Contributor) <b>rasm yuklay olmaydi</b> — unda <code>upload_files</code> imkoniyati yo‘q. Shuning uchun stajyorlar maqolaga rasmni muharrirga yuborib qo‘yadi. Muallif (Author) esa yuklay oladi. Bu farq ko‘pincha imtihonda so‘raladi.</p></div>
+
+  <h3>Rolni qayerda beriladi?</h3>
+  <ol class="steps">
+    <li><div class="st-title">Foydalanuvchilar → Yangi qo‘shish</div><p>Admin panelda <b>Users → Add New User</b> (O‘zbekcha interfeysda «Foydalanuvchilar → Yangi qo‘shish»). Login, email, parol kiritiladi va <b>Role</b> ro‘yxatidan rol tanlanadi.</p></li>
+    <li><div class="st-title">Mavjud foydalanuvchi rolini o‘zgartirish</div><p><b>Users → All Users</b> ro‘yxatida belgilab, yuqoridagi «Change role to…» ro‘yxatidan yangi rolni tanlang va <b>Change</b> tugmasini bosing — bir nechta foydalanuvchiga birdaniga.</p></li>
+    <li><div class="st-title">Yangi ro‘yxatdan o‘tganlar uchun standart rol</div><p><b>Settings → General</b>: «Anyone can register» (Har kim ro‘yxatdan o‘ta oladi) va «New User Default Role». Bu yerda <b>har doim Subscriber</b> qoldiring — aks holda internetdagi istalgan odam o‘zini muallif qilib ro‘yxatdan o‘tkazadi.</p></li>
+  </ol>
+
+  <div class="callout warn"><span class="ct">Xavfli sozlama</span><p>«New User Default Role» ni <b>Administrator</b> qilib qo‘yish — saytni birinchi kelgan odamga topshirish demakdir. Bu buzg‘unchilar eng ko‘p tekshiradigan xatolardan biri. Ochiq ro‘yxatdan o‘tish kerak bo‘lmasa, «Anyone can register» belgisini umuman olib tashlang.</p></div>
+
+  <h3>Simulyator: «Kim nimani ko‘radi?»</h3>
+  <p>Quyida <b>«Andijon Yangiliklari»</b> portali admin paneli. Oldingi administrator hammaga <b>Administrator</b> rolini berib ketgan. Sizning vazifangiz — har bir xodimga vazifasiga mos <b>eng past yetarli</b> rolni berish. Foydalanuvchini tanlang: o‘ng tomonda admin menyusi aynan <b>uning ko‘zi bilan</b> ko‘rinadi, pastdagi tugmalar bilan esa amallarni sinab ko‘rasiz.</p>
+
+  <div class="card" id="m09-sim">
+    <style>
+      #m09-sim{padding:0;overflow:hidden}
+      #m09-sim .m09-top{background:#1d2327;color:#f0f0f1;padding:8px 14px;font:600 13px var(--f-body);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+      #m09-sim .m09-top b{color:#72aee6}
+      #m09-sim .m09-body{display:grid;grid-template-columns:1.25fr 1fr;gap:0}
+      @media (max-width:760px){#m09-sim .m09-body{grid-template-columns:1fr}}
+      #m09-sim .m09-users{padding:12px 14px;border-right:1px solid var(--line)}
+      #m09-sim table{width:100%;border-collapse:collapse;font-size:.88rem}
+      #m09-sim td,#m09-sim th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+      #m09-sim tr.on{background:rgba(56,88,233,.10)}
+      #m09-sim tr{cursor:pointer}
+      #m09-sim select{font:inherit;font-size:.85rem;padding:3px 4px;border-radius:6px;border:1px solid var(--line-2);background:var(--surface);color:var(--text)}
+      #m09-sim .m09-view{display:grid;grid-template-columns:150px 1fr;min-height:300px}
+      #m09-sim .m09-side{background:#1d2327;color:#c3c4c7;font-size:.82rem;padding:8px 0}
+      #m09-sim .m09-side div{padding:6px 12px;border-left:3px solid transparent}
+      #m09-sim .m09-side div.ok{color:#f0f0f1}
+      #m09-sim .m09-side div.ok:hover{background:#2c3338;border-left-color:#72aee6}
+      #m09-sim .m09-side div.no{display:none}
+      #m09-sim .m09-main{padding:10px 12px;font-size:.85rem}
+      #m09-sim .m09-acts{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+      #m09-sim .m09-log{font-family:var(--f-mono);font-size:.78rem;background:var(--code-bg);color:#cbd5e1;border-radius:8px;padding:8px 10px;min-height:64px;white-space:pre-wrap}
+      #m09-sim .m09-log .y{color:#34D399}#m09-sim .m09-log .n{color:#FB7185}
+      #m09-sim .m09-mis{padding:12px 14px;border-top:1px solid var(--line);background:var(--surface-2)}
+      #m09-sim .m09-mis li{margin:3px 0}
+      #m09-sim .m09-mis li.done{color:var(--ok)}
+      #m09-sim .m09-mis li.done:before{content:"✓ ";font-weight:700}
+      #m09-sim .m09-mis li.todo:before{content:"○ ";color:var(--muted)}
+      #m09-sim .m09-score{font:700 1rem var(--f-mono);color:var(--accent)}
+    </style>
+    <div class="m09-top"><span>▦ Andijon Yangiliklari</span><span>›</span><span>Users</span><span style="margin-left:auto">Ko‘rinish: <b class="m09-who">—</b></span></div>
+    <div class="m09-body">
+      <div class="m09-users">
+        <div class="table-wrap"><table><thead><tr><th>Foydalanuvchi</th><th>Vazifasi</th><th>Rol</th></tr></thead><tbody class="m09-tb"></tbody></table></div>
+      </div>
+      <div>
+        <div class="m09-view">
+          <div class="m09-side"></div>
+          <div class="m09-main">
+            <b>Amalni sinab ko‘ring:</b>
+            <div class="m09-acts"></div>
+            <div class="m09-log">Foydalanuvchini tanlang, keyin amal tugmasini bosing…</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="m09-mis">
+      <b>:ik-maqsad: Missiyalar</b> <span class="m09-score">0 / 5</span>
+      <ol class="m09-ml"></ol>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m09-sim'); if(!w) return;
+    var AUTHOR=['read','upload_files','edit_posts','edit_published_posts','publish_posts','delete_posts','delete_published_posts'];
+    var CONTRIB=['read','edit_posts','delete_posts'];
+    var EDITOR=AUTHOR.concat(['moderate_comments','manage_categories','manage_links','unfiltered_html','edit_others_posts','delete_others_posts','edit_private_posts','read_private_posts','delete_private_posts','edit_pages','edit_others_pages','edit_published_pages','publish_pages','delete_pages','delete_others_pages','delete_published_pages','edit_private_pages','read_private_pages','delete_private_pages']);
+    var ADMIN=EDITOR.concat(['manage_options','install_plugins','activate_plugins','edit_plugins','delete_plugins','switch_themes','edit_theme_options','edit_themes','install_themes','list_users','create_users','edit_users','delete_users','promote_users','update_core','import','export','edit_files']);
+    var R={administrator:{n:'Administrator',c:ADMIN},editor:{n:'Muharrir',c:EDITOR},author:{n:'Muallif',c:AUTHOR},contributor:{n:'Ishtirokchi',c:CONTRIB},subscriber:{n:'Obunachi',c:['read']}};
+    var U=[{id:'aziz',n:'Aziz (sayt egasi)',v:'Saytning texnik egasi',r:'administrator',k:'administrator'},
+           {id:'malika',n:'Malika',v:'Bosh muharrir: hamma maqolalar, sahifalar, izohlar',r:'administrator',k:'editor'},
+           {id:'dilnoza',n:'Dilnoza',v:'Jurnalist: o‘z maqolasini rasm bilan nashr qiladi',r:'administrator',k:'author'},
+           {id:'bekzod',n:'Bekzod',v:'Stajyor: yozadi, lekin nashr qilmaydi',r:'administrator',k:'contributor'},
+           {id:'javohir',n:'Javohir',v:'O‘quvchi: izoh yozadi, profilini yuritadi',r:'administrator',k:'subscriber'}];
+    var MENU=[['Bosh panel (Dashboard)','read'],['Maqolalar (Posts)','edit_posts'],['Media','upload_files'],['Sahifalar (Pages)','edit_pages'],['Izohlar (Comments)','edit_posts'],['Tashqi ko‘rinish (Appearance)','edit_theme_options'],['Plaginlar (Plugins)','activate_plugins'],['Foydalanuvchilar (Users)','list_users'],['Profil (Profile)','read'],['Asboblar (Tools)','edit_posts'],['Sozlamalar (Settings)','manage_options']];
+    var ACT=[['Maqola qoralamasi yozish','edit_posts'],['Maqolani nashr qilish','publish_posts'],['Rasm yuklash','upload_files'],['Boshqaning maqolasini tahrirlash','edit_others_posts'],['Izohni tasdiqlash','moderate_comments'],['Plagin o‘rnatish','install_plugins'],['Sayt sozlamalarini o‘zgartirish','manage_options'],['Yangi foydalanuvchi qo‘shish','create_users']];
+    var cur=0, tb=w.querySelector('.m09-tb'), log=w.querySelector('.m09-log');
+    function has(u,c){ return R[u.r].c.indexOf(c)>-1; }
+    function rows(){
+      tb.innerHTML='';
+      U.forEach(function(u,i){
+        var tr=document.createElement('tr'); if(i===cur) tr.className='on';
+        var opts=''; Object.keys(R).forEach(function(k){ opts+='<option value="'+k+'"'+(u.r===k?' selected':'')+'>'+R[k].n+'</option>'; });
+        tr.innerHTML='<td><b>'+u.n+'</b></td><td style="font-size:.8rem;color:var(--text-2)">'+u.v+'</td><td><select aria-label="rol">'+opts+'</select></td>';
+        tr.addEventListener('click',function(e){ if(e.target.tagName==='SELECT') return; cur=i; draw(); });
+        tr.querySelector('select').addEventListener('change',function(e){ u.r=e.target.value; cur=i; draw(); log.innerHTML='<span class="y">'+u.n+' roli → '+R[u.r].n+'</span>'; });
+        tb.appendChild(tr);
+      });
+    }
+    function side(){
+      var u=U[cur], s=w.querySelector('.m09-side'); s.innerHTML='';
+      MENU.forEach(function(m){
+        var d=document.createElement('div'); var ok=has(u,m[1]);
+        if(m[0].indexOf('Profil')===0 && has(u,'list_users')) ok=false;
+        d.className=ok?'ok':'no'; d.textContent=m[0]; d.title='kerak: '+m[1]; s.appendChild(d);
+      });
+      w.querySelector('.m09-who').textContent=u.n.split(' ')[0]+' ('+R[u.r].n+')';
+    }
+    function acts(){
+      var a=w.querySelector('.m09-acts'); a.innerHTML='';
+      ACT.forEach(function(x){
+        var b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.textContent=x[0];
+        b.addEventListener('click',function(){
+          var u=U[cur], ok=has(u,x[1]);
+          log.innerHTML='current_user_can( \''+x[1]+'\' )  // '+u.n.split(' ')[0]+', '+R[u.r].n+'\n→ <span class="'+(ok?'y':'n')+'">'+(ok?'true  ✓ ruxsat berildi':'false ✗ «Sorry, you are not allowed to…» — ruxsat yo‘q')+'</span>';
+        });
+        a.appendChild(b);
+      });
+    }
+    function mis(){
+      var M=[['Bekzod — ishtirokchi (yozadi, nashr qilmaydi, rasm yuklamaydi)',function(){return U[3].r==='contributor';}],
+             ['Dilnoza — muallif (o‘z maqolasini nashr qiladi va rasm yuklaydi)',function(){return U[2].r==='author';}],
+             ['Malika — muharrir (hammaning kontenti, lekin plagin/sozlama emas)',function(){return U[1].r==='editor';}],
+             ['Javohir — obunachi (faqat o‘qiydi va profilini yuritadi)',function(){return U[4].r==='subscriber';}],
+             ['Saytda faqat bitta administrator qolsin — Aziz',function(){var n=U.filter(function(u){return u.r==='administrator';}).length;return n===1&&U[0].r==='administrator';}]];
+      var ol=w.querySelector('.m09-ml'), d=0; ol.innerHTML='';
+      M.forEach(function(m){ var ok=m[1](); if(ok) d++; var li=document.createElement('li'); li.className=ok?'done':'todo'; li.textContent=m[0]; ol.appendChild(li); });
+      w.querySelector('.m09-score').textContent=d+' / 5'+(d===5?'  — Eng kam imtiyoz tamoyili bajarildi! +50 XP':'');
+    }
+    function draw(){ rows(); side(); mis(); }
+    acts(); draw();
+  })();
+  </script>
+
+  <div class="w-tf" data-title="Tez tekshiruv: 9.1-mavzu"><script type="application/json">
+  [{"s":"Ishtirokchi (Contributor) o‘z maqolasini nashr qila oladi.","a":false,"e":"Ishtirokchida <code>publish_posts</code> yo‘q — maqola «Ko‘rib chiqish kutilmoqda» (Pending Review) holatida muharrirga boradi."},
+   {"s":"Muallif (Author) boshqa mualliflarning maqolalarini tahrirlay oladi.","a":false,"e":"Buning uchun <code>edit_others_posts</code> kerak — u faqat Muharrir va Administratorda bor."},
+   {"s":"Muharrir (Editor) plagin o‘rnata olmaydi.","a":true,"e":"<code>install_plugins</code> va <code>activate_plugins</code> faqat Administratorda (multisite’da — Super Admin’da)."},
+   {"s":"«New User Default Role» uchun eng xavfsiz qiymat — Subscriber.","a":true,"e":"Ochiq ro‘yxatdan o‘tishda yangi foydalanuvchi faqat o‘qiy oladigan bo‘lishi kerak."},
+   {"s":"Super Admin roli har qanday oddiy WordPress saytida mavjud.","a":false,"e":"Super Admin faqat ko‘p saytli (Multisite) tarmoqda paydo bo‘ladi va tarmoqdagi barcha saytlarni boshqaradi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Imkoniyatlar (capabilities)" data-sub="9.2-mavzu">
+  <h2>Ruxsat va imkoniyatlarni boshqarish (capabilities)</h2>
+  <p class="lead-p">Rol — bu shunchaki «yorliq». Haqiqiy ish <b>imkoniyatlar</b> darajasida bo‘ladi. WordPress hech qachon «Bu foydalanuvchi muharrirmi?» deb so‘ramaydi — u «Bu foydalanuvchida <code>edit_others_posts</code> bormi?» deb so‘raydi.</p>
+
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Imkoniyat (capability)</strong> — bitta aniq amalga ruxsat beruvchi nomlangan huquq. <b>Rol</b> — imkoniyatlar to‘plami. Foydalanuvchi bir yoki bir nechta rolga ega bo‘ladi, shuningdek unga alohida imkoniyat ham berilishi mumkin.</p></div>
+
+  <div class="grid c3">
+    <div class="feature"><div class="ic">1</div><h4>Foydalanuvchi</h4><p>Malika (ID = 2). <code>wp_users</code> jadvalida.</p></div>
+    <div class="feature"><div class="ic">2</div><h4>Rol</h4><p><code>editor</code>. Foydalanuvchiga <code>wp_usermeta</code> orqali biriktiriladi.</p></div>
+    <div class="feature"><div class="ic">3</div><h4>Imkoniyatlar</h4><p><code>edit_others_posts</code>, <code>publish_pages</code>… Rollar ro‘yxati <code>wp_options</code> da.</p></div>
+  </div>
+
+  <h3>Primitiv va meta imkoniyatlar</h3>
+  <p><b>Primitiv</b> imkoniyatlar rolga to‘g‘ridan-to‘g‘ri beriladi: <code>edit_posts</code>, <code>edit_others_posts</code>, <code>edit_published_posts</code>. <b>Meta</b> imkoniyatlar esa aniq obyekt haqida so‘raydi: <code>edit_post</code> (birlikda!) — «aynan 123-maqolani tahrirlay olamanmi?». Javob maqola kimniki ekaniga va holatiga bog‘liq. WordPress <code>map_meta_cap()</code> funksiyasi meta imkoniyatni kerakli primitivlar ro‘yxatiga «tarjima» qiladi.</p>
+
+  <div class="table-wrap"><div class="cap">9.2-jadval. <code>edit_post</code> meta imkoniyati qanday «tarjima» qilinadi</div>
+  <table><thead><tr><th>Vaziyat</th><th>Talab qilinadigan primitiv imkoniyat(lar)</th></tr></thead><tbody>
+    <tr><td>O‘z qoralamasi (draft)</td><td><code>edit_posts</code></td></tr>
+    <tr><td>O‘z maqolasi, allaqachon nashr qilingan</td><td><code>edit_posts</code> + <code>edit_published_posts</code></td></tr>
+    <tr><td>Boshqa muallifning qoralamasi</td><td><code>edit_posts</code> + <code>edit_others_posts</code></td></tr>
+    <tr><td>Boshqa muallifning nashr qilingan maqolasi</td><td><code>edit_posts</code> + <code>edit_others_posts</code> + <code>edit_published_posts</code></td></tr>
+    <tr><td>Boshqa muallifning shaxsiy (private) maqolasi</td><td>yuqoridagilar + <code>edit_private_posts</code></td></tr>
+  </tbody></table></div>
+
+  <h3>Laboratoriya: current_user_can() qanday «o‘ylaydi»?</h3>
+  <p>Foydalanuvchini, amalni va maqolani tanlang. Vidjet WordPress yadrosidagi mantiqni qadamma-qadam ko‘rsatadi: meta imkoniyat → primitivlar → har birini rol ichidan qidirish → yakuniy javob.</p>
+
+  <div class="card" id="m09-meta">
+    <style>
+      #m09-meta .m09m-g{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+      @media (max-width:700px){#m09-meta .m09m-g{grid-template-columns:1fr}}
+      #m09-meta label{display:block;font-size:.8rem;color:var(--text-2);margin-bottom:3px}
+      #m09-meta select{width:100%;font:inherit;padding:6px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface);color:var(--text)}
+      #m09-meta .m09m-steps{margin-top:12px;display:grid;gap:6px}
+      #m09-meta .m09m-s{padding:8px 12px;border-radius:10px;background:var(--surface-2);border-left:4px solid var(--line-2);font-size:.9rem}
+      #m09-meta .m09m-s.y{border-left-color:var(--ok)}#m09-meta .m09m-s.n{border-left-color:var(--bad)}
+      #m09-meta .m09m-res{font:700 1.05rem var(--f-mono);margin-top:8px}
+    </style>
+    <h4 style="margin-top:0">:ik-kalit: map_meta_cap() vizualizatori</h4>
+    <div class="m09m-g">
+      <div><label>Joriy foydalanuvchi</label><select class="m09m-u"><option value="contributor">Bekzod — Ishtirokchi</option><option value="author" selected>Dilnoza — Muallif</option><option value="editor">Malika — Muharrir</option><option value="subscriber">Javohir — Obunachi</option></select></div>
+      <div><label>Amal (meta imkoniyat)</label><select class="m09m-a"><option value="edit_post">edit_post — tahrirlash</option><option value="delete_post">delete_post — o‘chirish</option><option value="publish_post">publish_post — nashr qilish</option></select></div>
+      <div><label>Maqola</label><select class="m09m-p"><option value="own-draft">O‘zining qoralamasi</option><option value="own-pub">O‘zining nashr qilingan maqolasi</option><option value="oth-draft">Boshqaning qoralamasi</option><option value="oth-pub" selected>Boshqaning nashr qilingan maqolasi</option></select></div>
+    </div>
+    <div class="m09m-steps"></div>
+    <div class="m09m-res"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m09-meta'); if(!w) return;
+    var A=['read','upload_files','edit_posts','edit_published_posts','publish_posts','delete_posts','delete_published_posts'];
+    var C={subscriber:['read'],contributor:['read','edit_posts','delete_posts'],author:A,editor:A.concat(['edit_others_posts','delete_others_posts','edit_private_posts','delete_private_posts','moderate_comments','manage_categories','edit_pages','publish_pages'])};
+    var N={subscriber:'Obunachi',contributor:'Ishtirokchi',author:'Muallif',editor:'Muharrir'};
+    function need(a,p){
+      var own=p.indexOf('own')===0, pub=p.indexOf('pub')>-1, r=[];
+      if(a==='edit_post'){ r.push('edit_posts'); if(!own) r.push('edit_others_posts'); if(pub) r.push('edit_published_posts'); }
+      else if(a==='delete_post'){ r.push('delete_posts'); if(!own) r.push('delete_others_posts'); if(pub) r.push('delete_published_posts'); }
+      else { r.push('publish_posts'); }
+      return r;
+    }
+    function upd(){
+      var u=w.querySelector('.m09m-u').value, a=w.querySelector('.m09m-a').value, p=w.querySelector('.m09m-p').value;
+      var st=w.querySelector('.m09m-steps'), r=need(a,p), all=true, h='';
+      h+='<div class="m09m-s">1. Chaqiruv: <code>current_user_can( \''+a+'\', $post_id )</code> — bu <b>meta</b> imkoniyat.</div>';
+      h+='<div class="m09m-s">2. <code>map_meta_cap()</code>: maqola '+(p.indexOf('own')===0?'<b>o‘ziniki</b>':'<b>boshqaniki</b>')+', holati '+(p.indexOf('pub')>-1?'<b>publish</b>':'<b>draft</b>')+' → kerak: <code>'+r.join('</code> + <code>')+'</code></div>';
+      r.forEach(function(c,i){ var ok=C[u].indexOf(c)>-1; if(!ok) all=false; h+='<div class="m09m-s '+(ok?'y':'n')+'">'+(3+i)+'. «'+N[u]+'» rolida <code>'+c+'</code> '+(ok?'bor ✓':'yo‘q ✗')+'</div>'; });
+      st.innerHTML=h;
+      var res=w.querySelector('.m09m-res'); res.style.color=all?'var(--ok)':'var(--bad)';
+      res.textContent='Natija: '+(all?'true — amal bajariladi':'false — WordPress amalni rad etadi');
+    }
+    w.querySelectorAll('select').forEach(function(s){ s.addEventListener('change',upd); }); upd();
+  })();
+  </script>
+
+  <h3>Imkoniyatlarni kod bilan boshqarish</h3>
+  <p>Admin panelda standart rollarni o‘zgartiradigan tugma yo‘q — buning uchun <b>kod</b> (plagin yoki mavzuning <code>functions.php</code> fayli) yoki maxsus plagin (<b>Members</b>, <b>User Role Editor</b>) ishlatiladi. Asosiy funksiyalar:</p>
+  <div class="table-wrap"><div class="cap">9.3-jadval. Rollar va imkoniyatlar API’si</div>
+  <table><thead><tr><th>Funksiya</th><th>Vazifasi</th></tr></thead><tbody>
+    <tr><td><code>add_role( $slug, $nom, $caps )</code></td><td>Yangi rol yaratadi (bazaga yozadi)</td></tr>
+    <tr><td><code>remove_role( $slug )</code></td><td>Rolni o‘chiradi</td></tr>
+    <tr><td><code>get_role( $slug )</code></td><td>Rol obyektini (<code>WP_Role</code>) qaytaradi</td></tr>
+    <tr><td><code>$role-&gt;add_cap( $cap )</code> / <code>remove_cap()</code></td><td>Rolga imkoniyat qo‘shadi / olib tashlaydi</td></tr>
+    <tr><td><code>$user-&gt;add_role()</code>, <code>set_role()</code>, <code>add_cap()</code></td><td>Aniq foydalanuvchining rolini yoki imkoniyatini o‘zgartiradi</td></tr>
+    <tr><td><code>current_user_can( $cap, ...$args )</code></td><td>Joriy foydalanuvchini tekshiradi</td></tr>
+    <tr><td><code>user_can( $user, $cap )</code></td><td>Istalgan foydalanuvchini tekshiradi</td></tr>
+  </tbody></table></div>
+
+  <pre class="code"><span class="code-cap">plagin: andijon-rollar.php</span><span class="tc">&lt;?php
+/*
+ * Plugin Name: Andijon Yangiliklari — rollar
+ */</span>
+<span class="tc">// 1) Rollar bazaga yoziladi — shuning uchun faqat plagin FAOLLASHTIRILGANDA bir marta</span>
+<span class="tb">register_activation_hook</span>( <span class="tk">__FILE__</span>, <span class="tk">function</span> () {
+    <span class="tb">add_role</span>( <span class="ts">'seo_manager'</span>, <span class="ts">'SEO menejer'</span>, [
+        <span class="ts">'read'</span>                 =&gt; <span class="tk">true</span>,
+        <span class="ts">'edit_posts'</span>           =&gt; <span class="tk">true</span>,
+        <span class="ts">'edit_others_posts'</span>    =&gt; <span class="tk">true</span>,
+        <span class="ts">'edit_published_posts'</span> =&gt; <span class="tk">true</span>,
+        <span class="ts">'publish_posts'</span>        =&gt; <span class="tk">false</span>,  <span class="tc">// nashr qila olmaydi</span>
+    ] );
+    <span class="tc">// 2) Muharrirga menyularni boshqarish huquqini qo‘shamiz</span>
+    <span class="tb">get_role</span>( <span class="ts">'editor'</span> )-&gt;<span class="tb">add_cap</span>( <span class="ts">'edit_theme_options'</span> );
+} );
+
+<span class="tc">// 3) O‘chirilganda — tozalash</span>
+<span class="tb">register_deactivation_hook</span>( <span class="tk">__FILE__</span>, <span class="tk">function</span> () {
+    <span class="tb">remove_role</span>( <span class="ts">'seo_manager'</span> );
+    <span class="tb">get_role</span>( <span class="ts">'editor'</span> )-&gt;<span class="tb">remove_cap</span>( <span class="ts">'edit_theme_options'</span> );
+} );
+
+<span class="tc">// 4) Kodda har doim imkoniyatni tekshiring, rol nomini emas!</span>
+<span class="tk">if</span> ( <span class="tb">current_user_can</span>( <span class="ts">'edit_post'</span>, <span class="tn">$post_id</span> ) ) {
+    <span class="tc">// tahrirlash tugmasini ko‘rsatish</span>
+}</pre>
+
+  <div class="callout warn"><span class="ct">Diqqat</span><p><code>add_role()</code> va <code>add_cap()</code> natijasi <b>ma’lumotlar bazasiga yoziladi</b> va plagin o‘chirilsa ham saqlanib qoladi. Ularni har bir sahifa yuklanishida (<code>init</code> hook’ida) chaqirish — ortiqcha yozuv va chalkashlik. To‘g‘ri joy — <code>register_activation_hook</code>; tozalash — <code>register_deactivation_hook</code> yoki <code>uninstall.php</code>.</p></div>
+  <div class="callout tip"><span class="ct">Maslahat</span><p><code>if ( current_user_can( 'editor' ) )</code> kabi rol nomini tekshirish — yomon odat: WordPress hujjatlari buni tavsiya etmaydi va natija ishonchsiz. Har doim <b>imkoniyatni</b> tekshiring: <code>current_user_can( 'edit_others_posts' )</code>.</p></div>
+
+  <h3>Rollar ma’lumotlar bazasida qayerda?</h3>
+  <p>Rollar va ularning imkoniyatlari <code>wp_options</code> jadvalidagi <code>wp_user_roles</code> yozuvida PHP-serializatsiya qilingan massiv ko‘rinishida saqlanadi. Har bir foydalanuvchining roli esa <code>wp_usermeta</code> jadvalida <code>meta_key = 'wp_capabilities'</code> qatorida turadi (<code>wp_</code> — jadval prefiksi, u <code>wp-config.php</code> dagi <code>$table_prefix</code> ga bog‘liq). Masalan, muharrir uchun: <code>a:1:{s:6:"editor";b:1;}</code> — «1 elementli massiv: 6 belgili satr editor → true».</p>
+
+  <div class="w-sql" data-title="Portalning muharrirlarini toping" data-desc="wp_users va wp_usermeta jadvallarini birlashtirib, roli editor bo‘lgan foydalanuvchilarning login va email’ini login bo‘yicha alifbo tartibida chiqaring.">
+  <script type="text/plain" class="baza">
+CREATE TABLE wp_users (ID INTEGER PRIMARY KEY, user_login TEXT, user_email TEXT, display_name TEXT, user_registered TEXT);
+CREATE TABLE wp_usermeta (umeta_id INTEGER PRIMARY KEY, user_id INTEGER, meta_key TEXT, meta_value TEXT);
+INSERT INTO wp_users VALUES
+(1,'aziz_admin','aziz@andijon-news.uz','Aziz Karimov','2025-09-01 10:00:00'),
+(2,'malika','malika@andijon-news.uz','Malika Tursunova','2025-09-03 09:12:00'),
+(3,'dilnoza','dilnoza@andijon-news.uz','Dilnoza Ahmedova','2025-10-11 14:20:00'),
+(4,'bekzod','bekzod@andijon-news.uz','Bekzod Olimov','2026-02-01 08:30:00'),
+(5,'javohir','javohir@mail.uz','Javohir','2026-03-15 19:05:00'),
+(6,'sardor','sardor@andijon-news.uz','Sardor Qodirov','2025-11-20 11:00:00');
+INSERT INTO wp_usermeta (user_id, meta_key, meta_value) VALUES
+(1,'wp_capabilities','a:1:{s:13:"administrator";b:1;}'),(1,'wp_user_level','10'),
+(2,'wp_capabilities','a:1:{s:6:"editor";b:1;}'),(2,'wp_user_level','7'),
+(3,'wp_capabilities','a:1:{s:6:"author";b:1;}'),(3,'wp_user_level','2'),
+(4,'wp_capabilities','a:1:{s:11:"contributor";b:1;}'),(4,'wp_user_level','1'),
+(5,'wp_capabilities','a:1:{s:10:"subscriber";b:1;}'),(5,'wp_user_level','0'),
+(6,'wp_capabilities','a:1:{s:6:"editor";b:1;}'),(6,'wp_user_level','7'),
+(2,'first_name','Malika'),(3,'first_name','Dilnoza');
+  </script>
+  <script type="text/plain" class="kod">
+SELECT u.user_login, u.user_email
+FROM wp_users u
+JOIN wp_usermeta m ON m.user_id = u.ID
+WHERE m.meta_key = 'wp_capabilities'
+  -- shartni davom ettiring
+ORDER BY u.user_login;
+  </script>
+  <script type="text/plain" class="yechim">
+SELECT u.user_login, u.user_email
+FROM wp_users u
+JOIN wp_usermeta m ON m.user_id = u.ID
+WHERE m.meta_key = 'wp_capabilities'
+  AND m.meta_value LIKE '%"editor"%'
+ORDER BY u.user_login;
+  </script></div>
+
+  <div class="callout note"><span class="ct">Eslatma</span><p>Bu SQL — faqat <b>tushunish</b> uchun. Real saytda rollarni bazada qo‘lda o‘zgartirmang: serializatsiya qilingan satrdagi uzunlik (<code>s:6</code>) noto‘g‘ri bo‘lsa, WordPress yozuvni o‘qiy olmaydi. PHP’da buning o‘rniga <code>get_users( [ 'role' =&gt; 'editor' ] )</code> ishlatiladi.</p></div>
+
+  <h3>Mantiqni Python’da modellashtiramiz</h3>
+  <p>WordPress PHP’da yozilgan, lekin rollar mantiqi oddiy: lug‘at (rol → imkoniyatlar to‘plami) va tekshiruv. Uni Python’da yozib ko‘ramiz.</p>
+  <div class="w-py" data-title="Mini current_user_can()" data-stdin="author\npublish_posts" data-desc="Birinchi qatorda rol, ikkinchisida imkoniyat kiritiladi. Rolda shu imkoniyat bo‘lsa «ruxsat», bo‘lmasa «rad» chiqaring. Noma’lum rol kiritilsa — «rol topilmadi».">
+  <script type="text/plain" class="kod">
+ROLLAR = {
+    "subscriber":  {"read"},
+    "contributor": {"read", "edit_posts", "delete_posts"},
+    "author":      {"read", "edit_posts", "delete_posts", "publish_posts",
+                    "upload_files", "edit_published_posts", "delete_published_posts"},
+}
+ROLLAR["editor"] = ROLLAR["author"] | {"edit_others_posts", "delete_others_posts",
+                                       "moderate_comments", "manage_categories", "edit_pages"}
+
+rol = input()
+cap = input()
+# shu yerdan davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"author\npublish_posts","out":"ruxsat","nom":"muallif nashr qiladi"},{"in":"contributor\npublish_posts","out":"rad","nom":"ishtirokchi nashr qilmaydi"},{"in":"editor\nedit_others_posts","out":"ruxsat"},{"in":"author\nedit_others_posts","out":"rad"},{"in":"contributor\nupload_files","out":"rad","nom":"ishtirokchi rasm yuklamaydi"},{"in":"manager\nread","out":"rol topilmadi"}]</script>
+  <script type="text/plain" class="yechim">
+ROLLAR = {
+    "subscriber":  {"read"},
+    "contributor": {"read", "edit_posts", "delete_posts"},
+    "author":      {"read", "edit_posts", "delete_posts", "publish_posts",
+                    "upload_files", "edit_published_posts", "delete_published_posts"},
+}
+ROLLAR["editor"] = ROLLAR["author"] | {"edit_others_posts", "delete_others_posts",
+                                       "moderate_comments", "manage_categories", "edit_pages"}
+
+rol = input()
+cap = input()
+if rol not in ROLLAR:
+    print("rol topilmadi")
+elif cap in ROLLAR[rol]:
+    print("ruxsat")
+else:
+    print("rad")
+  </script></div>
+
+  <div class="w-match" data-title="Amal va kerakli imkoniyat"><script type="application/json">
+  [["Maqolani nashr qilish","<code>publish_posts</code>"],["Media kutubxonasiga rasm yuklash","<code>upload_files</code>"],["Izohni tasdiqlash yoki spamga chiqarish","<code>moderate_comments</code>"],["Plagin o‘rnatish","<code>install_plugins</code>"],["Settings bo‘limini o‘zgartirish","<code>manage_options</code>"],["Menyu va vidjetlarni tahrirlash","<code>edit_theme_options</code>"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="IAM tushunchasi" data-sub="9.3-mavzu">
+  <h2>IAM tushunchasi</h2>
+  <p class="lead-p">my.gov.uz, Soliq kabineti yoki universitetning HEMIS tizimiga kirganingizda, tizim avval <b>kim</b> ekaningizni aniqlaydi, keyin <b>tekshiradi</b>, so‘ng <b>nimaga ruxsat</b> borligini hal qiladi va <b>nima qilganingizni yozib qo‘yadi</b>. Bu to‘rt bosqichning umumiy nomi — IAM.</p>
+
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>IAM (Identity and Access Management)</strong> — tashkilotdagi raqamli identifikatorlarni (hisoblarni) yaratish, tekshirish, ularga kirish huquqlarini berish, o‘zgartirish, bekor qilish va harakatlarini nazorat qilishga oid siyosatlar, jarayonlar va texnologiyalar majmui.</p></div>
+
+  <div class="grid c2">
+    <div class="feature"><div class="ic">1</div><h4>Identifikatsiya</h4><p>«Men — malika». Login, email, telefon raqami yoki ID-karta orqali o‘zini tanishtirish.</p></div>
+    <div class="feature"><div class="ic">2</div><h4>Autentifikatsiya</h4><p>«Isbotla!». Parol, SMS/ilova kodi (2FA), kalit (passkey), ERI (elektron raqamli imzo).</p></div>
+    <div class="feature"><div class="ic">3</div><h4>Avtorizatsiya</h4><p>«Senga nima mumkin?». Rollar va imkoniyatlar: <code>current_user_can()</code>.</p></div>
+    <div class="feature"><div class="ic">4</div><h4>Audit (hisobga olish)</h4><p>«Kim, qachon, nima qildi?». Jurnal (log): kirishlar, o‘chirilgan maqolalar, rol o‘zgarishlari.</p></div>
+  </div>
+
+  <h3>Simulyator: kirish so‘rovi IAM bosqichlaridan qanday o‘tadi?</h3>
+  <p>Parametrlarni o‘zgartiring va «Kirish» tugmasini bosing. Har bir bosqich yashil (o‘tdi) yoki qizil (to‘xtatildi) bo‘ladi, pastda esa audit jurnali yoziladi — xuddi xavfsizlik plaginlari yuritadigan «Activity Log» kabi.</p>
+
+  <div class="card" id="m09-iam">
+    <style>
+      #m09-iam .m09i-f{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+      @media (max-width:760px){#m09-iam .m09i-f{grid-template-columns:1fr 1fr}}
+      #m09-iam label{font-size:.8rem;color:var(--text-2);display:block;margin-bottom:3px}
+      #m09-iam select{width:100%;font:inherit;padding:6px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface);color:var(--text)}
+      #m09-iam .m09i-p{display:flex;gap:6px;margin:14px 0 8px;flex-wrap:wrap}
+      #m09-iam .m09i-st{flex:1;min-width:120px;text-align:center;padding:10px 6px;border-radius:12px;border:2px solid var(--line-2);font-size:.85rem;transition:.3s}
+      #m09-iam .m09i-st b{display:block;font-size:.95rem}
+      #m09-iam .m09i-st.y{border-color:var(--ok);background:rgba(5,150,105,.10)}
+      #m09-iam .m09i-st.n{border-color:var(--bad);background:rgba(220,38,38,.10)}
+      #m09-iam .m09i-log{font-family:var(--f-mono);font-size:.78rem;background:var(--code-bg);color:#cbd5e1;border-radius:8px;padding:8px 10px;max-height:150px;overflow:auto;white-space:pre-wrap}
+    </style>
+    <h4 style="margin-top:0">:ik-qalqon: IAM quvuri (pipeline)</h4>
+    <div class="m09i-f">
+      <div><label>Login</label><select class="m09i-l"><option value="malika">malika (bor)</option><option value="admin">admin (yo‘q)</option></select></div>
+      <div><label>Parol</label><select class="m09i-pw"><option value="1">to‘g‘ri</option><option value="0">noto‘g‘ri</option></select></div>
+      <div><label>2FA kodi (ilovadan)</label><select class="m09i-2"><option value="1">to‘g‘ri, 30 s ichida</option><option value="0">eskirgan kod</option><option value="x">2FA o‘chirilgan</option></select></div>
+      <div><label>So‘ralgan amal</label><select class="m09i-a"><option value="edit_others_posts">boshqaning maqolasini tahrirlash</option><option value="install_plugins">plagin o‘rnatish</option><option value="moderate_comments">izohni tasdiqlash</option></select></div>
+    </div>
+    <div class="m09i-p">
+      <div class="m09i-st" data-k="0"><b>1. Identifikatsiya</b>login bormi?</div>
+      <div class="m09i-st" data-k="1"><b>2. Autentifikatsiya</b>parol + 2FA</div>
+      <div class="m09i-st" data-k="2"><b>3. Avtorizatsiya</b>imkoniyat bormi?</div>
+      <div class="m09i-st" data-k="3"><b>4. Audit</b>jurnalga yozish</div>
+    </div>
+    <div class="row"><button type="button" class="btn sm primary m09i-go">Kirish va amalni bajarish</button> <span class="m09i-msg" style="font-weight:600"></span></div>
+    <div class="m09i-log" style="margin-top:8px">audit.log bo‘sh</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m09-iam'); if(!w) return;
+    var EDITOR=['read','edit_posts','edit_others_posts','publish_posts','moderate_comments','manage_categories','upload_files'];
+    var lines=[], t=0;
+    function q(s){ return w.querySelector(s); }
+    function now(){ t++; var d=new Date(2026,3,14,9,15,t*7); return d.toTimeString().slice(0,8); }
+    q('.m09i-go').addEventListener('click',function(){
+      var st=w.querySelectorAll('.m09i-st'); st.forEach(function(s){ s.className='m09i-st'; });
+      var l=q('.m09i-l').value, pw=q('.m09i-pw').value, f=q('.m09i-2').value, a=q('.m09i-a').value, msg=q('.m09i-msg');
+      var res=[]; var ok1=(l==='malika'); res.push(ok1);
+      var ok2=ok1&&pw==='1'&&f!=='0'; if(ok1) res.push(ok2);
+      var ok3=ok2&&EDITOR.indexOf(a)>-1; if(ok2) res.push(ok3);
+      res.forEach(function(r,i){ setTimeout(function(){ st[i].classList.add(r?'y':'n'); }, 350*i); });
+      setTimeout(function(){ st[3].classList.add('y'); }, 350*res.length);
+      var ip='185.74.5.'+(10+t%50), e;
+      if(!ok1) e='LOGIN_FAIL user='+l+' ip='+ip+' sabab=noma’lum_login';
+      else if(pw!=='1') e='LOGIN_FAIL user='+l+' ip='+ip+' sabab=parol_xato';
+      else if(f==='0') e='2FA_FAIL user='+l+' ip='+ip+' sabab=kod_eskirgan';
+      else if(!ok3) e='ACCESS_DENIED user=malika role=editor cap='+a;
+      else e='ALLOW user=malika role=editor cap='+a;
+      if(ok2&&f==='x') e+='  [ogohlantirish: 2FA o‘chirilgan hisob]';
+      lines.unshift(now()+'  '+e); q('.m09i-log').textContent=lines.slice(0,12).join('\n');
+      msg.style.color=ok3?'var(--ok)':'var(--bad)';
+      msg.textContent=ok3?'Amal bajarildi':(ok2?'Kirdi, lekin bu amalga ruxsat yo‘q (avtorizatsiya)':'Kirish rad etildi (autentifikatsiya)');
+    });
+  })();
+  </script>
+
+  <h3>IAM’ning asosiy tamoyillari</h3>
+  <div class="table-wrap"><div class="cap">9.4-jadval. IAM tamoyillari va ularning CMS’dagi ifodasi</div>
+  <table><thead><tr><th>Tamoyil</th><th>Mazmuni</th><th>WordPress’da qanday</th></tr></thead><tbody>
+    <tr><td>Eng kam imtiyoz</td><td>Faqat ishga zarur huquq</td><td>Jurnalist — Author, stajyor — Contributor, administratorlar soni minimal</td></tr>
+    <tr><td>Vazifalarni ajratish (separation of duties)</td><td>Bitta odam butun jarayonni yolg‘iz yakunlamaydi</td><td>Ishtirokchi yozadi → muharrir tekshirib nashr qiladi</td></tr>
+    <tr><td>Hisob hayot sikli (joiner – mover – leaver)</td><td>Ishga kirdi → lavozimi o‘zgardi → ketdi</td><td>Yangi rol berish, rolni almashtirish; ketgan xodim hisobini o‘chirish yoki bloklash, kontentini boshqa muallifga o‘tkazish</td></tr>
+    <tr><td>Kuchli autentifikatsiya</td><td>Parol + ikkinchi omil</td><td>2FA plaginlari (Wordfence Login Security, WP 2FA, Two Factor)</td></tr>
+    <tr><td>Audit</td><td>Har bir muhim harakat qayd etiladi</td><td>Activity log plaginlari (masalan, WP Activity Log, Simple History)</td></tr>
+    <tr><td>Markazlashgan identifikatsiya (SSO)</td><td>Bitta hisob — ko‘p tizim</td><td>OAuth 2.0 / OpenID Connect / SAML orqali Google Workspace, Microsoft Entra ID bilan kirish plaginlari</td></tr>
+  </tbody></table></div>
+
+  <h3>Kirish nazorati modellari: ACL, RBAC, ABAC</h3>
+  <div class="grid c3">
+    <div class="card"><h4 style="margin-top:0">ACL</h4><p style="margin:0">Access Control List — har bir <b>obyekt</b>da «kimga nima mumkin» ro‘yxati. Fayl tizimlaridagi ruxsatlar shunday. Ko‘p obyektda boshqarish qiyin.</p></div>
+    <div class="card"><h4 style="margin-top:0">RBAC</h4><p style="margin:0">Huquqlar <b>rollarga</b> beriladi, odamlar rolga biriktiriladi. WordPress, Drupal shu modelda. 100 jurnalistga bitta «Author» roli yetadi.</p></div>
+    <div class="card"><h4 style="margin-top:0">ABAC</h4><p style="margin:0">Attribute-Based — qaror <b>atributlar</b>ga qarab: bo‘lim, vaqt, qurilma, joylashuv. Masalan, «Sport bo‘limi muharriri faqat sport rubrikasini tahrirlaydi». WordPress’da plaginlar yoki <code>map_meta_cap</code> filtri bilan quriladi.</p></div>
+  </div>
+
+  <h3>Bulut va davlat xizmatlarida IAM</h3>
+  <p>Katta tashkilotlar foydalanuvchilarni har bir sayt ichida alohida emas, <b>markazlashgan</b> tizimda saqlaydi. Bulutli platformalarning o‘z IAM xizmatlari bor: <b>AWS IAM</b> (foydalanuvchilar, guruhlar, rollar, JSON siyosatlar), <b>Microsoft Entra ID</b> (avvalgi nomi Azure Active Directory), <b>Google Cloud IAM</b>. O‘zbekistonda davlat xizmatlariga yagona kirish uchun <b>OneID</b> identifikatsiya tizimi ishlatiladi — bu SSO’ning hayotiy misoli: bitta login bilan bir nechta davlat portaliga kirasiz.</p>
+  <div class="hayot">
+    <div><span class="e">:ik-bino:</span><b>Universitet sayti</b>Kafedra mudiri — o‘z kafedrasi sahifalarining muharriri, o‘qituvchi — muallif, talaba — obunachi.</div>
+    <div><span class="e">:ik-savat:</span><b>Onlayn do‘kon</b>WooCommerce «Shop manager» roli: buyurtma va mahsulotlarni boshqaradi, lekin plaginlarga tegmaydi.</div>
+    <div><span class="e">:ik-globus:</span><b>OneID / SSO</b>Bitta hisob bilan ko‘p xizmat: parollar soni kamayadi, ketgan xodimning hamma joydagi kirishi bitta joyda bekor qilinadi.</div>
+  </div>
+
+  <h3>Joomla va Drupal’da kirish nazorati</h3>
+  <div class="table-wrap"><div class="cap">9.5-jadval. Uch CMS’ning kirish nazorati</div>
+  <table><thead><tr><th></th><th>WordPress</th><th>Joomla</th><th>Drupal</th></tr></thead><tbody>
+    <tr><td>Asosiy birlik</td><td>Rol (role)</td><td>Foydalanuvchi guruhi (User Group) + kirish darajasi (Access Level)</td><td>Rol (role)</td></tr>
+    <tr><td>Standart to‘plam</td><td>Administrator, Editor, Author, Contributor, Subscriber</td><td>Public, Guest, Registered, Author, Editor, Publisher, Manager, Administrator, Super Users</td><td>Anonymous user, Authenticated user, Administrator (+ Content editor standart profilda)</td></tr>
+    <tr><td>Huquq birligi</td><td>Capability: <code>publish_posts</code></td><td>Action: <code>core.create</code>, <code>core.edit</code>, <code>core.edit.own</code>, <code>core.edit.state</code>, <code>core.delete</code></td><td>Permission: «Create Article content», «Administer content»</td></tr>
+    <tr><td>Merosxo‘rlik</td><td>Yo‘q (har rol mustaqil to‘plam)</td><td>Bor: guruhlar daraxti, qiymatlar Inherited / Allowed / Denied; <b>Denied</b> ustun turadi</td><td>Yo‘q; foydalanuvchida bir nechta rol bo‘lishi mumkin, ruxsatlar qo‘shiladi</td></tr>
+    <tr><td>Kontentni kim ko‘radi</td><td>Holat: public / private / parol bilan</td><td>Viewing Access Level: Public, Registered, Special…</td><td>Node access, «View published content» ruxsati, modullar</td></tr>
+  </tbody></table></div>
+  <div class="callout info"><span class="ct">Xulosa</span><p>Joomla’ning ACL tizimi eng nozik (har bir maqola va kategoriya darajasida ruxsat), lekin o‘rganish qiyinroq. WordPress — eng sodda, kengaytirish plagin va kod orqali. Drupal — rollar va yuzlab ruxsatlardan iborat jadval; katta korporativ va davlat saytlarida qadrlanadi.</p></div>
+
+  <div class="w-order" data-title="Xodim ishdan ketdi: to‘g‘ri tartib" data-desc="Jurnalist Dilnoza tahririyatdan ketdi. IAM nuqtai nazaridan qadamlarni to‘g‘ri tartibga keltiring."><script type="application/json">
+  ["Ketish sanasi haqida HR xabari kelishi bilan hisobni rejalashtirish","Faol sessiyalarni yakunlash va parolni almashtirish (yoki hisobni bloklash)","Uning maqolalarini boshqa muallifga (masalan, «Tahririyat») o‘tkazish","Hisobni o‘chirish yoki eng past rolga tushirish","Audit jurnalida bajarilgan amallarni qayd etish va tekshirish"]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Hammaga Administrator berish «qulaylik uchun»</td><td>Tasodifiy buzilishlar, bitta parol o‘g‘irlansa — butun sayt qo‘lga o‘tadi</td><td>Eng kam imtiyoz: 1–2 administrator, qolganlar vazifasiga mos rolda</td></tr>
+    <tr><td>Login nomi <code>admin</code></td><td>Brute force hujumchilar birinchi shu nomni sinaydi</td><td>Taxmin qilinmaydigan login, ko‘rinadigan ism (display name) boshqa</td></tr>
+    <tr><td>«New User Default Role» = Author yoki Administrator</td><td>Begona odam ro‘yxatdan o‘tib kontent joylaydi yoki saytni egallaydi</td><td>Subscriber; ochiq ro‘yxat kerak bo‘lmasa — o‘chirish</td></tr>
+    <tr><td><code>add_role()</code> ni <code>init</code> hook’ida chaqirish</td><td>Har sahifa yuklanishida bazaga yozish, eski imkoniyatlar yangilanmay qolishi</td><td><code>register_activation_hook</code> ichida bir marta</td></tr>
+    <tr><td><code>current_user_can('editor')</code> — rol nomini tekshirish</td><td>Maxsus rollarda va kelajak versiyalarda ishonchsiz</td><td>Imkoniyatni tekshirish: <code>current_user_can('edit_others_posts')</code></td></tr>
+    <tr><td>Ketgan xodim hisobini unutish</td><td>«Yetim» hisob — hujum uchun ochiq eshik</td><td>Leaver jarayoni: bloklash, kontentni o‘tkazish, o‘chirish</td></tr>
+    <tr><td>Ishtirokchiga rasm yuklash uchun Author berish</td><td>U endi muharrir tekshiruvisiz nashr qila oladi</td><td>Contributor roliga faqat <code>upload_files</code> ni qo‘shish (kod yoki plagin bilan)</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>5 ta standart rol: Administrator › Editor › Author › Contributor › Subscriber (+ Multisite’da Super Admin).</li>
+    <li>Rol — imkoniyatlar to‘plami; WordPress <b>imkoniyatni</b> tekshiradi: <code>current_user_can()</code>.</li>
+    <li>Meta imkoniyat (<code>edit_post</code>) → <code>map_meta_cap()</code> → primitivlar (<code>edit_others_posts</code>…).</li>
+    <li>Rollar — <code>wp_options.wp_user_roles</code>; foydalanuvchi roli — <code>wp_usermeta.wp_capabilities</code>.</li>
+    <li>IAM = identifikatsiya + autentifikatsiya + avtorizatsiya + audit; tamoyil — eng kam imtiyoz.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-telefon:</span><b>Telegram kanal</b>Egasi — administrator, adminlar — muharrirlar, «faqat post yozadigan» admin — muallif, obunachilar — obunachi.</div>
+    <div><span class="e">:ik-bino:</span><b>Bank filiali</b>Kassir pul beradi, lekin kreditni tasdiqlay olmaydi — vazifalarni ajratish.</div>
+    <div><span class="e">:ik-kalit:</span><b>Mehmonxona kartasi</b>Har bir karta faqat o‘z xonasini ochadi, ma’lum sanagacha ishlaydi — eng kam imtiyoz va hayot sikli.</div>
+  </div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"Autentifikatsiya «Sizga nima mumkin?» savoliga javob beradi.","a":false,"e":"Bu — avtorizatsiya. Autentifikatsiya: «Siz haqiqatan o‘sha odammisiz?»."},
+   {"s":"WordPress’da bitta foydalanuvchiga bir nechta rol berish texnik jihatdan mumkin.","a":true,"e":"<code>$user-&gt;add_role()</code> bilan; standart admin interfeysi esa bitta rol ko‘rsatadi (plaginlar bir nechtasini boshqarishga imkon beradi)."},
+   {"s":"Joomla’da «Denied» qiymati «Allowed» dan ustun turadi.","a":true,"e":"Ota guruhda yoki shu guruhda Denied bo‘lsa, merosxo‘rlik bo‘yicha ruxsat berib bo‘lmaydi."},
+   {"s":"Muallif (Author) sahifa (Page) yarata oladi.","a":false,"e":"Sahifalar uchun <code>edit_pages</code> kerak — u Muharrir va Administratorda."},
+   {"s":"SSO foydalanuvchiga bitta hisob bilan bir nechta tizimga kirish imkonini beradi.","a":true,"e":"Single Sign-On — OneID, «Google bilan kirish» shunga misol."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="9-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"Stajyor maqola yozishi, lekin uni muharrir tekshiruvisiz nashr qilmasligi kerak. Qaysi rol mos?","o":["Ishtirokchi (Contributor)","Muallif (Author)","Muharrir (Editor)","Obunachi (Subscriber)"],"a":0,"e":"Contributor’da edit_posts bor, publish_posts yo‘q."},
+   {"q":"Qaysi imkoniyat faqat Administrator’da bor?","o":["<code>manage_options</code>","<code>edit_others_posts</code>","<code>publish_posts</code>","<code>moderate_comments</code>"],"a":0,"e":"Qolganlari muharrirda ham bor."},
+   {"q":"Kodda huquqni tekshirishning to‘g‘ri usuli qaysi?","o":["<code>current_user_can( 'publish_posts' )</code>","<code>current_user_can( 'author' )</code>","<code>$user-&gt;role == 'author'</code>","<code>is_admin()</code>"],"a":0,"e":"Rol nomi emas, imkoniyat tekshiriladi. is_admin() esa faqat admin panel sahifasidamizmi — shuni bildiradi."},
+   {"q":"<code>add_role()</code> ni chaqirish uchun eng to‘g‘ri joy?","o":["<code>register_activation_hook</code>","<code>wp_head</code>","<code>the_content</code> filtri","har bir <code>init</code>"],"a":0,"e":"Rol bazaga yoziladi — bir marta, faollashtirishda."},
+   {"q":"Foydalanuvchi roli bazada qayerda saqlanadi?","o":["<code>wp_usermeta</code>, meta_key = wp_capabilities","<code>wp_users.user_role</code> ustunida","<code>wp_posts</code> jadvalida","<code>wp-config.php</code> faylida"],"a":0,"e":"wp_users jadvalida rol ustuni yo‘q; meta jadvalda serializatsiya qilingan massiv."},
+   {"q":"<code>edit_post</code> qanday imkoniyat?","o":["Meta imkoniyat — aniq obyekt bo‘yicha, primitivlarga aylantiriladi","Primitiv imkoniyat — rolga to‘g‘ridan-to‘g‘ri beriladi","Faqat Multisite’da ishlaydigan imkoniyat","Eskirgan, endi ishlatilmaydi"],"a":0,"e":"map_meta_cap() uni edit_posts, edit_others_posts va h.k. ga tarjima qiladi."},
+   {"q":"IAM bosqichlarining to‘g‘ri tartibi?","o":["Identifikatsiya → autentifikatsiya → avtorizatsiya → audit","Avtorizatsiya → identifikatsiya → audit → autentifikatsiya","Autentifikatsiya → audit → identifikatsiya → avtorizatsiya","Audit → avtorizatsiya → autentifikatsiya → identifikatsiya"],"a":0,"e":"Avval kimligingizni aytasiz, isbotlaysiz, keyin ruxsat tekshiriladi va qayd etiladi."},
+   {"q":"Huquqlar rollarga berilib, foydalanuvchilar rollarga biriktiriladigan model?","o":["RBAC","ACL","ABAC","DAC"],"a":0,"e":"Role-Based Access Control."},
+   {"q":"Joomla’da ruxsatlar asosan nimaga beriladi?","o":["Foydalanuvchi guruhlariga (User Groups)","Faqat Super User’ga","Maqola mualliflariga alohida","Shablonlarga"],"a":0,"e":"Guruhlar daraxti va Inherited / Allowed / Denied qiymatlari."},
+   {"q":"Ishtirokchi (Contributor) maqolaga rasm qo‘sha olmayapti. Sababi?","o":["Unda <code>upload_files</code> imkoniyati yo‘q","Unda <code>read</code> yo‘q","Media kutubxonasi o‘chirilgan","Rasm hajmi katta"],"a":0,"e":"Standart bo‘yicha Contributor fayl yuklay olmaydi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>WordPress’ning standart rollarini sanang va har birining asosiy vazifasini ayting.</summary><p>Administrator — saytni to‘liq boshqaradi; Muharrir — barcha maqola, sahifa, izoh va kategoriyalarni boshqaradi; Muallif — o‘z maqolalarini yozadi, rasm yuklaydi va nashr qiladi; Ishtirokchi — maqola yozadi, lekin nashr qila olmaydi; Obunachi — o‘qiydi va profilini tahrirlaydi. Multisite’da yana Super Admin bor.</p></details>
+    <details class="qa"><summary>Rol va imkoniyat (capability) o‘rtasidagi farq nima?</summary><p>Imkoniyat — bitta aniq ruxsat (masalan, <code>publish_posts</code>). Rol — imkoniyatlar to‘plamiga berilgan nom. Kod imkoniyatni tekshiradi, rol esa ularni guruhlash uchun.</p></details>
+    <details class="qa"><summary>Meta imkoniyat nima? Misol keltiring.</summary><p>Aniq obyektga bog‘liq imkoniyat, masalan <code>edit_post</code>, <code>delete_post</code>, <code>edit_user</code>. <code>map_meta_cap()</code> obyekt egasi va holatiga qarab uni primitiv imkoniyatlarga aylantiradi.</p></details>
+    <details class="qa"><summary>Yangi rol qanday yaratiladi va nima uchun buni faollashtirish hook’ida qilish kerak?</summary><p><code>add_role( 'slug', 'Nomi', [ 'cap' =&gt; true ] )</code> bilan. Rollar bazaga (wp_options) yoziladi, shuning uchun bir marta — plagin faollashtirilganda — bajarish yetarli.</p></details>
+    <details class="qa"><summary>Eng kam imtiyoz tamoyilini yangiliklar portali misolida tushuntiring.</summary><p>Stajyor — Contributor, jurnalist — Author, bo‘lim boshlig‘i — Editor, texnik rahbar — Administrator. Hech kim ishiga kerak bo‘lmagan huquqqa ega emas, administratorlar soni minimal.</p></details>
+    <details class="qa"><summary>Identifikatsiya, autentifikatsiya va avtorizatsiyaning farqi nimada?</summary><p>Identifikatsiya — kimligini aytish (login); autentifikatsiya — buni isbotlash (parol, 2FA); avtorizatsiya — nimaga ruxsat borligini aniqlash (rollar, imkoniyatlar).</p></details>
+    <details class="qa"><summary>RBAC, ACL va ABAC modellarini solishtiring.</summary><p>ACL — har obyektda ruxsatlar ro‘yxati; RBAC — huquq rolga, odam rolga; ABAC — qaror atributlarga (bo‘lim, vaqt, qurilma) qarab qabul qilinadi.</p></details>
+    <details class="qa"><summary>Joomla ACL’ning WordPress’dan asosiy farqi nimada?</summary><p>Joomla’da guruhlar daraxti va merosxo‘rlik bor, ruxsatlar har bir komponent, kategoriya va maqola darajasida Inherited / Allowed / Denied qiymatlari bilan beriladi; Denied ustun turadi. Ko‘rish uchun alohida Access Level’lar mavjud.</p></details>
+    <details class="qa"><summary>Ishdan ketgan xodim hisobini qanday to‘g‘ri yakunlash kerak?</summary><p>Sessiyalarni tugatish va kirishni bloklash, kontentini boshqa foydalanuvchiga o‘tkazish (WordPress o‘chirishda buni so‘raydi), so‘ng hisobni o‘chirish yoki eng past rolga tushirish, harakatlarni audit jurnalida qayd etish.</p></details>
+    <details class="qa"><summary>SSO nima va OneID qanday misol bo‘la oladi?</summary><p>Single Sign-On — bitta hisob bilan ko‘p tizimga kirish. OneID orqali fuqaro bir login bilan turli davlat xizmatlari portallariga kiradi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Foydalanuvchi rollari va ruxsatlarini boshqarish tizimini o‘rganish»</b> (6 soat).</p>
+  <ol class="num-list">
+    <li>Variantingizdagi tashkilot uchun <b>rollar matritsasini</b> tuzing: satrlarda xodimlar (kamida 6 ta lavozim), ustunlarda amallar (kamida 10 ta), kataklarda kerakli imkoniyat va tanlangan rol.</li>
+    <li>Kamida bitta <b>maxsus rol</b> loyihalang: nomi (slug), imkoniyatlar ro‘yxati va nega aynan shu imkoniyatlar kerakligi (eng kam imtiyoz asosida).</li>
+    <li>Mahalliy WordPress’da (LocalWP yoki XAMPP) shu rollarni yarating va har biriga bittadan test foydalanuvchi qo‘shing; har birining admin menyusi ekran rasmini oling.</li>
+    <li>Joomla yoki Drupal’dagi muqobil sozlamani qisqacha tasvirlang (1 bet).</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Viloyat yangiliklar portali: bosh muharrir, bo‘lim muharrirlari (sport, iqtisod), jurnalistlar, stajyorlar, fotomuxbir, SEO mutaxassisi.",
+   "Universitet fakulteti sayti: dekanat, kafedra mudirlari, o‘qituvchilar, talabalar kengashi, abituriyentlar (obunachi).",
+   "Uzum uslubidagi onlayn do‘kon: do‘kon egasi, do‘kon menejeri, kontent menejer, omborchi, xaridor.",
+   "Restoran sayti: egasi, menyu menejeri, bron qabul qiluvchi administrator, blog muallifi, mijoz.",
+   "Sayohat agentligi: direktor, tur menejerlari, gid-blogerlar, marketolog, mijozlar.",
+   "Maktab sayti: direktor, o‘rinbosarlar, sinf rahbarlari, fan o‘qituvchilari, ota-onalar.",
+   "Tibbiyot klinikasi: bosh shifokor, bo‘lim boshliqlari, shifokorlar (maqola yozadi), registratura, bemorlar.",
+   "IT o‘quv markazi: rahbar, metodist, mentorlar, kurs kontent muallifi, talabalar.",
+   "Sport klubi: prezident, trenerlar, matbuot kotibi, fotograf, muxlislar.",
+   "Hokimiyat axborot xizmati: matbuot kotibi, bo‘lim mutaxassislari, tarjimon, ommaviy foydalanuvchilar.",
+   "Kitob nashriyoti: bosh muharrir, muharrirlar, mualliflar, korrektor, o‘quvchi-obunachilar.",
+   "Startap blogi va hujjatlar portali: CTO, texnik yozuvchilar, dasturchilar (mehmon muallif), qo‘llab-quvvatlash xizmati, mijozlar."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Rollar matritsasi to‘liq va eng kam imtiyoz tamoyiliga mos</td><td>2</td></tr>
+    <tr><td>Maxsus rol to‘g‘ri loyihalangan (imkoniyatlar asoslab berilgan)</td><td>1</td></tr>
+    <tr><td>Mahalliy saytda rollar yaratilgan, ekran rasmlari bilan tasdiqlangan</td><td>1</td></tr>
+    <tr><td>Joomla/Drupal bilan qiyosiy tavsif va IAM tamoyillari bo‘yicha xulosa</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>5 ta rol</b>Administrator, Editor, Author, Contributor, Subscriber; Multisite’da Super Admin.</div>
+    <div><b>Imkoniyat — asosiy birlik</b>Kod rolni emas, imkoniyatni tekshiradi: current_user_can().</div>
+    <div><b>Meta imkoniyatlar</b>edit_post → map_meta_cap() → egasi va holatiga qarab primitivlar.</div>
+    <div><b>API</b>add_role, remove_role, get_role()-&gt;add_cap / remove_cap — faollashtirish hook’ida.</div>
+    <div><b>Bazada</b>wp_options.wp_user_roles — rollar; wp_usermeta.wp_capabilities — foydalanuvchi roli.</div>
+    <div><b>IAM</b>Identifikatsiya → autentifikatsiya → avtorizatsiya → audit; hisob hayot sikli.</div>
+    <div><b>Tamoyillar</b>Eng kam imtiyoz, vazifalarni ajratish, 2FA, SSO, audit jurnali.</div>
+    <div><b>Joomla va Drupal</b>Joomla — guruhlar daraxti va Denied ustunligi; Drupal — rollar va ruxsatlar jadvali.</div>
+  </div>
+</section>

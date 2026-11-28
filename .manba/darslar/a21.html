@@ -1,0 +1,620 @@
+<!--meta
+{
+  "lead": "Semestr davomida WordPress’ni o‘rnatdingiz, kontent turlari, mavzu va child theme, plaginlar, rollar, xavfsizlik, kesh, SEO, REST API, integratsiyalar, WooCommerce, zaxira va ko‘p tillilik bilan ishladingiz. Endi hammasini <b>bitta haqiqiy loyiha</b>ga yig‘ish vaqti: tanlangan CMS’da to‘liq veb-sayt, uning taqdimoti va komissiya oldida himoyasi. Bu darsda loyihani rejalashtirasiz, CMS tanlovini raqamlar bilan asoslaysiz, sifatni tekshirasiz va himoya savollariga simulyatorda tayyorlanasiz.",
+  "goals": [
+    "loyiha brifini tuzib, CMS tanlovini (WordPress, Joomla, Drupal yoki tijorat yechim) qaror matritsasi bilan asoslay olasiz",
+    "sayt arxitekturasi (sahifalar xaritasi), kontent modeli va funksiyalar ro‘yxatini laboratoriya ishlarida o‘rganilgan imkoniyatlar bilan bog‘lay olasiz",
+    "loyiha ishlarini bosqich va haftalarga taqsimlab, realistik reja tuza olasiz",
+    "saytni xavfsizlik, tezlik (Core Web Vitals), SEO, mobil moslashuv va konfiguratsiya bo‘yicha audit qila olasiz",
+    "7–10 daqiqalik taqdimot va jonli demo tuzib, komissiya savollariga asosli javob bera olasiz",
+    "loyihani zaxira nusxa bilan topshirish va hujjatlashtirish (README, rollar, kirish ma’lumotlari xavfsiz uzatilishi) qoidalariga rioya qila olasiz"
+  ],
+  "z": "Bloklardan — tayyor sayt",
+  "pyto": "Komissiya chiroyli dizaynni 30 soniyada ko‘radi, qolgan 9 daqiqada esa <b>«nega?»</b> deb so‘raydi: nega bu CMS, nega bu plagin, nega sayt tez, nega xavfsiz. Har bir qaroringiz ortida raqam yoki dalil bo‘lsin."
+}
+-->
+<div class="hook"><b class="q">7 daqiqa va bitta savol: «Admin parolingiz qanday?»</b><p>Talaba ajoyib restoran saytini ko‘rsatdi: menyu, onlayn buyurtma, Payme, ikki til. Komissiya a’zosi so‘radi: «Admin panelga kiring-chi». Login — <code>admin</code>, parol — <code>admin123</code>, sayt HTTP’da, oxirgi zaxira nusxa — hech qachon. Bir daqiqada «a’lo» «qoniqarli»ga aylandi. Yakuniy loyiha — bu faqat dizayn emas, balki <b>muhandislik qarorlari yig‘indisi</b>. Bugun ularni tizimli tekshiramiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lug‘at">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Brif (texnik topshiriq)","d":"Loyiha maqsadi, auditoriya, sahifalar, funksiyalar, cheklovlar va muvaffaqiyat mezonlari yozilgan qisqa hujjat."},
+   {"t":"Qaror matritsasi","d":"Variantlarni (WordPress, Joomla, Drupal…) vaznli mezonlar bo‘yicha baholab, eng mosini raqamlar bilan tanlash usuli."},
+   {"t":"Sayt arxitekturasi (IA)","d":"Information Architecture — sahifalar xaritasi, menyu tuzilmasi, kontent turlari va ular orasidagi bog‘lanishlar."},
+   {"t":"Wireframe","d":"Sahifaning rangsiz «skeleti»: bloklar qayerda turadi. Qog‘ozda, Figma’da yoki Gutenberg naqshlarida chiziladi."},
+   {"t":"MVP","d":"Minimum Viable Product — eng muhim funksiyalar bilan ishlaydigan birinchi versiya. Avval MVP, keyin «bezaklar»."},
+   {"t":"Staging","d":"Ishchi saytning nusxasi: o‘zgarishlar avval shu yerda sinaladi, keyin jonli saytga o‘tkaziladi."},
+   {"t":"Core Web Vitals","d":"Google’ning foydalanuvchi tajribasi ko‘rsatkichlari: LCP (asosiy kontent yuklanishi), CLS (vizual siljish), INP (javob tezligi). Lighthouse laboratoriyada TBT ni ham o‘lchaydi."},
+   {"t":"Himoya (defense)","d":"Loyihani komissiya oldida taqdim etish, jonli namoyish qilish va savollarga asosli javob berish."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Laboratoriya ishi haqida" data-sub="Kirish">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Ishning maqsadi</h4><p>Tanlangan CMS asosida real buyurtmachi ehtiyojiga javob beradigan to‘liq veb-saytni loyihalash, ishlab chiqish, sinovdan o‘tkazish va topshirish; qabul qilingan texnik qarorlarni taqdimot va himoyada asoslash. Loyiha fan bo‘yicha egallangan barcha ko‘nikmalarni birlashtiradi.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Jihozlar va dasturlar</h4><p><b>LocalWP</b> yoki XAMPP (ishlab chiqish), tanlangan CMS (WordPress 6.x tavsiya etiladi; Joomla yoki Drupal ham mumkin), VS Code, brauzer DevTools va <b>Lighthouse</b>, Duplicator (topshirish va ko‘chirish), ixtiyoriy — Git/GitHub, Figma, bepul hosting yoki universitet serveri; taqdimot uchun Google Slides/PowerPoint.</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>Loyiha konstruktorida turini tanlang, majburiy funksiyalar ro‘yxatini oling va brif yozing.</li>
+    <li>Qaror matritsasi bilan CMS tanlovini asoslang; sahifalar xaritasi va wireframe chizing; ish rejasini haftalarga bo‘ling.</li>
+    <li>Saytni bosqichma-bosqich quring (namunaviy topshiriqdagi 10 bosqich), har bosqichdan keyin konstruktorda belgilang.</li>
+    <li>Mustaqil topshiriqlar bilan audit qiling (tezlik, konfiguratsiya, foydalanuvchilar), boss level skriptida yakuniy ballni hisoblang.</li>
+    <li>Taqdimotni tayyorlang, himoya simulyatorida mashq qiling va loyihani topshiring.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul, brif (maqsad, auditoriya, funksiyalar, muvaffaqiyat mezonlari) va qaror matritsasi</li>
+    <li data-pts="2">Sahifalar xaritasi, kontent modeli (CPT, taksonomiyalar, maydonlar), wireframe’lar</li>
+    <li data-pts="3">Ishlayotgan sayt: kamida 8 sahifa, 1 ta CPT, child theme, o‘z plagini/qisqa kodi, forma, rollar, kesh va SEO sozlamalari</li>
+    <li data-pts="2">Audit natijalari: Lighthouse (mobil va desktop), xavfsizlik va konfiguratsiya tekshiruvi, mobil qurilmalardagi ekran rasmlari</li>
+    <li data-pts="2">Topshirish to‘plami: Duplicator arxivi, README (o‘rnatish, rollar, plaginlar ro‘yxati), taqdimot fayli (7–10 slayd)</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="table-wrap"><div class="cap">21.1-jadval. Yakuniy loyihaga qo‘yiladigan minimal talablar va ular o‘rganilgan laboratoriya ishlari</div>
+  <table><thead><tr><th>Talab</th><th>Laboratoriya ishi</th></tr></thead><tbody>
+    <tr><td>CMS o‘rnatilgan, asosiy sozlamalar, doimiy havolalar, profil</td><td>1–2</td></tr>
+    <tr><td>Sahifalar, postlar, media; maxsus kontent turi va taksonomiya</td><td>3–4</td></tr>
+    <tr><td>Menyular va kontakt forma</td><td>5</td></tr>
+    <tr><td>Mavzu, Customizer, child theme, maxsus shablon</td><td>6–8</td></tr>
+    <tr><td>Plaginlar; o‘zingiz yozgan vidjet yoki qisqa kod plagini</td><td>9–10</td></tr>
+    <tr><td>Rollar va ruxsatlar; xavfsizlik (SSL, login himoyasi)</td><td>11–12</td></tr>
+    <tr><td>Kesh va tezlik; SEO (meta, sitemap, robots.txt)</td><td>13–14</td></tr>
+    <tr><td>REST API yoki tashqi xizmat integratsiyasi</td><td>15–16</td></tr>
+    <tr><td>Elektron tijorat (agar loyiha do‘kon bo‘lsa)</td><td>17</td></tr>
+    <tr><td>Mobil moslashuv; zaxira va ko‘chirish; ko‘p tillilik</td><td>18–20</td></tr>
+  </tbody></table></div>
+  <div class="callout tip"><span class="ct">MVP tamoyili</span><p>Avval saytni <b>ishlaydigan</b> qiling (kontent, menyu, forma, asosiy sahifalar), keyin <b>to‘g‘ri</b> (xavfsizlik, zaxira, rollar), keyin <b>tez va chiroyli</b> (kesh, rasm, animatsiya). Himoyadan bir kun oldin yangi plagin o‘rnatish — eng xavfli qaror.</p></div>
+
+  <h3>Loyiha konstruktori</h3>
+  <p>Loyiha turini tanlang — konstruktor sahifalar xaritasini va majburiy funksiyalarni taklif qiladi. Bajarganlaringizni belgilab boring: tayyorlik foizi va taxminiy baho darhol yangilanadi (holat brauzeringizda saqlanadi).</p>
+  <div class="card" id="a21-plan">
+    <style>
+      #a21-plan .a21-top{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+      #a21-plan select{padding:7px 9px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);font:600 .9rem var(--f-body)}
+      #a21-plan .a21-g{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+      @media (max-width:760px){#a21-plan .a21-g{grid-template-columns:1fr}}
+      #a21-plan .a21-map{background:var(--surface-2);border-radius:12px;padding:10px 12px;font:.84rem/1.6 var(--f-mono);white-space:pre-wrap}
+      #a21-plan .a21-list label{display:flex;gap:8px;align-items:flex-start;padding:5px 8px;border-radius:8px;font-size:.87rem;cursor:pointer}
+      #a21-plan .a21-list label:hover{background:var(--surface-2)}
+      #a21-plan .a21-list small{color:var(--muted);margin-left:auto;white-space:nowrap}
+      #a21-plan .a21-bar{height:14px;border-radius:7px;background:var(--surface-2);overflow:hidden;margin-top:10px}
+      #a21-plan .a21-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3858E9,#10B981);transition:width .3s}
+      #a21-plan .a21-res{margin-top:6px;font-weight:700}
+    </style>
+    <h4 style="margin-top:0">:ik-pazl: Yakuniy loyiha konstruktori</h4>
+    <div class="a21-top"><span>Loyiha turi:</span>
+      <select class="a21-t"><option value="fak">Fakultet / kafedra sayti</option><option value="shop">Onlayn do‘kon</option><option value="news">Yangiliklar portali</option><option value="rest">Restoran / kafe</option><option value="travel">Sayohat agentligi</option></select>
+    </div>
+    <div class="a21-g">
+      <div><b>Sahifalar xaritasi (IA)</b><div class="a21-map"></div></div>
+      <div><b>Funksiyalar (ball)</b><div class="a21-list"></div></div>
+    </div>
+    <div class="a21-bar"><i></i></div>
+    <div class="a21-res"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a21-plan'); if(!w) return;
+    var BASE=[['ssl','SSL (HTTPS) va xavfsiz admin login/parol, 2FA',8],['child','Child theme yoki o‘z mavzusi + maxsus shablon',8],['plug','O‘zingiz yozgan plagin (qisqa kod yoki vidjet)',10],['menu','Menyular va kontakt forma (spam himoyasi bilan)',6],['role','Rollar: muharrir/muallif uchun alohida hisoblar',6],['cache','Kesh, rasm optimallashtirish, Lighthouse ≥ 90',8],['seo','SEO: meta, sitemap, robots.txt, schema',8],['mob','Mobil moslashuv 3 ta o‘lchamda tekshirilgan',6],['bak','Zaxira nusxa (Duplicator) va tiklash sinovi',8],['doc','README + taqdimot (7–10 slayd)',6]];
+    var T={
+      fak:{map:'Bosh sahifa\n├─ Fakultet haqida\n├─ Kafedralar  [CPT: kafedra]\n│   └─ Kafedra sahifasi\n├─ O‘qituvchilar [CPT: oqituvchi, tax: lavozim]\n├─ Yangiliklar   [post, kategoriya]\n├─ Abituriyentlarga\n├─ Dars jadvali   [REST: /adu/v1/jadval]\n└─ Aloqa  [forma]',extra:[['cpt','CPT «O‘qituvchilar» + taksonomiya «lavozim»',10],['api','Dars jadvali REST endpoint yoki Telegram integratsiyasi',8],['lang','Ikki tilli (uz, en) — Polylang',8]]},
+      shop:{map:'Bosh sahifa\n├─ Do‘kon        [WooCommerce]\n│   ├─ Kategoriya\n│   └─ Mahsulot (o‘zgaruvchan)\n├─ Savat · Rasmiylashtirish\n├─ Mening hisobim\n├─ Yetkazib berish va to‘lov\n├─ Blog\n└─ Aloqa  [forma]',extra:[['woo','WooCommerce: ≥ 10 mahsulot, zonalar, 2 to‘lov usuli (test)',12],['sms','Buyurtma SMS/email xabarnomasi (takrorsiz)',8],['tax','Soliq va narx formati (UZS) to‘g‘ri',6]]},
+      news:{map:'Bosh sahifa\n├─ Rukn sahifalari [kategoriya, teg]\n│   └─ Maqola\n├─ Mualliflar      [author arxivi]\n├─ Video           [CPT: video]\n├─ Qidiruv\n├─ Reklama\n└─ Aloqa',extra:[['cpt','CPT «Video» + teglar, muallif arxivlari',10],['api','Telegram kanalga avto-e’lon (Bot API)',8],['role','Tahririyat: muallif → muharrir → nashr jarayoni',8]]},
+      rest:{map:'Bosh sahifa\n├─ Menyu          [CPT: taom, tax: tur]\n├─ Stol band qilish [forma]\n├─ Onlayn buyurtma [WooCommerce]\n├─ Galereya\n├─ Biz haqimizda\n└─ Aloqa va xarita',extra:[['cpt','CPT «Taom» + taksonomiya «taom turi», narx maydoni',10],['woo','Olib ketish/yetkazish buyurtmasi, Payme yoki Click (test)',10],['lang','Ikki tilli (uz, ru)',6]]},
+      travel:{map:'Bosh sahifa\n├─ Turlar         [CPT: tur, tax: yo‘nalish]\n│   └─ Tur sahifasi [maxsus shablon]\n├─ Vizalar haqida\n├─ Sharhlar\n├─ Blog\n└─ Aloqa  [forma + SMS]',extra:[['cpt','CPT «Tur» + yo‘nalish taksonomiyasi, narx va sana maydonlari',10],['lang','Uch tilli (uz, ru, en), hreflang',8],['api','So‘rov kelganda menejerga SMS/Telegram',8]]}
+    };
+    var KEY='a21-plan:'; function get(){ try{ return JSON.parse(localStorage.getItem(KEY+w.querySelector('.a21-t').value)||'{}'); }catch(e){ return {}; } }
+    function put(o){ try{ localStorage.setItem(KEY+w.querySelector('.a21-t').value,JSON.stringify(o)); }catch(e){} }
+    function render(){
+      var t=T[w.querySelector('.a21-t').value], items=t.extra.concat(BASE), st=get(), h='';
+      w.querySelector('.a21-map').textContent=t.map;
+      items.forEach(function(it){ h+='<label><input type="checkbox" data-k="'+it[0]+'"'+(st[it[0]]?' checked':'')+'><span>'+it[1]+'</span><small>'+it[2]+' b</small></label>'; });
+      w.querySelector('.a21-list').innerHTML=h; calc();
+    }
+    function calc(){
+      var t=T[w.querySelector('.a21-t').value], items=t.extra.concat(BASE), tot=0, got=0, st={}, nx=null;
+      items.forEach(function(it){ tot+=it[2]; var c=w.querySelector('input[data-k="'+it[0]+'"]'); if(c&&c.checked){ got+=it[2]; st[it[0]]=1; } else if(!nx||it[2]>nx[2]){ nx=it; } });
+      put(st); var p=Math.round(got*100/tot); w.querySelector('.a21-bar i').style.width=p+'%';
+      var b=p>=86?'a’lo (5)':p>=71?'yaxshi (4)':p>=55?'qoniqarli (3)':'hali himoyaga erta';
+      w.querySelector('.a21-res').textContent='Tayyorlik: '+p+'% · taxminiy natija: '+b+(nx?' · keyingi qadam: '+nx[1]+' ('+nx[2]+' b)':' · hammasi tayyor!');
+      if(window.KG&&window.KG.setScore) window.KG.setScore('a21-plan',got,tot,'Yakuniy loyiha tayyorligi');
+    }
+    w.querySelector('.a21-t').addEventListener('change',render);
+    w.querySelector('.a21-list').addEventListener('change',calc);
+    render();
+  })();
+  </script>
+</section>
+
+<section class="sec" data-toc="Yakuniy loyiha" data-sub="21.1-mavzu">
+  <h2>Yakuniy loyiha: tanlangan CMS da to‘liq veb-sayt ishlab chiqish, taqdimot va himoya</h2>
+  <p class="lead-p">Loyiha 10 bosqichda quriladi. Har bir bosqich oxirida natijani saqlang (LocalWP «Export» yoki Duplicator) — xato qilsangiz, bir qadam orqaga qaytish oson bo‘ladi.</p>
+
+  <h3>Namunaviy topshiriq: «Kompyuter injiniringi kafedrasi» sayti</h3>
+  <ol class="steps">
+    <li><div class="st-title">1. Brif</div><p>Maqsad: abituriyent va talabalarga kafedra haqida to‘liq, tez va ikki tilda ma’lumot berish. Auditoriya: abituriyentlar (mobil), talabalar, xorijiy hamkorlar. Muvaffaqiyat mezoni: Lighthouse ≥ 90, «Aloqa» formasi orqali haftasiga murojaatlar, har kuni yangilanadigan dars jadvali.</p></li>
+    <li><div class="st-title">2. CMS tanlovi</div><p>Mezonlar: o‘rganish osonligi, kengaytmalar, xavfsizlik, narx, jamoa tajribasi — vazn bilan. Qaror matritsasini hisoblang (1-mustaqil topshiriq) va natijani taqdimotga qo‘ying.</p></li>
+    <li><div class="st-title">3. Arxitektura va wireframe</div><p>Konstruktordagi sahifalar xaritasini moslang; bosh sahifa, kafedra va o‘qituvchi sahifalari uchun wireframe chizing (qog‘oz/Figma yoki Gutenberg naqshlari).</p></li>
+    <li><div class="st-title">4. O‘rnatish va asos</div><p>LocalWP’da sayt, doimiy havolalar «Yozuv nomi», vaqt mintaqasi (Toshkent), sayt nomi va shior; admin login — <code>admin</code> emas, kuchli parol.</p></li>
+    <li><div class="st-title">5. Kontent modeli</div><p>CPT «O‘qituvchi» (foto, lavozim, fanlar, email maydonlari), taksonomiya «Lavozim»; kategoriyalar; kamida 8 sahifa va 6 ta post real matn va rasmlar bilan (lorem ipsum emas).</p></li>
+    <li><div class="st-title">6. Ko‘rinish</div><p>Mavzu + child theme; o‘qituvchi sahifasi uchun maxsus shablon (<code>single-oqituvchi.php</code> yoki blok shablon); menyular; kontakt forma.</p></li>
+    <li><div class="st-title">7. Funksionallik</div><p>O‘z plaginingiz: masalan <code>[dars_jadvali guruh="ki-21"]</code> qisqa kodi; REST endpoint yoki Telegram’ga e’lon; zarur plaginlar (kesh, SEO, xavfsizlik, zaxira) — har biri uchun «nega» degan savolga javob tayyorlang.</p></li>
+    <li><div class="st-title">8. Foydalanuvchilar va xavfsizlik</div><p>Muharrir va muallif hisoblari; login urinishlarini cheklash, 2FA, SSL (LocalWP’da «Trust» bilan), fayl tahririni o‘chirish (<code>DISALLOW_FILE_EDIT</code>).</p></li>
+    <li><div class="st-title">9. Sifat nazorati</div><p>Lighthouse (mobil + desktop), Core Web Vitals; 360 px, 768 px, 1280 px kengliklarda tekshiruv; havolalar va formalarni sinash; SEO (meta, sitemap, robots.txt); boss level skriptida yakuniy audit.</p></li>
+    <li><div class="st-title">10. Topshirish va himoya</div><p>Duplicator arxivi + installer; README; taqdimot 7–10 slayd; jonli demo ssenariysi (2–3 daqiqa); kirish ma’lumotlari komissiyaga alohida, xavfsiz usulda beriladi (slaydda emas!).</p></li>
+  </ol>
+
+  <h3>Taqdimot tuzilmasi</h3>
+  <div class="w-order" data-title="Himoya taqdimotini tartibga keltiring" data-desc="7–10 daqiqalik taqdimot uchun mantiqiy ketma-ketlik. Slaydlarni to‘g‘ri tartibga qo‘ying."><script type="application/json">
+  ["Muammo va buyurtmachi: kimga va nima uchun sayt kerak","Brif: auditoriya, maqsad, muvaffaqiyat mezonlari","CMS tanlovi: qaror matritsasi va sabablar","Arxitektura: sahifalar xaritasi, kontent modeli (CPT, taksonomiyalar)","Jonli demo: foydalanuvchi ssenariysi (2–3 daqiqa)","Texnik qarorlar: o‘z plagini, integratsiya, rollar, xavfsizlik","Sifat: Lighthouse, mobil moslashuv, SEO natijalari","Xulosa: nimalar qilindi, keyingi rivojlanish rejasi"]
+  </script></div>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">1</div><h4>Demo ssenariysi</h4><p>«Abituriyent telefonda saytni ochadi → kafedrani topadi → o‘qituvchi sahifasi → formaga savol yozadi → admin panelda xat ko‘rinadi». Bir yo‘l — to‘liq ishlasin.</p></div>
+    <div class="feature"><div class="ic">2</div><h4>B rejasi</h4><p>Internet yoki server ishlamay qolsa: 2 daqiqalik ekran yozuvi (video) va LocalWP’dagi nusxa noutbukda tayyor tursin.</p></div>
+    <div class="feature"><div class="ic">3</div><h4>Raqamlar</h4><p>«Tez» emas — «LCP 1,9 s, Lighthouse 94». «Xavfsiz» emas — «SSL, 2FA, 5 ta urinishdan keyin bloklash, kunlik backup».</p></div>
+  </div>
+
+  <h3>Himoya simulyatori</h3>
+  <p>Komissiya 5 ta tasodifiy savol beradi. Har biriga eng kuchli javobni tanlang: kuchli javob — 2 ball, o‘rtacha — 1, zaif — 0. Har javobdan keyin komissiya izohini o‘qing. Qayta urinib, 10/10 ga erishing.</p>
+  <div class="card" id="a21-def">
+    <style>
+      #a21-def .a21d-q{font-weight:700;font-size:1.02rem;margin:8px 0}
+      #a21-def .a21d-o{display:grid;gap:6px}
+      #a21-def .a21d-o button{text-align:left;padding:9px 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);font:.9rem var(--f-body);cursor:pointer}
+      #a21-def .a21d-o button:hover{border-color:var(--accent)}
+      #a21-def .a21d-o button.b2{border-color:var(--ok);background:rgba(16,185,129,.1)}
+      #a21-def .a21d-o button.b1{border-color:var(--warn);background:rgba(245,158,11,.1)}
+      #a21-def .a21d-o button.b0{border-color:var(--bad);background:rgba(239,68,68,.08)}
+      #a21-def .a21d-e{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--surface-2);font-size:.9rem;display:none}
+      #a21-def .a21d-top{display:flex;justify-content:space-between;align-items:center;font:.85rem var(--f-mono);color:var(--muted)}
+      #a21-def .a21d-bar{display:flex;gap:4px}#a21-def .a21d-bar i{width:26px;height:8px;border-radius:4px;background:var(--surface-2)}
+      #a21-def .a21d-bar i.b2{background:#10B981}#a21-def .a21d-bar i.b1{background:#F59E0B}#a21-def .a21d-bar i.b0{background:#EF4444}
+    </style>
+    <h4 style="margin-top:0">:ik-odamlar: Komissiya savollari</h4>
+    <div class="a21d-top"><span class="a21d-n"></span><span class="a21d-bar"></span></div>
+    <div class="a21d-q"></div>
+    <div class="a21d-o"></div>
+    <div class="a21d-e"></div>
+    <div style="margin-top:10px"><button class="btn sm primary a21d-next" type="button" disabled>Keyingi savol</button> <button class="btn sm a21d-re" type="button">:ik-takror: Yangi himoya</button></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a21-def'); if(!w) return;
+    var Q=[
+      ['Nega aynan shu CMS’ni tanladingiz?',['Qaror matritsasi bo‘yicha: kontent + blog + kerakli plaginlar, jamoa tajribasi va arzon hosting hisobga olindi; Joomla va Drupal bilan solishtirdik — WordPress 46 ball bilan oldinda.','Chunki u eng mashhur CMS.','Boshqasini bilmayman.'],'Komissiya raqam va muqobillar bilan solishtirilgan tanlovni qadrlaydi. «Mashhur» — sabab emas, kontekst kerak.'],
+      ['Saytingiz qanday himoyalangan?',['HTTPS, admin login «admin» emas, 2FA, 5 ta noto‘g‘ri urinishdan keyin bloklash, DISALLOW_FILE_EDIT, plaginlar yangilangan, rollar eng kam imtiyoz bilan, kunlik zaxira.','Xavfsizlik plagini o‘rnatdim.','Bizning saytni hech kim buzmaydi.'],'Xavfsizlik — qatlamlar: transport (SSL), kirish (login, 2FA), kod (yangilanish), huquqlar (rollar), tiklash (backup).'],
+      ['Bosh sahifa qancha tez ochiladi va qanday tezlashtirdingiz?',['Mobil Lighthouse 92, LCP 2,1 s: sahifa keshi, WebP rasmlar va lazy-load, CSS/JS minify, keraksiz plaginlar olib tashlandi.','Juda tez ochiladi.','Bu internet tezligiga bog‘liq.'],'Aniq o‘lchov (Lighthouse, LCP) va aniq choralar — kuchli javob.'],
+      ['Maxsus kontent turi nima uchun kerak bo‘ldi? Oddiy post yetmasmidi?',['O‘qituvchilar yangiliklardan farqli tuzilmaga ega (lavozim, fanlar, email): alohida CPT, taksonomiya va shablon bilan boshqarish va filtrlash oson.','Chiroyliroq bo‘lishi uchun.','Shunchaki o‘rganganimizni ko‘rsatish uchun.'],'CPT — kontent modelidagi farqdan kelib chiqadigan qaror.'],
+      ['Server o‘chib qolsa yoki sayt buzilsa, nima qilasiz?',['Kunlik avtomatik zaxira (fayllar + baza) boshqa joyda saqlanadi; Duplicator bilan tiklashni LocalWP’da sinab ko‘rganmiz — 15 daqiqada tiklanadi.','Hosting kompaniyasi tiklab beradi.','Saytni boshidan qilamiz.'],'Tiklashi sinalmagan backup — backup emas.'],
+      ['SEO uchun nima qildingiz?',['Yoast: har sahifada meta sarlavha va tavsif, XML sitemap, robots.txt; ma’noli slug’lar, alt matnlar, schema (Organization), ikki tilda hreflang.','SEO plagini o‘rnatdim.','Google o‘zi topadi.'],'Plagin — vosita, natija — to‘g‘ri sozlangan meta, sitemap va tuzilma.'],
+      ['Muharrir plagin o‘rnatib saytni buzib qo‘ysa-chi?',['Muharrir roli plagin o‘rnata olmaydi — install_plugins faqat administratorda; muhim o‘zgarishlar staging’da sinaladi.','Unga ehtiyot bo‘lishni aytamiz.','Hammaga administrator huquqi berganmiz.'],'Rollar va imkoniyatlar (capabilities) — tashkiliy xavfni texnik yo‘l bilan yopadi.'],
+      ['O‘z plaginingiz nima qiladi va nega mavzuga emas, plaginga yozdingiz?',['[dars_jadvali] qisqa kodi jadvalni ko‘rsatadi; plaginda bo‘lgani uchun mavzu almashsa ham funksiya saqlanadi; kodda sanitizatsiya va escaping bor.','Plagin yozish shart edi.','Internetdan topib qo‘ydim.'],'Funksionallik — plaginda, ko‘rinish — mavzuda: bu WordPress’ning asosiy tamoyili.'],
+      ['Mobil qurilmalarda qanday tekshirdingiz?',['DevTools’da 360/768/1280 px, ikki haqiqiy telefon, mobil Lighthouse; tugmalar yetarli kattalikda, menyu «burger»ga aylanadi.','Telefonimda ochib ko‘rdim.','Mavzu responsive deb yozilgan.'],'Bir nechta kenglik + haqiqiy qurilma + o‘lchov.'],
+      ['Loyihani boshqa dasturchi davom ettira oladimi?',['Ha: child theme va alohida plagin, kod izohlangan, README’da o‘rnatish va plaginlar ro‘yxati, Git tarixi bor.','Ha, bemalol.','Faqat men tushunaman.'],'Hujjatlashtirish va tuzilma — professional ishning belgisi.']
+    ];
+    var set=[], k=0, ball=[], answered=false;
+    function sh(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+    function start(){ set=sh(Q).slice(0,5); k=0; ball=[]; show(); }
+    function bar(){ var h=''; for(var i=0;i<5;i++) h+='<i class="'+(i<ball.length?'b'+ball[i]:'')+'"></i>'; w.querySelector('.a21d-bar').innerHTML=h; }
+    function show(){ answered=false; var it=set[k]; w.querySelector('.a21d-n').textContent='Savol '+(k+1)+' / 5 · ball: '+ball.reduce(function(a,b){return a+b;},0);
+      w.querySelector('.a21d-q').textContent=it[0]; var o=w.querySelector('.a21d-o'); o.innerHTML='';
+      sh([0,1,2]).forEach(function(i){ var b=document.createElement('button'); b.type='button'; b.textContent=it[1][i]; b.dataset.s=String(2-i); o.appendChild(b); });
+      w.querySelector('.a21d-e').style.display='none'; w.querySelector('.a21d-next').disabled=true; bar(); }
+    w.querySelector('.a21d-o').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b||answered) return; answered=true; var s=+b.dataset.s; ball.push(s);
+      w.querySelectorAll('.a21d-o button').forEach(function(x){ x.classList.add('b'+x.dataset.s); });
+      var e2=w.querySelector('.a21d-e'); e2.style.display='block'; e2.textContent=(s===2?':ik-ok: Kuchli javob. ':s===1?':ik-ogoh: O‘rtacha javob. ':':ik-yoq: Zaif javob. ')+set[k][2];
+      bar(); var tot=ball.reduce(function(a,c){return a+c;},0);
+      if(k<4){ w.querySelector('.a21d-next').disabled=false; } else { e2.textContent+=' — Himoya yakunlandi: '+tot+' / 10.'; if(window.KG&&window.KG.setScore) window.KG.setScore('a21-def',tot,10,'Himoya simulyatori'); if(tot===10&&window.KG&&window.KG.toast) window.KG.toast(':ik-kubok: Komissiya qarsak chalmoqda — 10/10!'); }
+      w.querySelector('.a21d-n').textContent='Savol '+(k+1)+' / 5 · ball: '+tot; });
+    w.querySelector('.a21d-next').addEventListener('click',function(){ if(k<4){ k++; show(); } });
+    w.querySelector('.a21d-re').addEventListener('click',start);
+    start();
+  })();
+  </script>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"Himoya arafasida yangi plagin","task":"<p>Himoyadan bir kun oldin talaba chiroyli slayder plaginini o‘rnatdi va keshni tozalamadi.</p>","predict":{"q":"Eng ehtimolli natija?","o":["Hech narsa o‘zgarmaydi","Ziddiyat yoki sekinlashuv, keshda eski/aralash sahifalar — demo vaqtida kutilmagan xato","Lighthouse avtomatik 100 bo‘ladi","Sayt o‘zi zaxira oladi"],"a":1},"result":"Kutilmagan xato xavfi yuqori","why":"Yangi plagin JS/CSS ziddiyati, qo‘shimcha so‘rovlar va kesh nomuvofiqligi keltirib chiqarishi mumkin. Sinalmagan o‘zgarish — demo dushmani.","more":"Qoida: himoyadan 2–3 kun oldin «muzlatish» — faqat xato tuzatish, yangi funksiya yo‘q."},
+   {"t":"Qidiruv tizimlari va staging","task":"<p>Sayt LocalWP’dan hostingga ko‘chirildi. Ishlab chiqish paytida <b>Sozlamalar → O‘qish</b> da «Qidiruv tizimlariga indekslashni taqiqlash» belgilangan edi.</p>","predict":{"q":"Ko‘chirgandan keyin nima bo‘ladi?","o":["Sayt Google’da tez paydo bo‘ladi","Belgi saqlanib qoladi — qidiruv tizimlariga indekslamaslik so‘raladi","Sayt ochilmaydi","Belgi avtomatik o‘chadi"],"a":1},"result":"blog_public = 0 saqlanadi","why":"Bu sozlama bazada (<code>wp_options.blog_public</code>) — Duplicator uni ham ko‘chiradi.","more":"Topshirishdan oldin konfiguratsiya auditi (5-mustaqil topshiriq) aynan shunday xatolarni ushlaydi."},
+   {"t":"Lighthouse mobil va desktop","task":"<p>Desktop’da Lighthouse 96, mobil rejimda 61 chiqdi.</p>","predict":{"q":"Komissiyaga qaysi natijani ko‘rsatish to‘g‘ri?","o":["Faqat 96","Ikkalasini va mobil uchun qilingan/qilinadigan choralarni","Hech birini","O‘rtachasini (78)"],"a":1},"result":"Ikkalasi + reja","why":"Mobil test sekinroq tarmoq va protsessorni simulyatsiya qiladi; auditoriya (abituriyentlar) asosan telefonda. Halollik va reja ishonch uyg‘otadi.","more":"Odatiy sabablar: katta rasmlar (WebP, o‘lcham), render’ni to‘suvchi JS/CSS, ortiqcha shriftlar."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">Loyihangizni rejalash va tekshirish uchun 6 ta vosita yozamiz. Python topshiriqlarida <code>input()</code> taklifsiz; har birida «Tekshirish».</p>
+
+  <div class="w-py" data-title="1. CMS qaror matritsasi" data-desc="1-qator — mezonlar nomi, 2-qator — ularning vaznlari (butun), 3-qator — N; keyin N ta qator: «CMS b1 b2 …» (1–5 ballar). Har CMS uchun «NOM: S» (S = Σ vazn·ball) chiqaring, oxirida «Tanlov: NOM»; eng yuqori ball bir nechta bo‘lsa — «Durang: A, B» (kiritilgan tartibda)." data-stdin="osonlik kengaytma xavfsizlik narx jamoa\n3 2 2 1 2\n3\nWordPress 5 5 3 5 5\nJoomla 3 3 3 5 2\nDrupal 2 4 5 5 2">
+  <script type="text/plain" class="kod">
+mezonlar = input().split()
+vaznlar = list(map(int, input().split()))
+n = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"osonlik kengaytma xavfsizlik narx jamoa\n3 2 2 1 2\n3\nWordPress 5 5 3 5 5\nJoomla 3 3 3 5 2\nDrupal 2 4 5 5 2","out":"WordPress: 46\nJoomla: 30\nDrupal: 33\nTanlov: WordPress"},{"in":"kontent dokon kolam\n2 3 1\n2\nWordPress 4 4 3\nMagento 2 5 5","out":"WordPress: 23\nMagento: 24\nTanlov: Magento","nom":"do‘kon loyihasi"},{"in":"a b\n1 1\n2\nX 3 2\nY 2 3","out":"X: 5\nY: 5\nDurang: X, Y","nom":"durang"}]</script>
+  <script type="text/plain" class="yechim">
+mezonlar = input().split()
+vaznlar = list(map(int, input().split()))
+n = int(input())
+natija = []
+for _ in range(n):
+    q = input().split()
+    nom, ballar = q[0], list(map(int, q[1:]))
+    jami = sum(v * b for v, b in zip(vaznlar, ballar))
+    natija.append((nom, jami))
+    print(f"{nom}: {jami}")
+eng = max(j for _, j in natija)
+teng = [nom for nom, j in natija if j == eng]
+if len(teng) > 1:
+    print("Durang: " + ", ".join(teng))
+else:
+    print(f"Tanlov: {teng[0]}")
+  </script></div>
+
+  <div class="w-py" data-title="2. Ish rejasi haftalar bo‘yicha" data-desc="1-qator — haftasiga loyihaga ajratiladigan soat H, 2-qator — N; keyin N ta qator «bosqich;soat» (ketma-ket bajariladi). Har bosqich qaysi haftada tugashini «bosqich: K-hafta» ko‘rinishida chiqaring (K = yig‘ilgan soatni H ga bo‘lib, yuqoriga yaxlitlash), oxirida «Jami: S soat, W hafta»." data-stdin="6\n5\nBrif va tanlov;4\nIA va wireframe;6\nO‘rnatish va kontent;10\nMavzu va plaginlar;12\nTest, deploy, taqdimot;8">
+  <script type="text/plain" class="kod">
+h = int(input())
+n = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"6\n5\nBrif va tanlov;4\nIA va wireframe;6\nO‘rnatish va kontent;10\nMavzu va plaginlar;12\nTest, deploy, taqdimot;8","out":"Brif va tanlov: 1-hafta\nIA va wireframe: 2-hafta\nO‘rnatish va kontent: 4-hafta\nMavzu va plaginlar: 6-hafta\nTest, deploy, taqdimot: 7-hafta\nJami: 40 soat, 7 hafta"},{"in":"10\n2\nHammasi;10\nTaqdimot;1","out":"Hammasi: 1-hafta\nTaqdimot: 2-hafta\nJami: 11 soat, 2 hafta","nom":"chegarada"}]</script>
+  <script type="text/plain" class="yechim">
+h = int(input())
+n = int(input())
+jami = 0
+for _ in range(n):
+    nom, soat = input().split(";")
+    jami += int(soat)
+    print(f"{nom}: {(jami + h - 1) // h}-hafta")
+print(f"Jami: {jami} soat, {(jami + h - 1) // h} hafta")
+  </script></div>
+
+  <div class="w-py" data-title="3. Core Web Vitals baholovchi" data-desc="Uch qator: LCP (soniya, kasr), CLS (kasr), TBT (ms, butun). Chegaralar: LCP ≤ 2.5 — yaxshi, ≤ 4.0 — yaxshilash kerak, aks holda yomon; CLS ≤ 0.1 / ≤ 0.25; TBT ≤ 200 / ≤ 600. Har birini «NOM: baho» qilib chiqaring; hammasi yaxshi bo‘lsa «Himoyaga tayyor», aks holda «Optimallashtirish kerak: …» (yaxshi bo‘lmaganlar, LCP, CLS, TBT tartibida)." data-stdin="3.2\n0.12\n650">
+  <script type="text/plain" class="kod">
+lcp = float(input())
+cls = float(input())
+tbt = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"2.1\n0.05\n150","out":"LCP: yaxshi\nCLS: yaxshi\nTBT: yaxshi\nHimoyaga tayyor"},{"in":"3.2\n0.12\n650","out":"LCP: yaxshilash kerak\nCLS: yaxshilash kerak\nTBT: yomon\nOptimallashtirish kerak: LCP, CLS, TBT"},{"in":"2.5\n0.1\n200","out":"LCP: yaxshi\nCLS: yaxshi\nTBT: yaxshi\nHimoyaga tayyor","nom":"aynan chegaralar"},{"in":"4.5\n0.3\n100","out":"LCP: yomon\nCLS: yomon\nTBT: yaxshi\nOptimallashtirish kerak: LCP, CLS"}]</script>
+  <script type="text/plain" class="yechim">
+lcp = float(input())
+cls = float(input())
+tbt = int(input())
+
+def baho(x, yaxshi, yomon):
+    if x <= yaxshi:
+        return "yaxshi"
+    if x <= yomon:
+        return "yaxshilash kerak"
+    return "yomon"
+
+natijalar = [("LCP", baho(lcp, 2.5, 4.0)), ("CLS", baho(cls, 0.1, 0.25)), ("TBT", baho(tbt, 200, 600))]
+for nom, b in natijalar:
+    print(f"{nom}: {b}")
+if all(b == "yaxshi" for _, b in natijalar):
+    print("Himoyaga tayyor")
+else:
+    print("Optimallashtirish kerak: " + ", ".join(nom for nom, b in natijalar if b != "yaxshi"))
+  </script></div>
+
+  <div class="w-sql" data-title="4. Xavfsizlik auditi: administratorlar" data-desc="Kimlar administrator? wp_usermeta dagi wp_capabilities qiymatida «&quot;administrator&quot;» bo‘lgan foydalanuvchilarning user_login va user_email ini login bo‘yicha alifbo tartibida chiqaring. (Natijada «admin» loginini ko‘rsangiz — himoyadan oldin o‘zgartiring!)">
+  <script type="text/plain" class="baza">
+CREATE TABLE wp_users (ID INTEGER PRIMARY KEY, user_login TEXT, user_email TEXT);
+CREATE TABLE wp_usermeta (umeta_id INTEGER PRIMARY KEY, user_id INTEGER, meta_key TEXT, meta_value TEXT);
+INSERT INTO wp_users VALUES (1,'admin','admin@kafedra.local'),(2,'dilnoza_muharrir','dilnoza@adu.uz'),(3,'sardor','sardor@adu.uz'),(4,'kafedra_mudiri','mudir@adu.uz'),(5,'talaba01','t01@adu.uz');
+INSERT INTO wp_usermeta (user_id,meta_key,meta_value) VALUES
+(1,'wp_capabilities','a:1:{s:13:"administrator";b:1;}'),
+(2,'wp_capabilities','a:1:{s:6:"editor";b:1;}'),
+(3,'wp_capabilities','a:1:{s:6:"author";b:1;}'),
+(4,'wp_capabilities','a:1:{s:13:"administrator";b:1;}'),
+(5,'wp_capabilities','a:1:{s:10:"subscriber";b:1;}'),
+(2,'nickname','Dilnoza');
+  </script>
+  <script type="text/plain" class="kod">
+SELECT u.user_login, u.user_email
+FROM wp_users u
+JOIN wp_usermeta m ON m.user_id = u.ID
+  </script>
+  <script type="text/plain" class="yechim">
+SELECT u.user_login, u.user_email
+FROM wp_users u
+JOIN wp_usermeta m ON m.user_id = u.ID
+WHERE m.meta_key = 'wp_capabilities'
+  AND m.meta_value LIKE '%"administrator"%'
+ORDER BY u.user_login;
+  </script></div>
+
+  <div class="w-sql" data-title="5. Konfiguratsiya auditi (wp_options)" data-desc="Topshirishdan oldingi xato sozlamalarni toping: siteurl/home https bilan boshlanmasa; blog_public = 0 (indekslash taqiqlangan); permalink_structure bo‘sh (oddiy havolalar); default_role = administrator. Bunday qatorlarning option_name va option_value ini option_name bo‘yicha chiqaring.">
+  <script type="text/plain" class="baza">
+CREATE TABLE wp_options (option_id INTEGER PRIMARY KEY, option_name TEXT, option_value TEXT, autoload TEXT);
+INSERT INTO wp_options (option_name,option_value,autoload) VALUES
+('siteurl','http://kafedra.adu.uz','yes'),('home','https://kafedra.adu.uz','yes'),('blogname','Kompyuter injiniringi kafedrasi','yes'),
+('blog_public','0','yes'),('permalink_structure','/%postname%/','yes'),('users_can_register','0','yes'),
+('default_role','subscriber','yes'),('timezone_string','Asia/Tashkent','yes'),('WPLANG','uz_UZ','yes');
+  </script>
+  <script type="text/plain" class="kod">
+SELECT option_name, option_value
+FROM wp_options
+WHERE option_name IN ('siteurl', 'home', 'blog_public', 'permalink_structure', 'default_role')
+  </script>
+  <script type="text/plain" class="yechim">
+SELECT option_name, option_value
+FROM wp_options
+WHERE (option_name IN ('siteurl', 'home') AND option_value NOT LIKE 'https://%')
+   OR (option_name = 'blog_public' AND option_value = '0')
+   OR (option_name = 'permalink_structure' AND option_value = '')
+   OR (option_name = 'default_role' AND option_value = 'administrator')
+ORDER BY option_name;
+  </script></div>
+
+  <div class="w-web" data-title="6. Loyiha taqdimot sahifasi (one-page)" data-height="380" data-desc="Himoyada QR-kod orqali ochiladigan bir sahifali «loyiha pasporti». Talablar: nav ichida kamida 4 ta ichki havola (href=&quot;#…&quot;) va har biri mavjud bo‘limga ishora qiladi; ul.texnologiyalar da kamida 5 ta li; section#natijalar da kamida 3 ta .raqam; CSS’da kamida bitta @media qoidasi; footer da joriy yil (2026).">
+  <script type="text/plain" class="html">
+<header>
+  <h1>Kompyuter injiniringi kafedrasi sayti</h1>
+  <nav>
+    <a href="#maqsad">Maqsad</a>
+  </nav>
+</header>
+<section id="maqsad">
+  <h2>Maqsad</h2>
+  <p>Abituriyent va talabalarga kafedra haqida tez va ikki tilda ma’lumot.</p>
+</section>
+<!-- texnologiyalar, natijalar, jamoa bo‘limlarini va footer’ni qo‘shing -->
+  </script>
+  <script type="text/plain" class="css">
+body{font-family:system-ui;margin:0;color:#141A2E;background:#FBF9F4}
+header{background:#3858E9;color:#fff;padding:16px}
+header h1{margin:0 0 8px;font-size:1.3rem}
+nav a{color:#fff;margin-right:12px}
+section{padding:14px 16px}
+  </script>
+  <script type="application/json" class="talablar">[
+    {"js":"var a=document.querySelectorAll('nav a[href^=\"#\"]'); if(a.length<4) return false; for(var i=0;i<a.length;i++){ if(!document.querySelector(a[i].getAttribute('href'))) return false; } return true;","nom":"nav: ≥ 4 ichki havola, hammasi mavjud bo‘limga"},
+    {"sel":"ul.texnologiyalar li","min":5,"nom":"ul.texnologiyalar: ≥ 5 ta texnologiya"},
+    {"sel":"section#natijalar .raqam","min":3,"nom":"section#natijalar: ≥ 3 ta .raqam (Lighthouse, sahifalar soni…)"},
+    {"js":"var ok=false; [].forEach.call(document.styleSheets,function(s){ try{ [].forEach.call(s.cssRules,function(r){ if(r.type===4) ok=true; }); }catch(e){} }); return ok;","nom":"CSS’da @media qoidasi bor (mobil moslashuv)"},
+    {"js":"var f=document.querySelector('footer'); return !!f && f.textContent.indexOf('2026')>=0","nom":"footer: 2026"}
+  ]</script>
+  <script type="text/plain" class="yechim-html">
+<header>
+  <h1>Kompyuter injiniringi kafedrasi sayti</h1>
+  <nav>
+    <a href="#maqsad">Maqsad</a>
+    <a href="#texnologiyalar">Texnologiyalar</a>
+    <a href="#natijalar">Natijalar</a>
+    <a href="#jamoa">Jamoa</a>
+  </nav>
+</header>
+<section id="maqsad">
+  <h2>Maqsad</h2>
+  <p>Abituriyent va talabalarga kafedra haqida tez va ikki tilda ma’lumot.</p>
+</section>
+<section id="texnologiyalar">
+  <h2>Texnologiyalar</h2>
+  <ul class="texnologiyalar">
+    <li>WordPress 6 + child theme</li>
+    <li>CPT «O‘qituvchi» + taksonomiya</li>
+    <li>O‘z plagini: [dars_jadvali]</li>
+    <li>Polylang (uz, en)</li>
+    <li>Kesh + WebP, Yoast SEO</li>
+  </ul>
+</section>
+<section id="natijalar">
+  <h2>Natijalar</h2>
+  <div class="grid">
+    <div class="raqam"><b>94</b> Lighthouse (mobil)</div>
+    <div class="raqam"><b>12</b> sahifa</div>
+    <div class="raqam"><b>2</b> til</div>
+  </div>
+</section>
+<section id="jamoa">
+  <h2>Jamoa</h2>
+  <p>Aziza K. — kontent va dizayn; Sardor A. — plagin va integratsiya.</p>
+</section>
+<footer>© 2026 · ADU, Kompyuter injiniringi kafedrasi</footer>
+  </script>
+  <script type="text/plain" class="yechim-css">
+body{font-family:system-ui;margin:0;color:#141A2E;background:#FBF9F4}
+header{background:#3858E9;color:#fff;padding:16px}
+header h1{margin:0 0 8px;font-size:1.3rem}
+nav a{color:#fff;margin-right:12px}
+section{padding:14px 16px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.raqam{background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px;text-align:center}
+.raqam b{display:block;font-size:1.6rem;color:#3858E9}
+footer{padding:12px 16px;color:#64748B}
+@media (max-width:600px){ .grid{grid-template-columns:1fr} nav a{display:inline-block;margin:4px 8px 0 0} }
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>«Lorem ipsum» va namunaviy rasmlar</td><td>Loyiha «shablon»dek ko‘rinadi</td><td>Real matn, o‘z rasmlaringiz, to‘g‘ri alt matnlar</td></tr>
+    <tr><td>Admin login «admin», oddiy parol</td><td>Komissiya birinchi tekshiradigan narsa</td><td>Noyob login, kuchli parol, 2FA</td></tr>
+    <tr><td>Kirish ma’lumotlari slaydda yoki README’da ochiq</td><td>Xavfsizlik madaniyati yo‘qligi</td><td>Alohida, xavfsiz usulda (shaxsan yoki parol menejeri orqali)</td></tr>
+    <tr><td>30 ta plagin, yarmi ishlatilmaydi</td><td>Sekin sayt, xavfsizlik teshiklari</td><td>Har plagin uchun «nega?» javobi; keraksizlarini o‘chirib, olib tashlash</td></tr>
+    <tr><td>Mavzu fayllariga to‘g‘ridan-to‘g‘ri o‘zgartirish</td><td>Mavzu yangilansa — ishingiz o‘chadi</td><td>Child theme va o‘z plaginingiz</td></tr>
+    <tr><td>Faqat desktop’da tekshirilgan</td><td>Telefonda menyu va jadvallar buziladi</td><td>360/768/1280 px + haqiqiy telefon</td></tr>
+    <tr><td>Zaxira nusxadan tiklash sinalmagan</td><td>Himoya kuni «arxiv ochilmadi»</td><td>Duplicator arxivini boshqa LocalWP saytga tiklab ko‘rish</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: yakuniy audit skripti</h3>
+    <p>Saytingiz holatini <code>kalit=qiymat</code> ko‘rinishida kiriting — skript himoya mezonlari bo‘yicha ballni hisoblab, ogohlantirishlarni chiqaradi. <span class="xp">+80 XP</span></p>
+    <div class="table-wrap"><div class="cap">Baholash jadvali (tekshiruv shu tartibda bajariladi)</div>
+    <table><thead><tr><th>Kalit</th><th>Ball</th><th>Ogohlantirish matni (ball to‘liq bo‘lmasa)</th></tr></thead><tbody>
+      <tr><td><code>ssl=ha</code></td><td>10</td><td><code>SSL yoqilmagan</code></td></tr>
+      <tr><td><code>admin_login</code> ≠ admin (kalit yo‘q bo‘lsa — admin deb hisoblanadi)</td><td>10</td><td><code>Administrator logini «admin» — o‘zgartiring</code></td></tr>
+      <tr><td><code>eski_plaginlar</code>: 0 → 10; 1–2 → 5; ko‘p → 0</td><td>10</td><td><code>N ta plagin yangilanmagan</code>; kalit yo‘q — <code>Plaginlar holati noma’lum</code></td></tr>
+      <tr><td><code>tezlik</code> (Lighthouse): ≥ 90 → 15; ≥ 50 → 8; aks holda 0</td><td>15</td><td><code>Lighthouse tezlik P — 90 dan past</code> / <code>… — juda past</code></td></tr>
+      <tr><td><code>seo</code>: ≥ 90 → 10; ≥ 70 → 5; aks holda 0</td><td>10</td><td><code>SEO S — 90 dan past</code> / <code>… — juda past</code></td></tr>
+      <tr><td><code>backup=ha</code>, <code>responsive=ha</code>, <code>plagin=ha</code></td><td>10 + 10 + 10</td><td><code>Zaxira nusxa yo‘q</code>, <code>Mobil moslashuv tekshirilmagan</code>, <code>O‘z plaginingiz yo‘q</code></td></tr>
+      <tr><td><code>cpt</code> ≥ 1</td><td>10</td><td><code>Maxsus kontent turi yo‘q</code></td></tr>
+      <tr><td><code>tillar</code> ≥ 2</td><td>5</td><td><code>Sayt bir tilli</code></td></tr>
+    </tbody></table></div>
+    <p>Chiqish: har bir ogohlantirish <code>! matn</code> qatorida, so‘ng <code>Ball: X/100</code> va <code>Baho: …</code> — 86+ «a’lo (5)», 71+ «yaxshi (4)», 55+ «qoniqarli (3)», aks holda «qoniqarsiz (2)». Raqamli kalit yo‘q bo‘lsa — 0 deb oling.</p>
+    <div class="w-py" data-title="Yakuniy audit" data-rows="18" data-stdin="8\nssl=ha\nadmin_login=admin\neski_plaginlar=2\ntezlik=74\nseo=88\nbackup=ha\nresponsive=ha\ncpt=1">
+    <script type="text/plain" class="kod">
+n = int(input())
+d = {}
+for _ in range(n):
+    k, v = input().split("=")
+    d[k.strip()] = v.strip()
+
+def son(k):
+    try:
+        return int(d.get(k, "0"))
+    except ValueError:
+        return 0
+
+ball = 0
+ogoh = []
+# jadval bo‘yicha tekshiruvlarni yozing
+    </script>
+    <script type="application/json" class="testlar">[{"in":"10\nssl=ha\nadmin_login=dekan_adu\neski_plaginlar=0\ntezlik=93\nseo=96\nbackup=ha\nresponsive=ha\nplagin=ha\ncpt=2\ntillar=3","out":"Ball: 100/100\nBaho: a’lo (5)","nom":"ideal loyiha"},{"in":"8\nssl=ha\nadmin_login=admin\neski_plaginlar=2\ntezlik=74\nseo=88\nbackup=ha\nresponsive=ha\ncpt=1","out":"! Administrator logini «admin» — o‘zgartiring\n! 2 ta plagin yangilanmagan\n! Lighthouse tezlik 74 — 90 dan past\n! SEO 88 — 90 dan past\n! O‘z plaginingiz yo‘q\n! Sayt bir tilli\nBall: 58/100\nBaho: qoniqarli (3)","nom":"o‘rtacha loyiha"},{"in":"4\nssl=yoq\ntezlik=41\nseo=65\nresponsive=ha","out":"! SSL yoqilmagan\n! Administrator logini «admin» — o‘zgartiring\n! Plaginlar holati noma’lum\n! Lighthouse tezlik 41 — juda past\n! SEO 65 — juda past\n! Zaxira nusxa yo‘q\n! O‘z plaginingiz yo‘q\n! Maxsus kontent turi yo‘q\n! Sayt bir tilli\nBall: 10/100\nBaho: qoniqarsiz (2)","nom":"tayyor emas"},{"in":"9\nssl=ha\nadmin_login=sardor\neski_plaginlar=5\ntezlik=90\nseo=90\nbackup=ha\nresponsive=ha\nplagin=ha\ncpt=1","out":"! 5 ta plagin yangilanmagan\n! Sayt bir tilli\nBall: 85/100\nBaho: yaxshi (4)","nom":"bir qadam a’logacha"}]</script>
+    <script type="text/plain" class="yechim">
+n = int(input())
+d = {}
+for _ in range(n):
+    k, v = input().split("=")
+    d[k.strip()] = v.strip()
+
+def son(k):
+    try:
+        return int(d.get(k, "0"))
+    except ValueError:
+        return 0
+
+ball = 0
+ogoh = []
+if d.get("ssl") == "ha":
+    ball += 10
+else:
+    ogoh.append("SSL yoqilmagan")
+if d.get("admin_login", "admin") != "admin":
+    ball += 10
+else:
+    ogoh.append("Administrator logini «admin» — o‘zgartiring")
+if "eski_plaginlar" not in d:
+    ogoh.append("Plaginlar holati noma’lum")
+else:
+    eski = son("eski_plaginlar")
+    if eski == 0:
+        ball += 10
+    elif eski <= 2:
+        ball += 5
+        ogoh.append(f"{eski} ta plagin yangilanmagan")
+    else:
+        ogoh.append(f"{eski} ta plagin yangilanmagan")
+p = son("tezlik")
+if p >= 90:
+    ball += 15
+elif p >= 50:
+    ball += 8
+    ogoh.append(f"Lighthouse tezlik {p} — 90 dan past")
+else:
+    ogoh.append(f"Lighthouse tezlik {p} — juda past")
+s = son("seo")
+if s >= 90:
+    ball += 10
+elif s >= 70:
+    ball += 5
+    ogoh.append(f"SEO {s} — 90 dan past")
+else:
+    ogoh.append(f"SEO {s} — juda past")
+for kalit, xabar in [("backup", "Zaxira nusxa yo‘q"), ("responsive", "Mobil moslashuv tekshirilmagan"), ("plagin", "O‘z plaginingiz yo‘q")]:
+    if d.get(kalit) == "ha":
+        ball += 10
+    else:
+        ogoh.append(xabar)
+if son("cpt") >= 1:
+    ball += 10
+else:
+    ogoh.append("Maxsus kontent turi yo‘q")
+if son("tillar") >= 2:
+    ball += 5
+else:
+    ogoh.append("Sayt bir tilli")
+for o in ogoh:
+    print("!", o)
+print(f"Ball: {ball}/100")
+if ball >= 86:
+    print("Baho: a’lo (5)")
+elif ball >= 71:
+    print("Baho: yaxshi (4)")
+elif ball >= 55:
+    print("Baho: qoniqarli (3)")
+else:
+    print("Baho: qoniqarsiz (2)")
+    </script></div>
+    <p style="margin-top:10px"><b>Kompyuteringizda:</b> o‘z saytingiz qiymatlarini kiriting (Lighthouse’ni mobil rejimda o‘lchang). Ball 86 dan past bo‘lsa — ogohlantirishlar ro‘yxati sizning himoyagacha bo‘lgan vazifalar ro‘yxatingiz.</p>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"CMS tanlovini himoyada eng ishonarli asoslash usuli?","o":["Vaznli mezonlar bo‘yicha qaror matritsasi va muqobillar bilan solishtirish","«Eng mashhur» deb aytish","Do‘stim maslahat bergan","Tasodifiy tanlov"],"a":0,"e":"Raqam va dalil — muhandislik qarori."},
+   {"q":"Mavzuga qo‘shimcha funksiya (masalan, dars jadvali) qayerda yoziladi?","o":["Alohida plaginda (mavzu almashsa ham saqlanadi)","Ota mavzuning functions.php faylida","wp-config.php da","Post matnida"],"a":0,"e":"Funksionallik — plaginda, ko‘rinish — mavzuda (child theme)."},
+   {"q":"Topshirishdan oldin «Qidiruv tizimlariga indekslashni taqiqlash» belgisi qolib ketsa, bazadagi qaysi qiymat 0 bo‘ladi?","o":["<code>blog_public</code>","<code>siteurl</code>","<code>users_can_register</code>","<code>permalink_structure</code>"],"a":0,"e":"wp_options jadvalidagi blog_public."},
+   {"q":"Core Web Vitals’da yaxshi LCP chegarasi?","o":["≤ 2.5 s","≤ 10 s","≤ 0.1 s","≤ 600 ms"],"a":0,"e":"LCP ≤ 2.5 s — yaxshi, ≤ 4 s — yaxshilash kerak."},
+   {"q":"Himoyada demo ishlamay qolsa, eng yaxshi tayyorgarlik?","o":["Oldindan yozilgan qisqa video va noutbukdagi LocalWP nusxasi","Komissiyadan keyingi haftaga qoldirishni so‘rash","Slaydlarni qayta o‘qish","Hech narsa"],"a":0,"e":"B rejasi — professional taqdimotning bir qismi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Yakuniy loyiha brifida qaysi bo‘limlar bo‘lishi kerak?</summary><p>Maqsad, maqsadli auditoriya, sahifalar va funksiyalar, cheklovlar (muddat, hosting, byudjet), muvaffaqiyat mezonlari (masalan, Lighthouse ≥ 90, formalar orqali murojaatlar).</p></details>
+    <details class="qa"><summary>Qaror matritsasi qanday tuziladi?</summary><p>Mezonlar va ularning vaznlari belgilanadi, har bir variant mezon bo‘yicha (1–5) baholanadi, vaznli yig‘indilar solishtiriladi; natija sabablari bilan izohlanadi.</p></details>
+    <details class="qa"><summary>Sayt arxitekturasi (IA) va kontent modeli nima?</summary><p>IA — sahifalar xaritasi va navigatsiya tuzilmasi; kontent modeli — kontent turlari (post, sahifa, CPT), ularning maydonlari va taksonomiyalari hamda bog‘lanishlari.</p></details>
+    <details class="qa"><summary>Nega MVP tamoyili bo‘yicha ishlash kerak?</summary><p>Avval asosiy funksiyalar ishlaydigan holatga keltiriladi; vaqt yetmasa ham topshirish mumkin bo‘lgan sayt bo‘ladi, bezaklar keyin qo‘shiladi.</p></details>
+    <details class="qa"><summary>Himoyadan oldingi texnik audit nimalarni o‘z ichiga oladi?</summary><p>Xavfsizlik (SSL, login, rollar, yangilanishlar), tezlik (Lighthouse, Core Web Vitals), SEO, mobil moslashuv, konfiguratsiya (siteurl/home, blog_public, doimiy havolalar), zaxira va tiklash sinovi.</p></details>
+    <details class="qa"><summary>Taqdimot tuzilmasini ayting.</summary><p>Muammo → brif → CMS tanlovi → arxitektura → jonli demo → texnik qarorlar → sifat ko‘rsatkichlari → xulosa va rivojlanish rejasi.</p></details>
+    <details class="qa"><summary>Loyihani topshirish to‘plamiga nimalar kiradi?</summary><p>Duplicator arxivi va installer (yoki fayllar + SQL dump), README (o‘rnatish, plaginlar, rollar), taqdimot fayli, kirish ma’lumotlari — xavfsiz usulda alohida.</p></details>
+    <details class="qa"><summary>Joomla yoki Drupal’ni qachon yakuniy loyiha uchun tanlash o‘rinli?</summary><p>Murakkab kontent modeli, nozik ruxsatlar va ko‘p tillilik yadroda kerak bo‘lsa — Drupal; o‘rnatilgan ko‘p tillilik va komponentlar tizimi qulay bo‘lsa — Joomla; jamoada shu CMS bo‘yicha tajriba bo‘lishi ham muhim.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Ochiq kodli (WordPress, Joomla, Drupal) va tijorat CMS larni qiyosiy tahlil qilish»</b> (6 soat). Yakuniy loyihangiz uchun CMS tanlovini chuqur asoslang:</p>
+  <ol class="num-list">
+    <li>Variantingizdagi loyiha uchun WordPress, Joomla, Drupal va kamida bitta tijorat/SaaS yechim (masalan, Shopify, Wix yoki Adobe Experience Manager) bo‘yicha 6–8 mezonli qaror matritsasini tuzing (vaznlarni asoslang).</li>
+    <li>Har bir CMS’da loyihaning asosiy funksiyalari (kontent turi, rollar, ko‘p tillilik, SEO, integratsiya) qanday amalga oshirilishini jadvalda solishtiring.</li>
+    <li>Tanlangan CMS’da yakuniy loyihani topshiring: sayt, audit natijalari, taqdimot va README.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual loyiha mavzusi"><script type="application/json">
+  ["Kompyuter injiniringi kafedrasi sayti: o‘qituvchilar CPT, dars jadvali qisqa kodi, ikki til (uz, en).","Andijon hunarmandlari onlayn do‘koni: WooCommerce, o‘zgaruvchan mahsulotlar, yetkazib berish zonalari, SMS xabarnoma.","Viloyat yangiliklar portali: ruknlar, mualliflar, tahririyat rollari, Telegram kanalga avto-e’lon.","Milliy taomlar restorani: menyu CPT, stol band qilish formasi, onlayn buyurtma, ikki til (uz, ru).","Sayohat agentligi: turlar CPT va maxsus shablon, uch til, so‘rov kelganda menejerga xabar.","Universitet kutubxonasi: kitoblar katalogi CPT, qidiruv va filtr, REST API orqali kiosk ekrani.","Sport klubi: mashg‘ulotlar jadvali, a’zolik (WooCommerce yoki forma), murabbiylar sahifalari.","IT-kurslar markazi: kurslar CPT, ro‘yxatdan o‘tish formasi, email xabarnoma, blog.","Tibbiyot klinikasi: shifokorlar va xizmatlar, qabulga yozilish formasi, schema (MedicalOrganization).","Talabalar turar joyi sayti: xonalar, e’lonlar, murojaatlar formasi, muharrir roli talaba sardoriga.","Fotograf portfoliosi: galereya CPT, mijozlar uchun parolli sahifalar, tezlik (rasm optimallashtirish) ustuvor.","Maktab sayti (Joomla yoki Drupal tanlovi bilan): yangiliklar, o‘qituvchilar, dars jadvali — WordPress bilan qiyoslab."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Yakuniy loyihani baholash mezonlari</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Brif, CMS qiyosiy tahlili (qaror matritsasi) va arxitektura</td><td>1</td></tr>
+    <tr><td>Funksionallik: kontent modeli, mavzu/child theme, o‘z plagini, formalar, integratsiya</td><td>1.5</td></tr>
+    <tr><td>Sifat: xavfsizlik, tezlik, SEO, mobil moslashuv (audit natijalari bilan)</td><td>1</td></tr>
+    <tr><td>Taqdimot, jonli demo va savollarga javoblar</td><td>1</td></tr>
+    <tr><td>Topshirish to‘plami: zaxira arxivi, README, hujjatlar</td><td>0.5</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Brif</b>Maqsad, auditoriya, funksiyalar va o‘lchanadigan muvaffaqiyat mezonlari — loyihaning kompasi.</div>
+    <div><b>Tanlov</b>CMS — qaror matritsasi bilan, muqobillar bilan solishtirib.</div>
+    <div><b>Arxitektura</b>Sahifalar xaritasi + kontent modeli (CPT, taksonomiyalar) + wireframe.</div>
+    <div><b>Qurish</b>MVP → to‘g‘ri (xavfsizlik, rollar, backup) → tez va chiroyli (kesh, SEO, dizayn).</div>
+    <div><b>Audit</b>Lighthouse, Core Web Vitals, konfiguratsiya, administratorlar, mobil — himoyadan oldin.</div>
+    <div><b>Taqdimot</b>Muammo → yechim → demo → qarorlar → raqamlar; B rejasi tayyor.</div>
+    <div><b>Topshirish</b>Zaxira arxivi, README, kirish ma’lumotlari xavfsiz — professional yakun.</div>
+  </div>
+</section>

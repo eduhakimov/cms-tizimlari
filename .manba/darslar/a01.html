@@ -1,0 +1,568 @@
+<!--meta
+{
+  "lead": "Bugun o‘z kompyuteringizda — internetsiz va bir so‘m ham to‘lamasdan — haqiqiy WordPress saytini ishga tushirasiz. Avval brauzerdagi <b>XAMPP + phpMyAdmin + WordPress o‘rnatuvchisi simulyatori</b>da butun jarayonni xatolari bilan birga mashq qilasiz (band port, noto‘g‘ri parol, baza nomidagi xato), so‘ng aynan shu qadamlarni o‘z kompyuteringizda XAMPP yoki LocalWP bilan takrorlaysiz.",
+  "goals": [
+    "mahalliy server (Apache, MySQL/MariaDB, PHP) nima ekanini va WordPress unga nima uchun kerakligini tushuntira olasiz",
+    "XAMPP’ni o‘rnatib, Apache va MySQL xizmatlarini ishga tushira olasiz, band port muammosini hal qila olasiz",
+    "phpMyAdmin’da to‘g‘ri kodirovka (utf8mb4) bilan ma’lumotlar bazasi yarata olasiz",
+    "WordPress fayllarini htdocs papkasiga joylab, «5 daqiqalik o‘rnatish» ustasidan xatosiz o‘ta olasiz",
+    "wp-config.php ning asosiy sozlamalarini (DB_NAME, DB_USER, DB_PASSWORD, DB_HOST, $table_prefix) tushuntira olasiz",
+    "LocalWP yordamida bir necha daqiqada alternativ mahalliy sayt yarata olasiz",
+    "tipik o‘rnatish xatolarini (Error establishing a database connection, ERR_CONNECTION_REFUSED) tashxislay olasiz"
+  ],
+  "z": "Sayt — o‘z kompyuteringizda",
+  "pyto": "Qoida: avval simulyatorda bajaring — u xato qilsangiz ham hech narsani buzmaydi va nima noto‘g‘ri ketganini aytadi. Keyin xuddi shu qadamlarni haqiqiy XAMPP’da takrorlang. Har bir bosqichdan ekran rasmi oling — ular hisobotga kerak."
+}
+-->
+<div class="hook"><b class="q">Internetga chiqmasdan sayt yaratish mumkinmi?</b><p>Professional veb-dasturchilar yangi saytni hech qachon to‘g‘ridan-to‘g‘ri internetda «tirik» holda qurishmaydi. Avval o‘z kompyuterida <b>mahalliy server</b> (local server) ko‘tarishadi: u yerda xato qilish, buzish, qayta o‘rnatish bepul va xavfsiz. Sizning noutbukingiz bugun kichik «hosting kompaniyasi»ga aylanadi: Apache — veb-server, MariaDB — ma’lumotlar bazasi, PHP — WordPress’ni ishlatuvchi til. Manzili esa — <code>http://localhost</code>.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lug‘at">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Mahalliy server (localhost)","d":"O‘z kompyuteringizda ishlaydigan veb-server. <code>localhost</code> nomi va <code>127.0.0.1</code> IP manzili «shu kompyuterning o‘zi» degani."},
+   {"t":"XAMPP","d":"Apache Friends loyihasining bepul to‘plami: <b>X</b> (istalgan OT) + <b>A</b>pache + <b>M</b>ariaDB + <b>P</b>HP + <b>P</b>erl. Bitta o‘rnatuvchi bilan mahalliy server ko‘taradi."},
+   {"t":"LocalWP (Local)","d":"WordPress uchun maxsus ishlab chiqilgan bepul dastur: bir necha bosishda alohida sayt, baza va server sozlamalarini yaratadi."},
+   {"t":"Port","d":"Kompyuterdagi xizmatning «eshik raqami». HTTP — 80, HTTPS — 443, MySQL — 3306. Bitta portni bir vaqtda faqat bitta dastur egallay oladi."},
+   {"t":"htdocs (document root)","d":"XAMPP’dagi saytlar papkasi: <code>C:\\xampp\\htdocs\\</code>. <code>htdocs\\kafedra\\</code> papkasi brauzerda <code>http://localhost/kafedra/</code> bo‘lib ochiladi."},
+   {"t":"phpMyAdmin","d":"MySQL/MariaDB bazalarini brauzer orqali boshqarish dasturi: baza yaratish, jadvallarni ko‘rish, eksport/import. Manzili: <code>localhost/phpmyadmin</code>."},
+   {"t":"utf8mb4","d":"To‘liq Unicode kodirovkasi (4 baytli belgilar bilan). O‘zbekcha ‘ ’ belgilari, kirill harflari va boshqa barcha belgilar to‘g‘ri saqlanishi uchun WordPress shuni ishlatadi."},
+   {"t":"Jadval prefiksi","d":"Bazadagi barcha WordPress jadvallari nomi oldidagi qo‘shimcha: <code>wp_posts</code> dagi <code>wp_</code>. Bir bazada bir nechta sayt saqlash va avtomatik hujumlarni qiyinlashtirish uchun o‘zgartiriladi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">:ik-maqsad: Ishning maqsadi</h4><p style="margin:0">Mahalliy veb-server muhitini (XAMPP yoki LocalWP) o‘rnatish va sozlash, phpMyAdmin’da ma’lumotlar bazasini yaratish, WordPress CMS ni mahalliy serverga o‘rnatib, admin panelga kirish hamda o‘rnatish jarayonidagi tipik xatolarni tashxislash ko‘nikmalarini hosil qilish.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-asbob: Jihozlar va dasturlar</h4><ul style="margin:0">
+      <li>Windows 10/11 (yoki macOS/Linux) kompyuter, kamida 4 GB operativ xotira, 2 GB bo‘sh joy</li>
+      <li><b>XAMPP</b> (apachefriends.org, PHP 8.x versiyali) <i>yoki</i> <b>LocalWP</b> (localwp.com)</li>
+      <li>WordPress’ning so‘nggi versiyasi (wordpress.org/download, .zip arxiv)</li>
+      <li>Zamonaviy brauzer (Chrome, Firefox, Edge), matn muharriri (VS Code yoki Notepad++)</li>
+      <li>Ushbu sahifadagi simulyator va topshiriqlar (o‘rnatishsiz ishlaydi)</li></ul></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>Nazariy eslatmani o‘qing va «Isinish» testini bajaring.</li>
+    <li>Simulyatorda 6 ta missiyani bajaring (Apache/MySQL → baza → fayllar → wp-config → o‘rnatish → kirish).</li>
+    <li>Sinov ishlarida avval natijani bashorat qiling, keyin simulyatorda tekshiring.</li>
+    <li>Namunaviy topshiriq A (XAMPP) bo‘yicha WordPress’ni o‘z kompyuteringizga o‘rnating. Imkoni bo‘lsa, B variantini (LocalWP) ham sinang.</li>
+    <li>Kod va SQL topshiriqlarini bajaring, har biri yashil «Tekshirish» natijasi bilan.</li>
+    <li>Boss topshiriq: wp-config generatori.</li>
+    <li>Hisobotni quyidagi shaklda tayyorlab, Discord’dagi dars postiga yuboring.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul: fan, laboratoriya ishi raqami va mavzusi, F.I.Sh., guruh</li>
+    <li data-pts="1">XAMPP Control Panel ekran rasmi: Apache va MySQL yashil (Running), port raqamlari ko‘ringan</li>
+    <li data-pts="1">phpMyAdmin: yaratilgan baza va undagi 12 ta jadval (o‘z prefiksingiz bilan) ekran rasmi</li>
+    <li data-pts="2">WordPress admin paneli (Boshqaruv paneli) va saytning bosh sahifasi ekran rasmlari; <code>wp-config.php</code> dagi baza sozlamalari qismi (parolni yashirib)</li>
+    <li data-pts="2">Simulyatorning 6/6 natijasi va kod/SQL topshiriqlari natijalari</li>
+    <li data-pts="1">Duch kelgan xato(lar) va ularni qanday hal qilganingiz; xulosa (3–5 gap)</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <p>WordPress — PHP’da yozilgan va ma’lumotlarni MySQL/MariaDB bazasida saqlaydigan dastur. Shuning uchun uni ishlatish uchun uchta komponent kerak: <b>veb-server</b> (so‘rovlarni qabul qiladi), <b>PHP</b> (WordPress kodini bajaradi) va <b>ma’lumotlar bazasi</b> (kontentni saqlaydi). Bu to‘plam qisqacha <b>AMP</b> deyiladi: Windows’da — WAMP, Linux’da — LAMP.</p>
+  <div class="table-wrap"><div class="cap">1.1-jadval. WordPress uchun server talablari (umumiy)</div>
+  <table><thead><tr><th>Komponent</th><th>Vazifasi</th><th>Talab</th></tr></thead><tbody>
+    <tr><td>PHP</td><td>WordPress kodini bajaradi</td><td>Zamonaviy 8.x versiya tavsiya etiladi (aniq minimal versiyani <code>wordpress.org/about/requirements</code> dan tekshiring)</td></tr>
+    <tr><td>MySQL yoki MariaDB</td><td>Kontent va sozlamalarni saqlaydi</td><td>MySQL 8.0+ yoki MariaDB 10.6+ (rasmiy tavsiya)</td></tr>
+    <tr><td>Veb-server</td><td>HTTP so‘rovlarni qabul qiladi</td><td>Apache (mod_rewrite bilan) yoki Nginx</td></tr>
+    <tr><td>HTTPS</td><td>Shifrlangan ulanish</td><td>Haqiqiy hostingda — majburiy; mahalliy serverda shart emas</td></tr>
+  </tbody></table></div>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">XAMPP</h4><p style="margin:0">Universal: istalgan PHP loyihasi uchun. Hamma narsa qo‘lda — shuning uchun o‘rganish uchun juda foydali: baza, papka, wp-config’ni o‘z ko‘zingiz bilan ko‘rasiz. Saytlar: <code>C:\xampp\htdocs\</code>.</p></div>
+    <div class="card"><h4 style="margin-top:0">LocalWP</h4><p style="margin:0">Faqat WordPress uchun. Baza va sozlamalarni o‘zi yaratadi, har sayt uchun alohida domen (<code>kafedra.local</code>), PHP versiyasini almashtirish, bir bosishda SSL. Tez, lekin «ichki mexanizm» yashirin.</p></div>
+  </div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"WordPress’ni ishlatish uchun PHP va ma’lumotlar bazasi kerak.","a":true,"e":"WordPress — PHP dasturi, kontentni MySQL/MariaDB’da saqlaydi."},
+   {"s":"C:\\xampp\\htdocs\\kafedra papkasi brauzerda http://localhost/kafedra/ manzilida ochiladi.","a":true,"e":"htdocs — veb-serverning ildiz (document root) papkasi."},
+   {"s":"Ikki dastur bir vaqtda 80-portni egallashi mumkin.","a":false,"e":"Port — «eshik»; uni faqat bitta dastur tinglay oladi. Shu sabab Apache ba’zan ishga tushmaydi."},
+   {"s":"utf8mb4 o‘rniga latin1 kodirovkasini tanlasak ham o‘zbekcha ‘ ’ belgilari to‘g‘ri saqlanadi.","a":false,"e":"latin1 bu belgilarni saqlay olmaydi — «???» yoki buzilgan belgilar paydo bo‘ladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="WordPress’ni o‘rnatish" data-sub="1-laboratoriya">
+  <h2>CMS platformasini (WordPress) mahalliy serverga o‘rnatish</h2>
+  <p class="lead-p">Ishni ikki bosqichda bajaramiz: avval simulyatorda butun jarayonni «quruq mashq» qilamiz, keyin xuddi shu qadamlarni haqiqiy kompyuterda takrorlaymiz.</p>
+
+  <h3>Simulyator: XAMPP + phpMyAdmin + WordPress o‘rnatuvchisi</h3>
+  <p>Simulyatorda uchta oyna bor: <b>XAMPP Control Panel</b>, <b>Fayllar</b> (htdocs papkasi) va <b>Brauzer</b>. Ular xuddi haqiqiydek bir-biriga bog‘liq: Apache o‘chiq bo‘lsa — brauzer saytni ochmaydi, baza yo‘q bo‘lsa — WordPress ulana olmaydi. O‘ngdagi missiyalar avtomatik tekshiriladi. <b>Shartlar:</b> baza nomi <code>kafedra_db</code> (utf8mb4_unicode_ci), papka nomi <code>kafedra</code>, jadval prefiksi standart <code>wp_</code> emas (masalan, <code>kf_</code>), admin login «admin» emas, parol kuchli.</p>
+
+  <div class="card" id="a01-sim">
+    <style>
+      #a01-sim{padding:12px}
+      #a01-sim .a01-top{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+      #a01-sim .a01-top button.on{background:#1d2327;color:#fff;border-color:#1d2327}
+      #a01-sim .a01-g{display:grid;grid-template-columns:1fr 250px;gap:12px}
+      @media (max-width:820px){#a01-sim .a01-g{grid-template-columns:1fr}}
+      #a01-sim .a01-win{border:1px solid #9ca3af;border-radius:10px;overflow:hidden;background:#f3f4f6;color:#111827;font:13px/1.45 "Segoe UI",system-ui,sans-serif;min-height:360px}
+      #a01-sim .a01-tb{background:#e5e7eb;border-bottom:1px solid #9ca3af;padding:5px 10px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+      #a01-sim .a01-body{padding:10px}
+      #a01-sim table.xc{width:100%;border-collapse:collapse;background:#fff}
+      #a01-sim table.xc td,#a01-sim table.xc th{border:1px solid #d1d5db;padding:5px 6px;text-align:left;font-size:12.5px}
+      #a01-sim .run{background:#bbf7d0}
+      #a01-sim .xb{border:1px solid #9ca3af;background:#f9fafb;border-radius:4px;padding:3px 10px;cursor:pointer;font:inherit;color:#111827}
+      #a01-sim .xb:hover{background:#e5e7eb}
+      #a01-sim .wpb{background:#2271b1;color:#fff;border:1px solid #2271b1;border-radius:3px;padding:5px 12px;cursor:pointer;font:inherit}
+      #a01-sim .log{margin-top:8px;background:#fff;border:1px solid #d1d5db;height:120px;overflow:auto;padding:6px 8px;font:12px/1.5 Consolas,monospace}
+      #a01-sim .log .e{color:#dc2626} #a01-sim .log .o{color:#15803d} #a01-sim .log .b{color:#1d4ed8}
+      #a01-sim .cfg{margin-top:8px;background:#fffbeb;border:1px solid #f59e0b;border-radius:6px;padding:8px}
+      #a01-sim input[type=text],#a01-sim input[type=password],#a01-sim select{border:1px solid #8c8f94;border-radius:3px;padding:4px 6px;font:inherit;color:#111;background:#fff;max-width:100%}
+      #a01-sim .url{display:flex;gap:6px;align-items:center}
+      #a01-sim .url input{flex:1;font-family:Consolas,monospace}
+      #a01-sim .page{margin-top:8px;background:#fff;border:1px solid #d1d5db;border-radius:6px;min-height:290px;padding:14px;overflow:auto}
+      #a01-sim .wpbox{max-width:520px;margin:0 auto}
+      #a01-sim .wplogo{width:52px;height:52px;border-radius:50%;background:#3c434a;color:#fff;display:flex;align-items:center;justify-content:center;font:700 26px Georgia,serif;margin:0 auto 10px}
+      #a01-sim .wpbox table{width:100%} #a01-sim .wpbox td{padding:5px 4px;vertical-align:top} #a01-sim .wpbox td:first-child{width:38%;font-weight:600}
+      #a01-sim .wpbox small{color:#646970}
+      #a01-sim .err{border-left:4px solid #d63638;background:#fcf0f1;padding:8px 10px;margin:6px 0}
+      #a01-sim .ok{border-left:4px solid #00a32a;background:#edfaef;padding:8px 10px;margin:6px 0}
+      #a01-sim .pma{display:grid;grid-template-columns:170px 1fr;gap:10px}
+      #a01-sim .pma .side{background:#f3f4f6;border:1px solid #d1d5db;border-radius:4px;padding:6px;font-size:12px}
+      #a01-sim .pma .side div{cursor:pointer;padding:2px 4px;border-radius:3px}
+      #a01-sim .pma .side div:hover{background:#e5e7eb}
+      #a01-sim .pma .side div.sel{background:#c7d2fe}
+      #a01-sim .ftree{font:12.5px/1.6 Consolas,monospace;background:#fff;border:1px solid #d1d5db;border-radius:4px;padding:8px}
+      #a01-sim .ftree .d{color:#b45309}
+      #a01-sim .ms{border:1px solid var(--line-2);border-radius:12px;padding:10px;background:var(--surface)}
+      #a01-sim .ms div{font-size:.82rem;padding:5px 6px;border-radius:8px;margin:3px 0;border:1px solid var(--line)}
+      #a01-sim .ms div.ok2{border-color:var(--ok);background:rgba(5,150,105,.09)}
+      #a01-sim .ms div b{font-family:var(--f-mono)}
+      #a01-sim .dash{display:grid;grid-template-columns:130px 1fr;min-height:250px;margin:-14px}
+      #a01-sim .dash .sb{background:#1d2327;color:#f0f0f1;padding:8px 0;font-size:12.5px}
+      #a01-sim .dash .sb div{padding:5px 10px} #a01-sim .dash .sb div.on{background:#2271b1}
+      #a01-sim .dash .mn{padding:12px;background:#f0f0f1}
+    </style>
+    <div class="a01-top">
+      <button class="btn sm on" type="button" data-w="x">XAMPP Control Panel</button>
+      <button class="btn sm" type="button" data-w="f">Fayllar: C:\xampp\htdocs</button>
+      <button class="btn sm" type="button" data-w="b">Brauzer</button>
+      <button class="btn sm" type="button" data-act="reset">Qayta boshlash</button>
+    </div>
+    <div class="a01-g">
+      <div class="a01-win"><div class="a01-tb"><span class="ttl"></span><span>✕</span></div><div class="a01-body"></div></div>
+      <div class="ms"><b style="font-family:var(--f-body)">Missiyalar</b><div class="ms-list"></div><div class="ms-sum" style="font:700 .9rem var(--f-mono);margin-top:6px"></div></div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a01-sim'); if(!w) return;
+    function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+    var S, win='x', body=w.querySelector('.a01-body'), ttl=w.querySelector('.ttl');
+    function reset(){ S={port:80,apache:false,mysql:false,dbs:{information_schema:'utf8_general_ci',mysql:'utf8mb4_general_ci',performance_schema:'utf8mb4_general_ci',phpmyadmin:'utf8mb4_unicode_ci',test:'latin1_swedish_ci'},folder:null,cfg:null,inst:null,logged:false,url:'http://localhost/',wiz:0,log:['<span class="b">[main] XAMPP Control Panel ishga tushdi. Xizmatlarni Start tugmasi bilan yoqing.</span>'],pmaSel:null,cfgOpen:false,lastErr:''}; }
+    function lg(s,c){ var t=new Date().toTimeString().slice(0,8); S.log.push('<span class="'+(c||'')+'">'+t+'  '+s+'</span>'); }
+    function strong(p){ var k=0; if(/[a-z]/.test(p))k++; if(/[A-Z]/.test(p))k++; if(/\d/.test(p))k++; if(/[^A-Za-z0-9]/.test(p))k++; return p.length>=12&&k>=3; }
+    var MS=[
+      ['Apache va MySQL ishga tushirildi (port muammosi hal qilindi)',function(){return S.apache&&S.mysql;}],
+      ['phpMyAdmin’da <b>kafedra_db</b> bazasi <b>utf8mb4_unicode_ci</b> bilan yaratildi',function(){return S.dbs.kafedra_db==='utf8mb4_unicode_ci';}],
+      ['WordPress fayllari <b>htdocs\\kafedra</b> papkasiga joylandi',function(){return S.folder==='kafedra';}],
+      ['wp-config: baza ulandi, prefiks <b>wp_</b> emas va «_» bilan tugaydi',function(){return !!S.cfg&&S.cfg.db==='kafedra_db'&&S.cfg.pre!=='wp_'&&/^[a-z0-9_]+_$/i.test(S.cfg.pre);}],
+      ['O‘rnatish: sayt nomi bor, login «admin» emas, parol kuchli, qidiruv tizimlaridan yashirilgan',function(){return !!S.inst&&S.inst.t&&S.inst.u.toLowerCase()!=='admin'&&strong(S.inst.p)&&S.inst.hide;}],
+      ['Admin panelga (wp-admin) kirildi',function(){return S.logged;}]
+    ];
+    function missions(){
+      var n=0, h='';
+      MS.forEach(function(m,i){ var ok=m[1](); if(ok)n++; h+='<div class="'+(ok?'ok2':'')+'">'+(ok?'✓ ':'• ')+(i+1)+'. '+m[0]+'</div>'; });
+      w.querySelector('.ms-list').innerHTML=h; w.querySelector('.ms-sum').textContent='Natija: '+n+' / 6'+(n===6?'  — zo‘r!':'');
+      if(window.KG&&window.KG.setScore) window.KG.setScore('a01-sim',n,6,'O‘rnatish simulyatori');
+    }
+    /* ---------- XAMPP ---------- */
+    function xampp(){
+      ttl.textContent='XAMPP Control Panel v3 — [ C:\\xampp ]';
+      var h='<table class="xc"><tr><th>Modul</th><th>PID</th><th>Port(lar)</th><th>Amallar</th></tr>';
+      h+='<tr class="'+(S.apache?'run':'')+'"><td>Apache</td><td>'+(S.apache?'7420':'')+'</td><td>'+(S.apache?S.port+', 443':'')+'</td><td><button class="xb" data-x="ap">'+(S.apache?'Stop':'Start')+'</button> <button class="xb" data-x="cfg">Config</button></td></tr>';
+      h+='<tr class="'+(S.mysql?'run':'')+'"><td>MySQL</td><td>'+(S.mysql?'5136':'')+'</td><td>'+(S.mysql?'3306':'')+'</td><td><button class="xb" data-x="my">'+(S.mysql?'Stop':'Start')+'</button> <button class="xb" data-x="adm">Admin</button></td></tr></table>';
+      if(S.cfgOpen) h+='<div class="cfg"><b>httpd.conf</b> (C:\\xampp\\apache\\conf\\httpd.conf) — parcha:<br><code>Listen</code> <input type="text" class="c-port" value="'+S.port+'" size="6" aria-label="Listen porti"> &nbsp;<code>ServerName localhost:</code><span class="c-sn">'+S.port+'</span><br><button class="xb" data-x="save" style="margin-top:6px">Saqlash</button> <small>Maslahat: 80 band bo‘lsa, 8080 kabi bo‘sh port tanlang. Keyin URL’da portni yozasiz: localhost:8080</small></div>';
+      h+='<div class="log">'+S.log.slice(-40).join('<br>')+'</div>';
+      body.innerHTML=h; var lgEl=body.querySelector('.log'); lgEl.scrollTop=lgEl.scrollHeight;
+      on('[data-x=ap]',function(){
+        if(S.apache){ S.apache=false; lg('[Apache] Apache to‘xtatildi.'); }
+        else if(S.port===80){ lg('[Apache] Problem detected!','e'); lg('[Apache] Port 80 in use by "Unable to open process" with PID 4!','e'); lg('[Apache] Apache WILL NOT start without the configured ports free!','e'); lg('[Apache] Blokirovka qiluvchi dasturni o‘chiring yoki Config → httpd.conf da Apache portini o‘zgartiring.','e'); }
+        else { S.apache=true; lg('[Apache] Attempting to start Apache app...'); lg('[Apache] Status change detected: running (port '+S.port+')','o'); }
+        draw(); });
+      on('[data-x=my]',function(){ if(S.mysql){S.mysql=false; lg('[mysql] MySQL to‘xtatildi.');} else {S.mysql=true; lg('[mysql] Attempting to start MySQL app...'); lg('[mysql] Status change detected: running (port 3306)','o');} draw(); });
+      on('[data-x=cfg]',function(){ S.cfgOpen=!S.cfgOpen; draw(); });
+      on('[data-x=adm]',function(){ go('http://localhost'+(S.port===80?'':':'+S.port)+'/phpmyadmin/'); });
+      on('[data-x=save]',function(){ var p=parseInt(body.querySelector('.c-port').value,10);
+        if(!(p>=1024&&p<=65535)&&p!==80){ lg('[Apache] Noto‘g‘ri port. 1024–65535 oralig‘idagi raqam kiriting (masalan, 8080).','e'); }
+        else { S.port=p; if(S.apache){S.apache=false; lg('[Apache] Sozlama o‘zgardi — Apache to‘xtatildi, qayta Start bosing.','b');} lg('[Apache] httpd.conf saqlandi: Listen '+p,'b'); S.cfgOpen=false; }
+        draw(); });
+    }
+    /* ---------- Fayllar ---------- */
+    function files(){
+      ttl.textContent='Fayllar — C:\\xampp\\htdocs';
+      var h='<div class="ftree"><span class="d">▾ htdocs\\</span><br>&nbsp;&nbsp;<span class="d">▸ dashboard\\</span><br>&nbsp;&nbsp;<span class="d">▸ img\\</span><br>&nbsp;&nbsp;<span class="d">▸ webalizer\\</span><br>&nbsp;&nbsp;<span class="d">▸ xampp\\</span><br>&nbsp;&nbsp;applications.html<br>&nbsp;&nbsp;favicon.ico<br>&nbsp;&nbsp;index.php';
+      if(S.folder){ h+='<br>&nbsp;&nbsp;<span class="d">▾ '+esc(S.folder)+'\\</span><br>&nbsp;&nbsp;&nbsp;&nbsp;<span class="d">▸ wp-admin\\</span><br>&nbsp;&nbsp;&nbsp;&nbsp;<span class="d">▸ wp-content\\</span><br>&nbsp;&nbsp;&nbsp;&nbsp;<span class="d">▸ wp-includes\\</span><br>&nbsp;&nbsp;&nbsp;&nbsp;index.php<br>&nbsp;&nbsp;&nbsp;&nbsp;wp-config-sample.php'+(S.cfg?'<br>&nbsp;&nbsp;&nbsp;&nbsp;<b>wp-config.php</b>  <small style="color:#15803d">(o‘rnatuvchi yaratdi)</small>':'')+'<br>&nbsp;&nbsp;&nbsp;&nbsp;wp-login.php<br>&nbsp;&nbsp;&nbsp;&nbsp;…'; }
+      h+='</div><div class="cfg" style="background:#eff6ff;border-color:#93c5fd"><b>Yuklab olinganlar:</b> <code>wordpress-latest.zip</code> → arxivni ochganda <code>wordpress\\</code> papkasi chiqadi.<br>htdocs ichiga quyidagi nom bilan joylash: <input type="text" class="f-n" value="'+esc(S.folder||'wordpress')+'" size="14" aria-label="Papka nomi"> <button class="xb" data-x="copy">Ochish va joylash</button>'+(S.folder?' <button class="xb" data-x="del">Papkani o‘chirish</button>':'')+'<br><small>Papka nomi URL’ning bir qismi bo‘ladi: http://localhost/<b>papka</b>/</small></div>';
+      body.innerHTML=h;
+      on('[data-x=copy]',function(){ var n=body.querySelector('.f-n').value.trim();
+        if(!/^[a-z0-9_-]+$/.test(n)){ alert('Papka nomida faqat kichik lotin harflari, raqam, «-» va «_» ishlating (bo‘sh joysiz).'); return; }
+        if(S.folder&&S.folder!==n&&S.cfg){ alert('Papka nomini o‘rnatishdan keyin o‘zgartirsangiz, sayt manzili (siteurl) mos kelmay qoladi. Hozircha «Qayta boshlash»dan foydalaning.'); return; }
+        S.folder=n; draw(); });
+      on('[data-x=del]',function(){ S.folder=null; S.cfg=null; S.inst=null; S.logged=false; S.wiz=0; draw(); });
+    }
+    /* ---------- Brauzer ---------- */
+    var page='';
+    function browser(){
+      ttl.textContent='Brauzer';
+      body.innerHTML='<div class="url"><span>:ik-globus:</span><input type="text" class="u" value="'+esc(S.url)+'" aria-label="Manzil"><button class="xb" data-x="go">O‘tish</button></div><div style="margin-top:4px;font-size:12px">Tez havolalar: <a href="#" data-q="/">bosh sahifa</a> · <a href="#" data-q="/phpmyadmin/">phpmyadmin</a> · <a href="#" data-q="/kafedra/">kafedra</a> · <a href="#" data-q="/kafedra/wp-admin/">kafedra/wp-admin</a></div><div class="page">'+page+'</div>';
+      on('[data-x=go]',function(){ go(body.querySelector('.u').value); });
+      body.querySelector('.u').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); go(this.value);} });
+      [].forEach.call(body.querySelectorAll('a[data-q]'),function(a){ a.addEventListener('click',function(e){ e.preventDefault(); go('http://localhost'+(S.port===80?'':':'+S.port)+a.dataset.q); }); });
+      bindPage();
+    }
+    function go(u){
+      u=String(u).trim(); S.url=u; win='b';
+      var m=/^(?:https?:\/\/)?(localhost|127\.0\.0\.1)(?::(\d+))?(\/[^?#]*)?/i.exec(u);
+      if(!m){ page='<h3>Bu sahifani ochib bo‘lmadi</h3><p>Mahalliy serverdagi saytlar <code>http://localhost/…</code> manzilida ochiladi.</p>'; return draw(); }
+      var port=m[2]?+m[2]:80, path=(m[3]||'/').replace(/\/+$/,'')||'/';
+      if(!S.apache||port!==S.port){ page='<h3 style="color:#5f6368">Bu saytga ulanib bo‘lmadi</h3><p><b>'+esc(m[1])+'</b> ulanishni rad etdi.</p><p style="color:#5f6368;font-family:Consolas,monospace">ERR_CONNECTION_REFUSED</p>'+(S.apache?'<small>Maslahat: Apache '+S.port+'-portda ishlayapti — URL’da <code>localhost:'+S.port+'</code> deb yozing.</small>':'<small>Maslahat: veb-server (Apache) ishlayaptimi?</small>'); return draw(); }
+      if(path==='/'){ page='<h2 style="margin-top:0">Welcome to XAMPP for Windows</h2><p>Apache ishlayapti! Bu — <code>htdocs\\index.php</code> (XAMPP boshqaruv sahifasi). Endi phpMyAdmin’ga yoki o‘z saytingizga o‘ting.</p>'; return draw(); }
+      if(/^\/phpmyadmin/i.test(path)) { page=pma(); return draw(); }
+      var f=S.folder;
+      if(f&&(path==='/'+f||path.indexOf('/'+f+'/')===0)){ page=wp(path.slice(f.length+1)||'/'); return draw(); }
+      page='<h2 style="margin-top:0">Object not found!</h2><p>The requested URL was not found on this server.</p><p style="font-family:Consolas,monospace">Error 404</p><small>Maslahat: bunday papka htdocs ichida bormi? Nomi aynan mosmi?</small>'; draw();
+    }
+    function pma(){
+      if(!S.mysql) return '<h3 style="margin-top:0">phpMyAdmin — Error</h3><div class="err">mysqli::real_connect(): (HY000/2002): No connection could be made because the target machine actively refused it.</div><small>Maslahat: MySQL xizmati ishga tushirilganmi?</small>';
+      var h='<div class="pma"><div class="side"><b>phpMyAdmin</b><div data-p="new">+ Yangi (New)</div>';
+      Object.keys(S.dbs).forEach(function(d){ h+='<div data-p="'+esc(d)+'" class="'+(S.pmaSel===d?'sel':'')+'">'+esc(d)+'</div>'; });
+      h+='</div><div>';
+      if(S.pmaSel&&S.dbs[S.pmaSel]){ var tb=(S.cfg&&S.inst&&S.cfg.db===S.pmaSel)?['commentmeta','comments','links','options','postmeta','posts','term_relationships','term_taxonomy','termmeta','terms','usermeta','users'].map(function(t){return S.cfg.pre+t;}):[];
+        h+='<h3 style="margin-top:0">Baza: '+esc(S.pmaSel)+'</h3><p><small>Kodirovka (collation): '+S.dbs[S.pmaSel]+'</small></p>'+(tb.length?'<p>'+tb.length+' ta jadval:</p><code style="font-size:12px">'+tb.join('<br>')+'</code>':'<p><i>No tables found in database.</i></p>'); }
+      else { h+='<h3 style="margin-top:0">Ma’lumotlar bazalari (Databases)</h3><p>Yangi baza yaratish:</p><input type="text" class="p-n" placeholder="Baza nomi" aria-label="Baza nomi"> <select class="p-c" aria-label="Kodirovka"><option>utf8mb4_general_ci</option><option>utf8mb4_unicode_ci</option><option>latin1_swedish_ci</option><option>utf8_general_ci</option></select> <button class="xb" data-p2="create">Yaratish (Create)</button>'+(S.lastErr?'<div class="err">'+S.lastErr+'</div>':''); }
+      return h+'</div></div>';
+    }
+    function wp(p){
+      if(!S.mysql&&S.cfg) return '<div class="wpbox"><h2>Error establishing a database connection</h2><small>MySQL to‘xtatilgan — sayt bazaga ulana olmayapti.</small></div>';
+      if(!S.cfg){
+        if(S.wiz===0) return '<div class="wpbox"><div class="wplogo">W</div><p>Tilni tanlang:</p><select class="w-l" aria-label="Til"><option>O‘zbekcha</option><option>English (United States)</option><option>Русский</option></select><p><button class="wpb" data-wp="lang">Davom etish</button></p></div>';
+        if(S.wiz===1) return '<div class="wpbox"><div class="wplogo">W</div><p>WordPress’ga xush kelibsiz. Boshlashdan oldin sizga ma’lumotlar bazasi haqida quyidagilar kerak bo‘ladi:</p><ol><li>Baza nomi</li><li>Baza foydalanuvchi nomi</li><li>Baza paroli</li><li>Baza xosti</li><li>Jadval prefiksi (bir bazada bir nechta WordPress ishlatmoqchi bo‘lsangiz)</li></ol><p>Bu ma’lumotlar asosida <code>wp-config.php</code> fayli yaratiladi.</p><button class="wpb" data-wp="go2">Boshladik!</button></div>';
+        return '<div class="wpbox"><div class="wplogo">W</div><p>Quyida baza ulanish ma’lumotlarini kiriting. Bilmasangiz — hosting provayderingizdan so‘rang (XAMPP’da: foydalanuvchi <code>root</code>, parol bo‘sh).</p><table>'+
+          '<tr><td>Database Name</td><td><input type="text" class="d1" value="wordpress"><br><small>WordPress uchun baza nomi</small></td></tr>'+
+          '<tr><td>Username</td><td><input type="text" class="d2" value="username"><br><small>Baza foydalanuvchisi</small></td></tr>'+
+          '<tr><td>Password</td><td><input type="text" class="d3" value="password"><br><small>Baza paroli</small></td></tr>'+
+          '<tr><td>Database Host</td><td><input type="text" class="d4" value="localhost"></td></tr>'+
+          '<tr><td>Table Prefix</td><td><input type="text" class="d5" value="wp_"><br><small>Bir bazada bir nechta sayt uchun o‘zgartiring</small></td></tr></table>'+(S.lastErr?'<div class="err">'+S.lastErr+'</div>':'')+'<button class="wpb" data-wp="sub">Yuborish (Submit)</button></div>';
+      }
+      if(S.cfg&&S.wiz===3) return '<div class="wpbox"><div class="wplogo">W</div><div class="ok">Ajoyib! O‘rnatishning bu qismi tugadi. WordPress endi ma’lumotlar bazangiz bilan bog‘lana oladi.</div><button class="wpb" data-wp="run">O‘rnatishni boshlash (Run the installation)</button></div>';
+      if(!S.inst) return '<div class="wpbox"><div class="wplogo">W</div><h3>Xush kelibsiz — kerakli ma’lumotlar</h3><table>'+
+          '<tr><td>Sayt nomi</td><td><input type="text" class="i1" value=""></td></tr>'+
+          '<tr><td>Foydalanuvchi nomi</td><td><input type="text" class="i2" value="admin"><br><small>Lotin harflari, raqamlar, _ - . @</small></td></tr>'+
+          '<tr><td>Parol</td><td><input type="text" class="i3" value="12345"><br><small class="i3s"></small></td></tr>'+
+          '<tr><td>Email</td><td><input type="text" class="i4" value=""></td></tr>'+
+          '<tr><td>Qidiruv tizimlarida ko‘rinish</td><td><label><input type="checkbox" class="i5"> Qidiruv tizimlariga saytni indekslamaslikni so‘rash</label></td></tr></table>'+(S.lastErr?'<div class="err">'+S.lastErr+'</div>':'')+'<button class="wpb" data-wp="inst">WordPress’ni o‘rnatish</button></div>';
+      if(!S.logged){
+        if(S.wiz===4) return '<div class="wpbox"><div class="wplogo">W</div><h3>Muvaffaqiyat!</h3><div class="ok">WordPress o‘rnatildi. Rahmat va omad!</div><p>Foydalanuvchi: <b>'+esc(S.inst.u)+'</b><br>Parol: <i>siz tanlagan parol</i></p><button class="wpb" data-wp="tologin">Kirish</button></div>';
+        if(p==='/') return '<h1 style="margin:0;font-family:Georgia,serif">'+esc(S.inst.t)+'</h1><p style="color:#646970">Yana bir WordPress sayti</p><hr><h3>Hello world!</h3><p>WordPress’ga xush kelibsiz. Bu sizning birinchi postingiz. Uni tahrirlang yoki o‘chiring, so‘ng yozishni boshlang!</p><small>Admin panelga kirish: <code>/'+esc(S.folder)+'/wp-admin/</code></small>';
+        return '<div class="wpbox" style="max-width:320px"><div class="wplogo">W</div><p><b>Kirish</b> (wp-login.php)</p><p>Foydalanuvchi nomi yoki email<br><input type="text" class="l1" style="width:100%"></p><p>Parol<br><input type="password" class="l2" style="width:100%"></p>'+(S.lastErr?'<div class="err">'+S.lastErr+'</div>':'')+'<button class="wpb" data-wp="login">Kirish</button></div>';
+      }
+      if(p==='/') return '<h1 style="margin:0;font-family:Georgia,serif">'+esc(S.inst.t)+'</h1><hr><h3>Hello world!</h3><p>WordPress’ga xush kelibsiz. Bu sizning birinchi postingiz.</p>';
+      return '<div class="dash"><div class="sb"><div class="on">Boshqaruv paneli</div><div>Postlar</div><div>Media</div><div>Sahifalar</div><div>Izohlar</div><div>Tashqi ko‘rinish</div><div>Plaginlar</div><div>Foydalanuvchilar</div><div>Sozlamalar</div></div><div class="mn"><h3 style="margin-top:0">Boshqaruv paneli</h3><div class="ok">Xush kelibsiz, <b>'+esc(S.inst.u)+'</b>! «'+esc(S.inst.t)+'» sayti mahalliy serverda ishlayapti.</div><p>Keyingi laboratoriya ishida aynan shu panelni o‘rganamiz.</p></div></div>';
+    }
+    function bindPage(){
+      var pg=body.querySelector('.page'); if(!pg) return;
+      function q(c){ var e=pg.querySelector(c); return e?e.value.trim():''; }
+      [].forEach.call(pg.querySelectorAll('[data-p]'),function(d){ d.addEventListener('click',function(){ S.pmaSel=d.dataset.p==='new'?null:d.dataset.p; S.lastErr=''; page=pma(); draw(); }); });
+      var cr=pg.querySelector('[data-p2=create]'); if(cr) cr.addEventListener('click',function(){ var n=q('.p-n'), c=pg.querySelector('.p-c').value;
+        if(!n){ S.lastErr='Baza nomini kiriting.'; } else if(S.dbs[n]){ S.lastErr='#1007 - Can’t create database \''+esc(n)+'\'; database exists'; } else { S.dbs[n]=c; S.pmaSel=n; S.lastErr=''; }
+        page=pma(); draw(); });
+      var b;
+      if((b=pg.querySelector('[data-wp=lang]'))) b.addEventListener('click',function(){ S.wiz=1; page=wp('/'); draw(); });
+      if((b=pg.querySelector('[data-wp=go2]'))) b.addEventListener('click',function(){ S.wiz=2; S.lastErr=''; page=wp('/'); draw(); });
+      if((b=pg.querySelector('[data-wp=sub]'))) b.addEventListener('click',function(){
+        var d=q('.d1'), u=q('.d2'), pw=pg.querySelector('.d3').value, h=q('.d4'), pre=q('.d5');
+        if(!/^[A-Za-z0-9_]+$/.test(pre)) S.lastErr='<b>XATO:</b> «Table Prefix» faqat raqam, harf va pastki chiziqdan iborat bo‘lishi mumkin.';
+        else if(!S.mysql||u!=='root'||pw!==''||!(h==='localhost'||h==='127.0.0.1')) S.lastErr='<b>Error establishing a database connection</b><br>Foydalanuvchi nomi yoki parol noto‘g‘ri, yoki <code>'+esc(h)+'</code> xostidagi baza serveriga ulanib bo‘lmadi. Baza serveri ishlayaptimi? (XAMPP: root, parol bo‘sh)';
+        else if(!S.dbs[d]) S.lastErr='<b>Can’t select database</b><br>Serverga ulandik, lekin <code>'+esc(d)+'</code> bazasini tanlab bo‘lmadi. Bunday baza bormi? Nomini tekshiring yoki phpMyAdmin’da yarating.';
+        else { S.cfg={db:d,pre:pre}; S.wiz=3; S.lastErr=''; }
+        page=wp('/'); draw(); });
+      if((b=pg.querySelector('[data-wp=run]'))) b.addEventListener('click',function(){ S.wiz=4; S.lastErr=''; S.url=S.url.replace(/\/?$/,''); page=wp('/'); draw(); });
+      var i3=pg.querySelector('.i3'); if(i3){ var sh=function(){ pg.querySelector('.i3s').innerHTML=strong(i3.value)?'<b style="color:#00a32a">Kuchli</b>':'<b style="color:#d63638">Kuchsiz</b> — kamida 12 belgi va 3 xil turdagi belgi (kichik/katta harf, raqam, maxsus)'; }; i3.addEventListener('input',sh); sh(); }
+      if((b=pg.querySelector('[data-wp=inst]'))) b.addEventListener('click',function(){
+        var t=q('.i1'), u=q('.i2'), pw=pg.querySelector('.i3').value, e=q('.i4'), hide=pg.querySelector('.i5').checked;
+        if(!t||!u||!pw||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){ S.lastErr='Iltimos, barcha maydonlarni to‘ldiring: sayt nomi, foydalanuvchi, parol va to‘g‘ri email manzil.'; }
+        else if(!/^[A-Za-z0-9_.@-]+$/.test(u)){ S.lastErr='Foydalanuvchi nomida faqat lotin harflari, raqamlar va _ . @ - belgilaridan foydalaning.'; }
+        else { S.inst={t:t,u:u,p:pw,e:e,hide:hide}; S.wiz=4; S.lastErr=''; }
+        page=wp('/'); draw(); });
+      if((b=pg.querySelector('[data-wp=tologin]'))) b.addEventListener('click',function(){ S.wiz=5; go('http://localhost'+(S.port===80?'':':'+S.port)+'/'+S.folder+'/wp-login.php'); });
+      if((b=pg.querySelector('[data-wp=login]'))) b.addEventListener('click',function(){
+        if(q('.l1')===S.inst.u&&pg.querySelector('.l2').value===S.inst.p){ S.logged=true; S.lastErr=''; S.url='http://localhost'+(S.port===80?'':':'+S.port)+'/'+S.folder+'/wp-admin/'; page=wp('/wp-admin'); }
+        else { S.lastErr='<b>Xato:</b> foydalanuvchi nomi yoki parol noto‘g‘ri.'; page=wp('/wp-login.php'); }
+        draw(); });
+    }
+    function on(sel,f){ var e=body.querySelector(sel); if(e) e.addEventListener('click',f); }
+    function draw(){
+      [].forEach.call(w.querySelectorAll('[data-w]'),function(b){ b.classList.toggle('on',b.dataset.w===win); });
+      if(win==='x') xampp(); else if(win==='f') files(); else browser();
+      missions();
+    }
+    [].forEach.call(w.querySelectorAll('[data-w]'),function(b){ b.addEventListener('click',function(){ win=b.dataset.w; if(win==='b'&&!page) { go(S.url); return; } draw(); }); });
+    w.querySelector('[data-act=reset]').addEventListener('click',function(){ if(!confirm('Simulyator boshlang‘ich holatga qaytadi. Davom etasizmi?')) return; reset(); page=''; win='x'; draw(); });
+    reset(); draw();
+  })();
+  </script>
+
+  <div class="callout tip"><span class="ct">Simulyatorda qotib qoldingizmi?</span><p>Tartib: <b>1)</b> XAMPP → Apache «Start» (xato bo‘lsa: Config → Listen 8080 → Saqlash → Start) va MySQL «Start». <b>2)</b> Brauzer → phpmyadmin → <code>kafedra_db</code>, utf8mb4_unicode_ci → Yaratish. <b>3)</b> Fayllar → nom <code>kafedra</code> → Ochish va joylash. <b>4)</b> Brauzer → <code>localhost:8080/kafedra/</code> → til → Boshladik → root, parol bo‘sh, localhost, prefiks <code>kf_</code>. <b>5)</b> Sayt nomi, o‘z loginingiz, kuchli parol, email, «indekslamaslik» belgisi. <b>6)</b> Kirish.</p></div>
+
+  <h3>Namunaviy topshiriq A. XAMPP bilan o‘rnatish (o‘z kompyuteringizda)</h3>
+  <ol class="steps">
+    <li><div class="st-title">XAMPP’ni yuklab olish va o‘rnatish</div><p><code>apachefriends.org</code> saytidan Windows uchun XAMPP’ni (PHP 8.x) yuklab oling. O‘rnatishda kamida <b>Apache, MySQL, PHP, phpMyAdmin</b> komponentlarini belgilang. Papka sifatida <code>C:\xampp</code> ni qoldiring — <code>C:\Program Files</code> ga o‘rnatmang (Windows ruxsatlari bilan muammo bo‘ladi, o‘rnatuvchi ham shu haqda ogohlantiradi).</p></li>
+    <li><div class="st-title">Xizmatlarni ishga tushirish</div><p>XAMPP Control Panel’ni oching (kerak bo‘lsa administrator sifatida), <b>Apache</b> va <b>MySQL</b> qatorlarida «Start» bosing. Ikkalasi yashil bo‘lishi kerak. Windows Firewall so‘rasa — «Private networks» uchun ruxsat bering. Brauzerda <code>http://localhost</code> ochilsa — Apache ishlayapti.</p></li>
+    <li><div class="st-title">Port band bo‘lsa</div><p>Jurnalda «Port 80 in use…» chiqsa: <b>Config → Apache (httpd.conf)</b> ni oching, <code>Listen 80</code> ni <code>Listen 8080</code> ga, <code>ServerName localhost:80</code> ni <code>ServerName localhost:8080</code> ga almashtiring, saqlang va Apache’ni qayta ishga tushiring. Endi manzil: <code>http://localhost:8080</code>. (Muqobil yo‘l — 80-portni band qilgan xizmatni, masalan, IIS’ni o‘chirish.) MySQL uchun 3306 band bo‘lsa — <code>my.ini</code> da <code>port=3307</code> va WordPress’da xost <code>localhost:3307</code>.</p></li>
+    <li><div class="st-title">Baza yaratish</div><p><code>http://localhost/phpmyadmin</code> → <b>Databases</b> (Ma’lumotlar bazalari) → nom: <code>kafedra_db</code>, kodirovka: <code>utf8mb4_unicode_ci</code> → <b>Create</b>. XAMPP’da standart foydalanuvchi <code>root</code>, paroli bo‘sh (bu faqat mahalliy kompyuter uchun maqbul!).</p></li>
+    <li><div class="st-title">WordPress fayllarini joylash</div><p><code>wordpress.org/download</code> dan .zip arxivni yuklab oling, oching. Ichidagi <code>wordpress</code> papkasini <code>kafedra</code> deb qayta nomlab, <code>C:\xampp\htdocs\</code> ichiga ko‘chiring. Natija: <code>C:\xampp\htdocs\kafedra\wp-admin\</code>, <code>wp-content\</code>, <code>wp-includes\</code>, <code>index.php</code> …</p></li>
+    <li><div class="st-title">O‘rnatish ustasi: wp-config</div><p>Brauzerda <code>http://localhost/kafedra/</code> → til → «Let’s go!» → Database Name: <code>kafedra_db</code>, Username: <code>root</code>, Password: (bo‘sh), Database Host: <code>localhost</code>, Table Prefix: <code>kf_</code> → Submit → «Run the installation».</p></li>
+    <li><div class="st-title">O‘rnatish ustasi: sayt va administrator</div><p>Sayt nomi (masalan, «Kompyuter injiniringi kafedrasi»), foydalanuvchi nomi (<b>admin emas!</b>), kuchli parol (WordPress taklif qilganini saqlab qo‘yishingiz mumkin), email; «Qidiruv tizimlarida ko‘rinish» katagini belgilang (mahalliy sayt indekslanmasin) → <b>Install WordPress</b>.</p></li>
+    <li><div class="st-title">Kirish va tekshirish</div><p>«Log In» → <code>http://localhost/kafedra/wp-admin/</code>. phpMyAdmin’da <code>kafedra_db</code> ichida <code>kf_</code> prefiksli 12 ta jadval paydo bo‘lganini, <code>htdocs\kafedra\</code> ichida <code>wp-config.php</code> yaratilganini tekshiring.</p></li>
+  </ol>
+
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>wp-config.php — o‘rnatuvchi yaratgan asosiy qatorlar</span></div><pre>define( 'DB_NAME', 'kafedra_db' );
+define( 'DB_USER', 'root' );
+define( 'DB_PASSWORD', '' );
+define( 'DB_HOST', 'localhost' );
+define( 'DB_CHARSET', 'utf8mb4' );
+define( 'DB_COLLATE', '' );
+
+define( 'AUTH_KEY',  '…tasodifiy uzun satr…' );   // + yana 7 ta kalit va «tuz» (salt)
+
+$table_prefix = 'kf_';
+define( 'WP_DEBUG', false );   // mahalliy ishlashda true qilib, xatolarni ko‘rish mumkin</pre></div>
+
+  <h3>Namunaviy topshiriq B. LocalWP bilan o‘rnatish (tezkor yo‘l)</h3>
+  <ol class="steps">
+    <li><div class="st-title">O‘rnatish</div><p><code>localwp.com</code> dan dasturni yuklab, o‘rnating va oching.</p></li>
+    <li><div class="st-title">Yangi sayt</div><p>«+» (Create a new site) → sayt nomi: <code>kafedra</code> → muhit: <b>Preferred</b> (yoki Custom: PHP versiyasi, Nginx/Apache, MySQL versiyasini o‘zingiz tanlaysiz).</p></li>
+    <li><div class="st-title">Administrator</div><p>WordPress foydalanuvchi nomi, paroli va emailini kiriting → «Add site». Local bazani, wp-config.php’ni va domenni (<code>kafedra.local</code>) o‘zi yaratadi.</p></li>
+    <li><div class="st-title">Ishga tushirish</div><p>«Start site» → «Open site» (sayt) va «WP Admin» (admin panel). «Database» bo‘limida baza nomi va ulanish ma’lumotlarini ko‘rasiz; Adminer orqali jadvallarni ochish mumkin.</p></li>
+  </ol>
+  <div class="callout note"><span class="ct">Qaysi biri yaxshiroq?</span><p>O‘qish uchun — <b>XAMPP</b> (har qadamni o‘zingiz qilasiz va tushunasiz). Kundalik ish va ko‘p sayt uchun — <b>LocalWP</b> (tez, qulay). Bu fanning keyingi laboratoriyalarini istalganida bajarishingiz mumkin.</p></div>
+
+  <h3>Sinov ishlari: avval bashorat, keyin simulyatorda tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"Apache o‘chiq","task":"<p>Simulyatorda Apache’ni to‘xtating va brauzerda <code>http://localhost/kafedra/</code> ni oching.</p>","predict":{"q":"Nima ko‘rinadi?","o":["WordPress sahifasi","«Bu saytga ulanib bo‘lmadi» (ERR_CONNECTION_REFUSED)","Error 404","phpMyAdmin"],"a":1},"result":"ERR_CONNECTION_REFUSED","why":"So‘rovni qabul qiladigan veb-server yo‘q — «eshikni» hech kim ochmaydi.","more":"Haqiqiy kompyuterda ham birinchi tekshiriladigan narsa: XAMPP’da Apache yashilmi?"},
+   {"t":"Noto‘g‘ri baza paroli","task":"<p>wp-config bosqichida Password maydoniga <code>12345</code> yozing (XAMPP’da parol bo‘sh).</p>","predict":{"q":"Qanday xabar chiqadi?","o":["Can’t select database","Error establishing a database connection","Table Prefix xatosi","O‘rnatish muvaffaqiyatli"],"a":1},"result":"«Error establishing a database connection»","why":"Login yoki parol noto‘g‘ri bo‘lsa, WordPress MySQL serverga umuman ulana olmaydi.","more":"Bu WordPress’dagi eng mashhur xato. Hostingda ham ko‘pincha wp-config.php dagi parol yoki xost noto‘g‘riligidan bo‘ladi."},
+   {"t":"Baza nomida xato","task":"<p>Database Name maydoniga <code>kafedra-db</code> (chiziqcha bilan) yozing, lekin siz <code>kafedra_db</code> yaratgansiz.</p>","predict":{"q":"Nima bo‘ladi?","o":["Baza avtomatik yaratiladi","Can’t select database","Hech narsa — davom etadi","Apache to‘xtaydi"],"a":1},"result":"«Can’t select database»","why":"Serverga ulandi (login/parol to‘g‘ri), lekin bunday nomli baza yo‘q.","more":"Xabarlar farqiga e’tibor bering: ulanish xatosi va baza tanlash xatosi — ikki xil muammo."},
+   {"t":"Port 8080 va URL","task":"<p>Apache’ni 8080-portga o‘tkazib ishga tushiring va manzilni <code>http://localhost/kafedra/</code> (portsiz) yozing.</p>","predict":{"q":"Sahifa ochiladimi?","o":["Ha, port muhim emas","Yo‘q — ulanish rad etiladi","Ochiladi, lekin rasmlarsiz","Ochiladi, faqat sekin"],"a":1},"result":"ERR_CONNECTION_REFUSED","why":"Portsiz URL avtomatik 80-portga boradi, Apache esa 8080 ni tinglayapti.","more":"To‘g‘ri manzil: <code>http://localhost:8080/kafedra/</code>. WordPress o‘rnatilgan manzilni (port bilan) eslab qoladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">1–6-topshiriqlar — yuqoridagi simulyator missiyalari (avtomatik tekshiriladi). Quyidagi 7–11-topshiriqlar o‘rnatish bilan bog‘liq kichik vositalarni Python’da yozish va o‘rnatilgan bazani SQL bilan tekshirishdan iborat. <code>input()</code> ni taklif matnisiz yozing.</p>
+
+  <div class="w-py" data-title="7. Mahalliy sayt manzillari" data-desc="Papka nomi va Apache porti kiritiladi. Ikki qator chiqaring: «Sayt: http://localhost:PORT/papka/» va «Admin: http://localhost:PORT/papka/wp-admin/». Port 80 bo‘lsa, «:80» yozilmaydi." data-stdin="kafedra\n8080">
+  <script type="text/plain" class="kod">
+papka = input()
+port = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"kafedra\n8080","out":"Sayt: http://localhost:8080/kafedra/\nAdmin: http://localhost:8080/kafedra/wp-admin/","nom":"8080-port"},{"in":"kafedra\n80","out":"Sayt: http://localhost/kafedra/\nAdmin: http://localhost/kafedra/wp-admin/","nom":"80-port (portsiz)"},{"in":"dokon\n8888","out":"Sayt: http://localhost:8888/dokon/\nAdmin: http://localhost:8888/dokon/wp-admin/","nom":"boshqa papka"}]</script>
+  <script type="text/plain" class="yechim">
+papka = input()
+port = int(input())
+if port == 80:
+    asos = "http://localhost/" + papka + "/"
+else:
+    asos = "http://localhost:" + str(port) + "/" + papka + "/"
+print("Sayt:", asos)
+print("Admin:", asos + "wp-admin/")
+  </script></div>
+
+  <div class="w-py" data-title="8. Baza nomi validatori" data-desc="Kafedra qoidasi: baza nomi faqat kichik lotin harflari, raqamlar va «_» dan iborat, harf bilan boshlanadi, uzunligi 3 dan 64 gacha. Nom kiritiladi — «Yaroqli» yoki «Yaroqsiz» chiqaring." data-stdin="kafedra_db">
+  <script type="text/plain" class="kod">
+nom = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"kafedra_db","out":"Yaroqli"},{"in":"wp_adu_2026","out":"Yaroqli"},{"in":"2026sayt","out":"Yaroqsiz","nom":"raqam bilan boshlanadi"},{"in":"kafedra-db","out":"Yaroqsiz","nom":"chiziqcha"},{"in":"Kafedra","out":"Yaroqsiz","nom":"katta harf"},{"in":"db","out":"Yaroqsiz","nom":"juda qisqa"},{"in":"kafedra db","out":"Yaroqsiz","nom":"bo‘sh joy"}]</script>
+  <script type="text/plain" class="yechim">
+nom = input()
+ruxsat = "abcdefghijklmnopqrstuvwxyz0123456789_"
+if 3 <= len(nom) <= 64 and nom[0] in "abcdefghijklmnopqrstuvwxyz" and all(ch in ruxsat for ch in nom):
+    print("Yaroqli")
+else:
+    print("Yaroqsiz")
+  </script></div>
+
+  <div class="w-py" data-title="9. Parol kuchini baholash" data-desc="Parol kiritiladi. Mezonlar: uzunligi kamida 12; kichik harf bor; katta harf bor; raqam bor; harf va raqamdan boshqa belgi bor. 5 mezonning hammasi bajarilsa — «Kuchli», kamida 3 tasi — «O‘rtacha», aks holda — «Kuchsiz»." data-stdin="Andijon2026!Wp">
+  <script type="text/plain" class="kod">
+parol = input()
+ball = 0
+# har bir mezon uchun ballni oshiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Andijon2026!Wp","out":"Kuchli"},{"in":"admin","out":"Kuchsiz"},{"in":"12345678","out":"Kuchsiz"},{"in":"kafedra2026","out":"Kuchsiz","nom":"11 belgi: kichik + raqam"},{"in":"Kafedra2026","out":"O‘rtacha","nom":"katta+kichik+raqam"},{"in":"kafedra_sayti_2026","out":"O‘rtacha","nom":"uzun + raqam + _"}]</script>
+  <script type="text/plain" class="yechim">
+parol = input()
+ball = 0
+if len(parol) >= 12:
+    ball += 1
+if any(c.islower() for c in parol):
+    ball += 1
+if any(c.isupper() for c in parol):
+    ball += 1
+if any(c.isdigit() for c in parol):
+    ball += 1
+if any(not c.isalnum() for c in parol):
+    ball += 1
+if ball == 5:
+    print("Kuchli")
+elif ball >= 3:
+    print("O‘rtacha")
+else:
+    print("Kuchsiz")
+  </script></div>
+
+  <div class="w-sql" data-title="10. O‘rnatishdan keyin: sayt sozlamalari" data-desc="O‘rnatuvchi <code>kf_options</code> jadvaliga sayt sozlamalarini yozdi. <code>siteurl</code>, <code>home</code> va <code>blogname</code> qiymatlarini option_name bo‘yicha alifbo tartibida chiqaring (ustunlar: option_name, option_value). Diqqat: prefiks — kf_!">
+  <script type="text/plain" class="baza">
+CREATE TABLE kf_options (option_id INTEGER PRIMARY KEY, option_name TEXT, option_value TEXT, autoload TEXT);
+INSERT INTO kf_options VALUES (1,'siteurl','http://localhost:8080/kafedra','yes'),(2,'home','http://localhost:8080/kafedra','yes'),(3,'blogname','Kompyuter injiniringi kafedrasi','yes'),(4,'blogdescription','','yes'),(5,'users_can_register','0','yes'),(6,'admin_email','talaba@kafedra.test','yes'),(7,'blog_public','0','yes'),(8,'WPLANG','uz_UZ','yes'),(9,'db_version','57155','yes');
+CREATE TABLE kf_users (ID INTEGER PRIMARY KEY, user_login TEXT, user_email TEXT, display_name TEXT, user_registered TEXT);
+INSERT INTO kf_users VALUES (1,'aziz_t','talaba@kafedra.test','aziz_t','2026-09-15 08:12:40');
+CREATE TABLE kf_usermeta (umeta_id INTEGER PRIMARY KEY, user_id INTEGER, meta_key TEXT, meta_value TEXT);
+INSERT INTO kf_usermeta VALUES (1,1,'kf_capabilities','a:1:{s:13:"administrator";b:1;}'),(2,1,'kf_user_level','10'),(3,1,'nickname','aziz_t');
+  </script>
+  <script type="text/plain" class="kod">
+SELECT option_name, option_value FROM wp_options;
+  </script>
+  <script type="text/plain" class="yechim">
+SELECT option_name, option_value
+FROM kf_options
+WHERE option_name IN ('siteurl', 'home', 'blogname')
+ORDER BY option_name;
+  </script></div>
+
+  <div class="w-sql" data-title="11. Administrator kim?" data-desc="Administrator rolidagi foydalanuvchining login (user_login) va emailini (user_email) chiqaring. Rol <code>kf_usermeta</code> jadvalida <code>meta_key = 'kf_capabilities'</code> qatorida, qiymat ichida «administrator» so‘zi bor. Maslahat: <code>LIKE '%administrator%'</code>.">
+  <script type="text/plain" class="baza">
+CREATE TABLE kf_users (ID INTEGER PRIMARY KEY, user_login TEXT, user_email TEXT, display_name TEXT, user_registered TEXT);
+INSERT INTO kf_users VALUES (1,'aziz_t','talaba@kafedra.test','aziz_t','2026-09-15 08:12:40'),(2,'malika','malika@kafedra.test','Malika','2026-09-16 10:00:00');
+CREATE TABLE kf_usermeta (umeta_id INTEGER PRIMARY KEY, user_id INTEGER, meta_key TEXT, meta_value TEXT);
+INSERT INTO kf_usermeta VALUES (1,1,'kf_capabilities','a:1:{s:13:"administrator";b:1;}'),(2,1,'kf_user_level','10'),(3,2,'kf_capabilities','a:1:{s:6:"author";b:1;}'),(4,2,'kf_user_level','2');
+  </script>
+  <script type="text/plain" class="kod">
+SELECT u.user_login, u.user_email
+FROM kf_users AS u;
+  </script>
+  <script type="text/plain" class="yechim">
+SELECT u.user_login, u.user_email
+FROM kf_users AS u
+JOIN kf_usermeta AS m ON m.user_id = u.ID
+WHERE m.meta_key = 'kf_capabilities' AND m.meta_value LIKE '%administrator%';
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Belgi (simptom)</th><th>Sababi</th><th>Yechimi</th></tr></thead><tbody>
+    <tr><td>Apache qizil, jurnalda «Port 80 in use»</td><td>80-portni boshqa dastur (IIS, boshqa server) band qilgan</td><td>httpd.conf da <code>Listen 8080</code> yoki band qilgan xizmatni to‘xtatish</td></tr>
+    <tr><td>MySQL ishga tushib, darhol to‘xtaydi</td><td>3306 band (boshqa MySQL o‘rnatilgan) yoki baza fayllari shikastlangan</td><td>Boshqa MySQL xizmatini to‘xtatish yoki <code>my.ini</code> da portni o‘zgartirish; jurnal (Logs) ni o‘qish</td></tr>
+    <tr><td>«Error establishing a database connection»</td><td>wp-config.php da login/parol/xost noto‘g‘ri yoki MySQL o‘chiq</td><td>XAMPP: root, parol bo‘sh, localhost; MySQL yashilmi?</td></tr>
+    <tr><td>Saytda «???» yoki buzilgan harflar</td><td>Baza latin1 kodirovkada yaratilgan</td><td>Bazani utf8mb4_unicode_ci bilan qayta yaratish</td></tr>
+    <tr><td>Brauzer <code>.php</code> faylni yuklab oladi yoki kodni matn qilib ko‘rsatadi</td><td>Fayl <code>file:///C:/…</code> orqali ochilgan — PHP ishlamayapti</td><td>Faqat <code>http://localhost/…</code> orqali oching</td></tr>
+    <tr><td>Fayllar <code>htdocs\kafedra\wordpress\</code> ichida qolgan</td><td>Arxiv ichidagi papka ikki marta ichma-ich ko‘chirilgan</td><td>WordPress fayllari to‘g‘ridan-to‘g‘ri <code>htdocs\kafedra\</code> ichida bo‘lsin</td></tr>
+    <tr><td>Login «admin» va parol «12345»</td><td>Odat bo‘yicha</td><td>Mahalliy saytda ham yaxshi odatni shakllantiring: noyob login, kuchli parol</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: wp-config.php generatori</h3>
+    <p>Hostingda o‘rnatuvchi ustasi ishlamasa, <code>wp-config-sample.php</code> ni nusxalab, qo‘lda to‘ldirish kerak bo‘ladi. Kichik vosita yozing: baza nomi, foydalanuvchi, parol (bo‘sh bo‘lishi mumkin), xost va jadval prefiksi kiritiladi (har biri alohida qatorda). Avval prefiksni tekshiring: u faqat <b>kichik lotin harflari, raqamlar va «_»</b> dan iborat bo‘lib, <b>«_» bilan tugashi</b> shart; aks holda faqat <code>Xato: prefiks noto‘g‘ri</code> chiqaring. To‘g‘ri bo‘lsa — aynan quyidagi 6 qatorni chiqaring: <span class="xp">+60 XP</span></p>
+<pre class="code"><span class="code-cap">kutilgan natija (namuna)</span>define( 'DB_NAME', 'kafedra_db' );
+define( 'DB_USER', 'root' );
+define( 'DB_PASSWORD', '' );
+define( 'DB_HOST', 'localhost' );
+define( 'DB_CHARSET', 'utf8mb4' );
+$table_prefix = 'kf_';</pre>
+    <div class="w-py" data-title="wp-config generatori" data-stdin="kafedra_db\nroot\n\nlocalhost\nkf_" data-rows="14">
+    <script type="text/plain" class="kod">
+nom = input()
+user = input()
+parol = input()
+xost = input()
+prefiks = input()
+# prefiksni tekshiring, so'ng 6 qatorni chiqaring
+    </script>
+    <script type="application/json" class="testlar">[{"in":"kafedra_db\nroot\n\nlocalhost\nkf_","out":"define( 'DB_NAME', 'kafedra_db' );\ndefine( 'DB_USER', 'root' );\ndefine( 'DB_PASSWORD', '' );\ndefine( 'DB_HOST', 'localhost' );\ndefine( 'DB_CHARSET', 'utf8mb4' );\n$table_prefix = 'kf_';","nom":"XAMPP (parol bo‘sh)"},{"in":"dokon_db\nshop_user\nS3cr3t!Pass\nlocalhost:3307\nshop2026_","out":"define( 'DB_NAME', 'dokon_db' );\ndefine( 'DB_USER', 'shop_user' );\ndefine( 'DB_PASSWORD', 'S3cr3t!Pass' );\ndefine( 'DB_HOST', 'localhost:3307' );\ndefine( 'DB_CHARSET', 'utf8mb4' );\n$table_prefix = 'shop2026_';","nom":"hosting, boshqa port"},{"in":"kafedra_db\nroot\n\nlocalhost\nkf","out":"Xato: prefiks noto‘g‘ri","nom":"«_» bilan tugamaydi"},{"in":"kafedra_db\nroot\n\nlocalhost\nKF_","out":"Xato: prefiks noto‘g‘ri","nom":"katta harflar"},{"in":"kafedra_db\nroot\n\nlocalhost\nkf-2_","out":"Xato: prefiks noto‘g‘ri","nom":"chiziqcha"}]</script>
+    <script type="text/plain" class="yechim">
+nom = input()
+user = input()
+parol = input()
+xost = input()
+prefiks = input()
+ruxsat = "abcdefghijklmnopqrstuvwxyz0123456789_"
+if prefiks == "" or not prefiks.endswith("_") or not all(c in ruxsat for c in prefiks):
+    print("Xato: prefiks noto‘g‘ri")
+else:
+    print(f"define( 'DB_NAME', '{nom}' );")
+    print(f"define( 'DB_USER', '{user}' );")
+    print(f"define( 'DB_PASSWORD', '{parol}' );")
+    print(f"define( 'DB_HOST', '{xost}' );")
+    print("define( 'DB_CHARSET', 'utf8mb4' );")
+    print(f"$table_prefix = '{prefiks}';")
+    </script></div>
+    <p><b>Haqiqiy hayotda:</b> generator yaratgan qatorlarni <code>wp-config-sample.php</code> nusxasiga qo‘ying, faylni <code>wp-config.php</code> deb saqlang va xavfsizlik kalitlarini <code>api.wordpress.org/secret-key/1.1/salt/</code> manzilidan olgan yangi qiymatlar bilan almashtiring.</p>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"XAMPP’dagi saytlar qaysi papkada joylashadi?","o":["C:\\xampp\\htdocs","C:\\xampp\\mysql\\data","C:\\Program Files\\Apache","C:\\Windows\\System32"],"a":0,"e":"htdocs — veb-serverning ildiz papkasi."},
+   {"q":"Apache 8080-portda ishlayapti. Sayt qaysi manzilda ochiladi?","o":["http://localhost:8080/kafedra/","http://localhost/kafedra/","http://kafedra:8080/","file:///C:/xampp/htdocs/kafedra"],"a":0,"e":"80 bo‘lmagan port URL’da yozilishi shart."},
+   {"q":"WordPress uchun baza yaratishda qaysi kodirovka to‘g‘ri?","o":["utf8mb4_unicode_ci","latin1_swedish_ci","ascii_general_ci","cp1251_general_ci"],"a":0,"e":"utf8mb4 — to‘liq Unicode."},
+   {"q":"«Can’t select database» xabari nimani bildiradi?","o":["Serverga ulandi, lekin bunday nomli baza yo‘q","Login yoki parol noto‘g‘ri","Apache o‘chiq","PHP o‘rnatilmagan"],"a":0,"e":"Ulanish bor, baza topilmadi."},
+   {"q":"Jadval prefiksini nima uchun o‘zgartiramiz?","o":["Bir bazada bir nechta sayt va avtomatik hujumlarni qiyinlashtirish uchun","Sayt tezroq ishlashi uchun","Rasmlar sifatini oshirish uchun","PHP versiyasini tanlash uchun"],"a":0,"e":"Standart wp_ prefiksini biluvchi avtomatik skriptlar uchun kichik to‘siq."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Mahalliy server nima va u nima uchun kerak?</summary><p>O‘z kompyuteringizda ishlaydigan veb-server muhiti (Apache, PHP, MySQL). Saytni internetga chiqarishdan oldin xavfsiz va bepul ishlab chiqish va sinash uchun.</p></details>
+    <details class="qa"><summary>XAMPP nomidagi harflar nimani anglatadi?</summary><p>X — kross-platforma, A — Apache, M — MariaDB (MySQL), P — PHP, P — Perl.</p></details>
+    <details class="qa"><summary>WordPress’ni XAMPP’ga o‘rnatish bosqichlarini sanang.</summary><p>XAMPP o‘rnatish → Apache va MySQL’ni ishga tushirish → phpMyAdmin’da utf8mb4 baza yaratish → WordPress fayllarini htdocs/papka ga joylash → localhost/papka → wp-config ma’lumotlari → sayt nomi, admin, parol, email → kirish.</p></details>
+    <details class="qa"><summary>Apache ishga tushmasa, nimalarni tekshirasiz?</summary><p>Jurnaldagi xabarni: port band bo‘lsa — httpd.conf da Listen ni o‘zgartirish yoki band qilgan xizmatni to‘xtatish; administrator huquqi; antivirus yoki firewall blokirovkasi.</p></details>
+    <details class="qa"><summary>wp-config.php dagi asosiy konstantalarni va ularning vazifasini ayting.</summary><p>DB_NAME — baza nomi, DB_USER — foydalanuvchi, DB_PASSWORD — parol, DB_HOST — server manzili (port bilan bo‘lishi mumkin), DB_CHARSET — kodirovka, $table_prefix — jadval prefiksi, AUTH_KEY va boshqalar — xavfsizlik kalitlari, WP_DEBUG — xatolarni ko‘rsatish.</p></details>
+    <details class="qa"><summary>«Error establishing a database connection» va «Can’t select database» xatolarini farqlang.</summary><p>Birinchisi — serverga umuman ulanib bo‘lmadi (login, parol, xost yoki MySQL o‘chiq). Ikkinchisi — ulanish bor, lekin ko‘rsatilgan nomli baza yo‘q.</p></details>
+    <details class="qa"><summary>Nima uchun «admin» loginini ishlatmaslik kerak?</summary><p>Parol tanlash (brute force) hujumlari aynan shu loginni sinaydi; noyob login hujumchining ishini ikki barobar qiyinlashtiradi.</p></details>
+    <details class="qa"><summary>XAMPP va LocalWP ning farqi nimada?</summary><p>XAMPP — universal AMP to‘plam, hamma qadam qo‘lda; LocalWP — faqat WordPress uchun, baza, wp-config va domenni avtomatik yaratadi, PHP versiyasini almashtirish va SSL qulay.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Bulutli platformalarda CMS joylashtirish (AWS, Azure, Google Cloud)»</b> (6 soat). Mahalliy o‘rnatishni o‘rgandingiz — endi xuddi shu jarayon bulutda qanday bajarilishini tahlil qilasiz.</p>
+  <ol class="num-list">
+    <li>Variantingizdagi platformada WordPress’ni joylashtirish usulini rasmiy hujjatlar asosida o‘rganing: qanday xizmat ishlatiladi, server, baza va fayllar qayerda turadi.</li>
+    <li>Mahalliy (XAMPP) va bulutli o‘rnatish qadamlarini yonma-yon jadvalda taqqoslang: kim nimani sozlaydi, qaysi qadam avtomatlashtirilgan.</li>
+    <li>Taxminiy oylik xarajat, xavfsizlik (SSL, firewall) va zaxira imkoniyatlarini yozing. Imkon bo‘lsa (bepul sinov davri bilan) amalda sinab, ekran rasmlarini qo‘shing.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq: platforma"><script type="application/json">
+  ["AWS Lightsail: tayyor WordPress shabloni (blueprint) bilan sayt ochish.","AWS EC2 + Amazon RDS (MySQL): server va bazani alohida joylashtirish.","Microsoft Azure: WordPress on App Service xizmati.","Microsoft Azure: virtual mashina (VM) da LAMP + WordPress.","Google Cloud: Marketplace’dagi tayyor WordPress yechimi (Compute Engine).","Google Cloud: Cloud Run + Cloud SQL bilan konteynerli WordPress (konsepsiya).","Docker: rasmiy wordpress va mysql obrazlari bilan docker-compose orqali joylashtirish.","DigitalOcean (yoki shunga o‘xshash VPS): bir bosishli WordPress ilovasi.","Oddiy shared hosting (cPanel + Softaculous) bilan bulutli VPS ni taqqoslash.","LocalWP’dan bulutli hostingga saytni ko‘chirish rejasi (eksport/import).","Bulutda statik nusxa: WordPress + statik eksport plagini + Netlify/GitHub Pages (konsepsiya).","AWS, Azure va Google Cloud’da WordPress joylashtirishning qiyosiy jadvali (narx, qulaylik, masshtab)."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Joylashtirish bosqichlari to‘g‘ri va rasmiy manbalarga asoslangan</td><td>2</td></tr>
+    <tr><td>Mahalliy va bulutli o‘rnatish taqqoslash jadvali</td><td>1</td></tr>
+    <tr><td>Xarajat, xavfsizlik va zaxira tahlili</td><td>1</td></tr>
+    <tr><td>Amaliy sinov ekran rasmlari yoki batafsil sxema; xulosa</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>AMP to‘plami</b>WordPress = PHP + MySQL/MariaDB + veb-server (Apache/Nginx).</div>
+    <div><b>XAMPP</b>Apache va MySQL — Start; saytlar htdocs da; phpMyAdmin — bazalar uchun.</div>
+    <div><b>Port</b>80 band bo‘lsa — Listen 8080 va URL’da :8080.</div>
+    <div><b>Baza</b>utf8mb4_unicode_ci; XAMPP’da root, parol bo‘sh (faqat mahalliy!).</div>
+    <div><b>wp-config.php</b>DB_NAME, DB_USER, DB_PASSWORD, DB_HOST, $table_prefix, kalitlar.</div>
+    <div><b>Xatolar</b>Ulanish xatosi ≠ baza topilmadi ≠ Apache o‘chiq — xabarni o‘qing.</div>
+    <div><b>Xavfsizlik odati</b>Noyob login, kuchli parol, standart bo‘lmagan prefiks.</div>
+    <div><b>LocalWP</b>Bir necha bosishda alohida WordPress sayt — kundalik ish uchun qulay.</div>
+  </div>
+</section>

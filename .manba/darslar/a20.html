@@ -1,0 +1,545 @@
+<!--meta
+{
+  "lead": "Universitet saytini abituriyent o‘zbek tilida, Qozog‘istondan kelgan talaba rus tilida, xorijiy hamkor esa ingliz tilida o‘qiydi. Uchta alohida sayt yasash — uch barobar ish. Bu laboratoriya ishida bitta WordPress’ni <b>ko‘p tilli</b> qilasiz: Polylang (bepul) va WPML (pullik) bilan tillar qo‘shish, URL tuzilmasi, postlar va menyular tarjimasi, satr tarjimalari, til almashtirgich hamda SEO uchun hreflang. Avval simulyatorda, keyin LocalWP’da.",
+  "goals": [
+    "Polylang va WPML’ning imkoniyatlari, narxi va ma’lumotlarni saqlash usulini qiyoslay olasiz",
+    "saytga tillar qo‘shib, asosiy tilni va URL tuzilmasini (katalog, parametr, subdomen) to‘g‘ri tanlay olasiz",
+    "post, sahifa, kategoriya va menyularning tarjimalarini yaratib, ularni bir-biriga bog‘lay olasiz",
+    "sayt nomi, shior va vidjet matnlarini satr tarjimalari orqali, mavzu matnlarini esa .po/.mo fayllar orqali tarjima qila olasiz",
+    "til almashtirgich, brauzer tilini aniqlash va hreflang havolalari mantiqini dasturlay olasiz",
+    "tarjima holatini SQL va Python yordamida tahlil qilib, yetishmayotgan tarjimalarni topa olasiz"
+  ],
+  "z": "Bir sayt — uch til",
+  "pyto": "Ko‘p tilli sayt — bu «avtotarjimon tugmasi» emas. Har bir til — alohida post, ular esa bir <b>tarjima guruhi</b>ga bog‘langan. Shu g‘oyani tushunsangiz, Polylang ham, WPML ham oson."
+}
+-->
+<div class="hook"><b class="q">Nega ruscha sahifadan til almashtirgichni bossangiz, o‘zbekcha bosh sahifaga tushib qolasiz?</b><p>Talaba «Приём-2027» sahifasini o‘qib, o‘zbekchaga o‘tmoqchi bo‘ldi — lekin sayt uni bosh sahifaga uloqtirdi. Sabab: muharrir o‘zbekcha «Qabul-2027» postini alohida yozgan, lekin uni ruscha post bilan <b>tarjima sifatida bog‘lamagan</b>. Ko‘p tilli saytdagi xatolarning aksariyati shu kabi «bog‘lanmagan» narsalardan kelib chiqadi. Bugun hammasini to‘g‘ri bog‘lashni o‘rganamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lug‘at">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Lokal (locale)","d":"Til va hudud kodi: <code>uz_UZ</code> (O‘zbekcha), <code>ru_RU</code>, <code>en_US</code>. WordPress interfeysi va tarjima fayllari shu kod bo‘yicha tanlanadi."},
+   {"t":"Tarjima guruhi","d":"Bir xil kontentning turli tillardagi nusxalari bog‘langan to‘plam. Polylang’da — <code>post_translations</code> taksonomiyasi, WPML’da — <code>trid</code> raqami."},
+   {"t":"Asosiy til (default)","d":"Sayt sukut bo‘yicha ochiladigan til. Odatda uning URL’ida til kodi yashiriladi: <code>/qabul-2027/</code>."},
+   {"t":"Til almashtirgich","d":"Joriy sahifaning boshqa tillardagi tarjimalariga havolalar (menyu, vidjet yoki <code>pll_the_languages()</code>)."},
+   {"t":"Satr tarjimasi (string translation)","d":"Post bo‘lmagan matnlar tarjimasi: sayt nomi, shior, vidjet sarlavhalari, plagin matnlari."},
+   {"t":".po / .mo","d":"Mavzu va plagin interfeys matnlari uchun tarjima fayllari: .po — tahrirlanadigan matn, .mo — WordPress o‘qiydigan kompilyatsiya qilingan fayl."},
+   {"t":"hreflang","d":"<code>&lt;link rel=\"alternate\" hreflang=\"ru\" href=\"…\"&gt;</code> — qidiruv tizimiga sahifaning boshqa tillardagi versiyalarini ko‘rsatuvchi teg."},
+   {"t":"Accept-Language","d":"Brauzer yuboradigan sarlavha: foydalanuvchi afzal ko‘rgan tillar ustuvorlik (q) bilan, masalan <code>ru-RU,ru;q=0.9,en;q=0.8</code>."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Laboratoriya ishi haqida" data-sub="Kirish">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Ishning maqsadi</h4><p>WordPress saytini ko‘p tilli qilish: tillarni qo‘shish va URL tuzilmasini tanlash, kontent (post, sahifa, taksonomiya, menyu) va interfeys matnlarini tarjima qilish, til almashtirgich va hreflang orqali foydalanuvchi hamda qidiruv tizimlari uchun to‘g‘ri navigatsiyani ta’minlash.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Jihozlar va dasturlar</h4><p><b>LocalWP</b> yoki XAMPP; WordPress 6.x; <b>Polylang</b> (bepul, wordpress.org katalogida) — asosiy; WPML (pullik) — tanishuv uchun hujjatlar va demo; ixtiyoriy — <b>Loco Translate</b> (mavzu .po fayllari uchun); brauzer va DevTools. Simulyator va mashqlar uchun hech narsa o‘rnatish shart emas.</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>Nazariy eslatmani o‘qing; Polylang simulyatorida 6 ta missiyani bajaring.</li>
+    <li>Namunaviy topshiriqni LocalWP’da bajaring: Polylang → tillar → URL → tarjimalar → menyu va til almashtirgich → satrlar.</li>
+    <li>Sinov ishlarida natijani bashorat qiling; 7 ta mustaqil topshiriqni bajaring.</li>
+    <li>Boss level’dagi «Tarjima auditi»ni yeching va o‘z saytingizga qo‘llang.</li>
+    <li>Hisobotni tayyorlang.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul: fan, laboratoriya ishi raqami va mavzusi, F.I.Sh., guruh</li>
+    <li data-pts="2">Polylang sozlamalari: tillar ro‘yxati, URL rejimi, asosiy til; tanlov asoslanishi</li>
+    <li data-pts="2">Kamida 3 ta post/sahifa va 1 ta kategoriya uch tilda, bog‘langan holda (postlar ro‘yxatidagi bayroq/til ustunlari ekran rasmi)</li>
+    <li data-pts="2">Har til uchun alohida menyu va til almashtirgich; satr tarjimalari (sayt nomi, shior)</li>
+    <li data-pts="3">Sahifa kodidagi hreflang teglari, mustaqil topshiriqlar va boss level natijalari, Polylang va WPML qiyosiy jadvali</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="table-wrap"><div class="cap">20.1-jadval. Polylang va WPML</div>
+  <table><thead><tr><th>Mezon</th><th>Polylang</th><th>WPML</th></tr></thead><tbody>
+    <tr><td>Narx</td><td>Bepul (kengaytirilgan Polylang Pro — pullik)</td><td>Pullik (yillik litsenziya)</td></tr>
+    <tr><td>Tarjimalarni saqlash</td><td>WordPress taksonomiyalari: <code>language</code>, <code>post_translations</code>, <code>term_translations</code></td><td>Alohida jadvallar: <code>icl_translations</code> (<code>trid</code>, <code>language_code</code>, <code>source_language_code</code>) va boshqalar</td></tr>
+    <tr><td>URL rejimlari</td><td>Kontentdan (?lang=), katalog (/ru/), subdomen, alohida domenlar</td><td>Katalog, subdomen yoki domen, parametr (?lang=)</td></tr>
+    <tr><td>Satr tarjimasi</td><td>«Tillar → Satr tarjimalari»</td><td>WPML String Translation moduli</td></tr>
+    <tr><td>Tarjimonlar jamoasi, avtomatik tarjima</td><td>Pro / qo‘shimcha xizmatlar orqali</td><td>Tarjima boshqaruvi, avtomatik tarjima (kreditlar bilan)</td></tr>
+    <tr><td>WooCommerce</td><td>Qo‘shimcha plagin bilan</td><td>WooCommerce Multilingual orqali</td></tr>
+  </tbody></table></div>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">Kontent tarjimasi</h4><p>Har bir til — <b>alohida post</b> (o‘z sarlavhasi, matni, slug’i). Plagin ularni guruhga bog‘laydi va til almashtirgich shu guruhdan foydalanadi. Kategoriya va teglar ham tilma-til tarjima qilinadi.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">Interfeys tarjimasi</h4><p>Mavzu/plagin matnlari (<code>__( 'Read more', 'mavzu' )</code>) — .po/.mo fayllar orqali (Loco Translate yoki Poedit). Sayt nomi, shior, vidjet sarlavhalari — satr tarjimalari orqali.</p></div>
+  </div>
+  <pre class="code"><span class="code-cap">PHP: Polylang funksiyalari (mavzu yoki plaginda)</span><span class="tc">// 1) O‘z satringizni ro‘yxatdan o‘tkazish — «Satr tarjimalari»da paydo bo‘ladi</span>
+<span class="tb">add_action</span>( <span class="ts">'init'</span>, <span class="tk">function</span> () {
+    <span class="tk">if</span> ( <span class="tb">function_exists</span>( <span class="ts">'pll_register_string'</span> ) ) {
+        <span class="tb">pll_register_string</span>( <span class="ts">'footer-manzil'</span>, <span class="ts">'Andijon sh., Universitet ko‘chasi, 129'</span>, <span class="ts">'ADU mavzusi'</span> );
+    }
+} );
+
+<span class="tc">// 2) Shablonda chiqarish: joriy tildagi tarjimasi</span>
+<span class="tk">echo</span> <span class="tb">esc_html</span>( <span class="tb">pll__</span>( <span class="ts">'Andijon sh., Universitet ko‘chasi, 129'</span> ) );
+
+<span class="tc">// 3) Joriy til va til almashtirgich</span>
+$til = <span class="tb">pll_current_language</span>();                 <span class="tc">// 'uz', 'ru' yoki 'en'</span>
+<span class="tb">pll_the_languages</span>( <span class="tb">array</span>( <span class="ts">'show_names'</span> =&gt; <span class="tn">1</span>, <span class="ts">'hide_if_no_translation'</span> =&gt; <span class="tn">1</span> ) );</pre>
+
+  <h3>Simulyator: Polylang boshqaruv paneli</h3>
+  <p>«Tillar» menyusidagi asosiy ishlarni bajaring va «Ko‘rinish» yorlig‘ida saytni turli tillarda tekshiring: URL, til almashtirgich, sarlavha va hreflang teglari. Missiyalar avtomatik baholanadi.</p>
+  <div class="card" id="a20-pl">
+    <style>
+      #a20-pl .a20-tabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:2px solid var(--line);margin-bottom:10px}
+      #a20-pl .a20-tabs button{border:0;background:none;padding:8px 12px;font:600 .88rem var(--f-body);color:var(--text-2);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
+      #a20-pl .a20-tabs button.on{color:var(--accent);border-bottom-color:var(--accent)}
+      #a20-pl .a20-p{display:none}#a20-pl .a20-p.on{display:block}
+      #a20-pl select,#a20-pl input[type=text]{box-sizing:border-box;padding:6px 8px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);font:.86rem var(--f-mono)}
+      #a20-pl .a20-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:7px 10px;border-radius:10px;background:var(--surface-2);margin:6px 0;font-size:.87rem}
+      #a20-pl .a20-row b{min-width:120px}
+      #a20-pl .a20-tag{display:inline-block;padding:1px 8px;border-radius:999px;font:700 .75rem var(--f-mono);background:#E0E7FF;color:#3730A3}
+      #a20-pl .a20-tag.no{background:#FEE2E2;color:#991B1B}
+      #a20-pl .a20-msg{font-size:.84rem;min-height:1.2em;margin-top:6px}
+      #a20-pl label{font-size:.86rem;display:inline-flex;gap:6px;align-items:center;margin-right:12px}
+      #a20-pl .a20-site{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;color:#141A2E;margin-top:8px}
+      #a20-pl .a20-bar{background:#F1F5F9;padding:6px 10px;font:.78rem var(--f-mono);color:#475569;word-break:break-all}
+      #a20-pl .a20-hd{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;background:#3858E9;color:#fff;flex-wrap:wrap}
+      #a20-pl .a20-hd a{color:#fff;margin-left:8px;font-size:.85rem;text-decoration:underline;cursor:pointer}
+      #a20-pl .a20-hd a.cur{font-weight:700;text-decoration:none;border-bottom:2px solid #fff}
+      #a20-pl .a20-body{padding:12px 14px}
+      #a20-pl .a20-head{margin-top:8px;background:var(--code-bg);color:#93C5FD;border-radius:10px;padding:8px 10px;font:.76rem/1.5 var(--f-mono);white-space:pre-wrap;word-break:break-all}
+      #a20-pl .a20-ms{list-style:none;padding:0;margin:12px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+      @media (max-width:640px){#a20-pl .a20-ms{grid-template-columns:1fr}}
+      #a20-pl .a20-ms li{padding:6px 10px;border-radius:10px;background:var(--surface-2);font-size:.85rem;border:1px solid transparent}
+      #a20-pl .a20-ms li.ok{border-color:var(--ok);background:rgba(16,185,129,.1)}
+    </style>
+    <h4 style="margin-top:0">:ik-globus: Tillar (Polylang) — adu.uz</h4>
+    <div class="a20-tabs"><button type="button" class="on" data-t="lang">Tillar</button><button type="button" data-t="set">Sozlamalar</button><button type="button" data-t="post">Postlar</button><button type="button" data-t="str">Satr tarjimalari</button><button type="button" data-t="view">Ko‘rinish</button></div>
+    <div class="a20-p on" data-p="lang">
+      <select class="a20-ls"><option value="uz">O‘zbekcha — uz_UZ</option><option value="ru">Русский — ru_RU</option><option value="en">English — en_US</option><option value="kk">Қазақ тілі — kk</option></select>
+      <button class="btn sm primary a20-ladd" type="button">Yangi til qo‘shish</button>
+      <div class="a20-langs"></div><div class="a20-msg a20-lm"></div>
+    </div>
+    <div class="a20-p" data-p="set">
+      <p style="margin:0 0 6px"><b>URL o‘zgartirishlari</b></p>
+      <label><input type="radio" name="a20-url" value="param" checked> Kontentdan (?lang=ru)</label>
+      <label><input type="radio" name="a20-url" value="dir"> Katalog nomi (/ru/)</label>
+      <label><input type="radio" name="a20-url" value="sub"> Subdomen (ru.adu.uz)</label>
+      <p style="margin:8px 0 0"><label><input type="checkbox" class="a20-hide"> Asosiy til uchun URL’dagi til ma’lumotini yashirish</label></p>
+      <p style="margin:6px 0 0"><label><input type="checkbox" class="a20-hm"> Til almashtirgich: tarjimasi yo‘q tillarni yashirish</label></p>
+      <div class="a20-msg a20-sm"></div>
+    </div>
+    <div class="a20-p" data-p="post"><div class="a20-posts"></div><div class="a20-msg a20-pm"></div></div>
+    <div class="a20-p" data-p="str"><div class="a20-strs"></div></div>
+    <div class="a20-p" data-p="view">
+      <label>Sahifa: <select class="a20-vp"><option value="1">Qabul-2027</option><option value="2">Kafedralar</option></select></label>
+      <label>Til: <select class="a20-vl"></select></label>
+      <div class="a20-site"><div class="a20-bar"></div><div class="a20-hd"></div><div class="a20-body"></div></div>
+      <div class="a20-head"></div>
+    </div>
+    <ol class="a20-ms">
+      <li data-m="1">1. uz (asosiy), ru, en tillarini qo‘shing</li>
+      <li data-m="2">2. URL: katalog rejimi, asosiy til yashirilgan</li>
+      <li data-m="3">3. «Qabul-2027» ga ru va en tarjimalarini bog‘lang</li>
+      <li data-m="4">4. Sayt nomini ru va en ga tarjima qiling</li>
+      <li data-m="5">5. Tarjimasiz tilni almashtirgichda yashiring va tekshiring</li>
+      <li data-m="6">6. Sahifa kodida 3 ta hreflang havolasini ko‘ring</li>
+    </ol>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a20-pl'); if(!w) return;
+    var q=function(s){return w.querySelector(s);}, done={};
+    var ALL={uz:{nom:'O‘zbekcha',loc:'uz_UZ'},ru:{nom:'Русский',loc:'ru_RU'},en:{nom:'English',loc:'en_US'},kk:{nom:'Қазақ тілі',loc:'kk'}};
+    var L=[], def=null;
+    var P={1:{uz:{t:'Qabul-2027: yangi yo‘nalishlar',s:'qabul-2027'}},2:{uz:{t:'Kafedralar',s:'kafedralar'}}};
+    var S={blogname:{uz:'ADU yangiliklari'},tagline:{uz:'Andijon davlat universiteti'}};
+    var TR={'а':'a','б':'b','в':'v','г':'g','д':'d','е':'e','ё':'yo','ж':'zh','з':'z','и':'i','й':'y','к':'k','л':'l','м':'m','н':'n','о':'o','п':'p','р':'r','с':'s','т':'t','у':'u','ф':'f','х':'kh','ц':'ts','ч':'ch','ш':'sh','щ':'shch','ъ':'','ы':'y','ь':'','э':'e','ю':'yu','я':'ya'};
+    function slug(t){ var r=''; t.toLowerCase().split('').forEach(function(c){ r+= (c in TR)?TR[c]:(/[a-z0-9]/.test(c)?c:'-'); }); return r.replace(/-+/g,'-').replace(/^-|-$/g,''); }
+    function ms(n){ if(done[n]) return; done[n]=1; var li=w.querySelector('.a20-ms li[data-m="'+n+'"]'); if(li){li.className='ok'; li.textContent=':ik-ok: '+li.textContent;} var c=Object.keys(done).length; if(window.KG&&window.KG.setScore) window.KG.setScore('a20-pl',c,6,'Polylang simulyatori'); if(c===6&&window.KG&&window.KG.toast) window.KG.toast(':ik-kubok: Sayt uch tilda gapiradi — 6/6!'); }
+    function mode(){ var r=w.querySelector('input[name="a20-url"]:checked'); return r?r.value:'param'; }
+    function url(code,s){ var hide=q('.a20-hide').checked&&code===def, m=mode(), base='https://adu.uz';
+      var tail=s?s+'/':''; if(m==='dir') return base+(hide?'':'/'+code)+'/'+tail; if(m==='sub') return 'https://'+(hide?'':code+'.')+'adu.uz/'+tail; return base+'/'+tail+(hide?'':'?lang='+code); }
+    w.querySelectorAll('.a20-tabs button').forEach(function(b){ b.addEventListener('click',function(){ w.querySelectorAll('.a20-tabs button').forEach(function(x){x.classList.toggle('on',x===b);}); w.querySelectorAll('.a20-p').forEach(function(p){p.classList.toggle('on',p.getAttribute('data-p')===b.getAttribute('data-t'));}); render(); }); });
+    function chk(){ if(def==='uz'&&L.indexOf('ru')>=0&&L.indexOf('en')>=0) ms(1); if(mode()==='dir'&&q('.a20-hide').checked&&def) ms(2); if(P[1].ru&&P[1].en) ms(3); if(S.blogname.ru&&S.blogname.en) ms(4); }
+    function render(){
+      var h=''; L.forEach(function(c){ h+='<div class="a20-row"><b>'+ALL[c].nom+'</b><span class="a20-tag">'+ALL[c].loc+'</span>'+(c===def?'<span class="a20-tag">asosiy til</span>':'<button class="btn sm" type="button" data-def="'+c+'">Asosiy qilish</button>')+'<button class="btn sm" type="button" data-del="'+c+'">O‘chirish</button></div>'; });
+      q('.a20-langs').innerHTML=h||'<p style="color:var(--muted);margin:6px 0">Hali til yo‘q. Birinchi qo‘shilgan til asosiy bo‘ladi.</p>';
+      var ph=''; Object.keys(P).forEach(function(id){ ph+='<div class="a20-row"><b>#'+id+' '+P[id][def||'uz'].t+'</b>'; L.forEach(function(c){ if(P[id][c]) ph+='<span class="a20-tag">'+c+' ✓ '+P[id][c].s+'</span>'; else if(c!=='uz') ph+='<button class="btn sm" type="button" data-tr="'+id+'|'+c+'">+ '+c+'</button>'; else ph+='<span class="a20-tag no">'+c+' ✗</span>'; }); ph+='</div>'; });
+      q('.a20-posts').innerHTML=L.length?ph:'<p style="color:var(--muted)">Avval tillarni qo‘shing.</p>';
+      var sh=''; Object.keys(S).forEach(function(k){ sh+='<div class="a20-row"><b>'+(k==='blogname'?'Sayt nomi':'Shior')+'</b><span>'+S[k].uz+'</span>'; L.forEach(function(c){ if(c!=='uz') sh+='<input type="text" data-s="'+k+'|'+c+'" value="'+(S[k][c]||'').replace(/"/g,'&quot;')+'" placeholder="'+c+'">'; }); sh+='</div>'; });
+      q('.a20-strs').innerHTML=sh;
+      var vl=q('.a20-vl'), cur=vl.value; vl.innerHTML=L.map(function(c){return '<option value="'+c+'">'+c+'</option>';}).join(''); if(L.indexOf(cur)>=0) vl.value=cur;
+      view(); chk();
+    }
+    function view(){
+      var code=q('.a20-vl').value, pid=q('.a20-vp').value; if(!code){ q('.a20-bar').textContent='Tillar qo‘shilmagan'; q('.a20-hd').innerHTML=''; q('.a20-body').textContent=''; q('.a20-head').textContent=''; return; }
+      var post=P[pid][code], hm=q('.a20-hm').checked;
+      q('.a20-bar').textContent=post?url(code,post.s):url(code,'')+'  (tarjima yo‘q — bosh sahifa)';
+      var nm=S.blogname[code]||S.blogname.uz, sw='';
+      L.forEach(function(c){ var t=P[pid][c]; if(!t&&hm) return; sw+='<a data-go="'+c+'"'+(c===code?' class="cur"':'')+' title="'+(t?url(c,t.s):'bosh sahifa: '+url(c,''))+'">'+ALL[c].nom+'</a>'; });
+      q('.a20-hd').innerHTML='<b>'+nm+'</b><span>'+sw+'</span>';
+      q('.a20-body').innerHTML=post?'<h3 style="margin:0 0 4px">'+post.t+'</h3><p style="margin:0;color:#64748B">&lt;html lang="'+ALL[code].loc.replace('_','-')+'"&gt;</p>':'<p style="margin:0">Bu sahifaning '+code+' tilidagi tarjimasi yo‘q.</p>';
+      var tags=[]; L.forEach(function(c){ if(P[pid][c]) tags.push('<link rel="alternate" hreflang="'+c+'" href="'+url(c,P[pid][c].s)+'">'); });
+      q('.a20-head').textContent='<head> …\n'+(post?tags.join('\n'):'(tarjima yo‘q sahifa)')+'\n… </head>';
+      if(post&&tags.length>=3) ms(6);
+      var missing=L.some(function(c){return !P[pid][c];}); if(hm&&missing&&post&&L.length>=3) ms(5);
+    }
+    q('.a20-ladd').addEventListener('click',function(){ var c=q('.a20-ls').value, m=q('.a20-lm'); if(L.indexOf(c)>=0){ m.style.color='var(--bad)'; m.textContent='Bu til allaqachon qo‘shilgan.'; return; } L.push(c); if(!def) def=c; m.style.color='var(--ok)'; m.textContent=ALL[c].nom+' qo‘shildi. WordPress shu til uchun tarjima paketini yuklaydi.'; render(); });
+    q('.a20-langs').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; if(b.dataset.def){ def=b.dataset.def; } if(b.dataset.del){ var c=b.dataset.del; L=L.filter(function(x){return x!==c;}); if(def===c) def=L[0]||null; } render(); });
+    q('.a20-posts').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b||!b.dataset.tr) return; var a=b.dataset.tr.split('|'), id=a[0], c=a[1];
+      var t=prompt(c+' tilidagi sarlavha:', c==='ru'?(id==='1'?'Приём-2027: новые направления':'Кафедры'):(id==='1'?'Admission 2027: new programmes':'Departments')); if(!t) return;
+      P[id][c]={t:t,s:slug(t)}; q('.a20-pm').style.color='var(--ok)'; q('.a20-pm').textContent='Yangi post yaratildi va #'+id+' tarjima guruhiga bog‘landi. Slug: '+slug(t); render(); });
+    q('.a20-strs').addEventListener('input',function(e){ var k=e.target.getAttribute('data-s'); if(!k) return; var a=k.split('|'); S[a[0]][a[1]]=e.target.value.trim(); chk(); });
+    q('.a20-strs').addEventListener('change',function(){ view(); });
+    w.querySelectorAll('input[name="a20-url"],.a20-hide,.a20-hm').forEach(function(e){ e.addEventListener('change',function(){ q('.a20-sm').textContent='Namuna: '+(def?url(def,'qabul-2027'):'—')+'   ·   '+(L.indexOf('ru')>=0?url('ru','priyom-2027'):''); render(); }); });
+    q('.a20-vl').addEventListener('change',view); q('.a20-vp').addEventListener('change',view);
+    q('.a20-hd').addEventListener('click',function(e){ var a=e.target.closest('a'); if(!a) return; q('.a20-vl').value=a.dataset.go; view(); });
+    render();
+  })();
+  </script>
+</section>
+
+<section class="sec" data-toc="Ko‘p tilli sayt" data-sub="20.1-mavzu">
+  <h2>Ko‘p tilli saytni sozlash (WPML yoki Polylang)</h2>
+  <p class="lead-p">Endi LocalWP’dagi universitet saytingizni uch tilli qilamiz. Asosiy vosita — bepul Polylang; WPML’dagi mos amallar har qadamda qisqacha ko‘rsatilgan.</p>
+
+  <h3>Namunaviy topshiriq 1. Tillar va URL</h3>
+  <ol class="steps">
+    <li><div class="st-title">Zaxira nusxa</div><p>Ko‘p tilli plagin bazaga ko‘p yozuv qo‘shadi. Boshlashdan oldin LocalWP’da saytni «Export» qiling yoki Duplicator bilan nusxa oling.</p></li>
+    <li><div class="st-title">Polylang’ni o‘rnating</div><p><b>Plaginlar → Yangi qo‘shish</b> → «Polylang» → O‘rnatish → Faollashtirish. Sozlash ustasi ochiladi (uni o‘tkazib yuborib, qo‘lda ham sozlash mumkin).</p></li>
+    <li><div class="st-title">Tillar</div><p><b>Tillar → Tillar</b>: «O‘zbekcha» (uz_UZ), «Русский» (ru_RU), «English» (en_US) qo‘shing. Ro‘yxatda yulduzcha bosilgan til — asosiy (O‘zbekcha bo‘lsin). WordPress har bir til uchun interfeys tarjima paketlarini yuklaydi.</p></li>
+    <li><div class="st-title">Mavjud kontent</div><p>Polylang tilsiz postlarni asosiy tilga biriktirishni taklif qiladi — rozi bo‘ling, aks holda eski postlar saytda «yo‘qoladi».</p></li>
+    <li><div class="st-title">URL o‘zgartirishlari</div><p><b>Tillar → Sozlamalar → URL o‘zgartirishlari</b>: «Til katalog nomidan aniqlanadi» (/ru/, /en/) va «Asosiy til uchun URL’dagi til ma’lumotini yashirish» ✓. Natija: <code>adu.local/qabul-2027/</code>, <code>adu.local/ru/priyom-2027/</code>. WPML’da: <b>WPML → Tillar → Til URL formati</b> → «Turli tillar turli kataloglarda».</p></li>
+  </ol>
+
+  <h3>Namunaviy topshiriq 2. Kontent tarjimasi</h3>
+  <ol class="steps">
+    <li><div class="st-title">Postni tarjima qilish</div><p><b>Postlar</b> ro‘yxatida har bir til uchun ustun bor. «Qabul-2027» qatoridagi ruscha ustundagi «+» → yangi post (ruscha) ochiladi va avtomatik bog‘lanadi. Sarlavha, matn va slug’ni ruscha yozing, nashr qiling. Inglizcha uchun ham takrorlang.</p></li>
+    <li><div class="st-title">Kategoriyalar</div><p><b>Postlar → Kategoriyalar</b>: «Yangiliklar» uchun «Новости» va «News» tarjimalarini «+» orqali yarating. Ruscha postga ruscha kategoriyani biriktiring.</p></li>
+    <li><div class="st-title">Sahifalar va bosh sahifa</div><p>Bosh sahifa (statik sahifa bo‘lsa) ham uch tilda bo‘lishi kerak — Polylang har til uchun o‘z bosh sahifasini ko‘rsatadi.</p></li>
+    <li><div class="st-title">Media</div><p>Polylang sozlamalarida media tarjimasi yoqilgan bo‘lsa, rasmning «alt» matni va sarlavhasini har tilda alohida yozasiz (fayl bitta qoladi).</p></li>
+  </ol>
+
+  <h3>Namunaviy topshiriq 3. Menyu, til almashtirgich va satrlar</h3>
+  <ol class="steps">
+    <li><div class="st-title">Har til uchun menyu</div><p><b>Tashqi ko‘rinish → Menyular</b>: «Asosiy menyu (uz)», «Asosiy menyu (ru)», «Asosiy menyu (en)» yarating va «Menyu joylashuvi»da har birini o‘z tiliga biriktiring (Polylang joylashuvlarni tillar bo‘yicha ko‘paytiradi). Blok mavzularida til almashtirgich bloki ishlatiladi.</p></li>
+    <li><div class="st-title">Til almashtirgich</div><p>Menyu tahrirlovchisida chap tomondagi «Til almashtirgich» bandini menyuga qo‘shing: nomlar ko‘rinsin, joriy til yashirilmasin, «tarjimasi yo‘q tillarni yashirish» — loyihaga qarab.</p></li>
+    <li><div class="st-title">Satr tarjimalari</div><p><b>Tillar → Satr tarjimalari</b>: sayt nomi va shior (ADU yangiliklari → Новости АГУ → ASU News), vidjet sarlavhalari. O‘z mavzungizdagi matnlar uchun <code>pll_register_string()</code> dan foydalaning (nazariy eslatmadagi kod).</p></li>
+    <li><div class="st-title">Mavzu matnlari (.po/.mo)</div><p>«Batafsil», «Izoh qoldiring» kabi mavzu matnlari WordPress tarjima paketidan keladi; yetishmasa, <b>Loco Translate</b> bilan <code>ru_RU.po</code> faylini tahrirlang. Mavzu kodida matnlar <code>__( 'Batafsil', 'adu' )</code> ko‘rinishida bo‘lishi shart.</p></li>
+    <li><div class="st-title">hreflang’ni tekshiring</div><p>Ruscha postni oching → sichqoncha o‘ng tugmasi → «Sahifa kodini ko‘rish» → <code>hreflang</code> so‘zini qidiring. Uchala til uchun <code>&lt;link rel="alternate"&gt;</code> teglari bo‘lishi kerak.</p></li>
+  </ol>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"Tarjimasi yo‘q sahifa","task":"<p>Simulyatorda «Kafedralar» faqat o‘zbekcha. Ruscha ko‘rinishda til almashtirgichdagi «English» havolasini bosing («tarjimasizlarni yashirish» o‘chiq).</p>","predict":{"q":"Foydalanuvchi qayerga tushadi?","o":["Kafedralar inglizcha sahifasiga","Inglizcha bosh sahifaga","404 sahifaga","O‘zbekcha Kafedralarga"],"a":1},"result":"Inglizcha bosh sahifa","why":"Tarjima guruhida <code>en</code> yo‘q. Polylang bunday holda til almashtirgichdagi havolani shu tilning bosh sahifasiga yo‘naltiradi.","more":"Foydalanuvchini adashtirmaslik uchun «tarjimasi yo‘q tillarni yashirish» ni yoqish yoki tarjimani yozish kerak."},
+   {"t":"Asosiy til yashirildi","task":"<p>URL rejimi — katalog, asosiy til (uz) yashirilgan.</p>","predict":{"q":"O‘zbekcha «Qabul-2027» manzili?","o":["/uz/qabul-2027/","/qabul-2027/","/qabul-2027/?lang=uz","uz.adu.uz/qabul-2027/"],"a":1},"result":"<code>https://adu.uz/qabul-2027/</code>","why":"Asosiy til URL’ida til kodi yashiriladi, boshqalari esa <code>/ru/</code>, <code>/en/</code> katalogida.","more":"Mavjud saytga ko‘p tillilik qo‘shilganda bu variant eski havolalarni buzmaydi — SEO uchun muhim."},
+   {"t":"Bog‘lanmagan tarjima","task":"<p>Muharrir ruscha postni «Postlar → Yangi qo‘shish» orqali alohida yaratdi va tilini «Русский» qilib qo‘ydi, lekin «Tarjimalar» blokida o‘zbekcha postni tanlamadi.</p>","predict":{"q":"O‘zbekcha postdagi til almashtirgich «Русский»ni bossa?","o":["Ruscha postga o‘tadi","Ruscha bosh sahifaga o‘tadi","Xato chiqadi","Ikkala post birlashadi"],"a":1},"result":"Ruscha bosh sahifa","why":"Postlar bir tarjima guruhida emas — plagin ular tarjima ekanini bilmaydi.","more":"Tahrirlovchining «Tillar» blokida (yoki postlar ro‘yxatidagi «+» orqali) bog‘lash kerak."},
+   {"t":"Brauzer tili","task":"<p>Polylang’da «Brauzer tilini aniqlash» yoqilgan. Moskvadagi hamkor brauzeri <code>Accept-Language: ru-RU,ru;q=0.9,en;q=0.8</code> yuboradi va bosh sahifani ochadi.</p>","predict":{"q":"Qaysi tildagi bosh sahifa ochiladi?","o":["O‘zbekcha","Ruscha","Inglizcha","Tanlash oynasi chiqadi"],"a":1},"result":"Ruscha","why":"Eng yuqori ustuvorlikdagi mavjud til — <code>ru</code> (q=1 va 0.9).","more":"Bu faqat bosh sahifaga birinchi kirishda ishlaydi; foydalanuvchi tanlovi cookie’da saqlanadi va keyin hurmat qilinadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">Ko‘p tilli plaginlar ichidagi mantiqni o‘zingiz yozing — keyin har qanday sozlama xatosini tez topasiz. <code>input()</code> taklifsiz; har birida «Tekshirish».</p>
+
+  <div class="w-py" data-title="1. URL’dan tilni aniqlash" data-desc="Katalog rejimi, asosiy til yashirilgan. URL yo‘li kiritiladi. Birinchi segment TILLAR ichida bo‘lsa — o‘sha tilni, aks holda asosiy tilni (TILLAR[0]) chiqaring." data-stdin="/ru/priyom-2027/">
+  <script type="text/plain" class="kod">
+TILLAR = ["uz", "ru", "en"]
+yol = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"/ru/priyom-2027/","out":"ru"},{"in":"/qabul-2027/","out":"uz","nom":"asosiy til"},{"in":"/en/","out":"en"},{"in":"/","out":"uz","nom":"bosh sahifa"},{"in":"/de/qabul/","out":"uz","nom":"de — til emas, slug"},{"in":"/ru","out":"ru","nom":"oxirida / yo‘q"}]</script>
+  <script type="text/plain" class="yechim">
+TILLAR = ["uz", "ru", "en"]
+yol = input()
+qismlar = [s for s in yol.split("/") if s]
+if qismlar and qismlar[0] in TILLAR:
+    print(qismlar[0])
+else:
+    print(TILLAR[0])
+  </script></div>
+
+  <div class="w-py" data-title="2. Brauzer tilini aniqlash (Accept-Language)" data-desc="Accept-Language sarlavhasi kiritiladi. Har bir qism: teg va ixtiyoriy ;q=…(sukut 1). Tegdan faqat asosiy qismni oling (ru-RU → ru). q kamayishi bo‘yicha (teng bo‘lsa — yozilish tartibida) birinchi MAVJUD dagi va q &gt; 0 bo‘lgan tilni chiqaring; hech biri bo‘lmasa — MAVJUD[0]." data-stdin="ru-RU,ru;q=0.9,en;q=0.8">
+  <script type="text/plain" class="kod">
+MAVJUD = ["uz", "ru", "en"]
+sarlavha = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"ru-RU,ru;q=0.9,en;q=0.8","out":"ru"},{"in":"en-US,en;q=0.9","out":"en"},{"in":"de-DE,de;q=0.9,fr;q=0.8","out":"uz","nom":"mos til yo‘q"},{"in":"fr;q=0.9,en;q=0.95,ru;q=0.5","out":"en","nom":"q bo‘yicha saralash"},{"in":"uz-UZ,ru;q=0.5","out":"uz"},{"in":"de,ru;q=0","out":"uz","nom":"q=0 — qabul qilinmaydi"}]</script>
+  <script type="text/plain" class="yechim">
+MAVJUD = ["uz", "ru", "en"]
+sarlavha = input()
+nomzodlar = []
+for i, qism in enumerate(sarlavha.split(",")):
+    qism = qism.strip()
+    if ";q=" in qism:
+        teg, q = qism.split(";q=")
+        q = float(q)
+    else:
+        teg, q = qism, 1.0
+    nomzodlar.append((-q, i, teg.strip().lower().split("-")[0]))
+tanlov = MAVJUD[0]
+for minus_q, i, til in sorted(nomzodlar):
+    if minus_q < 0 and til in MAVJUD:
+        tanlov = til
+        break
+print(tanlov)
+  </script></div>
+
+  <div class="w-py" data-title="3. Ruscha sarlavhadan lotin slug" data-desc="Ruscha sarlavha kiritiladi. Kichik harfga o‘tkazing, JADVAL bo‘yicha transliteratsiya qiling, lotin harf va raqamlar qoladi, qolgan har qanday belgi «-» bo‘ladi; ketma-ket «-» lar bittaga qisqaradi, boshidagi va oxiridagi «-» olib tashlanadi." data-stdin="Приём-2027: новые направления">
+  <script type="text/plain" class="kod">
+JADVAL = {"а":"a","б":"b","в":"v","г":"g","д":"d","е":"e","ё":"yo","ж":"zh","з":"z","и":"i","й":"y","к":"k","л":"l","м":"m","н":"n","о":"o","п":"p","р":"r","с":"s","т":"t","у":"u","ф":"f","х":"kh","ц":"ts","ч":"ch","ш":"sh","щ":"shch","ъ":"","ы":"y","ь":"","э":"e","ю":"yu","я":"ya"}
+sarlavha = input().lower()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Приём-2027: новые направления","out":"priyom-2027-novye-napravleniya"},{"in":"Кафедра компьютерного инжиниринга","out":"kafedra-kompyuternogo-inzhiniringa"},{"in":"Объявления и события!","out":"obyavleniya-i-sobytiya","nom":"ъ va ! belgisi"},{"in":"Мастер-класс по WordPress","out":"master-klass-po-wordpress","nom":"lotin so‘z aralash"}]</script>
+  <script type="text/plain" class="yechim">
+JADVAL = {"а":"a","б":"b","в":"v","г":"g","д":"d","е":"e","ё":"yo","ж":"zh","з":"z","и":"i","й":"y","к":"k","л":"l","м":"m","н":"n","о":"o","п":"p","р":"r","с":"s","т":"t","у":"u","ф":"f","х":"kh","ц":"ts","ч":"ch","ш":"sh","щ":"shch","ъ":"","ы":"y","ь":"","э":"e","ю":"yu","я":"ya"}
+sarlavha = input().lower()
+natija = ""
+for c in sarlavha:
+    if c in JADVAL:
+        natija += JADVAL[c]
+    elif c.isascii() and c.isalnum():
+        natija += c
+    else:
+        natija += "-"
+while "--" in natija:
+    natija = natija.replace("--", "-")
+print(natija.strip("-"))
+  </script></div>
+  <div class="callout info"><span class="ct">Amalda</span><p>WordPress kirill sarlavhadan slug’ni foiz-kodlangan ko‘rinishda (<code>%d0%bf%d1%80…</code>) yaratadi — ishlaydi, lekin uzun va o‘qilmaydi. Shuning uchun ruscha postlarda slug qo‘lda lotinda yoziladi yoki Cyr-To-Lat kabi transliteratsiya plagini ishlatiladi.</p></div>
+
+  <div class="w-sql" data-title="4. Ingliz tiliga tarjima qilinmagan sahifalar (WPML)" data-desc="WPML icl_translations jadvalida har bir tarjima guruhi trid bilan belgilanadi. O‘zbekcha (uz) sahifalardan (element_type = 'post_page') qaysi biri uchun guruhda en tarjimasi yo‘q? trid va post_title ni trid bo‘yicha chiqaring.">
+  <script type="text/plain" class="baza">
+CREATE TABLE wp_posts (ID INTEGER PRIMARY KEY, post_title TEXT, post_type TEXT);
+CREATE TABLE icl_translations (translation_id INTEGER PRIMARY KEY, element_type TEXT, element_id INTEGER, trid INTEGER, language_code TEXT, source_language_code TEXT);
+INSERT INTO wp_posts VALUES (10,'Qabul-2027','page'),(11,'Приём-2027','page'),(12,'Admission 2027','page'),(20,'Kafedralar','page'),(21,'Кафедры','page'),(30,'Kontaktlar','page'),(40,'Yangi kitoblar','post'),(41,'Новые книги','post');
+INSERT INTO icl_translations (element_type,element_id,trid,language_code,source_language_code) VALUES
+('post_page',10,1,'uz',NULL),('post_page',11,1,'ru','uz'),('post_page',12,1,'en','uz'),
+('post_page',20,2,'uz',NULL),('post_page',21,2,'ru','uz'),
+('post_page',30,3,'uz',NULL),
+('post_post',40,4,'uz',NULL),('post_post',41,4,'ru','uz');
+  </script>
+  <script type="text/plain" class="kod">
+SELECT t.trid, p.post_title
+FROM icl_translations t
+JOIN wp_posts p ON p.ID = t.element_id
+WHERE t.language_code = 'uz'
+  </script>
+  <script type="text/plain" class="yechim">
+SELECT t.trid, p.post_title
+FROM icl_translations t
+JOIN wp_posts p ON p.ID = t.element_id
+WHERE t.element_type = 'post_page'
+  AND t.language_code = 'uz'
+  AND t.trid NOT IN (SELECT trid FROM icl_translations WHERE language_code = 'en')
+ORDER BY t.trid;
+  </script></div>
+
+  <div class="w-sql" data-title="5. Tillar bo‘yicha kontent soni" data-desc="Har bir til uchun nechta post va sahifa (element_type: post_post, post_page) borligini chiqaring: language_code, soni — til kodi bo‘yicha alifbo tartibida.">
+  <script type="text/plain" class="baza">
+CREATE TABLE icl_translations (translation_id INTEGER PRIMARY KEY, element_type TEXT, element_id INTEGER, trid INTEGER, language_code TEXT, source_language_code TEXT);
+INSERT INTO icl_translations (element_type,element_id,trid,language_code,source_language_code) VALUES
+('post_page',10,1,'uz',NULL),('post_page',11,1,'ru','uz'),('post_page',12,1,'en','uz'),
+('post_page',20,2,'uz',NULL),('post_page',21,2,'ru','uz'),('post_page',30,3,'uz',NULL),
+('post_post',40,4,'uz',NULL),('post_post',41,4,'ru','uz'),
+('tax_category',5,9,'uz',NULL),('tax_category',6,9,'ru','uz'),('nav_menu_item',70,12,'en',NULL);
+  </script>
+  <script type="text/plain" class="kod">
+SELECT language_code, COUNT(*) AS soni
+FROM icl_translations
+GROUP BY language_code;
+  </script>
+  <script type="text/plain" class="yechim">
+SELECT language_code, COUNT(*) AS soni
+FROM icl_translations
+WHERE element_type IN ('post_post', 'post_page')
+GROUP BY language_code
+ORDER BY language_code;
+  </script></div>
+
+  <div class="w-py" data-title="6. hreflang teglarini yaratish" data-desc="1-qatorda asosiy til kodi, 2-qatorda N, keyin N ta qator «til URL». Har bir tarjima uchun &lt;link rel=&quot;alternate&quot; hreflang=&quot;til&quot; href=&quot;URL&quot;&gt; chiqaring (kiritilgan tartibda), oxirida asosiy til URL’i bilan hreflang=&quot;x-default&quot; tegini qo‘shing. Asosiy til tarjimasi bo‘lmasa, x-default chiqarilmaydi." data-stdin="uz\n3\nuz https://adu.uz/qabul-2027/\nru https://adu.uz/ru/priyom-2027/\nen https://adu.uz/en/admission-2027/">
+  <script type="text/plain" class="kod">
+asosiy = input()
+n = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"uz\n3\nuz https://adu.uz/qabul-2027/\nru https://adu.uz/ru/priyom-2027/\nen https://adu.uz/en/admission-2027/","out":"<link rel=\"alternate\" hreflang=\"uz\" href=\"https://adu.uz/qabul-2027/\">\n<link rel=\"alternate\" hreflang=\"ru\" href=\"https://adu.uz/ru/priyom-2027/\">\n<link rel=\"alternate\" hreflang=\"en\" href=\"https://adu.uz/en/admission-2027/\">\n<link rel=\"alternate\" hreflang=\"x-default\" href=\"https://adu.uz/qabul-2027/\">"},{"in":"uz\n2\nru https://adu.uz/ru/kafedry/\nen https://adu.uz/en/departments/","out":"<link rel=\"alternate\" hreflang=\"ru\" href=\"https://adu.uz/ru/kafedry/\">\n<link rel=\"alternate\" hreflang=\"en\" href=\"https://adu.uz/en/departments/\">","nom":"asosiy tarjima yo‘q"}]</script>
+  <script type="text/plain" class="yechim">
+asosiy = input()
+n = int(input())
+asosiy_url = None
+for _ in range(n):
+    til, url = input().split()
+    print(f'<link rel="alternate" hreflang="{til}" href="{url}">')
+    if til == asosiy:
+        asosiy_url = url
+if asosiy_url:
+    print(f'<link rel="alternate" hreflang="x-default" href="{asosiy_url}">')
+  </script></div>
+
+  <div class="w-web" data-title="7. Til almashtirgich" data-height="200" data-desc="TARJIMALAR obyektidagi tillar uchun ul#tillar ichida li &gt; a yarating (tarjimasi yo‘q til chiqmasin). Har bir a: href = tarjima URL’i, hreflang va lang atributlari = til kodi, matni = til nomi. Joriy til li.joriy va a[aria-current=page]. Shuningdek, &lt;html lang&gt; ni joriy tilga o‘rnating.">
+  <script type="text/plain" class="html">
+<header>
+  <b>ADU</b>
+  <ul id="tillar"></ul>
+</header>
+  </script>
+  <script type="text/plain" class="css">
+body{font-family:system-ui}
+header{display:flex;justify-content:space-between;align-items:center;background:#3858E9;color:#fff;padding:10px 14px;border-radius:10px}
+#tillar{list-style:none;display:flex;gap:10px;margin:0;padding:0}
+#tillar a{color:#fff}
+#tillar li.joriy a{font-weight:700;text-decoration:none;border-bottom:2px solid #fff}
+  </script>
+  <script type="text/plain" class="js">
+const TILLAR = [
+  { kod: "uz", nom: "O‘zbekcha" },
+  { kod: "ru", nom: "Русский" },
+  { kod: "en", nom: "English" }
+];
+const TARJIMALAR = { uz: "/qabul-2027/", ru: "/ru/priyom-2027/" };   // en tarjimasi yo‘q
+const JORIY = "ru";
+
+// til almashtirgichni yarating
+  </script>
+  <script type="application/json" class="talablar">[
+    {"js":"return document.querySelectorAll('#tillar li a').length===2 && !document.querySelector('#tillar a[hreflang=\"en\"]')","nom":"Faqat tarjimasi bor 2 ta til"},
+    {"js":"var a=document.querySelector('#tillar a[hreflang=\"uz\"]'); return !!a && a.getAttribute('href')==='/qabul-2027/' && a.getAttribute('lang')==='uz' && a.textContent.trim()==='O‘zbekcha'","nom":"uz havolasi: href, hreflang, lang, nom"},
+    {"js":"var a=document.querySelector('#tillar a[aria-current=\"page\"]'); return !!a && a.getAttribute('hreflang')==='ru' && a.parentElement.classList.contains('joriy')","nom":"Joriy til: li.joriy + aria-current"},
+    {"js":"return document.documentElement.lang==='ru'","nom":"html elementining lang atributi = ru"}
+  ]</script>
+  <script type="text/plain" class="yechim-js">
+const TILLAR = [
+  { kod: "uz", nom: "O‘zbekcha" },
+  { kod: "ru", nom: "Русский" },
+  { kod: "en", nom: "English" }
+];
+const TARJIMALAR = { uz: "/qabul-2027/", ru: "/ru/priyom-2027/" };   // en tarjimasi yo‘q
+const JORIY = "ru";
+
+document.documentElement.lang = JORIY;
+const ul = document.getElementById("tillar");
+TILLAR.filter(t => TARJIMALAR[t.kod]).forEach(t => {
+  const li = document.createElement("li");
+  const a = document.createElement("a");
+  a.href = TARJIMALAR[t.kod];
+  a.hreflang = t.kod;
+  a.lang = t.kod;
+  a.textContent = t.nom;
+  if (t.kod === JORIY) {
+    li.className = "joriy";
+    a.setAttribute("aria-current", "page");
+  }
+  li.append(a);
+  ul.append(li);
+});
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Belgisi</th><th>Yechim</th></tr></thead><tbody>
+    <tr><td>Tarjima alohida yaratilib, guruhga bog‘lanmagan</td><td>Til almashtirgich bosh sahifaga olib boradi</td><td>Postlar ro‘yxatidagi «+» yoki «Tarjimalar» bloki orqali bog‘lash</td></tr>
+    <tr><td>Eski postlar tilsiz qolgan</td><td>Plagin yoqilgach eski postlar saytda ko‘rinmaydi</td><td>Tilsiz kontentni asosiy tilga biriktirish</td></tr>
+    <tr><td>Bitta menyu barcha tillar uchun</td><td>Ruscha sahifada o‘zbekcha menyu</td><td>Har til uchun menyu va joylashuv</td></tr>
+    <tr><td>Sayt nomi/vidjetlar tarjima qilinmagan</td><td>Ruscha sahifa sarlavhasida «ADU yangiliklari»</td><td>Satr tarjimalari, <code>pll_register_string()</code></td></tr>
+    <tr><td>Mavzuda matnlar qattiq yozilgan (<code>echo 'Batafsil';</code>)</td><td>Tarjima qilib bo‘lmaydi</td><td><code>esc_html_e( 'Batafsil', 'adu' )</code> + .po/.mo</td></tr>
+    <tr><td>Ruscha slug kirillda qolgan</td><td>URL <code>%d0%bf%d1%80…</code> ko‘rinishida</td><td>Slug’ni lotinda yozish yoki transliteratsiya</td></tr>
+    <tr><td>Bir vaqtda Polylang va WPML yoqilgan</td><td>Ziddiyat, buzilgan havolalar</td><td>Faqat bittasi; almashtirishda migratsiya vositasidan foydalanish</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: tarjima auditi</h3>
+    <p>Sayt ishga tushishidan oldin rektorat «qaysi sahifalar hali tarjima qilinmagan?» deb so‘radi. Hisobot yarating. <span class="xp">+60 XP</span></p>
+    <ul>
+      <li>1-qatorda tillar (bo‘shliq bilan, birinchisi — asosiy), 2-qatorda N, keyin N ta qator: <code>trid;til;sarlavha</code>.</li>
+      <li>Har bir guruh uchun (trid o‘sish tartibida): <code>#trid: uz ✓ ru ✗ en ✗</code> — tillar 1-qatordagi tartibda, ✓ — bor, ✗ — yo‘q.</li>
+      <li>Keyin har til uchun qamrov: <code>til: P%</code> (shu til bor guruhlar ulushi, <code>round()</code>).</li>
+      <li>Oxirida: <code>Tarjima kerak: K ta</code> (barcha guruhlardagi yetishmayotgan tarjimalar soni).</li>
+    </ul>
+    <div class="w-py" data-title="Tarjima auditi" data-rows="14" data-stdin="uz ru en\n6\n10;uz;Qabul-2027\n10;ru;Приём-2027\n10;en;Admission 2027\n11;uz;Kafedralar\n11;ru;Кафедры\n12;uz;Kontaktlar">
+    <script type="text/plain" class="kod">
+tillar = input().split()
+n = int(input())
+guruhlar = {}   # {trid: {til: sarlavha}}
+    </script>
+    <script type="application/json" class="testlar">[{"in":"uz ru en\n6\n10;uz;Qabul-2027\n10;ru;Приём-2027\n10;en;Admission 2027\n11;uz;Kafedralar\n11;ru;Кафедры\n12;uz;Kontaktlar","out":"#10: uz ✓ ru ✓ en ✓\n#11: uz ✓ ru ✓ en ✗\n#12: uz ✓ ru ✗ en ✗\nuz: 100%\nru: 67%\nen: 33%\nTarjima kerak: 3 ta"},{"in":"uz ru\n3\n7;uz;Yangiliklar\n5;ru;Новости\n7;ru;Новости","out":"#5: uz ✗ ru ✓\n#7: uz ✓ ru ✓\nuz: 50%\nru: 100%\nTarjima kerak: 1 ta","nom":"tartibsiz trid, asosiy til yo‘q guruh"}]</script>
+    <script type="text/plain" class="yechim">
+tillar = input().split()
+n = int(input())
+guruhlar = {}   # {trid: {til: sarlavha}}
+for _ in range(n):
+    trid, til, sarlavha = input().split(";")
+    guruhlar.setdefault(int(trid), {})[til] = sarlavha
+kerak = 0
+for trid in sorted(guruhlar):
+    g = guruhlar[trid]
+    holat = " ".join(f"{t} {'✓' if t in g else '✗'}" for t in tillar)
+    print(f"#{trid}: {holat}")
+    kerak += sum(1 for t in tillar if t not in g)
+for t in tillar:
+    bor = sum(1 for g in guruhlar.values() if t in g)
+    print(f"{t}: {round(bor * 100 / len(guruhlar))}%")
+print(f"Tarjima kerak: {kerak} ta")
+    </script></div>
+    <p style="margin-top:10px"><b>Kompyuteringizda:</b> Polylang’dagi postlar ro‘yxatidan (yoki WPML’ning «Tarjima boshqaruvi»dan) saytingizning haqiqiy holatini yig‘ib, dasturga bering va hisobotni rasmiylashtiring.</p>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Polylang va WPML’ning asosiy farqlaridan biri?","o":["Polylang bepul (Pro pullik), WPML pullik; WPML tarjimalarni alohida jadvallarda saqlaydi","Polylang faqat ingliz tilini qo‘llaydi","WPML WordPress’da ishlamaydi","Ular bir xil plagin"],"a":0,"e":"Polylang — taksonomiyalar, WPML — icl_translations kabi jadvallar."},
+   {"q":"Mavjud saytga ko‘p tillilik qo‘shilganda eski havolalar buzilmasligi uchun qaysi sozlama qulay?","o":["Katalog rejimi + asosiy til URL’da yashirilgan","Har bir tilga alohida domen","?lang= parametri barcha tillar uchun","URL’ni o‘zgartirmaslik va tilni cookie’da saqlash"],"a":0,"e":"O‘zbekcha manzillar avvalgidek qoladi, yangi tillar /ru/, /en/ da."},
+   {"q":"Sayt nomi va shiorni tarjima qilish joyi (Polylang)?","o":["Tillar → Satr tarjimalari","Postlar → Yangi qo‘shish","Sozlamalar → Umumiy (har til uchun alohida)","Mavzu fayllari"],"a":0,"e":"Post bo‘lmagan matnlar — satr tarjimalari."},
+   {"q":"hreflang teglari nima uchun kerak?","o":["Qidiruv tizimiga sahifaning boshqa tillardagi versiyalarini ko‘rsatish","Sahifani tezlashtirish","Tarjimani avtomatik bajarish","Parolni himoyalash"],"a":0,"e":"Foydalanuvchiga mos tildagi sahifa qidiruv natijasida chiqadi."},
+   {"q":"Mavzudagi «Batafsil» tugmasi matnini tarjima qilinadigan qilish uchun kod qanday yoziladi?","o":["<code>esc_html_e( 'Batafsil', 'adu' )</code>","<code>echo 'Batafsil';</code>","<code>print_r('Batafsil')</code>","<code>&lt;!-- Batafsil --&gt;</code>"],"a":0,"e":"Tarjima funksiyasi + text domain → .po/.mo orqali tarjima."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Ko‘p tilli WordPress saytida kontent qanday saqlanadi?</summary><p>Har bir til uchun alohida post/sahifa/atama yaratiladi va ular tarjima guruhiga bog‘lanadi (Polylang — taksonomiyalar, WPML — <code>icl_translations</code> va <code>trid</code>).</p></details>
+    <details class="qa"><summary>Polylang’da qanday URL rejimlari bor va qaysi birini qachon tanlaysiz?</summary><p>Kontentdan (?lang=), katalog (/ru/), subdomen, alohida domenlar. Ko‘pincha katalog + asosiy til yashirilgan — sodda, SEO uchun qulay; alohida domenlar — mamlakatlar uchun alohida brend kerak bo‘lsa.</p></details>
+    <details class="qa"><summary>Til almashtirgich tarjimasi yo‘q sahifada qanday ishlaydi?</summary><p>Polylang havolani shu tilning bosh sahifasiga yo‘naltiradi yoki «tarjimasi yo‘q tillarni yashirish» yoqilgan bo‘lsa, u tilni ko‘rsatmaydi.</p></details>
+    <details class="qa"><summary>Satr tarjimasi va .po/.mo fayllarning farqi nimada?</summary><p>Satr tarjimasi — sayt nomi, shior, vidjet va <code>pll_register_string()</code> bilan ro‘yxatdan o‘tgan matnlar (bazada); .po/.mo — mavzu va plagin kodidagi <code>__()</code> matnlari (fayllarda).</p></details>
+    <details class="qa"><summary>Menyularni ko‘p tilli qilish qanday amalga oshiriladi?</summary><p>Har til uchun alohida menyu yaratilib, menyu joylashuviga til bo‘yicha biriktiriladi; menyuga til almashtirgich bandi qo‘shiladi.</p></details>
+    <details class="qa"><summary>hreflang va x-default nima?</summary><p>hreflang — sahifaning boshqa tildagi versiyalariga ishora; x-default — mos til topilmaganda ko‘rsatiladigan sukut versiya.</p></details>
+    <details class="qa"><summary>Brauzer tilini aniqlash qanday ishlaydi?</summary><p>Brauzer <code>Accept-Language</code> sarlavhasini q ustuvorliklari bilan yuboradi; plagin saytda mavjud tillardan eng ustuvorini tanlab, birinchi tashrifda shu tilga yo‘naltiradi.</p></details>
+    <details class="qa"><summary>Ko‘p tilli plaginni o‘rnatishdan oldin nima qilish kerak?</summary><p>Zaxira nusxa olish, tillar va URL tuzilmasini rejalash, tarjima qilinadigan kontent ro‘yxatini tuzish, mavzu matnlari tarjimaga tayyorligini tekshirish.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Ko‘p tilli CMS tizimlarini sozlash va boshqarish»</b> (6 soat). Variantingiz bo‘yicha:</p>
+  <ol class="num-list">
+    <li>LocalWP’da variantdagi saytni Polylang bilan 2–3 tilli qiling: kamida 5 ta sahifa/post, kategoriyalar, menyular, til almashtirgich, satr tarjimalari.</li>
+    <li>URL rejimini tanlab asoslang; hreflang teglarini sahifa kodida tekshiring.</li>
+    <li>WPML hujjatlari asosida xuddi shu ishni WPML’da bajarish qadamlarini yozing va Polylang bilan 6 mezon bo‘yicha solishtiring; Joomla va Drupal’dagi ko‘p tillilik (yadro imkoniyatlari) haqida qisqa ma’lumot qo‘shing.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Universitet sayti: uz (asosiy), ru, en; katalog rejimi; «Qabul» bo‘limi to‘liq uch tilda.","Mehmonxona sayti: uz, ru, en; xona turlari sahifalari; brauzer tilini aniqlash yoqilgan.","Turistik agentlik: en (asosiy), uz, ru; xorijiy mijozlar uchun; hreflang va x-default tahlili.","Restoran: uz, ru; menyu postlari va kategoriyalari tarjimasi; til almashtirgich — bayroqsiz, nomlar bilan.","Onlayn do‘kon (ma’lumot sahifalari): uz, ru; yetkazib berish va to‘lov shartlari sahifalari, satr tarjimalari.","Tibbiyot klinikasi: uz, ru, en; shifokorlar sahifalari; subdomen rejimi tahlili (ru.klinika.local).","IT-kurslar markazi: uz, en; kurs sahifalari, mavzu matnlarini Loco Translate bilan tarjima qilish.","Muzey sayti: uz, ru, en, + 4-til (masalan, koreys yoki turk) — 4 tilda til almashtirgich.","Davlat xizmati sahifasi (o‘quv): uz lotin va uz kirill varianti — ikki «til» sifatida sozlash muammolari.","Sport klubi: uz, ru; yangiliklar arxivi, tarjimasi yo‘q postlar uchun almashtirgich sozlamasi.","Kutubxona: uz, ru, en; elektron katalog sahifalari, ruscha sluglarni lotinlashtirish.","Kafedra sayti: uz, en; ilmiy maqolalar ro‘yxati, inglizcha versiya xorijiy hamkorlar uchun."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Tillar, URL rejimi va kontent tarjimalari to‘g‘ri bog‘langan</td><td>2</td></tr>
+    <tr><td>Menyular, til almashtirgich va satr tarjimalari ishlaydi</td><td>1</td></tr>
+    <tr><td>hreflang tekshirilgan, URL tanlovi asoslangan</td><td>1</td></tr>
+    <tr><td>Polylang va WPML (hamda Joomla/Drupal) qiyosi</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Tarjima guruhi</b>Har til — alohida post; ular guruhga bog‘lanadi. Bog‘lanmagan tarjima — yarim ish.</div>
+    <div><b>Plagin tanlovi</b>Polylang — bepul va yengil; WPML — pullik, tarjima boshqaruvi va WooCommerce uchun kuchli.</div>
+    <div><b>URL</b>Katalog + asosiy til yashirilgan: /qabul-2027/, /ru/…, /en/….</div>
+    <div><b>Matnlar</b>Kontent — postlar; sayt nomi va vidjetlar — satr tarjimalari; mavzu — .po/.mo.</div>
+    <div><b>Navigatsiya</b>Har til uchun menyu va til almashtirgich; tarjimasiz tillar — yashirish yoki bosh sahifa.</div>
+    <div><b>SEO</b>hreflang (+ x-default), lotin slug’lar, html lang atributi.</div>
+    <div><b>Audit</b>Yetishmayotgan tarjimalarni SQL yoki skript bilan muntazam tekshirish.</div>
+  </div>
+</section>

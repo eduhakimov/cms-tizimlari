@@ -1,0 +1,658 @@
+<!--meta
+{
+  "lead": "Har kuni yangiliklar portalida o‘nlab maqola chiqadi, onlayn do‘konda minglab mahsulot kartochkasi yangilanadi, universitet saytida e’lonlar almashadi. Ularning hech birini dasturchi qo‘lda HTML qilib yozmaydi — bu ishni <b>kontentni boshqarish tizimi (CMS)</b> bajaradi. Bu darsda CMS nima ekanini, u qanday paydo bo‘lganini, statik va dinamik sayt farqini va CMS ning kuchli hamda zaif tomonlarini simulyatorlarda o‘z qo‘lingiz bilan sinab ko‘rasiz.",
+  "goals": [
+    "CMS tushunchasini ta’riflab, uning ikki asosiy qismi (CMA va CDA) vazifasini tushuntira olasiz",
+    "CMS rivojlanish bosqichlarini (qo‘lda HTML → korxona CMS → ochiq kodli CMS → SaaS konstruktorlar → headless va JAMstack) xronologik tartibda ayta olasiz",
+    "kontent va taqdimotni ajratish tamoyilini misolda ko‘rsata olasiz",
+    "statik va dinamik saytning ishlash jarayonini (so‘rov → javob) qadamma-qadam tasvirlay olasiz",
+    "loyiha uchun statik sahifa, CMS, konstruktor yoki maxsus framework tanlashni asoslay olasiz",
+    "CMS ning afzallik va kamchiliklarini aniq misollar bilan baholay olasiz"
+  ],
+  "z": "Kontent alohida, dizayn alohida",
+  "pyto": "Salom! Bu fanda biz sayt yig‘ish studiyasida ishlaymiz: har darsda simulyator, muharrir va kichik missiyalar bor. Tugmalarni bemalol bosing — hech narsa buzilmaydi, «Qayta boshlash» hammasini joyiga qaytaradi."
+}
+-->
+<div class="hook"><b class="q">Kafedra telefon raqami o‘zgardi. Nechta faylni tahrirlaysiz?</b><p>Saytingizda 40 ta sahifa bor va har birining pastki qismida (footer) kafedra telefoni yozilgan. Agar sayt oddiy HTML fayllardan iborat bo‘lsa — 40 ta faylni ochib, 40 marta tahrirlaysiz va bittasini unutib qo‘yish xavfi bor. Agar sayt <b>CMS</b> da ishlasa — admin paneldagi bitta maydonni o‘zgartirasiz va 40 ta sahifa bir zumda yangilanadi. Bugun bu «sehr» qanday ishlashini ochib beramiz — va simulyatorda ikkala usulni o‘zingiz sinab ko‘rasiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lug‘at">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"CMS (Content Management System)","d":"Kontentni boshqarish tizimi — dasturlash bilmagan foydalanuvchi ham sayt mazmunini (matn, rasm, sahifa, menyu) brauzer orqali yaratishi, tahrirlashi va nashr qilishi mumkin bo‘lgan dasturiy ta’minot."},
+   {"t":"Kontent (content)","d":"Saytning mazmuni: maqolalar, sahifalar, rasmlar, videolar, fayllar, mahsulotlar, e’lonlar va ularning qo‘shimcha ma’lumotlari (sana, muallif, kategoriya)."},
+   {"t":"CMA (Content Management Application)","d":"CMS ning «orqa» qismi — kontent yaratiladigan va boshqariladigan admin panel. WordPress’da bu <code>/wp-admin</code>."},
+   {"t":"CDA (Content Delivery Application)","d":"CMS ning kontentni bazadan olib, shablon yordamida tayyor sahifaga aylantirib, tashrif buyuruvchiga yetkazadigan qismi."},
+   {"t":"Statik sayt","d":"Sahifalari serverda tayyor HTML fayl ko‘rinishida saqlanadigan sayt. Har bir so‘rovga o‘sha fayl o‘zgarishsiz yuboriladi."},
+   {"t":"Dinamik sayt","d":"Sahifalari har bir so‘rov paytida server dasturi (masalan, PHP) tomonidan ma’lumotlar bazasidagi kontent asosida yig‘iladigan sayt."},
+   {"t":"Shablon / mavzu (template / theme)","d":"Kontent qanday ko‘rinishini belgilovchi fayllar to‘plami (HTML, CSS, PHP). Mavzuni almashtirsangiz, kontent saqlanib qoladi — faqat ko‘rinish o‘zgaradi."},
+   {"t":"Plagin (plugin)","d":"CMS ga yangi imkoniyat qo‘shuvchi kengaytma: kontakt forma, SEO, kesh, onlayn to‘lov va h.k. Joomla’da «kengaytma», Drupal’da «modul» deyiladi."},
+   {"t":"WYSIWYG muharrir","d":"«What You See Is What You Get» — «nimani ko‘rsangiz, shuni olasiz». Matnni Word’dagidek formatlaysiz, HTML kodini esa tizim o‘zi yozadi."},
+   {"t":"Headless CMS","d":"«Boshsiz» CMS — o‘z ko‘rinish qatlami yo‘q, kontentni API (JSON) orqali istalgan kanalga beradi: sayt, mobil ilova, Telegram bot, aqlli ekran."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="CMS ta’rifi va tarixi" data-sub="1.1-mavzu">
+  <h2>CMS ta’rifi, tarixi va rivojlanish bosqichlari</h2>
+  <p class="lead-p">Instagram’ga post joylaganingizda siz HTML yozmaysiz: rasm tanlaysiz, matn yozasiz, «Ulashish»ni bosasiz — qolganini tizim qiladi. Sayt uchun xuddi shu ishni CMS bajaradi. Farqi shundaki, CMS da «Instagram»ning o‘zi — sizniki: dizayn, tuzilma va qoidalarni o‘zingiz belgilaysiz.</p>
+
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Kontentni boshqarish tizimi</strong> (Content Management System, CMS; ruschada — <i>система управления контентом</i>) — raqamli kontentni yaratish, tahrirlash, tartibga solish, saqlash va nashr qilish jarayonlarini <b>dasturlashsiz</b>, odatda brauzer orqali, bir nechta foydalanuvchi hamkorligida boshqarish imkonini beruvchi dasturiy ta’minot.</p></div>
+
+  <p>Har qanday veb-CMS ikki katta qismdan iborat. Birinchisi — <b>CMA</b> (kontentni boshqarish ilovasi): muallif va muharrirlar ishlaydigan admin panel. Ikkinchisi — <b>CDA</b> (kontentni yetkazish ilovasi): bazadagi kontentni olib, shablon bilan «kiyintirib», tashrif buyuruvchiga tayyor sahifa sifatida beradigan qism. Ular o‘rtasida esa barcha ma’lumot saqlanadigan <b>ma’lumotlar bazasi</b> turadi.</p>
+
+  <figure class="fig">
+    <svg viewBox="0 0 720 210" role="img" aria-label="CMS ning ikki qismi: CMA va CDA">
+      <defs><marker id="m01ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3858E9"/></marker></defs>
+      <g font-family="Inter, sans-serif" font-size="13">
+        <rect x="10" y="70" width="120" height="70" rx="14" fill="#FFF4EC" stroke="#EA580C" stroke-width="2"/>
+        <text x="70" y="100" text-anchor="middle" fill="#9A3412" font-weight="700">Muallif /</text><text x="70" y="118" text-anchor="middle" fill="#9A3412" font-weight="700">muharrir</text>
+        <rect x="170" y="55" width="140" height="100" rx="14" fill="#EEF2FF" stroke="#3858E9" stroke-width="2"/>
+        <text x="240" y="90" text-anchor="middle" fill="#1E3A8A" font-weight="700">CMA</text><text x="240" y="110" text-anchor="middle" fill="#334155">admin panel</text><text x="240" y="128" text-anchor="middle" fill="#64748B" font-size="11">yozish, tahrirlash</text>
+        <rect x="350" y="55" width="120" height="100" rx="14" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+        <text x="410" y="95" text-anchor="middle" fill="#065F46" font-weight="700">Ma’lumotlar</text><text x="410" y="113" text-anchor="middle" fill="#065F46" font-weight="700">bazasi</text><text x="410" y="131" text-anchor="middle" fill="#64748B" font-size="11">MySQL</text>
+        <rect x="510" y="55" width="110" height="100" rx="14" fill="#EEF2FF" stroke="#3858E9" stroke-width="2"/>
+        <text x="565" y="90" text-anchor="middle" fill="#1E3A8A" font-weight="700">CDA</text><text x="565" y="110" text-anchor="middle" fill="#334155">shablon</text><text x="565" y="128" text-anchor="middle" fill="#64748B" font-size="11">sahifa yig‘ish</text>
+        <rect x="650" y="70" width="62" height="70" rx="14" fill="#FFF4EC" stroke="#EA580C" stroke-width="2"/>
+        <text x="681" y="102" text-anchor="middle" fill="#9A3412" font-weight="700">Sayt</text><text x="681" y="120" text-anchor="middle" fill="#9A3412" font-size="11">o‘quvchi</text>
+        <line x1="132" y1="105" x2="166" y2="105" stroke="#3858E9" stroke-width="2" marker-end="url(#m01ar)"/>
+        <line x1="312" y1="105" x2="346" y2="105" stroke="#3858E9" stroke-width="2" marker-end="url(#m01ar)"/>
+        <line x1="472" y1="105" x2="506" y2="105" stroke="#3858E9" stroke-width="2" marker-end="url(#m01ar)"/>
+        <line x1="622" y1="105" x2="646" y2="105" stroke="#3858E9" stroke-width="2" marker-end="url(#m01ar)"/>
+        <text x="410" y="190" text-anchor="middle" fill="#64748B" font-size="12">Kontent bir marta saqlanadi — ko‘rinish shablon orqali istalgancha almashtiriladi</text>
+      </g>
+    </svg>
+    <figcaption><b>1.1-rasm.</b> Veb-CMS ning tuzilishi: CMA (boshqarish) → ma’lumotlar bazasi → CDA (yetkazish)</figcaption>
+  </figure>
+
+  <h3>CMS nimalarni boshqaradi?</h3>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">:ik-hujjat:</div><h4>Kontent</h4><p>Maqola, sahifa, rasm, video, PDF, mahsulot — va ularning metama’lumotlari: sana, muallif, kategoriya, teg.</p></div>
+    <div class="feature"><div class="ic">:ik-odamlar:</div><h4>Odamlar</h4><p>Foydalanuvchilar va ularning rollari: kim yozadi, kim tekshiradi, kim nashr qiladi.</p></div>
+    <div class="feature"><div class="ic">:ik-sozlama:</div><h4>Tuzilma va ko‘rinish</h4><p>Menyular, sahifalar ierarxiyasi, URL manzillar, mavzu (dizayn) va plaginlar.</p></div>
+  </div>
+
+  <h3>Tarix: qo‘lda yozilgan HTML’dan headless’gacha</h3>
+  <p>CMS to‘satdan paydo bo‘lmagan. Har bir bosqich oldingi bosqichning «og‘rig‘iga» javob bo‘lib keldi. Quyidagi vaqt chizig‘idagi davrlarni birma-bir bosing va har birida sayt <b>qanday tahrirlanganiga</b> e’tibor bering.</p>
+
+  <div class="card" id="m01-tl">
+    <style>
+      #m01-tl .m01-bar{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}
+      #m01-tl .m01-bar button{flex:1 1 120px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);border-radius:12px;padding:8px 6px;cursor:pointer;font:600 .82rem var(--f-mono);text-align:center;transition:.15s}
+      #m01-tl .m01-bar button small{display:block;font:500 .72rem var(--f-body);color:var(--text-2);margin-top:2px}
+      #m01-tl .m01-bar button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+      #m01-tl .m01-bar button.on small{color:#e8edff}
+      #m01-tl .m01-bar button.seen:not(.on){border-color:var(--ok)}
+      #m01-tl .m01-card{border-radius:14px;border:1px solid var(--line);padding:14px 16px;background:var(--surface-2)}
+      #m01-tl .m01-card h4{margin:0 0 6px}
+      #m01-tl .m01-g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+      @media (max-width:640px){#m01-tl .m01-g{grid-template-columns:1fr}}
+      #m01-tl .m01-g div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:.93rem}
+      #m01-tl .m01-g b{display:block;font-size:.78rem;color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
+      #m01-tl .m01-st{margin-top:8px;font:600 .85rem var(--f-mono);color:var(--text-2)}
+    </style>
+    <h4 style="margin-top:0">:ik-vaqt: CMS evolyutsiyasi — vaqt mashinasi</h4>
+    <div class="m01-bar"></div>
+    <div class="m01-card"></div>
+    <div class="m01-st"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m01-tl'); if(!w) return;
+    var E=[
+      {y:'1991 – 1995',n:'Qo‘lda HTML',t:'Birinchi saytlar: har sahifa — alohida HTML fayl',d:'Veb endi tug‘ilgan. Sahifalar matn muharririda qo‘lda yozilib, FTP orqali serverga yuklanadi. Saytni faqat HTML biladigan «vebmaster» yangilay oladi.',h:'Matn o‘zgarsa — fayl ochiladi, teg ichidagi matn almashtiriladi, fayl qayta yuklanadi.',p:'Sahifa soni ortgani sari yangilash juda sekin va xatoli bo‘lib qoladi.'},
+      {y:'1995 – 2000',n:'Server skriptlari',t:'CGI, PHP, ASP: sahifani dastur yig‘adi',d:'Server tomonida ishlovchi dasturlar paydo bo‘ladi: CGI/Perl, PHP (1995), ASP. Ma’lumotlar bazasi (MySQL ham 1995-yilda chiqqan) bilan birga sahifalar «jonlanadi».',h:'Dasturchi kontentni bazaga yozadi, skript uni shablonga qo‘yadi.',p:'Har bir kompaniya o‘z «velosiped»ini yozadi — standart yechim hali yo‘q.'},
+      {y:'1995 – 2005',n:'Korxona CMS',t:'Yirik tijorat tizimlari',d:'Katta kompaniyalar va OAV uchun qimmat, litsenziyali CMS lar (masalan, Vignette, Documentum, keyinroq Sitecore) paydo bo‘ladi: ish jarayonlari, rollar, versiyalar.',h:'Muharrir maxsus interfeysda yozadi, tasdiqlash zanjiridan o‘tib nashr qilinadi.',p:'Narxi yuqori — kichik tashkilotlar foydalana olmaydi.'},
+      {y:'2000 – 2010',n:'Ochiq kodli CMS',t:'Bepul, PHP + MySQL asosidagi CMS lar',d:'PHP-Nuke, Drupal (2001), WordPress (2003), Joomla (2005) paydo bo‘ladi. Bepul litsenziya, plagin va mavzular ekotizimi tufayli CMS ommalashadi.',h:'Istalgan odam brauzerdagi admin panelda maqola yozib, «Nashr qilish»ni bosadi.',p:'Plagin ko‘p, lekin yangilanmasa — xavfsizlik muammosi.'},
+      {y:'2006 – hozir',n:'SaaS konstruktorlar',t:'Hosting + CMS + dizayn — bitta obunada',d:'Wix, Squarespace, Shopify, Tilda kabi xizmatlar: o‘rnatish ham, server ham shart emas, sahifa sichqoncha bilan bloklardan yig‘iladi.',h:'Blokni sudrab tashlab, matnni joyida tahrirlaysiz.',p:'Platformaga bog‘lanib qolasiz: kodni ko‘chirib ketish qiyin, imkoniyat cheklangan.'},
+      {y:'2013 – hozir',n:'Headless va JAMstack',t:'Kontent — API orqali istalgan kanalga',d:'Contentful, Strapi, Sanity kabi headless CMS lar kontentni JSON ko‘rinishida beradi. Sayt esa oldindan yig‘ilgan statik fayllar (JAMstack) yoki mobil ilova bo‘lishi mumkin. WordPress ham 2016-yildan yadrosida REST API bilan keladi.',h:'Muharrir odatdagidek yozadi, sayt, ilova va bot esa kontentni API dan oladi.',p:'Frontendni alohida dasturlash kerak — jamoa va bilim ko‘proq talab qilinadi.'}
+    ];
+    var bar=w.querySelector('.m01-bar'), card=w.querySelector('.m01-card'), st=w.querySelector('.m01-st'), seen={};
+    E.forEach(function(e,i){ var b=document.createElement('button'); b.type='button'; b.innerHTML=e.y+'<small>'+e.n+'</small>'; b.addEventListener('click',function(){show(i);}); bar.appendChild(b); });
+    function show(i){
+      var e=E[i]; seen[i]=1;
+      [].forEach.call(bar.children,function(b,j){ b.classList.toggle('on',j===i); if(seen[j]) b.classList.add('seen'); });
+      card.innerHTML='<h4>'+e.y+' · '+e.t+'</h4><p style="margin:0">'+e.d+'</p><div class="m01-g"><div><b>Sayt qanday tahrirlangan</b>'+e.h+'</div><div><b>Muammo (keyingi bosqichga turtki)</b>'+e.p+'</div></div>';
+      var n=Object.keys(seen).length; st.textContent='Ko‘rilgan davrlar: '+n+' / '+E.length+(n===E.length?'  ✓ Barcha davrlarni ko‘rdingiz!':'');
+      if(window.KG&&window.KG.setScore) window.KG.setScore('m01-tl',n,E.length,'CMS evolyutsiyasi');
+    }
+    show(0);
+  })();
+  </script>
+
+  <div class="table-wrap"><div class="cap">1.1-jadval. CMS rivojlanish bosqichlari (qisqacha)</div>
+  <table><thead><tr><th>Bosqich</th><th>Asosiy g‘oya</th><th>Misollar</th><th>Kim tahrirlaydi?</th></tr></thead><tbody>
+    <tr><td>Statik HTML</td><td>Har sahifa — alohida fayl</td><td>1990-yillarning birinchi saytlari</td><td>faqat vebmaster</td></tr>
+    <tr><td>Server skriptlari</td><td>Sahifani dastur va baza yig‘adi</td><td>CGI/Perl, PHP, ASP</td><td>dasturchi</td></tr>
+    <tr><td>Korxona CMS</td><td>Ish jarayoni, rollar, versiyalar</td><td>Vignette, Documentum, Sitecore</td><td>muharrirlar jamoasi</td></tr>
+    <tr><td>Ochiq kodli CMS</td><td>Bepul yadro + plagin + mavzu</td><td>Drupal, WordPress, Joomla</td><td>istalgan foydalanuvchi</td></tr>
+    <tr><td>SaaS konstruktor</td><td>Hosting va CMS — obuna xizmati</td><td>Wix, Squarespace, Shopify, Tilda</td><td>sayt egasi o‘zi</td></tr>
+    <tr><td>Headless / JAMstack</td><td>Kontent API orqali, frontend alohida</td><td>Contentful, Strapi, Sanity</td><td>muharrir + frontend dasturchi</td></tr>
+  </tbody></table></div>
+
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p>WordPress 2003-yilda Matt Mullenweg va Mike Little tomonidan yaratilgan. U aslida b2/cafelog degan blog dasturining davomi (fork) edi. Kichik blog platformasi sifatida boshlangan loyiha bugun dunyodagi eng ko‘p tarqalgan CMS — internetdagi saytlarning juda katta ulushi aynan WordPress’da ishlaydi.</p></div>
+
+  <div class="w-order" data-title="Bosqichlarni xronologik tartibga keltiring" data-desc="Eng eskisidan eng yangisigacha tartiblang (sudrang yoki ↑ ↓ tugmalarini bosing)."><script type="application/json">
+  ["Qo‘lda yozilgan statik HTML sahifalar","Server skriptlari: CGI, PHP, ASP","Ochiq kodli PHP CMS lar: Drupal, WordPress, Joomla","SaaS konstruktorlar: Wix, Squarespace, Shopify","Headless CMS va JAMstack: Contentful, Strapi"]
+  </script></div>
+
+  <div class="w-tf" data-title="Tez tekshiruv: 1.1-mavzu"><script type="application/json">
+  [{"s":"CMS dan foydalanish uchun HTML va PHP ni yaxshi bilish shart.","a":false,"e":"CMS ning asosiy g‘oyasi — kontentni dasturlashsiz boshqarish. Dasturlash mavzu va plagin yaratish uchun kerak bo‘ladi, kundalik ish uchun emas."},
+   {"s":"CMA — kontent yaratiladigan admin panel, CDA — kontentni tashrif buyuruvchiga yetkazuvchi qism.","a":true,"e":"Management (boshqarish) va Delivery (yetkazish) — CMS ning ikki yuzi."},
+   {"s":"WordPress Joomla’dan keyin paydo bo‘lgan.","a":false,"e":"WordPress — 2003-yil, Joomla — 2005-yil (Mambo loyihasidan ajralib chiqqan)."},
+   {"s":"Headless CMS kontentni API orqali bir nechta kanalga (sayt, ilova, bot) bera oladi.","a":true,"e":"Uning o‘z «boshi» — ko‘rinish qatlami yo‘q, shuning uchun istalgan frontend ulanishi mumkin."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="CMS ning o‘rni" data-sub="1.2-mavzu">
+  <h2>Zamonaviy veb-ishlab chiqishda CMS ning o‘rni</h2>
+  <p class="lead-p">Bugun yangi sayt buyurtma qilinganda birinchi savol ko‘pincha «qaysi tilda yozamiz?» emas, balki «qaysi CMS da quramiz?» bo‘ladi. Sabab oddiy: CMS jamoadagi har bir odamga o‘z ishini boshqalarga xalaqit bermasdan qilish imkonini beradi.</p>
+
+  <h3>Asosiy tamoyil: kontent va taqdimotni ajratish</h3>
+  <p>CMS da matn va rasmlar <b>ma’lumotlar bazasida</b>, ko‘rinish esa <b>mavzu (shablon)</b> fayllarida saqlanadi. Shuning uchun dizaynni butunlay almashtirsangiz ham birorta maqola yo‘qolmaydi. Pastdagi mini-studiyada sinab ko‘ring: sarlavhani o‘zgartiring, so‘ng mavzularni almashtiring.</p>
+
+  <div class="card" id="m01-th">
+    <style>
+      #m01-th .m01-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+      #m01-th input{flex:1 1 220px;padding:7px 10px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);font:inherit}
+      #m01-th .m01-pv{border-radius:14px;overflow:hidden;border:1px solid var(--line);transition:.25s}
+      #m01-th .m01-pv header{padding:14px 16px}
+      #m01-th .m01-pv h5{margin:0;font-size:1.15rem}
+      #m01-th .m01-pv nav{font-size:.8rem;margin-top:4px;opacity:.85}
+      #m01-th .m01-pv article{padding:12px 16px}
+      #m01-th .m01-pv article h6{margin:0 0 4px;font-size:1rem}
+      #m01-th .m01-pv article p{margin:0;font-size:.9rem}
+      #m01-th .m01-pv footer{padding:8px 16px;font-size:.78rem}
+      #m01-th .t1{background:#fff;color:#1f2937;font-family:Georgia,serif}
+      #m01-th .t1 header{background:#1e3a8a;color:#fff}
+      #m01-th .t1 footer{background:#f1f5f9}
+      #m01-th .t2{background:#fafafa;color:#111;font-family:Inter,system-ui,sans-serif}
+      #m01-th .t2 header{border-bottom:2px solid #111}
+      #m01-th .t2 article h6{text-transform:uppercase;letter-spacing:.08em}
+      #m01-th .t2 footer{border-top:1px solid #ddd;color:#666}
+      #m01-th .t3{background:linear-gradient(135deg,#fff7ed,#fdf2f8);color:#3b0764;font-family:"Bricolage Grotesque",system-ui,sans-serif}
+      #m01-th .t3 header{background:linear-gradient(90deg,#ea580c,#db2777);color:#fff;border-radius:0 0 22px 22px}
+      #m01-th .t3 article{background:#fff;margin:12px;border-radius:14px;box-shadow:0 6px 18px rgba(219,39,119,.15)}
+      #m01-th .t3 footer{text-align:center}
+      #m01-th .m01-st{margin-top:8px;font:600 .85rem var(--f-mono);color:var(--text-2)}
+    </style>
+    <h4 style="margin-top:0">:ik-rasm: Mini-studiya: bitta kontent — uchta mavzu</h4>
+    <div class="m01-row"><label for="m01-th-in"><b>Maqola sarlavhasi (kontent):</b></label><input id="m01-th-in" value="ADU talabalari xakatonda g‘olib bo‘ldi"></div>
+    <div class="m01-row"><span><b>Mavzu (dizayn):</b></span>
+      <button class="btn sm primary" type="button" data-t="t1">Klassik universitet</button>
+      <button class="btn sm" type="button" data-t="t2">Minimal</button>
+      <button class="btn sm" type="button" data-t="t3">Yorqin agentlik</button></div>
+    <div class="m01-pv t1"><header><h5>Kompyuter injiniringi kafedrasi</h5><nav>Bosh sahifa · Yangiliklar · Kafedra · Aloqa</nav></header>
+      <article><h6 class="m01-h"></h6><p>Kafedra talabalari mintaqaviy xakatonda «Aqlli shahar» yo‘nalishida birinchi o‘rinni egalladi. Jamoa loyihasi avtobus bekatlaridagi navbatni kamaytirishga qaratilgan.</p></article>
+      <footer>© 2026 · Andijon davlat universiteti</footer></div>
+    <div class="m01-st"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m01-th'); if(!w) return;
+    var pv=w.querySelector('.m01-pv'), inp=w.querySelector('input'), h=w.querySelector('.m01-h'), st=w.querySelector('.m01-st'), used={t1:1}, edited=false, asl=inp.value;
+    function upd(){ h.textContent=inp.value||'(sarlavha bo‘sh)'; var n=Object.keys(used).length;
+      st.textContent='Sinalgan mavzular: '+n+'/3 · Sarlavha '+(edited?'o‘zgartirildi ✓':'hali o‘zgartirilmadi')+(n===3&&edited?' — Ko‘rdingizmi? Kontent bir joyda, ko‘rinish esa butunlay boshqa!':'');
+      if(window.KG&&window.KG.setScore) window.KG.setScore('m01-th',n+(edited?1:0),4,'Kontent va dizayn');
+    }
+    inp.addEventListener('input',function(){ edited=inp.value!==asl; upd(); });
+    [].forEach.call(w.querySelectorAll('button[data-t]'),function(b){ b.addEventListener('click',function(){
+      pv.className='m01-pv '+b.dataset.t; used[b.dataset.t]=1;
+      [].forEach.call(w.querySelectorAll('button[data-t]'),function(x){ x.classList.toggle('primary',x===b); }); upd(); }); });
+    upd();
+  })();
+  </script>
+
+  <h3>CMS jamoada: kim nima qiladi?</h3>
+  <div class="table-wrap"><div class="cap">1.2-jadval. CMS asosidagi loyihada rollar</div>
+  <table><thead><tr><th>Mutaxassis</th><th>CMS da nima qiladi</th><th>Dasturlash kerakmi?</th></tr></thead><tbody>
+    <tr><td>Kontent muharriri, jurnalist</td><td>Maqola yozadi, rasm yuklaydi, nashr qiladi</td><td>Yo‘q</td></tr>
+    <tr><td>Dizayner</td><td>Mavzu ko‘rinishini, ranglar va bloklarni loyihalaydi</td><td>Ozgina (CSS)</td></tr>
+    <tr><td>Frontend / backend dasturchi</td><td>Mavzu va plagin yozadi, integratsiyalarni ulaydi</td><td>Ha (PHP, JS, SQL)</td></tr>
+    <tr><td>SEO va marketing mutaxassisi</td><td>Meta teglar, sayt xaritasi, analitikani sozlaydi</td><td>Yo‘q (plaginlar orqali)</td></tr>
+    <tr><td>Administrator</td><td>Foydalanuvchilar, zaxira nusxa, yangilanish va xavfsizlikni boshqaradi</td><td>Asosan yo‘q</td></tr>
+  </tbody></table></div>
+
+  <h3>CMS qayerlarda ishlatiladi?</h3>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">:ik-hujjat:</div><h4>Yangiliklar portallari</h4><p>Kuniga o‘nlab maqola, rubrikalar, mualliflar, muharrir tasdig‘i.</p></div>
+    <div class="feature"><div class="ic">:ik-bino:</div><h4>Universitet va davlat saytlari</h4><p>Fakultetlar, kafedralar, e’lonlar — har bo‘lim o‘z sahifasini o‘zi yangilaydi.</p></div>
+    <div class="feature"><div class="ic">:ik-savat:</div><h4>Onlayn do‘konlar</h4><p>Mahsulot katalogi, savat, Payme/Click orqali to‘lov (masalan, WooCommerce).</p></div>
+    <div class="feature"><div class="ic">:ik-kamera:</div><h4>Portfolio va blog</h4><p>Fotograf, dizayner yoki IT-blogerning shaxsiy sayti.</p></div>
+    <div class="feature"><div class="ic">:ik-zavod:</div><h4>Korporativ saytlar</h4><p>Kompaniya xizmatlari, vakansiyalar, ko‘p tilli sahifalar.</p></div>
+    <div class="feature"><div class="ic">:ik-telefon:</div><h4>Ko‘p kanalli kontent</h4><p>Bitta bazadan sayt, mobil ilova va Telegram bot (headless CMS).</p></div>
+  </div>
+
+  <h3>Qachon CMS, qachon boshqa yo‘l?</h3>
+  <p>CMS — universal javob emas. Loyiha shartlarini tanlang, «studiya maslahatchisi» qaysi yondashuv mos kelishini va <b>nima uchun</b> ekanini aytadi. Kamida uchta turli loyihani sinab ko‘ring.</p>
+
+  <div class="card" id="m01-ch">
+    <style>
+      #m01-ch .m01-q{margin:8px 0}
+      #m01-ch .m01-q b{display:block;margin-bottom:4px;font-size:.93rem}
+      #m01-ch .m01-q label{display:inline-flex;align-items:center;gap:5px;margin:2px 10px 2px 0;font-size:.9rem;cursor:pointer}
+      #m01-ch .m01-out{margin-top:10px;border-radius:12px;padding:12px 14px;background:var(--surface-2);border:1px solid var(--line)}
+      #m01-ch .m01-out h5{margin:0 0 4px;font-size:1.05rem;color:var(--accent)}
+      #m01-ch .m01-pre{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+    </style>
+    <h4 style="margin-top:0">:ik-kompas: Studiya maslahatchisi: qaysi yondashuv?</h4>
+    <div class="m01-pre"><span style="font-size:.88rem;color:var(--text-2)">Tayyor misollar:</span>
+      <button class="btn sm" type="button" data-p="1,1,1,1,1">Talaba portfoliosi</button>
+      <button class="btn sm" type="button" data-p="2,2,1,1,2">Kafedra sayti</button>
+      <button class="btn sm" type="button" data-p="2,2,2,2,2">Yangiliklar portali + ilova</button>
+      <button class="btn sm" type="button" data-p="1,2,3,1,3">Bank onlayn xizmati</button></div>
+    <div class="m01-q" data-k="a"><b>1. Kontentni kim yangilaydi?</b><label><input type="radio" name="m01a" value="1">faqat men (dasturchi)</label><label><input type="radio" name="m01a" value="2" checked>dasturlash bilmaydigan xodimlar</label></div>
+    <div class="m01-q" data-k="b"><b>2. Qanchalik tez-tez yangilanadi?</b><label><input type="radio" name="m01b" value="1">yiliga bir necha marta</label><label><input type="radio" name="m01b" value="2" checked>har hafta yoki har kuni</label></div>
+    <div class="m01-q" data-k="c"><b>3. Biznes-mantiq qanchalik o‘ziga xos?</b><label><input type="radio" name="m01c" value="1" checked>oddiy (sahifalar, yangiliklar, forma)</label><label><input type="radio" name="m01c" value="2">o‘rtacha (do‘kon, a’zolik)</label><label><input type="radio" name="m01c" value="3">noyob va murakkab (bank, hisob-kitob)</label></div>
+    <div class="m01-q" data-k="d"><b>4. Kontent qayerda ko‘rsatiladi?</b><label><input type="radio" name="m01d" value="1" checked>faqat veb-saytda</label><label><input type="radio" name="m01d" value="2">sayt + mobil ilova + bot</label></div>
+    <div class="m01-q" data-k="e"><b>5. Byudjet va jamoa</b><label><input type="radio" name="m01e" value="1">juda kichik, tez kerak</label><label><input type="radio" name="m01e" value="2" checked>o‘rtacha, 1–3 mutaxassis</label><label><input type="radio" name="m01e" value="3">katta, kuchli dasturchilar jamoasi</label></div>
+    <div class="m01-out"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m01-ch'); if(!w) return;
+    var out=w.querySelector('.m01-out'), seen={};
+    function v(k){ var r=w.querySelector('input[name=m01'+k+']:checked'); return r?+r.value:1; }
+    function calc(){
+      var a=v('a'),b=v('b'),c=v('c'),d=v('d'),e=v('e'),t,why;
+      if(c===3){ t='Maxsus framework (Laravel, Django, Spring…)'; why='Noyob va murakkab biznes-mantiq CMS ga «sig‘maydi». Kontent qismi uchun alohida kichik CMS ham ulanishi mumkin.'; }
+      else if(d===2){ t='Headless CMS (yoki WordPress REST API)'; why='Kontent bir nechta kanalga kerak: bitta bazadan JSON orqali sayt, ilova va bot oladi.'; }
+      else if(a===1&&b===1){ t='Statik sayt (HTML yoki statik generator: Hugo, Jekyll)'; why='Kontentni faqat siz va kamdan-kam yangilaysiz: server va baza shart emas, sayt juda tez va xavfsiz.'; }
+      else if(e===1&&c===1){ t='SaaS konstruktor (Wix, Tilda, Squarespace) yoki tayyor WordPress mavzusi'; why='Byudjet kichik va tez kerak: tayyor bloklardan yig‘iladi, server bilan ishlash talab qilinmaydi.'; }
+      else { t='An’anaviy CMS (WordPress, Joomla, Drupal)'; why='Xodimlar tez-tez yangilaydi, mantiq standart'+(c===2?' (do‘kon uchun WooCommerce kabi plagin bor)':'')+': tayyor admin panel, rollar, plaginlar vaqtni tejaydi.'; }
+      out.innerHTML='<h5>:ik-maqsad: '+t+'</h5><p style="margin:0">'+why+'</p>';
+      seen[[a,b,c,d,e].join('')]=1; var n=Math.min(3,Object.keys(seen).length);
+      if(window.KG&&window.KG.setScore) window.KG.setScore('m01-ch',n,3,'Yondashuv tanlash');
+    }
+    [].forEach.call(w.querySelectorAll('input'),function(i){ i.addEventListener('change',calc); });
+    [].forEach.call(w.querySelectorAll('button[data-p]'),function(b){ b.addEventListener('click',function(){
+      var p=b.dataset.p.split(','); 'abcde'.split('').forEach(function(k,i){ var r=w.querySelector('input[name=m01'+k+'][value="'+p[i]+'"]'); if(r) r.checked=true; }); calc(); }); });
+    calc();
+  })();
+  </script>
+
+  <div class="w-quiz" data-title="Vaziyatga mos yechim"><script type="application/json">
+  [{"q":"Andijondagi restoran menyusi va narxlari har hafta o‘zgaradi, xodimlar dasturlash bilmaydi. Eng mos yechim?","o":["CMS yoki SaaS konstruktor","Har hafta dasturchi HTML faylni o‘zgartiradi","Noldan Django’da maxsus tizim yozish","Menyuni rasm qilib Telegram’ga tashlash va saytni o‘chirish"],"a":0,"e":"Tez-tez yangilanadigan oddiy kontent — CMS ning eng kuchli tomoni."},
+   {"q":"Talabaning bir sahifali rezyume sayti yiliga bir marta yangilanadi. Qaysi yechim yetarli?","o":["Statik HTML sahifa (masalan, GitHub Pages’da)","Korxona CMS","Headless CMS + mobil ilova","Ma’lumotlar bazali dinamik portal"],"a":0,"e":"Kamdan-kam yangilanadigan kichik sayt uchun server va baza ortiqcha: statik sayt tez, bepul va xavfsiz."},
+   {"q":"Yangiliklar kontenti sayt, Android ilova va Telegram botda bir vaqtda chiqishi kerak. Qaysi arxitektura?","o":["Headless CMS (API orqali)","Uchta alohida statik sayt","Faqat SaaS konstruktor","Har kanal uchun qo‘lda nusxa ko‘chirish"],"a":0,"e":"Bitta kontent omboridan JSON API orqali ko‘p kanalga — headless yondashuvning asosiy vazifasi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Statik va dinamik" data-sub="1.3-mavzu">
+  <h2>Statik va dinamik veb-saytlar</h2>
+  <p class="lead-p">Tasavvur qiling: oshxonada tayyor somsa vitrinada turibdi (statik) yoki buyurtma berganingizda oshpaz uni shu zahoti pishiradi (dinamik). Birinchisi tez, ikkinchisi esa har bir mijozga moslashadi. Veb-saytlar ham xuddi shunday ikki xil «pishiriladi».</p>
+
+  <div class="grid c2">
+    <div class="callout def"><span class="ct">Statik sayt</span><p>Har bir sahifa serverda <b>tayyor HTML fayl</b> sifatida saqlanadi. Brauzer so‘raganda server faylni <b>o‘zgarishsiz</b> yuboradi. Hamma foydalanuvchi bir xil sahifani ko‘radi, mazmunni faqat faylni tahrirlab o‘zgartirish mumkin.</p></div>
+    <div class="callout def"><span class="ct">Dinamik sayt</span><p>Sahifa har bir so‘rovda <b>server dasturi</b> (PHP, Python, Node.js…) tomonidan <b>ma’lumotlar bazasi</b> va <b>shablon</b> asosida yig‘iladi. Mazmun bazada saqlanadi, shuning uchun admin panel orqali bir joyda o‘zgartirish hamma sahifaga ta’sir qiladi.</p></div>
+  </div>
+
+  <figure class="fig">
+    <svg viewBox="0 0 720 250" role="img" aria-label="Statik va dinamik sayt so‘rov jarayoni">
+      <defs><marker id="m01ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#64748B"/></marker></defs>
+      <g font-family="Inter, sans-serif" font-size="12.5">
+        <text x="10" y="22" font-weight="700" fill="#1E3A8A" font-size="14">Statik</text>
+        <rect x="10" y="35" width="110" height="50" rx="10" fill="#EEF2FF" stroke="#3858E9"/><text x="65" y="65" text-anchor="middle" fill="#1E293B">Brauzer</text>
+        <rect x="200" y="35" width="130" height="50" rx="10" fill="#F1F5F9" stroke="#64748B"/><text x="265" y="58" text-anchor="middle" fill="#1E293B">Veb-server</text><text x="265" y="74" text-anchor="middle" fill="#64748B" font-size="11">Apache / Nginx</text>
+        <rect x="410" y="35" width="140" height="50" rx="10" fill="#FFF7ED" stroke="#EA580C"/><text x="480" y="58" text-anchor="middle" fill="#1E293B">kafedra.html</text><text x="480" y="74" text-anchor="middle" fill="#64748B" font-size="11">diskdagi tayyor fayl</text>
+        <line x1="122" y1="52" x2="196" y2="52" stroke="#64748B" stroke-width="1.6" marker-end="url(#m01ar2)"/><line x1="332" y1="60" x2="406" y2="60" stroke="#64748B" stroke-width="1.6" marker-end="url(#m01ar2)"/>
+        <line x1="196" y1="72" x2="124" y2="72" stroke="#059669" stroke-width="1.6" marker-end="url(#m01ar2)"/><text x="160" y="100" text-anchor="middle" fill="#059669" font-size="11">fayl o‘zi</text>
+        <text x="10" y="140" font-weight="700" fill="#1E3A8A" font-size="14">Dinamik (CMS)</text>
+        <rect x="10" y="155" width="110" height="50" rx="10" fill="#EEF2FF" stroke="#3858E9"/><text x="65" y="185" text-anchor="middle" fill="#1E293B">Brauzer</text>
+        <rect x="160" y="155" width="110" height="50" rx="10" fill="#F1F5F9" stroke="#64748B"/><text x="215" y="185" text-anchor="middle" fill="#1E293B">Veb-server</text>
+        <rect x="310" y="155" width="120" height="50" rx="10" fill="#EEF2FF" stroke="#3858E9"/><text x="370" y="178" text-anchor="middle" fill="#1E293B">PHP (CMS)</text><text x="370" y="194" text-anchor="middle" fill="#64748B" font-size="11">index.php</text>
+        <rect x="470" y="155" width="110" height="50" rx="10" fill="#ECFDF5" stroke="#059669"/><text x="525" y="178" text-anchor="middle" fill="#1E293B">MySQL</text><text x="525" y="194" text-anchor="middle" fill="#64748B" font-size="11">kontent</text>
+        <rect x="610" y="155" width="100" height="50" rx="10" fill="#FFF7ED" stroke="#EA580C"/><text x="660" y="178" text-anchor="middle" fill="#1E293B">Shablon</text><text x="660" y="194" text-anchor="middle" fill="#64748B" font-size="11">mavzu</text>
+        <line x1="122" y1="172" x2="156" y2="172" stroke="#64748B" stroke-width="1.6" marker-end="url(#m01ar2)"/><line x1="272" y1="180" x2="306" y2="180" stroke="#64748B" stroke-width="1.6" marker-end="url(#m01ar2)"/>
+        <line x1="432" y1="172" x2="466" y2="172" stroke="#64748B" stroke-width="1.6" marker-end="url(#m01ar2)"/><line x1="466" y1="190" x2="434" y2="190" stroke="#64748B" stroke-width="1.6" marker-end="url(#m01ar2)"/>
+        <path d="M370 207 Q 370 232 660 232 L 660 209" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#m01ar2)"/>
+        <line x1="156" y1="194" x2="124" y2="194" stroke="#059669" stroke-width="1.6" marker-end="url(#m01ar2)"/><text x="140" y="222" text-anchor="middle" fill="#059669" font-size="11">yangi yig‘ilgan HTML</text>
+      </g>
+    </svg>
+    <figcaption><b>1.2-rasm.</b> Statik sayt faylni o‘zini beradi; dinamik sayt esa har so‘rovda sahifani bazadan va shablondan yig‘adi</figcaption>
+  </figure>
+
+  <h3>Simulyator: «Telefon raqami o‘zgardi»</h3>
+  <p>Kafedra saytida 5 ta sahifa bor, har birining footerida telefon raqami yozilgan. Yangi raqam: <code>+998 74 111-22-33</code>. Missiyani avval <b>statik</b>, keyin <b>dinamik</b> rejimda bajaring va «tahrirlangan fayllar» hisoblagichini solishtiring. «So‘rovni kuzatish» tugmasi esa sahifa qanday yetib kelishini ko‘rsatadi.</p>
+
+  <div class="card" id="m01-sd">
+    <style>
+      #m01-sd .m01-mode{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+      #m01-sd .m01-g{display:grid;grid-template-columns:1.15fr .85fr;gap:12px}
+      @media (max-width:760px){#m01-sd .m01-g{grid-template-columns:1fr}}
+      #m01-sd .m01-tabs{display:flex;gap:4px;flex-wrap:wrap}
+      #m01-sd .m01-tabs button{border:1px solid var(--line-2);background:var(--surface);color:var(--text);border-radius:8px 8px 0 0;padding:5px 9px;font-size:.8rem;cursor:pointer}
+      #m01-sd .m01-tabs button.on{background:#1d2327;color:#fff;border-color:#1d2327}
+      #m01-sd .m01-tabs button.ok:after{content:" ✓";color:#059669;font-weight:700}
+      #m01-sd .m01-page{border:1px solid var(--line-2);border-radius:0 10px 10px 10px;background:#fff;color:#1f2937;overflow:hidden}
+      #m01-sd .m01-page .hd{background:#3858E9;color:#fff;padding:8px 12px;font-weight:700;font-size:.95rem}
+      #m01-sd .m01-page .bd{padding:10px 12px;font-size:.88rem;min-height:64px}
+      #m01-sd .m01-page .ft{background:#f1f5f9;padding:7px 12px;font:600 .82rem var(--f-mono);color:#334155}
+      #m01-sd .m01-ed{margin-top:10px;padding:10px;border-radius:10px;background:var(--code-bg);color:#e2e8f0;font:.82rem var(--f-mono)}
+      #m01-sd .m01-ed input{width:100%;box-sizing:border-box;margin-top:4px;padding:6px 8px;border-radius:8px;border:1px solid #334155;background:#0b1222;color:#fde68a;font:inherit}
+      #m01-sd .m01-ed small{color:#94a3b8}
+      #m01-sd .m01-cnt{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+      #m01-sd .m01-cnt span{padding:6px 10px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line);font:600 .82rem var(--f-mono)}
+      #m01-sd ol.m01-flow{margin:0;padding-left:20px;font-size:.88rem}
+      #m01-sd ol.m01-flow li{padding:4px 6px;border-radius:7px;margin:2px 0;transition:.2s;opacity:.55}
+      #m01-sd ol.m01-flow li.on{background:rgba(56,88,233,.15);opacity:1;font-weight:600}
+      #m01-sd ol.m01-flow li.done{opacity:1}
+      #m01-sd .m01-msg{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--surface-2);font-size:.9rem;border:1px solid var(--line)}
+      #m01-sd .m01-msg.ok{border-color:var(--ok)} #m01-sd .m01-msg.no{border-color:var(--bad)}
+    </style>
+    <h4 style="margin-top:0">:ik-sozlama: Statik va dinamik sayt simulyatori</h4>
+    <div class="m01-mode"><button class="btn sm primary" type="button" data-m="s">Statik sayt (HTML fayllar)</button><button class="btn sm" type="button" data-m="d">Dinamik sayt (CMS)</button><button class="btn sm" type="button" data-act="reset">Qayta boshlash</button></div>
+    <div class="m01-g">
+      <div>
+        <div class="m01-tabs"></div>
+        <div class="m01-page"><div class="hd"></div><div class="bd"></div><div class="ft"></div></div>
+        <div class="m01-ed"></div>
+      </div>
+      <div>
+        <b style="font-size:.9rem">So‘rov yo‘li</b>
+        <ol class="m01-flow"></ol>
+        <div class="row" style="margin-top:8px"><button class="btn sm" type="button" data-act="flow">▶ So‘rovni kuzatish</button><button class="btn sm primary" type="button" data-act="check">:ik-tekshir: Missiyani tekshirish</button></div>
+      </div>
+    </div>
+    <div class="m01-cnt"><span class="c1"></span><span class="c2"></span><span class="c3"></span></div>
+    <div class="m01-msg">Missiya: barcha 5 sahifada telefon <b>+998 74 111-22-33</b> bo‘lsin.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m01-sd'); if(!w) return;
+    var P=[['index.html','Bosh sahifa','Kafedraga xush kelibsiz! Bu yerda yangiliklar va e’lonlar.'],['yangiliklar.html','Yangiliklar','Talabalar xakatonda g‘olib bo‘ldi. Yangi laboratoriya ochildi.'],['kafedra.html','Kafedra haqida','Kafedra tarixi, o‘qituvchilar va ta’lim yo‘nalishlari.'],['qabul.html','Qabul','Bakalavriat va magistraturaga qabul tartibi.'],['aloqa.html','Aloqa','Manzil: Andijon sh., Universitet ko‘chasi.']];
+    var ESKI='+998 74 000-00-00', YANGI='+998 74 111-22-33';
+    var S, mode='s', cur=0, done={s:false,d:false};
+    function reset(){ S={ph:P.map(function(){return ESKI;}),touched:{},setting:ESKI,dTouched:false,req:0}; }
+    reset();
+    var tabs=w.querySelector('.m01-tabs'), ed=w.querySelector('.m01-ed'), flow=w.querySelector('.m01-flow'), msg=w.querySelector('.m01-msg');
+    var FL={s:['Brauzer: GET /{f}','Veb-server (Apache) diskdan {f} faylini topadi','Fayl hech qanday o‘zgarishsiz yuboriladi','Brauzer HTML ni chizadi'],
+            d:['Brauzer: GET /{s}/','Veb-server so‘rovni PHP ga uzatadi: index.php','CMS yadrosi URL’ni tahlil qiladi: qaysi sahifa kerak?','MySQL’dan sahifa matni va sozlamalar (telefon ham) olinadi','Mavzu shabloni sarlavha, matn va footerni bitta HTML ga yig‘adi','Tayyor HTML brauzerga yuboriladi va chiziladi']};
+    function phone(i){ return mode==='s'?S.ph[i]:S.setting; }
+    function render(){
+      [].forEach.call(w.querySelectorAll('button[data-m]'),function(b){ b.classList.toggle('primary',b.dataset.m===mode); });
+      tabs.innerHTML='';
+      P.forEach(function(p,i){ var b=document.createElement('button'); b.type='button'; b.textContent=mode==='s'?p[0]:p[1]; if(i===cur) b.className='on'; if(phone(i)===YANGI) b.classList.add('ok'); b.addEventListener('click',function(){cur=i;render();}); tabs.appendChild(b); });
+      w.querySelector('.m01-page .hd').textContent=P[cur][1];
+      w.querySelector('.m01-page .bd').textContent=P[cur][2];
+      w.querySelector('.m01-page .ft').textContent='Tel.: '+phone(cur)+' · © ADU';
+      if(mode==='s'){
+        ed.innerHTML='<small>// '+P[cur][0]+' faylining footer qismi (har fayl alohida!)</small><br>&lt;footer&gt;Tel.: <input aria-label="Telefon" value="'+S.ph[cur]+'"> &lt;/footer&gt;';
+        var inp=ed.querySelector('input'); inp.addEventListener('input',function(){ S.ph[cur]=inp.value.trim(); S.touched[cur]=1; w.querySelector('.m01-page .ft').textContent='Tel.: '+S.ph[cur]+' · © ADU'; tabsUpd(); cnt(); });
+      } else {
+        ed.innerHTML='<small>// Admin panel → Sozlamalar → Aloqa (bitta maydon, bazada saqlanadi)</small><br>Kafedra telefoni: <input aria-label="Telefon" value="'+S.setting+'">';
+        var i2=ed.querySelector('input'); i2.addEventListener('input',function(){ S.setting=i2.value.trim(); S.dTouched=true; w.querySelector('.m01-page .ft').textContent='Tel.: '+S.setting+' · © ADU'; tabsUpd(); cnt(); });
+      }
+      flow.innerHTML=FL[mode].map(function(t){ return '<li>'+t.replace('{f}',P[cur][0]).replace('{s}',P[cur][0].replace('.html','').replace('index','')).replace('GET //','GET /')+'</li>'; }).join('');
+      cnt();
+    }
+    function tabsUpd(){ [].forEach.call(tabs.children,function(b,i){ b.classList.toggle('ok',phone(i)===YANGI); }); }
+    function cnt(){
+      var tf=mode==='s'?Object.keys(S.touched).length:(S.dTouched?1:0), okN=P.filter(function(p,i){return phone(i)===YANGI;}).length;
+      w.querySelector('.c1').textContent='Rejim: '+(mode==='s'?'statik':'dinamik');
+      w.querySelector('.c2').textContent='Tahrirlangan joylar: '+tf;
+      w.querySelector('.c3').textContent='Yangi raqamli sahifalar: '+okN+' / 5';
+    }
+    w.querySelector('[data-act=check]').addEventListener('click',function(){
+      var okN=P.filter(function(p,i){return phone(i)===YANGI;}).length, tf=mode==='s'?Object.keys(S.touched).length:(S.dTouched?1:0);
+      if(okN===5){ done[mode]=true; msg.className='m01-msg ok';
+        msg.innerHTML=mode==='s'?':ik-ok: Bajarildi! Lekin <b>'+tf+' ta faylni</b> alohida tahrirladingiz. 40 sahifali saytda bu 40 ta fayl bo‘lardi. Endi «Dinamik sayt» rejimini sinang.':':ik-tabrik: Bajarildi! Atigi <b>1 ta maydon</b> — va 5 sahifa (yoki 5000 sahifa) bir zumda yangilandi. Bu — kontentni bazada saqlashning kuchi.';
+      } else { msg.className='m01-msg no'; msg.innerHTML=':ik-xato: Hali '+(5-okN)+' ta sahifada eski yoki noto‘g‘ri raqam turibdi. Yashil ✓ belgisi yo‘q varaqlarni tekshiring. Raqam aynan <b>'+YANGI+'</b> bo‘lsin.'; }
+      var sc=(done.s?1:0)+(done.d?1:0); if(window.KG&&window.KG.setScore) window.KG.setScore('m01-sd',sc,2,'Statik va dinamik simulyator');
+      if(done.s&&done.d) msg.innerHTML+=' <br><b>Ikkala missiya bajarildi: 2 / 2.</b>';
+    });
+    w.querySelector('[data-act=flow]').addEventListener('click',function(){
+      var li=flow.children, i=0;
+      [].forEach.call(li,function(x){x.className='';});
+      (function step(){ if(i>0) li[i-1].className='done'; if(i<li.length){ li[i].className='on'; i++; setTimeout(step,650);} })();
+    });
+    w.querySelector('[data-act=reset]').addEventListener('click',function(){ reset(); done={s:false,d:false}; msg.className='m01-msg'; msg.innerHTML='Missiya: barcha 5 sahifada telefon <b>'+YANGI+'</b> bo‘lsin.'; render(); });
+    [].forEach.call(w.querySelectorAll('button[data-m]'),function(b){ b.addEventListener('click',function(){ mode=b.dataset.m; render(); }); });
+    render();
+  })();
+  </script>
+
+  <div class="table-wrap"><div class="cap">1.3-jadval. Statik va dinamik saytlarni taqqoslash</div>
+  <table><thead><tr><th>Mezon</th><th>Statik sayt</th><th>Dinamik sayt (CMS)</th></tr></thead><tbody>
+    <tr><td>Sahifa qayerda saqlanadi</td><td>Tayyor HTML fayl</td><td>Kontent — bazada, ko‘rinish — shablonda</td></tr>
+    <tr><td>Tezlik</td><td>Juda yuqori (hisob-kitob yo‘q)</td><td>Pastroq — keshlash bilan tezlashtiriladi</td></tr>
+    <tr><td>Kontentni yangilash</td><td>Fayllarni tahrirlash, qayta yuklash</td><td>Brauzerdagi admin panel orqali</td></tr>
+    <tr><td>Server talabi</td><td>Oddiy veb-server, hatto bepul hosting (GitHub Pages)</td><td>PHP + ma’lumotlar bazasi (masalan, MySQL)</td></tr>
+    <tr><td>Interaktivlik</td><td>Cheklangan (izoh, qidiruv, kabinet — tashqi xizmat orqali)</td><td>Izohlar, qidiruv, ro‘yxatdan o‘tish, savat</td></tr>
+    <tr><td>Xavfsizlik</td><td>Hujum yuzasi kichik</td><td>Yangilab turish, himoya plaginlari kerak</td></tr>
+    <tr><td>Misollar</td><td>Rezyume, landing, hujjatlar sayti</td><td>Yangiliklar portali, universitet sayti, do‘kon</td></tr>
+  </tbody></table></div>
+
+  <h3>Laboratoriya: shablon + ma’lumot = sahifa</h3>
+  <p>CMS ichida aynan shunday jarayon bo‘ladi: ma’lumotlar (bazadagi yozuvlar) bitta shablonga birma-bir qo‘yilib, sahifa yig‘iladi. Pastdagi muharrirda JS yorlig‘ini oching: <code>yangiliklar</code> massivi — bu «baza», <code>shablon()</code> funksiyasi esa — «mavzu». Massivga <b>to‘rtinchi yangilik</b> qo‘shing (sarlavha, sana va matn bilan) — HTML ga tegmasdan sahifa o‘zi kengayadi.</p>
+  <div class="w-web" data-title="Mini-CMS: ma’lumotdan sahifa yig‘ish" data-height="330" data-rows="16" data-desc="Talablar: sahifada kamida 4 ta <code>.yangilik</code> kartochkasi; har birida <code>h3</code> sarlavha va <code>.sana</code>; to‘rtinchi yangilik sarlavhasida «Andijon» so‘zi bo‘lsin. HTML yorlig‘ini o‘zgartirmang — faqat JS dagi massivni.">
+  <script type="text/plain" class="html">
+<h2>Kafedra yangiliklari</h2>
+<div id="lenta"></div>
+  </script>
+  <script type="text/plain" class="css">
+#lenta { display: grid; gap: 10px; }
+.yangilik { border: 1px solid #c7d2fe; border-left: 5px solid #3858E9; border-radius: 10px; padding: 8px 12px; background: #fff; }
+.yangilik h3 { margin: 0 0 2px; font-size: 16px; }
+.sana { font-size: 12px; color: #64748b; }
+.yangilik p { margin: 4px 0 0; font-size: 14px; }
+  </script>
+  <script type="text/plain" class="js">
+// "Baza": har bir obyekt - bitta yozuv (post)
+var yangiliklar = [
+  { sarlavha: "Xakatonda birinchi o'rin", sana: "12.03.2026", matn: "Talabalarimiz Aqlli shahar loyihasi bilan g'olib bo'ldi." },
+  { sarlavha: "Yangi laboratoriya ochildi", sana: "02.04.2026", matn: "20 ta kompyuterli multimedia laboratoriyasi." },
+  { sarlavha: "WordPress bo'yicha master-klass", sana: "18.04.2026", matn: "3-kurs talabalari uchun amaliy mashg'ulot." }
+  // 4-yangilikni shu yerga qo'shing (oldingi qatorga vergul qo'yishni unutmang)
+];
+
+// "Mavzu": bitta yozuvni HTML ga aylantiruvchi shablon
+function shablon(p) {
+  return '<article class="yangilik"><h3>' + p.sarlavha + '</h3>' +
+         '<div class="sana">' + p.sana + '</div><p>' + p.matn + '</p></article>';
+}
+
+// "CDA": barcha yozuvlarni shablondan o'tkazib, sahifaga qo'yish
+document.getElementById("lenta").innerHTML = yangiliklar.map(shablon).join("");
+  </script>
+  <script type="application/json" class="talablar">[{"sel":".yangilik","min":4,"nom":"Kamida 4 ta .yangilik kartochkasi"},{"js":"var a=document.querySelectorAll('.yangilik'); if(a.length<4) return false; for(var i=0;i<a.length;i++){ if(!a[i].querySelector('h3')||!a[i].querySelector('.sana')) return false; } return true;","nom":"Har bir kartochkada h3 va .sana bor"},{"js":"var a=document.querySelectorAll('.yangilik h3'); return a.length>=4 && /Andijon/i.test(a[3].textContent);","nom":"4-yangilik sarlavhasida «Andijon» so‘zi"},{"js":"return !!document.getElementById('lenta') && document.querySelectorAll('body > .yangilik').length===0;","nom":"Kartochkalar #lenta ichida (HTML qo‘lda yozilmagan)"}]</script>
+  <script type="text/plain" class="yechim-js">
+var yangiliklar = [
+  { sarlavha: "Xakatonda birinchi o'rin", sana: "12.03.2026", matn: "Talabalarimiz Aqlli shahar loyihasi bilan g'olib bo'ldi." },
+  { sarlavha: "Yangi laboratoriya ochildi", sana: "02.04.2026", matn: "20 ta kompyuterli multimedia laboratoriyasi." },
+  { sarlavha: "WordPress bo'yicha master-klass", sana: "18.04.2026", matn: "3-kurs talabalari uchun amaliy mashg'ulot." },
+  { sarlavha: "Andijonda IT-festival", sana: "05.05.2026", matn: "Kafedra talabalari o'z loyihalarini namoyish qildi." }
+];
+function shablon(p) {
+  return '<article class="yangilik"><h3>' + p.sarlavha + '</h3>' +
+         '<div class="sana">' + p.sana + '</div><p>' + p.matn + '</p></article>';
+}
+document.getElementById("lenta").innerHTML = yangiliklar.map(shablon).join("");
+  </script></div>
+  <div class="callout tip"><span class="ct">Uchinchi yo‘l: statik generatorlar</span><p>Hugo, Jekyll, Eleventy kabi <b>statik sayt generatorlari</b> ham xuddi shu «shablon + ma’lumot» g‘oyasidan foydalanadi, lekin sahifalarni <b>oldindan, bir marta</b> yig‘ib, tayyor HTML fayllarga aylantiradi. Natijada sayt statik kabi tez, kontent esa dinamik kabi qulay boshqariladi. Bu JAMstack yondashuvining asosidir (mustaqil ish mavzusi).</p></div>
+
+  <div class="w-trials" data-title="Bashorat qiling, keyin simulyatorda tekshiring"><script type="application/json">
+  [{"t":"Statik rejimda bitta fayl unutildi","task":"<p>Simulyatorni statik rejimga qo‘ying va faqat 4 ta faylda raqamni o‘zgartirib, «Missiyani tekshirish»ni bosing.</p>","predict":{"q":"Nima bo‘ladi?","o":["Tizim qolgan faylni avtomatik yangilaydi","Bitta sahifada eski raqam qoladi — missiya bajarilmaydi","Barcha sahifalar eski raqamga qaytadi","Sayt ishlamay qoladi"],"a":1},"result":"«Hali 1 ta sahifada eski raqam turibdi»","why":"Statik saytda sahifalar bir-biri bilan bog‘lanmagan mustaqil fayllar. Har birini alohida tahrirlash kerak — inson esa unutadi.","more":"Shuning uchun ko‘p sahifali statik saytlarda ham umumiy qismlarni (header, footer) generator yoki shablon tizimi bilan yig‘ishadi."},
+   {"t":"Dinamik rejimda bitta maydon","task":"<p>Dinamik rejimda sozlamadagi raqamni o‘zgartiring va sahifa varaqlarini birma-bir oching.</p>","predict":{"q":"Nechta sahifada raqam o‘zgaradi?","o":["Faqat ochiq turgan sahifada","Barcha 5 sahifada","Hech birida — avval «Saqlash» kerak","Faqat bosh sahifada"],"a":1},"result":"Barcha 5 sahifada ✓","why":"Barcha sahifalar footerni bazadagi <b>bitta</b> qiymatdan oladi. Sahifa har so‘rovda qaytadan yig‘iladi.","more":"WordPress’da sayt nomi, shior va menyular ham shunday — bir joyda saqlanib, hamma sahifada chiqadi."},
+   {"t":"So‘rov yo‘lining uzunligi","task":"<p>Ikkala rejimda «So‘rovni kuzatish» tugmasini bosing va qadamlarni sanang.</p>","predict":{"q":"Qaysi rejimda so‘rov yo‘li qisqaroq?","o":["Statik","Dinamik","Bir xil","Bog‘liq emas"],"a":0},"result":"Statik — 4 qadam, dinamik — 6 qadam","why":"Dinamik saytda har so‘rovda PHP ishlaydi va bazaga murojaat qilinadi. Shu sabab CMS lar keshlashdan (tayyor HTML nusxasini saqlashdan) faol foydalanadi.","more":"Keshlash plaginlari dinamik sahifani bir marta yig‘ib, keyingi so‘rovlarga uni «statik» fayldek beradi — bu haqda 12-ma’ruzada."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Afzallik va kamchiliklar" data-sub="1.4-mavzu">
+  <h2>CMS ning afzalliklari va kamchiliklari</h2>
+  <p class="lead-p">CMS — bu tayyor uy-joy loyihasiga o‘xshaydi: tez quriladi, arzon va qulay, lekin har bir devorni o‘zingiz xohlagandek joylashtira olmaysiz. Afzallik va kamchiliklarni bilish — to‘g‘ri tanlov qilishning kaliti.</p>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--ok)">:ik-ok: Afzalliklari</h4><ul style="margin:0">
+      <li><b>Dasturlashsiz boshqarish</b> — muharrir brauzerda ishlaydi.</li>
+      <li><b>Tez ishga tushirish</b> — tayyor mavzu va plaginlar bilan sayt kunlarda yig‘iladi.</li>
+      <li><b>Jamoaviy ish</b> — rollar, ruxsatlar, qoralama va tasdiqlash jarayoni.</li>
+      <li><b>Kontent va dizayn alohida</b> — dizaynni kontentni yo‘qotmay almashtirish.</li>
+      <li><b>Katta ekotizim</b> — minglab plagin, mavzu, qo‘llanma va hamjamiyat.</li>
+      <li><b>Arzonlik</b> — ochiq kodli CMS bepul, hosting arzon.</li>
+      <li><b>SEO va ko‘p tillilik</b> — tayyor plaginlar orqali.</li>
+    </ul></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--bad)">:ik-ogoh: Kamchiliklari</h4><ul style="margin:0">
+      <li><b>Xavfsizlik</b> — mashhur CMS hujumchilarning ham nishoni; yangilanmagan plagin — ochiq eshik.</li>
+      <li><b>Unumdorlik</b> — har so‘rovda PHP va baza ishlaydi; keshlashsiz sekinlashadi.</li>
+      <li><b>Ortiqcha kod</b> — keraksiz funksiyalar va «og‘ir» mavzular.</li>
+      <li><b>Moslashuvchanlik chegarasi</b> — noyob mantiq uchun baribir dasturchi kerak.</li>
+      <li><b>Plaginlarga bog‘liqlik</b> — plagin muallifi uni tashlab ketishi mumkin.</li>
+      <li><b>Doimiy xizmat</b> — yangilash, zaxira nusxa, monitoring talab qilinadi.</li>
+    </ul></div>
+  </div>
+
+  <h3>Saralash o‘yini: afzallikmi yoki kamchilik?</h3>
+  <p>Har bir fikr — real loyihadan olingan vaziyat. To‘g‘ri ustunni tanlang; har bir javobdan keyin qisqa izoh chiqadi.</p>
+  <div class="card" id="m01-pc">
+    <style>
+      #m01-pc .m01-it{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0;background:var(--surface)}
+      #m01-pc .m01-it p{margin:0;flex:1 1 300px;font-size:.92rem}
+      #m01-pc .m01-it .bt{display:flex;gap:6px}
+      #m01-pc .m01-it.ok{border-color:var(--ok);background:rgba(5,150,105,.07)}
+      #m01-pc .m01-it.no{border-color:var(--bad);background:rgba(220,38,38,.06)}
+      #m01-pc .m01-it .ex{flex-basis:100%;font-size:.84rem;color:var(--text-2)}
+      #m01-pc .m01-sum{font:700 .95rem var(--f-mono);margin-top:8px}
+    </style>
+    <h4 style="margin-top:0">:ik-tarozi: Tarozi</h4>
+    <div class="m01-list"></div>
+    <div class="m01-sum"></div>
+    <div class="row"><button class="btn sm" type="button" data-act="reset">Qaytadan</button></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m01-pc'); if(!w) return;
+    var D=[
+      ['Kafedra kotibasi har kuni e’lonni o‘zi joylaydi, dasturchini kutmaydi.','a','Dasturlashsiz kontent boshqaruvi — CMS ning bosh afzalligi.'],
+      ['Uch yildan beri yangilanmagan galereya plagini orqali saytga zararli kod joylandi.','k','Yangilanmagan plagin — CMS saytlardagi xavfsizlik muammolarining asosiy manbalaridan biri.'],
+      ['Saytning dizaynini yangiladik — 800 ta maqola o‘z joyida qoldi.','a','Kontent va taqdimotni ajratish tamoyili.'],
+      ['Bosh sahifada 25 ta plagin ishlagani uchun sahifa sekin ochilmoqda.','k','Ortiqcha plaginlar unumdorlikni pasaytiradi; keraksizlarini o‘chirish va keshlash kerak.'],
+      ['Do‘kon uchun tayyor plagin o‘rnatib, bir haftada savdoni boshladik.','a','Katta ekotizim — tayyor yechimlar vaqt va pulni tejaydi.'],
+      ['Bankning noyob kredit kalkulyatorini CMS ichida qilish juda murakkab bo‘ldi.','k','Moslashuvchanlik chegarasi: noyob mantiq uchun maxsus dasturlash kerak.'],
+      ['Muallif maqolani yozadi, muharrir tekshirib, keyin nashr qiladi.','a','Rollar va tasdiqlash jarayoni — jamoaviy ishning qulayligi.'],
+      ['Har oy yadro, mavzu va plaginlarni yangilash va zaxira nusxa olish kerak.','k','Doimiy texnik xizmat — CMS egasining majburiyati.']
+    ];
+    var list=w.querySelector('.m01-list'), sum=w.querySelector('.m01-sum'), ans;
+    function build(){ ans={}; list.innerHTML=''; D.forEach(function(d,i){
+      var it=document.createElement('div'); it.className='m01-it';
+      it.innerHTML='<p>'+d[0]+'</p><div class="bt"><button class="btn sm" type="button" data-v="a">Afzallik</button><button class="btn sm" type="button" data-v="k">Kamchilik</button></div>';
+      [].forEach.call(it.querySelectorAll('button'),function(b){ b.addEventListener('click',function(){
+        if(ans[i]!=null) return; var ok=b.dataset.v===d[1]; ans[i]=ok; it.classList.add(ok?'ok':'no');
+        var ex=document.createElement('div'); ex.className='ex'; ex.textContent=(ok?'✓ To‘g‘ri. ':'✕ Aslida — '+(d[1]==='a'?'afzallik':'kamchilik')+'. ')+d[2]; it.appendChild(ex); upd(); }); });
+      list.appendChild(it); }); upd(); }
+    function upd(){ var n=Object.keys(ans).length, g=0; for(var k in ans) if(ans[k]) g++;
+      sum.textContent='Javoblar: '+n+' / '+D.length+' · To‘g‘ri: '+g;
+      if(n===D.length&&window.KG&&window.KG.setScore) window.KG.setScore('m01-pc',g,D.length,'Afzallik yoki kamchilik'); }
+    w.querySelector('[data-act=reset]').addEventListener('click',build);
+    build();
+  })();
+  </script>
+
+  <div class="callout warn"><span class="ct">Diqqat</span><p>Ko‘pchilik «CMS sekin va xavfli» degan xulosaga keladi. Aslida muammo ko‘pincha CMS ning o‘zida emas, balki <b>uni qanday boshqarishda</b>: yangilanmagan yadro, «nulled» (buzilgan) pullik plaginlar, oddiy parol, keshsiz og‘ir mavzu. To‘g‘ri sozlangan CMS sayt tez va xavfsiz ishlaydi — bu fanning keyingi darslari aynan shunga bag‘ishlangan.</p></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <p>CMS bilan endi tanishayotganlarning tipik noto‘g‘ri tasavvurlari va to‘g‘risi:</p>
+  <div class="table-wrap"><table><thead><tr><th>Noto‘g‘ri tasavvur</th><th>Nima uchun xato</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>«CMS — bu faqat blog uchun»</td><td>WordPress blogdan boshlangan, lekin bugun do‘kon, portal, korporativ sayt ham quriladi</td><td>CMS — har qanday kontentli sayt uchun platforma</td></tr>
+    <tr><td>«WordPress.com va WordPress.org — bir narsa»</td><td>.org — o‘zingiz o‘rnatadigan bepul dastur; .com — shu dastur asosidagi hosting xizmati (cheklovlari bilan)</td><td>Bu fanda biz WordPress.org dasturini o‘z serverimizga o‘rnatamiz</td></tr>
+    <tr><td>«Qancha ko‘p plagin — shuncha yaxshi»</td><td>Har plagin — qo‘shimcha kod, yuklama va zaiflik ehtimoli</td><td>Faqat kerakli, yangilanib turadigan, ishonchli plaginlar</td></tr>
+    <tr><td>«Statik sayt — eskirgan texnologiya»</td><td>Statik generatorlar va JAMstack bugun ham faol ishlatiladi</td><td>Statik — tez va xavfsiz; CMS — qulay boshqaruv. Vazifaga qarab tanlanadi</td></tr>
+    <tr><td>«CMS o‘rnatildi — sayt tayyor»</td><td>Mavzu, tuzilma, kontent, SEO, xavfsizlik, zaxira — hammasi sozlanishi kerak</td><td>O‘rnatish — loyihaning eng birinchi va eng qisqa qadami</td></tr>
+    <tr><td>«Pullik plaginni bepul (nulled) yuklab olsa bo‘ladi»</td><td>Bunday fayllar ko‘pincha yashirin zararli kod bilan tarqatiladi</td><td>Faqat rasmiy katalog yoki muallif saytidan</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li><b>CMS</b> — kontentni dasturlashsiz yaratish, tahrirlash va nashr qilish tizimi.</li>
+    <li>CMS = <b>CMA</b> (admin panel) + <b>ma’lumotlar bazasi</b> + <b>CDA</b> (shablon orqali yetkazish).</li>
+    <li>Tarix: qo‘lda HTML → server skriptlari → korxona CMS → ochiq kodli CMS → SaaS konstruktorlar → headless/JAMstack.</li>
+    <li>Statik sayt — tayyor fayl; dinamik sayt — har so‘rovda bazadan va shablondan yig‘iladi.</li>
+    <li>Kontent va dizayn alohida — dizayn almashsa, kontent yo‘qolmaydi.</li>
+    <li>Kuchli tomon — qulaylik va tezlik; zaif tomon — xavfsizlik, unumdorlik va doimiy xizmat.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-hujjat:</span><b>Yangiliklar portali</b>Jurnalist maqolani admin panelda yozadi, muharrir tasdiqlaydi — sayt, RSS va ilovada bir vaqtda chiqadi.</div>
+    <div><span class="e">:ik-bino:</span><b>Universitet sayti</b>Har fakultet o‘z sahifasini o‘zi yangilaydi, umumiy dizayn esa bitta mavzuda.</div>
+    <div><span class="e">:ik-savat:</span><b>Onlayn do‘kon</b>Mahsulotlar — bazada, kartochka ko‘rinishi — shablonda, to‘lov — Payme/Click plagini orqali.</div>
+  </div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"Statik saytda sahifa har so‘rovda ma’lumotlar bazasidan yig‘iladi.","a":false,"e":"Bu dinamik saytning xususiyati. Statik sayt tayyor faylni beradi."},
+   {"s":"Mavzuni almashtirish CMS dagi maqolalarni o‘chirib yuboradi.","a":false,"e":"Kontent bazada qoladi, mavzu faqat ko‘rinishni belgilaydi."},
+   {"s":"SaaS konstruktorlar (Wix, Tilda) server o‘rnatishni talab qilmaydi.","a":true,"e":"Hosting va CMS xizmat sifatida obuna orqali beriladi."},
+   {"s":"CMS dan foydalanish xavfsizlik bilan bog‘liq hech qanday ishni talab qilmaydi.","a":false,"e":"Aksincha: yangilash, kuchli parol, zaxira nusxa, himoya plaginlari kerak."},
+   {"s":"Statik sayt generatorlari sahifalarni oldindan, bir marta yig‘ib qo‘yadi.","a":true,"e":"Shuning uchun natija statik sayt kabi tez ishlaydi."}]
+  </script></div>
+  <div class="w-match" data-title="Davr va uning belgisi"><script type="application/json">
+  [["Qo‘lda HTML","Har sahifa — alohida fayl, FTP orqali yuklash"],["Korxona CMS","Qimmat litsenziya, rollar va tasdiqlash zanjiri"],["Ochiq kodli CMS","Bepul yadro, PHP + MySQL, plaginlar ekotizimi"],["SaaS konstruktor","Hosting + CMS obuna sifatida, bloklardan yig‘ish"],["Headless CMS","Kontent JSON API orqali istalgan kanalga"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="1-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"CMS qisqartmasi nimani anglatadi?","o":["Content Management System","Computer Management Service","Central Media Server","Code Markup Standard"],"a":0,"e":"Kontentni boshqarish tizimi."},
+   {"q":"CMS ning qaysi qismi kontentni tashrif buyuruvchiga tayyor sahifa sifatida yetkazadi?","o":["CDA","CMA","FTP","DNS"],"a":0,"e":"Content Delivery Application — yetkazish ilovasi."},
+   {"q":"Quyidagilardan qaysi biri eng birinchi paydo bo‘lgan?","o":["Drupal","WordPress","Joomla","Strapi"],"a":0,"e":"Drupal — 2001, WordPress — 2003, Joomla — 2005, Strapi — 2015 atrofida."},
+   {"q":"Dinamik saytda sahifa qachon yig‘iladi?","o":["Har bir so‘rov paytida server tomonida","Faqat sayt birinchi marta yaratilganda","Brauzer keshida","Dasturchi faylni qo‘lda saqlaganda"],"a":0,"e":"Server dasturi bazadan kontent olib, shablon bilan sahifa yasaydi."},
+   {"q":"«Kontent va taqdimotni ajratish» nimani anglatadi?","o":["Matn bazada, ko‘rinish mavzu fayllarida saqlanadi","Kontent ikki xil tilda yoziladi","Saytning ikki nusxasi bo‘ladi","Rasmlar va matnlar turli serverda"],"a":0,"e":"Shu tufayli dizayn almashsa ham kontent saqlanadi."},
+   {"q":"Qaysi holatda statik sayt eng mos?","o":["Kamdan-kam yangilanadigan shaxsiy rezyume sayti","Kuniga 50 ta maqola chiqadigan portal","Ko‘p foydalanuvchili onlayn do‘kon","Muallif va muharrirli jurnal"],"a":0,"e":"Kam o‘zgaradigan kichik sayt — statikning ideal maydoni."},
+   {"q":"Headless CMS ning asosiy xususiyati qaysi?","o":["O‘z ko‘rinish qatlami yo‘q, kontentni API orqali beradi","Admin paneli yo‘q","Ma’lumotlar bazasi yo‘q","Faqat statik HTML yaratadi"],"a":0,"e":"«Bosh» — frontend; u alohida ilova bo‘ladi."},
+   {"q":"CMS ning kamchiligi sifatida qaysi biri to‘g‘ri?","o":["Yangilanmagan plaginlar orqali xavfsizlik zaifliklari","Dasturlashsiz kontent qo‘shish","Rollar va ruxsatlar","Mavzu almashtirish imkoniyati"],"a":0,"e":"Qolganlari — afzalliklar."},
+   {"q":"Wix, Squarespace, Tilda qaysi toifaga kiradi?","o":["SaaS sayt konstruktorlari","Ochiq kodli PHP CMS","Korxona ECM tizimlari","Statik sayt generatorlari"],"a":0,"e":"Ular hosting va CMS ni obuna xizmati sifatida beradi."},
+   {"q":"WYSIWYG muharrir nima qiladi?","o":["Matnni vizual formatlash imkonini beradi, HTML ni tizim yozadi","Kodni kompilyatsiya qiladi","Saytni zaxiralaydi","Domen nomini ro‘yxatdan o‘tkazadi"],"a":0,"e":"«Nimani ko‘rsangiz, shuni olasiz»."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>CMS ga ta’rif bering. U qanday vazifalarni bajaradi?</summary><p>Raqamli kontentni dasturlashsiz yaratish, tahrirlash, tartibga solish, saqlash va nashr qilish tizimi. Kontent, foydalanuvchilar va rollar, tuzilma (menyu, URL), ko‘rinish (mavzu) va kengaytmalarni boshqaradi.</p></details>
+    <details class="qa"><summary>CMA va CDA nima? Ular qanday bog‘langan?</summary><p>CMA — admin panel, kontent yaratiladigan qism; CDA — bazadagi kontentni shablon orqali sahifaga aylantirib yetkazuvchi qism. Ular umumiy ma’lumotlar bazasi orqali bog‘lanadi.</p></details>
+    <details class="qa"><summary>CMS rivojlanishining asosiy bosqichlarini sanab bering.</summary><p>Qo‘lda yozilgan statik HTML → server skriptlari (CGI, PHP, ASP) → korxona CMS (Vignette, Documentum) → ochiq kodli CMS (Drupal, WordPress, Joomla) → SaaS konstruktorlar (Wix, Shopify) → headless CMS va JAMstack.</p></details>
+    <details class="qa"><summary>Har bir bosqichga qanday muammo turtki bo‘ldi?</summary><p>Ko‘p sahifali saytlarni qo‘lda yangilash qiyinligi → skriptlar; har kim o‘z tizimini yozishi → korxona CMS; ularning qimmatligi → ochiq kodli CMS; server bilan ishlash murakkabligi → SaaS; ko‘p kanalga kontent berish ehtiyoji → headless.</p></details>
+    <details class="qa"><summary>Kontent va taqdimotni ajratish tamoyili nima beradi?</summary><p>Kontent bazada, ko‘rinish mavzuda bo‘lgani uchun dizaynni kontentni yo‘qotmay almashtirish, bitta kontentni turli kanallarda ko‘rsatish va jamoada rollarni ajratish mumkin.</p></details>
+    <details class="qa"><summary>Statik va dinamik saytning ishlash jarayonini taqqoslang.</summary><p>Statik: brauzer → veb-server → tayyor fayl → brauzer. Dinamik: brauzer → veb-server → PHP (CMS) → ma’lumotlar bazasi → shablon → yangi yig‘ilgan HTML → brauzer.</p></details>
+    <details class="qa"><summary>Qanday loyihalarga CMS mos emas?</summary><p>Noyob va murakkab biznes-mantiqli tizimlarga (bank, billing, ERP), juda yuqori yuklamali real vaqt xizmatlariga yoki kamdan-kam yangilanadigan bitta sahifaga (u yerda statik yetarli).</p></details>
+    <details class="qa"><summary>CMS ning uchta afzalligi va uchta kamchiligini ayting.</summary><p>Afzallik: dasturlashsiz boshqaruv, tez ishga tushirish, plaginlar ekotizimi. Kamchilik: xavfsizlik xatarlari, keshsiz unumdorlik pasayishi, doimiy texnik xizmat zarurati.</p></details>
+    <details class="qa"><summary>Statik sayt generatori nima va u CMS dan nimasi bilan farq qiladi?</summary><p>Hugo, Jekyll kabi dasturlar shablon va ma’lumotdan sahifalarni oldindan yig‘ib, tayyor HTML fayllar yaratadi. CMS esa sahifani har so‘rovda (yoki keshdan) yig‘adi va brauzer orqali boshqariladi.</p></details>
+    <details class="qa"><summary>WordPress.org va WordPress.com farqi nimada?</summary><p>WordPress.org — o‘z serveringizga o‘rnatadigan bepul ochiq kodli dastur; WordPress.com — shu dastur asosidagi tijorat hosting xizmati, imkoniyatlari tarif bilan cheklangan.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«CMS ning rivojlanish tarixi va zamonaviy tendensiyalari (headless, JAMstack)»</b> (6 soat).</p>
+  <ol class="num-list">
+    <li>Variantingizdagi tizim yoki yondashuv bo‘yicha 2–3 sahifalik tahliliy referat tayyorlang: paydo bo‘lish tarixi, kim yaratgan, qaysi muammoni hal qiladi, arxitekturasi (an’anaviy, headless yoki statik), kuchli va zaif tomonlari.</li>
+    <li>O‘zbekistondagi 3 ta real saytni tanlab (yangiliklar, universitet, do‘kon), ular qaysi CMS yoki texnologiyada ishlashini aniqlashga urinib ko‘ring (sahifa manbasidagi belgilar, <code>/wp-content/</code> kabi yo‘llar, meta generator tegi). Natijani jadvalga yozing.</li>
+    <li>1.1-jadvalga o‘xshash, lekin o‘z variantingizni ham qo‘shgan holda «CMS evolyutsiyasi» vaqt chizig‘ini chizing (qo‘lda, Canva yoki draw.io’da).</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["WordPress: b2/cafelog’dan blokli muharrir (Gutenberg) va to‘liq sayt tahririgacha bo‘lgan yo‘l.","Drupal: kichik forumdan korxona darajasidagi CMS gacha; Drupal 8 dagi katta o‘zgarishlar.","Joomla: Mambo’dan ajralib chiqish tarixi va bugungi holati.","Headless CMS: Strapi (ochiq kodli) — arxitekturasi, API turlari, o‘rnatish usuli.","Headless CMS: Contentful (SaaS) — kontent modeli, narx siyosati, foydalanish holatlari.","JAMstack: atamaning ma’nosi (JavaScript, API, Markup), paydo bo‘lishi va Netlify/Vercel kabi platformalar.","Statik sayt generatorlari: Hugo va Jekyll taqqoslamasi, GitHub Pages’da joylashtirish.","SaaS konstruktorlar: Wix va Tilda — imkoniyatlari, cheklovlari va O‘zbekistonda qo‘llanishi.","Ghost: zamonaviy nashriyot platformasi — WordPress’dan farqi va headless rejimi.","Shopify va elektron tijorat uchun SaaS platformalar evolyutsiyasi.","Sanity yoki Directus: «kontent ko‘li» g‘oyasi va real vaqtda hamkorlik.","Korxona CMS lar tarixi: Vignette, Documentum’dan Adobe Experience Manager va Sitecore’gacha."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Tarix va faktlar to‘g‘ri, manbalari ko‘rsatilgan (rasmiy saytlar, hujjatlar)</td><td>2</td></tr>
+    <tr><td>Arxitektura (an’anaviy / headless / statik) to‘g‘ri tushuntirilgan, sxema chizilgan</td><td>1</td></tr>
+    <tr><td>3 ta real sayt tahlili jadvali to‘ldirilgan</td><td>1</td></tr>
+    <tr><td>Xulosa: qaysi loyihaga mos, o‘z fikringiz asoslangan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>CMS</b>Kontentni dasturlashsiz yaratish, tahrirlash va nashr qilish tizimi.</div>
+    <div><b>CMA + CDA</b>Admin panel kontentni bazaga yozadi, yetkazish qismi uni shablon bilan sahifaga aylantiradi.</div>
+    <div><b>Evolyutsiya</b>Qo‘lda HTML → skriptlar → korxona CMS → ochiq kodli CMS → SaaS → headless/JAMstack.</div>
+    <div><b>Ajratish tamoyili</b>Kontent bazada, ko‘rinish mavzuda — dizayn almashsa, kontent qoladi.</div>
+    <div><b>Statik</b>Tayyor fayl: tez, oddiy, xavfsiz, lekin yangilash qo‘lda.</div>
+    <div><b>Dinamik</b>Har so‘rovda bazadan yig‘iladi: qulay boshqaruv, lekin kesh va himoya kerak.</div>
+    <div><b>To‘g‘ri tanlov</b>Statik, CMS, konstruktor, headless yoki framework — loyiha shartiga qarab.</div>
+    <div><b>Mas’uliyat</b>CMS kuchli vosita, lekin yangilash, zaxira va xavfsizlik — egasining ishi.</div>
+  </div>
+</section>

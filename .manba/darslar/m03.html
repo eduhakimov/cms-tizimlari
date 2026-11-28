@@ -1,0 +1,786 @@
+<!--meta
+{
+  "lead": "Brauzerga <code>kafedra.uz/yangiliklar/</code> deb yozasiz — va soniyaning bir qismida sahifa tayyor. Shu qisqa vaqt ichida CMS ichida o‘nlab fayl ishga tushadi, plaginlar «uyg‘onadi», ma’lumotlar bazasiga so‘rovlar ketadi va mavzu HTML yig‘adi. Bu darsda WordPress misolida CMS ning ichki tuzilishini — front-end va back-end, yadro, plaginlar, mavzular, hook’lar, fayl tuzilmasi, ma’lumotlar bazasi jadvallari va kontentning hayot siklini — simulyatorlar va jonli SQL so‘rovlari orqali ochib chiqamiz.",
+  "goals": [
+    "CMS kontekstida front-end va back-end atamalarining ikki ma’nosini (ommaviy sayt / admin panel va mijoz / server) farqlay olasiz",
+    "WordPress sahifasi yuklanishining asosiy bosqichlarini (index.php → wp-config.php → plaginlar → mavzu → shablon) ketma-ket ayta olasiz",
+    "yadro, plagin, mavzu va hook (action, filter) vazifalarini tushuntirib, filtrlarning ustuvorlik tartibini aniqlay olasiz",
+    "WordPress fayl tuzilmasida qaysi papkaga tegish mumkin, qaysisiga mumkin emasligini ko‘rsata olasiz",
+    "WordPress ma’lumotlar bazasining asosiy jadvallari va ular orasidagi bog‘lanishlarni SQL so‘rovlari bilan o‘qiy olasiz",
+    "kontent hayot siklini (draft → pending → publish/future → trash) va rollarning unga ta’sirini simulyatorda namoyish eta olasiz"
+  ],
+  "z": "CMS ning ichiga nazar",
+  "pyto": "Bu dars — «kapotni ochish» darsi. Qo‘rqmang: barcha so‘rovlar va simulyatorlar brauzeringiz ichida ishlaydi, haqiqiy bazaga hech narsa bo‘lmaydi. SQL topshiriqlarda avval «Jadvallar» tugmasi bilan tuzilmani ko‘rib oling."
+}
+-->
+<div class="hook"><b class="q">0,3 soniyada nimalar bo‘ladi?</b><p>Siz havolani bosdingiz. Server PHP faylni ishga tushirdi, u sozlamalar faylidan bazaga ulanish parolini o‘qidi, 15 ta plaginni yukladi, mavzuga «qaysi sahifa kerak?» deb so‘radi, bazadan maqola, muallif, kategoriya va rasmlarni oldi, ularni shablonga joyladi va tayyor HTML ni sizga yubordi. Bularning hammasi ko‘z ochib-yumguncha. Bugun shu jarayonni sekinlashtirib, qadamma-qadam kuzatamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lug‘at">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Front-end","d":"1) Saytning tashrif buyuruvchi ko‘radigan ommaviy qismi. 2) Texnik ma’noda — brauzerda ishlaydigan qism: HTML, CSS, JavaScript."},
+   {"t":"Back-end","d":"1) CMS ning admin paneli (back-office, WordPress’da <code>/wp-admin</code>). 2) Texnik ma’noda — serverda ishlaydigan qism: PHP, ma’lumotlar bazasi."},
+   {"t":"Yadro (core, kernel)","d":"CMS ning asosiy kodi: foydalanuvchilar, kontent, URL, baza bilan ishlash, API. Uni hech qachon qo‘lda o‘zgartirmaysiz — yangilanishda o‘chib ketadi."},
+   {"t":"Plagin / modul","d":"Yadroga tegmasdan yangi imkoniyat qo‘shuvchi kod paketi. WordPress’da <code>wp-content/plugins/</code> papkasida."},
+   {"t":"Mavzu / shablon","d":"Saytning ko‘rinishini belgilovchi fayllar to‘plami (PHP shablonlar, CSS, JS, rasmlar). <code>wp-content/themes/</code> papkasida."},
+   {"t":"Hook (ilgak)","d":"Yadro kodidagi «ulanish nuqtasi». Plagin va mavzular unga o‘z funksiyasini ilib qo‘yadi. Ikki turi bor: action va filter."},
+   {"t":"Action va filter","d":"Action — biror voqea yuz berganda ish bajaradi (<code>add_action</code>). Filter — ma’lumotni olib, o‘zgartirib, qaytaradi (<code>add_filter</code>)."},
+   {"t":"wp-config.php","d":"WordPress’ning asosiy sozlamalar fayli: baza nomi, foydalanuvchi, parol, xost, jadval prefiksi, xavfsizlik kalitlari."},
+   {"t":"Metama’lumot (meta)","d":"Asosiy yozuvga qo‘shimcha «kalit — qiymat» ma’lumot: postning ko‘rishlar soni, rasmning alt matni. <code>wp_postmeta</code>, <code>wp_usermeta</code> jadvallarida."},
+   {"t":"Post holati (post_status)","d":"Kontentning hayot siklidagi bosqichi: <code>draft</code>, <code>pending</code>, <code>future</code>, <code>publish</code>, <code>private</code>, <code>trash</code>."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Front-end va back-end" data-sub="3.1-mavzu">
+  <h2>Front-end va back-end</h2>
+  <p class="lead-p">Restoranni tasavvur qiling: zal — mehmonlar o‘tiradigan, chiroyli bezatilgan joy (front-end); oshxona — taom tayyorlanadigan, mehmon kirmaydigan joy (back-end). CMS da ham xuddi shunday ikki «xona» bor. Faqat bitta nozik joyi bor: bu atamalar ikki xil ma’noda ishlatiladi.</p>
+
+  <div class="table-wrap"><div class="cap">3.1-jadval. «Front-end» va «back-end» ning ikki ma’nosi</div>
+  <table><thead><tr><th>Ma’no</th><th>Front-end</th><th>Back-end</th></tr></thead><tbody>
+    <tr><td><b>CMS foydalanuvchisi uchun</b> (kim ko‘radi?)</td><td>Ommaviy sayt: <code>kafedra.uz</code>, <code>kafedra.uz/yangiliklar/</code></td><td>Admin panel: <code>kafedra.uz/wp-admin/</code> — faqat login bilan</td></tr>
+    <tr><td><b>Dasturchi uchun</b> (kod qayerda ishlaydi?)</td><td>Brauzerda: HTML, CSS, JavaScript</td><td>Serverda: PHP, MySQL, fayl tizimi</td></tr>
+    <tr><td>WordPress’dagi fayllar</td><td>Mavzu CSS/JS fayllari, bloklar ko‘rinishi</td><td><code>wp-includes/</code>, <code>wp-admin/</code>, plaginlarning PHP kodi</td></tr>
+    <tr><td>Kim ishlaydi</td><td>Frontend dasturchi, dizayner</td><td>Backend dasturchi, administrator</td></tr>
+  </tbody></table></div>
+  <div class="callout note"><span class="ct">E’tibor bering</span><p>Admin panel ham brauzerda ochiladi, ya’ni uning ham o‘z «texnik front-end»i (HTML/CSS/JS) bor. Gutenberg blokli muharriri aslida React’da yozilgan katta JavaScript ilovasi. Shuning uchun gap qaysi ma’noda ketayotganini kontekstdan tushuning.</p></div>
+
+  <h3>Simulyator: so‘rovning sayohati</h3>
+  <p>Quyidagi simulyator WordPress’da bitta sahifa so‘ralganda bajariladigan asosiy qadamlarni ko‘rsatadi. Har bir qadamda qaysi <b>qatlam</b> ishlayotgani (brauzer, veb-server, yadro, plaginlar, mavzu, baza) yoritiladi. Ikkala rejimni oxirigacha o‘ting: «Ommaviy sahifa» va «Admin panel».</p>
+
+  <div class="card" id="m03-rq">
+    <style>
+      #m03-rq .m03-ly{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:8px 0}
+      @media (max-width:640px){#m03-rq .m03-ly{grid-template-columns:repeat(3,1fr)}}
+      #m03-rq .m03-ly div{border:1px solid var(--line-2);border-radius:10px;padding:8px 4px;text-align:center;font:600 .78rem var(--f-body);background:var(--surface);transition:.2s}
+      #m03-rq .m03-ly div.on{background:#3858E9;color:#fff;border-color:#3858E9;transform:translateY(-2px)}
+      #m03-rq .m03-st{border-radius:12px;border:1px solid var(--line);background:var(--surface-2);padding:12px 14px;min-height:96px}
+      #m03-rq .m03-st code{font-size:.86rem}
+      #m03-rq .m03-st .n{font:700 .8rem var(--f-mono);color:var(--accent)}
+      #m03-rq .m03-pg{height:6px;border-radius:3px;background:var(--surface-2);margin:8px 0;overflow:hidden}
+      #m03-rq .m03-pg i{display:block;height:100%;background:linear-gradient(90deg,#3858E9,#EA580C);transition:width .3s}
+    </style>
+    <h4 style="margin-top:0">:ik-strelka: So‘rovning sayohati</h4>
+    <div class="row"><button class="btn sm primary" type="button" data-m="f">Ommaviy sahifa: /yangiliklar/xakaton/</button><button class="btn sm" type="button" data-m="a">Admin panel: /wp-admin/</button></div>
+    <div class="m03-ly"><div data-l="b">Brauzer</div><div data-l="s">Veb-server</div><div data-l="c">Yadro (PHP)</div><div data-l="p">Plaginlar</div><div data-l="t">Mavzu</div><div data-l="d">MySQL</div></div>
+    <div class="m03-pg"><i></i></div>
+    <div class="m03-st"></div>
+    <div class="row" style="margin-top:8px"><button class="btn sm" type="button" data-act="prev">← Oldingi</button><button class="btn sm primary" type="button" data-act="next">Keyingi qadam →</button><span class="m03-done" style="font:600 .85rem var(--f-mono);color:var(--text-2)"></span></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m03-rq'); if(!w) return;
+    var F=[
+      ['b','Brauzer <code>GET /yangiliklar/xakaton/</code> so‘rovini yuboradi.','Avval DNS orqali domen IP manzili topiladi, so‘ng HTTP(S) so‘rov serverga ketadi.'],
+      ['s','Veb-server (Apache yoki Nginx) bunday fayl yo‘qligini ko‘radi va so‘rovni <code>index.php</code> ga yo‘naltiradi.','Buni Apache’da <code>.htaccess</code> dagi qayta yozish (rewrite) qoidalari bajaradi — «chiroyli URL» shu tufayli ishlaydi.'],
+      ['c','<code>index.php</code> → <code>wp-blog-header.php</code> → <code>wp-load.php</code> → <code>wp-config.php</code>.','wp-config.php dan baza nomi, foydalanuvchi, parol, xost va jadval prefiksi o‘qiladi; bazaga ulanish o‘rnatiladi.'],
+      ['d','<code>wp-settings.php</code> yadro funksiyalarini yuklaydi va <code>wp_options</code> jadvalidan avtomatik yuklanadigan sozlamalarni oladi.','Masalan: sayt nomi, URL, faol plaginlar ro‘yxati (<code>active_plugins</code>), faol mavzu.'],
+      ['p','Faol plaginlar yuklanadi, so‘ng <code>plugins_loaded</code> action’i ishga tushadi.','Har plagin o‘z funksiyalarini hook’larga ilib qo‘yadi: «sahifa boshiga meta teg qo‘sh», «kontent oxiriga tugma qo‘sh»…'],
+      ['t','Mavzuning <code>functions.php</code> fayli yuklanadi; <code>after_setup_theme</code>, keyin <code>init</code> action’lari ishlaydi.','Bu yerda menyular, rasm o‘lchamlari, maxsus kontent turlari ro‘yxatdan o‘tkaziladi.'],
+      ['c','<code>wp()</code> URL’ni tahlil qiladi: «/yangiliklar/xakaton/» — bu <b>post</b>, nomi (slug) <code>xakaton</code>.','Qayta yozish qoidalari (rewrite rules) URL’ni so‘rov o‘zgaruvchilariga aylantiradi.'],
+      ['d','Asosiy so‘rov (<code>WP_Query</code>) bazaga SQL yuboradi: <code>SELECT … FROM wp_posts WHERE post_name = \'xakaton\' AND post_type = \'post\' …</code>','Kerak bo‘lsa muallif (wp_users), kategoriya (wp_terms…), metama’lumotlar (wp_postmeta) ham olinadi.'],
+      ['t','<code>template-loader.php</code> shablon ierarxiyasi bo‘yicha fayl tanlaydi: <code>single-post.php</code> → <code>single.php</code> → <code>singular.php</code> → <code>index.php</code>.','Blokli mavzularda shu tartibda <code>templates/*.html</code> shablonlari qidiriladi.'],
+      ['t','Shablon HTML yig‘adi: <code>wp_head</code>, sarlavha, <code>the_content</code> filtri orqali o‘tgan matn, <code>wp_footer</code>.','Plaginlar aynan shu hook’lar orqali sahifaga o‘z qismini (meta teg, skript, tugma) qo‘shadi.'],
+      ['b','Tayyor HTML brauzerga yuboriladi; brauzer CSS, JS va rasmlarni yuklab, sahifani chizadi.','Shu paytdan boshlab ish «texnik front-end»da davom etadi: animatsiyalar, formalar, JS.']
+    ];
+    var A=[
+      ['b','Brauzer <code>GET /wp-admin/</code> so‘rovini yuboradi va kirish cookie’sini birga jo‘natadi.','Cookie — oldingi login paytida berilgan «elektron ruxsatnoma».'],
+      ['s','Veb-server <code>wp-admin/index.php</code> faylini ishga tushiradi.','Admin panel ham PHP fayllari to‘plami: <code>wp-admin/</code> papkasida.'],
+      ['c','<code>wp-load.php</code> → <code>wp-config.php</code> → <code>wp-settings.php</code>: yadro, plaginlar va mavzu xuddi ommaviy sahifadagidek yuklanadi.','Faqat endi «admin» rejimi yoqilgan, admin uchun maxsus hook’lar ishlaydi (<code>admin_init</code>, <code>admin_menu</code>).'],
+      ['d','Cookie tekshiriladi: foydalanuvchi bazada bormi, sessiyasi haqiqiymi? <code>wp_users</code>, <code>wp_usermeta</code>.','Cookie yo‘q yoki eskirgan bo‘lsa — <code>wp-login.php</code> sahifasiga yo‘naltiriladi.'],
+      ['c','Foydalanuvchi roli va imkoniyatlari (capabilities) aniqlanadi: masalan, <code>edit_posts</code>, <code>manage_options</code>.','Muallif «Sozlamalar» menyusini umuman ko‘rmaydi — unda <code>manage_options</code> imkoniyati yo‘q.'],
+      ['p','Plaginlar admin menyusiga o‘z bo‘limlarini qo‘shadi (<code>admin_menu</code> action’i).','Masalan, SEO plagini chap menyuda o‘z bandini paydo qiladi.'],
+      ['d','Boshqaruv paneli vidjetlari uchun ma’lumot olinadi: postlar soni, so‘nggi izohlar, sayt salomatligi.','«Bir qarashda» vidjeti <code>wp_posts</code> jadvalidagi yozuvlarni sanaydi.'],
+      ['b','Admin panel HTML, CSS va JS brauzerga yuboriladi.','Mavzu admin panel ko‘rinishiga ta’sir qilmaydi — u yadroning o‘z dizayni.']
+    ];
+    var mode='f', i=0, seen={f:0,a:0};
+    var st=w.querySelector('.m03-st'), pg=w.querySelector('.m03-pg i'), dn=w.querySelector('.m03-done');
+    function L(){ return mode==='f'?F:A; }
+    function draw(){
+      var s=L()[i];
+      [].forEach.call(w.querySelectorAll('.m03-ly div'),function(d){ d.classList.toggle('on',d.dataset.l===s[0]); });
+      st.innerHTML='<div class="n">'+(i+1)+' / '+L().length+'-qadam</div><p style="margin:.3em 0">'+s[1]+'</p><p style="margin:0;color:var(--text-2);font-size:.92rem">'+s[2]+'</p>';
+      pg.style.width=((i+1)/L().length*100)+'%';
+      if(i===L().length-1) seen[mode]=1;
+      dn.textContent=(seen.f?'✓ Ommaviy  ':'')+(seen.a?'✓ Admin':'');
+      [].forEach.call(w.querySelectorAll('button[data-m]'),function(b){ b.classList.toggle('primary',b.dataset.m===mode); });
+      if(window.KG&&window.KG.setScore) window.KG.setScore('m03-rq',seen.f+seen.a,2,'So‘rovning sayohati');
+    }
+    w.querySelector('[data-act=next]').addEventListener('click',function(){ if(i<L().length-1){i++;draw();} });
+    w.querySelector('[data-act=prev]').addEventListener('click',function(){ if(i>0){i--;draw();} });
+    [].forEach.call(w.querySelectorAll('button[data-m]'),function(b){ b.addEventListener('click',function(){ mode=b.dataset.m; i=0; draw(); }); });
+    draw();
+  })();
+  </script>
+
+  <div class="w-tf" data-title="Tez tekshiruv: 3.1-mavzu"><script type="application/json">
+  [{"s":"Foydalanuvchi uchun «back-end» — bu WordPress’ning admin paneli (/wp-admin).","a":true,"e":"Back-office — kontent boshqariladigan yopiq qism."},
+   {"s":"Chiroyli URL’lar (/yangiliklar/xakaton/) uchun serverda shunday nomli papka bo‘lishi shart.","a":false,"e":"Bunday papka yo‘q: rewrite qoidalari so‘rovni index.php ga yo‘naltiradi, CMS esa URL’ni o‘zi tahlil qiladi."},
+   {"s":"Har bir sahifa so‘rovida wp-config.php o‘qiladi.","a":true,"e":"Bazaga ulanish ma’lumotlari aynan shu faylda."},
+   {"s":"Mavzu (theme) admin panelning ko‘rinishini ham belgilaydi.","a":false,"e":"Mavzu faqat ommaviy sayt ko‘rinishi uchun; admin panel — yadroning o‘z interfeysi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Asosiy komponentlar" data-sub="3.2-mavzu">
+  <h2>CMS ning asosiy komponentlari (kernel, modullar, shablonlar, plaginlar)</h2>
+  <p class="lead-p">CMS ni smartfonga o‘xshatish mumkin: operatsion tizim (yadro) doim bor, ilovalarni (plaginlar) o‘rnatib-o‘chirasiz, mavzu va fon rasmini (shablon) almashtirasiz, barcha ma’lumot esa xotirada (baza) saqlanadi. Ilovalar tizim bilan maxsus «eshiklar» (API, hook) orqali gaplashadi.</p>
+
+  <figure class="fig">
+    <svg viewBox="0 0 700 250" role="img" aria-label="CMS komponentlari qatlamlari">
+      <g font-family="Inter, sans-serif" font-size="13">
+        <rect x="20" y="15" width="660" height="44" rx="12" fill="#FFF7ED" stroke="#EA580C" stroke-width="2"/><text x="350" y="42" text-anchor="middle" fill="#9A3412" font-weight="700">Mavzu / shablonlar — ko‘rinish (front-end)</text>
+        <rect x="20" y="70" width="320" height="44" rx="12" fill="#EEF2FF" stroke="#3858E9" stroke-width="2"/><text x="180" y="97" text-anchor="middle" fill="#1E3A8A" font-weight="700">Plaginlar / modullar</text>
+        <rect x="360" y="70" width="320" height="44" rx="12" fill="#EEF2FF" stroke="#3858E9" stroke-width="2"/><text x="520" y="97" text-anchor="middle" fill="#1E3A8A" font-weight="700">Admin panel (CMA)</text>
+        <rect x="20" y="125" width="660" height="34" rx="10" fill="#F5F3FF" stroke="#7C3AED" stroke-dasharray="5 3"/><text x="350" y="147" text-anchor="middle" fill="#5B21B6" font-weight="700" font-family="JetBrains Mono, monospace">API: hooks (action, filter), REST API, funksiyalar</text>
+        <rect x="20" y="170" width="660" height="34" rx="10" fill="#E2E8F0" stroke="#334155" stroke-width="2"/><text x="350" y="192" text-anchor="middle" fill="#0F172A" font-weight="700">Yadro (core / kernel): foydalanuvchilar, kontent, URL, xavfsizlik</text>
+        <rect x="20" y="214" width="660" height="30" rx="10" fill="#ECFDF5" stroke="#059669" stroke-width="2"/><text x="350" y="234" text-anchor="middle" fill="#065F46" font-weight="700">Ma’lumotlar bazasi (MySQL / MariaDB) + fayl tizimi (uploads)</text>
+      </g>
+    </svg>
+    <figcaption><b>3.1-rasm.</b> CMS komponentlari: yadro poydevor, plagin va mavzular API orqali unga ulanadi</figcaption>
+  </figure>
+
+  <div class="table-wrap"><div class="cap">3.2-jadval. Komponentlar va ularning vazifasi</div>
+  <table><thead><tr><th>Komponent</th><th>Vazifasi</th><th>WordPress’da</th><th>Joomla / Drupal’da</th></tr></thead><tbody>
+    <tr><td>Yadro (kernel, core)</td><td>Asosiy mexanizmlar: so‘rovlarni qayta ishlash, foydalanuvchilar, kontent, xavfsizlik, baza bilan ishlash</td><td><code>wp-includes/</code>, <code>wp-admin/</code></td><td>Joomla: <code>libraries/</code>; Drupal: <code>core/</code></td></tr>
+    <tr><td>Modul / plagin</td><td>Yangi funksiya: forma, SEO, kesh, do‘kon</td><td>Plagin: <code>wp-content/plugins/</code></td><td>Joomla: komponent, modul, plagin; Drupal: modul</td></tr>
+    <tr><td>Shablon / mavzu</td><td>Ko‘rinish: maket, ranglar, shriftlar, sahifa shablonlari</td><td>Mavzu: <code>wp-content/themes/</code></td><td>Joomla: template; Drupal: theme (Twig)</td></tr>
+    <tr><td>API</td><td>Komponentlar yadro bilan «gaplashadigan» qoidalar</td><td>Hook’lar, funksiyalar, REST API</td><td>Joomla: events, Web Services API; Drupal: hook’lar, events, JSON:API</td></tr>
+    <tr><td>Ma’lumotlar bazasi</td><td>Kontent, foydalanuvchilar, sozlamalar</td><td>12 ta asosiy jadval (<code>wp_</code> prefiksi)</td><td>O‘z jadvallari (<code>#__</code> prefiksi Joomla’da)</td></tr>
+  </tbody></table></div>
+
+  <h3>Konstruktor: yadro + plaginlar + mavzu</h3>
+  <p>Quyida kichik «sayt konstruktori». Yadroni o‘chirib bo‘lmaydi (u — poydevor). Plaginlarni yoqib-o‘chiring, mavzuni almashtiring va sayt qanday o‘zgarishini kuzating. <b>Missiya:</b> mijoz talabi — «Yorqin» mavzu, aloqa formasi va SEO bo‘lsin, sahifa 1 soniyadan tez ochilsin, slayder kerak emas.</p>
+
+  <div class="card" id="m03-kit">
+    <style>
+      #m03-kit .m03-g{display:grid;grid-template-columns:240px 1fr;gap:12px}
+      @media (max-width:700px){#m03-kit .m03-g{grid-template-columns:1fr}}
+      #m03-kit .m03-pl label{display:flex;gap:8px;align-items:flex-start;padding:7px 8px;border:1px solid var(--line);border-radius:10px;margin:5px 0;background:var(--surface);font-size:.88rem;cursor:pointer}
+      #m03-kit .m03-pl label small{display:block;color:var(--text-2);font-size:.76rem}
+      #m03-kit .m03-pl label.lock{opacity:.75;cursor:not-allowed}
+      #m03-kit .m03-site{border-radius:12px;overflow:hidden;border:1px solid var(--line-2);background:#fff;color:#1f2937;font-size:.88rem}
+      #m03-kit .m03-site .hd{padding:10px 12px;font-weight:700}
+      #m03-kit .m03-site .bd{padding:10px 12px}
+      #m03-kit .m03-site.th1 .hd{background:#1e293b;color:#fff}
+      #m03-kit .m03-site.th2 .hd{background:linear-gradient(90deg,#3858E9,#EA580C);color:#fff}
+      #m03-kit .m03-site.th2{font-family:"Bricolage Grotesque",system-ui,sans-serif}
+      #m03-kit .sl{height:64px;border-radius:10px;background:repeating-linear-gradient(45deg,#c7d2fe,#c7d2fe 12px,#e0e7ff 12px,#e0e7ff 24px);display:flex;align-items:center;justify-content:center;font-weight:700;color:#3730a3;margin-bottom:8px}
+      #m03-kit .fm{border:1px dashed #94a3b8;border-radius:10px;padding:8px;margin-top:8px}
+      #m03-kit .fm input{width:100%;box-sizing:border-box;margin:3px 0;padding:4px 6px;border:1px solid #cbd5e1;border-radius:6px}
+      #m03-kit .m03-src{margin-top:8px;background:var(--code-bg);color:#e2e8f0;border-radius:10px;padding:8px 10px;font:.76rem/1.5 var(--f-mono);white-space:pre-wrap}
+      #m03-kit .m03-met{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+      #m03-kit .m03-met span{padding:5px 9px;border-radius:9px;background:var(--surface-2);border:1px solid var(--line);font:600 .8rem var(--f-mono)}
+      #m03-kit .m03-msg{margin-top:8px;padding:8px 10px;border-radius:10px;font-size:.9rem;background:var(--surface-2)}
+    </style>
+    <h4 style="margin-top:0">:ik-kubik: Sayt konstruktori</h4>
+    <div class="m03-g">
+      <div class="m03-pl">
+        <b style="font-size:.85rem">Yadro va plaginlar</b>
+        <label class="lock"><input type="checkbox" checked disabled><span>WordPress yadrosi<small>poydevor — o‘chirilmaydi</small></span></label>
+        <label><input type="checkbox" data-p="form"><span>Contact Form 7<small>aloqa formasi</small></span></label>
+        <label><input type="checkbox" data-p="seo"><span>Yoast SEO<small>meta teglar, sayt xaritasi</small></span></label>
+        <label><input type="checkbox" data-p="slider" checked><span>Smart Slider<small>bosh sahifada slayder</small></span></label>
+        <label><input type="checkbox" data-p="cache"><span>W3 Total Cache<small>sahifa keshi</small></span></label>
+        <b style="font-size:.85rem;display:block;margin-top:8px">Mavzu</b>
+        <div class="row"><button class="btn sm primary" type="button" data-t="th1">Klassik</button><button class="btn sm" type="button" data-t="th2">Yorqin</button></div>
+      </div>
+      <div>
+        <div class="m03-site th1"><div class="hd">Bog‘ishamol restorani</div><div class="bd"></div></div>
+        <div class="m03-src"></div>
+        <div class="m03-met"></div>
+      </div>
+    </div>
+    <div class="row" style="margin-top:8px"><button class="btn sm primary" type="button" data-act="check">:ik-tekshir: Mijoz talabini tekshirish</button></div>
+    <div class="m03-msg">Plaginlarni yoqib-o‘chiring va mavzuni tanlang.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m03-kit'); if(!w) return;
+    var th='th1', site=w.querySelector('.m03-site'), bd=site.querySelector('.bd'), src=w.querySelector('.m03-src'), met=w.querySelector('.m03-met'), msg=w.querySelector('.m03-msg');
+    function on(p){ return w.querySelector('[data-p='+p+']').checked; }
+    function ms(){ var t=620; if(on('slider')) t+=480; if(on('form')) t+=90; if(on('seo')) t+=60; if(th==='th2') t+=120; if(on('cache')) t=Math.round(t*0.35); return t; }
+    function draw(){
+      site.className='m03-site '+th;
+      bd.innerHTML=(on('slider')?'<div class="sl">Slayder: bugungi aksiyalar</div>':'')+'<b>Kun taomi:</b> Andijon palovi — 45 000 so‘m.<br>Ish vaqti: 10:00 – 23:00.'+(on('form')?'<div class="fm"><b>Bog‘lanish</b><input placeholder="Ismingiz" aria-label="Ism"><input placeholder="Telefon" aria-label="Telefon"></div>':'');
+      var head='&lt;head&gt;\n  &lt;title&gt;Bog‘ishamol restorani&lt;/title&gt;\n';
+      if(on('seo')) head+='  &lt;meta name="description" content="Andijondagi milliy taomlar restorani"&gt;  &lt;!-- Yoast SEO --&gt;\n  &lt;link rel="canonical" href="https://bogishamol.uz/"&gt;\n';
+      if(on('slider')) head+='  &lt;script src="…/smart-slider/slider.min.js"&gt;&lt;/script&gt;\n';
+      if(on('form')) head+='  &lt;link rel="stylesheet" href="…/contact-form-7/styles.css"&gt;\n';
+      src.innerHTML=head+'&lt;/head&gt;'+(on('cache')?'\n&lt;!-- W3 Total Cache: sahifa keshdan berildi --&gt;':'');
+      var t=ms(), n=['form','seo','slider','cache'].filter(on).length;
+      met.innerHTML='<span>Faol plaginlar: '+n+'</span><span>Yuklanish: ~'+t+' ms</span><span>Mavzu: '+(th==='th1'?'Klassik':'Yorqin')+'</span>';
+      [].forEach.call(w.querySelectorAll('button[data-t]'),function(b){ b.classList.toggle('primary',b.dataset.t===th); });
+    }
+    [].forEach.call(w.querySelectorAll('input[data-p]'),function(c){ c.addEventListener('change',draw); });
+    [].forEach.call(w.querySelectorAll('button[data-t]'),function(b){ b.addEventListener('click',function(){ th=b.dataset.t; draw(); }); });
+    w.querySelector('[data-act=check]').addEventListener('click',function(){
+      var e=[];
+      if(th!=='th2') e.push('mavzu «Yorqin» bo‘lishi kerak');
+      if(!on('form')) e.push('aloqa formasi yo‘q');
+      if(!on('seo')) e.push('SEO plagini yoqilmagan');
+      if(on('slider')) e.push('slayder kerak emas — u sahifani og‘irlashtiradi');
+      if(ms()>=1000) e.push('sahifa 1 soniyadan sekin ochilmoqda (keshni yoqing)');
+      if(!e.length){ msg.innerHTML=':ik-tabrik: Mijoz mamnun! E’tibor bering: biz <b>yadroga bir marta ham tegmadik</b> — hamma narsa plagin va mavzu orqali.'; if(window.KG&&window.KG.setScore) window.KG.setScore('m03-kit',1,1,'Sayt konstruktori'); }
+      else msg.innerHTML=':ik-ogoh: Hali emas: '+e.join('; ')+'.';
+    });
+    draw();
+  })();
+  </script>
+
+  <h3>Hook’lar — plaginlarning «rozetkasi»</h3>
+  <p>Plagin yadro faylini o‘zgartirmaydi. Buning o‘rniga yadro kodida oldindan qoldirilgan <b>ilgaklar</b> (hooks) bor: «shu yerda kim nima qo‘shmoqchi bo‘lsa, qo‘shsin». Ikki turi bor:</p>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">Action — «voqea bo‘lganda ish qil»</h4>
+<pre class="code"><span class="code-cap">PHP · plagin fayli</span><span class="tc">// Sahifa &lt;head&gt; qismiga meta teg qo‘shish</span>
+<span class="tb">add_action</span>( <span class="ts">'wp_head'</span>, <span class="ts">'kafedra_meta'</span> );
+<span class="tk">function</span> kafedra_meta() {
+    <span class="tk">echo</span> <span class="ts">'&lt;meta name="author" content="ADU"&gt;'</span>;
+}</pre></div>
+    <div class="card"><h4 style="margin-top:0">Filter — «ma’lumotni o‘zgartirib qaytar»</h4>
+<pre class="code"><span class="code-cap">PHP · plagin fayli</span><span class="tc">// Har bir post oxiriga imzo qo‘shish</span>
+<span class="tb">add_filter</span>( <span class="ts">'the_content'</span>, <span class="ts">'imzo_qosh'</span>, <span class="tn">20</span> );
+<span class="tk">function</span> imzo_qosh( $matn ) {
+    <span class="tk">return</span> $matn . <span class="ts">'&lt;p&gt;— Kafedra matbuot xizmati&lt;/p&gt;'</span>;
+}</pre></div>
+  </div>
+  <p><code>add_filter</code> ning uchinchi argumenti — <b>ustuvorlik</b> (priority). Standart qiymati 10; <b>kichik son avval</b> bajariladi. Ustuvorligi teng bo‘lsa — qaysi biri oldin qo‘shilgan bo‘lsa, o‘sha avval. Quyidagi simulyatorda uchta plagin <code>the_content</code> filtriga ulangan. Ustuvorliklarni o‘zgartirib, natija <b>aynan namunadagidek</b> chiqishiga erishing.</p>
+
+  <div class="card" id="m03-hk">
+    <style>
+      #m03-hk .m03-f{display:grid;grid-template-columns:auto 1fr 84px;gap:8px;align-items:center;padding:7px 9px;border:1px solid var(--line);border-radius:10px;margin:5px 0;background:var(--surface);font-size:.88rem}
+      #m03-hk .m03-f code{font-size:.8rem}
+      #m03-hk .m03-f input[type=number]{width:70px;padding:4px 6px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);font:600 .9rem var(--f-mono)}
+      #m03-hk .m03-chain{margin-top:10px;font:.8rem/1.6 var(--f-mono);background:var(--code-bg);color:#e2e8f0;border-radius:10px;padding:10px 12px;white-space:pre-wrap}
+      #m03-hk .m03-out{margin-top:8px;border:1px solid var(--line-2);border-radius:10px;padding:8px 12px;background:#fff;color:#111;font-size:.9rem}
+      #m03-hk .m03-tg{margin-top:8px;border-radius:10px;padding:8px 12px;background:var(--surface-2);font-size:.88rem}
+      #m03-hk .m03-msg{margin-top:8px;font-weight:600}
+    </style>
+    <h4 style="margin-top:0">:ik-havola: Filtr zanjiri simulyatori: <code>apply_filters('the_content', $matn)</code></h4>
+    <div class="m03-fs"></div>
+    <div class="m03-chain"></div>
+    <div class="m03-out"></div>
+    <div class="m03-tg"><b>Namuna (kerakli natija):</b> [Reklama] → asosiy matn (katta harflarsiz) → «Ulashish: Telegram» → «— Kafedra matbuot xizmati»</div>
+    <div class="m03-msg"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m03-hk'); if(!w) return;
+    var F=[{n:'reklama_qosh',pl:'Reklama plagini',p:20,f:function(s){return '[Reklama] '+s;}},
+           {n:'ulashish_tugmasi',pl:'Ijtimoiy tarmoqlar plagini',p:5,f:function(s){return s+' | Ulashish: Telegram';}},
+           {n:'imzo_qosh',pl:'Kafedra plagini',p:10,f:function(s){return s+' | — Kafedra matbuot xizmati';}}];
+    var fs=w.querySelector('.m03-fs'), ch=w.querySelector('.m03-chain'), out=w.querySelector('.m03-out'), msg=w.querySelector('.m03-msg'), BASE='Talabalar xakatonda g‘olib bo‘ldi.';
+    var TARGET='[Reklama] '+BASE+' | Ulashish: Telegram | — Kafedra matbuot xizmati';
+    F.forEach(function(f,i){ var r=document.createElement('div'); r.className='m03-f';
+      r.innerHTML='<b>'+(i+1)+'</b><span>'+f.pl+'<br><code>add_filter(\'the_content\', \''+f.n+'\', <b class="pv">'+f.p+'</b>)</code></span><input type="number" min="1" max="99" value="'+f.p+'" aria-label="ustuvorlik">';
+      var inp=r.querySelector('input'); inp.addEventListener('input',function(){ f.p=parseInt(inp.value,10)||10; r.querySelector('.pv').textContent=f.p; run(); }); fs.appendChild(r); });
+    function run(){
+      var ord=F.map(function(f,i){return {f:f,i:i};}).sort(function(a,b){ return a.f.p-b.f.p||a.i-b.i; });
+      var s=BASE, log='$matn = "'+BASE+'"\n';
+      ord.forEach(function(o){ s=o.f.f(s); log+='→ ['+o.f.p+'] '+o.f.n+'()  =>  "'+s+'"\n'; });
+      ch.textContent=log; out.textContent=s;
+      var ok=s===TARGET; msg.innerHTML=ok?':ik-tabrik: Aynan namunadagidek! Kichik ustuvorlik — avval ishlaydi.':'Hali namunaga mos emas. Qaysi filtr <b>birinchi</b> va qaysi <b>oxirgi</b> ishlashi kerakligini o‘ylang.';
+      msg.style.color=ok?'var(--ok)':'var(--text-2)';
+      if(ok&&window.KG&&window.KG.setScore) window.KG.setScore('m03-hk',1,1,'Filtr zanjiri');
+    }
+    run();
+  })();
+  </script>
+
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p>WordPress yadrosining o‘zi ham hook’lardan keng foydalanadi. Masalan, post matnidagi bo‘sh qatorlarni <code>&lt;p&gt;</code> teglariga aylantiruvchi <code>wpautop</code> funksiyasi ham <code>the_content</code> filtriga ilingan. Shuning uchun plagin yozganda ustuvorlikni o‘ylab tanlash kerak: sizning filtringiz matnni <code>wpautop</code> dan oldin yoki keyin olishi natijaga ta’sir qiladi.</p></div>
+
+  <div class="table-wrap"><div class="cap">3.3-jadval. Har sahifa yuklanishida ishlaydigan asosiy action’lar (tartib bo‘yicha)</div>
+  <table><thead><tr><th>#</th><th>Action</th><th>Qachon</th><th>Odatda nima qilinadi</th></tr></thead><tbody>
+    <tr><td>1</td><td><code>plugins_loaded</code></td><td>Barcha faol plaginlar yuklangach</td><td>Plaginlar bir-birini tekshiradi, tarjimalarni yuklaydi</td></tr>
+    <tr><td>2</td><td><code>after_setup_theme</code></td><td>Mavzu functions.php yuklangach</td><td>Menyu joylari, rasm o‘lchamlari, mavzu imkoniyatlari</td></tr>
+    <tr><td>3</td><td><code>init</code></td><td>Yadro to‘liq ishga tushgach</td><td>Maxsus kontent turlari va taksonomiyalarni ro‘yxatdan o‘tkazish</td></tr>
+    <tr><td>4</td><td><code>wp_loaded</code></td><td>Hammasi yuklangach</td><td>Formalarni qayta ishlash</td></tr>
+    <tr><td>5</td><td><code>template_redirect</code></td><td>Shablon tanlanishidan oldin</td><td>Yo‘naltirishlar, kirish cheklovlari</td></tr>
+    <tr><td>6</td><td><code>wp_head</code></td><td>&lt;head&gt; ichida</td><td>Meta teglar, CSS va JS ulash</td></tr>
+    <tr><td>7</td><td><code>wp_footer</code></td><td>&lt;/body&gt; oldidan</td><td>Analitika skriptlari, chat vidjetlari</td></tr>
+    <tr><td>8</td><td><code>shutdown</code></td><td>PHP ishini tugatishidan oldin</td><td>Loglar, statistika</td></tr>
+  </tbody></table></div>
+
+  <div class="w-order" data-title="Action’larni bajarilish tartibida joylang"><script type="application/json">
+  ["<code>plugins_loaded</code>","<code>after_setup_theme</code>","<code>init</code>","<code>template_redirect</code>","<code>wp_head</code>","<code>wp_footer</code>"]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Fayllar va baza" data-sub="3.3-mavzu">
+  <h2>Fayl tuzilishi va ma’lumotlar bazasi arxitekturasi</h2>
+  <p class="lead-p">WordPress ikki joyda yashaydi: <b>fayllar</b> (kod, mavzular, plaginlar, yuklangan rasmlar) serverning diskida, <b>kontent va sozlamalar</b> esa ma’lumotlar bazasida. Zaxira nusxa olishda ham, saytni ko‘chirishda ham ikkalasi kerak — buni hech qachon unutmang.</p>
+
+  <h3>Fayl tuzilmasi: interaktiv xarita</h3>
+  <p>Papka va fayllarni bosing — har biri nima uchun kerakligi va unga <b>tegish mumkinmi</b> ko‘rsatiladi. Keyin pastdagi kvest savollariga javobni daraxtdan bosib toping.</p>
+
+  <div class="card" id="m03-ft">
+    <style>
+      #m03-ft .m03-g{display:grid;grid-template-columns:minmax(220px,.9fr) 1.1fr;gap:12px}
+      @media (max-width:700px){#m03-ft .m03-g{grid-template-columns:1fr}}
+      #m03-ft .m03-tree{font:.84rem/1.5 var(--f-mono);background:var(--code-bg);color:#cbd5e1;border-radius:12px;padding:10px}
+      #m03-ft .m03-tree div{cursor:pointer;padding:1px 6px;border-radius:6px;white-space:nowrap}
+      #m03-ft .m03-tree div:hover{background:rgba(255,255,255,.08)}
+      #m03-ft .m03-tree div.on{background:#3858E9;color:#fff}
+      #m03-ft .m03-tree .d{color:#fde68a}
+      #m03-ft .m03-info{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface-2);min-height:110px}
+      #m03-ft .tag{display:inline-block;padding:2px 8px;border-radius:999px;font:700 .72rem var(--f-mono);margin-top:4px}
+      #m03-ft .tag.y{background:rgba(5,150,105,.15);color:var(--ok)} #m03-ft .tag.n{background:rgba(220,38,38,.12);color:var(--bad)} #m03-ft .tag.e{background:rgba(180,83,9,.14);color:var(--warn)}
+      #m03-ft .m03-q{margin-top:10px;padding:10px 12px;border-radius:12px;border:1px dashed var(--accent)}
+    </style>
+    <h4 style="margin-top:0">:ik-papka: WordPress papkasi xaritasi</h4>
+    <div class="m03-g"><div class="m03-tree"></div><div><div class="m03-info">Chapdagi daraxtdan biror elementni tanlang.</div><div class="m03-q"></div></div></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m03-ft'); if(!w) return;
+    var T=[
+      ['kafedra/','0','d','Sayt ildizi (masalan, XAMPP’da <code>C:\\xampp\\htdocs\\kafedra\\</code>).','e'],
+      ['wp-admin/','1','d','Admin panel fayllari (dashboard, post muharriri, sozlamalar sahifalari). Yadroning bir qismi.','n'],
+      ['wp-includes/','1','d','Yadro kutubxonalari: WP_Query, hook tizimi, formatlash, REST API va boshqalar. Saytning «dvigateli».','n'],
+      ['wp-content/','1','d','<b>Sizning</b> hududingiz: mavzular, plaginlar, yuklangan fayllar. Yangilanishda tegilmaydi — zaxira nusxada albatta bo‘lishi kerak.','y'],
+      ['themes/','2','d','O‘rnatilgan mavzular. Har biri alohida papka: style.css, functions.php, shablonlar.','y'],
+      ['twentytwentyfive/','3','d','Standart blokli mavzulardan biri. To‘g‘ridan-to‘g‘ri tahrirlamang — yangilanishda o‘zgarishlar yo‘qoladi; buning uchun child theme yaratiladi (7-laboratoriya ishi).','e'],
+      ['plugins/','2','d','O‘rnatilgan plaginlar. Har plagin — alohida papka.','y'],
+      ['contact-form-7/','3','d','Aloqa formasi plagini papkasi.','e'],
+      ['uploads/','2','d','Media kutubxonaga yuklangan fayllar: <code>uploads/2026/03/xakaton.jpg</code> — yil/oy bo‘yicha. Har rasmning bir nechta o‘lchamdagi nusxalari ham shu yerda.','y'],
+      ['mu-plugins/','2','d','«Must-use» plaginlar: avtomatik yuklanadi, admin paneldan o‘chirib bo‘lmaydi. Ixtiyoriy papka.','e'],
+      ['index.php','1','f','Barcha ommaviy so‘rovlarning kirish nuqtasi. Ichida bir necha qator: <code>wp-blog-header.php</code> ni chaqiradi.','n'],
+      ['wp-config.php','1','f','Baza ulanishi (DB_NAME, DB_USER, DB_PASSWORD, DB_HOST), jadval prefiksi, xavfsizlik kalitlari, WP_DEBUG. O‘rnatishda yaratiladi; tahrirlash mumkin, lekin juda ehtiyotkorlik bilan va zaxira bilan.','e'],
+      ['.htaccess','1','f','Apache sozlamalari: «chiroyli URL» uchun rewrite qoidalari. Doimiy havolalar sozlamasi uni yangilaydi.','e'],
+      ['wp-login.php','1','f','Kirish sahifasi. Hujumchilar parol tanlash (brute force) uchun ko‘pincha aynan shu manzilni nishonga oladi.','n'],
+      ['wp-settings.php','1','f','Yadro, plaginlar va mavzuni ketma-ket yuklaydigan fayl.','n'],
+      ['xmlrpc.php','1','f','Eski masofaviy boshqaruv interfeysi (XML-RPC). Ishlatilmasa, xavfsizlik uchun ko‘pincha o‘chiriladi.','n']
+    ];
+    var TAG={y:'Sizning hudud — tahrirlash mumkin',n:'Yadro — tegmang!',e:'Ehtiyotkorlik bilan'};
+    var Q=[['Talaba xakaton rasmini yukladi. Fayl qayerga tushadi?','uploads/'],['Baza paroli qaysi faylda saqlanadi?','wp-config.php'],['«Chiroyli URL»larni Apache uchun qaysi fayl ta’minlaydi?','.htaccess'],['Yangi plagin qaysi papkaga o‘rnatiladi?','plugins/'],['WP_Query klassi joylashgan yadro papkasi qaysi?','wp-includes/']];
+    var tree=w.querySelector('.m03-tree'), info=w.querySelector('.m03-info'), qb=w.querySelector('.m03-q'), qi=0, sc=0;
+    T.forEach(function(t,i){ var d=document.createElement('div'); d.style.paddingLeft=(6+16*(+t[1]))+'px';
+      d.innerHTML=(t[2]==='d'?'<span class="d">▸ '+t[0]+'</span>':'  '+t[0]);
+      d.addEventListener('click',function(){ [].forEach.call(tree.children,function(x){x.classList.remove('on');}); d.classList.add('on');
+        info.innerHTML='<b style="font-family:var(--f-mono)">'+t[0]+'</b><p style="margin:.3em 0">'+t[3]+'</p><span class="tag '+t[4]+'">'+TAG[t[4]]+'</span>';
+        if(qi<Q.length){ if(t[0]===Q[qi][1]){ sc++; qi++; ask(':ik-ok: To‘g‘ri! '); } else ask(':ik-xato: Bu emas, yana urinib ko‘ring. '); } });
+      tree.appendChild(d); });
+    function ask(p){ if(qi>=Q.length){ qb.innerHTML=(p||'')+'<b>Kvest yakunlandi: '+sc+' / '+Q.length+'</b>'; if(window.KG&&window.KG.setScore) window.KG.setScore('m03-ft',sc,Q.length,'Fayl xaritasi kvesti'); return; }
+      qb.innerHTML=(p||'')+'<b>Kvest '+(qi+1)+'/'+Q.length+':</b> '+Q[qi][0]+' <i>(daraxtdan bosing)</i>'; }
+    ask('');
+  })();
+  </script>
+
+  <h3>Ma’lumotlar bazasi: 12 ta asosiy jadval</h3>
+  <p>Oddiy (bitta saytli) WordPress o‘rnatilganda bazada <b>12 ta jadval</b> yaratiladi. Ularning nomi <code>wp_</code> prefiksi bilan boshlanadi (prefiks o‘rnatishda o‘zgartirilishi mumkin). Jadvallarni «oilalar»ga bo‘lib o‘rganish oson:</p>
+  <div class="table-wrap"><div class="cap">3.4-jadval. WordPress bazasining asosiy jadvallari</div>
+  <table><thead><tr><th>Oila</th><th>Jadval</th><th>Nima saqlanadi</th></tr></thead><tbody>
+    <tr><td rowspan="2">Kontent</td><td><code>wp_posts</code></td><td>Postlar, sahifalar, media (attachment), revisiyalar, menyu bandlari, maxsus turlar — <code>post_type</code> ustuni farqlaydi</td></tr>
+    <tr><td><code>wp_postmeta</code></td><td>Postlarga qo‘shimcha «kalit — qiymat»: muqova rasmi (<code>_thumbnail_id</code>), rasm alt matni, maxsus maydonlar</td></tr>
+    <tr><td rowspan="2">Foydalanuvchilar</td><td><code>wp_users</code></td><td>Login, xeshlangan parol, email, ko‘rinadigan ism</td></tr>
+    <tr><td><code>wp_usermeta</code></td><td>Ism-familiya, roli (<code>wp_capabilities</code>), admin rang sxemasi va boshqalar</td></tr>
+    <tr><td rowspan="4">Taksonomiya</td><td><code>wp_terms</code></td><td>Atamalar: «Yangiliklar», «xakaton»</td></tr>
+    <tr><td><code>wp_term_taxonomy</code></td><td>Atama qaysi taksonomiyaga tegishli: <code>category</code>, <code>post_tag</code>, ota-atama, postlar soni</td></tr>
+    <tr><td><code>wp_term_relationships</code></td><td>Qaysi post qaysi atamaga bog‘langan (ko‘pga-ko‘p)</td></tr>
+    <tr><td><code>wp_termmeta</code></td><td>Atamalarga qo‘shimcha ma’lumot</td></tr>
+    <tr><td rowspan="2">Izohlar</td><td><code>wp_comments</code></td><td>Izohlar, ularning muallifi va holati</td></tr>
+    <tr><td><code>wp_commentmeta</code></td><td>Izohlarga qo‘shimcha ma’lumot</td></tr>
+    <tr><td>Sozlamalar</td><td><code>wp_options</code></td><td>Sayt nomi, URL, faol plaginlar, mavzu, plagin sozlamalari</td></tr>
+    <tr><td>Eskirgan</td><td><code>wp_links</code></td><td>Eski «Havolalar» (blogroll) funksiyasi; hozir deyarli ishlatilmaydi</td></tr>
+  </tbody></table></div>
+
+  <figure class="fig">
+    <svg viewBox="0 0 720 240" role="img" aria-label="WordPress jadvallari bog‘lanishi">
+      <g font-family="JetBrains Mono, monospace" font-size="12">
+        <rect x="270" y="20" width="170" height="64" rx="10" fill="#EEF2FF" stroke="#3858E9" stroke-width="2"/><text x="355" y="42" text-anchor="middle" font-weight="700" fill="#1E3A8A">wp_posts</text><text x="355" y="60" text-anchor="middle" fill="#334155">ID, post_author,</text><text x="355" y="75" text-anchor="middle" fill="#334155">post_type, post_status</text>
+        <rect x="20" y="20" width="170" height="50" rx="10" fill="#FFF7ED" stroke="#EA580C" stroke-width="2"/><text x="105" y="42" text-anchor="middle" font-weight="700" fill="#9A3412">wp_users</text><text x="105" y="60" text-anchor="middle" fill="#334155">ID, display_name</text>
+        <rect x="20" y="120" width="170" height="50" rx="10" fill="#FFF7ED" stroke="#EA580C"/><text x="105" y="142" text-anchor="middle" font-weight="700" fill="#9A3412">wp_usermeta</text><text x="105" y="160" text-anchor="middle" fill="#334155">user_id, meta_key</text>
+        <rect x="270" y="150" width="170" height="50" rx="10" fill="#EEF2FF" stroke="#3858E9"/><text x="355" y="172" text-anchor="middle" font-weight="700" fill="#1E3A8A">wp_postmeta</text><text x="355" y="190" text-anchor="middle" fill="#334155">post_id, meta_key</text>
+        <rect x="520" y="20" width="185" height="50" rx="10" fill="#ECFDF5" stroke="#059669"/><text x="612" y="42" text-anchor="middle" font-weight="700" fill="#065F46">wp_term_relationships</text><text x="612" y="60" text-anchor="middle" fill="#334155">object_id, tt_id</text>
+        <rect x="520" y="95" width="185" height="50" rx="10" fill="#ECFDF5" stroke="#059669"/><text x="612" y="117" text-anchor="middle" font-weight="700" fill="#065F46">wp_term_taxonomy</text><text x="612" y="135" text-anchor="middle" fill="#334155">term_id, taxonomy</text>
+        <rect x="520" y="170" width="185" height="50" rx="10" fill="#ECFDF5" stroke="#059669"/><text x="612" y="192" text-anchor="middle" font-weight="700" fill="#065F46">wp_terms</text><text x="612" y="210" text-anchor="middle" fill="#334155">term_id, name, slug</text>
+        <line x1="190" y1="45" x2="270" y2="45" stroke="#64748B" stroke-width="1.6"/><text x="230" y="38" text-anchor="middle" fill="#64748B" font-size="10">post_author</text>
+        <line x1="105" y1="70" x2="105" y2="120" stroke="#64748B" stroke-width="1.6"/>
+        <line x1="355" y1="84" x2="355" y2="150" stroke="#64748B" stroke-width="1.6"/>
+        <line x1="440" y1="45" x2="520" y2="45" stroke="#64748B" stroke-width="1.6"/><text x="480" y="38" text-anchor="middle" fill="#64748B" font-size="10">object_id</text>
+        <line x1="612" y1="70" x2="612" y2="95" stroke="#64748B" stroke-width="1.6"/><line x1="612" y1="145" x2="612" y2="170" stroke="#64748B" stroke-width="1.6"/>
+      </g>
+    </svg>
+    <figcaption><b>3.2-rasm.</b> Asosiy bog‘lanishlar: post — muallif, post — meta, post — atama (uch jadval orqali)</figcaption>
+  </figure>
+
+  <h3>Jonli baza: SQL bilan WordPress ichiga qarash</h3>
+  <p>Quyidagi vidjetlarda kafedra saytining soddalashtirilgan WordPress bazasi bor (ustunlar soni kamaytirilgan, nomlari asl). Har birida «Jadvallar» tugmasi bilan tuzilmani ko‘ring, so‘rovni yozing va <b>Tekshirish</b>ni bosing.</p>
+
+  <div class="w-sql" data-title="1. Nashr qilingan yangiliklar" data-desc="Faqat <b>nashr qilingan</b> (post_status = 'publish') va turi <b>post</b> bo‘lgan yozuvlarning sarlavhasi (post_title) va sanasini (post_date) eng yangisidan boshlab chiqaring. Sahifalar, media va revisiyalar kirmasin!">
+  <script type="text/plain" class="baza">
+CREATE TABLE wp_users (ID INTEGER PRIMARY KEY, user_login TEXT, user_email TEXT, display_name TEXT);
+INSERT INTO wp_users VALUES (1,'admin','admin@kafedra.test','Sayt administratori'),(2,'dilnoza','dilnoza@kafedra.test','Dilnoza Rahimova'),(3,'aziz','aziz@kafedra.test','Aziz Tursunov');
+CREATE TABLE wp_usermeta (umeta_id INTEGER PRIMARY KEY, user_id INTEGER, meta_key TEXT, meta_value TEXT);
+INSERT INTO wp_usermeta VALUES (1,1,'wp_capabilities','a:1:{s:13:"administrator";b:1;}'),(2,2,'wp_capabilities','a:1:{s:6:"editor";b:1;}'),(3,3,'wp_capabilities','a:1:{s:11:"contributor";b:1;}'),(4,2,'first_name','Dilnoza'),(5,3,'first_name','Aziz');
+CREATE TABLE wp_posts (ID INTEGER PRIMARY KEY, post_author INTEGER, post_date TEXT, post_title TEXT, post_name TEXT, post_status TEXT, post_type TEXT, post_parent INTEGER);
+INSERT INTO wp_posts VALUES
+(1,2,'2026-03-12 10:00:00','Xakatonda birinchi o‘rin','xakatonda-birinchi-orin','publish','post',0),
+(2,3,'2026-04-02 09:30:00','Yangi multimedia laboratoriyasi','yangi-multimedia-laboratoriyasi','publish','post',0),
+(3,3,'2026-04-20 14:00:00','WordPress master-klassi','wordpress-master-klassi','pending','post',0),
+(4,2,'2026-06-01 08:00:00','Yozgi amaliyot e’loni','yozgi-amaliyot-eloni','future','post',0),
+(5,1,'2026-01-10 12:00:00','Kafedra haqida','kafedra-haqida','publish','page',0),
+(6,1,'2026-01-10 12:05:00','O‘qituvchilar','oqituvchilar','publish','page',5),
+(7,3,'2026-04-21 11:00:00','Talabalar konferensiyasi','talabalar-konferensiyasi','draft','post',0),
+(8,2,'2026-03-12 09:00:00','xakaton','xakaton','inherit','attachment',1),
+(9,2,'2026-03-12 10:05:00','Xakatonda birinchi o‘rin','1-revision-v1','inherit','revision',1);
+CREATE TABLE wp_postmeta (meta_id INTEGER PRIMARY KEY, post_id INTEGER, meta_key TEXT, meta_value TEXT);
+INSERT INTO wp_postmeta VALUES (1,1,'views','540'),(2,2,'views','320'),(3,5,'views','900'),(4,1,'_thumbnail_id','8'),(5,8,'_wp_attachment_image_alt','Xakaton g‘oliblari'),(6,6,'views','410');
+CREATE TABLE wp_terms (term_id INTEGER PRIMARY KEY, name TEXT, slug TEXT);
+INSERT INTO wp_terms VALUES (1,'Yangiliklar','yangiliklar'),(2,'E’lonlar','elonlar'),(3,'Tadbirlar','tadbirlar'),(4,'xakaton','xakaton'),(5,'laboratoriya','laboratoriya');
+CREATE TABLE wp_term_taxonomy (term_taxonomy_id INTEGER PRIMARY KEY, term_id INTEGER, taxonomy TEXT, parent INTEGER, count INTEGER);
+INSERT INTO wp_term_taxonomy VALUES (1,1,'category',0,2),(2,2,'category',0,1),(3,3,'category',0,2),(4,4,'post_tag',0,1),(5,5,'post_tag',0,1);
+CREATE TABLE wp_term_relationships (object_id INTEGER, term_taxonomy_id INTEGER);
+INSERT INTO wp_term_relationships VALUES (1,1),(1,4),(2,1),(2,5),(3,3),(4,2),(7,3);
+CREATE TABLE wp_options (option_id INTEGER PRIMARY KEY, option_name TEXT, option_value TEXT, autoload TEXT);
+INSERT INTO wp_options VALUES (1,'siteurl','http://localhost/kafedra','yes'),(2,'home','http://localhost/kafedra','yes'),(3,'blogname','Kompyuter injiniringi kafedrasi','yes'),(4,'blogdescription','Kelajak muhandislari','yes'),(5,'admin_email','admin@kafedra.test','yes'),(6,'posts_per_page','10','yes'),(7,'permalink_structure','/%postname%/','yes'),(8,'template','twentytwentyfive','yes'),(9,'active_plugins','a:1:{i:0;s:36:"contact-form-7/wp-contact-form-7.php";}','yes');
+  </script>
+  <script type="text/plain" class="kod">
+SELECT post_title, post_date, post_status, post_type
+FROM wp_posts;
+  </script>
+  <script type="text/plain" class="yechim">
+SELECT post_title, post_date
+FROM wp_posts
+WHERE post_type = 'post' AND post_status = 'publish'
+ORDER BY post_date DESC;
+  </script></div>
+
+  <div class="w-sql" data-title="2. Sayt sozlamalari wp_options dan" data-desc="Sayt nomi (<code>blogname</code>), shiori (<code>blogdescription</code>) va manzili (<code>siteurl</code>) qiymatlarini chiqaring: ustunlar — option_name, option_value.">
+  <script type="text/plain" class="baza">
+CREATE TABLE wp_options (option_id INTEGER PRIMARY KEY, option_name TEXT, option_value TEXT, autoload TEXT);
+INSERT INTO wp_options VALUES (1,'siteurl','http://localhost/kafedra','yes'),(2,'home','http://localhost/kafedra','yes'),(3,'blogname','Kompyuter injiniringi kafedrasi','yes'),(4,'blogdescription','Kelajak muhandislari','yes'),(5,'admin_email','admin@kafedra.test','yes'),(6,'posts_per_page','10','yes'),(7,'permalink_structure','/%postname%/','yes'),(8,'template','twentytwentyfive','yes'),(9,'active_plugins','a:1:{i:0;s:36:"contact-form-7/wp-contact-form-7.php";}','yes'),(10,'timezone_string','Asia/Tashkent','yes'),(11,'_transient_doing_cron','1767225600','no');
+  </script>
+  <script type="text/plain" class="kod">
+SELECT option_name, option_value
+FROM wp_options
+WHERE option_name = 'blogname';
+  </script>
+  <script type="text/plain" class="yechim">
+SELECT option_name, option_value
+FROM wp_options
+WHERE option_name IN ('blogname', 'blogdescription', 'siteurl');
+  </script></div>
+
+  <div class="w-sql" data-title="3. Post va uning muallifi (JOIN)" data-desc="Turi <b>post</b> bo‘lgan barcha yozuvlar uchun sarlavha (post_title), holat (post_status) va muallifning ko‘rinadigan ismini (display_name) chiqaring. ID bo‘yicha saralang. Maslahat: <code>wp_posts.post_author = wp_users.ID</code>.">
+  <script type="text/plain" class="baza">
+CREATE TABLE wp_users (ID INTEGER PRIMARY KEY, user_login TEXT, user_email TEXT, display_name TEXT);
+INSERT INTO wp_users VALUES (1,'admin','admin@kafedra.test','Sayt administratori'),(2,'dilnoza','dilnoza@kafedra.test','Dilnoza Rahimova'),(3,'aziz','aziz@kafedra.test','Aziz Tursunov');
+CREATE TABLE wp_posts (ID INTEGER PRIMARY KEY, post_author INTEGER, post_date TEXT, post_title TEXT, post_name TEXT, post_status TEXT, post_type TEXT, post_parent INTEGER);
+INSERT INTO wp_posts VALUES
+(1,2,'2026-03-12 10:00:00','Xakatonda birinchi o‘rin','xakatonda-birinchi-orin','publish','post',0),
+(2,3,'2026-04-02 09:30:00','Yangi multimedia laboratoriyasi','yangi-multimedia-laboratoriyasi','publish','post',0),
+(3,3,'2026-04-20 14:00:00','WordPress master-klassi','wordpress-master-klassi','pending','post',0),
+(4,2,'2026-06-01 08:00:00','Yozgi amaliyot e’loni','yozgi-amaliyot-eloni','future','post',0),
+(5,1,'2026-01-10 12:00:00','Kafedra haqida','kafedra-haqida','publish','page',0),
+(7,3,'2026-04-21 11:00:00','Talabalar konferensiyasi','talabalar-konferensiyasi','draft','post',0),
+(8,2,'2026-03-12 09:00:00','xakaton','xakaton','inherit','attachment',1);
+  </script>
+  <script type="text/plain" class="kod">
+SELECT p.post_title, p.post_status, p.post_author
+FROM wp_posts AS p
+WHERE p.post_type = 'post'
+ORDER BY p.ID;
+  </script>
+  <script type="text/plain" class="yechim">
+SELECT p.post_title, p.post_status, u.display_name
+FROM wp_posts AS p
+JOIN wp_users AS u ON u.ID = p.post_author
+WHERE p.post_type = 'post'
+ORDER BY p.ID;
+  </script></div>
+
+  <div class="w-sql" data-title="4. «Yangiliklar» kategoriyasidagi postlar" data-desc="Kategoriya (taxonomy = 'category') slug’i <code>yangiliklar</code> bo‘lgan postlarning sarlavhasini chiqaring, ID bo‘yicha saralang. Bu WordPress’dagi eng mashhur «uch jadvalli» JOIN: wp_posts → wp_term_relationships → wp_term_taxonomy → wp_terms.">
+  <script type="text/plain" class="baza">
+CREATE TABLE wp_posts (ID INTEGER PRIMARY KEY, post_author INTEGER, post_date TEXT, post_title TEXT, post_name TEXT, post_status TEXT, post_type TEXT, post_parent INTEGER);
+INSERT INTO wp_posts VALUES
+(1,2,'2026-03-12 10:00:00','Xakatonda birinchi o‘rin','xakatonda-birinchi-orin','publish','post',0),
+(2,3,'2026-04-02 09:30:00','Yangi multimedia laboratoriyasi','yangi-multimedia-laboratoriyasi','publish','post',0),
+(3,3,'2026-04-20 14:00:00','WordPress master-klassi','wordpress-master-klassi','pending','post',0),
+(4,2,'2026-06-01 08:00:00','Yozgi amaliyot e’loni','yozgi-amaliyot-eloni','future','post',0),
+(7,3,'2026-04-21 11:00:00','Talabalar konferensiyasi','talabalar-konferensiyasi','draft','post',0);
+CREATE TABLE wp_terms (term_id INTEGER PRIMARY KEY, name TEXT, slug TEXT);
+INSERT INTO wp_terms VALUES (1,'Yangiliklar','yangiliklar'),(2,'E’lonlar','elonlar'),(3,'Tadbirlar','tadbirlar'),(4,'xakaton','xakaton'),(5,'laboratoriya','laboratoriya');
+CREATE TABLE wp_term_taxonomy (term_taxonomy_id INTEGER PRIMARY KEY, term_id INTEGER, taxonomy TEXT, parent INTEGER, count INTEGER);
+INSERT INTO wp_term_taxonomy VALUES (1,1,'category',0,2),(2,2,'category',0,1),(3,3,'category',0,2),(4,4,'post_tag',0,1),(5,5,'post_tag',0,1);
+CREATE TABLE wp_term_relationships (object_id INTEGER, term_taxonomy_id INTEGER);
+INSERT INTO wp_term_relationships VALUES (1,1),(1,4),(2,1),(2,5),(3,3),(4,2),(7,3);
+  </script>
+  <script type="text/plain" class="kod">
+SELECT p.post_title
+FROM wp_posts AS p
+JOIN wp_term_relationships AS tr ON tr.object_id = p.ID
+-- qolgan ikki jadvalni ulang va shart qo‘ying
+ORDER BY p.ID;
+  </script>
+  <script type="text/plain" class="yechim">
+SELECT p.post_title
+FROM wp_posts AS p
+JOIN wp_term_relationships AS tr ON tr.object_id = p.ID
+JOIN wp_term_taxonomy AS tt ON tt.term_taxonomy_id = tr.term_taxonomy_id
+JOIN wp_terms AS t ON t.term_id = tt.term_id
+WHERE tt.taxonomy = 'category' AND t.slug = 'yangiliklar'
+ORDER BY p.ID;
+  </script></div>
+
+  <div class="callout warn"><span class="ct">Muhim qoida</span><p>Bu so‘rovlar — bazani <b>tushunish</b> uchun. Haqiqiy loyihada WordPress bazasiga to‘g‘ridan-to‘g‘ri SQL yozish o‘rniga yadro funksiyalari ishlatiladi: <code>get_posts()</code>, <code>WP_Query</code>, <code>get_option()</code>, <code>update_post_meta()</code>. Ular keshni, hook’larni va xavfsizlikni hisobga oladi. To‘g‘ridan-to‘g‘ri SQL kerak bo‘lsa — <code>$wpdb-&gt;prepare()</code> bilan (10-ma’ruzada). phpMyAdmin’da qo‘lda tahrirlashdan oldin esa albatta zaxira nusxa oling.</p></div>
+</section>
+
+<section class="sec" data-toc="Kontent hayot sikli" data-sub="3.4-mavzu">
+  <h2>Kontent hayot sikli (yaratish, tahrirlash, ko‘rib chiqish, nashr qilish)</h2>
+  <p class="lead-p">Yangiliklar portalida maqola birdaniga saytga chiqmaydi: jurnalist yozadi, muharrir tekshiradi, ba’zan qaytarib yuboradi, so‘ng aniq vaqtga rejalashtiriladi. CMS bu jarayonni <b>holatlar</b> (status) va <b>rollar</b> orqali boshqaradi.</p>
+
+  <figure class="fig">
+    <svg viewBox="0 0 720 200" role="img" aria-label="Kontent hayot sikli holatlari">
+      <defs><marker id="m03ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3858E9"/></marker></defs>
+      <g font-family="Inter, sans-serif" font-size="12.5">
+        <rect x="10" y="70" width="110" height="50" rx="12" fill="#F1F5F9" stroke="#64748B" stroke-width="2"/><text x="65" y="92" text-anchor="middle" font-weight="700" fill="#0F172A">Yaratish</text><text x="65" y="109" text-anchor="middle" fill="#64748B" font-family="JetBrains Mono, monospace" font-size="11">draft</text>
+        <rect x="160" y="70" width="120" height="50" rx="12" fill="#EEF2FF" stroke="#3858E9" stroke-width="2"/><text x="220" y="92" text-anchor="middle" font-weight="700" fill="#0F172A">Tahrirlash</text><text x="220" y="109" text-anchor="middle" fill="#64748B" font-family="JetBrains Mono, monospace" font-size="11">revision</text>
+        <rect x="320" y="70" width="130" height="50" rx="12" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/><text x="385" y="92" text-anchor="middle" font-weight="700" fill="#0F172A">Ko‘rib chiqish</text><text x="385" y="109" text-anchor="middle" fill="#64748B" font-family="JetBrains Mono, monospace" font-size="11">pending</text>
+        <rect x="490" y="20" width="110" height="46" rx="12" fill="#ECFDF5" stroke="#059669" stroke-width="2"/><text x="545" y="40" text-anchor="middle" font-weight="700" fill="#0F172A">Nashr</text><text x="545" y="56" text-anchor="middle" fill="#64748B" font-family="JetBrains Mono, monospace" font-size="11">publish</text>
+        <rect x="490" y="124" width="110" height="46" rx="12" fill="#E0F2FE" stroke="#0284C7" stroke-width="2"/><text x="545" y="144" text-anchor="middle" font-weight="700" fill="#0F172A">Rejalashtirilgan</text><text x="545" y="160" text-anchor="middle" fill="#64748B" font-family="JetBrains Mono, monospace" font-size="11">future</text>
+        <rect x="630" y="70" width="80" height="50" rx="12" fill="#FEE2E2" stroke="#DC2626" stroke-width="2"/><text x="670" y="92" text-anchor="middle" font-weight="700" fill="#0F172A">Arxiv</text><text x="670" y="109" text-anchor="middle" fill="#64748B" font-family="JetBrains Mono, monospace" font-size="11">trash</text>
+        <line x1="120" y1="95" x2="157" y2="95" stroke="#3858E9" stroke-width="2" marker-end="url(#m03ar)"/>
+        <line x1="280" y1="95" x2="317" y2="95" stroke="#3858E9" stroke-width="2" marker-end="url(#m03ar)"/>
+        <line x1="450" y1="85" x2="488" y2="50" stroke="#3858E9" stroke-width="2" marker-end="url(#m03ar)"/>
+        <line x1="450" y1="105" x2="488" y2="140" stroke="#3858E9" stroke-width="2" marker-end="url(#m03ar)"/>
+        <line x1="545" y1="122" x2="545" y2="69" stroke="#0284C7" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#m03ar)"/><text x="575" y="100" fill="#0284C7" font-size="10.5">vaqti kelganda</text>
+        <line x1="600" y1="45" x2="640" y2="70" stroke="#DC2626" stroke-width="2" marker-end="url(#m03ar)"/>
+        <path d="M385 122 Q 300 185 220 122" fill="none" stroke="#D97706" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#m03ar)"/><text x="300" y="185" text-anchor="middle" fill="#B45309" font-size="11">qaytarish (tuzatish uchun)</text>
+      </g>
+    </svg>
+    <figcaption><b>3.3-rasm.</b> Kontent hayot sikli va WordPress’dagi <code>post_status</code> qiymatlari</figcaption>
+  </figure>
+
+  <div class="table-wrap"><div class="cap">3.5-jadval. WordPress post holatlari</div>
+  <table><thead><tr><th>post_status</th><th>Ma’nosi</th><th>Saytda ko‘rinadimi?</th></tr></thead><tbody>
+    <tr><td><code>auto-draft</code></td><td>«Yangi qo‘shish» bosilganda avtomatik yaratilgan bo‘sh yozuv</td><td>Yo‘q</td></tr>
+    <tr><td><code>draft</code></td><td>Qoralama — muallif ustida ishlamoqda</td><td>Yo‘q</td></tr>
+    <tr><td><code>pending</code></td><td>Ko‘rib chiqish kutilmoqda (muharrir tasdig‘i)</td><td>Yo‘q</td></tr>
+    <tr><td><code>future</code></td><td>Kelajakdagi sana va vaqtga rejalashtirilgan</td><td>Vaqti kelganda — ha</td></tr>
+    <tr><td><code>publish</code></td><td>Nashr qilingan</td><td>Ha, hammaga</td></tr>
+    <tr><td><code>private</code></td><td>Shaxsiy — faqat tegishli huquqli foydalanuvchilar uchun</td><td>Faqat kirganlarga</td></tr>
+    <tr><td><code>trash</code></td><td>Savatchada (standart sozlamada 30 kundan keyin butunlay o‘chiriladi)</td><td>Yo‘q</td></tr>
+    <tr><td><code>inherit</code></td><td>Revisiya va media fayllar — ota yozuv holatini «meros» oladi</td><td>Ota yozuvga bog‘liq</td></tr>
+  </tbody></table></div>
+
+  <h3>Simulyator: tahririyat ish jarayoni</h3>
+  <p>Kafedra saytida ikki xodim bor: <b>Aziz</b> — muallif-yordamchi (Contributor), u yozadi, lekin nashr qila olmaydi; <b>Dilnoza</b> — muharrir (Editor), u har qanday postni tahrirlab, nashr qiladi. Rolni almashtirib, uchta missiyani bajaring. Pastda <code>wp_posts</code> jadvalidagi qator real vaqtda o‘zgaradi.</p>
+
+  <div class="card" id="m03-wf">
+    <style>
+      #m03-wf .m03-roles{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+      #m03-wf .m03-ed{border:1px solid var(--line-2);border-radius:12px;background:#fff;color:#1d2327;overflow:hidden}
+      #m03-wf .m03-ed .bar{background:#1d2327;color:#f0f0f1;padding:6px 10px;font:600 .8rem var(--f-body);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+      #m03-wf .m03-ed .in{padding:10px 12px}
+      #m03-wf .m03-ed input,#m03-wf .m03-ed textarea{width:100%;box-sizing:border-box;border:1px solid #c3c4c7;border-radius:4px;padding:6px 8px;font:inherit;color:#1d2327;background:#fff}
+      #m03-wf .m03-ed input{font-size:1.05rem;font-weight:700}
+      #m03-wf .m03-ac{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+      #m03-wf .st{display:inline-block;padding:1px 8px;border-radius:999px;font:700 .75rem var(--f-mono);background:#dbeafe;color:#1e3a8a}
+      #m03-wf .m03-row{margin-top:10px;overflow:auto}
+      #m03-wf .m03-row table{width:100%;border-collapse:collapse;font:.78rem var(--f-mono)}
+      #m03-wf .m03-row td,#m03-wf .m03-row th{border:1px solid var(--line-2);padding:4px 6px;text-align:left}
+      #m03-wf .m03-log{margin-top:8px;font:.78rem/1.5 var(--f-mono);color:var(--text-2);max-height:110px;overflow:auto;background:var(--surface-2);border-radius:10px;padding:6px 10px}
+      #m03-wf .m03-ms{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+      @media (max-width:640px){#m03-wf .m03-ms{grid-template-columns:1fr}}
+      #m03-wf .m03-ms div{border:1px solid var(--line);border-radius:10px;padding:6px 8px;font-size:.82rem;background:var(--surface)}
+      #m03-wf .m03-ms div.ok{border-color:var(--ok);background:rgba(5,150,105,.08)}
+    </style>
+    <h4 style="margin-top:0">:ik-odamlar: Tahririyat ish jarayoni</h4>
+    <div class="m03-roles"><button class="btn sm primary" type="button" data-r="c">Aziz — Contributor</button><button class="btn sm" type="button" data-r="e">Dilnoza — Editor</button><button class="btn sm" type="button" data-act="reset">Qayta boshlash</button></div>
+    <div class="m03-ed"><div class="bar"><span class="who"></span><span>Holat: <span class="st"></span></span></div><div class="in">
+      <input class="t" value="Talabalar konferensiyasi" aria-label="Sarlavha">
+      <textarea class="c" rows="3" aria-label="Matn" style="margin-top:6px">Kafedrada talabalar ilmiy konferensiyasi bo‘lib o‘tadi.</textarea>
+      <div class="m03-ac"></div></div></div>
+    <div class="m03-row"></div>
+    <div class="m03-ms"><div data-m="1"><b>1-missiya.</b> Aziz qoralamani saqlab, ko‘rib chiqishga yuborsin (Contributor «Nashr qilish» tugmasini ko‘rmaydi!).</div><div data-m="2"><b>2-missiya.</b> Dilnoza matnni tahrirlab (revisiya paydo bo‘ladi) postni kelajak sanaga rejalashtirsin.</div><div data-m="3"><b>3-missiya.</b> Postni savatchaga tashlab, keyin tiklang.</div></div>
+    <div class="m03-log"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m03-wf'); if(!w) return;
+    var role, P, M, log;
+    var ac=w.querySelector('.m03-ac'), ti=w.querySelector('.t'), co=w.querySelector('.c');
+    function reset(){ role='c'; P={status:'draft',rev:0,author:'aziz',date:'2026-04-21 11:00:00',prev:'draft',lastText:co.value}; M={1:0,2:0,3:0,sub:0,edit:0,trash:0}; log=[]; L('Aziz «Yangi qo‘shish» ni bosdi → auto-draft, so‘ng qoralama saqlandi: draft'); draw(); }
+    function L(s){ log.unshift(s); }
+    function A(n,f){ var b=document.createElement('button'); b.type='button'; b.className='btn sm'+(/Nashr|Yuborish|Rejalash/.test(n)?' primary':''); b.textContent=n; b.addEventListener('click',function(){ f(); draw(); }); ac.appendChild(b); }
+    function rev(){ if(co.value!==P.lastText||ti.value){ if(co.value!==P.lastText){ P.rev++; P.lastText=co.value; L('Yangi revisiya saqlandi (wp_posts, post_type = revision). Jami: '+P.rev); return true; } } return false; }
+    function draw(){
+      ac.innerHTML='';
+      w.querySelector('.who').textContent=role==='c'?'Aziz Tursunov · Contributor (Muallif-yordamchi)':'Dilnoza Rahimova · Editor (Muharrir)';
+      w.querySelector('.st').textContent=P.status;
+      var s=P.status;
+      if(s==='trash'){ A('Savatdan tiklash',function(){ P.status='draft'; if(M.trash) M[3]=1; L('Tiklandi → draft (WordPress savatdan tiklangan postni qoralama holatiga qaytaradi)'); }); }
+      else if(role==='c'){
+        if(s==='draft'){ A('Qoralamani saqlash',function(){ rev(); L('Aziz qoralamani saqladi: draft'); }); A('Ko‘rib chiqishga yuborish',function(){ rev(); P.status='pending'; M.sub=1; M[1]=1; L('Aziz «Ko‘rib chiqishga yuborish»ni bosdi → pending'); }); }
+        else if(s==='pending'){ A('Matnni yangilash',function(){ rev(); L('Aziz kutilayotgan postni yangiladi (holat o‘zgarmadi)'); }); }
+        else { ac.innerHTML='<span style="font-size:.85rem;color:#50575e">Contributor nashr qilingan yoki rejalashtirilgan postni tahrirlay olmaydi (<code>edit_published_posts</code> imkoniyati yo‘q).</span>'; }
+        if(s==='draft') A('Savatga tashlash',function(){ P.prev=P.status; P.status='trash'; M.trash=1; L('Aziz o‘z qoralamasini savatga tashladi → trash'); });
+      } else {
+        A('Yangilash (saqlash)',function(){ if(rev()) M.edit=1; L('Dilnoza saqlash tugmasini bosdi'); });
+        if(s!=='publish') A('Nashr qilish',function(){ if(rev()) M.edit=1; P.status='publish'; L('Dilnoza nashr qildi → publish'); });
+        if(s!=='future') A('Rejalashtirish: 2026-06-15 09:00',function(){ if(rev()) M.edit=1; P.status='future'; P.date='2026-06-15 09:00:00'; if(M.sub&&M.edit) M[2]=1; L('Dilnoza rejalashtirdi → future ('+P.date+')'+(M.edit?'':' — lekin matn tahrirlanmagan, revisiya yo‘q!')); });
+        if(s==='pending') A('Qoralamaga qaytarish',function(){ P.status='draft'; L('Dilnoza tuzatish uchun qaytardi → draft'); });
+        A('Savatga tashlash',function(){ P.prev=P.status; P.status='trash'; M.trash=1; L('Dilnoza savatga tashladi → trash'); });
+      }
+      w.querySelector('.m03-row').innerHTML='<table><tr><th>ID</th><th>post_author</th><th>post_title</th><th>post_status</th><th>post_date</th><th>revisiyalar</th></tr><tr><td>7</td><td>3 (aziz)</td><td>'+ti.value.replace(/</g,'&lt;')+'</td><td><b>'+P.status+'</b></td><td>'+P.date+'</td><td>'+P.rev+'</td></tr></table>';
+      w.querySelector('.m03-log').innerHTML=log.map(function(x){return '• '+x;}).join('<br>');
+      [].forEach.call(w.querySelectorAll('button[data-r]'),function(b){ b.classList.toggle('primary',b.dataset.r===role); });
+      var n=0; ['1','2','3'].forEach(function(k){ var d=w.querySelector('.m03-ms [data-m="'+k+'"]'); d.classList.toggle('ok',!!M[k]); if(M[k]) n++; });
+      if(window.KG&&window.KG.setScore) window.KG.setScore('m03-wf',n,3,'Tahririyat ish jarayoni');
+    }
+    [].forEach.call(w.querySelectorAll('button[data-r]'),function(b){ b.addEventListener('click',function(){ role=b.dataset.r; L('Rol almashdi: '+(role==='c'?'Aziz (Contributor)':'Dilnoza (Editor)')); draw(); }); });
+    w.querySelector('[data-act=reset]').addEventListener('click',function(){ co.value='Kafedrada talabalar ilmiy konferensiyasi bo‘lib o‘tadi.'; reset(); });
+    reset();
+  })();
+  </script>
+
+  <div class="w-sql" data-title="5. Holatlar statistikasi" data-desc="Faqat <b>post</b> turidagi yozuvlar uchun har bir holatda (post_status) nechta yozuv borligini chiqaring: ustunlar <code>post_status</code> va <code>soni</code>, holat nomi bo‘yicha alifbo tartibida.">
+  <script type="text/plain" class="baza">
+CREATE TABLE wp_posts (ID INTEGER PRIMARY KEY, post_author INTEGER, post_date TEXT, post_title TEXT, post_status TEXT, post_type TEXT);
+INSERT INTO wp_posts VALUES
+(1,2,'2026-03-12 10:00:00','Xakatonda birinchi o‘rin','publish','post'),
+(2,3,'2026-04-02 09:30:00','Yangi multimedia laboratoriyasi','publish','post'),
+(3,3,'2026-04-20 14:00:00','WordPress master-klassi','pending','post'),
+(4,2,'2026-06-01 08:00:00','Yozgi amaliyot e’loni','future','post'),
+(5,1,'2026-01-10 12:00:00','Kafedra haqida','publish','page'),
+(7,3,'2026-04-21 11:00:00','Talabalar konferensiyasi','draft','post'),
+(10,3,'2026-04-22 15:00:00','Robototexnika to‘garagi','draft','post'),
+(11,2,'2026-02-01 10:00:00','Eski e’lon','trash','post'),
+(9,2,'2026-03-12 10:05:00','Xakatonda birinchi o‘rin','inherit','revision');
+  </script>
+  <script type="text/plain" class="kod">
+SELECT post_status
+FROM wp_posts
+WHERE post_type = 'post';
+  </script>
+  <script type="text/plain" class="yechim">
+SELECT post_status, COUNT(*) AS soni
+FROM wp_posts
+WHERE post_type = 'post'
+GROUP BY post_status
+ORDER BY post_status;
+  </script></div>
+
+  <div class="w-sql" data-title="6. Muharrir sifatida nashr qilish (UPDATE)" data-desc="«WordPress master-klassi» (ID = 3) ko‘rib chiqishda turibdi. Uni <b>nashr qiling</b>: holatini <code>publish</code> ga o‘zgartiring. Boshqa yozuvlarga tegmang! (Haqiqiy saytda bu admin paneldagi bitta tugma — bu yerda esa uning SQL dagi ma’nosini ko‘ramiz.)" data-tekshir="SELECT ID, post_status FROM wp_posts ORDER BY ID">
+  <script type="text/plain" class="baza">
+CREATE TABLE wp_posts (ID INTEGER PRIMARY KEY, post_title TEXT, post_status TEXT, post_type TEXT);
+INSERT INTO wp_posts VALUES (1,'Xakatonda birinchi o‘rin','publish','post'),(2,'Yangi multimedia laboratoriyasi','publish','post'),(3,'WordPress master-klassi','pending','post'),(4,'Yozgi amaliyot e’loni','future','post'),(7,'Talabalar konferensiyasi','draft','post');
+  </script>
+  <script type="text/plain" class="kod">
+SELECT ID, post_title, post_status FROM wp_posts;
+  </script>
+  <script type="text/plain" class="yechim">
+UPDATE wp_posts SET post_status = 'publish' WHERE ID = 3;
+  </script></div>
+
+  <div class="w-order" data-title="Hayot sikli bosqichlarini tartiblang" data-desc="Contributor yozgan maqolaning saytga chiqquncha bo‘lgan yo‘li."><script type="application/json">
+  ["«Yangi qo‘shish» — auto-draft yaratiladi","Muallif matn yozadi va qoralamani saqlaydi — draft","«Ko‘rib chiqishga yuborish» — pending","Muharrir tahrirlaydi — yangi revisiya","Muharrir sanani belgilaydi — future","Belgilangan vaqtda WordPress uni nashr qiladi — publish"]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td><code>wp-includes/</code> yoki <code>wp-admin/</code> fayllarini tahrirlash</td><td>Keyingi yangilanishda o‘zgarishlar o‘chib ketadi, sayt buzilishi mumkin</td><td>Imkoniyatni plagin yoki child theme orqali hook bilan qo‘shing</td></tr>
+    <tr><td>Zaxira nusxada faqat bazani yoki faqat fayllarni saqlash</td><td>Tiklaganda rasmlar yoki kontent yo‘qoladi</td><td>Baza + <code>wp-content/</code> (va wp-config.php) — birga</td></tr>
+    <tr><td>Saytni boshqa manzilga ko‘chirib, <code>siteurl</code>/<code>home</code> ni yangilamaslik</td><td>Sahifa eski manzilga yo‘naltiradi, admin panelga kirib bo‘lmaydi</td><td>Migratsiya plagini yoki to‘g‘ri «qidirish-almashtirish» vositasi (19-laboratoriya)</td></tr>
+    <tr><td>phpMyAdmin’da zaxirasiz qo‘lda o‘zgartirish</td><td>Bitta noto‘g‘ri UPDATE — yuzlab yozuv buziladi</td><td>Avval eksport (zaxira), so‘ng o‘zgartirish; imkon bo‘lsa — admin panel orqali</td></tr>
+    <tr><td>Filtr funksiyasida <code>return</code> ni unutish</td><td>Post matni butunlay yo‘qoladi (bo‘sh sahifa)</td><td>Filtr har doim (o‘zgartirilgan) qiymatni qaytaradi</td></tr>
+    <tr><td>Contributor’ga nashr huquqini berish uchun uni Administrator qilish</td><td>Ortiqcha huquqlar — xavfsizlik xatari</td><td>Editor roli yoki imkoniyatni nozik sozlash (11-laboratoriya)</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Front-end — ommaviy sayt / brauzerdagi kod; back-end — admin panel / serverdagi kod.</li>
+    <li>Yuklanish: index.php → wp-config.php → wp-settings.php (yadro, plaginlar, mavzu) → wp() → WP_Query → shablon → HTML.</li>
+    <li>Yadroga tegilmaydi; imkoniyat — plagin, ko‘rinish — mavzu, ular yadroga <b>hook</b> orqali ulanadi.</li>
+    <li>Action — ish bajaradi, filter — qiymatni o‘zgartirib qaytaradi; kichik ustuvorlik avval ishlaydi (standart 10).</li>
+    <li><code>wp-content/</code> — sizning hudud; 12 ta jadval: posts, postmeta, users, usermeta, terms, term_taxonomy, term_relationships, termmeta, comments, commentmeta, options, links.</li>
+    <li>Hayot sikli: draft → pending → (revisiyalar) → future / publish → trash.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-hujjat:</span><b>Yangiliklar portali</b>Jurnalist — Contributor, bo‘lim muharriri — Editor, bosh muharrir — Administrator. Har maqola pending orqali o‘tadi.</div>
+    <div><span class="e">:ik-savat:</span><b>Onlayn do‘kon</b>Mahsulotlar ham <code>wp_posts</code> da (<code>post_type = product</code>), narx va ombor qoldig‘i — <code>wp_postmeta</code> da.</div>
+    <div><span class="e">:ik-sozlama:</span><b>Plagin dasturchisi</b>Yadro kodiga emas, <code>the_content</code>, <code>wp_head</code>, <code>init</code> hook’lariga ulanadi.</div>
+  </div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"Media fayllar haqidagi yozuvlar ham wp_posts jadvalida saqlanadi.","a":true,"e":"post_type = 'attachment'; faylning o‘zi esa wp-content/uploads da."},
+   {"s":"Filtrning ustuvorligi 5 bo‘lsa, u ustuvorligi 20 bo‘lgan filtrdan keyin ishlaydi.","a":false,"e":"Kichik son avval: 5 → 10 → 20."},
+   {"s":"Contributor roli o‘z postini to‘g‘ridan-to‘g‘ri nashr qila oladi.","a":false,"e":"Faqat «Ko‘rib chiqishga yuborish» — pending."},
+   {"s":"Mavzu fayllari wp-content/themes/ papkasida joylashadi.","a":true,"e":"Har mavzu — alohida papka."},
+   {"s":"Postning kategoriyalari wp_postmeta jadvalida saqlanadi.","a":false,"e":"Kategoriya va teglar — wp_terms, wp_term_taxonomy, wp_term_relationships orqali."}]
+  </script></div>
+  <div class="w-match" data-title="Jadval va unda saqlanadigan ma’lumot"><script type="application/json">
+  [["wp_options","Sayt nomi, URL, faol plaginlar"],["wp_usermeta","Foydalanuvchi roli va ism-familiyasi"],["wp_postmeta","Muqova rasmi ID si, rasm alt matni"],["wp_term_relationships","Qaysi post qaysi atamaga bog‘langani"],["wp_posts","Post, sahifa, media, revisiya yozuvlari"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="3-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"WordPress’da bazaga ulanish ma’lumotlari qaysi faylda saqlanadi?","o":["wp-config.php","index.php","functions.php",".htaccess"],"a":0,"e":"DB_NAME, DB_USER, DB_PASSWORD, DB_HOST."},
+   {"q":"Qaysi papka yangilanishda tegilmaydi va sizning mavzu, plagin hamda rasmlaringiz shu yerda?","o":["wp-content","wp-includes","wp-admin","wp-json"],"a":0,"e":"wp-content — foydalanuvchi hududi."},
+   {"q":"Filtrlar 15, 5 va 10 ustuvorlik bilan qo‘shilgan. Qaysi tartibda bajariladi?","o":["5 → 10 → 15","15 → 10 → 5","qo‘shilish tartibida","tasodifiy"],"a":0,"e":"Kichik son — avval."},
+   {"q":"add_filter() ga ulangan funksiya nima qilishi shart?","o":["Qiymatni (o‘zgartirib) qaytarishi","Hech narsa qaytarmasligi","echo bilan chiqarishi","Bazaga yozishi"],"a":0,"e":"Aks holda qiymat yo‘qoladi."},
+   {"q":"Muallif-yordamchi (Contributor) yozgan postning holati yuborilgandan keyin qanday bo‘ladi?","o":["pending","publish","future","private"],"a":0,"e":"Ko‘rib chiqish kutilmoqda."},
+   {"q":"Postlar, sahifalar va media fayllar qaysi ustun bilan farqlanadi?","o":["post_type","post_status","post_name","post_parent"],"a":0,"e":"post, page, attachment, revision…"},
+   {"q":"Mavzu tanlanishidan oldin, URL tahlil qilingach ishlaydigan action qaysi?","o":["template_redirect","plugins_loaded","after_setup_theme","shutdown"],"a":0,"e":"Yo‘naltirish va kirish cheklovlari uchun qulay joy."},
+   {"q":"Postning kategoriyalarini olish uchun qaysi jadvallar kerak?","o":["wp_term_relationships, wp_term_taxonomy, wp_terms","wp_postmeta, wp_options","wp_users, wp_usermeta","faqat wp_terms"],"a":0,"e":"Uch jadvalli bog‘lanish."},
+   {"q":"Foydalanuvchi uchun «front-end» nimani anglatadi?","o":["Tashrif buyuruvchilar ko‘radigan ommaviy sayt","Admin panel","Ma’lumotlar bazasi","PHP kodi"],"a":0,"e":"Back-end — admin panel."},
+   {"q":"Savatchadagi post standart sozlamada qachon butunlay o‘chiriladi?","o":["30 kundan keyin","Darhol","Hech qachon","1 yildan keyin"],"a":0,"e":"EMPTY_TRASH_DAYS standart qiymati — 30."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>«Front-end» va «back-end» atamalarining CMS dagi ikki ma’nosini tushuntiring.</summary><p>Foydalanuvchi nuqtai nazaridan: ommaviy sayt va admin panel. Dasturchi nuqtai nazaridan: brauzerda (HTML/CSS/JS) va serverda (PHP/MySQL) ishlaydigan kod.</p></details>
+    <details class="qa"><summary>WordPress sahifasi qanday yuklanadi? Asosiy bosqichlarni sanang.</summary><p>Veb-server so‘rovni index.php ga beradi → wp-blog-header.php → wp-load.php → wp-config.php → wp-settings.php (yadro, plaginlar, mavzu, init) → wp() URL tahlili va WP_Query → template-loader shablon tanlaydi → HTML brauzerga.</p></details>
+    <details class="qa"><summary>Yadro, plagin va mavzuning farqi nimada?</summary><p>Yadro — asosiy mexanizmlar, tegilmaydi; plagin — funksional imkoniyat qo‘shadi; mavzu — ko‘rinishni belgilaydi. Plagin va mavzu yadroga hook va API orqali ulanadi.</p></details>
+    <details class="qa"><summary>Action va filter hook’larining farqini misol bilan ayting.</summary><p>Action — voqea bo‘lganda ish bajaradi: <code>add_action('wp_head', …)</code> meta teg chiqaradi. Filter — qiymatni olib, o‘zgartirib qaytaradi: <code>add_filter('the_content', …)</code> post matniga imzo qo‘shadi.</p></details>
+    <details class="qa"><summary>Hook ustuvorligi qanday ishlaydi?</summary><p>Uchinchi argument (standart 10); kichik son avval bajariladi; teng bo‘lsa — qo‘shilish tartibida.</p></details>
+    <details class="qa"><summary>WordPress fayl tuzilmasidagi asosiy papka va fayllarni ayting.</summary><p>wp-admin/ (admin), wp-includes/ (yadro), wp-content/ (themes, plugins, uploads), index.php, wp-config.php, .htaccess, wp-login.php, wp-settings.php.</p></details>
+    <details class="qa"><summary>WordPress bazasidagi jadvallarni oilalarga ajratib ayting.</summary><p>Kontent: posts, postmeta; foydalanuvchilar: users, usermeta; taksonomiya: terms, term_taxonomy, term_relationships, termmeta; izohlar: comments, commentmeta; sozlamalar: options; eskirgan: links.</p></details>
+    <details class="qa"><summary>Nima uchun meta jadvallar (postmeta, usermeta) kerak?</summary><p>Asosiy jadval tuzilmasini o‘zgartirmasdan istalgan qo‘shimcha ma’lumotni «kalit — qiymat» ko‘rinishida saqlash uchun: maxsus maydonlar, narx, alt matn, rol.</p></details>
+    <details class="qa"><summary>Kontent hayot siklining bosqichlari va mos post holatlarini ayting.</summary><p>Yaratish (auto-draft, draft) → tahrirlash (revisiyalar) → ko‘rib chiqish (pending) → nashr (publish) yoki rejalashtirish (future), cheklangan nashr (private) → arxiv/o‘chirish (trash).</p></details>
+    <details class="qa"><summary>Nega bazaga to‘g‘ridan-to‘g‘ri SQL o‘rniga WordPress funksiyalari tavsiya qilinadi?</summary><p>Funksiyalar keshni, hook’larni, ma’lumotni tozalash va xavfsizlikni (SQL injection’dan himoya) hisobga oladi; tuzilma o‘zgarsa ham kod ishlashda davom etadi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«CMS arxitekturasi va asosiy komponentlarini tahlil qilish (kernel, DB, API)»</b> (6 soat).</p>
+  <ol class="num-list">
+    <li>Variantingizdagi CMS (yoki WordPress qismi) bo‘yicha arxitektura sxemasini chizing: yadro, kengaytmalar, shablonlar, API, ma’lumotlar bazasi va ularning bog‘lanishlari.</li>
+    <li>Fayl tuzilmasini rasmiy hujjatlar asosida jadval qilib bering: papka/fayl — vazifasi — tahrirlash mumkinmi.</li>
+    <li>Ma’lumotlar bazasining asosiy jadvallari uchun ER-diagramma chizing (kamida 6 jadval, kalitlar ko‘rsatilgan).</li>
+    <li>Kontent hayot siklini (holatlar va ruxsatlar) holatlar diagrammasi shaklida tasvirlang.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["WordPress: sahifa yuklanish jarayoni (index.php’dan HTML’gacha) va asosiy action’lar.","WordPress: hook tizimi — action va filter’lar, ustuvorlik, 5 ta mashhur hook misoli.","WordPress: ma’lumotlar bazasi — 12 jadval, ER-diagramma va 5 ta SQL so‘rov misoli.","WordPress: REST API arxitekturasi — marshrutlar, endpoint’lar, autentifikatsiya.","Joomla: MVC arxitekturasi, kengaytma turlari (komponent, modul, plagin, shablon).","Joomla: ma’lumotlar bazasi jadvallari (#__content, #__categories, #__users) va prefiks.","Drupal: yadro va modullar, node — entity — field tushunchalari.","Drupal: Twig mavzulari va render massivlari.","Drupal: hook tizimi va Symfony event’lari.","Headless CMS (Strapi): kontent turlari, API generatsiyasi, ma’lumotlar bazasi tanlovi.","WordPress: kontent hayot sikli, post holatlari va rollar matritsasi.","WordPress: wp-config.php ning barcha muhim konstantalari va xavfsizlik sozlamalari."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Arxitektura sxemasi to‘g‘ri va to‘liq (komponentlar va bog‘lanishlar)</td><td>2</td></tr>
+    <tr><td>Fayl tuzilmasi jadvali va ER-diagramma</td><td>1</td></tr>
+    <tr><td>Hayot sikli diagrammasi va rollar ta’siri</td><td>1</td></tr>
+    <tr><td>Rasmiy hujjatlarga havolalar, xulosa</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Ikki ma’no</b>Front/back-end: ommaviy sayt / admin panel va brauzer / server.</div>
+    <div><b>Yuklanish yo‘li</b>index.php → wp-config.php → yadro → plaginlar → mavzu → WP_Query → shablon → HTML.</div>
+    <div><b>Komponentlar</b>Yadro (poydevor), plaginlar (funksiya), mavzu (ko‘rinish), API, baza.</div>
+    <div><b>Hook’lar</b>Action — ish qiladi, filter — qiymatni qaytaradi; kichik ustuvorlik avval.</div>
+    <div><b>Fayllar</b>wp-content — sizniki; wp-admin va wp-includes — yadro, tegilmaydi.</div>
+    <div><b>Baza</b>12 jadval: kontent, foydalanuvchilar, taksonomiya, izohlar, sozlamalar; meta — «kalit — qiymat».</div>
+    <div><b>Hayot sikli</b>draft → pending → future / publish → trash; revisiyalar har tahrirni saqlaydi.</div>
+    <div><b>Rollar</b>Kim nima qila olishi holatlar o‘tishini belgilaydi: Contributor yuboradi, Editor nashr qiladi.</div>
+  </div>
+</section>

@@ -1,0 +1,814 @@
+<!--meta
+{
+  "lead": "«Andijon Tour» sayohat agentligi saytida sahifalar tayyor, lekin mehmon «Samarqand turi» sahifasini topa olmayapti, «Aloqa» sahifasida esa faqat telefon raqami turibdi. Bugun saytga ikkita «eshik» o‘rnatamiz: <b>navigatsiya menyusi</b> (pastki menyular, maxsus havolalar, header va footer joylashuvlari bilan) va <b>kontakt forma</b> (Contact Form 7: maydonlar, majburiy tekshiruvlar, xat shabloni). Avval simulyatorlarda, keyin o‘z WordPress’ingizda bajarasiz, so‘ng menyu va forma HTML/CSS/JS’ini jonli muharrirda o‘zingiz yozasiz.",
+  "goals": [
+    "Appearance → Menus (va blok mavzularda Navigation bloki) orqali ko‘p darajali menyu yarata olasiz",
+    "menyuga sahifa, kategoriya va maxsus havola (Custom Link) qo‘shib, uni mavzu joylashuviga (Primary, Footer) biriktira olasiz",
+    "register_nav_menus() va wp_nav_menu() qanday ishlashini va menyu HTML’idagi WordPress klasslarini tushuntira olasiz",
+    "Contact Form 7’da form-tag’lar bilan forma tuzib, majburiy maydonlar va xat (Mail) shablonini to‘g‘ri sozlay olasiz",
+    "lokal serverda xat yuborilmasligi sababini va SMTP/pochta ushlagich yechimlarini tushuntira olasiz",
+    "menyu va forma uchun CSS, responsiv «gamburger» tugma va JS validatsiyasini yoza olasiz"
+  ],
+  "z": "Yo‘l ko‘rsat — xabar ol",
+  "pyto": "Yaxshi menyu qoidasi: yuqori darajada <b>5–7 ta</b> band, ichma-ichlik <b>2 darajadan</b> oshmasin, huquqiy sahifalar (maxfiylik siyosati) — footer’da. Yaxshi forma qoidasi: faqat <b>haqiqatan kerak</b> maydonlarni so‘rang — har bir ortiqcha maydon yuboruvchilar sonini kamaytiradi."
+}
+-->
+<div class="hook"><b class="q">Mehmon saytingizda nechta soniya «adashib» yurishga tayyor?</b><p>Telefoningizda biror sayt ochib, kerakli bo‘limni topolmay, orqaga qaytgan paytlaringizni eslang. Navigatsiya — saytning «metro xaritasi», kontakt forma esa «kassa»: mehmon aynan shu yerda mijozga aylanadi. Ikkalasi ham WordPress’da kod yozmasdan sozlanadi, lekin yaxshi natija uchun ularning ichida nima borligini bilish kerak. Bugun «Andijon Tour» uchun ikkalasini quramiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lug‘at">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Navigatsiya menyusi (nav menu)","d":"Sayt bo‘limlariga havolalar ro‘yxati. WordPress’da menyu bandlari nav_menu_item turidagi yozuvlar sifatida saqlanadi."},
+   {"t":"Menyu joylashuvi (theme location)","d":"Mavzu belgilagan joy: Primary (header), Footer, Social… Menyu yaratiladi, keyin joylashuvga biriktiriladi."},
+   {"t":"Pastki menyu (submenu)","d":"Bandning ichidagi bandlar: Turlar → Samarqand, Buxoro. Menus sahifasida bandni o‘ngga surish orqali yasaladi."},
+   {"t":"Custom Link","d":"Menyuga istalgan URL’ni qo‘shish: Telegram kanal, Instagram, tashqi sayt yoki sahifa ichidagi #bo‘lim."},
+   {"t":"Navigation bloki","d":"Blok mavzularda (Twenty Twenty-Four, Twenty Twenty-Five) menyu Sayt muharririda Navigation bloki orqali tahrirlanadi."},
+   {"t":"Contact Form 7","d":"Eng ommabop bepul kontakt forma plagini. Forma maxsus form-tag’lar bilan yoziladi va sahifaga qisqa kod (shortcode) orqali qo‘yiladi."},
+   {"t":"Form-tag va mail-tag","d":"Form-tag — formadagi maydon: <code>[email* your-email]</code>. Mail-tag — xat shablonida o‘sha maydon qiymati: <code>[your-email]</code>."},
+   {"t":"SMTP","d":"Xat yuborish protokoli. WordPress standart holatda PHP mail() orqali yuboradi; ishonchli yetkazish uchun SMTP plagini (masalan, WP Mail SMTP) sozlanadi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Ish maqsadi</h4><p style="margin:0">Sayt axborot arxitekturasiga mos ko‘p darajali navigatsiya menyularini loyihalash va mavzu joylashuvlariga biriktirish, Contact Form 7 plagini yordamida tekshiruvli kontakt (bron) formasini yaratish, xat shablonini va yetkazib berishni sozlash hamda menyu va forma uchun front-end kodini yozish ko‘nikmasini hosil qilish.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Jihozlar va dasturlar</h4><p style="margin:0">Kompyuter; lokal WordPress (XAMPP yoki Local); klassik mavzu (masalan, Twenty Twenty-One yoki Astra) yoki blok mavzu (Twenty Twenty-Five); <b>Contact Form 7</b> plagini; xatlarni tekshirish uchun <b>WP Mail SMTP</b> plagini yoki Local’dagi pochta ushlagich vositasi; brauzer va shu sahifadagi simulyatorlar.</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>Nazariy eslatmani o‘qing, isinish testini bajaring (10 daqiqa).</li>
+    <li>Namunaviy topshiriq A (menyu) va B (forma) qadamlarini o‘qing va ikkala simulyatordagi missiyalarni bajaring.</li>
+    <li>O‘z WordPress’ingizda «Andijon Tour» sahifalarini yarating (Bosh sahifa, Turlar, Samarqand, Buxoro, Xiva, Biz haqimizda, Aloqa, Maxfiylik siyosati) va A, B qismlarni takrorlang.</li>
+    <li>Sinov ishlarida natijani avval bashorat qiling.</li>
+    <li>Mustaqil topshiriqlarni (Python, HTML/CSS/JS) bajaring va Tekshirish bilan tasdiqlang.</li>
+    <li>Boss level’ni bajaring, hisobotni Discord’dagi dars postiga yuboring.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul: F.I.Sh., guruh, laboratoriya ishi nomi va sanasi</li>
+    <li data-pts="1">Appearance → Menus (yoki Navigation bloki): asosiy va footer menyu tuzilmasi, joylashuvlar — ekran rasmlari</li>
+    <li data-pts="1">Saytdagi header: ochilgan pastki menyu (kompyuter va telefon ko‘rinishi)</li>
+    <li data-pts="1">Contact Form 7: Form va Mail yorliqlari, «Aloqa» sahifasidagi forma va kelgan xat (SMTP yoki pochta ushlagichda) — ekran rasmlari</li>
+    <li data-pts="1">Simulyator missiyalari va mustaqil topshiriqlar natijalari, qisqa xulosa</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <h3>Menyular: kim nimaga javob beradi?</h3>
+  <p>Menyu ikki tomonning hamkorligi: <b>mavzu</b> «menyu uchun joylar bor» deydi (<code>register_nav_menus()</code>) va o‘sha joyda menyuni chiqaradi (<code>wp_nav_menu()</code>); <b>administrator</b> esa menyuning tarkibini yaratadi va qaysi joyga qo‘yishni tanlaydi.</p>
+  <pre class="code"><span class="code-cap">mavzu: functions.php va header.php</span><span class="tc">// functions.php — joylashuvlarni e’lon qilish</span>
+<span class="tb">add_action</span>( <span class="ts">'after_setup_theme'</span>, <span class="tk">function</span> () {
+    <span class="tb">register_nav_menus</span>( <span class="tb">array</span>(
+        <span class="ts">'primary'</span> =&gt; <span class="ts">'Asosiy menyu (header)'</span>,
+        <span class="ts">'footer'</span>  =&gt; <span class="ts">'Pastki menyu (footer)'</span>,
+    ) );
+} );
+
+<span class="tc">// header.php — joylashuvdagi menyuni chiqarish</span>
+<span class="tb">wp_nav_menu</span>( <span class="tb">array</span>(
+    <span class="ts">'theme_location'</span> =&gt; <span class="ts">'primary'</span>,
+    <span class="ts">'menu_id'</span>        =&gt; <span class="ts">'primary-menu'</span>,
+    <span class="ts">'container'</span>      =&gt; <span class="ts">'nav'</span>,
+    <span class="ts">'depth'</span>          =&gt; <span class="tn">2</span>,      <span class="tc">// 2 darajadan chuqur chiqarmaslik</span>
+) );</pre>
+  <p><code>wp_nav_menu()</code> chiqargan HTML’da WordPress foydali klasslar qo‘yadi: har bir band — <code>menu-item</code>, ichida bola bandlari bor band — <code>menu-item-has-children</code>, pastki ro‘yxat — <code>ul.sub-menu</code>, hozir ochiq sahifa — <code>current-menu-item</code> (va unga <code>aria-current="page"</code>). Mavzu CSS’i aynan shu klasslarga tayanadi — mustaqil topshiriqlarda buni o‘zingiz yozasiz.</p>
+  <div class="table-wrap"><div class="cap">5.1-jadval. Klassik va blok mavzularda menyu</div>
+  <table><thead><tr><th></th><th>Klassik mavzu</th><th>Blok mavzu</th></tr></thead><tbody>
+    <tr><td>Qayerda tahrirlanadi</td><td>Appearance → Menus (yoki Customizer → Menus)</td><td>Appearance → Editor → Navigation (Navigation bloki)</td></tr>
+    <tr><td>Joylashuv</td><td>Mavzu e’lon qilgan theme location’lar</td><td>Navigation bloki qo‘yilgan shablon qismi (header, footer)</td></tr>
+    <tr><td>Pastki menyu</td><td>Bandni o‘ngga surish</td><td>«Submenu» bloki / bandni bola qilish</td></tr>
+    <tr><td>Saqlanishi</td><td>nav_menu taksonomiyasi + nav_menu_item yozuvlar</td><td>wp_navigation turidagi yozuv</td></tr>
+  </tbody></table></div>
+
+  <h3>Kontakt forma: forma, xat, yetkazish</h3>
+  <p>Contact Form 7’da forma <b>Form</b> yorlig‘ida HTML va form-tag’lar bilan yoziladi, yuborilganda nima bo‘lishi <b>Mail</b> yorlig‘ida belgilanadi. Formani sahifaga qo‘yish uchun plagin bergan qisqa kod ishlatiladi: <code>[contact-form-7 id="…" title="Bron"]</code> (id qiymati sizda boshqacha bo‘ladi).</p>
+  <div class="table-wrap"><div class="cap">5.2-jadval. Eng ko‘p ishlatiladigan form-tag’lar</div>
+  <table><thead><tr><th>Form-tag</th><th>Natija</th><th>Izoh</th></tr></thead><tbody>
+    <tr><td><code>[text* your-name]</code></td><td>Matn maydoni</td><td><code>*</code> — majburiy maydon</td></tr>
+    <tr><td><code>[email* your-email]</code></td><td>E-mail maydoni</td><td>Formatni o‘zi tekshiradi</td></tr>
+    <tr><td><code>[tel* telefon]</code></td><td>Telefon maydoni</td><td>Mobil qurilmada raqamli klaviatura</td></tr>
+    <tr><td><code>[select* tur "Samarqand" "Buxoro"]</code></td><td>Ochiluvchi ro‘yxat</td><td>Qo‘shtirnoqdagi qiymatlar — variantlar</td></tr>
+    <tr><td><code>[date sana]</code>, <code>[number odam min:1 max:20]</code></td><td>Sana, son</td><td>Cheklov parametrlari bilan</td></tr>
+    <tr><td><code>[textarea xabar]</code></td><td>Ko‘p qatorli matn</td><td></td></tr>
+    <tr><td><code>[acceptance rozilik] matn [/acceptance]</code></td><td>Rozilik katakchasi</td><td>Belgilanmasa forma yuborilmaydi</td></tr>
+    <tr><td><code>[submit "Yuborish"]</code></td><td>Yuborish tugmasi</td><td></td></tr>
+  </tbody></table></div>
+  <div class="callout warn"><span class="ct">Nega lokal saytdan xat kelmaydi?</span><p>WordPress xatni <code>wp_mail()</code> orqali yuboradi, u esa standart holatda PHP’ning <code>mail()</code> funksiyasini ishlatadi. XAMPP’da pochta serveri sozlanmagan — forma «yuborildi» desa ham xat hech qayerga ketmaydi. Yechimlar: <b>Local</b>’dagi o‘rnatilgan pochta ushlagich vositasi (barcha xatlarni ushlab, brauzerda ko‘rsatadi) yoki <b>WP Mail SMTP</b> plagini orqali haqiqiy SMTP serverga ulanish. Hostingda ham xatlar spamga tushmasligi uchun SMTP va domenning SPF/DKIM yozuvlari tavsiya etiladi (4-ma’ruza).</p></div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"Menyu joylashuvlarini (Primary, Footer) administrator emas, mavzu belgilaydi.","a":true,"e":"Mavzu register_nav_menus() bilan e’lon qiladi; administrator faqat menyuni biriktiradi."},
+   {"s":"Bitta joylashuvga bir vaqtda ikki xil menyu biriktirish mumkin.","a":false,"e":"Har bir joylashuvda bitta menyu. Boshqasini tanlasangiz, oldingisi o‘rnini bo‘shatadi."},
+   {"s":"CF7’da <code>[email your-email]</code> maydoni majburiy.","a":false,"e":"Majburiy bo‘lishi uchun turdan keyin yulduzcha kerak: <code>[email* your-email]</code>."},
+   {"s":"Mail yorlig‘ida formada yo‘q mail-tag ishlatilsa, CF7 sozlamalarda ogohlantirish beradi.","a":true,"e":"CF7 konfiguratsiya tekshiruvchisi mavjud bo‘lmagan mail-tag’larni xato deb ko‘rsatadi; ular xatda matn sifatida qoladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Menyu va forma" data-sub="5-laboratoriya">
+  <h2>Navigatsiya menyulari va kontakt formalarini loyihalash va sozlash</h2>
+  <p class="lead-p">Avval menyuni qog‘ozda loyihalang: qaysi bandlar yuqori darajada, qaysilari ichida, nima header’da va nima footer’da. Bu — saytning <b>axborot arxitekturasi</b>.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 680 210" role="img" aria-label="Andijon Tour menyu tuzilmasi">
+      <g font-family="Inter, sans-serif" font-size="12" text-anchor="middle">
+        <rect x="10" y="10" width="660" height="40" rx="10" fill="#3858E9" fill-opacity=".1" stroke="#3858E9"/>
+        <text x="40" y="35" fill="#3858E9" font-weight="700" text-anchor="start">Primary:</text>
+        <text x="160" y="35" fill="#1d2327">Bosh sahifa</text><text x="265" y="35" fill="#1d2327" font-weight="700">Turlar ▾</text><text x="375" y="35" fill="#1d2327">Biz haqimizda</text><text x="480" y="35" fill="#1d2327">Aloqa</text><text x="590" y="35" fill="#1d2327">Telegram ↗</text>
+        <g fill="#EA580C" fill-opacity=".1" stroke="#EA580C"><rect x="220" y="62" width="90" height="26" rx="6"/><rect x="220" y="94" width="90" height="26" rx="6"/><rect x="220" y="126" width="90" height="26" rx="6"/></g>
+        <text x="265" y="80" fill="#EA580C">Samarqand</text><text x="265" y="112" fill="#EA580C">Buxoro</text><text x="265" y="144" fill="#EA580C">Xiva</text>
+        <path d="M265 50 V60" stroke="#EA580C"/>
+        <rect x="10" y="165" width="660" height="36" rx="10" fill="#059669" fill-opacity=".1" stroke="#059669"/>
+        <text x="40" y="188" fill="#059669" font-weight="700" text-anchor="start">Footer:</text>
+        <text x="200" y="188" fill="#1d2327">Maxfiylik siyosati</text><text x="350" y="188" fill="#1d2327">Ommaviy oferta</text><text x="480" y="188" fill="#1d2327">Aloqa</text>
+        <text x="520" y="118" fill="#64748B">pastki menyu (depth 2)</text>
+      </g>
+    </svg>
+    <figcaption><b>5.1-rasm.</b> «Andijon Tour» navigatsiya loyihasi</figcaption>
+  </figure>
+
+  <h3>Namunaviy topshiriq. A qism: menyular</h3>
+  <ol class="steps">
+    <li><div class="st-title">Menyu yaratish</div><p><b>Appearance → Menus → create a new menu</b>. Menu Name: <code>Asosiy menyu</code> → <b>Create Menu</b>.</p></li>
+    <li><div class="st-title">Bandlar qo‘shish</div><p>Chap paneldagi <b>Pages</b>’dan Bosh sahifa, Turlar, Samarqand, Buxoro, Xiva, Biz haqimizda, Aloqa’ni belgilab <b>Add to Menu</b>. <b>Custom Links</b>: URL <code>https://t.me/…</code> (agentlik kanali), Link Text <code>Telegram</code>.</p></li>
+    <li><div class="st-title">Pastki menyu</div><p>Samarqand, Buxoro va Xiva bandlarini sichqoncha bilan bir oz o‘ngga surib, «Turlar» ostiga joylang — ular yonida «sub item» yozuvi paydo bo‘ladi.</p></li>
+    <li><div class="st-title">Joylashuv va saqlash</div><p>Pastdagi <b>Menu Settings → Display location</b>: <b>Primary</b> (nomi mavzuga qarab farq qiladi) → <b>Save Menu</b>.</p></li>
+    <li><div class="st-title">Footer menyu</div><p>Yangi menyu: <code>Footer</code> — Maxfiylik siyosati, Aloqa → joylashuv: <b>Footer</b> (mavzuda bo‘lsa) → Save Menu. Blok mavzuda: Appearance → Editor → Footer shablon qismidagi Navigation blokini tahrirlang.</p></li>
+  </ol>
+  <div class="card" id="a05-menu">
+    <style>
+      #a05-menu .a05-g{display:grid;grid-template-columns:220px minmax(0,1fr);gap:12px}
+      @media (max-width:760px){#a05-menu .a05-g{grid-template-columns:1fr}}
+      #a05-menu .a05-adm{background:#f0f0f1;color:#1d2327;border-radius:10px;padding:10px;font:13px/1.45 var(--f-body)}
+      #a05-menu .a05-box{background:#fff;border:1px solid #dcdcde;border-radius:4px;padding:8px;margin-bottom:8px}
+      #a05-menu .a05-box b{display:block;margin-bottom:4px}
+      #a05-menu .a05-box label{display:block}
+      #a05-menu input[type=text],#a05-menu select{padding:5px 7px;border:1px solid #8c8f94;border-radius:4px;background:#fff;color:#1d2327;font:13px var(--f-body);width:100%;box-sizing:border-box}
+      #a05-menu .wb{background:#2271b1;color:#fff;border:0;border-radius:3px;padding:5px 10px;font:600 12px var(--f-body);cursor:pointer;margin-top:6px}
+      #a05-menu .wb.sec{background:#f6f7f7;color:#2271b1;border:1px solid #2271b1}
+      #a05-menu .a05-it{display:flex;align-items:center;gap:4px;background:#fff;border:1px solid #c3c4c7;border-radius:3px;padding:4px 6px;margin:4px 0;font-size:12.5px}
+      #a05-menu .a05-it span{flex:1;min-width:0}
+      #a05-menu .a05-it small{color:#646970}
+      #a05-menu .a05-it button{border:1px solid #c3c4c7;background:#f6f7f7;border-radius:3px;cursor:pointer;font-size:12px;padding:1px 6px;color:#1d2327}
+      #a05-menu .a05-msg{font-size:12.5px;min-height:1.2em;margin:4px 0}
+      #a05-menu .a05-msg.e{color:#d63638}
+      #a05-menu .a05-msg.o{color:#00a32a}
+      #a05-menu .a05-prev{margin-top:12px;border:1px solid var(--line-2);border-radius:10px;overflow:visible;background:#fff;color:#1d2327;font:14px var(--f-body)}
+      #a05-menu .a05-hd{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 14px;background:#0F3D5E;color:#fff;border-radius:10px 10px 0 0}
+      #a05-menu .a05-hd b{margin-right:auto;font-family:var(--f-display)}
+      #a05-menu .a05-nav>ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:2px}
+      #a05-menu .a05-nav li{position:relative}
+      #a05-menu .a05-nav a{display:block;padding:6px 10px;color:#fff;text-decoration:none;border-radius:6px;font-size:13px}
+      #a05-menu .a05-nav a:hover{background:rgba(255,255,255,.15)}
+      #a05-menu .a05-nav ul ul{display:none;position:absolute;top:100%;left:0;min-width:150px;background:#fff;box-shadow:0 8px 20px rgba(0,0,0,.18);border-radius:8px;list-style:none;margin:0;padding:4px;z-index:5}
+      #a05-menu .a05-nav ul ul a{color:#1d2327}
+      #a05-menu .a05-nav li:hover>ul,#a05-menu .a05-nav li:focus-within>ul{display:block}
+      #a05-menu .a05-ft{padding:10px 14px;background:#f6f7f7;border-radius:0 0 10px 10px;font-size:12.5px;display:flex;gap:14px;flex-wrap:wrap}
+      #a05-menu .a05-ft a{color:#2271b1}
+      #a05-menu .a05-body{padding:14px;color:#646970;font-size:13px}
+      #a05-menu ul.a05-ms{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:4px;font-size:.88rem}
+      #a05-menu ul.a05-ms li{padding:5px 10px;border-radius:8px;background:var(--surface-2)}
+      #a05-menu ul.a05-ms li.ok{background:rgba(5,150,105,.12);color:var(--ok);font-weight:600}
+    </style>
+    <h4 style="margin-top:0">:ik-xarita: Menyu quruvchi simulyatori (Appearance → Menus)</h4>
+    <div class="a05-adm">
+      <div class="a05-row" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px">
+        <span>Tahrirlanayotgan menyu:</span><select class="a05-sel" style="width:auto" aria-label="Menyu tanlash"></select>
+        <span>yoki</span><input type="text" class="a05-new" placeholder="Yangi menyu nomi" style="width:180px" aria-label="Yangi menyu nomi"><button class="wb a05-create" type="button" style="margin:0">Create Menu</button>
+      </div>
+      <div class="a05-g">
+        <div>
+          <div class="a05-box"><b>Pages</b><div class="a05-pages"></div><button class="wb sec a05-addp" type="button">Add to Menu</button></div>
+          <div class="a05-box"><b>Custom Links</b><label>URL<input type="text" class="a05-url" value="https://"></label><label>Link Text<input type="text" class="a05-lt"></label><button class="wb sec a05-addl" type="button">Add to Menu</button></div>
+          <div class="a05-box"><b>Categories</b><label><input type="checkbox" value="Yangiliklar"> Yangiliklar</label><label><input type="checkbox" value="Aksiyalar"> Aksiyalar</label><button class="wb sec a05-addc" type="button">Add to Menu</button></div>
+        </div>
+        <div>
+          <div class="a05-box"><b>Menu structure: <span class="a05-mn"></span></b><small>→ bandni oldingi bandning ichiga (pastki menyu), ← tashqariga chiqaradi</small><div class="a05-list"></div></div>
+          <div class="a05-box"><b>Menu Settings → Display location</b><label><input type="checkbox" class="a05-lp"> Primary (header) <small class="a05-lpi"></small></label><label><input type="checkbox" class="a05-lf"> Footer <small class="a05-lfi"></small></label><button class="wb a05-save" type="button">Save Menu</button> <span class="a05-dirty" style="color:#d63638;font-size:12px"></span><div class="a05-msg"></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="a05-prev"><div class="a05-hd"><b>Andijon Tour</b><nav class="a05-nav" aria-label="Simulyatsiya menyusi"></nav></div><div class="a05-body">Sayt ko‘rinishi: faqat <b>saqlangan</b> va joylashuvga biriktirilgan menyular chiqadi. «Turlar» ustiga sichqonchani olib boring.</div><div class="a05-ft"></div></div>
+    <ul class="a05-ms">
+      <li data-m="1">1. «Asosiy menyu» yaratilgan va saqlangan, yuqori darajada kamida 5 ta band</li>
+      <li data-m="2">2. «Turlar» ichida kamida 2 ta pastki band</li>
+      <li data-m="3">3. Telegram uchun maxsus havola (https://t.me/…)</li>
+      <li data-m="4">4. Asosiy menyu Primary joylashuvida</li>
+      <li data-m="5">5. Ikkinchi menyu Footer joylashuvida va unda «Maxfiylik siyosati» bor</li>
+      <li data-m="6">6. «Maxfiylik siyosati» asosiy menyuda emas va menyu chuqurligi 2 darajadan oshmaydi</li>
+    </ul>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a05-menu'); if(!w) return;
+    var PAGES=['Bosh sahifa','Turlar','Samarqand','Buxoro','Xiva','Biz haqimizda','Aloqa','Maxfiylik siyosati','Ommaviy oferta'];
+    var menus=[], cur=-1, saved=[], loc={primary:-1,footer:-1}, savedLoc={primary:-1,footer:-1}, nid=1, M={};
+    function q(s){ return w.querySelector(s); }
+    function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
+    function msg(t,c){ var m=q('.a05-msg'); m.textContent=t; m.className='a05-msg '+(c||''); }
+    q('.a05-pages').innerHTML=PAGES.map(function(p){return '<label><input type="checkbox" value="'+esc(p)+'"> '+esc(p)+'</label>';}).join('');
+    function clone(o){ return JSON.parse(JSON.stringify(o)); }
+    function isDirty(){ return JSON.stringify(menus)!==JSON.stringify(saved)||JSON.stringify(loc)!==JSON.stringify(savedLoc); }
+    function draw(){
+      var s=q('.a05-sel'); s.innerHTML=menus.length?menus.map(function(m,i){return '<option value="'+i+'"'+(i===cur?' selected':'')+'>'+esc(m.name)+'</option>';}).join(''):'<option>— menyu yo‘q —</option>';
+      q('.a05-mn').textContent=cur>=0?menus[cur].name:'(avval menyu yarating)';
+      var L=q('.a05-list');
+      if(cur<0){ L.innerHTML='<p style="color:#646970">Yuqorida menyu nomini yozib, Create Menu bosing.</p>'; }
+      else {
+        var it=menus[cur].items;
+        L.innerHTML=it.length?'':'<p style="color:#646970">Chapdan band qo‘shing.</p>';
+        it.forEach(function(x,i){
+          var d=document.createElement('div'); d.className='a05-it'; d.style.marginLeft=(x.depth*22)+'px';
+          d.innerHTML='<span>'+esc(x.label)+' <small>'+x.type+(x.depth?' · sub item':'')+'</small></span><button type="button" data-a="up" title="Yuqoriga">↑</button><button type="button" data-a="dn" title="Pastga">↓</button><button type="button" data-a="in" title="Ichkariga">→</button><button type="button" data-a="out" title="Tashqariga">←</button><button type="button" data-a="rm" title="O‘chirish">✕</button>';
+          [].forEach.call(d.querySelectorAll('button'),function(b){ b.addEventListener('click',function(){ act(b.dataset.a,i); }); });
+          L.appendChild(d);
+        });
+      }
+      q('.a05-lp').checked=cur>=0&&loc.primary===cur; q('.a05-lf').checked=cur>=0&&loc.footer===cur;
+      q('.a05-lpi').textContent=loc.primary>=0&&loc.primary!==cur?'(hozir: '+menus[loc.primary].name+')':'';
+      q('.a05-lfi').textContent=loc.footer>=0&&loc.footer!==cur?'(hozir: '+menus[loc.footer].name+')':'';
+      q('.a05-dirty').textContent=isDirty()?'Saqlanmagan o‘zgarishlar bor':'';
+      preview(); check();
+    }
+    function fix(it){ for(var i=0;i<it.length;i++){ var mx=i===0?0:it[i-1].depth+1; if(it[i].depth>mx) it[i].depth=mx; if(it[i].depth<0) it[i].depth=0; } }
+    function act(a,i){
+      var it=menus[cur].items, x=it[i];
+      if(a==='up'&&i>0){ it.splice(i,1); it.splice(i-1,0,x); }
+      if(a==='dn'&&i<it.length-1){ it.splice(i,1); it.splice(i+1,0,x); }
+      if(a==='in'){ if(i===0){ msg('Birinchi bandni ichkariga surib bo‘lmaydi — u kimningdir ichida bo‘lishi uchun yuqorida band kerak.','e'); return; } if(x.depth>=it[i-1].depth+1){ msg('Bu band allaqachon oldingi bandning ichida.','e'); return; } x.depth++; }
+      if(a==='out'&&x.depth>0){ x.depth--; }
+      if(a==='rm'){ it.splice(i,1); }
+      fix(it); msg(''); draw();
+    }
+    function add(items){ if(cur<0){ msg('Avval menyu yarating.','e'); return; } items.forEach(function(x){ x.id=nid++; x.depth=0; menus[cur].items.push(x); }); msg(items.length+' ta band qo‘shildi.','o'); draw(); }
+    q('.a05-create').addEventListener('click',function(){ var n=q('.a05-new').value.trim(); if(!n){ msg('Menyu nomini kiriting.','e'); return; } if(menus.some(function(m){return m.name.toLowerCase()===n.toLowerCase();})){ msg('Bunday nomli menyu bor.','e'); return; } menus.push({name:n,items:[]}); cur=menus.length-1; q('.a05-new').value=''; msg('«'+n+'» yaratildi. Endi bandlar qo‘shing va Save Menu bosing.','o'); draw(); });
+    q('.a05-sel').addEventListener('change',function(){ cur=+q('.a05-sel').value; draw(); });
+    q('.a05-addp').addEventListener('click',function(){ var c=[].filter.call(q('.a05-pages').querySelectorAll('input'),function(x){return x.checked;}); add(c.map(function(x){ x.checked=false; return {label:x.value,type:'Page',url:'/'+x.value.toLowerCase().replace(/[‘’']/g,'').replace(/[^a-z0-9]+/g,'-')+'/'}; })); });
+    q('.a05-addc').addEventListener('click',function(){ var c=[].filter.call(w.querySelectorAll('.a05-box:nth-child(3) input'),function(x){return x.checked;}); add(c.map(function(x){ x.checked=false; return {label:x.value,type:'Category',url:'/category/'+x.value.toLowerCase()+'/'}; })); });
+    q('.a05-addl').addEventListener('click',function(){ var u=q('.a05-url').value.trim(), t=q('.a05-lt').value.trim(); if(!/^(https?:\/\/[^\s]+\.[^\s]+|#[\w-]+|\/[^\s]*)$/.test(u)){ msg('URL noto‘g‘ri: https://… , /yo‘l/ yoki #bo‘lim bo‘lishi kerak.','e'); return; } if(!t){ msg('Link Text bo‘sh — menyuda nima yoziladi?','e'); return; } add([{label:t,type:'Custom Link',url:u}]); q('.a05-url').value='https://'; q('.a05-lt').value=''; });
+    q('.a05-lp').addEventListener('change',function(){ if(cur<0) return; loc.primary=q('.a05-lp').checked?cur:-1; draw(); });
+    q('.a05-lf').addEventListener('change',function(){ if(cur<0) return; loc.footer=q('.a05-lf').checked?cur:-1; draw(); });
+    q('.a05-save').addEventListener('click',function(){ if(cur<0) return; saved=clone(menus); savedLoc=clone(loc); msg('«'+menus[cur].name+'» has been updated.','o'); draw(); });
+    function tree(items){
+      var h='', open=0;
+      items.forEach(function(x,i){ var nx=items[i+1]; h+='<li><a href="#" onclick="return false"'+(x.type==='Custom Link'&&/^https?:/.test(x.url)?' title="'+esc(x.url)+'"':'')+'>'+esc(x.label)+(nx&&nx.depth>x.depth?' ▾':'')+(x.type==='Custom Link'&&/^https?:/.test(x.url)?' ↗':'')+'</a>';
+        if(nx&&nx.depth>x.depth){ h+='<ul>'; open++; } else { h+='</li>'; var d=x.depth-(nx?nx.depth:0); while(d-->0){ h+='</ul></li>'; open--; } } });
+      return '<ul>'+h+'</ul>';
+    }
+    function preview(){
+      var p=savedLoc.primary, f=savedLoc.footer;
+      q('.a05-nav').innerHTML=p>=0&&saved[p]?tree(saved[p].items):'<span style="font-size:12px;opacity:.8">Primary joylashuvida menyu yo‘q — mavzu sahifalar ro‘yxatini chiqarishi yoki hech narsa ko‘rsatmasligi mumkin.</span>';
+      q('.a05-ft').innerHTML=f>=0&&saved[f]?saved[f].items.map(function(x){return '<a href="#" onclick="return false">'+esc(x.label)+'</a>';}).join(''):'<span>Footer menyusi biriktirilmagan.</span>';
+    }
+    function check(){
+      var ai=-1; saved.forEach(function(m,i){ if(m.name.toLowerCase()==='asosiy menyu') ai=i; });
+      var A=ai>=0?saved[ai].items:[];
+      var top=A.filter(function(x){return x.depth===0;}).length;
+      var ti=-1; A.forEach(function(x,i){ if(x.label==='Turlar') ti=i; });
+      var sub=0; if(ti>=0){ for(var i=ti+1;i<A.length&&A[i].depth>A[ti].depth;i++){ if(A[i].depth===A[ti].depth+1) sub++; } }
+      M[1]=ai>=0&&top>=5;
+      M[2]=sub>=2;
+      M[3]=A.some(function(x){return x.type==='Custom Link'&&/^https:\/\/t\.me\/\S+/.test(x.url);});
+      M[4]=ai>=0&&savedLoc.primary===ai;
+      var f=savedLoc.footer; M[5]=f>=0&&f!==ai&&saved[f].items.some(function(x){return x.label==='Maxfiylik siyosati';});
+      M[6]=ai>=0&&A.length>0&&!A.some(function(x){return x.label==='Maxfiylik siyosati'||x.depth>1;});
+      for(var k=1;k<=6;k++){ var li=q('li[data-m="'+k+'"]'); li.className=M[k]?'ok':''; li.textContent=li.textContent.replace(/^✓ /,''); if(M[k]) li.textContent='✓ '+li.textContent; }
+    }
+    draw();
+  })();
+  </script>
+
+  <h3>Namunaviy topshiriq. B qism: Contact Form 7 bilan bron formasi</h3>
+  <ol class="steps">
+    <li><div class="st-title">Plagin</div><p><b>Plugins → Add New</b> → <code>Contact Form 7</code> → Install → Activate. Menyuda <b>Contact</b> bo‘limi paydo bo‘ladi, unda tayyor «Contact form 1» bor.</p></li>
+    <li><div class="st-title">Forma</div><p><b>Contact → Add New</b>, sarlavha: <code>Tur bron qilish</code>. <b>Form</b> yorlig‘ida maydonlarni form-tag’lar bilan yozing (pastdagi simulyatordagi kabi). Tugmalar paneli (text, email, tel, select…) form-tag’ni to‘g‘ri sintaksis bilan yozib beradi.</p></li>
+    <li><div class="st-title">Xat shabloni</div><p><b>Mail</b> yorlig‘i: To — <code>[_site_admin_email]</code>; From — sayt domenidagi manzil (masalan, <code>Andijon Tour &lt;wordpress@andijontour.uz&gt;</code>); Subject — <code>Yangi bron: [tur] — [your-name]</code>; Additional headers — <code>Reply-To: [your-email]</code>; Message body — barcha maydonlar.</p></li>
+    <li><div class="st-title">Sahifaga joylash</div><p><b>Save</b> → yuqorida chiqqan qisqa kodni nusxalang → «Aloqa» sahifasini oching → <b>Shortcode</b> blokini qo‘shib, kodni joylang → Update.</p></li>
+    <li><div class="st-title">Sinov</div><p>Saytda formani to‘ldiring. Local’da xat pochta ushlagich vositasida ko‘rinadi; XAMPP’da esa WP Mail SMTP plaginini sozlang (yoki faqat «xabar yuborildi» javobini tekshiring).</p></li>
+  </ol>
+  <div class="card" id="a05-cf7">
+    <style>
+      #a05-cf7 .a05-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+      @media (max-width:760px){#a05-cf7 .a05-g{grid-template-columns:1fr}}
+      #a05-cf7 textarea,#a05-cf7 input[type=text]{width:100%;box-sizing:border-box;padding:6px 8px;border:1px solid var(--line-2);border-radius:8px;background:var(--surface);color:var(--text);font:12.5px/1.5 var(--f-mono)}
+      #a05-cf7 label.f{display:block;font-size:.8rem;color:var(--text-2);margin-top:6px}
+      #a05-cf7 .a05-tabs{display:flex;gap:6px;margin-bottom:8px}
+      #a05-cf7 .a05-pv{background:#fff;color:#1d2327;border:1px solid var(--line-2);border-radius:10px;padding:12px;font:14px/1.5 var(--f-body)}
+      #a05-cf7 .a05-pv label{display:block;margin:6px 0}
+      #a05-cf7 .a05-pv input:not([type=checkbox]):not([type=radio]),#a05-cf7 .a05-pv select,#a05-cf7 .a05-pv textarea{display:block;width:100%;box-sizing:border-box;padding:6px 8px;border:1px solid #8c8f94;border-radius:4px;font:14px var(--f-body);background:#fff;color:#1d2327;margin-top:2px}
+      #a05-cf7 .a05-pv .tip{color:#dc3232;font-size:12.5px;display:block}
+      #a05-cf7 .a05-pv .sbt{background:#0F3D5E;color:#fff;border:0;border-radius:6px;padding:8px 16px;font:600 14px var(--f-body);cursor:pointer;margin-top:8px}
+      #a05-cf7 .a05-pv .resp{margin-top:10px;padding:8px 10px;border:2px solid #ffb900;font-size:13px;display:none}
+      #a05-cf7 .a05-pv .resp.ok{border-color:#46b450}
+      #a05-cf7 .a05-issues{font-size:.84rem;margin-top:8px}
+      #a05-cf7 .a05-issues div{padding:4px 8px;border-left:3px solid var(--warn);background:var(--surface-2);margin:3px 0}
+      #a05-cf7 pre{font-size:.76rem;white-space:pre-wrap;margin:8px 0 0}
+      #a05-cf7 ul.a05-ms{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:4px;font-size:.88rem}
+      #a05-cf7 ul.a05-ms li{padding:5px 10px;border-radius:8px;background:var(--surface-2)}
+      #a05-cf7 ul.a05-ms li.ok{background:rgba(5,150,105,.12);color:var(--ok);font-weight:600}
+    </style>
+    <h4 style="margin-top:0">:ik-xat: Contact Form 7 simulyatori: «Tur bron qilish»</h4>
+    <div class="a05-g">
+      <div>
+        <div class="a05-tabs"><button class="btn sm primary" type="button" data-t="form">Form</button><button class="btn sm" type="button" data-t="mail">Mail</button></div>
+        <div data-p="form"><textarea class="a05-src" rows="16" spellcheck="false" aria-label="Forma kodi">&lt;label&gt; Your name
+    [text* your-name autocomplete:name] &lt;/label&gt;
+
+&lt;label&gt; Your email
+    [email* your-email autocomplete:email] &lt;/label&gt;
+
+&lt;label&gt; Subject
+    [text* your-subject] &lt;/label&gt;
+
+&lt;label&gt; Your message (optional)
+    [textarea your-message] &lt;/label&gt;
+
+[submit "Submit"]</textarea></div>
+        <div data-p="mail" hidden>
+          <label class="f">To</label><input type="text" class="a05-to" value="[_site_admin_email]" aria-label="To">
+          <label class="f">From</label><input type="text" class="a05-from" value="[_site_title] &lt;wordpress@gmail.com&gt;" aria-label="From">
+          <label class="f">Subject</label><input type="text" class="a05-subj" value="[_site_title] &quot;[your-subject]&quot;" aria-label="Subject">
+          <label class="f">Additional headers</label><input type="text" class="a05-hdr" value="" aria-label="Additional headers">
+          <label class="f">Message body</label><textarea class="a05-body" rows="7" spellcheck="false" aria-label="Message body">From: [your-name] &lt;[your-email]&gt;
+Subject: [your-subject]
+
+Message Body:
+[your-message]</textarea>
+        </div>
+        <button class="btn sm primary a05-save" type="button" style="margin-top:8px">:ik-saqlash: Save</button>
+        <div class="a05-issues"></div>
+      </div>
+      <div>
+        <div class="a05-pv"><div class="a05-out"></div><div class="resp"></div></div>
+        <pre class="code a05-mailout" hidden></pre>
+      </div>
+    </div>
+    <ul class="a05-ms">
+      <li data-m="1">1. Majburiy maydonlar: ism (text*), e-mail (email*) va telefon (tel*)</li>
+      <li data-m="2">2. Tur tanlash uchun kamida 3 variantli select</li>
+      <li data-m="3">3. Rozilik katakchasi (acceptance) va o‘zbekcha nomli yuborish tugmasi</li>
+      <li data-m="4">4. Mail: barcha mail-tag’lar formada bor, telefon va tur xatda ko‘rinadi</li>
+      <li data-m="5">5. Mail: From — sayt domenida (andijontour.uz), Reply-To: [your-email]</li>
+      <li data-m="6">6. Saqlangan forma sinovdan muvaffaqiyatli o‘tdi (xat yuborildi)</li>
+    </ul>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a05-cf7'); if(!w) return;
+    var SPECIAL=['_site_title','_site_admin_email','_site_url','_site_description','_date','_time','_remote_ip','_url'];
+    var saved=null, M={};
+    function q(s){ return w.querySelector(s); }
+    function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+    function parse(src){
+      var tags=[], re=/\[(text|email|tel|url|number|date|textarea|select|checkbox|radio|acceptance|submit)(\*?)(?:\s+([^\]]*))?\]/g, m;
+      while((m=re.exec(src))){
+        var rest=(m[3]||'').trim(), vals=[], r2=/"([^"]*)"/g, v; while((v=r2.exec(rest))) vals.push(v[1]);
+        var bare=rest.replace(/"[^"]*"/g,'').trim().split(/\s+/).filter(Boolean);
+        var name=m[1]==='submit'?'':(bare[0]||'');
+        tags.push({type:m[1],req:m[2]==='*'||m[1]==='acceptance',name:name,opts:bare.slice(1),vals:vals,raw:m[0],idx:m.index});
+      }
+      return tags;
+    }
+    function render(src){
+      var tags=parse(src), h=esc(src).replace(/&lt;(\/?)(label|p|br)&gt;/g,'<$1$2>').replace(/\[\/acceptance\]/g,'');
+      tags.forEach(function(t){
+        var e, nm=' name="'+esc(t.name)+'" data-req="'+(t.req?1:0)+'" data-type="'+t.type+'"';
+        if(t.type==='textarea') e='<textarea rows="3"'+nm+'></textarea>';
+        else if(t.type==='select') e='<select'+nm+'>'+(t.opts.indexOf('include_blank')>=0||t.req?'<option value="">—Tanlang—</option>':'')+t.vals.map(function(x){return '<option>'+esc(x)+'</option>';}).join('')+'</select>';
+        else if(t.type==='checkbox'||t.type==='radio') e=t.vals.map(function(x){return '<label style="display:inline-flex;gap:4px;margin-right:10px"><input type="'+t.type+'"'+nm+' value="'+esc(x)+'"> '+esc(x)+'</label>';}).join('');
+        else if(t.type==='acceptance') e='<input type="checkbox"'+nm+'>';
+        else if(t.type==='submit') e='<button type="button" class="sbt">'+esc(t.vals[0]||'Send')+'</button>';
+        else e='<input type="'+(t.type==='text'?'text':t.type)+'"'+nm+'>';
+        h=h.replace(esc(t.raw),'<span class="fw">'+e+'<span class="tip"></span></span>');
+      });
+      return h.replace(/\n/g,'<br>').replace(/(<br>\s*){3,}/g,'<br><br>');
+    }
+    function issues(){
+      var src=q('.a05-src').value, tags=parse(src), names=tags.map(function(t){return t.name;}).filter(Boolean), out=[];
+      var mail=[q('.a05-to').value,q('.a05-from').value,q('.a05-subj').value,q('.a05-hdr').value,q('.a05-body').value].join('\n');
+      var used=[], r=/\[([\w-]+)\]/g, m; while((m=r.exec(mail))) used.push(m[1]);
+      used.forEach(function(u){ if(names.indexOf(u)<0&&SPECIAL.indexOf(u)<0) out.push('Mail’da «['+u+']» ishlatilgan, lekin formada bunday maydon yo‘q — xatda matn bo‘lib qoladi.'); });
+      var from=q('.a05-from').value; if(!/@andijontour\.uz>?\s*$/i.test(from)) out.push('From manzili sayt domeniga (andijontour.uz) tegishli emas — xat spamga tushishi yoki rad etilishi mumkin.');
+      if(!/^\s*(\[_site_admin_email\]|[^@\s]+@[^@\s]+\.[a-z]{2,})\s*$/i.test(q('.a05-to').value)) out.push('To maydoni noto‘g‘ri e-mail.');
+      if(!/reply-to:\s*\[your-email\]/i.test(q('.a05-hdr').value)) out.push('Tavsiya: Additional headers’ga «Reply-To: [your-email]» qo‘shing — «Javob berish» bosilganda xat mijozga ketadi.');
+      var dup={}; names.forEach(function(n){ if(dup[n]) out.push('«'+n+'» nomi ikki marta ishlatilgan.'); dup[n]=1; });
+      return {tags:tags,names:names,used:used,out:out};
+    }
+    function preview(){
+      q('.a05-out').innerHTML=render(saved?saved.src:q('.a05-src').value);
+      var b=q('.a05-out .sbt'); if(b) b.addEventListener('click',submit);
+      q('.resp').style.display='none';
+    }
+    function submit(){
+      var ok=true, data={};
+      [].forEach.call(q('.a05-out').querySelectorAll('[data-type]'),function(el){
+        var t=el.dataset.type, nm=el.getAttribute('name'), tip=el.closest('.fw')?el.closest('.fw').querySelector('.tip'):null, val;
+        if(t==='checkbox'||t==='radio'){ var c=[].filter.call(q('.a05-out').querySelectorAll('[name="'+nm+'"]'),function(x){return x.checked;}).map(function(x){return x.value;}); val=c.join(', '); }
+        else if(t==='acceptance') val=el.checked?'1':'';
+        else val=el.value.trim();
+        var err='';
+        if(el.dataset.req==='1'&&!val) err=t==='acceptance'?'Formani yuborish uchun shartlarga rozilik bildiring.':'Maydonni to‘ldiring.';
+        else if(val&&t==='email'&&!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(val)) err='E-mail manzili noto‘g‘ri.';
+        else if(val&&t==='tel'&&!/^[+0-9()\-\s]{7,}$/.test(val)) err='Telefon raqami noto‘g‘ri.';
+        if(tip&&t!=='checkbox'&&t!=='radio') tip.textContent=err; else if(tip&&err) tip.textContent=err;
+        if(err) ok=false; data[nm]=val;
+      });
+      var r=q('.resp'); r.style.display='block';
+      if(!ok){ r.className='resp'; r.textContent='Bir yoki bir nechta maydonda xato bor. Iltimos, tekshirib qayta yuboring.'; return; }
+      if(!saved){ r.className='resp'; r.textContent='Avval formani Save qiling.'; return; }
+      var site={_site_title:'Andijon Tour',_site_admin_email:'info@andijontour.uz',_site_url:'https://andijontour.uz',_date:new Date().toLocaleDateString('uz'),_remote_ip:'203.0.113.77'};
+      function fill(s){ return s.replace(/\[([\w-]+)\]/g,function(a,k){ return k in data?data[k]:(k in site?site[k]:a); }); }
+      r.className='resp ok'; r.textContent='Rahmat! Xabaringiz yuborildi.';
+      var mo=q('.a05-mailout'); mo.hidden=false;
+      mo.textContent='To: '+fill(saved.to)+'\nFrom: '+fill(saved.from)+'\nSubject: '+fill(saved.subj)+(saved.hdr?'\n'+fill(saved.hdr):'')+'\n\n'+fill(saved.body);
+      M[6]=M[1]&&M[2]&&M[3]&&M[4]&&M[5]; check(true);
+    }
+    function check(keep6){
+      var I=issues(), T=I.tags;
+      function has(type,req){ return T.some(function(t){return t.type===type&&(!req||t.req);}); }
+      var s=saved?parse(saved.src):[];
+      M[1]=has('text',1)&&T.some(function(t){return t.type==='text'&&t.req&&t.name==='your-name';})&&T.some(function(t){return t.type==='email'&&t.req;})&&has('tel',1);
+      M[2]=T.some(function(t){return t.type==='select'&&t.vals.length>=3;});
+      var sb=T.filter(function(t){return t.type==='submit';})[0];
+      M[3]=has('acceptance')&&!!sb&&!!sb.vals[0]&&!/^(submit|send)$/i.test(sb.vals[0]);
+      var tel=T.filter(function(t){return t.type==='tel';})[0], sel=T.filter(function(t){return t.type==='select';})[0], body=q('.a05-body').value+q('.a05-subj').value;
+      M[4]=!I.out.some(function(x){return /formada bunday maydon yo‘q/.test(x);})&&!!tel&&!!sel&&body.indexOf('['+tel.name+']')>=0&&body.indexOf('['+sel.name+']')>=0;
+      M[5]=/@andijontour\.uz>?\s*$/i.test(q('.a05-from').value)&&/reply-to:\s*\[your-email\]/i.test(q('.a05-hdr').value);
+      if(!keep6) M[6]=false;
+      if(saved&&JSON.stringify(saved)!==JSON.stringify(cur())) M[6]=false;
+      for(var k=1;k<=6;k++){ var li=q('li[data-m="'+k+'"]'); li.className=M[k]?'ok':''; li.textContent=li.textContent.replace(/^✓ /,''); if(M[k]) li.textContent='✓ '+li.textContent; }
+      q('.a05-issues').innerHTML=I.out.map(function(x){return '<div>'+esc(x)+'</div>';}).join('');
+    }
+    function cur(){ return {src:q('.a05-src').value,to:q('.a05-to').value,from:q('.a05-from').value,subj:q('.a05-subj').value,hdr:q('.a05-hdr').value,body:q('.a05-body').value}; }
+    q('.a05-save').addEventListener('click',function(){ saved=cur(); preview(); check(); q('.a05-issues').insertAdjacentHTML('afterbegin','<div style="border-left-color:var(--ok)">Contact form saved. Endi o‘ngdagi formani to‘ldirib sinang.</div>'); });
+    [].forEach.call(w.querySelectorAll('[data-t]'),function(b){ b.addEventListener('click',function(){ [].forEach.call(w.querySelectorAll('[data-t]'),function(x){x.classList.toggle('primary',x===b);}); [].forEach.call(w.querySelectorAll('[data-p]'),function(p){ p.hidden=p.dataset.p!==b.dataset.t; }); }); });
+    [].forEach.call(w.querySelectorAll('textarea,input[type=text]'),function(x){ x.addEventListener('input',function(){ check(); }); });
+    preview(); check();
+  })();
+  </script>
+  <div class="callout tip"><span class="ct">Spamdan himoya</span><p>Ochiq formaga tez orada botlar «xat» yubora boshlaydi. CF7 bir nechta himoyani qo‘llab-quvvatlaydi: Google reCAPTCHA v3 va Cloudflare Turnstile integratsiyasi, Akismet, oddiy savol (<code>[quiz]</code> tegi). Qo‘shimcha «honeypot» (botlar to‘ldiradigan yashirin maydon) uchun alohida plaginlar bor.</p></div>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"Menyu saqlanmadi","task":"<p>Administrator «Asosiy menyu»ga ikkita band qo‘shdi, Primary katakchasini belgiladi, lekin <b>Save Menu</b> bosmasdan boshqa sahifaga o‘tdi.</p>","predict":{"q":"Saytda nima ko‘rinadi?","o":["Yangi bandlar bilan menyu","Eski holat (o‘zgarishlar yo‘q)","Bo‘sh header","Xato sahifa"],"a":1},"result":"Hech narsa o‘zgarmaydi.","why":"Menus sahifasida bandlar va joylashuv faqat Save Menu bosilganda saqlanadi. Simulyatorda ham sayt faqat saqlangan holatni ko‘rsatadi.","more":"Customizer → Menus’da esa o‘zgarishlar avval jonli ko‘rinishda chiqadi va Publish bilan saqlanadi."},
+   {"t":"Mavzu almashdi","task":"<p>Klassik mavzuda menyu «Primary» joyida edi. Administrator joylashuv nomlari boshqacha bo‘lgan yangi klassik mavzuni faollashtirdi.</p>","predict":{"q":"Menyu nima bo‘ladi?","o":["O‘chib ketadi","Saqlanib qoladi, lekin uni yangi mavzu joylashuviga qayta biriktirish kerak bo‘lishi mumkin","Avtomatik footer’ga o‘tadi","Sahifalarga aylanadi"],"a":1},"result":"Menyu bazada qoladi; joylashuvni qayta tanlash kerak bo‘lishi mumkin.","why":"Menyu — kontent (nav_menu), joylashuv — mavzuga xos. WordPress mos nomlarni o‘zi moslashtirishga harakat qiladi, lekin har doim ham topa olmaydi."},
+   {"t":"Mail-tag xatosi","task":"<p>Formada <code>[tel* telefon]</code>, Mail shablonida esa <code>Telefon: [your-phone]</code> yozilgan.</p>","predict":{"q":"Xatda nima chiqadi?","o":["Kiritilgan raqam","«Telefon: [your-phone]» — o‘zgarmagan matn","Bo‘sh joy","Forma yuborilmaydi"],"a":1},"result":"Tag almashtirilmaydi va matn sifatida qoladi.","why":"Mail-tag form-tag’dagi NOM bilan aynan mos bo‘lishi kerak: [telefon]. CF7 bunday xatoni Mail yorlig‘ida ogohlantirish bilan ko‘rsatadi."},
+   {"t":"Lokal XAMPP’da yuborish","task":"<p>XAMPP’da hech qanday SMTP sozlanmagan. Forma to‘g‘ri to‘ldirilib yuborildi.</p>","predict":{"q":"Nima bo‘lishi ehtimoli katta?","o":["Xat Gmail’ga keladi","Xat yuborilmaydi: CF7 xat yuborishda xatolik bo‘lgani haqida xabar beradi yoki xat yo‘qoladi","Xat spamga tushadi","Sayt to‘xtaydi"],"a":1},"result":"Xat jo‘natilmaydi.","why":"PHP mail() ishlashi uchun serverda pochta jo‘natuvchi sozlangan bo‘lishi kerak. Lokalda SMTP plagini yoki pochta ushlagichdan foydalaning."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">Ikki simulyatordagi missiyalar — 1- va 2-topshiriq. Quyidagilar esa menyu va forma «ichini» o‘zingiz yozishingiz uchun: WordPress chiqaradigan HTML’ga CSS va JS qo‘shasiz, xat shablonini Python’da qayta ishlaysiz.</p>
+
+  <div class="w-py" data-title="3. Mail-tag almashtiruvchi" data-stdin="2\nyour-name=Aziz\nyour-email=aziz@mail.uz\nYangi so‘rov: [your-name] <[your-email]>" data-desc="Contact Form 7 xat shablonini qanday to‘ldirishini modellashtiring. Birinchi qatorda maydonlar soni N, keyingi N qatorda «nom=qiymat» (qiymat ichida ham «=» bo‘lishi mumkin — faqat birinchisi ajratuvchi). Oxirgi qatorda shablon. Shablondagi har bir [nom] ni qiymat bilan almashtiring; formada yo‘q teglar o‘zgarmasdan qolsin.">
+  <script type="text/plain" class="kod">
+import re
+n = int(input())
+maydon = {}
+for _ in range(n):
+    qator = input()
+    # nom va qiymatni ajrating
+shablon = input()
+# [nom] larni almashtiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"2\nyour-name=Aziz\nyour-email=aziz@mail.uz\nYangi so‘rov: [your-name] <[your-email]>","out":"Yangi so‘rov: Aziz <aziz@mail.uz>","nom":"oddiy"},{"in":"1\nyour-name=Malika\n[your-name] — [telefon]","out":"Malika — [telefon]","nom":"formada yo‘q teg qoladi"},{"in":"2\ntur=Samarqand\nizoh=a=b\n[tur]: [izoh] [tur]","out":"Samarqand: a=b Samarqand","nom":"qiymatda = va takroriy teg"},{"in":"0\nSalom, [your-name]!","out":"Salom, [your-name]!","nom":"maydonsiz"}]</script>
+  <script type="text/plain" class="yechim">
+import re
+n = int(input())
+maydon = {}
+for _ in range(n):
+    qator = input()
+    nom, qiymat = qator.split("=", 1)
+    maydon[nom] = qiymat
+shablon = input()
+natija = re.sub(r"\[([\w-]+)\]", lambda m: maydon.get(m.group(1), m.group(0)), shablon)
+print(natija)
+  </script></div>
+
+  <div class="w-web" data-title="4. Menyu CSS: gorizontal menyu va pastki menyu" data-desc="HTML — wp_nav_menu() chiqaradigan haqiqiy tuzilma. Faqat CSS yozing: #primary-menu — flex, belgilarsiz (list-style: none); .sub-menu standart holatda yashirin (display: none) va absolute joylashgan, uning otasi .menu-item-has-children — relative; :hover yoki :focus-within bo‘lganda .sub-menu ko‘rinsin (display: block); joriy sahifa havolasi (.current-menu-item &gt; a) rangi #D97706." data-height="230">
+  <script type="text/plain" class="html">
+<nav class="main-navigation">
+  <ul id="primary-menu" class="menu">
+    <li class="menu-item current-menu-item"><a href="#" aria-current="page">Bosh sahifa</a></li>
+    <li class="menu-item menu-item-has-children"><a href="#">Turlar</a>
+      <ul class="sub-menu">
+        <li class="menu-item"><a href="#">Samarqand</a></li>
+        <li class="menu-item"><a href="#">Buxoro</a></li>
+        <li class="menu-item"><a href="#">Xiva</a></li>
+      </ul>
+    </li>
+    <li class="menu-item"><a href="#">Biz haqimizda</a></li>
+    <li class="menu-item"><a href="#">Aloqa</a></li>
+  </ul>
+</nav>
+  </script>
+  <script type="text/plain" class="css">
+.main-navigation a { display: block; padding: 8px 12px; color: #0F3D5E; text-decoration: none; }
+/* shu yerdan davom ettiring */
+  </script>
+  <script type="application/json" class="talablar">[
+    {"js":"var s=window.getComputedStyle(document.getElementById('primary-menu'));return s.display==='flex'&&s.listStyleType==='none'","nom":"#primary-menu: display flex va list-style none"},
+    {"js":"var s=window.getComputedStyle(document.querySelector('.sub-menu'));return s.display==='none'&&s.position==='absolute'","nom":".sub-menu: standart holatda yashirin va absolute"},
+    {"js":"return window.getComputedStyle(document.querySelector('.menu-item-has-children')).position==='relative'","nom":".menu-item-has-children: position relative"},
+    {"js":"var ok=false;[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){if(r.selectorText&&/(:hover|:focus-within)/.test(r.selectorText)&&/sub-menu/.test(r.selectorText)&&/block|flex/.test(r.style.display))ok=true})});return ok","nom":":hover yoki :focus-within da .sub-menu ko‘rinadi"},
+    {"js":"return window.getComputedStyle(document.querySelector('.current-menu-item > a')).color==='rgb(217, 119, 6)'","nom":"Joriy sahifa havolasi #D97706"}
+  ]</script>
+  <script type="text/plain" class="yechim-css">
+.main-navigation a { display: block; padding: 8px 12px; color: #0F3D5E; text-decoration: none; }
+#primary-menu { display: flex; list-style: none; margin: 0; padding: 0; gap: 4px; }
+.menu-item-has-children { position: relative; }
+.sub-menu { display: none; position: absolute; top: 100%; left: 0; list-style: none; margin: 0; padding: 4px; background: #fff; box-shadow: 0 6px 18px rgba(0,0,0,.15); min-width: 160px; }
+.menu-item-has-children:hover > .sub-menu,
+.menu-item-has-children:focus-within > .sub-menu { display: block; }
+.current-menu-item > a { color: #D97706; font-weight: bold; }
+  </script></div>
+
+  <div class="w-web" data-title="5. Mobil menyu tugmasi (JS)" data-desc="JS yozing: .menu-toggle tugmasi bosilganda nav.main-navigation elementiga «toggled» klassi qo‘shilsin/olib tashlansin va tugmaning aria-expanded atributi mos ravishda &quot;true&quot;/&quot;false&quot; bo‘lsin. CSS tayyor: toggled bo‘lmasa menyu yashirin." data-height="220">
+  <script type="text/plain" class="html">
+<button class="menu-toggle" aria-controls="primary-menu" aria-expanded="false">Menyu</button>
+<nav class="main-navigation">
+  <ul id="primary-menu">
+    <li><a href="#">Bosh sahifa</a></li>
+    <li><a href="#">Turlar</a></li>
+    <li><a href="#">Aloqa</a></li>
+  </ul>
+</nav>
+  </script>
+  <script type="text/plain" class="css">
+.main-navigation ul { display: none; list-style: none; padding: 0; }
+.main-navigation.toggled ul { display: block; }
+.menu-toggle { padding: 8px 14px; border-radius: 8px; border: 1px solid #0F3D5E; background: #fff; }
+  </script>
+  <script type="text/plain" class="js">
+const tugma = document.querySelector(".menu-toggle");
+const nav = document.querySelector(".main-navigation");
+// tugma bosilganda…
+  </script>
+  <script type="application/json" class="talablar">[
+    {"js":"var b=document.querySelector('.menu-toggle'),n=document.querySelector('.main-navigation');if(n.classList.contains('toggled'))b.click();b.click();return n.classList.contains('toggled')&&b.getAttribute('aria-expanded')==='true'","nom":"Yopiq menyuda bosish: nav.toggled va aria-expanded=\"true\""},
+    {"js":"var b=document.querySelector('.menu-toggle'),n=document.querySelector('.main-navigation');if(!n.classList.contains('toggled'))b.click();if(!n.classList.contains('toggled'))return false;b.click();return !n.classList.contains('toggled')&&b.getAttribute('aria-expanded')==='false'","nom":"Ochiq menyuda bosish: yopiladi, aria-expanded=\"false\""},
+    {"js":"var b=document.querySelector('.menu-toggle'),n=document.querySelector('.main-navigation');if(n.classList.contains('toggled'))b.click();b.click();return window.getComputedStyle(document.querySelector('#primary-menu')).display!=='none'","nom":"Ochilganda menyu haqiqatan ko‘rinadi"}
+  ]</script>
+  <script type="text/plain" class="yechim-js">
+const tugma = document.querySelector(".menu-toggle");
+const nav = document.querySelector(".main-navigation");
+tugma.addEventListener("click", function () {
+  const ochiq = nav.classList.toggle("toggled");
+  tugma.setAttribute("aria-expanded", ochiq ? "true" : "false");
+});
+  </script></div>
+
+  <div class="w-web" data-title="6. Bron formasi HTML’i" data-desc="Faqat HTML bilan forma tuzing: ism (name=&quot;ism&quot;, majburiy), e-mail (type=email, majburiy), telefon (type=tel, majburiy, pattern faqat +998 va 9 ta raqamni qabul qilsin), tur tanlash (select name=&quot;tur&quot;, kamida 3 variant), izoh (textarea), rozilik katakchasi (majburiy) va submit tugmasi. Har bir maydonning &lt;label for&gt; i bo‘lsin." data-height="360">
+  <script type="text/plain" class="html">
+<form class="bron">
+  <h3>Turni bron qilish</h3>
+  <!-- maydonlarni yozing -->
+</form>
+  </script>
+  <script type="text/plain" class="css">
+.bron label { display: block; margin-top: 8px; font-weight: 600; }
+.bron input:not([type=checkbox]), .bron select, .bron textarea { width: 100%; padding: 6px; box-sizing: border-box; }
+  </script>
+  <script type="application/json" class="talablar">[
+    {"sel":"form.bron input[name=ism][required]","nom":"Majburiy ism maydoni"},
+    {"sel":"form.bron input[type=email][required]","nom":"Majburiy e-mail maydoni"},
+    {"js":"var t=document.querySelector('form.bron input[type=tel][required][pattern]');if(!t)return false;var r=new RegExp('^(?:'+t.getAttribute('pattern')+')$','u');return r.test('+998901234567')&&!r.test('901234567')&&!r.test('+99890123456')&&!r.test('+998 90 123')","nom":"Telefon: required va pattern faqat +998XXXXXXXXX ni qabul qiladi"},
+    {"js":"var s=document.querySelector('form.bron select[name=tur]');return !!s&&[].filter.call(s.options,function(o){return o.value!=='';}).length>=3","nom":"select[name=tur] — kamida 3 variant"},
+    {"sel":"form.bron textarea","nom":"Izoh uchun textarea"},
+    {"sel":"form.bron input[type=checkbox][required]","nom":"Majburiy rozilik katakchasi"},
+    {"js":"var f=[].slice.call(document.querySelectorAll('form.bron input:not([type=submit]),form.bron select,form.bron textarea'));return f.length>=6&&f.every(function(e){return e.id&&document.querySelector('label[for=\"'+e.id+'\"]');})","nom":"Har bir maydonning label[for] i bor"},
+    {"sel":"form.bron button[type=submit], form.bron input[type=submit]","nom":"Yuborish tugmasi"}
+  ]</script>
+  <script type="text/plain" class="yechim">
+<form class="bron">
+  <h3>Turni bron qilish</h3>
+  <label for="ism">Ismingiz</label>
+  <input id="ism" name="ism" type="text" required autocomplete="name">
+  <label for="email">E-mail</label>
+  <input id="email" name="email" type="email" required autocomplete="email">
+  <label for="tel">Telefon (+998XXXXXXXXX)</label>
+  <input id="tel" name="tel" type="tel" required pattern="\+998[0-9]{9}" placeholder="+998901234567">
+  <label for="tur">Tur</label>
+  <select id="tur" name="tur" required>
+    <option value="">— tanlang —</option>
+    <option>Samarqand</option>
+    <option>Buxoro</option>
+    <option>Xiva</option>
+  </select>
+  <label for="izoh">Izoh</label>
+  <textarea id="izoh" name="izoh" rows="3"></textarea>
+  <label for="rozilik"><input id="rozilik" name="rozilik" type="checkbox" required> Shaxsiy ma’lumotlarim qayta ishlanishiga roziman</label>
+  <button type="submit">Bron qilish</button>
+</form>
+  </script></div>
+
+  <div class="w-web" data-title="7. Formani JS bilan tekshirish" data-desc="JS yozing: forma yuborilganda (submit) sahifa qayta yuklanmasin (preventDefault). Telefon /^\+998\d{9}$/ ga mos kelmasa — .xabar elementiga «xato» klassi va «Telefon» so‘zi bor matn yozing; mos kelsa — «ok» klassi va «Rahmat» so‘zi bor matn. Bir klass qo‘shilganda ikkinchisi olib tashlansin." data-height="220">
+  <script type="text/plain" class="html">
+<form class="bron" novalidate>
+  <label for="tel">Telefon</label>
+  <input id="tel" name="tel" type="tel" placeholder="+998901234567">
+  <button type="submit">Yuborish</button>
+  <p class="xabar"></p>
+</form>
+  </script>
+  <script type="text/plain" class="css">
+.xato { color: #DC2626; }
+.ok { color: #059669; }
+  </script>
+  <script type="text/plain" class="js">
+const forma = document.querySelector("form.bron");
+const xabar = document.querySelector(".xabar");
+// submit hodisasini ushlang
+  </script>
+  <script type="application/json" class="talablar">[
+    {"js":"var f=document.querySelector('form.bron');document.getElementById('tel').value='90 123';var e=new Event('submit',{cancelable:true});f.dispatchEvent(e);var x=document.querySelector('.xabar');return e.defaultPrevented&&x.classList.contains('xato')&&!x.classList.contains('ok')&&/Telefon/.test(x.textContent)","nom":"Noto‘g‘ri raqam: preventDefault, .xato va «Telefon» matni"},
+    {"js":"var f=document.querySelector('form.bron');document.getElementById('tel').value='+998901234567';var e=new Event('submit',{cancelable:true});f.dispatchEvent(e);var x=document.querySelector('.xabar');return e.defaultPrevented&&x.classList.contains('ok')&&!x.classList.contains('xato')&&/Rahmat/.test(x.textContent)","nom":"To‘g‘ri raqam: .ok, «Rahmat» va xato klassi olib tashlangan"},
+    {"js":"var f=document.querySelector('form.bron');document.getElementById('tel').value='+9989012345678';var e=new Event('submit',{cancelable:true});f.dispatchEvent(e);return document.querySelector('.xabar').classList.contains('xato')","nom":"Ortiqcha raqam ham xato"}
+  ]</script>
+  <script type="text/plain" class="yechim-js">
+const forma = document.querySelector("form.bron");
+const xabar = document.querySelector(".xabar");
+forma.addEventListener("submit", function (e) {
+  e.preventDefault();
+  const tel = document.getElementById("tel").value.trim();
+  if (/^\+998\d{9}$/.test(tel)) {
+    xabar.className = "xabar ok";
+    xabar.textContent = "Rahmat! Operatorimiz tez orada qo‘ng‘iroq qiladi.";
+  } else {
+    xabar.className = "xabar xato";
+    xabar.textContent = "Telefon raqamini +998XXXXXXXXX ko‘rinishida kiriting.";
+  }
+});
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Save Menu bosilmadi</td><td>O‘zgarishlar yo‘qoladi</td><td>Har o‘zgarishdan keyin Save Menu</td></tr>
+    <tr><td>Menyu joylashuvga biriktirilmadi</td><td>Header’da menyu chiqmaydi yoki mavzu sahifalar ro‘yxatini ko‘rsatadi</td><td>Display location: Primary</td></tr>
+    <tr><td>3–4 darajali ichma-ich menyu</td><td>Telefonda foydalanib bo‘lmaydi, mavzu chuqurlikni kesishi mumkin</td><td>Ko‘pi bilan 2 daraja</td></tr>
+    <tr><td>Custom Link’da <code>http://</code> yoki xato manzil</td><td>Ishonchsiz yoki ishlamaydigan havola</td><td>To‘liq <code>https://</code> manzil</td></tr>
+    <tr><td>Majburiy maydonlarda <code>*</code> unutildi</td><td>Bo‘sh bron so‘rovlari keladi</td><td><code>[text* your-name]</code></td></tr>
+    <tr><td>Mail’dagi tag nomi formadagidan farq qiladi</td><td>Xatda <code>[your-phone]</code> matni</td><td>Nomlar aynan bir xil</td></tr>
+    <tr><td>From — begona domen (gmail.com)</td><td>Xat spamga tushadi yoki rad etiladi</td><td>Sayt domenidagi manzil + Reply-To</td></tr>
+    <tr><td>Lokal XAMPP’da xat kutish</td><td>«Xat kelmadi» deb vaqt yo‘qotish</td><td>WP Mail SMTP yoki pochta ushlagich</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: «Aloqa» sahifasi to‘liq</h3>
+    <p>«Andijon Tour» uchun «Aloqa» sahifasining HTML va CSS’ini yozing (JS shart emas). Talablar <span class="xp">+80 XP</span>:</p>
+    <ul>
+      <li><code>header</code> ichida <code>nav</code> va <code>ul#primary-menu</code>: kamida 4 ta band, bittasi <code>.menu-item-has-children</code> va ichida kamida 2 bandli <code>ul.sub-menu</code>; «Aloqa» bandida <code>.current-menu-item</code>;</li>
+      <li>pastki menyu standart holatda yashirin, sichqoncha olib borilganda yoki fokusda ko‘rinadi;</li>
+      <li>aloqa ma’lumotlari: <code>a[href^="tel:+998"]</code>, <code>a[href^="mailto:"]</code> va Telegram <code>a[href^="https://t.me/"]</code>;</li>
+      <li>bron formasi: majburiy ism, e-mail, +998 pattern’li telefon, kamida 3 variantli tur, majburiy rozilik, submit; har maydonda <code>label[for]</code>;</li>
+      <li><code>footer</code> ichida «Maxfiylik siyosati» havolasi.</li>
+    </ul>
+    <div class="w-web" data-title="Aloqa sahifasi" data-height="460">
+    <script type="text/plain" class="html">
+<header>
+  <strong>Andijon Tour</strong>
+  <!-- menyu -->
+</header>
+<main>
+  <h1>Aloqa</h1>
+  <!-- aloqa ma’lumotlari va forma -->
+</main>
+<footer>
+  <!-- footer menyu -->
+</footer>
+    </script>
+    <script type="text/plain" class="css">
+/* style.css */
+    </script>
+    <script type="application/json" class="talablar">[
+      {"js":"var m=document.querySelector('header nav ul#primary-menu');return !!m&&m.children.length>=4","nom":"header nav ul#primary-menu — kamida 4 band"},
+      {"js":"var s=document.querySelector('#primary-menu > .menu-item-has-children > ul.sub-menu');return !!s&&s.children.length>=2","nom":".menu-item-has-children ichida kamida 2 bandli ul.sub-menu"},
+      {"js":"var c=document.querySelector('#primary-menu .current-menu-item');return !!c&&/Aloqa/.test(c.textContent)","nom":"«Aloqa» bandida .current-menu-item"},
+      {"js":"var s=document.querySelector('.sub-menu');if(!s||window.getComputedStyle(s).display!=='none')return false;var ok=false;[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){if(r.selectorText&&/(:hover|:focus-within)/.test(r.selectorText)&&/sub-menu/.test(r.selectorText)&&/block|flex/.test(r.style.display))ok=true})});return ok","nom":"Pastki menyu yashirin, :hover/:focus-within’da ko‘rinadi"},
+      {"js":"return !!(document.querySelector('a[href^=\"tel:+998\"]')&&document.querySelector('a[href^=\"mailto:\"]')&&document.querySelector('a[href^=\"https://t.me/\"]'))","nom":"tel:, mailto: va Telegram havolalari"},
+      {"js":"var f=document.querySelector('main form');if(!f)return false;var t=f.querySelector('input[type=tel][required][pattern]');if(!t)return false;var r=new RegExp('^(?:'+t.getAttribute('pattern')+')$','u');return !!(f.querySelector('input[type=email][required]')&&f.querySelector('input[type=text][required],input:not([type])[required]')&&r.test('+998931112233')&&!r.test('931112233'))","nom":"Forma: majburiy ism, e-mail va +998 pattern’li telefon"},
+      {"js":"var f=document.querySelector('main form');if(!f)return false;var s=f.querySelector('select');return !!s&&[].filter.call(s.options,function(o){return o.value!=='';}).length>=3&&!!f.querySelector('input[type=checkbox][required]')&&!!f.querySelector('[type=submit]')","nom":"Forma: tur (3+ variant), majburiy rozilik, submit"},
+      {"js":"var e=[].slice.call(document.querySelectorAll('main form input:not([type=submit]),main form select,main form textarea'));return e.length>=5&&e.every(function(x){return x.id&&document.querySelector('label[for=\"'+x.id+'\"]');})","nom":"Har bir forma maydonida label[for]"},
+      {"js":"var f=document.querySelector('footer');return !!f&&[].some.call(f.querySelectorAll('a'),function(a){return /Maxfiylik/.test(a.textContent);})","nom":"Footer’da «Maxfiylik siyosati» havolasi"}
+    ]</script>
+    <script type="text/plain" class="yechim">
+<style>
+header { display: flex; align-items: center; gap: 20px; background: #0F3D5E; color: #fff; padding: 10px 16px; }
+#primary-menu { display: flex; list-style: none; margin: 0; padding: 0; gap: 4px; }
+#primary-menu a { display: block; padding: 8px 12px; color: #fff; text-decoration: none; }
+.menu-item-has-children { position: relative; }
+.sub-menu { display: none; position: absolute; top: 100%; left: 0; list-style: none; margin: 0; padding: 4px; background: #fff; min-width: 150px; }
+.sub-menu a { color: #0F3D5E !important; }
+.menu-item-has-children:hover > .sub-menu, .menu-item-has-children:focus-within > .sub-menu { display: block; }
+.current-menu-item > a { color: #FBBF24 !important; }
+main { padding: 16px; }
+form label { display: block; margin-top: 8px; }
+footer { padding: 12px 16px; background: #f1f5f9; }
+</style>
+<header>
+  <strong>Andijon Tour</strong>
+  <nav>
+    <ul id="primary-menu">
+      <li class="menu-item"><a href="#">Bosh sahifa</a></li>
+      <li class="menu-item menu-item-has-children"><a href="#">Turlar</a>
+        <ul class="sub-menu">
+          <li class="menu-item"><a href="#">Samarqand</a></li>
+          <li class="menu-item"><a href="#">Buxoro</a></li>
+          <li class="menu-item"><a href="#">Xiva</a></li>
+        </ul>
+      </li>
+      <li class="menu-item"><a href="#">Biz haqimizda</a></li>
+      <li class="menu-item current-menu-item"><a href="#" aria-current="page">Aloqa</a></li>
+    </ul>
+  </nav>
+</header>
+<main>
+  <h1>Aloqa</h1>
+  <p>Telefon: <a href="tel:+998742000000">+998 74 200-00-00</a> · E-mail: <a href="mailto:info@andijontour.uz">info@andijontour.uz</a> · <a href="https://t.me/andijontour">Telegram</a></p>
+  <form>
+    <label for="ism">Ismingiz</label><input id="ism" type="text" required>
+    <label for="email">E-mail</label><input id="email" type="email" required>
+    <label for="tel">Telefon</label><input id="tel" type="tel" required pattern="\+998[0-9]{9}">
+    <label for="tur">Tur</label>
+    <select id="tur" required><option value="">— tanlang —</option><option>Samarqand</option><option>Buxoro</option><option>Xiva</option></select>
+    <label for="rozilik"><input id="rozilik" type="checkbox" required> Roziman</label>
+    <button type="submit">Bron qilish</button>
+  </form>
+</main>
+<footer>
+  <a href="#">Maxfiylik siyosati</a> · <a href="#">Ommaviy oferta</a>
+</footer>
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Klassik mavzuda pastki menyu qanday yasaladi?","o":["Bandni oldingi band ostiga o‘ngga surib","Yangi menyu yaratib","Sahifani o‘chirib","Kategoriya qo‘shib"],"a":0,"e":"Menus sahifasida sudrab, «sub item» holatiga keltiriladi."},
+   {"q":"Mavzu menyu joylashuvlarini qaysi funksiya bilan e’lon qiladi?","o":["register_nav_menus()","wp_nav_menu()","add_menu_page()","register_post_type()"],"a":0,"e":"wp_nav_menu() — chiqaradi, register_nav_menus() — e’lon qiladi."},
+   {"q":"wp_nav_menu() joriy sahifa bandiga qaysi klassni qo‘yadi?","o":["current-menu-item","active","selected","is-current"],"a":0,"e":"Shuningdek aria-current=\"page\" atributi."},
+   {"q":"CF7’da majburiy e-mail maydoni qanday yoziladi?","o":["[email* your-email]","[email your-email required]","[*email your-email]","[email! your-email]"],"a":0,"e":"Tur nomidan keyin yulduzcha."},
+   {"q":"Xatda «Javob berish» bosilganda mijozga yozish uchun Mail’da nima sozlanadi?","o":["Additional headers: Reply-To: [your-email]","From: [your-email]","To: [your-email]","Subject: [your-email]"],"a":0,"e":"From’ni mijoz manziliga qo‘yish xatni spamga tushiradi; to‘g‘ri yo‘l — Reply-To."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Klassik mavzuda menyu yaratish va joylashuvga biriktirish bosqichlarini ayting.</summary><p>Appearance → Menus → yangi menyu nomi → Create Menu → chapdan bandlar qo‘shish → tartib va ichma-ichlikni sozlash → Display location → Save Menu.</p></details>
+    <details class="qa"><summary>Menyuga qanday turdagi bandlar qo‘shish mumkin?</summary><p>Sahifalar, postlar, kategoriyalar va boshqa taksonomiya terminlari, maxsus kontent turlari (agar ko‘rsatilsa) va Custom Link (istalgan URL).</p></details>
+    <details class="qa"><summary>Blok mavzularda menyu qayerda tahrirlanadi?</summary><p>Appearance → Editor (Sayt muharriri) → Navigation yoki header/footer shablon qismidagi Navigation bloki orqali.</p></details>
+    <details class="qa"><summary>register_nav_menus() va wp_nav_menu() ning vazifalari qanday farq qiladi?</summary><p>Birinchisi mavzuning menyu joylashuvlarini e’lon qiladi, ikkinchisi shablonda tanlangan joylashuvdagi menyuni HTML ko‘rinishida chiqaradi.</p></details>
+    <details class="qa"><summary>CF7’da form-tag va mail-tag farqi nimada?</summary><p>Form-tag — formadagi maydonni yaratadi ([email* your-email]); mail-tag — xat shablonida shu maydonning qiymatini qo‘yadi ([your-email]). Nomlar mos bo‘lishi shart.</p></details>
+    <details class="qa"><summary>Mail yorlig‘ida From va Reply-To nima uchun alohida?</summary><p>From — sayt domenidagi manzil bo‘lishi kerak (spam filtrlaridan o‘tish uchun); Reply-To — javob mijozning manziliga ketishi uchun.</p></details>
+    <details class="qa"><summary>Lokal serverda kontakt forma xat yubormasligi sababi va yechimi?</summary><p>PHP mail() uchun pochta jo‘natuvchi sozlanmagan. Yechim: SMTP plagini (WP Mail SMTP) yoki Local’dagi pochta ushlagich.</p></details>
+    <details class="qa"><summary>Formani spamdan qanday himoyalash mumkin?</summary><p>reCAPTCHA v3 yoki Turnstile integratsiyasi, Akismet, [quiz] savoli, honeypot plaginlari; serverda esa so‘rovlar chastotasini cheklash.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Plagin ishlab chiqish: hook’lar, filter’lar, qisqa kodlar»</b> (6 soat). Bu laboratoriyaga bog‘liq qismi: menyu va formaning xatti-harakatini kichik plagin orqali hook va filtrlar bilan o‘zgartirish.</p>
+  <ol class="num-list">
+    <li>Variantingizdagi sayt uchun menyu loyihasini tuzing (header va footer) va WordPress’da yarating.</li>
+    <li>Contact Form 7 bilan variantdagi formani yarating; Mail shablonini to‘liq sozlang va xat kelishini (SMTP yoki pochta ushlagich) ko‘rsating.</li>
+    <li>Kichik plagin yozing: <code>wp_nav_menu_items</code> filtri orqali asosiy menyu oxiriga variantdagi tugma/havolani qo‘shing (masalan, «Telegram» yoki «Bron qilish»).</li>
+    <li>Ixtiyoriy (qo‘shimcha ball): <code>add_shortcode()</code> bilan aloqa ma’lumotlari kartasini chiqaruvchi qisqa kod yarating va uni «Aloqa» sahifasiga qo‘ying.</li>
+  </ol>
+  <pre class="code"><span class="code-cap">namuna: menyu oxiriga havola qo‘shish</span><span class="tb">add_filter</span>( <span class="ts">'wp_nav_menu_items'</span>, <span class="tk">function</span> ( $items, $args ) {
+    <span class="tk">if</span> ( <span class="ts">'primary'</span> === $args-&gt;theme_location ) {
+        $items .= <span class="ts">'&lt;li class="menu-item menu-bron"&gt;&lt;a href="/aloqa/#bron"&gt;Bron qilish&lt;/a&gt;&lt;/li&gt;'</span>;
+    }
+    <span class="tk">return</span> $items;
+}, <span class="tn">10</span>, <span class="tn">2</span> );</pre>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Sayohat agentligi: «Turlar» pastki menyusi; forma — tur bron qilish (sana, odamlar soni).","Restoran: «Menyu» pastki menyusi (taom turlari); forma — stol band qilish (sana, vaqt, mehmonlar).","Universitet fakulteti: «Kafedralar» pastki menyusi; forma — abituriyent savoli (yo‘nalish tanlash).","IT o‘quv markazi: «Kurslar» pastki menyusi; forma — kursga yozilish (kurs, qulay vaqt).","Avtosalon: «Modellar» pastki menyusi; forma — test-drayvga yozilish.","Shifoxona: «Bo‘limlar» pastki menyusi; forma — qabulga yozilish (shifokor, sana).","Mehmonxona: «Xonalar» pastki menyusi; forma — xona band qilish (kelish/ketish sanasi).","Sport klubi: «Mashg‘ulotlar» pastki menyusi; forma — sinov mashg‘ulotiga yozilish.","Kitob do‘koni: «Janrlar» pastki menyusi; forma — kitob buyurtma qilish.","Ko‘chmas mulk agentligi: «E’lonlar» pastki menyusi; forma — ko‘rishga yozilish.","Foto studiya: «Xizmatlar» pastki menyusi; forma — fotosessiya band qilish (fayl yuklash bilan).","Tadbir tashkilotchisi: «Tadbirlar» pastki menyusi; forma — ro‘yxatdan o‘tish (checkbox bilan seksiyalar)."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Menyu tuzilmasi mantiqiy (≤ 2 daraja), header va footer joylashuvlari to‘g‘ri</td><td>1</td></tr>
+    <tr><td>CF7 formasi: majburiy maydonlar, to‘g‘ri turlar, rozilik; Mail shabloni to‘liq</td><td>2</td></tr>
+    <tr><td>Xat yetib kelgani isbotlangan (SMTP yoki pochta ushlagich)</td><td>1</td></tr>
+    <tr><td>wp_nav_menu_items filtri bilan plagin ishlaydi</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Menyu = kontent + joy</b>Administrator menyuni yaratadi, mavzu joylashuvni beradi (register_nav_menus, wp_nav_menu).</div>
+    <div><b>Tuzilma</b>Yuqori darajada 5–7 band, ko‘pi bilan 2 daraja; huquqiy sahifalar — footer’da.</div>
+    <div><b>Saqlash</b>Save Menu va Display location — ularsiz saytda o‘zgarish yo‘q.</div>
+    <div><b>Klasslar</b>menu-item-has-children, sub-menu, current-menu-item — CSS shularga tayanadi.</div>
+    <div><b>CF7</b>Form-tag maydon yaratadi, mail-tag xatga qiymat qo‘yadi; * — majburiy.</div>
+    <div><b>Xat</b>From — sayt domenida, Reply-To — mijoz; lokalda SMTP yoki pochta ushlagich.</div>
+    <div><b>Front-end</b>Mobil «gamburger» — aria-expanded; forma — label[for], required, pattern.</div>
+  </div>
+</section>

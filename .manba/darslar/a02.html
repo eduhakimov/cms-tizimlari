@@ -1,0 +1,469 @@
+<!--meta
+{
+  "lead": "WordPress o‘rnatildi — endi uni «o‘zingizniki» qilish vaqti. Bugun admin panelning har bir burchagini aylanib chiqasiz: boshqaruv paneli vidjetlari, Sozlamalar bo‘limining yettita sahifasi (Umumiy, Yozish, O‘qish, Muhokama, Media, Doimiy havolalar, Maxfiylik) va foydalanuvchi profili. Avval <b>wp-admin simulyatori</b>da kafedra sayti uchun 7 ta missiyani bajarasiz, so‘ng xuddi shu sozlamalarni o‘z mahalliy saytingizda takrorlaysiz va ularning <code>wp_options</code> jadvalida qanday saqlanishini SQL bilan ko‘rasiz.",
+  "goals": [
+    "admin panel tuzilmasini (asboblar paneli, chap menyu, ekran sozlamalari, vidjetlar) mustaqil ravishda o‘qiy olasiz",
+    "Umumiy sozlamalarda sayt nomi, shior, til, vaqt mintaqasi, sana va vaqt formatini to‘g‘ri belgilay olasiz",
+    "O‘qish, Muhokama va Media sozlamalarining saytga ta’sirini tushuntira olasiz",
+    "doimiy havolalar (permalinks) tuzilmasini tanlab, URL qanday o‘zgarishini oldindan ayta olasiz",
+    "foydalanuvchi profilini (ism, ommaviy ism, rang sxemasi, bio, parol) sozlay olasiz",
+    "sozlamalarning wp_options jadvalidagi nomlarini bilib, SQL so‘rovi bilan o‘qiy va o‘zgartira olasiz"
+  ],
+  "z": "Panelni o‘zingizga moslang",
+  "pyto": "Simulyatorda har bir sahifada <b>«O‘zgarishlarni saqlash»</b>ni bosishni unutmang — xuddi haqiqiy WordPress’dagidek, saqlanmagan o‘zgarish boshqa sahifaga o‘tganda yo‘qoladi. Missiyalar faqat saqlangan sozlamalarni tekshiradi."
+}
+-->
+<div class="hook"><b class="q">Nega sayt yangiliklarida «March 5, 2026» yozilgan va soat 5 soat orqada?</b><p>Kafedraning yangi saytida birinchi yangilik chiqdi: sana inglizcha, vaqt esa Greenvich bo‘yicha, havola esa <code>?p=7</code> ga o‘xshash tushunarsiz raqam. Dasturchi bir qator kod ham yozmasdan, faqat <b>admin paneldagi to‘g‘ri sozlamalar</b> bilan bularning hammasini 5 daqiqada tuzatishi mumkin edi. Bugun aynan shu 5 daqiqalik «sozlash marafoni»ni o‘rganamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lug‘at">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Boshqaruv paneli (Dashboard)","d":"Admin panelga kirgandagi birinchi sahifa: «Bir qarashda», «Faollik», «Tezkor qoralama», «Sayt salomatligi» vidjetlari."},
+   {"t":"Asboblar paneli (Toolbar / Admin bar)","d":"Ekranning eng yuqorisidagi qora chiziq: sayt nomi, «+ Yangi», izohlar, profil menyusi. Saytning o‘zida ham (kirgan foydalanuvchiga) ko‘rinadi."},
+   {"t":"Ekran sozlamalari (Screen Options)","d":"Har bir admin sahifasining yuqori o‘ng burchagidagi tugma: qaysi vidjet yoki ustun ko‘rinishini, sahifada nechta qator bo‘lishini tanlaysiz."},
+   {"t":"Shior (Tagline)","d":"Sayt nomi ostidagi qisqa jumla. Ko‘p mavzularda sarlavha ostida va brauzer sarlavhasida chiqadi."},
+   {"t":"Doimiy havolalar (Permalinks)","d":"Post va sahifalar URL manzilining tuzilmasi: <code>?p=7</code> o‘rniga <code>/xakatonda-birinchi-orin/</code>."},
+   {"t":"Slug","d":"URL’dagi post nomi qismi: kichik lotin harflari va chiziqchalar. Sarlavhadan avtomatik yasaladi, qo‘lda o‘zgartirish mumkin."},
+   {"t":"wp_options","d":"Barcha sozlamalar saqlanadigan jadval: <code>blogname</code>, <code>timezone_string</code>, <code>permalink_structure</code>, <code>posts_per_page</code> va yuzlab boshqalar."},
+   {"t":"Rang sxemasi (Admin Color Scheme)","d":"Profil sozlamasi: admin panel menyusining ranglari. Har foydalanuvchining o‘ziga — saytga ta’sir qilmaydi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">:ik-maqsad: Ishning maqsadi</h4><p style="margin:0">WordPress boshqaruv paneli tuzilmasi bilan tanishish; umumiy, o‘qish, muhokama, media va doimiy havolalar sozlamalarini hamda foydalanuvchi profilini loyiha talablariga muvofiq sozlash; sozlamalarning ma’lumotlar bazasida saqlanishini tahlil qilish ko‘nikmalarini hosil qilish.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-asbob: Jihozlar va dasturlar</h4><ul style="margin:0">
+      <li>1-laboratoriya ishida o‘rnatilgan mahalliy WordPress (XAMPP yoki LocalWP)</li>
+      <li>Brauzer; phpMyAdmin (yoki LocalWP’dagi Adminer)</li>
+      <li>Ushbu sahifadagi wp-admin simulyatori, Python va SQL vidjetlari</li></ul></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>Nazariy eslatmani o‘qib, admin panel xaritasini o‘rganing.</li>
+    <li>Simulyatorda 7 ta asosiy missiyani bajaring.</li>
+    <li>Namunaviy topshiriq bo‘yicha xuddi shu sozlamalarni o‘z mahalliy saytingizda bajaring.</li>
+    <li>Sinov ishlarida natijani bashorat qiling va tekshiring.</li>
+    <li>Python va SQL topshiriqlarini bajaring.</li>
+    <li>Boss level: simulyatorda «Bog‘ishamol restorani» mijozining talablarini bajaring.</li>
+    <li>Hisobotni tayyorlab, Discord’dagi dars postiga yuboring.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul: fan, laboratoriya ishi raqami va mavzusi, F.I.Sh., guruh</li>
+    <li data-pts="2">O‘z saytingizdagi Sozlamalar → Umumiy, O‘qish va Doimiy havolalar sahifalarining ekran rasmlari (missiya talablari bilan)</li>
+    <li data-pts="1">Profil sahifasi (ism, ommaviy ism, rang sxemasi) va o‘zgargan admin panel ko‘rinishi</li>
+    <li data-pts="1">phpMyAdmin’da <code>wp_options</code> (yoki o‘z prefiksingiz) jadvalidagi o‘zgargan qatorlar ekran rasmi</li>
+    <li data-pts="2">Simulyator (7/7 va boss), Python va SQL topshiriqlari natijalari</li>
+    <li data-pts="1">Xulosa: qaysi sozlama sayt URL’i va SEO ga ta’sir qiladi, nima uchun (3–5 gap)</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <p>Admin panel (<code>/wp-admin/</code>) uch qismdan iborat: yuqorida <b>asboblar paneli</b>, chapda <b>asosiy menyu</b>, o‘rtada <b>ish maydoni</b>. Menyu bandlari foydalanuvchi roliga qarab o‘zgaradi: masalan, Muallif «Sozlamalar»ni umuman ko‘rmaydi.</p>
+  <div class="table-wrap"><div class="cap">2.1-jadval. Chap menyu xaritasi</div>
+  <table><thead><tr><th>Menyu bandi</th><th>Nima qilinadi</th><th>Qaysi laboratoriyada chuqurroq</th></tr></thead><tbody>
+    <tr><td>Boshqaruv paneli</td><td>Umumiy holat, yangilanishlar, tezkor qoralama</td><td>shu ish</td></tr>
+    <tr><td>Postlar / Sahifalar / Media</td><td>Kontent yaratish va boshqarish</td><td>3-laboratoriya</td></tr>
+    <tr><td>Izohlar</td><td>Izohlarni tasdiqlash, spam</td><td>shu ish (Muhokama)</td></tr>
+    <tr><td>Tashqi ko‘rinish</td><td>Mavzular, Customizer/Muharrir, menyular, vidjetlar</td><td>5–8-laboratoriyalar</td></tr>
+    <tr><td>Plaginlar</td><td>O‘rnatish, faollashtirish, yangilash</td><td>9–10-laboratoriyalar</td></tr>
+    <tr><td>Foydalanuvchilar</td><td>Foydalanuvchilar, rollar, profil</td><td>shu ish (Profil), 11-laboratoriya</td></tr>
+    <tr><td>Asboblar</td><td>Import/eksport, Sayt salomatligi, shaxsiy ma’lumotlarni eksport qilish</td><td>19-laboratoriya</td></tr>
+    <tr><td>Sozlamalar</td><td>Umumiy, Yozish, O‘qish, Muhokama, Media, Doimiy havolalar, Maxfiylik</td><td>shu ish</td></tr>
+  </tbody></table></div>
+  <div class="table-wrap"><div class="cap">2.2-jadval. Sozlamalar va ularning wp_options dagi nomlari</div>
+  <table><thead><tr><th>Sahifa</th><th>Sozlama</th><th><code>option_name</code></th></tr></thead><tbody>
+    <tr><td rowspan="7">Umumiy</td><td>Sayt nomi / shior</td><td><code>blogname</code>, <code>blogdescription</code></td></tr>
+    <tr><td>WordPress manzili / sayt manzili</td><td><code>siteurl</code>, <code>home</code></td></tr>
+    <tr><td>Administrator email</td><td><code>admin_email</code> (o‘zgartirilsa, yangi manzilga tasdiqlash xati boradi)</td></tr>
+    <tr><td>A’zolik / yangi foydalanuvchi roli</td><td><code>users_can_register</code>, <code>default_role</code></td></tr>
+    <tr><td>Vaqt mintaqasi</td><td><code>timezone_string</code> (masalan, <code>Asia/Tashkent</code>) yoki <code>gmt_offset</code></td></tr>
+    <tr><td>Sana / vaqt formati</td><td><code>date_format</code>, <code>time_format</code></td></tr>
+    <tr><td>Hafta boshlanishi</td><td><code>start_of_week</code> (0 — yakshanba, 1 — dushanba)</td></tr>
+    <tr><td>Yozish</td><td>Standart kategoriya, post formati, email orqali yozish</td><td><code>default_category</code>, <code>default_post_format</code></td></tr>
+    <tr><td rowspan="3">O‘qish</td><td>Bosh sahifada nima chiqadi</td><td><code>show_on_front</code>, <code>page_on_front</code>, <code>page_for_posts</code></td></tr>
+    <tr><td>Sahifadagi postlar soni</td><td><code>posts_per_page</code></td></tr>
+    <tr><td>Qidiruv tizimlariga ko‘rinish</td><td><code>blog_public</code> (0 — indekslamaslik so‘raladi)</td></tr>
+    <tr><td>Muhokama</td><td>Izohlarga ruxsat, qo‘lda tasdiqlash</td><td><code>default_comment_status</code>, <code>comment_moderation</code></td></tr>
+    <tr><td>Media</td><td>Rasm o‘lchamlari</td><td><code>thumbnail_size_w</code>, <code>medium_size_w</code>, <code>large_size_w</code> …</td></tr>
+    <tr><td>Doimiy havolalar</td><td>URL tuzilmasi</td><td><code>permalink_structure</code></td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Panel va sozlamalar" data-sub="2-laboratoriya">
+  <h2>CMS boshqaruv paneli bilan tanishish: sozlamalar, profillar, umumiy konfiguratsiya</h2>
+  <p class="lead-p">Avval simulyatorda mashq qilamiz. U WordPress admin panelining soddalashtirilgan, lekin «tirik» nusxasi: sayt nomini o‘zgartirsangiz — asboblar panelida, vaqt formatini o‘zgartirsangiz — sayt ko‘rinishida, rang sxemasini o‘zgartirsangiz — menyuning o‘zida darhol aks etadi.</p>
+
+  <h3>Simulyator: wp-admin</h3>
+  <div class="card" id="a02-wp">
+    <style>
+      #a02-wp{padding:10px}
+      #a02-wp .a02-sw{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;align-items:center}
+      #a02-wp .a02-ad{border:1px solid #c3c4c7;border-radius:8px;overflow:hidden;font:13px/1.5 -apple-system,"Segoe UI",Roboto,sans-serif;color:#1d2327;background:#f0f0f1}
+      #a02-wp .a02-bar{background:#1d2327;color:#f0f0f1;height:30px;display:flex;align-items:center;gap:14px;padding:0 10px;font-size:12.5px}
+      #a02-wp .a02-bar b{color:#fff}
+      #a02-wp .a02-main{display:grid;grid-template-columns:160px 1fr;min-height:440px}
+      @media (max-width:700px){#a02-wp .a02-main{grid-template-columns:1fr}}
+      #a02-wp .a02-menu{background:var(--a02-m,#1d2327);color:#f0f0f1;padding:6px 0}
+      #a02-wp .a02-menu div{padding:6px 12px;cursor:pointer;font-size:13px}
+      #a02-wp .a02-menu div:hover{color:var(--a02-a,#72aee6)}
+      #a02-wp .a02-menu div.on{background:var(--a02-a,#2271b1);color:#fff}
+      #a02-wp .a02-menu div.sub{padding:3px 12px 3px 24px;font-size:12.5px;background:rgba(0,0,0,.18)}
+      #a02-wp .a02-menu div.sub.on{background:rgba(0,0,0,.18);color:#fff;font-weight:700}
+      #a02-wp .a02-wrap{padding:12px 16px;overflow:auto}
+      #a02-wp h1{font-size:20px;font-weight:400;margin:0 0 10px;color:#1d2327}
+      #a02-wp table.ft{width:100%;border-collapse:collapse}
+      #a02-wp table.ft th{width:34%;text-align:left;vertical-align:top;padding:9px 8px 9px 0;font-weight:600}
+      #a02-wp table.ft td{padding:6px 0}
+      #a02-wp input[type=text],#a02-wp input[type=number],#a02-wp input[type=email],#a02-wp select,#a02-wp textarea{border:1px solid #8c8f94;border-radius:4px;padding:3px 7px;font:inherit;color:#2c3338;background:#fff;max-width:100%}
+      #a02-wp input.reg{width:320px}
+      #a02-wp .desc{color:#646970;font-size:12.5px;margin:2px 0 0}
+      #a02-wp .btnp{background:var(--a02-a,#2271b1);border:1px solid var(--a02-a,#2271b1);color:#fff;border-radius:3px;padding:5px 12px;cursor:pointer;font:inherit;margin-top:10px}
+      #a02-wp .notice{border-left:4px solid #00a32a;background:#fff;padding:8px 12px;margin:0 0 10px;box-shadow:0 1px 1px rgba(0,0,0,.04)}
+      #a02-wp .notice.w{border-color:#dba617}
+      #a02-wp .notice.e{border-color:#d63638}
+      #a02-wp .wid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+      @media (max-width:700px){#a02-wp .wid{grid-template-columns:1fr}}
+      #a02-wp .box{background:#fff;border:1px solid #c3c4c7;padding:8px 12px}
+      #a02-wp .box h2{font-size:14px;margin:0 0 6px;padding-bottom:6px;border-bottom:1px solid #f0f0f1}
+      #a02-wp code{background:#f0f0f1;color:#1d2327;padding:1px 4px}
+      #a02-wp label{cursor:pointer}
+      #a02-wp .cs{display:inline-flex;flex-direction:column;border:1px solid #dcdcde;padding:4px 6px;margin:3px;border-radius:4px;cursor:pointer;font-size:12px}
+      #a02-wp .cs span{display:flex;height:14px;margin-top:3px} #a02-wp .cs span i{flex:1}
+      #a02-wp .cs.on{border-color:#2271b1;box-shadow:0 0 0 1px #2271b1}
+      #a02-wp .a02-g{display:grid;grid-template-columns:1fr 250px;gap:12px;margin-top:10px}
+      @media (max-width:820px){#a02-wp .a02-g{grid-template-columns:1fr}}
+      #a02-wp .front{border:1px solid var(--line-2);border-radius:10px;overflow:hidden;background:#fff;color:#111}
+      #a02-wp .front .h{padding:10px 12px;background:#f8fafc;border-bottom:1px solid #e5e7eb}
+      #a02-wp .front .h b{font-size:16px} #a02-wp .front .h div{color:#64748b;font-size:12.5px}
+      #a02-wp .front .p{padding:10px 12px;font-size:13px}
+      #a02-wp .front .p a{color:#2271b1;word-break:break-all}
+      #a02-wp .ms{border:1px solid var(--line-2);border-radius:10px;padding:8px;background:var(--surface)}
+      #a02-wp .ms div{font-size:.8rem;padding:4px 6px;border-radius:7px;margin:3px 0;border:1px solid var(--line)}
+      #a02-wp .ms div.ok{border-color:var(--ok);background:rgba(5,150,105,.09)}
+    </style>
+    <div class="a02-sw"><b style="font-size:.9rem">Missiyalar to‘plami:</b><button class="btn sm primary" type="button" data-set="main">Asosiy (kafedra sayti)</button><button class="btn sm" type="button" data-set="boss">Boss: «Bog‘ishamol» restorani</button><button class="btn sm" type="button" data-act="reset">Qayta boshlash</button></div>
+    <div class="a02-ad">
+      <div class="a02-bar"><span>W</span><b class="sn"></b><span>+ Yangi</span><span style="margin-left:auto" class="hi"></span></div>
+      <div class="a02-main"><div class="a02-menu"></div><div class="a02-wrap"></div></div>
+    </div>
+    <div class="a02-g">
+      <div><b style="font-size:.88rem">Saytning ko‘rinishi (front-end)</b><div class="front"></div></div>
+      <div class="ms"><b style="font-size:.88rem">Missiyalar</b><div class="ml"></div><div class="mt" style="font:700 .85rem var(--f-mono);margin-top:4px"></div></div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a02-wp'); if(!w) return;
+    function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+    var O, U, cur='dash', set='main', note='', drafts=0, dirty=false;
+    var DEF={blogname:'Kafedra',blogdescription:'',siteurl:'http://localhost:8080/kafedra',admin_email:'talaba@kafedra.test',users_can_register:false,default_role:'subscriber',WPLANG:'uz_UZ',timezone_string:'UTC',date_format:'F j, Y',time_format:'g:i a',start_of_week:'1',default_category:'Kategoriyasiz',show_on_front:'posts',posts_per_page:10,blog_public:true,default_comment_status:true,comment_moderation:false,comment_registration:false,thumb:150,medium:300,large:1024,yearmonth:true,permalink_structure:'/%year%/%monthnum%/%day%/%postname%/'};
+    var DU={first:'',last:'',nick:'aziz_t',display:'aziz_t',color:'fresh',bio:'',login:'aziz_t'};
+    function reset(){ O=JSON.parse(JSON.stringify(DEF)); U=JSON.parse(JSON.stringify(DU)); cur='dash'; note=''; drafts=0; dirty=false; }
+    var TZ=[['UTC','UTC+0'],['Asia/Tashkent','Toshkent (UTC+5)'],['Asia/Samarkand','Samarqand (UTC+5)'],['Europe/Moscow','Moskva (UTC+3)'],['Europe/London','London'],['Asia/Tokyo','Tokio (UTC+9)']];
+    var OFF={'UTC':0,'Asia/Tashkent':5,'Asia/Samarkand':5,'Europe/Moscow':3,'Europe/London':0,'Asia/Tokyo':9};
+    var COL={fresh:['Standart','#1d2327','#2271b1','#72aee6'],light:['Yorug‘','#e5e5e5','#04a4cc','#d64e07'],modern:['Zamonaviy','#1e1e1e','#3858e9','#33f078'],blue:['Ko‘k','#52accc','#096484','#e1a948'],coffee:['Kofe','#59524c','#c7a589','#9ea476'],ectoplasm:['Ektoplazma','#523f6d','#a3b745','#d46f15'],midnight:['Yarim tun','#363b3f','#e14d43','#69a8bb'],ocean:['Okean','#738e96','#9ebaa0','#aa9d88'],sunrise:['Quyosh chiqishi','#cf4944','#dd823b','#ccaf0b']};
+    var MON=['Yanvar','Fevral','Mart','Aprel','May','Iyun','Iyul','Avgust','Sentabr','Oktabr','Noyabr','Dekabr'], MEN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+    function pad(n){ return (n<10?'0':'')+n; }
+    function fmt(f,d){ var o='',i,c; for(i=0;i<f.length;i++){ c=f[i];
+      if(c==='\\'){ i++; o+=f[i]||''; continue; }
+      o+=({d:pad(d.D),j:d.D,m:pad(d.M),n:d.M,Y:d.Y,y:String(d.Y).slice(2),F:(O.WPLANG==='en_US'?MEN:MON)[d.M-1],M:(O.WPLANG==='en_US'?MEN:MON)[d.M-1].slice(0,3),H:pad(d.h),G:d.h,i:pad(d.mi),g:(d.h%12)||12,a:d.h<12?'am':'pm',A:d.h<12?'AM':'PM'})[c]; if(o.slice(-9)==='undefined') o=o.slice(0,-9)+c; }
+      return o; }
+    function postDate(){ var h=4+(OFF[O.timezone_string]||0); return {Y:2026,M:3,D:12,h:h,mi:7}; }
+    function plink(){ var s=O.permalink_structure, base=O.siteurl; if(!s) return base+'/?p=7';
+      return base+s.replace('%year%','2026').replace('%monthnum%','03').replace('%day%','12').replace('%postname%','xakatonda-birinchi-orin').replace('%post_id%','7').replace('%category%','yangiliklar').replace('%author%',U.login); }
+    var MS={main:[
+      ['Umumiy: sayt nomi «Kompyuter injiniringi kafedrasi», shior to‘ldirilgan',function(){return O.blogname==='Kompyuter injiniringi kafedrasi'&&O.blogdescription.trim().length>2;}],
+      ['Umumiy: vaqt mintaqasi Toshkent, sana formati d.m.Y, hafta dushanbadan',function(){return O.timezone_string==='Asia/Tashkent'&&O.date_format==='d.m.Y'&&O.start_of_week==='1';}],
+      ['Umumiy: erkin ro‘yxatdan o‘tish o‘chiq, standart rol — Obunachi',function(){return !O.users_can_register&&O.default_role==='subscriber';}],
+      ['Doimiy havolalar: «Yozuv nomi» (/%postname%/)',function(){return O.permalink_structure==='/%postname%/';}],
+      ['O‘qish: sahifada 6 ta post; qidiruv tizimlaridan yashirilgan',function(){return +O.posts_per_page===6&&!O.blog_public;}],
+      ['Muhokama: izohlar qo‘lda tasdiqlanadi',function(){return O.comment_moderation;}],
+      ['Profil: ism va familiya, ommaviy ism «Ism Familiya», sxema «Yarim tun»',function(){return U.first&&U.last&&U.display===U.first+' '+U.last&&U.color==='midnight';}]],
+     boss:[
+      ['Sayt nomi «Bog‘ishamol restorani», shiorda «palov» so‘zi',function(){return O.blogname==='Bog‘ishamol restorani'&&/palov/i.test(O.blogdescription);}],
+      ['Vaqt formati 24 soatlik (H:i), mintaqa Toshkent',function(){return O.time_format==='H:i'&&O.timezone_string==='Asia/Tashkent';}],
+      ['Havolalar: /%category%/%postname%/ (maxsus tuzilma)',function(){return O.permalink_structure==='/%category%/%postname%/';}],
+      ['Sahifada 9 ta post (menyu kartochkalari 3×3)',function(){return +O.posts_per_page===9;}],
+      ['Yangi postlarda izohlar o‘chiq',function(){return !O.default_comment_status;}],
+      ['Media: eskiz (thumbnail) 300×300',function(){return +O.thumb===300;}]]};
+    function missions(){ var L=MS[set], n=0, h=''; L.forEach(function(m,i){ var ok=!!m[1](); if(ok)n++; h+='<div class="'+(ok?'ok':'')+'">'+(ok?'✓ ':'• ')+(i+1)+'. '+m[0]+'</div>'; });
+      w.querySelector('.ml').innerHTML=h; w.querySelector('.mt').textContent=n+' / '+L.length;
+      if(window.KG&&window.KG.setScore) window.KG.setScore('a02-wp-'+set,n,L.length,set==='main'?'wp-admin: asosiy missiyalar':'wp-admin: boss (restoran)'); }
+    var MENU=[['dash','Boshqaruv paneli'],['posts','Postlar'],['media','Media'],['pages','Sahifalar'],['comm','Izohlar'],['app','Tashqi ko‘rinish'],['plug','Plaginlar'],['users','Foydalanuvchilar'],['profile','  Profil',1],['tools','Asboblar'],['set','Sozlamalar'],['general','  Umumiy',1],['writing','  Yozish',1],['reading','  O‘qish',1],['discussion','  Muhokama',1],['mediaset','  Media',1],['permalink','  Doimiy havolalar',1],['privacy','  Maxfiylik',1]];
+    function menu(){ var m=w.querySelector('.a02-menu'); m.innerHTML='';
+      MENU.forEach(function(x){ var d=document.createElement('div'); d.textContent=x[1].trim(); if(x[2]) d.className='sub'; if(cur===x[0]||(x[0]==='set'&&/general|writing|reading|discussion|mediaset|permalink|privacy/.test(cur))||(x[0]==='users'&&cur==='profile')) d.classList.add('on');
+        d.addEventListener('click',function(){ var t=x[0]==='set'?'general':(x[0]==='users'?'profile':x[0]); if(dirty&&!confirm('Saqlanmagan o‘zgarishlar bor. Sahifani tark etsangiz, ular yo‘qoladi. Davom etasizmi?')) return; dirty=false; note=''; cur=t; draw(); }); m.appendChild(d); });
+      var c=COL[U.color]; w.style.setProperty('--a02-m',c[1]); w.style.setProperty('--a02-a',c[2]); }
+    function row(l,inner,d){ return '<tr><th>'+l+'</th><td>'+inner+(d?'<p class="desc">'+d+'</p>':'')+'</td></tr>'; }
+    function radio(name,val,opts){ return opts.map(function(o){ return '<label><input type="radio" name="a02'+name+'" value="'+esc(o[0])+'"'+(val===o[0]?' checked':'')+'> '+o[1]+'</label>'; }).join('<br>'); }
+    function page(){
+      var h='', d=postDate();
+      if(note) h+='<div class="notice'+(note[0]==='!'?' w':'')+'"><p style="margin:0">'+note.replace(/^!/,'')+'</p></div>';
+      if(cur==='dash'){
+        h+='<h1>Boshqaruv paneli</h1><div class="wid"><div class="box"><h2>Bir qarashda</h2><p>1 ta post · 1 ta sahifa · 1 ta izoh'+(drafts?' · '+drafts+' ta qoralama':'')+'</p><p>WordPress, «'+esc(O.blogname)+'» sayti, mavzu: Twenty Twenty-Five.</p>'+(!O.blog_public?'<p style="color:#d63638"><b>Qidiruv tizimlari indekslamasligi so‘ralgan</b></p>':'')+'</div>'+
+          '<div class="box"><h2>Tezkor qoralama</h2><input type="text" class="qd1" placeholder="Sarlavha" style="width:100%"><textarea class="qd2" rows="2" placeholder="Nima haqida o‘ylayapsiz?" style="width:100%;margin-top:4px"></textarea><button class="btnp" data-a="qd">Qoralamani saqlash</button></div>'+
+          '<div class="box"><h2>Faollik</h2><p>Yaqinda nashr qilingan: '+fmt(O.date_format,d)+', «Xakatonda birinchi o‘rin»</p></div>'+
+          '<div class="box"><h2>Sayt salomatligi holati</h2><p>'+(O.timezone_string==='UTC'?'Tavsiya: vaqt mintaqasini sozlang. ':'')+(O.permalink_structure===''?'Tavsiya: «chiroyli» doimiy havolalarni yoqing. ':'')+'Mahalliy saytda HTTPS yo‘q — bu normal.</p></div></div>';
+      } else if(cur==='general'){
+        h+='<h1>Umumiy sozlamalar</h1><table class="ft">'+
+          row('Sayt nomi','<input type="text" class="reg" data-o="blogname" value="'+esc(O.blogname)+'">')+
+          row('Shior','<input type="text" class="reg" data-o="blogdescription" value="'+esc(O.blogdescription)+'">','Saytingiz nima haqida ekanini bir necha so‘zda tushuntiring.')+
+          row('WordPress manzili (URL)','<input type="text" class="reg" value="'+esc(O.siteurl)+'" disabled>','Bu maydonlarni noto‘g‘ri o‘zgartirish admin panelga kirishni to‘xtatib qo‘yishi mumkin.')+
+          row('Administrator email','<input type="email" class="reg" data-o="admin_email" value="'+esc(O.admin_email)+'">','Yangi manzilga tasdiqlash xati yuboriladi; tasdiqlanmaguncha eski manzil amalda bo‘ladi.')+
+          row('A’zolik','<label><input type="checkbox" data-o="users_can_register"'+(O.users_can_register?' checked':'')+'> Har kim ro‘yxatdan o‘tishi mumkin</label>')+
+          row('Yangi foydalanuvchining standart roli','<select data-o="default_role">'+[['subscriber','Obunachi'],['contributor','Muallif-yordamchi'],['author','Muallif'],['editor','Muharrir'],['administrator','Administrator']].map(function(r){return '<option value="'+r[0]+'"'+(O.default_role===r[0]?' selected':'')+'>'+r[1]+'</option>';}).join('')+'</select>')+
+          row('Sayt tili','<select data-o="WPLANG"><option value="uz_UZ"'+(O.WPLANG==='uz_UZ'?' selected':'')+'>O‘zbekcha</option><option value="en_US"'+(O.WPLANG==='en_US'?' selected':'')+'>English (United States)</option><option value="ru_RU"'+(O.WPLANG==='ru_RU'?' selected':'')+'>Русский</option></select>')+
+          row('Vaqt mintaqasi','<select data-o="timezone_string">'+TZ.map(function(t){return '<option value="'+t[0]+'"'+(O.timezone_string===t[0]?' selected':'')+'>'+t[1]+'</option>';}).join('')+'</select>','Shaharni tanlang. Hozirgi mahalliy vaqt shu mintaqa bo‘yicha ko‘rsatiladi.')+
+          row('Sana formati',radio('df',['F j, Y','Y-m-d','m/d/Y','d/m/Y'].indexOf(O.date_format)>=0?O.date_format:'c',[['F j, Y',fmt('F j, Y',d)+' <code>F j, Y</code>'],['Y-m-d',fmt('Y-m-d',d)+' <code>Y-m-d</code>'],['m/d/Y',fmt('m/d/Y',d)+' <code>m/d/Y</code>'],['d/m/Y',fmt('d/m/Y',d)+' <code>d/m/Y</code>'],['c','Maxsus: <input type="text" class="dfc" size="10" value="'+esc(O.date_format)+'"> → <b>'+esc(fmt(O.date_format,d))+'</b>']]))+
+          row('Vaqt formati',radio('tf',['g:i a','g:i A','H:i'].indexOf(O.time_format)>=0?O.time_format:'c',[['g:i a',fmt('g:i a',d)+' <code>g:i a</code>'],['g:i A',fmt('g:i A',d)+' <code>g:i A</code>'],['H:i',fmt('H:i',d)+' <code>H:i</code>'],['c','Maxsus: <input type="text" class="tfc" size="8" value="'+esc(O.time_format)+'">']]))+
+          row('Hafta boshlanadi','<select data-o="start_of_week">'+['Yakshanba','Dushanba','Seshanba','Chorshanba','Payshanba','Juma','Shanba'].map(function(x,i){return '<option value="'+i+'"'+(O.start_of_week===String(i)?' selected':'')+'>'+x+'</option>';}).join('')+'</select>')+'</table><button class="btnp" data-a="save">O‘zgarishlarni saqlash</button>';
+      } else if(cur==='writing'){
+        h+='<h1>Yozish sozlamalari</h1><table class="ft">'+row('Standart post kategoriyasi','<select data-o="default_category"><option'+(O.default_category==='Kategoriyasiz'?' selected':'')+'>Kategoriyasiz</option><option'+(O.default_category==='Yangiliklar'?' selected':'')+'>Yangiliklar</option></select>','Kategoriya tanlanmagan post shu kategoriyaga tushadi.')+row('Standart post formati','<select><option>Standart</option></select>')+row('Email orqali yozish','—','Maxsus pochta qutisiga yuborilgan xat post bo‘lib chiqadi (kam ishlatiladi).')+'</table><button class="btnp" data-a="save">O‘zgarishlarni saqlash</button>';
+      } else if(cur==='reading'){
+        h+='<h1>O‘qish sozlamalari</h1><table class="ft">'+row('Bosh sahifada ko‘rsatiladi',radio('sf',O.show_on_front,[['posts','So‘nggi postlaringiz'],['page','Statik sahifa (tanlang: «Bosh sahifa»)']]))+
+          row('Blog sahifalarida eng ko‘pi bilan','<input type="number" min="1" max="50" data-o="posts_per_page" value="'+O.posts_per_page+'" style="width:70px"> ta post')+
+          row('Qidiruv tizimlarida ko‘rinish','<label><input type="checkbox" class="bp"'+(!O.blog_public?' checked':'')+'> Qidiruv tizimlaridan bu saytni indekslamaslikni so‘rash</label>','Bu so‘rovni bajarish qidiruv tizimlarining o‘ziga bog‘liq.')+'</table><button class="btnp" data-a="save">O‘zgarishlarni saqlash</button>';
+      } else if(cur==='discussion'){
+        h+='<h1>Muhokama sozlamalari</h1><table class="ft">'+row('Standart post sozlamalari','<label><input type="checkbox" data-o="default_comment_status"'+(O.default_comment_status?' checked':'')+'> Yangi postlarga izoh qoldirishga ruxsat berish</label>','Har bir postda alohida o‘zgartirish mumkin.')+
+          row('Boshqa sozlamalar','<label><input type="checkbox" data-o="comment_registration"'+(O.comment_registration?' checked':'')+'> Izoh qoldirish uchun ro‘yxatdan o‘tish va kirish shart</label>')+
+          row('Izoh paydo bo‘lishidan oldin','<label><input type="checkbox" data-o="comment_moderation"'+(O.comment_moderation?' checked':'')+'> Izoh qo‘lda tasdiqlanishi kerak</label>')+'</table><button class="btnp" data-a="save">O‘zgarishlarni saqlash</button>';
+      } else if(cur==='mediaset'){
+        h+='<h1>Media sozlamalari</h1><table class="ft">'+row('Eskiz (thumbnail) o‘lchami','Kenglik <input type="number" data-o="thumb" value="'+O.thumb+'" style="width:70px"> Balandlik <input type="number" value="'+O.thumb+'" style="width:70px" disabled>','Eskiz aniq o‘lchamga kesiladi (kvadrat).')+
+          row('O‘rta o‘lcham','Maks. kenglik <input type="number" data-o="medium" value="'+O.medium+'" style="width:70px">')+row('Katta o‘lcham','Maks. kenglik <input type="number" data-o="large" value="'+O.large+'" style="width:70px">')+
+          row('Fayllarni yuklash','<label><input type="checkbox" data-o="yearmonth"'+(O.yearmonth?' checked':'')+'> Yuklangan fayllarni yil va oy bo‘yicha papkalarga joylash</label>')+'</table><button class="btnp" data-a="save">O‘zgarishlarni saqlash</button>';
+      } else if(cur==='permalink'){
+        var P=[['','Oddiy',O.siteurl+'/?p=7'],['/%year%/%monthnum%/%day%/%postname%/','Kun va nom',''],['/%year%/%monthnum%/%postname%/','Oy va nom',''],['/archives/%post_id%','Raqamli',''],['/%postname%/','Yozuv nomi','']];
+        var known=P.some(function(p){return p[0]===O.permalink_structure;});
+        h+='<h1>Doimiy havolalar sozlamalari</h1><p>Postlaringiz URL manzili uchun tuzilmani tanlang. Namuna — «Xakatonda birinchi o‘rin» posti (ID 7, 12.03.2026, kategoriya «yangiliklar»).</p><table class="ft">'+
+          P.map(function(p){ return '<tr><th><label><input type="radio" name="a02pl" value="'+p[0]+'"'+(known&&O.permalink_structure===p[0]?' checked':'')+'> '+p[1]+'</label></th><td><code>'+esc(p[0]?O.siteurl+p[0].replace('%year%','2026').replace('%monthnum%','03').replace('%day%','12').replace('%postname%','xakatonda-birinchi-orin').replace('%post_id%','7'):p[2])+'</code></td></tr>'; }).join('')+
+          '<tr><th><label><input type="radio" name="a02pl" value="c"'+(!known?' checked':'')+'> Maxsus tuzilma</label></th><td>'+esc(O.siteurl)+' <input type="text" class="plc" value="'+esc(known?'/%category%/%postname%/':O.permalink_structure)+'" style="width:210px"><p class="desc">Teglar: <code>%year%</code> <code>%monthnum%</code> <code>%day%</code> <code>%postname%</code> <code>%post_id%</code> <code>%category%</code> <code>%author%</code></p></td></tr></table><button class="btnp" data-a="save">O‘zgarishlarni saqlash</button>';
+      } else if(cur==='profile'){
+        var dn=[U.login,U.nick,U.first,U.last,(U.first+' '+U.last).trim(),(U.last+' '+U.first).trim()].filter(function(x,i,a){return x&&a.indexOf(x)===i;});
+        h+='<h1>Profil</h1><table class="ft"><tr><th>Admin rang sxemasi</th><td>'+Object.keys(COL).map(function(k){var c=COL[k]; return '<label class="cs'+(U.color===k?' on':'')+'"><input type="radio" name="a02cs" value="'+k+'"'+(U.color===k?' checked':'')+' style="display:none">'+c[0]+'<span><i style="background:'+c[1]+'"></i><i style="background:'+c[2]+'"></i><i style="background:'+c[3]+'"></i></span></label>';}).join('')+'</td></tr>'+
+          row('Foydalanuvchi nomi','<input type="text" value="'+esc(U.login)+'" disabled>','Foydalanuvchi nomini o‘zgartirib bo‘lmaydi.')+
+          row('Ism','<input type="text" class="u1" value="'+esc(U.first)+'">')+row('Familiya','<input type="text" class="u2" value="'+esc(U.last)+'">')+
+          row('Taxallus (majburiy)','<input type="text" class="u3" value="'+esc(U.nick)+'">')+
+          row('Ommaga ko‘rsatiladigan ism','<select class="u4">'+dn.map(function(x){return '<option'+(U.display===x?' selected':'')+'>'+esc(x)+'</option>';}).join('')+'</select>','Ism va familiyani yozgach, «Saqlash»ni bosing — ro‘yxatda yangi variantlar paydo bo‘ladi.')+
+          row('Biografiya','<textarea class="u5" rows="2" style="width:100%">'+esc(U.bio)+'</textarea>','Ba’zi mavzular uni muallif sahifasida ko‘rsatadi.')+
+          row('Yangi parol','<button type="button" class="btnp" style="margin:0;background:#f6f7f7;color:#2271b1;border-color:#2271b1">Yangi parol yaratish</button>')+
+          row('Ilova parollari','—','Tashqi ilovalar (masalan, REST API mijozi) uchun alohida parollar. 15-laboratoriyada kerak bo‘ladi.')+'</table><button class="btnp" data-a="savep">Profilni yangilash</button>';
+      } else {
+        var T={posts:'Postlar — 3-laboratoriya ishida',media:'Media kutubxona — 3-laboratoriya ishida',pages:'Sahifalar — 3-laboratoriya ishida',comm:'Izohlar: 1 ta izoh kutilmoqda',app:'Tashqi ko‘rinish — 5–8-laboratoriya ishlarida',plug:'Plaginlar — 9-laboratoriya ishida',tools:'Asboblar: import, eksport, Sayt salomatligi',privacy:'Maxfiylik: maxfiylik siyosati sahifasini tanlash'};
+        h+='<h1>'+(T[cur]||'')+'</h1><p>Bu bo‘lim simulyatorning ushbu versiyasida soddalashtirilgan. Bugungi missiyalar — <b>Sozlamalar</b> va <b>Profil</b> bo‘limlarida.</p>';
+      }
+      return h;
+    }
+    function front(){ var d=postDate();
+      w.querySelector('.front').innerHTML='<div class="h"><b>'+esc(O.blogname)+'</b><div>'+(esc(O.blogdescription)||'<i>(shior yo‘q)</i>')+'</div></div><div class="p"><b>Xakatonda birinchi o‘rin</b><br><small>'+esc(fmt(O.date_format,d))+', '+esc(fmt(O.time_format,d))+' · muallif: '+esc(U.display)+'</small><br>Havola: <a href="#" onclick="return false">'+esc(plink())+'</a><br><small>'+(O.default_comment_status?'Izoh qoldirish ochiq'+(O.comment_moderation?' (moderatsiya bilan)':''):'Izohlar yopiq')+' · sahifada '+O.posts_per_page+' ta post</small></div>';
+      w.querySelector('.sn').textContent=O.blogname; w.querySelector('.hi').textContent='Salom, '+U.display; }
+    function collect(){ var wr=w.querySelector('.a02-wrap');
+      [].forEach.call(wr.querySelectorAll('[data-o]'),function(e){ var k=e.dataset.o; O[k]=e.type==='checkbox'?e.checked:(e.type==='number'?(parseInt(e.value,10)||0):e.value.trim()); });
+      var r;
+      if((r=wr.querySelector('input[name=a02df]:checked'))) O.date_format=r.value==='c'?wr.querySelector('.dfc').value.trim():r.value;
+      if((r=wr.querySelector('input[name=a02tf]:checked'))) O.time_format=r.value==='c'?wr.querySelector('.tfc').value.trim():r.value;
+      if((r=wr.querySelector('input[name=a02sf]:checked'))) O.show_on_front=r.value;
+      if((r=wr.querySelector('.bp'))) O.blog_public=!r.checked;
+      if((r=wr.querySelector('input[name=a02pl]:checked'))) O.permalink_structure=r.value==='c'?wr.querySelector('.plc').value.trim():r.value;
+    }
+    function bind(){ var wr=w.querySelector('.a02-wrap');
+      [].forEach.call(wr.querySelectorAll('input,select,textarea'),function(e){ e.addEventListener('input',function(){ dirty=true; }); e.addEventListener('change',function(){ dirty=true; }); });
+      [['.dfc','a02df'],['.tfc','a02tf'],['.plc','a02pl']].forEach(function(p){ var e=wr.querySelector(p[0]); if(!e) return; e.addEventListener('focus',function(){ var r=wr.querySelector('input[name='+p[1]+'][value=c]'); if(r) r.checked=true; }); });
+      [].forEach.call(wr.querySelectorAll('input[name=a02cs]'),function(e){ e.addEventListener('change',function(){ [].forEach.call(wr.querySelectorAll('.cs'),function(l){l.classList.remove('on');}); e.parentNode.classList.add('on'); var c=COL[e.value]; w.style.setProperty('--a02-m',c[1]); w.style.setProperty('--a02-a',c[2]); }); });
+      var b;
+      if((b=wr.querySelector('[data-a=save]'))) b.addEventListener('click',function(){
+        var oldMail=O.admin_email; collect(); dirty=false;
+        if(O.permalink_structure&&O.permalink_structure.indexOf('%postname%')<0&&O.permalink_structure.indexOf('%post_id%')<0){ note='!Diqqat: tuzilmada %postname% yoki %post_id% bo‘lmasa, postlarni ajratib bo‘lmaydi. Saqlandi, lekin buni tuzating.'; }
+        else note='Sozlamalar saqlandi.'+(cur==='permalink'?' Doimiy havolalar tuzilmasi yangilandi (.htaccess qoidalari qayta yozildi).':'')+(O.admin_email!==oldMail?' Yangi administrator manziliga tasdiqlash xati yuborildi.':'');
+        draw(); });
+      if((b=wr.querySelector('[data-a=savep]'))) b.addEventListener('click',function(){
+        U.first=wr.querySelector('.u1').value.trim(); U.last=wr.querySelector('.u2').value.trim(); var nk=wr.querySelector('.u3').value.trim();
+        if(!nk){ note='!Xato: taxallus bo‘sh bo‘lishi mumkin emas.'; draw(); return; } U.nick=nk; U.display=wr.querySelector('.u4').value; U.bio=wr.querySelector('.u5').value;
+        var r=wr.querySelector('input[name=a02cs]:checked'); if(r) U.color=r.value; dirty=false; note='Profil yangilandi.'; draw(); });
+      if((b=wr.querySelector('[data-a=qd]'))) b.addEventListener('click',function(){ if(!wr.querySelector('.qd1').value.trim()){ note='!Qoralama uchun sarlavha yozing.'; } else { drafts++; note='Qoralama saqlandi (post_status = draft).'; } dirty=false; draw(); });
+    }
+    function draw(){ menu(); w.querySelector('.a02-wrap').innerHTML=page(); bind(); front(); missions();
+      [].forEach.call(w.querySelectorAll('[data-set]'),function(b){ b.classList.toggle('primary',b.dataset.set===set); }); }
+    [].forEach.call(w.querySelectorAll('[data-set]'),function(b){ b.addEventListener('click',function(){ set=b.dataset.set; draw(); }); });
+    w.querySelector('[data-act=reset]').addEventListener('click',function(){ if(!confirm('Barcha sozlamalar boshlang‘ich holatga qaytadi. Davom etasizmi?')) return; reset(); draw(); });
+    reset(); draw();
+  })();
+  </script>
+
+  <div class="callout tip"><span class="ct">Sana formati maxfiy tili</span><p>WordPress sana formatlari PHP’ning <code>date()</code> belgilaridan foydalanadi: <code>d</code> — kun (05), <code>j</code> — kun (5), <code>m</code> — oy (03), <code>n</code> — oy (3), <code>F</code> — oy nomi, <code>Y</code> — yil (2026), <code>y</code> — 26, <code>H</code> — soat 0–23 (09), <code>G</code> — 9, <code>g</code> — 1–12, <code>i</code> — daqiqa, <code>a</code> — am/pm. Harfni o‘zgarishsiz chiqarish uchun oldiga <code>\</code> qo‘yiladi: <code>j-\y\i\l</code>. O‘zbekistonda odatiy format — <code>d.m.Y</code> va <code>H:i</code>.</p></div>
+
+  <h3>Namunaviy topshiriq. O‘z saytingizni kafedra talablariga sozlash</h3>
+  <ol class="steps">
+    <li><div class="st-title">Admin panelga kirish</div><p><code>http://localhost/kafedra/wp-admin/</code> (portingiz bo‘lsa — <code>:8080</code> bilan). Boshqaruv panelida «Ekran sozlamalari» tugmasini oching va vidjetlardan birini o‘chirib-yoqib ko‘ring.</p></li>
+    <li><div class="st-title">Sozlamalar → Umumiy</div><p>Sayt nomi: «Kompyuter injiniringi kafedrasi»; shior; sayt tili; vaqt mintaqasi: <b>Toshkent</b>; sana formati: maxsus <code>d.m.Y</code>; vaqt: <code>H:i</code>; hafta boshlanishi: dushanba; «Har kim ro‘yxatdan o‘tishi mumkin» — o‘chiq. <b>O‘zgarishlarni saqlash</b>.</p></li>
+    <li><div class="st-title">Sozlamalar → O‘qish</div><p>Blog sahifalarida — 6 ta post. Ishlab chiqish davrida «Qidiruv tizimlaridan indekslamaslikni so‘rash» belgilansin (sayt internetga chiqqanda bu belgini <b>albatta olib tashlang</b>!).</p></li>
+    <li><div class="st-title">Sozlamalar → Muhokama va Media</div><p>«Izoh qo‘lda tasdiqlanishi kerak» — yoqilsin. Media o‘lchamlarini ko‘rib chiqing (150, 300, 1024) — ular rasm yuklanganda yaratiladigan nusxalar.</p></li>
+    <li><div class="st-title">Sozlamalar → Doimiy havolalar</div><p>«Yozuv nomi» (<code>/%postname%/</code>) ni tanlab saqlang. Keyin istalgan postni ochib, manzil satriga qarang. Agar sahifa «Not Found» bersa — Apache’da <code>mod_rewrite</code> yoqilmagan yoki <code>.htaccess</code> yozilmagan: sozlamani yana bir marta saqlab ko‘ring.</p></li>
+    <li><div class="st-title">Foydalanuvchilar → Profil</div><p>Ism, familiya, «Ommaga ko‘rsatiladigan ism», rang sxemasi, qisqa biografiya. Profil rasmi WordPress’da Gravatar xizmati orqali olinadi.</p></li>
+    <li><div class="st-title">Bazada tekshirish</div><p>phpMyAdmin → bazangiz → <code>…_options</code> jadvali → «Search» bo‘limida <code>option_name</code> bo‘yicha <code>blogname</code>, <code>timezone_string</code>, <code>date_format</code>, <code>permalink_structure</code> qatorlarini toping va ekran rasmini oling.</p></li>
+  </ol>
+
+  <h3>Sinov ishlari: avval bashorat, keyin simulyatorda tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"Saqlamasdan boshqa sahifaga o‘tish","task":"<p>Umumiy sozlamalarda sayt nomini o‘zgartiring, lekin «Saqlash»ni bosmay, «O‘qish» sahifasiga o‘ting (ogohlantirishda «OK»).</p>","predict":{"q":"Sayt nomi o‘zgaradimi?","o":["Ha, avtomatik saqlanadi","Yo‘q, o‘zgarish yo‘qoladi","Faqat admin panelda o‘zgaradi","Faqat saytda o‘zgaradi"],"a":1},"result":"Nom eski holicha qoladi","why":"Sozlamalar sahifalari formadir: ma’lumot faqat «O‘zgarishlarni saqlash» bosilganda serverga yuboriladi va wp_options ga yoziladi.","more":"Blokli muharrir esa qoralamani avtomatik saqlaydi (autosave) — bu boshqa mexanizm."},
+   {"t":"Vaqt mintaqasi","task":"<p>Post UTC bo‘yicha 04:07 da nashr qilingan. Vaqt mintaqasini «Toshkent (UTC+5)» ga o‘zgartirib saqlang va sayt ko‘rinishiga qarang (vaqt formati H:i).</p>","predict":{"q":"Postda qaysi vaqt ko‘rinadi?","o":["04:07","09:07","23:07","Vaqt yo‘qoladi"],"a":1},"result":"09:07","why":"WordPress vaqtni bazada UTC (GMT) bo‘yicha ham saqlaydi va ko‘rsatishda sayt mintaqasini qo‘shadi: 04:07 + 5 soat.","more":"Shuning uchun rejalashtirilgan postlar noto‘g‘ri mintaqada 5 soat erta yoki kech chiqishi mumkin."},
+   {"t":"Doimiy havola","task":"<p>Doimiy havolalarda «Raqamli» tuzilmani tanlang va saqlang.</p>","predict":{"q":"Namuna postning manzili qanday bo‘ladi?","o":["/xakatonda-birinchi-orin/","/archives/7","/?p=7","/2026/03/xakatonda-birinchi-orin/"],"a":1},"result":"<code>/archives/7</code>","why":"Raqamli tuzilma — <code>/archives/%post_id%</code>, post ID 7.","more":"SEO va o‘qilishi uchun odatda «Yozuv nomi» tanlanadi. Sayt ishga tushgach tuzilmani o‘zgartirmang — eski havolalar buziladi."},
+   {"t":"Sana formati d.m.Y","task":"<p>Sana formatini maxsus <code>d.m.Y</code> qilib saqlang.</p>","predict":{"q":"12-mart 2026 qanday ko‘rinadi?","o":["12.03.2026","12.3.2026","2026.03.12","03.12.2026"],"a":0},"result":"<code>12.03.2026</code>","why":"d — ikki xonali kun, m — ikki xonali oy, Y — to‘rt xonali yil.","more":"<code>j.n.Y</code> esa 12.3.2026 beradi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">1–7-topshiriqlar — simulyatorning asosiy missiyalari. Quyidagi topshiriqlarda sozlamalar «ichki mexanizmini» Python va SQL orqali o‘rganasiz.</p>
+
+  <div class="w-py" data-title="8. Mini date(): sana formatlovchi" data-desc="Sana doim bir xil: 2026-yil 5-mart, soat 09:07. Format satri kiritiladi; quyidagi belgilarni almashtiring: d (05), j (5), m (03), n (3), Y (2026), y (26), H (09), G (9), i (07). Boshqa belgilar (nuqta, tire, bo‘sh joy, ikki nuqta…) o‘zgarishsiz qoladi." data-stdin="d.m.Y H:i">
+  <script type="text/plain" class="kod">
+f = input()
+qiymat = {"d": "05", "j": "5", "m": "03", "n": "3", "Y": "2026", "y": "26", "H": "09", "G": "9", "i": "07"}
+natija = ""
+# har bir belgini ko'rib chiqing
+print(natija)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"d.m.Y H:i","out":"05.03.2026 09:07"},{"in":"Y-m-d","out":"2026-03-05"},{"in":"j.n.y","out":"5.3.26"},{"in":"G:i","out":"9:07"},{"in":"d/m/Y","out":"05/03/2026"}]</script>
+  <script type="text/plain" class="yechim">
+f = input()
+qiymat = {"d": "05", "j": "5", "m": "03", "n": "3", "Y": "2026", "y": "26", "H": "09", "G": "9", "i": "07"}
+natija = ""
+for ch in f:
+    natija += qiymat.get(ch, ch)
+print(natija)
+  </script></div>
+
+  <div class="w-py" data-title="9. Doimiy havola quruvchi" data-desc="Tuzilma kiritiladi (bo‘sh qator bo‘lishi mumkin). Post: ID 7, sana 2026-03-12, slug «xakatonda-birinchi-orin», kategoriya «yangiliklar». Sayt manzili: http://localhost/kafedra. Tuzilma bo‘sh bo‘lsa — oddiy havola «http://localhost/kafedra/?p=7». Aks holda teglarni almashtiring: %year% %monthnum% %day% %postname% %post_id% %category%." data-stdin="/%postname%/">
+  <script type="text/plain" class="kod">
+s = input()
+sayt = "http://localhost/kafedra"
+  </script>
+  <script type="application/json" class="testlar">[{"in":"/%postname%/","out":"http://localhost/kafedra/xakatonda-birinchi-orin/"},{"in":"","out":"http://localhost/kafedra/?p=7","nom":"oddiy (bo‘sh)"},{"in":"/%year%/%monthnum%/%day%/%postname%/","out":"http://localhost/kafedra/2026/03/12/xakatonda-birinchi-orin/"},{"in":"/archives/%post_id%","out":"http://localhost/kafedra/archives/7"},{"in":"/%category%/%postname%/","out":"http://localhost/kafedra/yangiliklar/xakatonda-birinchi-orin/"}]</script>
+  <script type="text/plain" class="yechim">
+s = input()
+sayt = "http://localhost/kafedra"
+if s == "":
+    print(sayt + "/?p=7")
+else:
+    teglar = {"%year%": "2026", "%monthnum%": "03", "%day%": "12", "%postname%": "xakatonda-birinchi-orin", "%post_id%": "7", "%category%": "yangiliklar"}
+    for t, v in teglar.items():
+        s = s.replace(t, v)
+    print(sayt + s)
+  </script></div>
+
+  <div class="w-sql" data-title="10. Sozlamalarni bazadan o‘qish" data-desc="Kafedra talablari bajarilganini tekshiring: <code>blogname</code>, <code>timezone_string</code>, <code>date_format</code>, <code>permalink_structure</code>, <code>posts_per_page</code> va <code>blog_public</code> qatorlarini chiqaring (option_name, option_value), option_name bo‘yicha alifbo tartibida.">
+  <script type="text/plain" class="baza">
+CREATE TABLE wp_options (option_id INTEGER PRIMARY KEY, option_name TEXT, option_value TEXT, autoload TEXT);
+INSERT INTO wp_options VALUES (1,'siteurl','http://localhost/kafedra','yes'),(2,'home','http://localhost/kafedra','yes'),(3,'blogname','Kompyuter injiniringi kafedrasi','yes'),(4,'blogdescription','Kelajak muhandislari','yes'),(5,'users_can_register','0','yes'),(6,'admin_email','talaba@kafedra.test','yes'),(7,'start_of_week','1','yes'),(8,'comment_moderation','1','yes'),(9,'posts_per_page','6','yes'),(10,'date_format','d.m.Y','yes'),(11,'time_format','H:i','yes'),(12,'permalink_structure','/%postname%/','yes'),(13,'blog_public','0','yes'),(14,'default_role','subscriber','yes'),(15,'timezone_string','Asia/Tashkent','yes'),(16,'thumbnail_size_w','150','yes'),(17,'medium_size_w','300','yes'),(18,'large_size_w','1024','yes'),(19,'show_on_front','posts','yes'),(20,'WPLANG','uz_UZ','yes');
+  </script>
+  <script type="text/plain" class="kod">
+SELECT option_name, option_value
+FROM wp_options
+WHERE option_name = 'blogname';
+  </script>
+  <script type="text/plain" class="yechim">
+SELECT option_name, option_value
+FROM wp_options
+WHERE option_name IN ('blogname', 'timezone_string', 'date_format', 'permalink_structure', 'posts_per_page', 'blog_public')
+ORDER BY option_name;
+  </script></div>
+
+  <div class="w-sql" data-title="11. Sozlamani SQL bilan o‘zgartirish" data-desc="Kafedra qaror qildi: sahifada <b>8 ta</b> post chiqsin va shior «Andijon — kelajak muhandislari» bo‘lsin. Ikkala sozlamani UPDATE bilan o‘zgartiring. (Haqiqiy saytda buni admin panelda qilish xavfsizroq — bu mashq wp_options qanday ishlashini tushunish uchun.)" data-tekshir="SELECT option_name, option_value FROM wp_options ORDER BY option_id">
+  <script type="text/plain" class="baza">
+CREATE TABLE wp_options (option_id INTEGER PRIMARY KEY, option_name TEXT, option_value TEXT, autoload TEXT);
+INSERT INTO wp_options VALUES (3,'blogname','Kompyuter injiniringi kafedrasi','yes'),(4,'blogdescription','Kelajak muhandislari','yes'),(9,'posts_per_page','6','yes'),(10,'date_format','d.m.Y','yes'),(12,'permalink_structure','/%postname%/','yes');
+  </script>
+  <script type="text/plain" class="kod">
+UPDATE wp_options SET option_value = '8' WHERE option_name = 'posts_per_page';
+  </script>
+  <script type="text/plain" class="yechim">
+UPDATE wp_options SET option_value = '8' WHERE option_name = 'posts_per_page';
+UPDATE wp_options SET option_value = 'Andijon — kelajak muhandislari' WHERE option_name = 'blogdescription';
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>«WordPress manzili (URL)» ni tajriba uchun o‘zgartirish</td><td>Admin panelga kira olmay qolasiz, CSS yuklanmaydi</td><td>Bu maydonlarga faqat ko‘chirish paytida tegiladi; qutqarish — wp-config.php da <code>WP_HOME</code> / <code>WP_SITEURL</code> yoki bazada <code>siteurl</code>, <code>home</code></td></tr>
+    <tr><td>Sayt ishga tushgach «indekslamaslik» belgisini olib tashlashni unutish</td><td>Sayt Google’da chiqmaydi</td><td>Ishga tushirish ro‘yxatiga «blog_public = 1» bandini qo‘shing</td></tr>
+    <tr><td>«Har kim ro‘yxatdan o‘tishi mumkin» + standart rol Administrator</td><td>Istalgan odam saytni boshqarib oladi!</td><td>Standart rol — Obunachi; ro‘yxatdan o‘tish kerak bo‘lmasa — o‘chiq</td></tr>
+    <tr><td>Doimiy havolalarni sayt ishlab turganda o‘zgartirish</td><td>Ijtimoiy tarmoqlar va Google’dagi eski havolalar 404 beradi</td><td>Tuzilmani boshida tanlang; zarurat bo‘lsa — yo‘naltirish (redirect) plagini</td></tr>
+    <tr><td>Vaqt mintaqasini UTC qoldirish</td><td>Rejalashtirilgan postlar noto‘g‘ri vaqtda chiqadi</td><td>Shahar bo‘yicha mintaqa: Toshkent</td></tr>
+    <tr><td>«Postname» tanlangach sahifalar 404</td><td>Apache’da mod_rewrite o‘chiq yoki .htaccess yozilmagan</td><td>httpd.conf da mod_rewrite yoqilganini va AllowOverride All ni tekshiring, sozlamani qayta saqlang</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: «Bog‘ishamol» restorani uchun sozlash</h3>
+    <p>Freelance buyurtma keldi. Restoran egasining texnik topshirig‘i: sayt nomi <b>«Bog‘ishamol restorani»</b>, shiorda «palov» so‘zi bo‘lsin; vaqt 24 soatlik formatda va Toshkent bo‘yicha; havolalar kategoriya va nom bilan (<code>/%category%/%postname%/</code>); menyu kartochkalari 3×3 tarzida — sahifada 9 ta post; yangi postlarga izoh yopiq (sharhlar Google xaritalarda yig‘iladi); eskizlar 300×300 (taom rasmlari uchun). Yuqoridagi simulyatorda <b>«Boss: Bog‘ishamol restorani»</b> to‘plamini tanlang va 6/6 natijaga erishing. <span class="xp">+60 XP</span></p>
+    <p><b>Qo‘shimcha (o‘z kompyuteringizda):</b> LocalWP’da <code>bogishamol</code> nomli yangi sayt yarating va shu sozlamalarni haqiqiy WordPress’da takrorlang. Bitta postni «Menyu» kategoriyasiga qo‘shib, uning manzili <code>/menyu/…/</code> ko‘rinishida ekanini tekshiring.</p>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Saytning shiori qaysi option_name da saqlanadi?","o":["blogdescription","blogname","tagline","siteurl"],"a":0,"e":"Tarixiy nom — blogdescription."},
+   {"q":"«Qidiruv tizimlaridan indekslamaslikni so‘rash» belgilansa, blog_public qiymati qanday bo‘ladi?","o":["0","1","true","noindex"],"a":0,"e":"0 — indekslamaslik so‘raladi."},
+   {"q":"Sana 12.03.2026 ko‘rinishida chiqishi uchun qaysi format kerak?","o":["d.m.Y","j.n.Y","Y-m-d","m.d.Y"],"a":0,"e":"d — 12, m — 03, Y — 2026."},
+   {"q":"«Yozuv nomi» doimiy havolasining tuzilmasi qaysi?","o":["/%postname%/","/?p=%post_id%","/archives/%post_id%","/%year%/%postname%/"],"a":0,"e":"Faqat slug."},
+   {"q":"Admin rang sxemasi kimga ta’sir qiladi?","o":["Faqat shu foydalanuvchining admin paneliga","Saytning barcha tashrif buyuruvchilariga","Barcha administratorlarga","Mavzu ranglariga"],"a":0,"e":"Bu shaxsiy profil sozlamasi (wp_usermeta: admin_color)."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Admin panel qanday qismlardan iborat?</summary><p>Yuqorida asboblar paneli (toolbar), chapda asosiy menyu, o‘rtada ish maydoni; har sahifada «Ekran sozlamalari» va «Yordam» tugmalari.</p></details>
+    <details class="qa"><summary>Sozlamalar bo‘limida qaysi sahifalar bor va har biri nimani boshqaradi?</summary><p>Umumiy (nom, shior, URL, email, a’zolik, til, vaqt), Yozish (standart kategoriya, format), O‘qish (bosh sahifa, postlar soni, indekslash), Muhokama (izohlar), Media (rasm o‘lchamlari), Doimiy havolalar (URL tuzilmasi), Maxfiylik (maxfiylik siyosati sahifasi).</p></details>
+    <details class="qa"><summary>Nima uchun vaqt mintaqasini shahar bo‘yicha tanlash tavsiya etiladi?</summary><p>Rejalashtirilgan postlar, izoh va post vaqtlari mahalliy vaqtda to‘g‘ri ko‘rsatiladi; shahar bo‘yicha mintaqa yozgi vaqt kabi qoidalarni ham hisobga oladi.</p></details>
+    <details class="qa"><summary>Doimiy havolalarning qaysi turlari bor va qaysi biri ko‘proq tanlanadi?</summary><p>Oddiy, Kun va nom, Oy va nom, Raqamli, Yozuv nomi, Maxsus. Odatda o‘qilishi va SEO uchun «Yozuv nomi» tanlanadi.</p></details>
+    <details class="qa"><summary>«Har kim ro‘yxatdan o‘tishi mumkin» sozlamasi bilan bog‘liq xavf nimada?</summary><p>Standart rol yuqori bo‘lsa (Muallif, Administrator), begona odamlar kontent yoki saytni boshqarib olishi mumkin; spam foydalanuvchilar ko‘payadi.</p></details>
+    <details class="qa"><summary>Profilda qaysi ma’lumotlar sozlanadi va ular qayerda saqlanadi?</summary><p>Ism, familiya, taxallus, ommaviy ism, email, sayt, biografiya, rang sxemasi, parol, ilova parollari. Asosan wp_usermeta da, email va display_name — wp_users da.</p></details>
+    <details class="qa"><summary>Administrator email manzili o‘zgartirilganda nima bo‘ladi?</summary><p>Yangi manzilga tasdiqlash xati yuboriladi; havola bosilmaguncha eski manzil amalda qoladi.</p></details>
+    <details class="qa"><summary>O‘qish sozlamalarida «Statik sahifa» tanlansa, sayt qanday o‘zgaradi?</summary><p>Bosh sahifada so‘nggi postlar emas, tanlangan sahifa chiqadi; postlar ro‘yxati uchun alohida «Postlar sahifasi» tanlanadi (page_on_front, page_for_posts).</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Foydalanuvchi rollari va ruxsatlarini boshqarish tizimini o‘rganish»</b> (6 soat). Bugun siz admin panelni administrator ko‘zi bilan ko‘rdingiz — endi uni boshqa rollar ko‘zi bilan ko‘ring.</p>
+  <ol class="num-list">
+    <li>Mahalliy saytingizda variantingizdagi rol bilan test foydalanuvchi yarating (Foydalanuvchilar → Yangi qo‘shish), boshqa brauzer yoki inkognito oynada u bilan kiring.</li>
+    <li>Shu rol ko‘radigan menyu bandlarini, Sozlamalar sahifalariga kira olish-olmasligini jadvalga yozing va administrator bilan taqqoslang.</li>
+    <li>Rolning asosiy imkoniyatlarini (capabilities) rasmiy hujjatdan (developer.wordpress.org, «Roles and Capabilities») toping va 5 tasini izohlang.</li>
+    <li>Variantdagi vaziyat uchun qaysi rol mosligi haqida asoslangan xulosa yozing.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq: rol va vaziyat"><script type="application/json">
+  ["Subscriber (Obunachi): kafedra saytida faqat yopiq e’lonlarni o‘qiydigan talaba.","Contributor (Muallif-yordamchi): maqola yozadigan, lekin nashr qila olmaydigan talaba-muxbir.","Author (Muallif): o‘z yangiliklarini mustaqil nashr qiladigan o‘qituvchi.","Editor (Muharrir): barcha maqolalarni tekshiradigan kafedra matbuot kotibi.","Administrator: saytni to‘liq boshqaradigan texnik mas’ul.","Restoran sayti: menyuni yangilaydigan menejer uchun qaysi rol?","Yangiliklar portali: tashqi muallif (freelancer) uchun qaysi rol?","Onlayn do‘kon (WooCommerce bilan): «Shop manager» roli va uning imkoniyatlari.","Maktab sayti: ota-onalar uchun yopiq bo‘lim — qaysi rol va qanday sozlama?","Ko‘p mualliflik blog: muallif boshqa muallifning postini tahrirlay oladimi?","Ro‘yxatdan o‘tish ochiq sayt: standart rol qaysi bo‘lishi kerak va nima uchun?","Sayt egasi va texnik pudratchi: pudratchiga Administrator berish xavflari va muqobillari."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Test foydalanuvchi yaratilgan, ekran rasmlari bilan menyu taqqoslamasi</td><td>2</td></tr>
+    <tr><td>Imkoniyatlar (capabilities) to‘g‘ri izohlangan, manba ko‘rsatilgan</td><td>1</td></tr>
+    <tr><td>Vaziyat bo‘yicha asoslangan tavsiya</td><td>1</td></tr>
+    <tr><td>Xavfsizlik nuqtai nazaridan xulosa («eng kam huquq» tamoyili)</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Panel tuzilmasi</b>Asboblar paneli + chap menyu + ish maydoni; menyu rolga bog‘liq.</div>
+    <div><b>Umumiy</b>Nom, shior, til, Toshkent mintaqasi, d.m.Y va H:i, a’zolik va standart rol.</div>
+    <div><b>O‘qish</b>Bosh sahifa turi, postlar soni, indekslash (ishga tushirishda yoqing!).</div>
+    <div><b>Muhokama va Media</b>Izoh moderatsiyasi; eskiz, o‘rta va katta rasm o‘lchamlari.</div>
+    <div><b>Doimiy havolalar</b>/%postname%/ — o‘qiladigan URL; tuzilmani boshida tanlang.</div>
+    <div><b>Profil</b>Ism, ommaviy ism, rang sxemasi, bio, parollar — har foydalanuvchiga alohida.</div>
+    <div><b>wp_options</b>Har bir sozlama — jadvaldagi bitta qator: option_name → option_value.</div>
+    <div><b>Saqlash</b>Sozlamalar sahifalari — forma: «O‘zgarishlarni saqlash»siz hech narsa yozilmaydi.</div>
+  </div>
+</section>
