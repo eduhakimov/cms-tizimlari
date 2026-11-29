@@ -1,0 +1,1605 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第4讲 网络托管和云平台 CMS系统</title>
+<meta name="description" content="你的网站在你的电脑上运行得很好. 现在你需要整个乌兹别克斯坦看到它：它需要一个域名 （地址），DNS （将地址转换为IP） 和托管服务器. 在这个课程中，你会逐步跟踪DNS请求，设置自己的域区">
+<meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
+<link rel="canonical" href="https://eduhakimov.github.io/cms-tizimlari/zh/1_Maruza_darslari/04_Veb_hosting_va_bulutli_platformalar.html">
+<meta name="theme-color" content="#FBF9F4">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('cm26:theme')||'light')}catch(e){}</script>
+<script src="../../sayt.js" data-ks-ulangan></script>
+<style>
+/* ===== Kompyuter grafikasi — interaktiv dars dizayn tizimi ===== */
+:root{
+  --accent:#8B7CFF; --accent-2:#5EE6D0; --accent-rgb:139,124,255;
+  --bg:#0B0D14; --bg-2:#11141F; --surface:rgba(255,255,255,.045); --surface-2:rgba(255,255,255,.075);
+  --line:rgba(255,255,255,.10); --line-2:rgba(255,255,255,.18);
+  --text:#ECEEF6; --text-2:#B4B9CC; --muted:#7D8399;
+  --ok:#3DDC97; --bad:#FF6B7A; --warn:#FFC145; --info:#52B6FF;
+  --radius:18px; --radius-sm:12px;
+  --shadow:0 10px 40px rgba(0,0,0,.35);
+  --f-display:"Bahnschrift","Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --f-body:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --f-mono:"Cascadia Code","Cascadia Mono",Consolas,"SFMono-Regular",Menlo,monospace;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#F5F6FA; --bg-2:#FFFFFF; --surface:rgba(255,255,255,.75); --surface-2:rgba(20,24,40,.045);
+  --line:rgba(20,24,40,.10); --line-2:rgba(20,24,40,.18);
+  --text:#151826; --text-2:#41465A; --muted:#6B7085;
+  --shadow:0 10px 30px rgba(30,35,60,.10);
+  color-scheme:light;
+}
+/* dastur ranglari */
+body[data-prog="ps"]{--accent:#31A8FF;--accent-2:#7FD0FF;--accent-rgb:49,168,255}
+body[data-prog="ai"]{--accent:#FF9A00;--accent-2:#FFC766;--accent-rgb:255,154,0}
+body[data-prog="cdr"]{--accent:#3DD68C;--accent-2:#A6F0C6;--accent-rgb:61,214,140}
+body[data-prog="id"]{--accent:#FF3D7F;--accent-2:#FF9EBF;--accent-rgb:255,61,127}
+body[data-prog="gd"]{--accent:#8B7CFF;--accent-2:#5EE6D0;--accent-rgb:139,124,255}
+:root[data-theme="light"] body[data-prog="ps"]{--accent:#0A84D6}
+:root[data-theme="light"] body[data-prog="ai"]{--accent:#D97B00}
+:root[data-theme="light"] body[data-prog="cdr"]{--accent:#16A866}
+:root[data-theme="light"] body[data-prog="id"]{--accent:#E01F63}
+:root[data-theme="light"] body[data-prog="gd"]{--accent:#6A58F0}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--text);font:16.5px/1.7 var(--f-body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+   radial-gradient(900px 600px at 85% -10%,rgba(var(--accent-rgb),.22),transparent 60%),
+   radial-gradient(700px 500px at -10% 30%,rgba(var(--accent-rgb),.10),transparent 60%),
+   radial-gradient(600px 600px at 60% 110%,rgba(94,230,208,.07),transparent 60%);}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.035;
+  background-image:linear-gradient(var(--text) 1px,transparent 1px),linear-gradient(90deg,var(--text) 1px,transparent 1px);background-size:48px 48px;
+  mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 75%)}
+a{color:var(--accent)}
+img,svg{max-width:100%}
+::selection{background:rgba(var(--accent-rgb),.35)}
+h1,h2,h3,h4{font-family:var(--f-display);line-height:1.2;letter-spacing:-.01em;margin:0}
+h2{font-size:clamp(1.55rem,2.6vw,2.1rem);font-weight:700}
+h3{font-size:1.25rem;font-weight:650;margin:1.8em 0 .6em}
+h4{font-size:1.05rem;font-weight:650;margin:1.4em 0 .4em}
+p{margin:.7em 0}
+strong{color:var(--text);font-weight:650}
+kbd{font:600 .82em var(--f-mono);padding:.15em .5em;border-radius:7px;border:1px solid var(--line-2);border-bottom-width:3px;background:var(--surface-2);color:var(--text);white-space:nowrap}
+code{font:.88em var(--f-mono);background:var(--surface-2);padding:.1em .4em;border-radius:6px;overflow-wrap:anywhere}
+.menu{font:600 .86em var(--f-mono);color:var(--accent);background:rgba(var(--accent-rgb),.10);padding:.1em .5em;border-radius:6px;white-space:normal;overflow-wrap:anywhere;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+hr{border:0;border-top:1px solid var(--line);margin:2.5em 0}
+
+/* ===== Top bar ===== */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:10px clamp(14px,3vw,28px);
+  background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font:700 .95rem var(--f-display);white-space:nowrap}
+.brand .logo{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;font-weight:800;font-size:.8rem}
+.topbar .crumb{color:var(--muted);font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.topbar .actions{display:flex;gap:8px;margin-left:auto}
+.topbar .brand{min-width:0;flex:0 1 auto;overflow:hidden}.topbar .brand>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.topbar .brand .logo{flex:none}.topbar .actions{flex:none}
+.icon-btn{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--text);display:grid;place-items:center;cursor:pointer;transition:.2s}
+.icon-btn:hover{border-color:rgba(var(--accent-rgb),.6);background:rgba(var(--accent-rgb),.12)}
+.icon-btn svg{width:18px;height:18px}
+.read-progress{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .1s}
+@media (max-width:640px){.topbar .crumb{display:none}}
+
+/* ===== Layout ===== */
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(20px,3vw,44px);max-width:1320px;margin:0 auto;padding:0 clamp(14px,3vw,28px) 80px}
+@media (max-width:1020px){.layout{grid-template-columns:1fr}}
+.toc{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;padding:18px 6px 18px 0;scrollbar-width:thin}
+.toc .toc-title{font:700 .72rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 10px 12px}
+.toc a{display:flex;gap:10px;align-items:flex-start;padding:7px 12px;border-radius:10px;color:var(--text-2);text-decoration:none;font-size:.9rem;line-height:1.4;border-left:2px solid transparent;transition:.15s}
+.toc a:hover{background:var(--surface);color:var(--text)}
+.toc a.active{color:var(--text);background:rgba(var(--accent-rgb),.10);border-left-color:var(--accent)}
+.toc a .dot{flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;border:1.5px solid var(--line-2);display:grid;place-items:center;font-size:.6rem;color:transparent;transition:.2s}
+.toc a.seen .dot{background:var(--accent);border-color:var(--accent);color:#0B0D14}
+.toc .toc-progress{margin:16px 12px 0;padding:14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-size:.82rem;color:var(--text-2)}
+.toc .bar{height:6px;border-radius:9px;background:var(--surface-2);overflow:hidden;margin-top:8px}
+.toc .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .4s}
+@media (max-width:1020px){.toc{position:fixed;inset:0 auto 0 0;width:min(320px,86vw);top:0;max-height:none;z-index:60;background:var(--bg-2);padding:20px 10px;transform:translateX(-102%);transition:transform .3s;box-shadow:var(--shadow)}
+  .toc.open{transform:none}}
+.toc-toggle{display:none}
+@media (max-width:1020px){.toc-toggle{display:grid}}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:55;opacity:0;pointer-events:none;transition:.3s}
+.scrim.show{opacity:1;pointer-events:auto}
+main{min-width:0}
+
+/* ===== Hero ===== */
+.hero{position:relative;margin:28px 0 10px;padding:clamp(26px,4vw,48px);border-radius:28px;overflow:hidden;border:1px solid var(--line);
+  background:linear-gradient(140deg,rgba(var(--accent-rgb),.20),rgba(var(--accent-rgb),.03) 55%),var(--surface)}
+.hero::after{content:"";position:absolute;right:-80px;top:-80px;width:340px;height:340px;border-radius:50%;
+  background:conic-gradient(from 200deg,var(--accent),var(--accent-2),transparent 70%);filter:blur(60px);opacity:.35;pointer-events:none}
+.hero .kicker{display:inline-flex;align-items:center;gap:8px;font:700 .76rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
+  padding:6px 12px;border-radius:99px;background:rgba(var(--accent-rgb),.12);border:1px solid rgba(var(--accent-rgb),.3)}
+.hero h1{font-size:clamp(1.9rem,4.4vw,3.2rem);font-weight:750;margin:18px 0 12px;max-width:22ch;position:relative;z-index:1}
+.hero .lead{font-size:1.1rem;color:var(--text-2);max-width:62ch;position:relative;z-index:1}
+.hero .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;position:relative;z-index:1}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:99px;background:var(--surface);border:1px solid var(--line);font-size:.85rem;color:var(--text-2)}
+.chip b{color:var(--text);font-weight:650}
+.hero .num{position:absolute;right:clamp(16px,4vw,44px);bottom:-30px;font:800 clamp(7rem,16vw,12rem)/1 var(--f-display);color:transparent;-webkit-text-stroke:1.5px rgba(var(--accent-rgb),.35);pointer-events:none;user-select:none}
+
+/* ===== Sections ===== */
+.sec{margin-top:clamp(44px,6vw,72px);scroll-margin-top:80px}
+.sec-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.sec-head .sec-no{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font:750 1rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 6px 24px rgba(var(--accent-rgb),.35)}
+.sec-head .sec-sub{display:block;font:600 .75rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(18px,2.6vw,28px);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.card + .card{margin-top:16px}
+.grid{display:grid;gap:16px}
+.grid.c2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.grid.c3{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.grid.c4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.feature{padding:20px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--line);transition:.25s;position:relative;overflow:hidden}
+.feature:hover{transform:translateY(-3px);border-color:rgba(var(--accent-rgb),.45)}
+.feature .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 1.1rem var(--f-display);margin-bottom:12px}
+.feature h4{margin:0 0 6px}
+.feature p{margin:0;color:var(--text-2);font-size:.94rem}
+.lead-p{font-size:1.08rem;color:var(--text-2)}
+ul.clean,ol.clean{padding-left:1.2em}
+ul.clean li,ol.clean li{margin:.35em 0}
+ol.num-list{counter-reset:n;list-style:none;padding:0;margin:1em 0;display:grid;gap:10px}
+ol.num-list>li{counter-increment:n;position:relative;padding:14px 16px 14px 58px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+ol.num-list>li::before{content:counter(n);position:absolute;left:14px;top:13px;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.15);color:var(--accent);font:700 .9rem var(--f-display)}
+
+/* goals / plan */
+.plan{display:grid;gap:8px;counter-reset:p;margin:0;padding:0;list-style:none}
+.plan li{counter-increment:p;display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.plan li::before{content:counter(p,decimal-leading-zero);font:700 .85rem var(--f-mono);color:var(--accent)}
+
+/* ===== Callouts ===== */
+.callout{position:relative;margin:22px 0;padding:18px 20px 18px 64px;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.callout::before{position:absolute;left:18px;top:17px;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font:700 1rem var(--f-display)}
+.callout .ct{display:block;font:700 .74rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:4px}
+.callout p:first-of-type{margin-top:0}.callout p:last-child{margin-bottom:0}
+.callout.def{border-color:rgba(var(--accent-rgb),.4);background:linear-gradient(120deg,rgba(var(--accent-rgb),.12),var(--surface))}
+.callout.def::before{content:"✎";background:rgba(var(--accent-rgb),.2);color:var(--accent)}.callout.def .ct{color:var(--accent)}
+.callout.tip{border-color:rgba(61,220,151,.35)}.callout.tip::before{content:"✓";background:rgba(61,220,151,.16);color:var(--ok)}.callout.tip .ct{color:var(--ok)}
+.callout.warn{border-color:rgba(255,193,69,.4)}.callout.warn::before{content:"!";background:rgba(255,193,69,.16);color:var(--warn)}.callout.warn .ct{color:var(--warn)}
+.callout.info{border-color:rgba(82,182,255,.35)}.callout.info::before{content:"?";background:rgba(82,182,255,.16);color:var(--info)}.callout.info .ct{color:var(--info)}
+.callout.note::before{content:"i";background:var(--surface-2);color:var(--text-2)}.callout.note .ct{color:var(--text-2)}
+.callout.bad{border-color:rgba(255,107,122,.4)}.callout.bad::before{content:"✕";background:rgba(255,107,122,.16);color:var(--bad)}.callout.bad .ct{color:var(--bad)}
+
+/* ===== Tables ===== */
+.table-wrap{overflow-x:auto;margin:20px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.table-wrap .cap{padding:14px 18px 0;font:650 .9rem var(--f-display);color:var(--text-2)}
+table{width:100%;border-collapse:collapse;font-size:.94rem}
+th,td{padding:12px 16px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font:650 .78rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:rgba(var(--accent-rgb),.06)}
+td:first-child{font-weight:600;color:var(--text)}
+
+/* ===== Figures ===== */
+figure.fig{margin:26px 0;padding:clamp(14px,2vw,22px);border-radius:var(--radius);background:var(--surface);border:1px solid var(--line)}
+figure.fig svg{display:block;width:100%;height:auto}
+figure.fig figcaption{margin-top:12px;font-size:.88rem;color:var(--muted);text-align:center}
+figure.fig figcaption b{color:var(--accent)}
+.svg-text{fill:var(--text);font-family:var(--f-body)}
+.svg-muted{fill:var(--muted);font-family:var(--f-body)}
+.svg-accent{fill:var(--accent)}
+.svg-stroke{stroke:var(--line-2)}
+.svg-surface{fill:var(--surface-2)}
+
+/* ===== Tabs ===== */
+.tabs{margin:22px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface);overflow:hidden}
+.tabs .tab-list{display:flex;gap:4px;padding:6px;overflow-x:auto;border-bottom:1px solid var(--line);background:var(--surface-2);scrollbar-width:none}
+.tabs .tab-btn{flex:none;padding:9px 16px;border-radius:11px;border:0;background:transparent;color:var(--text-2);font:600 .9rem var(--f-body);cursor:pointer;transition:.2s}
+.tabs .tab-btn:hover{color:var(--text)}
+.tabs .tab-btn[aria-selected="true"]{background:var(--bg-2);color:var(--text);box-shadow:0 2px 10px rgba(0,0,0,.2),inset 0 -2px 0 var(--accent)}
+.tabs .tab{padding:clamp(16px,2.4vw,24px);display:none;animation:fade .3s}
+.tabs .tab.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ===== Accordion / QA ===== */
+details.acc,details.qa{margin:10px 0;border-radius:14px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .2s}
+details.acc[open],details.qa[open]{border-color:rgba(var(--accent-rgb),.45)}
+details.acc summary,details.qa summary{cursor:pointer;list-style:none;padding:14px 50px 14px 18px;font-weight:600;position:relative}
+details summary::-webkit-details-marker{display:none}
+details.acc summary::after,details.qa summary::after{content:"+";position:absolute;right:16px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);color:var(--accent);font-weight:700;transition:.25s}
+details[open] summary::after{transform:translateY(-50%) rotate(45deg)}
+details.acc .acc-body,details.qa .acc-body{padding:0 18px 16px;color:var(--text-2)}
+details.qa summary{padding-left:56px}
+details.qa summary::before{content:attr(data-n);position:absolute;left:16px;top:13px;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 .8rem var(--f-display)}
+details.qa .acc-body::before{content:"Javob namunasi";display:block;font:700 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--ok);margin-bottom:4px}
+
+/* ===== Buttons ===== */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:12px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font:600 .92rem var(--f-body);cursor:pointer;transition:.2s;text-decoration:none}
+.btn:hover{border-color:var(--accent);background:rgba(var(--accent-rgb),.12)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;border:0;box-shadow:0 6px 22px rgba(var(--accent-rgb),.35)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.sm{padding:7px 12px;font-size:.84rem;border-radius:10px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* ===== Widget shell ===== */
+.widget{margin:26px 0;border-radius:22px;border:1px solid rgba(var(--accent-rgb),.3);background:linear-gradient(160deg,rgba(var(--accent-rgb),.09),var(--surface) 50%);padding:clamp(18px,2.6vw,28px);position:relative}
+.widget .w-head{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.widget .w-badge{font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;color:var(--accent);padding:5px 10px;border-radius:99px;background:rgba(var(--accent-rgb),.13)}
+.widget .w-title{font:700 1.12rem var(--f-display)}
+.widget .w-score{margin-left:auto;font:600 .88rem var(--f-body);color:var(--text-2)}
+.widget .w-desc{color:var(--text-2);margin:-6px 0 16px;font-size:.95rem}
+.fb{margin-top:12px;padding:12px 14px;border-radius:12px;font-size:.93rem;display:none}
+.fb.show{display:block;animation:fade .3s}
+.fb.ok{background:rgba(61,220,151,.12);border:1px solid rgba(61,220,151,.35)}
+.fb.no{background:rgba(255,107,122,.10);border:1px solid rgba(255,107,122,.35)}
+
+/* quiz */
+.q-item{display:none}.q-item.on{display:block;animation:fade .3s}
+.q-num{font:600 .8rem var(--f-display);color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.q-text{font:650 1.12rem/1.45 var(--f-display);margin:6px 0 16px}
+.q-opts{display:grid;gap:10px}
+.q-opt{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.97rem;cursor:pointer;transition:.18s;line-height:1.45}
+.q-opt:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6);transform:translateX(3px)}
+.q-opt .k{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);font:700 .8rem var(--f-display);color:var(--text-2)}
+.q-opt.right{border-color:var(--ok);background:rgba(61,220,151,.12)}.q-opt.right .k{background:var(--ok);color:#0B0D14}
+.q-opt.wrong{border-color:var(--bad);background:rgba(255,107,122,.10)}.q-opt.wrong .k{background:var(--bad);color:#0B0D14}
+.q-opt:disabled{cursor:default}
+.q-nav{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:10px;flex-wrap:wrap}
+.q-dots{display:flex;gap:5px;flex-wrap:wrap}
+.q-dots i{width:9px;height:9px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line-2)}
+.q-dots i.cur{background:var(--accent);border-color:var(--accent)}.q-dots i.ok{background:var(--ok);border-color:var(--ok)}.q-dots i.no{background:var(--bad);border-color:var(--bad)}
+.q-result{text-align:center;padding:16px 0;display:none}
+.q-result.on{display:block;animation:fade .4s}
+.q-ring{--p:0;width:130px;height:130px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) calc(var(--p)*1%),var(--surface-2) 0)}
+.q-ring span{width:104px;height:104px;border-radius:50%;background:var(--bg-2);display:grid;place-items:center;font:750 1.8rem var(--f-display)}
+
+/* flip cards */
+.flip-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.flip{perspective:1000px;height:170px;cursor:pointer;outline:none}
+.flip .fi{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.flip.on .fi{transform:rotateY(180deg)}
+.flip .ff,.flip .fbk{position:absolute;inset:0;border-radius:16px;padding:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center;border:1px solid var(--line)}
+.flip .ff{background:linear-gradient(145deg,rgba(var(--accent-rgb),.18),var(--surface));text-align:center;align-items:center}
+.flip .ff b{font:700 1.12rem var(--f-display)}
+.flip .ff small{margin-top:8px;color:var(--muted);font-size:.75rem}
+.flip .fbk{transform:rotateY(180deg);background:var(--bg-2);font-size:.9rem;color:var(--text-2);line-height:1.5;overflow:auto}
+.flip:focus-visible .fi{outline:2px solid var(--accent);border-radius:16px}
+
+/* match */
+.match-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:560px){.match-cols{grid-template-columns:1fr}}
+.match-cols .mc{display:grid;gap:9px;align-content:start}
+.m-item{padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.93rem;text-align:left;cursor:pointer;transition:.18s;line-height:1.4}
+.m-item:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6)}
+.m-item.sel{border-color:var(--accent);background:rgba(var(--accent-rgb),.16);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.18)}
+.m-item.done{border-color:var(--ok);background:rgba(61,220,151,.1);opacity:.75;cursor:default}
+.m-item.shake{animation:shake .4s;border-color:var(--bad)}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* true/false */
+.tf-item{display:flex;gap:14px;align-items:center;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);margin:9px 0;flex-wrap:wrap}
+.tf-item .tf-s{flex:1;min-width:220px}
+.tf-item .tf-b{display:flex;gap:6px}
+.tf-item.ok{border-color:var(--ok)}.tf-item.no{border-color:var(--bad)}
+.tf-item .tf-e{flex-basis:100%;font-size:.88rem;color:var(--text-2);display:none}
+.tf-item.ok .tf-e,.tf-item.no .tf-e{display:block}
+
+/* order */
+.ord-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ord-list li{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);cursor:grab;user-select:none;transition:border-color .2s,background .2s}
+.ord-list li.drag{opacity:.4}
+.ord-list li.ok{border-color:var(--ok);background:rgba(61,220,151,.08)}
+.ord-list li.no{border-color:var(--bad)}
+.ord-list .grip{color:var(--muted);font-size:1.1rem;letter-spacing:-2px}
+.ord-list .t{flex:1;font-size:.94rem}
+.ord-list .mv{display:flex;gap:4px}
+.ord-list .mv button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);cursor:pointer}
+
+/* kbd trainer */
+.kt-q{font:650 1.2rem var(--f-display);margin:4px 0 14px}
+.kt-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kt-opts button{padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;font:600 .95rem var(--f-mono);transition:.18s}
+.kt-opts button:hover:not(:disabled){border-color:var(--accent)}
+.kt-opts button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.kt-opts button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.kt-stats{display:flex;gap:16px;font-size:.88rem;color:var(--text-2);margin-top:14px;flex-wrap:wrap}
+.kt-stats b{color:var(--text)}
+
+/* hotspot map */
+.hs-wrap{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--bg-2)}
+.hs-wrap svg{display:block;width:100%;height:auto}
+.hs-dot{position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:var(--accent);color:#0B0D14;font:800 .75rem var(--f-display);cursor:pointer;display:grid;place-items:center;box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6);animation:pulse 2.2s infinite;padding:0}
+.hs-dot.on{background:#fff;animation:none;box-shadow:0 0 0 6px rgba(var(--accent-rgb),.35)}
+.hs-dot.seen{background:var(--ok)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6)}70%{box-shadow:0 0 0 14px rgba(var(--accent-rgb),0)}100%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),0)}}
+.hs-info{margin-top:14px;padding:16px 18px;border-radius:14px;background:var(--surface);border:1px solid var(--line);min-height:76px}
+.hs-info b{font:700 1.05rem var(--f-display);color:var(--accent)}
+.hs-info p{margin:4px 0 0;color:var(--text-2);font-size:.94rem}
+
+/* steps (practical) */
+.steps{list-style:none;margin:20px 0;padding:0;counter-reset:s;position:relative}
+.steps>li{counter-increment:s;position:relative;padding:0 0 22px 62px}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--line-2);font:750 1rem var(--f-display);color:var(--text-2);transition:.25s;z-index:1}
+.steps>li::after{content:"";position:absolute;left:20px;top:46px;bottom:4px;width:2px;background:var(--line)}
+.steps>li:last-child::after{display:none}
+.steps>li.done::before{content:"✓";background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.steps>li.done::after{background:var(--ok)}
+.steps .st-card{padding:16px 18px;border-radius:16px;background:var(--surface);border:1px solid var(--line);transition:.25s}
+.steps>li.done .st-card{border-color:rgba(61,220,151,.4)}
+.steps .st-title{font:700 1.05rem var(--f-display);margin:0 0 6px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.steps .st-check{flex:none;font:600 .78rem var(--f-body);padding:6px 10px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text-2);cursor:pointer;white-space:nowrap}
+.steps>li.done .st-check{background:rgba(61,220,151,.15);color:var(--ok);border-color:rgba(61,220,151,.4)}
+.steps .st-card p{margin:.4em 0;color:var(--text-2)}
+
+/* checklist */
+.checklist{list-style:none;padding:0;margin:16px 0;display:grid;gap:8px}
+.checklist li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);cursor:pointer;transition:.2s}
+.checklist li .box{flex:none;width:22px;height:22px;margin-top:2px;border-radius:7px;border:2px solid var(--line-2);display:grid;place-items:center;font-size:.75rem;color:transparent;transition:.2s}
+.checklist li.on{border-color:rgba(61,220,151,.4)}
+.checklist li.on .box{background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.checklist li .pts{margin-left:auto;font:600 .8rem var(--f-mono);color:var(--muted);white-space:nowrap}
+.cl-sum{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:.92rem;color:var(--text-2)}
+.cl-sum .bar{flex:1;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.cl-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+
+/* variant picker */
+.vp-in{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.vp-in input{width:120px;padding:11px 14px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:600 1rem var(--f-body)}
+.vp-out{margin-top:14px;padding:18px;border-radius:16px;background:linear-gradient(135deg,rgba(var(--accent-rgb),.2),var(--surface));border:1px solid rgba(var(--accent-rgb),.4);display:none}
+.vp-out.on{display:block;animation:fade .35s}
+.vp-out .vn{font:700 .78rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.vp-out .vt{font:700 1.35rem var(--f-display);margin-top:4px}
+.vp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:14px}
+.vp-grid div{padding:9px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:.86rem;color:var(--text-2)}
+.vp-grid div.hl{border-color:var(--accent);color:var(--text);background:rgba(var(--accent-rgb),.12)}
+.vp-grid div b{color:var(--accent);margin-right:6px}
+
+/* timer */
+.timer{display:inline-flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timer .tv{font:700 1.4rem var(--f-mono);min-width:5ch}
+
+/* notes */
+.notes-box textarea{width:100%;min-height:150px;padding:14px 16px;border-radius:14px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;resize:vertical}
+.notes-box .saved{font-size:.8rem;color:var(--muted);margin-top:6px}
+
+/* summary / key takeaways */
+.takeaways{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.takeaways div{padding:16px;border-radius:14px;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);font-size:.94rem;color:var(--text-2)}
+.takeaways div b{display:block;color:var(--text);font-family:var(--f-display);margin-bottom:4px}
+
+/* do / dont */
+.dodont{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:20px 0}
+.dodont>div{padding:18px;border-radius:16px;border:1px solid var(--line);background:var(--surface)}
+.dodont .do{border-top:3px solid var(--ok)}.dodont .dont{border-top:3px solid var(--bad)}
+.dodont h4{margin:0 0 8px}.dodont .do h4{color:var(--ok)}.dodont .dont h4{color:var(--bad)}
+.dodont ul{margin:0;padding-left:1.1em;color:var(--text-2);font-size:.94rem}
+
+/* timeline */
+.timeline{position:relative;margin:22px 0;padding-left:28px}
+.timeline::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--accent),var(--accent-2))}
+.timeline .tl{position:relative;margin-bottom:18px;padding:14px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timeline .tl::before{content:"";position:absolute;left:-26px;top:18px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--accent)}
+.timeline .tl .yr{font:700 .82rem var(--f-mono);color:var(--accent)}
+.timeline .tl h4{margin:2px 0 4px}
+.timeline .tl p{margin:0;color:var(--text-2);font-size:.93rem}
+
+/* demo playground */
+.demo{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:760px){.demo{grid-template-columns:1fr}}
+.demo .stage{border-radius:16px;border:1px solid var(--line);background:var(--bg-2);min-height:240px;display:grid;place-items:center;overflow:hidden;position:relative}
+.demo .controls{display:grid;gap:14px}
+.ctrl label{display:flex;justify-content:space-between;font-size:.86rem;color:var(--text-2);margin-bottom:5px}
+.ctrl label output{font:600 .84rem var(--f-mono);color:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+select,.inp{padding:9px 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.92rem}
+input[type=color]{width:44px;height:36px;border:1px solid var(--line-2);border-radius:10px;background:none;padding:2px;cursor:pointer}
+.seg{display:inline-flex;padding:4px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);flex-wrap:wrap;gap:2px}
+.seg button{padding:7px 12px;border-radius:9px;border:0;background:transparent;color:var(--text-2);font:600 .85rem var(--f-body);cursor:pointer}
+.seg button.on{background:var(--bg-2);color:var(--text);box-shadow:0 1px 6px rgba(0,0,0,.2)}
+
+/* result panel */
+.final{margin-top:60px;padding:clamp(22px,3vw,34px);border-radius:26px;border:1px solid rgba(var(--accent-rgb),.4);background:linear-gradient(140deg,rgba(var(--accent-rgb),.18),var(--surface) 60%)}
+.final h2{margin-bottom:6px}
+.final .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.final .stat{padding:16px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.final .stat b{display:block;font:750 1.7rem var(--f-display)}
+.final .stat span{font-size:.84rem;color:var(--muted)}
+.pager{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:26px}
+.pager a{display:block;min-width:0;overflow-wrap:anywhere;padding:18px 20px;border-radius:18px;background:var(--surface);border:1px solid var(--line);text-decoration:none;color:var(--text);transition:.2s}
+.pager a:hover{border-color:var(--accent);transform:translateY(-2px)}
+.pager a small{display:block;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
+.pager a b{font-family:var(--f-display);font-weight:650}
+.pager a.next{text-align:right}
+.pager .ph{visibility:hidden}
+@media (max-width:480px){.pager{grid-template-columns:minmax(0,1fr)}.pager .ph{display:none}.pager a.next{text-align:left}}
+.checklist li{flex-wrap:wrap;min-width:0;overflow-wrap:anywhere}.checklist li>*{min-width:0}.checklist li .pts{min-width:0}.checklist li code{white-space:normal}.checklist li>.ct{flex:1 1 0;min-width:0}
+.pager a b{overflow-wrap:anywhere}
+footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0 10px}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;padding:12px 18px;border-radius:14px;background:var(--bg-2);border:1px solid var(--line-2);box-shadow:var(--shadow);z-index:100;transition:.35s;font-size:.92rem}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.to-top{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:.3s}
+.to-top.show{opacity:1;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media print{.topbar,.toc,.to-top,.widget .btn,.pager{display:none!important}.layout{display:block}body{background:#fff;color:#000}}
+@media (max-width:600px){.menu,kbd{white-space:normal}}
+.demo .controls,.demo .stage{min-width:0}code{overflow-wrap:anywhere}
+
+/* ===== Sinov ishlari (Predict–Observe–Explain) ===== */
+.trials{display:grid;gap:16px}
+.tr-card{border-radius:20px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .25s}
+.tr-card.done{border-color:rgba(61,220,151,.45)}
+.tr-head{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;background:var(--surface-2)}
+.tr-no{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font:750 .95rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2))}
+.tr-card.done .tr-no{background:var(--ok)}
+.tr-ttl{flex:1;min-width:0;font:700 1.03rem/1.35 var(--f-display)}
+.tr-ttl small{display:block;font:600 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.tr-tog{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--surface);color:var(--accent);font-weight:700;transition:transform .25s}
+.tr-card.open .tr-tog{transform:rotate(45deg)}
+.tr-body{display:none;padding:6px 18px 18px}
+.tr-card.open .tr-body{display:block;animation:fade .3s}
+.tr-part{margin-top:14px}
+.tr-lab{display:inline-flex;align-items:center;gap:6px;font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:6px}
+.tr-lab.t1{color:var(--accent)}.tr-lab.t2{color:var(--info)}.tr-lab.t3{color:var(--warn)}.tr-lab.t4{color:var(--ok)}.tr-lab.t5{color:var(--text-2)}
+.tr-part p{margin:.35em 0;color:var(--text-2)}
+.tr-part ol,.tr-part ul{margin:.3em 0;padding-left:1.25em;color:var(--text-2)}
+.tr-part li{margin:.25em 0}
+.tr-pred{display:grid;gap:8px}
+.tr-pred button{text-align:left;padding:10px 13px;border-radius:12px;border:1px solid var(--line);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;cursor:pointer;line-height:1.4}
+.tr-pred button:hover:not(:disabled){border-color:var(--accent)}
+.tr-pred button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.tr-pred button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.tr-reveal{display:none;margin-top:14px;padding:16px 18px;border-radius:16px;background:linear-gradient(140deg,rgba(61,220,151,.10),var(--surface));border:1px solid rgba(61,220,151,.3)}
+.tr-card.shown .tr-reveal{display:block;animation:fade .35s}
+.tr-reveal .tr-part:first-child{margin-top:0}
+.tr-note textarea{width:100%;min-height:74px;padding:10px 12px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;resize:vertical}
+.tr-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
+.tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+
+/* telefon (375px) uchun himoya — vidjet ichidagi flex/grid bolalari toshmasin */
+.sec-head>div{min-width:0}.sec .card div,.sec .card label{min-width:0}.sec .card select,.sec .card input,.sec .card textarea{min-width:0;max-width:100%}.hook{overflow-wrap:anywhere}
+/* 390px: uzun variant/identifikatorlar katakni kengaytirmasin (tarjima-4 QA) */
+.ord-list{grid-template-columns:minmax(0,1fr)}
+.ord-list li>*{min-width:0}.ord-list li .t{min-width:0;overflow-wrap:anywhere}
+.q-opts{grid-template-columns:minmax(0,1fr)}
+.q-opt{min-width:0;overflow-wrap:anywhere}
+
+:root{--code-bg:#0B1020;--code-line:#1B2440}
+/* --- statik kod bloklari --- */
+pre.code,pre.pe-static{margin:14px 0;padding:14px 16px;border-radius:14px;background:var(--code-bg);border:1px solid var(--code-line);color:#E6EAFF;font:14px/1.6 var(--f-mono);overflow:auto;white-space:pre;tab-size:4}
+pre.code .cap,.code-cap{display:block;font:600 11px/1 var(--f-mono);color:#7A84A8;text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px}
+.tc{color:#6B7699;font-style:italic}.ts{color:#FDE68A}.tk{color:#C4B5FD;font-weight:600}.tb{color:#5EEAD4}.tn{color:#FDBA74}
+/* terminal ko'rinishidagi natija */
+.term{margin:12px 0;border-radius:14px;overflow:hidden;border:1px solid var(--code-line);background:#05080F}
+.term .tbar{display:flex;gap:6px;align-items:center;padding:8px 12px;background:#0E1426;font:600 12px var(--f-mono);color:#7A84A8}
+.term .tbar i{width:10px;height:10px;border-radius:50%;background:#FF5F57}.term .tbar i:nth-child(2){background:#FEBC2E}.term .tbar i:nth-child(3){background:#28C840}
+.term .tbar span{margin-left:8px}
+.term pre{margin:0;padding:12px 16px;color:#CFFFE3;font:14px/1.55 var(--f-mono);white-space:pre-wrap}
+
+/* --- Python vidjeti --- */
+.pyw .pe-wrap{display:flex;border-radius:14px;overflow:hidden;border:1px solid var(--code-line);background:var(--code-bg);font:14px/1.55 var(--f-mono)}
+.pe-gut{flex:0 0 auto;padding:.65em .55em;text-align:right;color:#4B5577;background:#080D1C;user-select:none;overflow:hidden;min-width:2.6em}
+.pe-gut span{display:block;line-height:1.55}
+.pe-box{position:relative;flex:1;min-width:0}
+.pe-hl,.pe-ta{position:absolute;inset:0;margin:0;padding:.65em .9em;font:inherit;line-height:1.55;white-space:pre;overflow:auto;tab-size:4;border:0;letter-spacing:0;word-spacing:0}
+.pe-hl{color:#E6EAFF;pointer-events:none}
+.pe-ta{background:transparent;color:transparent;caret-color:var(--accent);resize:none;outline:none;-webkit-text-fill-color:transparent}
+.pe-ta::selection{background:rgba(var(--accent-rgb),.25);-webkit-text-fill-color:#fff}
+.pe-wrap:focus-within{border-color:rgba(var(--accent-rgb),.55);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.12)}
+.pe-stdin{margin-top:10px}
+.pe-stdin label{display:block;font-size:.85rem;color:var(--text-2);margin-bottom:4px}
+.pe-stdin label small{color:var(--muted)}
+.pe-stdin textarea{width:100%;box-sizing:border-box;border-radius:10px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font:14px/1.5 var(--f-mono);padding:8px 10px;resize:vertical}
+.pe-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 10px}
+.pe-bar .btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent));color:var(--bg);border-color:transparent;font-weight:700}
+.py-holat{font-size:.85rem;color:var(--muted);font-family:var(--f-mono)}
+.pe-out{margin:0;min-height:2.6em;max-height:340px;overflow:auto;padding:10px 14px;border-radius:12px;background:#05080F;border:1px solid var(--code-line);color:#CFFFE3;font:14px/1.55 var(--f-mono);white-space:pre-wrap;word-break:break-word}
+.pe-out .pe-err{color:#FF8FA3}.pe-out .pe-in{color:#FACC15}.pe-ph{color:#4B5577;font-style:italic}
+.pe-hint{margin-top:10px;padding:10px 14px;border-radius:12px;background:rgba(250,204,21,.08);border:1px solid rgba(250,204,21,.35);font-size:.94rem}
+.pe-hint .pe-q{color:var(--warn);font-weight:600}
+.pe-gui{margin-top:12px}
+.pe-turtle{display:block;margin:12px auto 0;max-width:100%;border-radius:12px;border:1px solid var(--line-2);background:#fff}
+.pe-tests{margin-top:10px}
+.pe-tsum{padding:10px 14px;border-radius:12px;font-weight:600;margin-bottom:8px}
+.pe-tsum.ok{background:rgba(var(--accent-rgb),.10);border:1px solid rgba(var(--accent-rgb),.45);color:var(--ok)}
+.pe-tsum.no{background:rgba(255,92,122,.08);border:1px solid rgba(255,92,122,.4);color:var(--bad)}
+details.pe-t{border:1px solid var(--line);border-radius:10px;margin:6px 0;background:var(--surface)}
+details.pe-t summary{cursor:pointer;padding:8px 12px;font-weight:600}
+details.pe-t.ok summary{color:var(--ok)}details.pe-t.no summary{color:var(--bad)}
+details.pe-t div{padding:0 12px 10px;display:grid;gap:4px}
+details.pe-t code{display:block;white-space:pre-wrap;padding:6px 10px;color:var(--text)}
+/* qadamma-qadam */
+.pe-iz{margin-top:14px;border:1px solid var(--line-2);border-radius:14px;padding:12px;background:var(--surface)}
+.iz-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.iz-n{font:600 .85rem var(--f-mono);color:var(--accent)}
+.iz-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px}
+@media (max-width:760px){.iz-grid{grid-template-columns:1fr}}
+.iz-kod{max-height:320px;overflow:auto;border-radius:10px;background:var(--code-bg);padding:8px 0;font:13.5px/1.6 var(--f-mono);color:#E6EAFF}
+.iz-l{display:flex;gap:10px;padding:0 10px;border-left:3px solid transparent;white-space:pre}
+.iz-l code{background:none;padding:0;color:inherit;font:inherit}
+.iz-l.on{background:rgba(var(--accent-rgb),.14);border-left-color:var(--accent)}
+.iz-l.on .iz-no:before{content:"➜ ";color:var(--accent)}
+.iz-no{color:#4B5577;min-width:2.4em;text-align:right;user-select:none}
+.iz-stek{font-size:.85rem;color:var(--text-2);margin-bottom:6px}
+.iz-var{width:100%;border-collapse:collapse;font:13px var(--f-mono)}
+.iz-var th,.iz-var td{border:1px solid var(--line);padding:5px 8px;text-align:left}
+.iz-var th{background:var(--surface-2);font-family:var(--f-body);font-size:.8rem}
+.iz-var tr.yangi td{background:rgba(250,204,21,.14);transition:background .3s}
+.iz-var tr.glob td{background:var(--surface-2);color:var(--muted);font-size:.75rem}
+.iz-lab{margin:8px 0 4px;font-size:.8rem;color:var(--muted)}
+.iz-out{margin:0;padding:8px 10px;border-radius:8px;background:#05080F;color:#CFFFE3;font:13px/1.5 var(--f-mono);min-height:2em;max-height:140px;overflow:auto;white-space:pre-wrap}
+.iz-nav{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.iz-nav input[type=range]{flex:1;min-width:120px;accent-color:var(--accent)}
+/* tkinter oynasi */
+.tk-oyna{display:inline-block;max-width:100%;border-radius:10px;overflow:hidden;border:1px solid #9aa3b5;box-shadow:0 10px 30px rgba(0,0,0,.35);background:#f0f0f0;color:#111;font:14px "Segoe UI",system-ui,sans-serif;margin:0 12px 12px 0;vertical-align:top}
+.tk-sarl{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:6px 10px;background:#fff;border-bottom:1px solid #d5d8de;font-size:12.5px}
+.tk-b{display:flex;gap:12px}.tk-b i{display:block;width:10px;height:10px;border-radius:2px;border:1.5px solid #666}.tk-b i:last-child{border-color:#c33}
+.tk-ich{padding:10px;min-width:220px;min-height:60px;box-sizing:border-box;position:relative}
+.tk-ich.tk-grid,.tk-frame.tk-grid{display:grid;align-items:center;justify-items:start}
+.tkw{box-sizing:border-box;font:inherit;color:inherit}
+.tk-label{padding:2px 4px}
+.tk-btn{padding:5px 14px;border:1px solid #adadad;border-radius:3px;background:#e1e1e1;color:#111;cursor:pointer}
+.tk-btn:hover{background:#e5f1fb;border-color:#0078d7}.tk-btn:active{background:#cce4f7}
+.tk-entry,.tk-text,.tk-list,.tk-check input{font:inherit}
+.tk-entry{padding:4px 6px;border:1px solid #7a7a7a;background:#fff;color:#111;border-radius:2px}
+.tk-text{border:1px solid #7a7a7a;background:#fff;color:#111;padding:4px;min-width:30ch}
+.tk-list{border:1px solid #7a7a7a;background:#fff;color:#111;min-width:16ch}
+.tk-frame{display:block;padding:2px}
+.tk-lframe{border:1px solid #c6c6c6;border-radius:4px;padding:14px 8px 8px;position:relative;margin-top:8px}
+.tk-lframe:before{content:attr(data-t);position:absolute;top:-9px;left:8px;background:#f0f0f0;padding:0 4px;font-size:12px}
+.tk-check{display:inline-flex;align-items:center;gap:2px;cursor:pointer}
+.tk-canvas{border:1px solid #bbb;background:#fff}
+/* Z-avlod elementlari */
+.hook{position:relative;margin:4px 0 22px;padding:18px 20px 18px 64px;border-radius:18px;background:linear-gradient(135deg,rgba(var(--accent-rgb),.10),rgba(167,139,250,.12));border:1px solid rgba(var(--accent-rgb),.28)}
+.hook:before{content:"";display:inline-block;width:1em;height:1em;vertical-align:-.15em;background-color:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M13 2 4 14h7l-1 8 9-12h-7z%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M13 2 4 14h7l-1 8 9-12h-7z%22/%3E%3C/svg%3E") center/contain no-repeat;position:absolute;left:18px;top:16px;font-size:28px}
+.hook b.q{display:block;font-family:var(--f-display);font-size:1.08rem;margin-bottom:4px}
+.hook p{margin:.2em 0 0}
+.minut{margin:22px 0;padding:18px 20px;border-radius:18px;border:1px dashed rgba(var(--accent-rgb),.5);background:rgba(var(--accent-rgb),.05)}
+.minut h4{margin:0 0 8px;font-family:var(--f-mono);color:var(--accent);font-size:.95rem;letter-spacing:.04em}
+.minut ol{margin:0;padding-left:1.3em}.minut li{margin:4px 0}
+.hayot{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:16px 0}
+.hayot>div{padding:14px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.hayot>div b{display:block;margin-bottom:4px}
+.hayot>div .e{font-size:1.6rem;line-height:1;display:block;margin-bottom:6px}
+.pyto{display:flex;gap:12px;align-items:flex-start;margin:16px 0;padding:12px 16px;border-radius:16px;background:var(--surface-2);border:1px solid var(--line)}
+.pyto:before{content:"";display:inline-block;width:1em;height:1em;vertical-align:-.15em;background-color:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M14.25.18l.9.2.73.26.59.3.45.32.34.34.25.34.16.33.1.3.04.26.02.2-.01.13V8.5l-.05.63-.13.55-.21.46-.26.38-.3.31-.33.25-.35.19-.35.14-.33.1-.3.07-.26.04-.21.02H8.77l-.69.05-.59.14-.5.22-.41.27-.33.32-.27.35-.2.36-.15.37-.1.35-.07.32-.04.27-.02.21v3.06H3.17l-.21-.03-.28-.07-.32-.12-.35-.18-.36-.26-.36-.36-.35-.46-.32-.59-.28-.73-.21-.88-.14-1.05-.05-1.23.06-1.22.16-1.04.24-.87.32-.71.36-.57.4-.44.42-.33.42-.24.4-.16.36-.1.32-.05.24-.01h.16l.06.01h8.16v-.83H6.18l-.01-2.75-.02-.37.05-.34.11-.31.17-.28.25-.26.31-.23.38-.2.44-.18.51-.15.58-.12.64-.1.71-.06.77-.04.84-.02 1.27.05zm-6.3 1.98l-.23.33-.08.41.08.41.23.34.33.22.41.09.41-.09.33-.22.23-.34.08-.41-.08-.41-.23-.33-.33-.22-.41-.09-.41.09zm13.09 3.95l.28.06.32.12.35.18.36.27.36.35.35.47.32.59.28.73.21.88.14 1.04.05 1.23-.06 1.23-.16 1.04-.24.86-.32.71-.36.57-.4.45-.42.33-.42.24-.4.16-.36.09-.32.05-.24.02-.16-.01h-8.22v.82h5.84l.01 2.76.02.36-.05.34-.11.31-.17.29-.25.25-.31.24-.38.2-.44.17-.51.15-.58.13-.64.09-.71.07-.77.04-.84.01-1.27-.04-1.07-.14-.9-.2-.73-.25-.59-.3-.45-.33-.34-.34-.25-.34-.16-.33-.1-.3-.04-.25-.02-.2.01-.13v-5.34l.05-.64.13-.54.21-.46.26-.38.3-.32.33-.24.35-.2.35-.14.33-.1.3-.06.26-.04.21-.02.13-.01h5.84l.69-.05.59-.14.5-.21.41-.28.33-.32.27-.35.2-.36.15-.36.1-.35.07-.32.04-.28.02-.21V6.07h2.09l.14.01zm-6.47 14.25l-.23.33-.08.41.08.41.23.33.33.23.41.08.41-.08.33-.23.23-.33.08-.41-.08-.41-.23-.33-.33-.23-.41-.08-.41.08z%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M14.25.18l.9.2.73.26.59.3.45.32.34.34.25.34.16.33.1.3.04.26.02.2-.01.13V8.5l-.05.63-.13.55-.21.46-.26.38-.3.31-.33.25-.35.19-.35.14-.33.1-.3.07-.26.04-.21.02H8.77l-.69.05-.59.14-.5.22-.41.27-.33.32-.27.35-.2.36-.15.37-.1.35-.07.32-.04.27-.02.21v3.06H3.17l-.21-.03-.28-.07-.32-.12-.35-.18-.36-.26-.36-.36-.35-.46-.32-.59-.28-.73-.21-.88-.14-1.05-.05-1.23.06-1.22.16-1.04.24-.87.32-.71.36-.57.4-.44.42-.33.42-.24.4-.16.36-.1.32-.05.24-.01h.16l.06.01h8.16v-.83H6.18l-.01-2.75-.02-.37.05-.34.11-.31.17-.28.25-.26.31-.23.38-.2.44-.18.51-.15.58-.12.64-.1.71-.06.77-.04.84-.02 1.27.05zm-6.3 1.98l-.23.33-.08.41.08.41.23.34.33.22.41.09.41-.09.33-.22.23-.34.08-.41-.08-.41-.23-.33-.33-.22-.41-.09-.41.09zm13.09 3.95l.28.06.32.12.35.18.36.27.36.35.35.47.32.59.28.73.21.88.14 1.04.05 1.23-.06 1.23-.16 1.04-.24.86-.32.71-.36.57-.4.45-.42.33-.42.24-.4.16-.36.09-.32.05-.24.02-.16-.01h-8.22v.82h5.84l.01 2.76.02.36-.05.34-.11.31-.17.29-.25.25-.31.24-.38.2-.44.17-.51.15-.58.13-.64.09-.71.07-.77.04-.84.01-1.27-.04-1.07-.14-.9-.2-.73-.25-.59-.3-.45-.33-.34-.34-.25-.34-.16-.33-.1-.3-.04-.25-.02-.2.01-.13v-5.34l.05-.64.13-.54.21-.46.26-.38.3-.32.33-.24.35-.2.35-.14.33-.1.3-.06.26-.04.21-.02.13-.01h5.84l.69-.05.59-.14.5-.21.41-.28.33-.32.27-.35.2-.36.15-.36.1-.35.07-.32.04-.28.02-.21V6.07h2.09l.14.01zm-6.47 14.25l-.23.33-.08.41.08.41.23.33.33.23.41.08.41-.08.33-.23.23-.33.08-.41-.08-.41-.23-.33-.33-.23-.41-.08-.41.08z%22/%3E%3C/svg%3E") center/contain no-repeat;font-size:26px;line-height:1}
+.pyto p{margin:0}
+.xp{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:rgba(250,204,21,.12);border:1px solid rgba(250,204,21,.4);color:var(--warn);font:700 .8rem var(--f-mono)}
+.boss{margin:26px 0;padding:20px 22px;border-radius:20px;background:linear-gradient(135deg,rgba(255,92,122,.12),rgba(167,139,250,.14));border:1px solid rgba(255,92,122,.35)}
+.boss h3{margin-top:0}
+.boss h3:before{content:"";display:inline-block;width:1em;height:1em;vertical-align:-.15em;background-color:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3 19h18M4 16 3 7l5 4 4-6 4 6 5-4-1 9z%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3 19h18M4 16 3 7l5 4 4-6 4 6 5-4-1 9z%22/%3E%3C/svg%3E") center/contain no-repeat;margin-right:.35em;}
+.xarita{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.xarita a,.xarita div{display:block;padding:12px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);text-decoration:none;color:var(--text)}
+.xarita small{display:block;color:var(--muted);font-family:var(--f-mono);font-size:.75rem}
+@media (max-width:600px){.pe-out{font-size:13px}.pyw .pe-wrap{font-size:13px}.hook{padding-left:54px}}
+
+/* --- SQL va veb vidjetlari --- */
+.sql-out{margin-top:4px}.sql-nat{margin:0}.sql-nat table{font:13.5px var(--f-mono)}.sql-nat td,.sql-nat th{padding:6px 10px}
+.sql-n{display:block;color:var(--muted);font-size:.8rem;margin-top:4px}.nul{color:var(--muted)}
+.sql-jad{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.9rem}
+.web-tab{display:flex;gap:6px;margin-bottom:8px}
+.web-natija{display:block;width:100%;border:1px solid var(--line-2);border-radius:12px;background:#fff}
+.web-t{padding:6px 12px;border-radius:10px;margin:4px 0;font-size:.92rem}.web-t.ok{color:var(--ok);background:rgba(var(--accent-rgb),.06)}.web-t.no{color:var(--bad);background:rgba(255,92,122,.06)}
+/* 390px: uzun so'z/identifikatorlar chiqib ketmasin (tarjima-4 QA) */
+.minut li{overflow-wrap:anywhere}
+
+/* --- Moslashuvchanlik himoyasi (telefon 360px dan katta monitorgacha) --- */
+img,video,canvas,iframe{max-width:100%}
+img,video{height:auto}
+.sec{min-width:0;overflow-wrap:break-word}
+.sec .widget,.sec .card,.sec figure,.sec .tabs,.sec .grid>*{min-width:0;max-width:100%}
+.sec .widget,.sec figure{overflow-x:auto}
+.sec button,.sec .btn{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.sec code,.sec kbd,.sec .menu{overflow-wrap:anywhere}
+.sec table{max-width:100%}
+.sec svg{max-width:100%}
+@media (max-width:820px){.sec [style*="width:"]{max-width:100%}.sec pre{max-width:100%}}
+@media (max-width:480px){.steps .st-check{flex:0 1 auto;white-space:normal;text-align:center}.steps>li{flex-wrap:wrap}.sec select{max-width:100%;min-width:0}}
+
+/* «Kreativ agentlik — bloklardan sayt yig‘ish studiyasi» mavzusi */
+:root{--accent:#7C9CFF;--accent-2:#FB923C;--accent-rgb:124,156,255;--bg:#0E1018;--bg-2:#151826;--text:#EEF0FA;--text-2:#B2B8D2;--muted:#7A80A0;--code-bg:#0B1020;--code-line:#1B2440;--surface:rgba(255,255,255,.05);--surface-2:rgba(255,255,255,.085);--line:rgba(255,255,255,.12);--line-2:rgba(255,255,255,.22);
+  --ok:#34D399;--bad:#FB7185;--warn:#FBBF24;--info:#60A5FA;
+  --f-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;--f-body:"Inter","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;--f-mono:"JetBrains Mono",Consolas,Menlo,monospace}
+[data-theme="light"]{--accent:#3858E9;--accent-2:#EA580C;--accent-rgb:56,88,233;--bg:#FBF9F4;--bg-2:#F1EDE3;--text:#141A2E;--text-2:#424A66;--muted:#767C94;--code-bg:#0F172A;--code-line:#1B2440;--surface:#FFFFFF;--surface-2:rgba(0,0,0,.035);--line:rgba(20,30,60,.12);--line-2:rgba(20,30,60,.22);
+  --ok:#059669;--bad:#DC2626;--warn:#B45309;--info:#2563EB}
+body{background-image:radial-gradient(900px 420px at 92% -10%,rgba(56,88,233,.13),transparent 60%),radial-gradient(760px 380px at -8% 25%,rgba(234,88,12,.09),transparent 60%);background-attachment:fixed}
+.brand .logo{background:linear-gradient(135deg,var(--accent),var(--accent-2))!important;color:var(--bg)!important;font-weight:800}
+.hero h1{font-size:clamp(1.6rem,3.4vw,2.6rem)!important;line-height:1.15}
+.hero h1.uzun{font-size:clamp(1.35rem,2.6vw,2.05rem)!important}
+code{color:var(--accent)}
+.pyto:before{content:""!important;display:inline-block;width:1.6em;height:1.6em;background:center/contain no-repeat url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237C9CFF' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M4 5h16v14H4zM4 9h16M8 13h4M8 16h7M15 12.5h2v4h-2z'/></svg>")}
+[data-theme="light"] .pyto:before{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233858E9' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M4 5h16v14H4zM4 9h16M8 13h4M8 16h7M15 12.5h2v4h-2z'/></svg>")}
+.pe-bar .btn.primary{color:#fff}
+[data-theme="dark"] .pe-bar .btn.primary{color:var(--bg)}
+
+
+</style>
+<link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/cms-tizimlari/1_Maruza_darslari/04_Veb_hosting_va_bulutli_platformalar.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/cms-tizimlari/en/1_Maruza_darslari/04_Veb_hosting_va_bulutli_platformalar.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/cms-tizimlari/ru/1_Maruza_darslari/04_Veb_hosting_va_bulutli_platformalar.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/cms-tizimlari/zh/1_Maruza_darslari/04_Veb_hosting_va_bulutli_platformalar.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/cms-tizimlari/1_Maruza_darslari/04_Veb_hosting_va_bulutli_platformalar.html">
+</head>
+<body data-prog="cms">
+<script type="application/json" id="lesson-meta">{"id": "M04", "kind": "maruza", "num": 4, "prog": "cms", "title": "网络托管和云平台", "lead": "你的网站在你的电脑上运行得很好.现在整个乌兹别克斯坦都需要看到它： <b>域名</b> （地址） <b>DNS</b> （将地址转换为IP的电话簿） 和 <b>服务器</b> 在这门课程中，你将逐步掌握DNS查询，自动设置域名区块，在\"隔壁噪音模拟器\"上测试共享，VPS和专用托管服务，并了解WordPress在AWS，Azure和谷歌云上的部署架构.", "duration": "2 个学时（80 分钟）", "goals": ["您可以解释域名结构 （子域，二级TLD） 和注册流程", "您可以逐步指明DNS查询通过哪些服务器 ，以及TTL切割如何工作", "您可以识别A，AAAA，CNAME，MX，TXT和NS记录并为网站设置正确的DNS区域", "在资源，隔离，成本和管理责任方面可以比较共享，VPS，专用和云托管", "根据项目的需求 （流量，预算，能力） 可以选择合适的托管类型", "您可以解释在AWS，Azure和谷歌云上部署WordPress的基础服务和架构"], "plan": ["域名，DNS，网站托管类型 （共享，VPS，专用）", "基于云的CMS解决方案 （在AWS，Azure和谷歌云上部署 CMS）"], "file": "04_Veb_hosting_va_bulutli_platformalar.html"}</script>
+<header class="topbar">
+  <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+  <a class="brand" href="../index.html"><span class="logo">▦</span><span>CMS 系统</span></a>
+  <span class="crumb">/ 讲座课程 / 第4讲</span>
+  <div class="actions">
+    <a class="icon-btn" href="../index.html" aria-label="首页" title="首页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="切换颜色主题" title="深色 / 浅色模式"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+  <div class="read-progress"></div>
+</header>
+<div class="scrim"></div>
+<div class="layout">
+<aside class="toc" aria-label="目录">
+  <div class="toc-title">目录</div>
+  <nav id="tocList"></nav>
+  <div class="toc-progress">掌握程度：<span id="tocPct"></span><div class="bar"><i id="tocBar"></i></div></div>
+</aside>
+<main>
+<header class="hero">
+  <span class="kicker">演讲课程 · 内容管理系统</span>
+  <h1>网络托管和云平台</h1>
+  <p class="lead">你的网站在你的电脑上运行得很好.现在整个乌兹别克斯坦都需要看到它： <b>域名</b> （地址） <b>DNS</b> （将地址转换为IP的电话簿） 和 <b>服务器</b> 在这门课程中，你将逐步掌握DNS查询，自动设置域名区块，在"隔壁噪音模拟器"上测试共享，VPS和专用托管服务，并了解WordPress在AWS，Azure和谷歌云上的部署架构.</p>
+  <div class="meta">
+    <span class="chip">：双册： <b>第四次报告</b></span>
+    <span class="chip">⏱ <b>2个学术小时 （80分钟）</b></span>
+    <span class="chip">：二元期权： <b>网站构建器</b> · 模拟器</span>
+    <span class="chip">地址，电话簿和住所</span>
+  </div>
+  <div class="num">04</div>
+</header>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>您可以解释域名结构 （子域，二级TLD） 和注册流程</li><li>您可以逐步指明DNS查询通过哪些服务器 ，以及TTL切割如何工作</li><li>您可以识别A，AAAA，CNAME，MX，TXT和NS记录并为网站设置正确的DNS区域</li><li>在资源，隔离，成本和管理责任方面可以比较共享，VPS，专用和云托管</li><li>根据项目的需求 （流量，预算，能力） 可以选择合适的托管类型</li><li>您可以解释在AWS，Azure和谷歌云上部署WordPress的基础服务和架构</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>域名，DNS，网站托管类型 （共享，VPS，专用）</li><li>基于云的CMS解决方案 （在AWS，Azure和谷歌云上部署 CMS）</li></ol></div></div><div class="pyto"><p>在这个课程中，IP地址 （203.0.113.x 和 198.51.100.x） 是专门为文档和教学设置的范围.它们在互联网上不属于任何人，所以请随意尝试.</p></div></section>
+<div class="hook"><b class="q">当你在浏览器中输入"du.uz"，它会从哪里找到？</b><p>电脑不仅是通过名称来相互联系， <b>IP 地址</b> （例如， <code>203.0.113.10</code>你记得的不是数字，而是名字. 就像你手机上的联系人将""的名字转换为一个号码一样，在网上也可以这样做. <b>DNS</b> 它会在十分之一秒内完成. 今天，我们将深入这个团，然后选择网站的托管主机.</p></div>
+
+<section class="sec" data-toc="关键术语" data-sub="术语表">
+  <h2>关键术语</h2>
+  <p class="lead-p">首先，请记住这个词的意思，然后点击查看.</p>
+  <div class="w-flip" data-title="10 个核心术语"><script type="application/json">
+  [
+   {"t":"域名 （域名）","d":"Saytning odam o‘qiy oladigan manzili: <code>kafedra.adu.uz</code>. O‘ngdan chapga o‘qiladi: TLD → ikkinchi daraja → subdomen."},
+   {"t":"顶级域名","d":"顶级域名： 在点后的最后一个部分 <code>.uz</code>, <code>.com</code>, <code>.org</code>. 国家域名称为ccTLD （.uz， .ru， .kz）."},
+   {"t":"Registrator","d":"这是一个注册域名的认可机构. 您不能购买一个域名，而是可以租用和续期为一段时间 （通常是几年）."},
+   {"t":"DNS (Domain Name System)","d":"域名转换为IP地址的分布式系统是互联网的电话簿."},
+   {"t":"DNS 记录","d":"Zonadagi bitta qator: turi (A, CNAME, MX…), nomi, qiymati va TTL. Masalan: <code>www CNAME kafedra.uz</code>."},
+   {"t":"TTL （时间到现场）","d":"缓存DNS响应的秒数. TTL大快，但变化传播速度慢."},
+   {"t":"Veb-hosting","d":"网站文件和数据库的存储和运行服务器上，连接到互联网24/7"},
+   {"t":"虚拟私人服务器 （VPS）","d":"Bitta jismoniy server virtualizatsiya orqali bir nechta izolyatsiyalangan «mini-server»ga bo‘linadi; har biriga kafolatlangan resurs va root huquqi beriladi."},
+   {"t":"Dedicated server","d":"一个完整的物理服务器只能租给一个客户：最大的容量和控制，但也是最昂贵和管理最复杂的."},
+   {"t":"云托管 （cloud）","d":"资源从提供商的多个服务器上按需获取，付费使用和自动扩展 （AWS，Azure，Google Cloud）."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="域名，DNS 和托管" data-sub="主题 4.1">
+  <h2>域名，DNS，网站托管类型 （共享，VPS，专用）</h2>
+  <p class="lead-p">网站上线就像建造一房子： <b>域名</b> 邮政地址 <b>DNS</b> 将地址转换为地图坐标的服务， <b>服务器</b> 房子本身 （地板和墙壁）.这三者是不同的服务，通常来自不同公司.</p>
+
+  <h3>域名结构</h3>
+  <figure class="fig">
+    <svg viewBox="0 0 660 190" role="img" aria-label="域名结构">
+      <g font-family="JetBrains Mono, monospace" font-size="26" text-anchor="middle">
+        <text x="110" y="70" fill="#EA580C">这里：</text>
+        <text x="250" y="70" fill="#7C3AED">kafedra</text>
+        <text x="320" y="70" fill="#64748B">.</text>
+        <text x="378" y="70" fill="#3858E9">adu</text>
+        <text x="425" y="70" fill="#64748B">.</text>
+        <text x="460" y="70" fill="#059669">uz</text>
+        <text x="555" y="70" fill="#64748B">/联系方式</text>
+      </g>
+      <g font-family="Inter, sans-serif" font-size="13" text-anchor="middle">
+        <path d="M60 85 h100" stroke="#EA580C" stroke-width="3"/><text x="110" y="108" fill="#EA580C">protokol</text>
+        <path d="M200 85 h100" stroke="#7C3AED" stroke-width="3"/><text x="250" y="108" fill="#7C3AED">subdomen</text>
+        <path d="M352 85 h52" stroke="#3858E9" stroke-width="3"/><text x="378" y="108" fill="#3858E9">二级域名</text>
+        <path d="M442 85 h36" stroke="#059669" stroke-width="3"/><text x="462" y="128" fill="#059669">全域名 （ccTLD）</text>
+        <path d="M515 85 h85" stroke="#64748B" stroke-width="3"/><text x="557" y="108" fill="#64748B">路径：</text>
+        <text x="330" y="170" fill="#64748B">DNS只能使用 kafedra.adu.uz部分;协议和路径是 Web 服务器的工作</text>
+      </g>
+    </svg>
+    <figcaption><b>图 4.1 这里</b> URL 中的域名部分. DNS 从右到左读取： <code>.</code> （下一个） → <code>长时间</code> → <code>名字</code> → <code>在</code></figcaption>
+  </figure>
+  <p>域名最右边部分 <b>TLD</b>. 它们有两种：通用 （gTLD： <code>.com</code>, <code>.org</code>, <code>.net</code>, <code>.shop</code>） 和国家 （ccTLD： <code>.uz</code>, <code>.kz</code>, <code>.de</code>） 通过了乌兹别克斯坦 <code>.uz</code> 域名管理由Uzinfocom，并且通过认可的注册商进行域名注册.<code>名字</code>） 您选择的名称;所有左边 （<code>在</code>, <code>在 www</code>, <code>商店</code>) — <b>副域名</b>域名所有者可以免费创建.</p>
+  <div class="callout def"><span class="ct">定义</span><p><strong>DNS （域名系统）</strong> 是一个分布在全球的层次数据库，将域名转换为IP地址 （以及其他信息）. 没有一个服务器知道所有域：每个级别只指向下一级.</p></div>
+
+  <h3>如何使用DNS查询？</h3>
+  <p>浏览器首先使用 <b>收藏机</b> 搜索，然后从操作系统 （ <code>服务器</code> 检查文件和自己的缓存）. 如果无法找到，请使用您的 ISP 或开放式 <b>递归解析器</b>解析器可以在下面的层次结构中运行： <b>根 （root）</b> 服务器会向我们请求， <b>TLD</b> 服务器是adu.uz的权威服务器， <b>权威性</b> 服务器将最终的答案归还给IP地址. 响应会被分成一个TTL时间段.</p>
+
+  <div class="card" id="m04-dns">
+    <style>
+      #m04-dns .m04-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+      #m04-dns input[type=text]{flex:1;min-width:180px;padding:8px 10px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);font:600 .95rem var(--f-mono)}
+      #m04-dns select{padding:7px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface);color:var(--text)}
+      #m04-dns .m04-path{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:12px 0}
+      @media (max-width:700px){#m04-dns .m04-path{grid-template-columns:repeat(3,1fr)}}
+      #m04-dns .m04-n{border:2px solid var(--line-2);border-radius:12px;padding:8px 6px;text-align:center;font-size:.8rem;background:var(--surface);transition:all .25s;min-height:74px}
+      #m04-dns .m04-n b{display:block;font-size:.86rem;margin-bottom:3px}
+      #m04-dns .m04-n small{color:var(--muted);font-family:var(--f-mono);font-size:.72rem;display:block}
+      #m04-dns .m04-n.on{border-color:var(--accent);box-shadow:0 0 0 4px rgba(var(--accent-rgb),.18);transform:translateY(-2px)}
+      #m04-dns .m04-n.hit{border-color:var(--ok);background:rgba(5,150,105,.09)}
+      #m04-dns .m04-n.miss{border-color:var(--warn)}
+      #m04-dns .m04-n.err{border-color:var(--bad);background:rgba(220,38,38,.08)}
+      #m04-dns .m04-log{font:.84rem/1.55 var(--f-mono);background:var(--code-bg);color:#E2E8F0;border-radius:12px;padding:10px 12px;min-height:120px;max-height:260px;overflow:auto;white-space:pre-wrap}
+      #m04-dns .m04-log .g{color:#6EE7B7}#m04-dns .m04-log .y{color:#FDE68A}#m04-dns .m04-log .r{color:#FCA5A5}#m04-dns .m04-log .c{color:#93C5FD}
+      #m04-dns .m04-st{display:flex;gap:14px;flex-wrap:wrap;font-size:.88rem;margin-top:8px}
+      #m04-dns .m04-st span b{font-family:var(--f-mono);color:var(--accent)}
+    </style>
+    <h4 style="margin-top:0">：ik-globus： DNS 旅行模拟器</h4>
+    <p style="margin:0 0 6px">输入域名，然后点击"请求". 然后再点击"缓存"，看一下它是如何工作的. "压缩时间"模仿TTL结束，而"清除浏览器缓存"则模拟从另一个设备登录.</p>
+    <div class="m04-row">
+      <input type="text" class="m04-dom" value="kafedra.adu.uz" aria-label="域名：">
+      <label>TTL: <select class="m04-ttl"><option value="60">60 分钟</option><option value="300">300 个</option><option value="3600" selected>3600 个</option><option value="86400">86400 个</option></select></label>
+    </div>
+    <div class="m04-row">
+      <button class="btn sm primary m04-go" type="button">：ik搜索： 发送请求</button>
+      <button class="btn sm m04-time" type="button">： 时刻： 将时间推迟10分钟</button>
+      <button class="btn sm m04-clr" type="button">清除浏览器的缓存</button>
+    </div>
+    <div class="m04-path">
+      <div class="m04-n" data-k="br"><b>浏览器缓存</b><small>在 Chrome / Edge 中</small></div>
+      <div class="m04-n" data-k="os"><b>操作系统解析器</b><small>hosts + 缓存</small></div>
+      <div class="m04-n" data-k="rr"><b>递归解析器</b><small>提供者 DNS</small></div>
+      <div class="m04-n" data-k="root"><b>根服务器</b><small>« . »</small></div>
+      <div class="m04-n" data-k="tld"><b>一个TLD服务器</b><small class="m04-tldn">.uz</small></div>
+      <div class="m04-n" data-k="auth"><b>权威性的 NS</b><small class="m04-authn">长时间</small></div>
+    </div>
+    <div class="m04-log" aria-live="polite">没有发送请求.</div>
+    <div class="m04-st"><span>响应时间： <b class="m04-ms">—</b></span><span>时间： <b class="m04-clock">00:00</b></span><span>查询时间： <b class="m04-cnt">0</b></span></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m04-dns'); if(!w) return;
+    var log=w.querySelector('.m04-log'), now=0, cnt=0, busy=false;
+    var bCache={}, rCache={};
+    var tlds={uz:1,com:1,org:1,net:1,ru:1,kz:1,io:1,edu:1,shop:1,dev:1};
+    function ip(d){ var h=0; for(var i=0;i<d.length;i++){ h=(h*31+d.charCodeAt(i))%9973; } return (h%2?'203.0.113.':'198.51.100.')+(10+h%240); }
+    function node(k){ return w.querySelector('.m04-n[data-k="'+k+'"]'); }
+    function reset(){ [].forEach.call(w.querySelectorAll('.m04-n'),function(n){ n.className='m04-n'; }); }
+    function line(t,c){ log.innerHTML+= (c?'<span class="'+c+'">':'')+t.replace(/</g,'&lt;')+(c?'</span>':'')+'\n'; log.scrollTop=log.scrollHeight; }
+    function fmt(s){ var m=Math.floor(s/60), h=Math.floor(m/60); return (h<10?'0':'')+h+':'+((m%60)<10?'0':'')+(m%60); }
+    function valid(d){ return /^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/.test(d); }
+    function run(){
+      if(busy) return;
+      var d=w.querySelector('.m04-dom').value.trim().toLowerCase().replace(/^https?:\/\//,'').replace(/\/.*$/,'').replace(/\.$/,'');
+      var ttl=+w.querySelector('.m04-ttl').value;
+      reset(); log.innerHTML=''; cnt++; w.querySelector('.m04-cnt').textContent=cnt;
+      if(!valid(d)){ line('✗ «'+d+'域名的拼写错误 （只有拉丁字母，数字和点）.','r'); w.querySelector('.m04-ms').textContent='—'; return; }
+      var parts=d.split('.'), tld=parts[parts.length-1], sld=parts.slice(-2).join('.');
+      w.querySelector('.m04-tldn').textContent='.'+tld; w.querySelector('.m04-authn').textContent=sld;
+      var steps=[], ms=0;
+      var bc=bCache[d], rc=rCache[d];
+      line('$ so‘rov: '+d+'  (A yozuvi)','c');
+      if(bc && bc.exp>now){ steps.push(['br','hit','在浏览器缓存中包含： '+bc.ip+'  (qolgan TTL '+(bc.exp-now)+' s)',1]); ms=1; }
+      else {
+        steps.push(['br','miss','没有浏览器缓存',1]);
+        steps.push(['os','miss','没有在操作系统缓存和主机文件中',2]);
+        if(rc && rc.exp>now){ steps.push(['rr','hit','在解析器缓存中包含： '+rc.ip+'  (qolgan TTL '+(rc.exp-now)+' s)',18]); ms=21; }
+        else {
+          steps.push(['rr','miss','没有解析器区间  在层次结构中搜索',18]);
+          if(!tlds[tld]){ steps.push(['root','err','Ildiz: «.'+tld+'没有 TLD → NXDOMAIN',28]); ms=-1; }
+          else {
+            steps.push(['root','hit','Ildiz: «.'+tld+' 在 TLD 服务器上请求 （指导，转介）',28]);
+            steps.push(['tld','hit','TLD .'+tld+': «'+sld+' 在 NS： ns1 中'+sld+', ns2.'+sld+'»',30]);
+            steps.push(['auth','hit','Avtoritativ: '+d+'  A  '+ip(d)+'  TTL='+ttl,32]);
+            ms=1+2+18+28+30+32;
+          }
+        }
+      }
+      busy=true; var i=0, acc=0;
+      (function next(){
+        if(i>=steps.length){
+          busy=false;
+          if(ms<0){ line('答案：NXDOMAIN （没有这样的域名）.浏览器表示"网站无法找到".','r'); w.querySelector('.m04-ms').textContent='xato'; return; }
+          var res=ip(d);
+          if(!(bc && bc.exp>now)){ bCache[d]={ip:res,exp:now+ttl}; if(!(rc && rc.exp>now)) rCache[d]={ip:res,exp:now+ttl}; }
+          line('✓ Natija: '+d+' → '+res+'   jami ≈ '+ms+' ms','g');
+          if(ms<=1) line('缓存工作了：完全没有上网.','y');
+          w.querySelector('.m04-ms').textContent='≈ '+ms+' ms';
+          return;
+        }
+        var s=steps[i]; var n=node(s[0]); n.className='m04-n on';
+        setTimeout(function(){ n.className='m04-n '+s[1]; acc+=s[3]; line('['+s[0].toUpperCase()+'] '+s[2]+'   +'+s[3]+' ms', s[1]==='hit'?'g':(s[1]==='err'?'r':'y')); i++; next(); },420);
+      })();
+    }
+    w.querySelector('.m04-go').addEventListener('click',run);
+    w.querySelector('.m04-dom').addEventListener('keydown',function(e){ if(e.key==='Enter') run(); });
+    w.querySelector('.m04-time').addEventListener('click',function(){ now+=600; w.querySelector('.m04-clock').textContent=fmt(now); line('... 已经过了10分钟 （小时） '+fmt(now)+'已过期的记录将被缓存.','y'); });
+    w.querySelector('.m04-clr').addEventListener('click',function(){ bCache={}; reset(); line('浏览器缓存被清除 （resolver cache仍在使用中）.','y'); });
+  })();
+  </script>
+
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>cmd  在您的计算机上试用</span></div><pre>C:\&gt; nslookup wordpress.org 服务器： router.local 地址：192.168.1.1 非权威的答案： 名字：wordpress.org 地址：...                  &lt;- 这里会显示有效的IP地址 C：\&gt; ipconfig / displaydns 进行安装         &lt;- 查看Windows DNS 的缓存 C：\&gt; ipconfig / flushdns 在线文件           &lt;- 清理卡什</pre></div>
+  <div class="callout info"><span class="ct">你知道吗？</span><p>非权威性答案表示该答案不是来自于权威服务器，而是来自于解析器. <b>收藏机</b> 这就是模拟器中的第二个请求. 在Linux和macOS上，请参阅更多信息 <code>澳门银河娱乐场</code> 这里使用的是命令.</p></div>
+
+  <h3>DNS 记录类型</h3>
+  <div class="table-wrap"><div class="cap">表4.1 . 网站主最常使用的DNS记录</div>
+  <table><thead><tr><th>类型</th><th>作用</th><th>例 （区域： <code>学生博客</code>)</th></tr></thead><tbody>
+    <tr><td><b>一个</b></td><td>将名称与IPv4地址关联</td><td><code>@ A 203.0.113.25 没有</code></td></tr>
+    <tr><td><b>AAAA</b></td><td>将名称与IPv6地址相关联</td><td><code>@ AAAA 2001： db8：：25 没有</code></td></tr>
+    <tr><td><b>CNAME</b></td><td>称：一个名字向另一个名字</td><td><code>www CNAME 学生博客 .</code></td></tr>
+    <tr><td><b>MX</b></td><td>接收域名邮件的服务器 （有序号）</td><td><code>@ MX 10 mail.talaba-blog.uz 在线阅读</code></td></tr>
+    <tr><td><b>TXT</b></td><td>自由文本： 域名所有权验证，SPF/DKIM （反垃圾邮件）</td><td><code>@ TXT "v=spf1 mx -all" 没有</code></td></tr>
+    <tr><td><b>NS</b></td><td>管理哪些权威服务器</td><td><code>在NS@ ns1.hosting.uz上</code></td></tr>
+  </tbody></table></div>
+  <div class="callout warn"><span class="ct">注意</span><p><code>@</code> 符号是区域本身 （根域，apex）.根据DNS标准 <b>不能在一个名字中包含 CNAME 记录</b>. 根域总是有NS （和SOA），所以 <code>@</code> 不能将 CNAME 设置为 A/AAAA， <code>在 www</code> 而"Cname"则是最好的.</p></div>
+
+  <p>现在实践. 他的学生博客从廉价的共享托管迁移到新的VPS. 更新域名区随着每个任务完成而变绿色. 在底部的dig中检查结果.</p>
+  <div class="card" id="m04-zone">
+    <style>
+      #m04-zone table{width:100%;border-collapse:collapse;font-size:.86rem}
+      #m04-zone th,#m04-zone td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+      #m04-zone td code{font-size:.84rem}
+      #m04-zone .m04-f{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+      #m04-zone .m04-f input,#m04-zone .m04-f select{padding:7px 8px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);font:.88rem var(--f-mono)}
+      #m04-zone .m04-f input.v{flex:1;min-width:160px}
+      #m04-zone .m04-f input.n{width:90px}#m04-zone .m04-f input.t{width:80px}
+      #m04-zone .m04-msg{min-height:1.4em;font-size:.88rem;margin:4px 0}
+      #m04-zone .m04-msg.r{color:var(--bad)}#m04-zone .m04-msg.g{color:var(--ok)}
+      #m04-zone ul.m04-ms{list-style:none;padding:0;margin:10px 0;display:grid;gap:4px}
+      #m04-zone ul.m04-ms li{padding:6px 10px;border-radius:9px;background:var(--surface-2);font-size:.88rem}
+      #m04-zone ul.m04-ms li.ok{background:rgba(5,150,105,.12);color:var(--ok);font-weight:600}
+      #m04-zone .m04-dig{font:.84rem/1.5 var(--f-mono);background:var(--code-bg);color:#E2E8F0;border-radius:10px;padding:8px 10px;white-space:pre-wrap;min-height:44px}
+      #m04-zone .m04-x{background:none;border:0;color:var(--bad);cursor:pointer;font-weight:700}
+    </style>
+    <h4 style="margin-top:0">区域编辑：学生博客</h4>
+    <p style="margin:0">新的VPS IP地址： <code>203.0.113.25</code>邮件服务器： <code>203.0.113.30</code>. 在 <code>@</code> （下肢） 或亚皮 （<code>在 www</code>, <code>电子邮件</code>） 写下.</p>
+    <div class="table-wrap" style="margin:10px 0"><table><thead><tr><th>名称</th><th>类型</th><th>值</th><th>TTL</th><th></th></tr></thead><tbody class="m04-rows"></tbody></table></div>
+    <div class="m04-f">
+      <input class="n" placeholder="nom" aria-label="名称" value="@">
+      <select class="ty" aria-label="类型"><option>A</option><option>AAAA</option><option>CNAME</option><option>MX</option><option>TXT</option><option>NS</option></select>
+      <input class="v" placeholder="值 （对于MX： 10 mail.talaba-blog.uz）" aria-label="值">
+      <input class="t" value="3600" aria-label="TTL">
+      <button class="btn sm primary m04-add" type="button">:ik-plus: 添加</button>
+    </div>
+    <div class="m04-msg"></div>
+    <ul class="m04-ms">
+      <li data-m="1">1. 删除旧的A字 （198.51.100.7）</li>
+      <li data-m="2">2. 根 （@） A 输入到新的VPS： 203.0.113.25</li>
+      <li data-m="3">3. 通过 www  CNAME 向根域名导入</li>
+      <li data-m="4">4 ，邮件子域的A字： 203.0.113.30</li>
+      <li data-m="5">5 ， MX 记录到 mail.talaba-blog.uz （使用订单号）</li>
+      <li data-m="6">6. SPF 的 TXT 记录 （开始于v=spf1）</li>
+    </ul>
+    <div class="m04-f"><span style="align-self:center;font-family:var(--f-mono)">在线</span><input class="v m04-q" value="www.talaba-blog.uz" aria-label="检查的名称"><select class="m04-qt" aria-label="查询类型"><option>A</option><option>MX</option><option>TXT</option><option>CNAME</option></select><button class="btn sm m04-run" type="button">： 执行： 检查</button></div>
+    <div class="m04-dig">;; 这里会显示答案</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m04-zone'); if(!w) return;
+    var Z='talaba-blog.uz';
+    var rows=[{n:'@',t:'NS',v:'ns1.hosting.uz.',ttl:86400,fix:1},{n:'@',t:'NS',v:'ns2.hosting.uz.',ttl:86400,fix:1},{n:'@',t:'A',v:'198.51.100.7',ttl:3600},{n:'www',t:'A',v:'198.51.100.7',ttl:3600}];
+    var msg=w.querySelector('.m04-msg');
+    function say(t,c){ msg.textContent=t; msg.className='m04-msg '+(c||''); }
+    function isIp(v){ var p=v.split('.'); return p.length===4&&p.every(function(x){return /^\d{1,3}$/.test(x)&&+x<=255;}); }
+    function strip(v){ return v.replace(/\.$/,'').toLowerCase(); }
+    function full(n){ return n==='@'?Z:n+'.'+Z; }
+    function draw(){
+      var tb=w.querySelector('.m04-rows'); tb.innerHTML='';
+      rows.forEach(function(r,i){
+        var tr=document.createElement('tr');
+        tr.innerHTML='<td><code>'+r.n+'</code></td><td><b>'+r.t+'</b></td><td><code>'+r.v.replace(/</g,'&lt;')+'</code></td><td>'+r.ttl+'</td><td>'+(r.fix?'':'<button class="m04-x" type="button" data-i="'+i+'" title="O‘chirish">✕</button>')+'</td>';
+        tb.appendChild(tr);
+      });
+      [].forEach.call(tb.querySelectorAll('.m04-x'),function(b){ b.addEventListener('click',function(){ rows.splice(+b.dataset.i,1); draw(); say('Yozuv o‘chirildi.'); }); });
+      check();
+    }
+    function has(f){ return rows.some(f); }
+    function check(){
+      var m={
+        1:!has(function(r){return r.v==='198.51.100.7';}),
+        2:has(function(r){return r.n==='@'&&r.t==='A'&&r.v==='203.0.113.25';})&&!has(function(r){return r.n==='@'&&r.t==='A'&&r.v!=='203.0.113.25';}),
+        3:has(function(r){return r.n==='www'&&r.t==='CNAME'&&(strip(r.v)===Z||r.v==='@');}),
+        4:has(function(r){return r.n==='mail'&&r.t==='A'&&r.v==='203.0.113.30';}),
+        5:has(function(r){return r.n==='@'&&r.t==='MX'&&/^\d+\s+mail\.talaba-blog\.uz\.?$/i.test(r.v);}),
+        6:has(function(r){return r.n==='@'&&r.t==='TXT'&&/^"?v=spf1/i.test(r.v);})
+      }, all=true;
+      Object.keys(m).forEach(function(k){ var li=w.querySelector('li[data-m="'+k+'"]'); li.className=m[k]?'ok':''; if(!m[k]) all=false; li.textContent=li.textContent.replace(/^✓ /,''); if(m[k]) li.textContent='✓ '+li.textContent; });
+      if(all) say('所有6个任务都完成了！ 区域已准备好现在等待TTL结束：旧IP可能仍然存在于某些地区.','g');
+    }
+    w.querySelector('.m04-add').addEventListener('click',function(){
+      var n=w.querySelector('.m04-f .n').value.trim().toLowerCase()||'@', t=w.querySelector('.m04-f .ty').value, v=w.querySelector('.m04-f .v').value.trim(), ttl=parseInt(w.querySelector('.m04-f .t').value,10)||3600;
+      if(n.endsWith('.'+Z)) n=n.slice(0,-(Z.length+1)); if(n===Z) n='@';
+      if(!/^(@|[a-z0-9]([a-z0-9-]*[a-z0-9])?)$/.test(n)) return say('名称不正确：只有 @ 或拉丁字母子域 （例如 www）.','r');
+      if(!v) return say('✗ Qiymat bo‘sh.','r');
+      if(t==='A'&&!isIp(v)) return say('✗ A yozuvi qiymati IPv4 bo‘lishi kerak (masalan, 203.0.113.25).','r');
+      if(t==='AAAA'&&v.indexOf(':')<0) return say('✗ AAAA yozuvi uchun IPv6 manzil kerak (masalan, 2001:db8::25).','r');
+      if(t==='CNAME'&&isIp(v)) return say('CNAME 指的是NOM，而不是IP地址. 使用A的IP标记','r');
+      if(t==='CNAME'&&n==='@') return say('不能将 CNAME 置于根 （@）：它包含了 NS 记录，而 CNAME 不能与其他记录共存.','r');
+      if(t==='CNAME'&&has(function(r){return r.n===n;})) return say('✗ «'+n+'名字有另一个记录. 名字为 CNAME 的时候，只会是 CNAME 先删除旧的','r');
+      if(t!=='CNAME'&&has(function(r){return r.n===n&&r.t==='CNAME';})) return say('✗ «'+n+'CNAME 别名. 不能添加其他类型的记录','r');
+      if(t==='MX'&&!/^\d+\s+\S+$/.test(v)) return say('✗ MX formati: «ustuvorlik server», masalan «10 mail.talaba-blog.uz».','r');
+      if(t==='MX'&&isIp(v.split(/\s+/)[1])) return say('MX值应该是服务器NAME，而不是IP （这个名字会有单独的A）.','r');
+      rows.push({n:n,t:t,v:v,ttl:ttl}); say('✓ Qo‘shildi: '+n+' '+t+' '+v,'g'); w.querySelector('.m04-f .v').value=''; draw();
+    });
+    function resolve(name,type,depth){
+      var n=strip(name); var rel=n===Z?'@':(n.slice(-(Z.length+1))==='.'+Z?n.slice(0,-(Z.length+1)):null);
+      if(rel===null) return [';; '+name+' 不属于该区域'];
+      var c=rows.filter(function(r){return r.n===rel&&r.t==='CNAME';});
+      if(c.length&&type!=='CNAME'){ if(depth>4) return [';; CNAME halqasi!']; var t=c[0].v; if(t==='@') t=Z; return [full(rel)+'.  '+c[0].ttl+'  IN CNAME  '+c[0].v].concat(resolve(t,type,depth+1)); }
+      var f=rows.filter(function(r){return r.n===rel&&r.t===type;});
+      if(!f.length) return [';; '+full(rel)+' uchun '+type+' 没有标签 （NOERROR，答案空）'];
+      return f.map(function(r){return full(rel)+'.  '+r.ttl+'  IN '+type+'  '+r.v;});
+    }
+    w.querySelector('.m04-run').addEventListener('click',function(){
+      var q=w.querySelector('.m04-q').value.trim(), t=w.querySelector('.m04-qt').value;
+      w.querySelector('.m04-dig').textContent=';; QUESTION: '+q+' '+t+'\n;; ANSWER:\n'+resolve(q,t,0).join('\n');
+    });
+    draw();
+  })();
+  </script>
+
+  <div class="w-tf" data-title="快速检查：域名和DNS"><script type="application/json">
+  [{"s":"您只能购买一个域名一次，而后者将永远属于您.","a":false,"e":"域名注册的期限为一段时间 （比如一年），并且可以续签.如果它过期了，其他人可以使用它."},
+   {"s":"<code>www.talaba-blog.uz</code> va <code>talaba-blog.uz</code> DNS uchun ikki xil nom.","a":true,"e":"www 子域. 因此，我们需要为两者写入 （通常是www  CNAME，根 A）."},
+   {"s":"如果我们将TTL设置为86400，那么当IP更改时，所有用户都会立即看到新的IP.","a":false,"e":"相反，旧的答案可以存储在缓存中长达24小时. 建议在迁移之前暂时降低TTL."},
+   {"s":"将IP地址作为MX记录值是正确的","a":false,"e":"MX server NOMIga ko‘rsatadi (masalan, mail.talaba-blog.uz), bu nomning IP manzili esa alohida A yozuvida beriladi."}]
+  </script></div>
+
+  <h3>网站托管类型</h3>
+  <p>解决了域名和DNS地址问题.现在我们选择一个服务器来托管网站的文件 （PHP，图像） 和MySQL数据库. <b>宿舍，租公寓和私人房子</b>一切都是公共的，而且很便宜. 你有自己的门，但这座建筑是公共的.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 680 230" role="img" aria-label="共享，VPS和专用托管">
+      <g font-family="Inter, sans-serif" font-size="13" text-anchor="middle">
+        <rect x="20" y="30" width="190" height="160" rx="14" fill="none" stroke="#94A3B8" stroke-width="2"/>
+        <text x="115" y="22" fill="#64748B" font-weight="700">分享的</text>
+        <g fill="#3858E9" fill-opacity=".18" stroke="#3858E9"><rect x="34" y="44" width="50" height="40" rx="6"/><rect x="90" y="44" width="50" height="40" rx="6"/><rect x="146" y="44" width="50" height="40" rx="6"/><rect x="34" y="92" width="50" height="40" rx="6"/><rect x="90" y="92" width="50" height="40" rx="6"/><rect x="146" y="92" width="50" height="40" rx="6"/></g>
+        <text x="115" y="160" fill="#64748B">百个网站一个操作系统</text><text x="115" y="176" fill="#64748B">总的 CPU/RAM</text>
+        <rect x="245" y="30" width="190" height="160" rx="14" fill="none" stroke="#94A3B8" stroke-width="2"/>
+        <text x="340" y="22" fill="#64748B" font-weight="700">VPS</text>
+        <g stroke="#EA580C" fill="#EA580C" fill-opacity=".14"><rect x="258" y="44" width="78" height="88" rx="8"/><rect x="344" y="44" width="78" height="88" rx="8"/></g>
+        <text x="297" y="92" fill="#EA580C">机器人 1</text><text x="383" y="92" fill="#EA580C">在 VM 2</text>
+        <text x="340" y="160" fill="#64748B">超视图： 每个VM</text><text x="340" y="176" fill="#64748B">保证资源 + root</text>
+        <rect x="470" y="30" width="190" height="160" rx="14" fill="#059669" fill-opacity=".12" stroke="#059669" stroke-width="2"/>
+        <text x="565" y="22" fill="#64748B" font-weight="700">专属的</text>
+        <text x="565" y="92" fill="#059669" font-size="15" font-weight="700">整个服务器</text><text x="565" y="112" fill="#059669">只有你</text>
+        <text x="565" y="160" fill="#64748B">最大的功率</text><text x="565" y="176" fill="#64748B">完全负责</text>
+        <text x="340" y="218" fill="#64748B">←更便宜，更简单 · · · · · ·· · · · · · 价格更高，功能更强大，更复杂 →</text>
+      </g>
+    </svg>
+    <figcaption><b>图4.2 这里.</b> 三种传统的托管类型：资源分配方式</figcaption>
+  </figure>
+  <div class="table-wrap"><div class="cap">表 4.2 . 托管类型的比较</div>
+  <table><thead><tr><th>标准</th><th>分享的</th><th>VPS</th><th>专属的</th><th>云 （cloud）</th></tr></thead><tbody>
+    <tr><td>资源</td><td>与多个站点共享</td><td>保证份额 （vCPU，RAM）</td><td>整个物理服务器</td><td>按需，随意使用</td></tr>
+    <tr><td>隔离</td><td>下方：可能会减缓邻</td><td>好 （虚拟机）</td><td>完全</td><td>好，取决于设置</td></tr>
+    <tr><td>管理</td><td>像cPanel这样的面板，没有root</td><td>root/SSH，您可以自行配置操作系统</td><td>所有你自己</td><td>控制台，API，自动化</td></tr>
+    <tr><td>价格</td><td>最便宜</td><td>中等</td><td>高</td><td>按使用付费</td></tr>
+    <tr><td>适合谁</td><td>这是一张名片，博客和小公司.</td><td>一个不断增长的网站，一家商店和几个项目</td><td>大门户，特殊要求</td><td>不稳定的流量，大型项目</td></tr>
+    <tr><td>一个CMS示例</td><td>WordPress 1个点击中 （软化）</td><td>在 WooCommerce 商店 + Redis</td><td>新闻门户网站流量较高</td><td>自动设置的 WordPress 集群</td></tr>
+  </tbody></table></div>
+  <div class="callout tip"><span class="ct">管理的 WordPress 托管</span><p>有一个特殊的类别： <b>管理的 WordPress 托管</b>提供商负责WordPress的更新，缓存，备份和安全性. 你只能处理内容. 这很简单，但比普通共享更昂贵，并且可能会限制某些插件.</p></div>
+
+  <p>在下面的模拟器中，我们可以测试一个站点 - 安迪翁之旅旅行社的WordPress网站在多个不同的托管平台上如何运行. 在圣诞节前夕增加流量，然后启动"邻居".</p>
+  <div class="card" id="m04-host">
+    <style>
+      #m04-host .m04-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+      #m04-host .m04-g{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+      @media (max-width:700px){#m04-host .m04-g{grid-template-columns:1fr}}
+      #m04-host input[type=range]{width:100%;accent-color:var(--accent)}
+      #m04-host .m04-bar{height:22px;border-radius:8px;background:var(--surface-2);overflow:hidden;display:flex;margin:4px 0 10px;border:1px solid var(--line)}
+      #m04-host .m04-bar i{display:block;height:100%;transition:width .4s}
+      #m04-host .m04-big{font:800 1.8rem var(--f-display)}
+      #m04-host .m04-note{font-size:.88rem;padding:8px 10px;border-radius:10px;background:var(--surface-2);margin-top:8px;min-height:3em}
+      #m04-host .m04-leg{display:flex;gap:10px;flex-wrap:wrap;font-size:.78rem;color:var(--muted)}
+      #m04-host .m04-leg span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;background:var(--c)}
+    </style>
+    <h4 style="margin-top:0">：ik-服务器： 托管压力测试： 邻声</h4>
+    <div class="m04-tabs">
+      <button class="btn sm primary" type="button" data-h="shared">分享的</button>
+      <button class="btn sm" type="button" data-h="vps">VPS</button>
+      <button class="btn sm" type="button" data-h="ded">专属的</button>
+      <button class="btn sm" type="button" data-h="cloud">云 （自动化）</button>
+    </div>
+    <div class="m04-g">
+      <div>
+        <label>访问您的网站： <b class="m04-tv">40</b> 查询时间</label>
+        <input type="range" class="m04-tr" min="5" max="300" value="40" aria-label="交通情况">
+        <label style="display:block;margin-top:6px"><input type="checkbox" class="m04-nb"> 黑色星期五 （Black Friday） 的活动</label>
+        <div style="margin-top:10px">服务器负载 （CPU）：</div>
+        <div class="m04-bar"><i class="m04-me" style="background:var(--accent)"></i><i class="m04-ot" style="background:#94A3B8"></i></div>
+        <div class="m04-leg"><span style="--c:var(--accent)">您的网站</span><span style="--c:#94A3B8">其他</span></div>
+      </div>
+      <div>
+        <div>页面响应时间：</div>
+        <div class="m04-big m04-rt">—</div>
+        <div>相对的月度支出： <b class="m04-cost"></b></div>
+        <div class="m04-note"></div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m04-host'); if(!w) return;
+    var mode='shared';
+    var cfg={
+      shared:{cap:100,mine:null,cost:1,txt:'一个服务器是大约 100 个容量单位，它包含除了你之外的数十个网站.资源不保证.'},
+      vps:{cap:100,mine:35,cost:3,txt:'超级网络保证你有35个虚拟机，不管邻近的VM上传了多少，它都无法获取你的数据.'},
+      ded:{cap:100,mine:100,cost:8,txt:'整个服务器是你的，只有你拥有100个.但是如果流量超过这个数字，那么购买新的服务器可能需要几天时间.'},
+      cloud:{cap:100,mine:40,cost:0,txt:'Yuklanish 70% dan oshsa, avtomatik yangi nusxa (instance) qo‘shiladi; trafik tushsa, olib tashlanadi. To‘lov — ishlatilgan vaqtga.'}
+    };
+    function upd(){
+      var tr=+w.querySelector('.m04-tr').value, nb=w.querySelector('.m04-nb').checked, c=cfg[mode];
+      w.querySelector('.m04-tv').textContent=tr;
+      var need=tr*0.4, others=0, cap, util, note='', cost=c.cost, inst=1;
+      if(mode==='shared'){ others=nb?78:45; cap=c.cap; util=(need+others)/cap; }
+      else if(mode==='vps'){ others=nb?60:40; cap=c.mine; util=need/cap; }
+      else if(mode==='ded'){ others=0; cap=100; util=need/cap; }
+      else { inst=Math.max(1,Math.ceil(need/(c.mine*0.7))); cap=c.mine*inst; util=need/cap; cost=inst*1.2; others=0; }
+      var pctMe, pctOt;
+      if(mode==='shared'){ pctMe=Math.min(100,need); pctOt=Math.max(0,Math.min(100-pctMe,others)); }
+      else if(mode==='vps'){ pctMe=Math.min(c.mine,need); pctOt=others; }
+      else { pctMe=Math.min(100,util*100); pctOt=0; }
+      w.querySelector('.m04-me').style.width=Math.min(100,pctMe)+'%';
+      w.querySelector('.m04-ot').style.width=Math.max(0,pctOt)+'%';
+      var rt, rtEl=w.querySelector('.m04-rt');
+      if(util>1.15){ rt='503 / timeout'; rtEl.style.color='var(--bad)'; }
+      else { rt=Math.round(180*(1+Math.max(0,util-0.65)*9)); rtEl.style.color=rt<400?'var(--ok)':(rt<1200?'var(--warn)':'var(--bad)'); rt=rt+' ms'; }
+      rtEl.textContent=rt;
+      var coins=''; var cc=Math.max(1,Math.round(cost)); for(var i=0;i<Math.min(cc,12);i++) coins+=':ik-tanga:'; if(cc>12) coins+=' ×'+cc;
+      w.querySelector('.m04-cost').innerHTML=coins+(mode==='cloud'?' ('+inst+' ta nusxa)':'');
+      if(mode==='shared'&&nb) note='邻居动作吞了整个CPU，即使你的代码没有改变，网站也会变慢.这是一个"噪音邻居"问题.';
+      else if(mode==='vps'&&nb) note='另一个被加载了，但是你的35个单元是无损的. 响应时间没有改变. 这就是为什么需要隔离.';
+      else if(util>1.15) note='服务器没有足够的容量.解决方案：升级，削减 （12讲） 或迁移到云端.';
+      else if(mode==='cloud') note='Bulut '+inst+' 通过减少流量，我们可以降低成本.';
+      w.querySelector('.m04-note').textContent=c.txt+(note?' '+note:'');
+    }
+    [].forEach.call(w.querySelectorAll('[data-h]'),function(b){ b.addEventListener('click',function(){ mode=b.dataset.h; [].forEach.call(w.querySelectorAll('[data-h]'),function(x){x.classList.toggle('primary',x===b);}); upd(); }); });
+    w.querySelector('.m04-tr').addEventListener('input',upd);
+    w.querySelector('.m04-nb').addEventListener('change',upd);
+    upd();
+  })();
+  </script>
+  <p>模拟器中的数字是有条件的，但规律是真实的. <b>上线时间</b> 服务提供商承诺 99.9% 的运行时间保证 （SLA）. 这意味着有多长的停机时间？ 我们可以计算出：一个 30 天月中有 30 × 24 × 60 = 43，200 分钟.</p>
+  <div class="w-py" id="py-1" data-title="SLA计算器： 99.9% 是什么？" data-stdin="99.9" data-desc="输入正常运行时间的百分比 （例如，99.9）. 请程序用一个小数量计算出每月30天允许的停机时间： 停机：43.2分钟/月. 键入代码并点击验证按.">
+  <script type="text/plain" class="kod">
+u = float(input())
+# 30 kunlik oyda necha daqiqa bor? Shundan necha foizi uzilish bo‘lishi mumkin?
+  </script>
+  <script type="application/json" class="testlar">[{"in":"99.9","out":"Uzilish: 43.2 daqiqa/oy","nom":"99,9% (uch to‘qqiz)"},{"in":"99","out":"Uzilish: 432.0 daqiqa/oy","nom":"99%"},{"in":"99.99","out":"Uzilish: 4.3 daqiqa/oy","nom":"99,99% (to‘rt to‘qqiz)"},{"in":"99.5","out":"Uzilish: 216.0 daqiqa/oy","nom":"99,5%"}]</script>
+  <script type="text/plain" class="yechim">
+u = float(input())
+jami = 30 * 24 * 60
+uzilish = jami * (100 - u) / 100
+print(f"Uzilish: {uzilish:.1f} daqiqa/oy")
+  </script></div>
+  <p>看看这个结果：99%听起来很好，但我们不应该每月工作超过7小时！这对在线商店来说是一个巨大的损失.所以当你选择低成本的托管服务时，一定要阅读SLA条款.</p>
+
+  <div class="w-quiz" data-title="什么样的托管？"><script type="application/json">
+  [{"q":"这位大学教授想开个博客：每月有几百名学生，预算很小，服务器无法配置.","o":["共享托管 （WordPress 在 1 点击）","Dedicated server","三区云集群","在家电脑"],"a":0,"e":"对于那些流量较少，技术不熟练的用户来说，共享或管理托管服务是最便宜的."},
+   {"q":"在线商店 （WooCommerce） 的增长，共享页面的速度变慢，需要root权限才能安装Redis缓存.","o":["VPS","分享的另一个帐户","Bepul hosting","静态网站生成器"],"a":0,"e":"VPS提供了保证的资源和root （SSH） 服务，您可以自行安装Redis，PHP配置等."},
+   {"q":"考试结果公布的那一天的流量增加了50倍，而其他日子则少.","o":["Avtomasshtablanuvchi bulut","年终租用最强大的专用服务器","Shared hosting","当日删除页面"],"a":0,"e":"云端在峰值日启动并关闭额外的副本，仅为使用时间付费."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="云端的 CMS" data-sub="主题 4.2">
+  <h2>基于云的CMS解决方案 （在AWS，Azure和谷歌云上部署 CMS）</h2>
+  <p class="lead-p">云是"别人的计算机"，但它有很多，非常可靠的电脑，可以在几秒钟内出租.全球三大云计算提供商 - 亚马逊网络服务 （AWS），微软Azure和谷歌云 - 提供了现成解决方案来安装WordPress，Drupal，Joomla等CMS.</p>
+
+  <h3>服务模式： IaaS， PaaS， SaaS</h3>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">第一个</div><h4>IaaS — 基础设施</h4><p>您可以租用虚拟服务器，磁盘和网络. 你自己安装操作系统，Web服务器，PHP，MySQL，WordPress等所有东西. <b>例如：</b> 这里有AWS EC2，Azure虚拟机，谷歌计算引擎.</p></div>
+    <div class="feature"><div class="ic">时间：</div><h4>PaaS — 平台</h4><p>提供商管理服务器和运行时，而你只需要提供应用程序代码和设置. <b>例如：</b> 亚洲应用服务，AWS弹性豆，谷歌应用引擎/云运行.</p></div>
+    <div class="feature"><div class="ic">时间：</div><h4>提供SaaS服务</h4><p>没有安装任何东西，只需注册即可. <b>例如：</b> WordPress.com，Wix，Shopify 很方便，但你对代码和插件的控制有限.</p></div>
+  </div>
+  <div class="callout note"><span class="ct">这里是WordPress.org和WordPress.com</span><p><b>这里是 WordPress.org</b> 开源软件本身：可以下载并安装到任何托管站点 （自主托管）. <b>这里是WordPress</b> 这是一个基于 Automattic 的 SaaS 服务. 我们的课程实验室使用的是 WordPress.org.</p></div>
+
+  <h3>从单一服务器到云架构</h3>
+  <p>最简单的云托管  一个虚拟机上的所有东西 （Web服务器 + PHP + MySQL）. 这与VPS几乎没有什么不同. 而真正的云优势是网站 <b>在分成组件时</b> 打开：</p>
+  <figure class="fig">
+    <svg viewBox="0 0 700 270" role="img" aria-label="云中的WordPress架构">
+      <defs><marker id="m04ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#64748B"/></marker></defs>
+      <g font-family="Inter, sans-serif" font-size="12" text-anchor="middle">
+        <rect x="10" y="110" width="90" height="50" rx="10" fill="#3858E9" fill-opacity=".12" stroke="#3858E9"/><text x="55" y="132" fill="#3858E9" font-weight="700">用户</text><text x="55" y="148" fill="#64748B">brauzer</text>
+        <rect x="130" y="110" width="90" height="50" rx="10" fill="#EA580C" fill-opacity=".12" stroke="#EA580C"/><text x="175" y="132" fill="#EA580C" font-weight="700">CDN</text><text x="175" y="148" fill="#64748B">静态文件</text>
+        <rect x="250" y="110" width="100" height="50" rx="10" fill="#7C3AED" fill-opacity=".12" stroke="#7C3AED"/><text x="300" y="132" fill="#7C3AED" font-weight="700">Load balancer</text><text x="300" y="148" fill="#64748B">负载分配</text>
+        <rect x="390" y="40" width="120" height="44" rx="10" fill="#059669" fill-opacity=".12" stroke="#059669"/><text x="450" y="60" fill="#059669" font-weight="700">这里是WordPress #1</text><text x="450" y="75" fill="#64748B">PHP + 网站服务器</text>
+        <rect x="390" y="113" width="120" height="44" rx="10" fill="#059669" fill-opacity=".12" stroke="#059669"/><text x="450" y="133" fill="#059669" font-weight="700">这里是WordPress #2</text><text x="450" y="148" fill="#64748B">PHP + 网站服务器</text>
+        <rect x="390" y="186" width="120" height="44" rx="10" fill="#059669" fill-opacity=".06" stroke="#059669" stroke-dasharray="5 4"/><text x="450" y="206" fill="#059669">#3 (avtomasshtab)</text><text x="450" y="221" fill="#64748B">在负载增加时</text>
+        <rect x="560" y="60" width="125" height="50" rx="10" fill="#DB2777" fill-opacity=".12" stroke="#DB2777"/><text x="622" y="82" fill="#DB2777" font-weight="700">可管理的数据库</text><text x="622" y="98" fill="#64748B">这里是MySQL / MariaDB</text>
+        <rect x="560" y="160" width="125" height="50" rx="10" fill="#B45309" fill-opacity=".12" stroke="#B45309"/><text x="622" y="182" fill="#B45309" font-weight="700">对象存储</text><text x="622" y="198" fill="#64748B">wp-content/uploads （上传内容）</text>
+        <g stroke="#64748B" stroke-width="1.6" fill="none" marker-end="url(#m04ar)"><path d="M100 135H128"/><path d="M220 135H248"/><path d="M350 128L388 64"/><path d="M350 135H388"/><path d="M350 142L388 206"/><path d="M510 70L558 82"/><path d="M510 135L558 92"/><path d="M510 145L558 180"/><path d="M510 208L558 190"/></g>
+        <text x="350" y="262" fill="#64748B">无状态的 WordPress 服务器：数据库和上传文件将存储在外部</text>
+      </g>
+    </svg>
+    <figcaption><b>图 4.3 这里.</b> 这是一个典型的云架构 ，可以对 WordPress 进行分级</figcaption>
+  </figure>
+  <div class="callout warn"><span class="ct">重要概念：无状态服务器</span><p>如果有两个WordPress服务器，并且图片只能在#1的磁盘上下载，那么如果用户从 #2 浏览该页面，他将会看到一个"被破坏的图像".因此云中的媒体文件是通用的 <b>对象内存</b>它可以写入S3 （Blob Storage，Cloud Storage） 或共享文件系统 （有专门的插件），而数据库则是独立的 <b>可控数据库</b> 没有人能帮助他.</p></div>
+
+  <h3>三个供应商：相同的想法，不同的名称</h3>
+  <div class="table-wrap"><div class="cap">表 4.3 . 主要的 WordPress 托管云服务</div>
+  <table><thead><tr><th>任务</th><th>AWS</th><th>Microsoft Azure</th><th>Google Cloud</th></tr></thead><tbody>
+    <tr><td>快速启动 （支持WordPress）</td><td>轻帆 （WordPress 的蓝版）</td><td>应用服务上的 WordPress</td><td>在Marketplace上的WordPress （使用计算引擎）</td></tr>
+    <tr><td>虚拟服务器</td><td>EC2</td><td>Virtual Machines</td><td>Compute Engine</td></tr>
+    <tr><td>可管理的 MySQL</td><td>在 RDS / Aurora</td><td>为MySQL使用的Azure数据库</td><td>为MySQL使用的Cloud SQL</td></tr>
+    <tr><td>媒体对象存储</td><td>S3</td><td>Blob Storage</td><td>Cloud Storage</td></tr>
+    <tr><td>CDN</td><td>CloudFront</td><td>在 Azure Front Door / CDN</td><td>Cloud CDN</td></tr>
+    <tr><td>负载分配</td><td>弹性负载平衡</td><td>负载平衡器 / 应用程序网关</td><td>Cloud Load Balancing</td></tr>
+    <tr><td>DNS 服务</td><td>Route 53</td><td>Azure DNS</td><td>Cloud DNS</td></tr>
+  </tbody></table></div>
+  <div class="w-match" data-title="配置服务和任务"><script type="application/json">
+  [["Amazon S3","对象内存用于上传的图像和文件"],["Amazon RDS","可管理的 MySQL 数据库"],["Azure App Service","这是一个代码的PaaS平台"],["在 Google 云 CDN","从用户的近距离传输静态文件"],["AWS Lightsail","简单的虚拟服务器与预先配置的 WordPress"],["Amazon Route 53","域名区域管理 （DNS）"]]
+  </script></div>
+
+  <h3>使用指南： WordPress 在 AWS Lightsail 上</h3>
+  <p>在本课程中最简单的云端路由器是Lightsail. 它像普通VPS一样运行，但有WordPress （Bitnami套件） 预装. 您可以在自己的帐户中重复这些步骤 （新账户有试用功能，但条件会随时变化. 在开始之前请阅读提供者页面并记得删除不必要的资源）.</p>
+  <ol class="steps">
+    <li><div class="st-title">创建一个实例</div><p>轻航控制台 → <b>创建一个实例</b> → 接近用户的地区 （region） → 平台 <b>在Linux/ Unix中</b> → 蓝图 <b>这是一个WordPress</b> → 价格计划 → 名字 （例如 <code>安迪扬- 旅游</code>).</p></li>
+    <li><div class="st-title">固定 IP 地址</div><p><b>网络 → 创建静态IP</b> 然后将其连接到实例中.否则，当服务器停机时，开放的IP地址会被更改，DNS记录也会变旧.</p></li>
+    <li><div class="st-title">获取管理员的密码</div><p>通过浏览器的SSH连接，查看Bitnami密码文件： <code>cat 的应用密码</code>. 入口地址： <code>http://STATIK_IP/wp-admin</code>.</p></li>
+    <li><div class="st-title">连接域名</div><p>在您的注册 （或Lightsail DNS） 中 <code>@</code> 将A条目转换为静态IP <code>在 www</code> 通过CNAME向根域重定位. 这正是你在 4.1 主题中的区域编辑器中所做的.</p></li>
+    <li><div class="st-title">启动 HTTPS</div><p>在 Bitnami 工具中安装 Let &amp; apos; s Encrypt 证书： <code>sudo /opt/bitnami/bncert-tool 没有一个</code>然后在WordPress设置中查看地址 <code>这里：</code> 转换到一个新的</p></li>
+    <li><div class="st-title">储备和监测</div><p>自动启用快照并删除不需要的实例  每个在云上启用的资源都会花费钱.</p></li>
+  </ol>
+  <div class="w-order" data-title="在Azure上的WordPress： 排序步骤" data-desc="恢复通过WordPress应用程序服务发布的逻辑顺序."><script type="application/json">
+  ["在Azure上选择订阅和资源组","打开\"WordPress on App Service\"，选择一个区域和一套费用计划","输入站点名称，管理员日志和密码","等待部署完成  自动创建应用服务和 MySQL 数据库","连接自定义域名并配置TLS证书","登录 wp-admin 并设置主题，插件和备份"]
+  </script></div>
+
+  <h3>云计算需要注意什么？</h3>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--ok)">：ik-ok： 偏好</h4><ul><li>自动设置：在流量高峰时添加服务器.</li><li>高可靠性： 多个数据中心 （可用区）.</li><li>管理的数据库：备份，更新，复制在提供商.</li><li>全球CDN和安全工具 （WAF，DDoS保护）.</li></ul></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--bad)">：ik-ogoh： 风险和缺点</h4><ul><li>价格不确定性： 被遗忘的增加了资源计费 启动预算警报.</li><li>复杂性：需要理解网络，IAM和安全团队.</li><li>提供商锁定</li><li>法律要求：乌兹别克斯坦有义务将公民的个人数据存储在本国服务器上，请考虑到政府和金融项目.</li></ul></div>
+  </div>
+  <div class="callout info"><span class="ct">下一步： 无头和 JAMstack</span><p>在云时代，另一种方法流行起来：CMS只通过API （无头） 提供内容，而页面被预先组装成静态文件并通过CDN （JAMstack） 分发.我们将在第14节 （REST API） 中详细讨论这一点.</p></div>
+
+  <div class="w-trials" data-title="预测： WordPress 在云端"><script type="application/json">
+  [{"t":"添加了第二个服务器","task":"<p>WordPress 在两个 EC2 服务器的负载平衡背后运行.每个服务器都有自己的磁盘 （<code>wp-content/uploads （上传内容）</code>编辑连接到 #1 服务器上传图片.</p>","predict":{"q":"接下来的用户会看到什么？","o":["让所有人看到图片","几乎可以看到一半的图像，其余部分是碎的图像","没有人可以看到","Sayt to‘xtaydi"],"a":1},"result":"一些请求会传输到 #2 服务器，但它没有文件.","why":"负载平衡器将请求排序.为了使服务器\"无状态\"，媒体对象必须被输入共享存储 （S3）.","more":"同样的问题也存在于会话和切割中，它们也被存储在公共服务 （如Redis） 中."},
+   {"t":"没有静态IP的Lightsail","task":"<p>Lightsail实例没有静态IP. 在 DNS 中 <code>@ 一个</code> 服务器已被管理员关闭并重新启动.</p>","predict":{"q":"Nima bo‘ladi?","o":["什么都不会改变","网站可能无法通过域名打开","自动更新域名","Sertifikat yangilanadi"],"a":1},"result":"实例收到了一个新的开放IP，而DNS则指向旧的.","why":"动态开放的IP可以在停机/启动时转换.静态IP解决了这个问题.","more":"在AWS EC2中，它的对应物是弹性IP."},
+   {"t":"开放的端口","task":"<p>Talaba RDS MySQL bazasiga uyidan ulanish uchun xavfsizlik guruhida 3306-portni <code>0.0.0.0/0</code> (butun internet) uchun ochdi va shunday qoldirdi.</p>","predict":{"q":"这有多危险？","o":["安全，因为有密码","非常危险： 数据库可能会受到来自世界各地的密码攻击","Faqat sekinlashadi","AWS 将自动关闭"],"a":1},"result":"开放的数据库端口可以被自动扫描器快速找到.","why":"最低权限原则： 3306 仅适用于 WordPress 服务器的安全组. 远程控制 通过 VPN 或 SSH 地下通道.","more":"安全问题将在第十一报告中继续."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="常见错误" data-sub="注意">
+  <h2>常见错误</h2>
+  <div class="table-wrap"><table><thead><tr><th>错误</th><th>后果</th><th>正确的方式</th></tr></thead><tbody>
+    <tr><td>域名的自动续期已打开，遗忘了期限</td><td>网站和邮件停机，域名可能被其他用户转移</td><td>自动扩展，使用信任邮箱作为联系人</td></tr>
+    <tr><td>迁移前没有缩小 TTL</td><td>一些用户会在几个小时内重新使用旧服务器</td><td>在迁移前12天 ，将TTL降低到300秒</td></tr>
+    <tr><td>尝试将CNAME添加到根域 （@）</td><td>面板返回错误或邮件 （MX） 被破坏</td><td>@  A/AAAA, www  CNAME</td></tr>
+    <tr><td>将 IP 地址写入 MX 记录</td><td>没有收到邮件</td><td>MX → 服务器名称，单独的A字</td></tr>
+    <tr><td>在最便宜的共享模式下经营大型商店</td><td>行动日缓慢，503个错误</td><td>兼容流量VPS/云+缓存</td></tr>
+    <tr><td>在服务器磁盘上存储媒体文件</td><td>图像分级失效</td><td>对象存储 （S3 / Blob / 云）</td></tr>
+    <tr><td>不删除不需要的云资源</td><td>没有预期的帐户</td><td>预算提醒，标签，定期清理</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="巩固" data-sub="练习">
+  <h2>巩固</h2>
+  <div class="minut"><h4>// 1 分钟记住</h4><ol>
+    <li>从右到左：TLD （.uz） → 2级 （adu） →子域 （cafedra）. 域名可以租用，扩展.</li>
+    <li>DNS路径：浏览器缓存 → OS → 递归解析器 → root → TLD → 权威的NS.答案按TTL进行切割.</li>
+    <li>A  IPv4，AAAA  IPv6，CNAME  别名 （@不是！），MX 邮件，TXT 验证/SPF，NS 区域服务器.</li>
+    <li>共享 便宜，通用; VPS 保证共享+root; 专用 整个服务器; 云 按需，付费使用.</li>
+    <li>云中的WordPress：无状态的服务器 + 可管理的DB+对象内存 + CDN +负载平衡.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">： 总和：</span><b>一个像葡萄一样的商店</b>数以百万计的访问量，用户共享，云端服务，自动转换网络，CDN和数据库集群.</div>
+    <div><span class="e">建筑物：</span><b>学院网站</b>平均流量，考试日高峰值 VPS 或小型云实例 + 缓存.</div>
+    <div><span class="e">： 双笔：</span><b>学生博客</b>分享或管理的托管，免费的SSL， 1点击即可使用WordPress.</div>
+  </div>
+  <div class="w-tf" data-title="对还是错？"><script type="application/json">
+  [{"s":"根DNS服务器知道每个域的IP地址.","a":false,"e":"根只向TLD服务器提供路由.最终的答案来自权威服务器."},
+   {"s":"在VPS中，加载邻近虚拟机不会取消您的保证资源.","a":true,"e":"超级服务器保证每个虚拟机的分配 （但在一些低价格中 ， CPU 也会被除）."},
+   {"s":"在PaaS模式下，通常是供应商负责更新操作系统.","a":true,"e":"PaaS’da OS, veb-server va runtime’ni provayder boshqaradi; siz ilova kodi, kontent va sozlamalarga javobgarsiz. IaaS’da esa OS yangilanishlari sizning zimmangizda."},
+   {"s":"为了将WordPress扩展到多个云服务器上，媒体文件需要共享存储.","a":true,"e":"否则，每个服务器只能看到它上传的文件."},
+   {"s":"WordPress.com va WordPress.org — bir xil xizmat.","a":false,"e":".org — o‘zingiz o‘rnatadigan ochiq kodli dastur, .com — shu dastur asosidagi SaaS xizmat."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="结业测试" data-sub="检测">
+  <h2>结业测试</h2>
+  <div class="w-quiz" data-title="讲座 4 结业测试"><script type="application/json">
+  [{"q":"<code>kafedra.adu.uz</code> nomidagi TLD qaysi?","o":["uz","kafedra","adu","adu.uz"],"a":0,"e":"右边部分是ccTLD （顶级域名）."},
+   {"q":"在DNS查询中，哪里是第一个检索点？","o":["浏览器和操作系统缓存","Ildiz server","TLD server","Avtoritativ server"],"a":0,"e":"Avval mahalliy keshlar; topilmasa, rekursiv resolverga so‘rov ketadi."},
+   {"q":"链接网站到IPv4地址的记录类型？","o":["A","MX","CNAME","TXT"],"a":0,"e":"A 地址 （IPv4）. 在 IPv6 上是 AAAA."},
+   {"q":"<code>在 www</code> 如何将 root 引入到根域？","o":["CNAME","MX","NS","AAAA"],"a":0,"e":"如果IP地址发生变化，只能更新根中A的字符."},
+   {"q":"TTL nima?","o":["缓存 DNS 响应的时间 （秒）","域名的有效期","页面加载时间","服务器正常运行率"],"a":0,"e":"时间到现场."},
+   {"q":"哪种托管类型的网站共享最多资源？","o":["Shared","VPS","Dedicated","Hech birida"],"a":0,"e":"在共享中，一个服务器和操作系统被数百个网站分发."},
+   {"q":"需要root权限和保证资源，但整个服务器很昂贵.选择？","o":["VPS","Shared","Dedicated","SaaS konstruktor"],"a":0,"e":"VPS是价格与控制之间的平衡."},
+   {"q":"在一个月的30天内，我们大约可以有多少停机？","o":["≈ 43 daqiqa","≈ 4 daqiqa","≈ 7 soat","≈ 1 sutka"],"a":0,"e":"43 200 × 0,001 = 43,2 daqiqa."},
+   {"q":"在 AWS 上存储 WordPress 媒体文件的合适服务？","o":["Amazon S3","Amazon RDS","Route 53","弹性负载平衡"],"a":0,"e":"S3 对象存储. RDS 数据库，路由53 DNS，ELB 负载分配."},
+   {"q":"哪个服务模式包含 Azure App Service？","o":["PaaS","IaaS","SaaS","On-premise"],"a":0,"e":"服务器和运行时间由提供商管理，而您则是应用程序的开发者."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="复习题" data-sub="问答">
+  <h2>复习题</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>域名有哪些部分？给一个例子.</summary><p><code>澳门银河官网</code>: <code>长时间</code> TLD (ccTLD), <code>名字</code> 二级域名 <code>在</code> 子域.DNA从右向左读取它们，从根开始.</p></details>
+    <details class="qa"><summary>如何注册域名，为什么需要扩展？</summary><p>通过认可的注册商选择一个空域名，输入所有者信息并支付期限.该域名将被授予临时租，如果未在适当时间延长，则会被释放.</p></details>
+    <details class="qa"><summary>什么是DNS查询的过程？</summary><p>浏览器缓存 → OS （hosts，cache） → 递归解析器 → 根服务器 → TLD服务器 → 权威NS → 响应解析器和在浏览器中按TTL进行切割.</p></details>
+    <details class="qa"><summary>A，CNAME，MX 和 TXT 记录的区别是什么？</summary><p>A 名称 → IPv4; CNAME 名称 → 其他名称 （字母）; MX 邮件服务器名称和优先级; TXT 自由文本 （域名验证，SPF，DKIM）.</p></details>
+    <details class="qa"><summary>为什么不能为根域设置 CNAME？</summary><p>已有CNAME的名称不能包含其他条目，而根总是包含NS和SOA条目.</p></details>
+    <details class="qa"><summary>在迁移网站时，TLD有什么作用？</summary><p>迁移前将 TTL 缩小，以使更改能够快速传播.</p></details>
+    <details class="qa"><summary>比较共享，VPS和专用主机.</summary><p>共享服务器是最便宜的，没有root;VPS是虚拟机，有保证共享和root;专用服务器是整个物理服务器，拥有最大功率和负担能力，也是最昂贵的.</p></details>
+    <details class="qa"><summary>什么是杂的邻居问题？</summary><p>在共享托管中，其他站点的加载会占用共同的资源并使您的网站变慢.</p></details>
+    <details class="qa"><summary>在IaaS，PaaS和SaaS上使用WordPress.</summary><p>在 EC2 / Compute Engine 上自行安装 IaaS;在 Azure App Service 上安装 PaaS 作为 WordPress;在 SaaS 中安装 WordPress.com</p></details>
+    <details class="qa"><summary>在一个可扩展的云架构中，WordPress会被分为哪些组件？</summary><p>CDN，负载平衡器，多个无状态的WordPress服务器，可管理的MySQL数据库，媒体对象存储 （以及缓存中的Redis等服务）.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="自主学习" data-sub="任务">
+  <h2>自主学习</h2>
+  <p>科目课程中的独立教育主题： <b>网站托管和域名服务分析，云托管比较</b> （6小时）. 准备一个简短的项目托管选择的经验证.</p>
+  <ol class="num-list">
+    <li>写下项目的要求：预期的月度访问量，高峰日期，内容量 （图片/视频），安全性和法律要求.</li>
+    <li>在表格中，比较至少 2 个本地和 2 个国际提供商的共享/VPS 价格以及一个云计算选项 （AWS，Azure或Google Cloud）：资源，SLA，备份，SSL，价格 （以日期为准，来自官方网站）.</li>
+    <li>设计域名的DNS区域：至少A，CNAME （www），MX和TXT记录.</li>
+    <li><code>在 nslookup</code> 或根据 <code>在线</code> 查看三个真实网站的记录并附上屏幕截图.</li>
+    <li>根据您的选择，在一页纸上绘制一个架构图.</li>
+  </ol>
+  <div class="w-variant" data-title="个人任务"><script type="application/json">
+  ["在安迪的小咖啡馆：菜单，地址，预订表格.","校方网站：新闻，教师，考试日流量高峰.","旅行社：种类目录，大量图片，纳夫鲁兹和夏季的高峰.","Yangiliklar portali (kun.uz uslubida): kuniga o‘nlab maqola, katta trafik.","在线服装商店 （WooCommerce）：500个产品，支付系统.","信息技术培训中心：课程，视频教学，注册.","私人诊所：医生，预约时间，隐私保护.","摄影师组合：高品质的图片画廊.","马哈拉公民集会网站：广告，流量低，预算微不足道.","共和国奥林匹克网站：结果公布的那一天是个巨大的高峰.","汽车展览会：汽车目录，360度图像和贷款计算器","学生播客：有音频文件，RSS，每月收听数以千计."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
+  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
+    <tr><td>用明确和可衡量的指标写出项目要求</td><td>1</td></tr>
+    <tr><td>提供商对比表是完整的，并注明来源和日期</td><td>1</td></tr>
+    <tr><td>正确的DNS区域 （A，CNAME，MX，TXT）， nslookup/dig 截图</td><td>1</td></tr>
+    <tr><td>架构图和选择托管的理由</td><td>2</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="小结" data-sub="总结">
+  <h2>小结</h2>
+  <div class="takeaways">
+    <div><b>域名：</b>从右到左读取：TLD → 2级 → 亚域.</div>
+    <div><b>DNS</b>分布的电话簿：根 → TLD → 权威，答案按TTL进行切割.</div>
+    <div><b>记录内容</b>A/AAAA  IP， CNAME  别名， MX 邮件， TXT 验证/SPF， NS 区域服务器.</div>
+    <div><b>分享的</b>价格低廉，但资源普遍是邻居的噪音.</div>
+    <div><b>提供VPS和专用服务</b>保证资源和root; dedicated 整个服务器，最大的责任.</div>
+    <div><b>SLA</b>99%和99.9%之间的区别是每个月停机7小时43分钟.</div>
+    <div><b>在云端</b>云计算平台/PaaS/SaaS;AWS，Azure和谷歌云是相同的概念，只是不同的名称.</div>
+    <div><b>没有状态的WordPress</b>在数据库和媒体服务器之外进行扩展： RDS/Cloud SQL， S3/Blob/Cloud Storage.</div>
+  </div>
+</section>
+<section class="final" id="natija">
+  <h2>你的本课成绩</h2>
+  <p style="color:var(--text-2);margin:0">成绩保存在此浏览器中。请阅读所有章节，完成练习和任务。</p>
+  <div class="stats" id="finalStats"></div>
+  <div id="finalList" class="row"></div>
+  <h3>我的笔记</h3>
+  <div class="notes-box"></div>
+  <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ 清除成绩</button></div>
+</section>
+<nav class="pager"><a class="prev" href="03_CMS_arxitekturasi_va_komponentlari.html"><small>← 上一个课</small><b>报告3 . CMS的架构和组件</b></a><a class="next" href="05_Kontent_modellashtirish_va_taksonomiya.html"><small>下一个课 →</small><b>第5讲 . 内容建模和分类学</b></a></nav>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · 基于"CMS系统"科学计划 （CMST2606） · 安迪жан州立大学 · <a href="../index.html">课程页面</a> · <a href="https://eduhakimov.github.io/?lang=zh" rel="author">： 首页 · eduhakimov.github.io</a></footer>
+</main>
+</div>
+<button class="icon-btn to-top" type="button" aria-label="返回顶部">↑</button>
+<script>
+/* ===== Dasturlash asoslari — interaktiv dars dvigateli ===== */
+(function(){
+"use strict";
+var META = {};
+try{ META = JSON.parse(document.getElementById('lesson-meta').textContent); }catch(e){}
+var LID = 'cm26:' + (META.id || location.pathname);
+var store = {
+  get:function(k,d){ try{ var v = localStorage.getItem(LID+':'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
+  set:function(k,v){ try{ localStorage.setItem(LID+':'+k, JSON.stringify(v)); }catch(e){} }
+};
+window.KG = {store:store, meta:META, toast:toast, shuffle:shuffle, prefix:'cm26:', setScore:function(a,b,c,d){setScore(a,b,c,d);}, refresh:function(){renderFinal();}};
+function $(s,r){return (r||document).querySelector(s);}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+function el(tag,cls,html){var e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e;}
+function shuffle(a){a=a.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t;} return a;}
+function readJSON(w){ var s=w.querySelector('script[type="application/json"]'); if(!s) return null; try{return JSON.parse(s.textContent);}catch(e){ console.error('JSON xato', w, e); return null;} }
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var tt;
+function toast(msg){ var t=$('.toast'); if(!t){t=el('div','toast');document.body.appendChild(t);} t.innerHTML=msg; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(function(){t.classList.remove('show');},2200); }
+
+/* ---- theme ---- */
+var root=document.documentElement;
+function applyTheme(t){ root.setAttribute('data-theme',t); try{localStorage.setItem('cm26:theme',t);}catch(e){} }
+var savedTheme='dark'; try{savedTheme=localStorage.getItem('cm26:theme')||'dark';}catch(e){}
+applyTheme(savedTheme);
+var tb=$('#themeBtn'); if(tb) tb.addEventListener('click',function(){applyTheme(root.getAttribute('data-theme')==='light'?'dark':'light');});
+
+/* ---- scores registry ---- */
+var SCORES = {}; // id -> {got,total,label}
+function setScore(id,got,total,label){ SCORES[id]={got:got,total:total,label:label}; store.set('score:'+id,SCORES[id]); renderFinal(); }
+
+/* ---- sections & toc ---- */
+var secs=$$('main .sec');
+var tocList=$('#tocList');
+secs.forEach(function(s,i){
+  if(!s.id) s.id='s'+(i+1);
+  var h=s.querySelector('h2');
+  if(h && !s.querySelector('.sec-head')){
+    var head=el('div','sec-head');
+    var no=el('div','sec-no', s.getAttribute('data-no') || String(i+1));
+    var wrap=el('div');
+    if(s.dataset.sub){ wrap.appendChild(el('span','sec-sub',esc(s.dataset.sub))); }
+    h.parentNode.insertBefore(head,h); wrap.appendChild(h); head.appendChild(no); head.appendChild(wrap);
+  }
+  if(tocList){
+    var a=el('a',null,'<span class="dot">✓</span><span>'+esc(s.dataset.toc || (h?h.textContent:'章节'))+'</span>');
+    a.href='#'+s.id; a.dataset.for=s.id; tocList.appendChild(a);
+  }
+});
+var seen=store.get('seen',{}); store.set('secTotal',secs.length);
+function markSeen(id){ if(!seen[id]){ seen[id]=1; store.set('seen',seen); } var a=$('.toc a[data-for="'+id+'"]'); if(a) a.classList.add('seen'); updateTocProg(); }
+function updateTocProg(){ var n=secs.filter(function(s){return seen[s.id];}).length; var p=secs.length?Math.round(n/secs.length*100):0; var b=$('#tocBar'); if(b) b.style.width=p+'%'; var t=$('#tocPct'); if(t) t.textContent=n+' / '+secs.length+' 个章节'; renderFinal(); }
+Object.keys(seen).forEach(function(id){var a=$('.toc a[data-for="'+id+'"]'); if(a)a.classList.add('seen');});
+if('IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ $$('.toc a').forEach(function(a){a.classList.toggle('active',a.dataset.for===e.target.id);}); } }); },{rootMargin:'-30% 0px -60% 0px'});
+  secs.forEach(function(s){io.observe(s);});
+  var io2=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ var s=e.target; s._t=setTimeout(function(){markSeen(s.id);},2500);} else { clearTimeout(e.target._t);} }); },{threshold:.35});
+  secs.forEach(function(s){io2.observe(s);});
+}
+updateTocProg();
+var toc=$('.toc'), scrim=$('.scrim');
+var tg=$('#tocBtn'); if(tg) tg.addEventListener('click',function(){toc.classList.add('open');scrim.classList.add('show');});
+if(scrim) scrim.addEventListener('click',function(){toc.classList.remove('open');scrim.classList.remove('show');});
+$$('.toc a').forEach(function(a){a.addEventListener('click',function(){toc.classList.remove('open');scrim&&scrim.classList.remove('show');});});
+
+/* read progress + to top */
+var rp=$('.read-progress'), top=$('.to-top');
+window.addEventListener('scroll',function(){ var h=document.documentElement; var p=h.scrollTop/(h.scrollHeight-h.clientHeight)*100; if(rp) rp.style.width=p+'%'; if(top) top.classList.toggle('show',h.scrollTop>900); },{passive:true});
+if(top) top.addEventListener('click',function(){window.scrollTo({top:0});});
+
+/* ---- tabs ---- */
+$$('.tabs').forEach(function(t){
+  var tabs=$$(':scope > .tab',t); var list=el('div','tab-list'); list.setAttribute('role','tablist');
+  tabs.forEach(function(tab,i){ var b=el('button','tab-btn',esc(tab.dataset.label||('标签页 '+(i+1)))); b.type='button'; b.setAttribute('role','tab');
+    b.addEventListener('click',function(){ tabs.forEach(function(x,j){x.classList.toggle('on',j===i); list.children[j].setAttribute('aria-selected',j===i);}); });
+    list.appendChild(b); });
+  t.insertBefore(list,t.firstChild); if(tabs.length){tabs[0].classList.add('on'); list.children[0].setAttribute('aria-selected','true');}
+});
+/* ---- qa numbering ---- */
+$$('.qa-list').forEach(function(l){ $$('details.qa',l).forEach(function(d,i){ var s=d.querySelector('summary'); if(s) s.setAttribute('data-n',i+1); }); });
+$$('details.qa, details.acc').forEach(function(d){ var s=d.querySelector('summary'); if(!s) return; if(!d.querySelector('.acc-body')){ var b=el('div','acc-body'); while(s.nextSibling) b.appendChild(s.nextSibling); d.appendChild(b);} });
+
+/* ---- widget shell helper ---- */
+var wcount=0;
+function shell(w,badge,defTitle){
+  wcount++; var id=w.id||('w'+wcount); w.id=id; w.classList.add('widget');
+  var head=el('div','w-head','<span class="w-badge">'+esc(badge)+'</span><span class="w-title">'+esc(w.dataset.title||defTitle)+'</span><span class="w-score"></span>');
+  w.insertBefore(head,w.firstChild);
+  if(w.dataset.desc){ head.insertAdjacentElement('afterend',el('p','w-desc',w.dataset.desc)); }
+  return id;
+}
+
+/* ---- QUIZ ---- */
+$$('.w-quiz').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'测试','检验你的知识');
+  var body=el('div'); w.appendChild(body);
+  var L='ABCDEFG'; var answers=[]; var cur=0;
+  var items=data.map(function(q,qi){
+    var it=el('div','q-item'); it.innerHTML='<div class="q-num">问题 '+(qi+1)+' / '+data.length+'</div><div class="q-text">'+q.q+'</div>';
+    var opts=el('div','q-opts'); var order=shuffle(q.o.map(function(o,i){return i;}));
+    order.forEach(function(oi,k){ var b=el('button','q-opt','<span class="k">'+L[k]+'</span><span>'+q.o[oi]+'</span>'); b.type='button'; b.dataset.i=oi;
+      b.addEventListener('click',function(){ if(answers[qi]!=null) return; answers[qi]=oi;
+        $$('.q-opt',opts).forEach(function(x){x.disabled=true; if(+x.dataset.i===q.a) x.classList.add('right');});
+        if(oi!==q.a) b.classList.add('wrong');
+        var fb=it.querySelector('.fb'); fb.className='fb show '+(oi===q.a?'ok':'no'); fb.innerHTML=(oi===q.a?'<b>正确！</b> ':'<b>错误。</b> ')+(q.e||'');
+        dots(); nextBtn.disabled=false; upd(); });
+      opts.appendChild(b); });
+    it.appendChild(opts); it.appendChild(el('div','fb')); body.appendChild(it); return it; });
+  var nav=el('div','q-nav'); var dotsEl=el('div','q-dots'); var prevBtn=el('button','btn sm','← 上一页'); var nextBtn=el('button','btn sm primary','下一页 →');
+  prevBtn.type=nextBtn.type='button';
+  nav.appendChild(prevBtn); nav.appendChild(dotsEl); nav.appendChild(nextBtn); w.appendChild(nav);
+  var res=el('div','q-result'); w.appendChild(res);
+  function dots(){ dotsEl.innerHTML=''; data.forEach(function(q,i){ var d=el('i'); if(answers[i]!=null) d.className=answers[i]===q.a?'ok':'no'; if(i===cur) d.classList.add('cur'); dotsEl.appendChild(d); }); }
+  function show(i){ cur=i; items.forEach(function(x,j){x.classList.toggle('on',j===i);}); prevBtn.disabled=i===0; nextBtn.disabled=answers[i]==null; nextBtn.textContent=i===data.length-1?'结果':'下一页 →'; dots(); }
+  function upd(){ var got=answers.filter(function(a,i){return a===data[i].a;}).length; var done=answers.filter(function(a){return a!=null;}).length; $('.w-score',w).textContent=got+' / '+data.length; if(done===data.length) setScore(id,got,data.length,w.dataset.title||'测试'); }
+  function finish(){ var got=answers.filter(function(a,i){return a===data[i].a;}).length; var p=Math.round(got/data.length*100);
+    items.forEach(function(x){x.classList.remove('on');}); nav.style.display='none';
+    var msg=p>=86?'优秀！你已经很好地掌握了本主题。':p>=71?'成绩不错。回顾一下你答错的题目。':p>=56?'及格。请再读一遍本主题。':'请重新阅读本主题，然后再做一次测试。';
+    res.innerHTML='<div class="q-ring" style="--p:'+p+'"><span>'+p+'%</span></div><h3 style="margin:0">'+got+' 个正确答案（共 '+data.length+' 题）</h3><p style="color:var(--text-2)">'+msg+'</p><button class="btn" type="button">↻ 重做</button>';
+    res.classList.add('on'); res.querySelector('button').addEventListener('click',reset); }
+  function reset(){ answers=[]; res.classList.remove('on'); nav.style.display=''; items.forEach(function(it){ $$('.q-opt',it).forEach(function(b){b.disabled=false;b.classList.remove('right','wrong');}); var fb=it.querySelector('.fb'); fb.className='fb'; var o=it.querySelector('.q-opts'); shuffle($$('.q-opt',o)).forEach(function(b,k){ b.querySelector('.k').textContent=L[k]; o.appendChild(b);}); }); $('.w-score',w).textContent=''; show(0); }
+  prevBtn.addEventListener('click',function(){ if(cur>0) show(cur-1); });
+  nextBtn.addEventListener('click',function(){ if(cur<data.length-1) show(cur+1); else finish(); });
+  var prev=store.get('score:'+id,null); if(prev){ SCORES[id]=prev; $('.w-score',w).textContent='上次成绩：'+prev.got+' / '+prev.total; }
+  show(0);
+});
+
+/* ---- TRUE / FALSE ---- */
+$$('.w-tf').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'正确 / 错误','这个说法正确吗？');
+  var got=0, done=0;
+  data.forEach(function(d){ var it=el('div','tf-item','<div class="tf-s">'+d.s+'</div><div class="tf-b"><button class="btn sm" type="button" data-v="1">正确</button><button class="btn sm" type="button" data-v="0">错误</button></div><div class="tf-e"></div>');
+    $$('button',it).forEach(function(b){ b.addEventListener('click',function(){ if(it.dataset.done) return; it.dataset.done=1; done++; var ok=(b.dataset.v==='1')===!!d.a; if(ok)got++; it.classList.add(ok?'ok':'no'); b.classList.add('primary');
+      $$('button',it).forEach(function(x){x.disabled=true;}); it.querySelector('.tf-e').innerHTML=(ok?'✓ ':'✕ ')+'<b>'+(d.a?'正确':'错误')+'.</b> '+(d.e||'');
+      $('.w-score',w).textContent=got+' / '+data.length; if(done===data.length) setScore(id,got,data.length,w.dataset.title||'正确/错误'); }); });
+    w.appendChild(it); });
+  var r=el('button','btn sm','↻ 再来'); r.type='button'; r.style.marginTop='8px'; r.addEventListener('click',function(){ got=0;done=0; $$('.tf-item',w).forEach(function(it){ delete it.dataset.done; it.classList.remove('ok','no'); $$('button',it).forEach(function(x){x.disabled=false;x.classList.remove('primary');}); }); $('.w-score',w).textContent=''; }); w.appendChild(r);
+});
+
+/* ---- MATCH ---- */
+$$('.w-match').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'匹配','配对');
+  if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','先点击左列中的一项，再点击右列中与之对应的一项。'));
+  var cols=el('div','match-cols'); var L=el('div','mc'), R=el('div','mc'); cols.appendChild(L); cols.appendChild(R); w.appendChild(cols);
+  var fb=el('div','fb'); w.appendChild(fb);
+  var sel=null, matched=0, errors=0;
+  function build(){ L.innerHTML='';R.innerHTML=''; sel=null; matched=0; errors=0; fb.className='fb'; $('.w-score',w).textContent='';
+    shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][0]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; $$('.m-item',L).forEach(function(x){x.classList.remove('sel');}); b.classList.add('sel'); sel=b; }); L.appendChild(b); });
+    shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][1]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; if(!sel){ toast('请先从左列中选择'); return; }
+      if(sel.dataset.i===b.dataset.i){ sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); sel.disabled=b.disabled=true; sel=null; matched++;
+        $('.w-score',w).textContent=matched+' / '+data.length;
+        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>太棒了！</b> 全部配对完成。错误次数：'+errors+'. <button class="btn sm" type="button">↻ Qayta</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'匹配'); }
+      } else { errors++; b.classList.add('shake'); setTimeout(function(){b.classList.remove('shake');},420); } }); R.appendChild(b); });
+  }
+  build();
+});
+
+/* ---- ORDER ---- */
+$$('.w-order').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
+  var ul=el('ul','ord-list'); w.appendChild(ul);
+  var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
+  var fb=el('div','fb'); w.appendChild(fb); var dragEl=null;
+  function build(){ ul.innerHTML=''; fb.className='fb'; var idx=shuffle(data.map(function(d,i){return i;})); if(data.length>2 && idx.every(function(v,i){return v===i;})) idx.reverse();
+    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Yuqoriga">↑</button><button type="button" aria-label="Pastga">↓</button></span>'); li.dataset.i=i; li.draggable=true;
+      var bs=$$('.mv button',li); bs[0].addEventListener('click',function(){ if(li.previousElementSibling) ul.insertBefore(li,li.previousElementSibling); clr(); }); bs[1].addEventListener('click',function(){ if(li.nextElementSibling) ul.insertBefore(li.nextElementSibling,li); clr(); });
+      li.addEventListener('dragstart',function(){dragEl=li;li.classList.add('drag');}); li.addEventListener('dragend',function(){li.classList.remove('drag');dragEl=null;clr();});
+      li.addEventListener('dragover',function(e){ e.preventDefault(); if(!dragEl||dragEl===li) return; var r=li.getBoundingClientRect(); ul.insertBefore(dragEl, (e.clientY-r.top)>r.height/2?li.nextSibling:li); });
+      ul.appendChild(li); }); }
+  function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
+  chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
+    fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+  rs.addEventListener('click',build); build();
+});
+
+/* ---- FLIP CARDS ---- */
+$$('.w-flip').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
+  var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
+  data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
+  var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
+  a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
+  row.appendChild(a);row.appendChild(b);row.appendChild(s); w.appendChild(row);
+});
+
+/* ---- KEYBOARD TRAINER ---- */
+$$('.w-kbd').forEach(function(w){
+  var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','记住快捷键');
+  var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
+  var stats=el('div','kt-stats'); w.appendChild(stats);
+  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  w.appendChild(tbl);
+  function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
+    var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
+    box.innerHTML='<div class="q-num">哪个键？</div><div class="kt-q">'+d.d+'</div>'; var o=el('div','kt-opts'); box.appendChild(o);
+    opts.forEach(function(k){ var b=el('button',null,esc(k)); b.type='button'; b.addEventListener('click',function(){ total++; var ok=k===d.k; if(ok){right++;streak++;best=Math.max(best,streak);} else streak=0;
+      $$('button',o).forEach(function(x){x.disabled=true; if(x.textContent===d.k) x.classList.add('right');}); if(!ok) b.classList.add('wrong');
+      upd(); setTimeout(next, ok?650:1500); }); o.appendChild(b); }); }
+  function upd(){ stats.innerHTML='<span>正确：<b>'+right+'</b> / '+total+'</span><span>连对：<b>'+streak+'</b></span><span>最佳：<b>'+best+'</b></span>'; $('.w-score',w).textContent=total?Math.round(right/total*100)+'%':''; if(total>=data.length) setScore(id,Math.min(right,data.length),data.length,w.dataset.title||'快捷键'); }
+  upd(); next();
+});
+
+/* ---- HOTSPOT MAP ---- */
+$$('.w-hotspot').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'界面导览','点击各个圆点进行了解');
+  var svg=w.querySelector('svg'); var wrap=el('div','hs-wrap'); if(svg){ svg.parentNode.insertBefore(wrap,svg); wrap.appendChild(svg); } else w.appendChild(wrap);
+  var info=el('div','hs-info','<b>选择一个圆点</b><p>点击图片上带编号的圆点——每个元素的作用会显示在这里。</p>'); w.appendChild(info);
+  var cnt=0;
+  data.forEach(function(d,i){ var b=el('button','hs-dot',String(i+1)); b.type='button'; b.style.left=d.x+'%'; b.style.top=d.y+'%'; b.title=d.t.replace(/<[^>]+>/g,'');
+    b.addEventListener('click',function(){ $$('.hs-dot',wrap).forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); if(!b.dataset.s){b.dataset.s=1;cnt++;} b.classList.add('seen'); info.innerHTML='<b>'+(i+1)+'. '+d.t+'</b><p>'+d.d+'</p>'; $('.w-score',w).textContent=cnt+' / '+data.length+' 已学习'; });
+    wrap.appendChild(b); });
+});
+
+/* ---- VARIANT PICKER ---- */
+$$('.w-variant').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'个人任务','查找你的题目');
+  var inp=el('div','vp-in','<label for="'+w.id+'n">你在点名册中的序号：</label><input id="'+w.id+'n" type="number" min="1" max="99" placeholder="例如 7"><button class="btn primary sm" type="button">显示</button>');
+  var out=el('div','vp-out'); var grid=el('div','vp-grid'); w.appendChild(inp); w.appendChild(out); w.appendChild(grid);
+  data.forEach(function(v,i){ grid.appendChild(el('div',null,'<b>'+(i+1)+'</b>'+v)); });
+  function go(){ var n=parseInt(inp.querySelector('input').value,10); if(!n||n<1){toast('请输入数字');return;} var k=(n-1)%data.length; out.innerHTML='<div class="vn">你的题目 — '+(k+1)+'</div><div class="vt">'+data[k]+'</div>'+(n>data.length?'<p style="margin:.4em 0 0;color:var(--text-2);font-size:.88rem">'+n+' 号：按列表循环，对应第 '+(k+1)+' 题。</p>':''); out.classList.add('on'); $$('div',grid).forEach(function(d,i){d.classList.toggle('hl',i===k);}); store.set('variant',n); }
+  inp.querySelector('button').addEventListener('click',go); inp.querySelector('input').addEventListener('keydown',function(e){if(e.key==='Enter')go();});
+  var sv=store.get('variant',null); if(sv){ inp.querySelector('input').value=sv; go(); }
+});
+
+/* ---- STEPS ---- */
+$$('ol.steps').forEach(function(ol,oi){
+  var key='steps'+oi; var st=store.get(key,{});
+  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','已完成'); b.type='button'; title.appendChild(b);
+    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ 已完成':'已完成'; }
+    set(!!st[i]); b.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); set(st[i]); renderFinal(); }); });
+});
+
+/* ---- CHECKLIST ---- */
+$$('ul.checklist').forEach(function(ul,ci){
+  var key='cl'+ci; var st=store.get(key,{}); var items=$$(':scope > li',ul); var hasPts=items.some(function(li){return li.dataset.pts;});
+  var sum=el('div','cl-sum','<span class="v"></span><div class="bar"><i></i></div>'); ul.insertAdjacentElement('afterend',sum);
+  function upd(){ var tot=0,got=0,n=0; items.forEach(function(li,i){ var p=+(li.dataset.pts||1); tot+=p; if(st[i]){got+=p;n++;} }); sum.querySelector('.v').textContent=hasPts?(got+' / '+tot+' 分'):(n+' / '+items.length+' 已完成'); sum.querySelector('i').style.width=(tot?got/tot*100:0)+'%'; renderFinal(); }
+  items.forEach(function(li,i){ /* li matnini bitta flex bandga o‘raymiz: ichidagi <code>/<b> alohida flex bo‘lib qolmasin (telefonda toshib ketadi) */
+    var ct=document.createElement('span'); ct.className='ct'; while(li.firstChild) ct.appendChild(li.firstChild); li.appendChild(ct);
+    li.insertAdjacentHTML('afterbegin','<span class="box">✓</span>'); if(li.dataset.pts) li.insertAdjacentHTML('beforeend','<span class="pts">'+li.dataset.pts+' 分</span>'); li.classList.toggle('on',!!st[i]);
+    li.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); li.classList.toggle('on',st[i]); upd(); }); });
+  upd();
+});
+
+/* ---- JADVALLAR: .table-wrap siz jadvalni o‘rash (telefonda gorizontal aylantiriladi, sahifa toshmaydi) ---- */
+$$('table').forEach(function(t){ if(t.closest('.table-wrap,.widget,.pyw,pre')) return; var w=el('div','table-wrap',''); t.parentNode.insertBefore(w,t); w.appendChild(t); });
+
+/* ---- TIMER ---- */
+$$('.timer').forEach(function(t){
+  var mins=+(t.dataset.min||10); var left=mins*60, iv=null;
+  t.innerHTML='<span>⏱</span><span class="tv"></span><button class="btn sm" type="button">开始</button><button class="btn sm" type="button">↻</button>'+(t.dataset.label?'<span style="color:var(--text-2);font-size:.88rem">'+esc(t.dataset.label)+'</span>':'');
+  var tv=t.querySelector('.tv'), bs=$$('button',t);
+  function r(){ var m=Math.floor(left/60), s=left%60; tv.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s; tv.style.color=left<60?'var(--bad)':''; }
+  bs[0].addEventListener('click',function(){ if(iv){clearInterval(iv);iv=null;bs[0].textContent='继续';return;} bs[0].textContent='暂停'; iv=setInterval(function(){ left--; r(); if(left<=0){clearInterval(iv);iv=null;bs[0].textContent='开始';toast('⏰ 时间到！');left=0;} },1000); });
+  bs[1].addEventListener('click',function(){ clearInterval(iv); iv=null; left=mins*60; bs[0].textContent='开始'; r(); }); r();
+});
+
+/* ---- NOTES ---- */
+$$('.notes-box').forEach(function(n,i){
+  var key='notes'+i; n.innerHTML='<textarea placeholder="Shu darsdan o\'zingiz uchun eslatmalar, savollar va g\'oyalarni yozing — ular shu brauzerda saqlanib qoladi."></textarea><div class="saved"></div>';
+  var ta=n.querySelector('textarea'), sv=n.querySelector('.saved'); ta.value=store.get(key,''); var to;
+  ta.addEventListener('input',function(){ clearTimeout(to); sv.textContent='正在保存…'; to=setTimeout(function(){ store.set(key,ta.value); sv.textContent='✓ 已保存'; },500); });
+});
+
+/* ---- FINAL PANEL ---- */
+function renderFinal(){
+  var f=$('#finalStats'); if(!f) return;
+  var ids=Object.keys(SCORES); var got=0,tot=0; ids.forEach(function(k){got+=SCORES[k].got; tot+=SCORES[k].total;});
+  var n=secs.filter(function(s){return seen[s.id];}).length;
+  var stepsDone=0, stepsTot=0; $$('ol.steps > li').forEach(function(li){ if(li.querySelector('.st-check')){stepsTot++; if(li.classList.contains('done'))stepsDone++;} });
+  var widgets=$$('.w-quiz,.w-tf,.w-match,.w-order,.w-kbd').length+$$('.w-py').filter(function(w){return w.querySelector('script.testlar');}).length+$$('.w-sql').filter(function(w){return w.querySelector('script.yechim');}).length+$$('.w-web').filter(function(w){return w.querySelector('script.talablar');}).length;
+  var html='<div class="stat"><b>'+n+' / '+secs.length+'</b><span>已读章节</span></div>'+
+    '<div class="stat"><b>'+ids.length+' / '+widgets+'</b><span>已完成的练习</span></div>'+
+    '<div class="stat"><b>'+(tot?Math.round(got/tot*100):0)+'%</b><span>练习总成绩</span></div>';
+  if(stepsTot) html+='<div class="stat"><b>'+stepsDone+' / '+stepsTot+'</b><span>已完成的实践步骤</span></div>';
+  f.innerHTML=html;
+  var list=$('#finalList'); if(list){ list.innerHTML=ids.map(function(k){var s=SCORES[k]; return '<span class="chip">'+esc(s.label)+': <b>'+s.got+'/'+s.total+'</b></span>';}).join(' '); }
+}
+$$('.w-quiz,.w-tf,.w-match,.w-order,.w-kbd,.w-py,.w-sql,.w-web').forEach(function(w){ if(!w.id) return; var p=store.get('score:'+w.id,null); if(p) SCORES[w.id]=p; });
+renderFinal();
+var rb=$('#resetBtn'); if(rb) rb.addEventListener('click',function(){ if(!confirm('要删除本课的所有成绩和标记吗？')) return; try{ Object.keys(localStorage).forEach(function(k){ if(k.indexOf(LID+':')===0) localStorage.removeItem(k); }); }catch(e){} location.reload(); });
+var pb=$('#printBtn'); if(pb) pb.addEventListener('click',function(){window.print();});
+})();
+
+/* ---- SINOV ISHLARI (w-trials) — Bashorat → Kuzatish → Izoh ---- */
+(function(){
+var LIDp = (function(){ try{ return document.getElementById('lesson-meta') ? JSON.parse(document.getElementById('lesson-meta').textContent).id : location.pathname; }catch(e){ return location.pathname; } })();
+var PFX = (window.KG && window.KG.prefix) || '';
+function sget(k,d){ try{ var v=localStorage.getItem(PFX+LIDp+':'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} }
+function sset(k,v){ try{ localStorage.setItem(PFX+LIDp+':'+k,JSON.stringify(v)); }catch(e){} }
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var blocks=document.querySelectorAll('.w-trials');
+Array.prototype.forEach.call(blocks,function(w,wi){
+  var sc=w.querySelector('script[type="application/json"]'); if(!sc) return; var data;
+  try{ data=JSON.parse(sc.textContent); }catch(e){ console.error('w-trials JSON xato',e); return; }
+  var key='trials'+wi, st=sget(key,{});
+  w.classList.add('widget');
+  var head=document.createElement('div'); head.className='w-head';
+  head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
+  w.insertBefore(head,w.firstChild);
+  var desc=document.createElement('p'); desc.className='w-desc';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  head.insertAdjacentElement('afterend',desc);
+  var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
+  var list=document.createElement('div'); list.className='trials'; w.appendChild(list);
+  function upd(){ var d=0,p=0,pr=0; data.forEach(function(x,i){ var s=st[i]||{}; if(s.done)d++; if(x.predict){p++; if(s.pick!=null && s.pick===x.predict.a) pr++;} });
+    sum.querySelector('.v').innerHTML='已完成：<b>'+d+' / '+data.length+'</b>'+(p?' · 预测正确：<b>'+pr+' / '+p+'</b>':'');
+    sum.querySelector('i').style.width=(d/data.length*100)+'%'; head.querySelector('.w-score').textContent=d+' / '+data.length;
+    if(window.KG && window.KG.setScore && p){ var answered=data.filter(function(x,i){return x.predict && (st[i]||{}).pick!=null;}).length; if(answered===p) window.KG.setScore(w.id||('trials'+wi),pr,p,'实验预测'); }
+    if(window.KG && window.KG.refresh) window.KG.refresh(); }
+  sum.querySelector('button').onclick=function(){ var all=list.querySelectorAll('.tr-card'); var anyClosed=Array.prototype.some.call(all,function(c){return !c.classList.contains('open');}); Array.prototype.forEach.call(all,function(c){c.classList.toggle('open',anyClosed);}); this.textContent=anyClosed?'全部收起':'全部展开'; };
+  data.forEach(function(x,i){
+    var s=st[i]||(st[i]={});
+    var c=document.createElement('div'); c.className='tr-card'+(s.done?' done':'')+(s.shown?' shown':'');
+    var h='<div class="tr-head"><span class="tr-no">'+(i+1)+'</span><div class="tr-ttl"><small>实验 '+(i+1)+' / '+data.length+(x.time?' · ⏱ '+esc(x.time):'')+'</small>'+x.t+'</div><span class="tr-tog">+</span></div><div class="tr-body">';
+    h+='<div class="tr-part"><div class="tr-lab t1">▶ 任务——动手完成</div>'+x.task+'</div>';
+    if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ 观察</div><p>'+x.observe+'</p></div>';
+    if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? 先做预测</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
+    h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ 结果</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 为什么会这样？——解释</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ 再试一次</div><p>'+x.more+'</p></div>':'')+'</div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">:ik-qalam: 我的观察与结论</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
+    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 查看结果与解释</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ 已完成':'已完成')+'</button></div></div>';
+    c.innerHTML=h; list.appendChild(c);
+    c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };
+    var ta=c.querySelector('textarea'); ta.value=s.note||''; var to; ta.oninput=function(){ clearTimeout(to); to=setTimeout(function(){ s.note=ta.value; sset(key,st); },400); };
+    function reveal(){ c.classList.add('shown'); s.shown=1; sset(key,st); }
+    c.querySelector('.tr-show').onclick=function(){ if(x.predict && s.pick==null && !confirm('先做预测，学习效果更好。仍要打开解释吗？')) return; reveal(); };
+    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ 已完成':'已完成'; sset(key,st); upd(); };
+    if(x.predict){ var bs=c.querySelectorAll('.tr-pred button');
+      function mark(){ Array.prototype.forEach.call(bs,function(b){ b.disabled=true; var k=+b.dataset.k; if(k===x.predict.a) b.classList.add('right'); else if(k===s.pick) b.classList.add('wrong'); }); }
+      Array.prototype.forEach.call(bs,function(b){ b.onclick=function(){ if(s.pick!=null) return; s.pick=+b.dataset.k; sset(key,st); mark(); reveal(); upd(); }; });
+      if(s.pick!=null) mark(); }
+  });
+  if(list.firstChild) list.firstChild.classList.add('open');
+  upd();
+});
+})();
+
+</script>
+<script src="../py.js?v=080afe63"></script>
+</body>
+</html>
