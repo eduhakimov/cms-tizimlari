@@ -632,14 +632,14 @@ code{color:var(--accent)}
 </aside>
 <main>
 <header class="hero">
-  <span class="kicker">Lab work · Content Management Systems</span>
+  <span class="kicker">Lab work · Content management systems</span>
   <h1>Configuring a caching plugin (W3 Total Cache) and checking performance</h1>
   <p class="lead">In the lecture you studied the theory of caching. Today you configure it by hand: you install the <b>W3 Total Cache</b> plugin and turn on page cache, minify and browser cache, prove that a page is really served from cache with the HTML comment and TTFB, see the “stale cache” problem with your own eyes and fix it, and do a “before/after” measurement with Lighthouse. First you practise in the in-browser wp-admin simulator, then you repeat the same steps on your own site in LocalWP.</p>
   <div class="meta">
     <span class="chip">:ik-kitob: <b>Lab work 13</b></span>
     <span class="chip">⏱ <b>2 academic hours (80 minutes)</b></span>
-    <span class="chip">:ik-pazl: <b>Site Builder</b> · simulators</span>
-    <span class="chip">⚡ Measure → configure → prove</span>
+    <span class="chip">:ik-pazl: <b>Website builder</b> · simulators</span>
+    <span class="chip">⚡ Measure → tune → prove</span>
   </div>
   <div class="num">13</div>
 </header>
@@ -662,7 +662,7 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Workflow" data-sub="Lab">
+<section class="sec" data-toc="Work procedure" data-sub="Lab">
   <h2>About this lab work</h2>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Goal of the lab</h4><p>To build the skill of configuring page cache, minify and browser cache on a WordPress site with the W3 Total Cache plugin; checking that the cache works correctly and the exceptions; and measuring performance before and after optimization and justifying the result with numbers.</p></div>
@@ -689,8 +689,8 @@ code{color:var(--accent)}
   </ul>
 </section>
 
-<section class="sec" data-toc="Theory refresher" data-sub="Review">
-  <h2>Theory refresher</h2>
+<section class="sec" data-toc="Theory notes" data-sub="Review">
+  <h2>Theory notes</h2>
   <div class="table-wrap"><div class="cap">Table 13.1. W3 Total Cache modules (the General Settings page)</div>
   <table><thead><tr><th>Module</th><th>What it does</th><th>Recommended for LocalWP / ordinary hosting</th></tr></thead><tbody>
     <tr><td><b>Page Cache</b></td><td>Stores ready-made HTML pages</td><td>Turn it on, method — <b>Disk: Enhanced</b></td></tr>
@@ -701,7 +701,7 @@ code{color:var(--accent)}
     <tr><td><b>CDN</b></td><td>Rewrites static file URLs to a CDN address</td><td>Not needed on localhost (a later stage)</td></tr>
   </tbody></table></div>
   <div class="callout warn"><span class="ct">Important</span><p>There should be only <b>one</b> page cache plugin on the site. If other cache plugins such as WP Super Cache, LiteSpeed Cache or WP Fastest Cache are active — deactivate them first. They try to take over the same <code>wp-content/advanced-cache.php</code> file.</p></div>
-  <div class="w-tf" data-title="Warm-up: 4 statements"><script type="application/json">
+  <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
   [{"s":"To check that the cache works, it is enough to open the page while logged in as admin.","a":false,"e":"Logged-in users are excluded from the cache by default. Check as a guest in an incognito window or another browser."},
    {"s":"The Disk: Enhanced method can serve a cached page without starting PHP.","a":true,"e":".htaccess qoidalari so‘rovni to‘g‘ridan-to‘g‘ri <code>wp-content/cache/page_enhanced/</code> dagi HTML faylga yo‘naltiradi."},
    {"s":"After Minify is on, there is no need to test the site — it only removes whitespace.","a":false,"e":"Combining can change the order of scripts and break a slider or menu. Always test."},
@@ -951,7 +951,7 @@ PS C:\&gt; curl.exe -s -o NUL -w "TTFB: %{time_starttransfer} s\n" http://uzbeks
 TTFB: 0.794 s</pre></div></li>
     <li><div class="st-title">Deactivate the rival plugins</div><p><b>Plugins → Installed Plugins</b>: if there are other cache plugins — <b>Deactivate</b>. Check that an old <code>advanced-cache.php</code> has not been left in the <code>wp-content</code> folder.</p></li>
     <li><div class="st-title">Install</div><p><b>Plugins → Add New Plugin</b> → search for “W3 Total Cache” → <b>Install Now</b> → <b>Activate</b>. A <b>Performance</b> section appears in the left menu. New versions may offer a “Setup Guide” wizard — it tries different cache methods and shows the times; it is useful to go through it, but we will also review the settings by hand.</p></li>
-    <li><div class="st-title">Page Cache</div><p><b>Performance → General Settings → Page Cache</b>: <b>Enable</b> belgisi, «Page Cache Method» — <b>Disk: Enhanced</b>. Pastdagi <b>Save all settings</b>. Plagin <code>wp-config.php</code> ga <code>define('WP_CACHE', true);</code> qo‘shadi va <code>.htaccess</code> ga qoidalar yozadi. Fayllarga yozish ruxsati bo‘lmasa, W3TC qaysi qatorlarni qo‘lda qo‘shish kerakligini ko‘rsatadi.</p></li>
+    <li><div class="st-title">Page Cache</div><p><b>Performance → General Settings → Page Cache</b>: tick <b>Enable</b>, set «Page Cache Method» to <b>Disk: Enhanced</b>. Click <b>Save all settings</b> below. The plugin adds <code>define('WP_CACHE', true);</code> to <code>wp-config.php</code> and writes rules into <code>.htaccess</code>. If the files are not writable, W3TC shows which lines you need to add manually.</p></li>
     <li><div class="st-title">Prove that the cache works</div><p>Open the page twice in an incognito window. <kbd>Ctrl+U</kbd> (the page source) → at the very bottom the <code>Performance optimized by W3 Total Cache…</code> and <code>Page Caching using Disk: Enhanced</code> comment. In the admin window, in the source of the same page, a reason such as <code>(User is logged in)</code> appears in brackets. Measure the TTFB again.</p></li>
     <li><div class="st-title">Exceptions</div><p><b>Performance → Page Cache</b>: check that “Don’t cache pages for logged in users” is turned on. If you have WooCommerce, in the “Never cache the following pages” list write <code>/cart/</code>, <code>/checkout/</code> and <code>/my-account/</code> each on a separate line (WooCommerce itself also forbids caching on these pages, but an explicit list is an extra guarantee).</p></li>
     <li><div class="st-title">Minify and Browser Cache</div><p><b>General Settings</b>: Minify → Enable (Auto), Browser Cache → Enable → Save. Test the site thoroughly: the menu, the slider, the cart button, the forms. If something breaks — turn Minify off and find which file caused it in Manual mode. In DevTools look at <code>Cache-Control</code> and <code>Content-Encoding</code> in the CSS file headers.</p></li>
@@ -1086,7 +1086,7 @@ print(f"O‘sish: +{ballar[i] - ballar[0]} ball")
     <p>The checks are done <b>in exactly this order</b>, and the answer is by the first one that matches (write the outputs in Uzbek exactly as shown):</p>
     <ol>
       <li>The method is not <code>GET</code> or <code>HEAD</code> → <code>KESHLANMAYDI: metod POST</code> (with the method name)</li>
-      <li>The path starts with <code>/wp-admin</code> or contains <code>wp-login.php</code> → <code>KESHLANMAYDI: admin yoki login</code></li>
+      <li>If the path starts with <code>/wp-admin</code> or contains <code>wp-login.php</code> → <code>NOT CACHED: admin or login</code></li>
       <li>The path starts with one of <code>/cart/</code>, <code>/checkout/</code>, <code>/my-account/</code> → <code>KESHLANMAYDI: istisno ro‘yxatida</code></li>
       <li>The path has <code>?</code> → <code>KESHLANMAYDI: query string</code></li>
       <li>One of the cookies starts with <code>wordpress_logged_in_</code> → <code>KESHLANMAYDI: foydalanuvchi login qilgan</code></li>
@@ -1188,8 +1188,8 @@ else:
   <div class="notes-box"></div>
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Clear results</button></div>
 </section>
-<nav class="pager"><a class="prev" href="12_Xavfsizlik_choralarini_joriy_qilish_SSL_ornatish_login_himoya.html"><small>← Previous lesson</small><b>Lab work 12. Implementing security measures: installing SSL, login protection, security plugins</b></a><a class="next" href="14_SEO_sozlash_Yoast_SEO_yordamida_meta_teglar_sayt_xaritasi_rob.html"><small>Next lesson →</small><b>Lab work 14. Configuring SEO: meta tags, a sitemap and robots.txt with Yoast SEO</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the “CMS Systems” syllabus (CMST2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
+<nav class="pager"><a class="prev" href="12_Xavfsizlik_choralarini_joriy_qilish_SSL_ornatish_login_himoya.html"><small>← Previous lesson</small><b>Lab work 12. Implementing security measures: installing SSL, login protection, security plugins</b></a><a class="next" href="14_SEO_sozlash_Yoast_SEO_yordamida_meta_teglar_sayt_xaritasi_rob.html"><small>Next lesson →</small><b>Lab work 14. SEO setup: meta tags, sitemap and robots.txt with Yoast SEO</b></a></nav>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the “CMS Systems” course syllabus (CMST2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Back to top">↑</button>

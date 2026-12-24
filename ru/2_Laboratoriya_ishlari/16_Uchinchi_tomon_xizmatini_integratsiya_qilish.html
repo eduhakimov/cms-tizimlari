@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Лабораторная работа 16. Интеграция стороннего сервиса (например, email-уведомление или SMS) — Системы CMS</title>
-<meta name="description" content="Вы оформили заказ — через 3 секунды на телефон пришло SMS. Вы зарегистрировались — на почте красивое приветственное письмо. Это не «магия»: сайт ловит событие и отправляет запрос к API стороннего сервиса (SMS-шлюз, SMTP, Telegram). В этой лабораторной работе вы научитесь подключать email- и SMS-уведомления к WordPress.">
+<title>Лабораторная работа 16. Интеграция сторонней службы (например, email-уведомления или SMS) — Системы CMS</title>
+<meta name="description" content="Вы оформили заказ — через 3 секунды на телефон пришла SMS. Зарегистрировались — в почте красивое приветственное письмо. Это не «волшебство»: сайт перехватывает событие и отправляет запрос в API стороннего сервиса (SMS-шлюз, SMTP, Telegram).">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
 <link rel="canonical" href="https://eduhakimov.github.io/cms-tizimlari/ru/2_Laboratoriya_ishlari/16_Uchinchi_tomon_xizmatini_integratsiya_qilish.html">
 <meta name="theme-color" content="#FBF9F4">
@@ -612,7 +612,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/cms-tizimlari/2_Laboratoriya_ishlari/16_Uchinchi_tomon_xizmatini_integratsiya_qilish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/cms-tizimlari/en/2_Laboratoriya_ishlari/16_Uchinchi_tomon_xizmatini_integratsiya_qilish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/cms-tizimlari/ru/2_Laboratoriya_ishlari/16_Uchinchi_tomon_xizmatini_integratsiya_qilish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/cms-tizimlari/zh/2_Laboratoriya_ishlari/16_Uchinchi_tomon_xizmatini_integratsiya_qilish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/cms-tizimlari/2_Laboratoriya_ishlari/16_Uchinchi_tomon_xizmatini_integratsiya_qilish.html">
 </head>
 <body data-prog="cms">
-<script type="application/json" id="lesson-meta">{"id": "A16", "kind": "laboratoriya", "num": 16, "prog": "cms", "title": "Интеграция стороннего сервиса (например, email-уведомление или SMS)", "lead": "Вы оформили заказ — через 3 секунды на телефон пришло SMS. Вы зарегистрировались — на почте красивое приветственное письмо. Это не «магия»: сайт ловит событие и отправляет запрос к API <b>стороннего сервиса</b> (SMS-шлюз, SMTP, Telegram). В этой лабораторной работе вы научитесь подключать email- и SMS-уведомления к WordPress: хуки, wp_mail и SMTP, запрос к SMS API, ошибки (401, 422, 429), повторные попытки и защита от дублей — сначала в симуляторе, затем на своём компьютере.", "duration": "2 академических часа (80 минут)", "goals": ["вы сможете построить схему отправки уведомлений на основе событий WordPress (user_register, статусы заказов WooCommerce, контактная форма)", "wp_mail() va SMTP plagini yordamida email xabarnomalarini sozlab, LocalWP’ning pochta tutqichida tekshira olasiz", "SMS shlyuz API’siga wp_remote_post() orqali avtorizatsiyali so‘rov yuboruvchi kichik plagin yoza olasiz", "вы сможете написать программы для нормализации номера телефона, заполнения шаблона и приведения SMS к GSM-7 (транслитерация)", "вы сможете различать ответы 401, 422, 429 и 5xx и применять стратегии повторных попыток (backoff) и очереди", "вы сможете соблюдать правила защиты от дублирующих сообщений (идемпотентность) и безопасного хранения секретных ключей"], "plan": ["Интеграция стороннего сервиса (например, email-уведомление или SMS)"], "file": "16_Uchinchi_tomon_xizmatini_integratsiya_qilish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A16", "kind": "laboratoriya", "num": 16, "prog": "cms", "title": "Интеграция сторонней службы (например, email-уведомления или SMS)", "lead": "Вы оформили заказ — через 3 секунды на телефон пришла SMS. Зарегистрировались — в почте красивое приветственное письмо. Это не «волшебство»: сайт перехватывает событие и отправляет запрос в API <b>стороннего сервиса</b> (SMS-шлюз, SMTP, Telegram). В этой лабораторной работе вы научитесь подключать к WordPress email- и SMS-уведомления: хуки, wp_mail и SMTP, запрос к SMS API, ошибки (401, 422, 429), повторные попытки и защиту от дублей — сначала в симуляторе, затем на своём компьютере.", "duration": "2 академических часа (80 минут)", "goals": ["вы сможете построить схему отправки уведомлений на основе событий WordPress (user_register, статусы заказов WooCommerce, контактная форма)", "вы сможете настроить email-уведомления с помощью wp_mail() и SMTP-плагина и проверить их в перехватчике почты LocalWP", "вы сможете написать небольшой плагин, отправляющий авторизованные запросы к API SMS-шлюза через wp_remote_post()", "вы сможете написать программы для нормализации номера телефона, заполнения шаблона и приведения SMS к GSM-7 (транслитерация)", "вы сможете различать ответы 401, 422, 429 и 5xx и применять стратегии повторных попыток (backoff) и очереди", "вы сможете соблюдать правила защиты от дублирующих сообщений (идемпотентность) и безопасного хранения секретных ключей"], "plan": ["Интеграция сторонней службы (например, email-уведомления или SMS)"], "file": "16_Uchinchi_tomon_xizmatini_integratsiya_qilish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Содержание"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▦</span><span>Системы CMS</span></a>
@@ -633,8 +633,8 @@ code{color:var(--accent)}
 <main>
 <header class="hero">
   <span class="kicker">Лабораторная работа · Системы управления контентом</span>
-  <h1>Интеграция стороннего сервиса (например, email-уведомление или SMS)</h1>
-  <p class="lead">Вы оформили заказ — через 3 секунды на телефон пришло SMS. Вы зарегистрировались — на почте красивое приветственное письмо. Это не «магия»: сайт ловит событие и отправляет запрос к API <b>стороннего сервиса</b> (SMS-шлюз, SMTP, Telegram). В этой лабораторной работе вы научитесь подключать email- и SMS-уведомления к WordPress: хуки, wp_mail и SMTP, запрос к SMS API, ошибки (401, 422, 429), повторные попытки и защита от дублей — сначала в симуляторе, затем на своём компьютере.</p>
+  <h1>Интеграция сторонней службы (например, email-уведомления или SMS)</h1>
+  <p class="lead">Вы оформили заказ — через 3 секунды на телефон пришла SMS. Зарегистрировались — в почте красивое приветственное письмо. Это не «волшебство»: сайт перехватывает событие и отправляет запрос в API <b>стороннего сервиса</b> (SMS-шлюз, SMTP, Telegram). В этой лабораторной работе вы научитесь подключать к WordPress email- и SMS-уведомления: хуки, wp_mail и SMTP, запрос к SMS API, ошибки (401, 422, 429), повторные попытки и защиту от дублей — сначала в симуляторе, затем на своём компьютере.</p>
   <div class="meta">
     <span class="chip">:ik-kitob: <b>Лабораторная работа 16</b></span>
     <span class="chip">⏱ <b>2 академических часа (80 минут)</b></span>
@@ -643,7 +643,7 @@ code{color:var(--accent)}
   </div>
   <div class="num">16</div>
 </header>
-<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы…</h4><ul class="clean"><li>вы сможете построить схему отправки уведомлений на основе событий WordPress (user_register, статусы заказов WooCommerce, контактная форма)</li><li>wp_mail() va SMTP plagini yordamida email xabarnomalarini sozlab, LocalWP’ning pochta tutqichida tekshira olasiz</li><li>SMS shlyuz API’siga wp_remote_post() orqali avtorizatsiyali so‘rov yuboruvchi kichik plagin yoza olasiz</li><li>вы сможете написать программы для нормализации номера телефона, заполнения шаблона и приведения SMS к GSM-7 (транслитерация)</li><li>вы сможете различать ответы 401, 422, 429 и 5xx и применять стратегии повторных попыток (backoff) и очереди</li><li>вы сможете соблюдать правила защиты от дублирующих сообщений (идемпотентность) и безопасного хранения секретных ключей</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Интеграция стороннего сервиса (например, email-уведомление или SMS)</li></ol></div></div><div class="pyto"><p>Золотое правило интеграции: <b>любой внешний запрос может завершиться неудачей</b>. Интернет пропадает, токен устаревает, провайдер отвечает «помедленнее». Хороший плагин это учитывает: проверяет, пишет лог, пробует позже.</p></div></section>
+<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы…</h4><ul class="clean"><li>вы сможете построить схему отправки уведомлений на основе событий WordPress (user_register, статусы заказов WooCommerce, контактная форма)</li><li>вы сможете настроить email-уведомления с помощью wp_mail() и SMTP-плагина и проверить их в перехватчике почты LocalWP</li><li>вы сможете написать небольшой плагин, отправляющий авторизованные запросы к API SMS-шлюза через wp_remote_post()</li><li>вы сможете написать программы для нормализации номера телефона, заполнения шаблона и приведения SMS к GSM-7 (транслитерация)</li><li>вы сможете различать ответы 401, 422, 429 и 5xx и применять стратегии повторных попыток (backoff) и очереди</li><li>вы сможете соблюдать правила защиты от дублирующих сообщений (идемпотентность) и безопасного хранения секретных ключей</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Интеграция сторонней службы (например, email-уведомления или SMS)</li></ol></div></div><div class="pyto"><p>Золотое правило интеграции: <b>любой внешний запрос может завершиться неудачей</b>. Интернет пропадает, токен устаревает, провайдер отвечает «помедленнее». Хороший плагин это учитывает: проверяет, пишет лог, пробует позже.</p></div></section>
 <div class="hook"><b class="q">Почему одному покупателю за один заказ пришло 7 SMS?</b><p>Разработчик подключил отправку SMS к хуку <code>woocommerce_thankyou</code>. Этот хук срабатывает при каждом открытии страницы «Спасибо». Покупатель обновил страницу 7 раз — 7 SMS, расходы в 7 раз больше и один рассерженный клиент. Интеграция — это не только «отправить запрос»: ещё и <b>выбор правильного события</b>, защита от дублей и обработка ошибок. Сегодня мы изучим всё это на практике.</p></div>
 
 <section class="sec" data-toc="Ключевые понятия" data-sub="Словарь">
@@ -662,11 +662,11 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="О лабораторной работе" data-sub="Вход">
+<section class="sec" data-toc="О лабораторной работе" data-sub="Введение">
   <h2>О лабораторной работе</h2>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Цель работы</h4><p>Сформировать навык интеграции сайта WordPress со сторонними сервисами (email/SMTP, SMS-шлюз, Telegram-бот): выбор события, подготовка шаблона сообщения, отправка API-запроса с авторизацией, обработка ответа и ошибок, контроль результата через лог.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">Оборудование и программы</h4><p><b>LocalWP</b> (со встроенным почтовым перехватчиком <b>Mailpit</b>, в старых версиях MailHog) или XAMPP; WordPress 6.x; <b>Contact Form 7</b> или WPForms; плагин <b>WP Mail SMTP</b>; VS Code; по желанию — Postman, тестовый аккаунт SMS-провайдера, Telegram-бот (@BotFather). Для упражнений в браузере ничего устанавливать не нужно.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Оборудование и программы</h4><p><b>LocalWP</b> (со встроенным почтовым перехватчиком <b>Mailpit</b>, в старых версиях MailHog) или XAMPP; WordPress 6.x; <b>Contact Form 7</b> или WPForms; плагин <b>WP Mail SMTP</b>; VS Code; по желанию — Postman, тестовый аккаунт SMS-провайдера, Telegram-бот (@BotFather). Для упражнений в браузере ничего устанавливать не нужно.</p></div>
   </div>
   <h3>Порядок выполнения</h3>
   <ol class="num-list">
@@ -709,7 +709,7 @@ code{color:var(--accent)}
   </figure>
   <div class="table-wrap"><div class="cap">Таблица 16.1. К какому событию подключать?</div>
   <table><thead><tr><th>Ситуация</th><th>Hook</th><th>Примечание</th></tr></thead><tbody>
-    <tr><td>Новый пользователь зарегистрировался</td><td><code>user_register</code></td><td>Argument: <code>$user_id</code></td></tr>
+    <tr><td>Новый пользователь зарегистрировался</td><td><code>user_register</code></td><td>Аргумент: <code>$user_id</code></td></tr>
     <tr><td>Пост опубликован впервые</td><td><code>transition_post_status</code></td><td><code>$new === 'publish' &amp;&amp; $old !== 'publish'</code></td></tr>
     <tr><td>Заказ оплачен / обрабатывается</td><td><code>woocommerce_order_status_processing</code></td><td>Аргументы: <code>$order_id, $order</code></td></tr>
     <tr><td>Заказ доставлен</td><td><code>woocommerce_order_status_completed</code></td><td>SMS «Ваш заказ доставлен»</td></tr>
@@ -826,7 +826,7 @@ code{color:var(--accent)}
 </section>
 
 <section class="sec" data-toc="Интеграция email и SMS" data-sub="Тема 16.1">
-  <h2>Интеграция стороннего сервиса (например, email-уведомление или SMS)</h2>
+  <h2>Интеграция сторонней службы (например, email-уведомления или SMS)</h2>
   <p class="lead-p">Теперь на своём компьютере. Сначала запустим email (LocalWP перехватывает письма, не выпуская их в настоящий интернет — идеально для проверки), затем напишем небольшой плагин для SMS.</p>
 
   <h3>Образцовое задание 1. Email: контактная форма и SMTP</h3>
@@ -840,7 +840,7 @@ code{color:var(--accent)}
 
   <h3>Образцовое задание 2. Плагин adu-xabarnoma</h3>
   <ol class="steps">
-    <li><div class="st-title">Ключи в wp-config.php</div><p><code>/* That's all, stop editing! */</code> qatoridan <b>oldin</b> qo‘shing: <code>define( 'ADU_SMS_URL', 'https://…' ); define( 'ADU_SMS_LOGIN', '…' ); define( 'ADU_SMS_PAROL', '…' );</code> Haqiqiy qiymatlar provayder kabinetidan olinadi (sinov hisobi bilan boshlang).</p></li>
+    <li><div class="st-title">Ключи в wp-config.php</div><p>Добавьте <b>перед</b> строкой <code>/* That's all, stop editing! */</code>: <code>define( 'ADU_SMS_URL', 'https://…' ); define( 'ADU_SMS_LOGIN', '…' ); define( 'ADU_SMS_PAROL', '…' );</code> Настоящие значения берутся в личном кабинете провайдера (начните с тестовой учётной записи).</p></li>
     <li><div class="st-title">Файл плагина</div><p>Создайте <code>wp-content/plugins/adu-xabarnoma/adu-xabarnoma.php</code> и напишите приведённый ниже код. На странице <b>Plugins</b> активируйте «ADU Xabarnoma».</p></li>
     <li><div class="st-title">Тест</div><p>Создайте в WooCommerce тестовый заказ и переведите его в статус «Processing». Проверьте результат в кабинете SMS-провайдера (или в <code>wp-content/debug.log</code>). Снова измените статус заказа и убедитесь, что второе SMS не уходит.</p></li>
   </ol>
@@ -908,7 +908,7 @@ code{color:var(--accent)}
         <span class="ts">"Salom, "</span> . $u-&gt;display_name . <span class="ts">"!\nShaxsiy kabinet: "</span> . <span class="tb">home_url</span>( <span class="ts">'/kabinet/'</span> ) );
 } );</pre>
   <div class="callout warn"><span class="ct">Внимание</span><p>Приведённые выше адреса SMS, названия полей (<code>mobile_phone</code>, <code>message</code>, <code>from</code>) и структура ответа — <b>пример</b>. У каждого провайдера свой API: различаются способ входа, имя отправителя (альфа-имя или короткий номер), требования к предварительному согласованию шаблонов сообщений. Перед написанием кода прочитайте официальную документацию провайдера и проверьте на тестовом аккаунте.</p></div>
-  <div class="callout tip"><span class="ct">Совет</span><p>Xatoliklarni ko‘rish uchun <code>wp-config.php</code> da: <code>define( 'WP_DEBUG', true ); define( 'WP_DEBUG_LOG', true ); define( 'WP_DEBUG_DISPLAY', false );</code>. Loglar <code>wp-content/debug.log</code> ga yoziladi. Ishlab turgan saytda <code>WP_DEBUG_DISPLAY</code> hech qachon <code>true</code> bo‘lmasin.</p></div>
+  <div class="callout tip"><span class="ct">Совет</span><p>Чтобы видеть ошибки, задайте в <code>wp-config.php</code>: <code>define( 'WP_DEBUG', true ); define( 'WP_DEBUG_LOG', true ); define( 'WP_DEBUG_DISPLAY', false );</code>. Логи записываются в <code>wp-content/debug.log</code>. На работающем сайте <code>WP_DEBUG_DISPLAY</code> никогда не должен быть <code>true</code>.</p></div>
 
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
@@ -1057,7 +1057,7 @@ print(f"Yuborildi: {a}, o‘tkazildi: {b}")
 </table>
 <p style="font-family:Arial,sans-serif;padding:8px"><a class="tugma" href="https://hunarmand.test/kabinet/buyurtma/1045/" style="display:inline-block;background:#3858E9;color:#ffffff;padding:10px 18px;border-radius:8px;text-decoration:none">Buyurtmani kuzatish</a></p>
   </script></div>
-  <div class="callout note"><span class="ct">HTML-письмо в WordPress</span><p>Чтобы отправить HTML-письмо, передают заголовок: <code>wp_mail( $кому, $тема, $html, array( 'Content-Type: text/html; charset=UTF-8' ) );</code>. WooCommerce управляет своими письмами через шаблоны в разделе <b>WooCommerce → Settings → Emails</b>; их можно скопировать в папку <code>woocommerce/emails/</code> внутри темы и изменить.</p></div>
+  <div class="callout note"><span class="ct">HTML-письмо в WordPress</span><p>Чтобы отправить HTML-письмо, передают заголовок: <code>wp_mail( $kimga, $mavzu, $html, array( 'Content-Type: text/html; charset=UTF-8' ) );</code>. WooCommerce управляет своими письмами через шаблоны в разделе <b>WooCommerce → Settings → Emails</b>; их можно скопировать в папку <code>woocommerce/emails/</code> внутри темы и изменить.</p></div>
 </section>
 
 <section class="sec" data-toc="Частые ошибки" data-sub="Предупреждение">
@@ -1212,8 +1212,8 @@ print(f"Jami: {sms} SMS, {email} email, {xato} xato, {takror} takror")
   <div class="notes-box"></div>
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Сбросить результаты</button></div>
 </section>
-<nav class="pager"><a class="prev" href="15_CMS_REST_API_dan_foydalanib_malumotlarni_olish_va_tashqi_sayt.html"><small>← Предыдущий урок</small><b>Лабораторная работа 15. Получение данных через REST API CMS и вывод на внешнем сайте</b></a><a class="next" href="17_Elektron_tijorat_moduli_ni_ornatish_va_sozlash.html"><small>Следующий урок →</small><b>Лабораторная работа 17. Установка и настройка модуля электронной коммерции (WooCommerce): товар, оплата, доставка</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · по программе дисциплины «Системы CMS» (CMST2606) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">:ik-uy: Главная · eduhakimov.github.io</a></footer>
+<nav class="pager"><a class="prev" href="15_CMS_REST_API_dan_foydalanib_malumotlarni_olish_va_tashqi_sayt.html"><small>← Предыдущее занятие</small><b>Лабораторная работа 15. Получение данных через REST API CMS и отображение их на внешнем сайте</b></a><a class="next" href="17_Elektron_tijorat_moduli_ni_ornatish_va_sozlash.html"><small>Следующее занятие →</small><b>Лабораторная работа 17. Установка и настройка модуля электронной коммерции (WooCommerce): товары, оплата, доставка</b></a></nav>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · По программе курса «Системы CMS» (CMST2606) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">:ik-uy: Главная · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Наверх">↑</button>

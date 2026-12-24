@@ -632,13 +632,13 @@ code{color:var(--accent)}
 </aside>
 <main>
 <header class="hero">
-  <span class="kicker">Lab work · Content Management Systems</span>
+  <span class="kicker">Lab work · Content management systems</span>
   <h1 class="uzun">Installing and configuring an e-commerce module (WooCommerce) (products, payment, delivery)</h1>
   <p class="lead">The “Andijon hunarmandlari” store used to take orders by hand on Instagram: asking the price in Direct, a transfer to a card, “send the receipt”. Today we open a real online store for them: we install <b>WooCommerce</b>, set up the price format in soum, simple and variable products, payment methods (cash, Payme/Click, Stripe test mode) and delivery zones for Andijon and for the whole of Uzbekistan. First in the in-browser setup simulator, then in LocalWP.</p>
   <div class="meta">
     <span class="chip">:ik-kitob: <b>Lab work 17</b></span>
     <span class="chip">⏱ <b>2 academic hours (80 minutes)</b></span>
-    <span class="chip">:ik-pazl: <b>Site builder</b> · simulators</span>
+    <span class="chip">:ik-pazl: <b>Website builder</b> · simulators</span>
     <span class="chip">⚡ The store is open — welcome!</span>
   </div>
   <div class="num">17</div>
@@ -686,8 +686,8 @@ code{color:var(--accent)}
   </ul>
 </section>
 
-<section class="sec" data-toc="Theory note" data-sub="Review">
-  <h2>Theory note</h2>
+<section class="sec" data-toc="Theory notes" data-sub="Review">
+  <h2>Theory notes</h2>
   <div class="table-wrap"><div class="cap">Table 17.1. WooCommerce → Settings: the main tabs</div>
   <table><thead><tr><th>Tab</th><th>What is configured</th></tr></thead><tbody>
     <tr><td>General</td><td>Store address, countries to sell to/ship to, enabling taxes and coupons, <b>currency</b> and price format</td></tr>
@@ -700,7 +700,7 @@ code{color:var(--accent)}
     <tr><td>Advanced</td><td>Pages, REST API keys, webhooks, order storage (HPOS)</td></tr>
   </tbody></table></div>
   <div class="callout info"><span class="ct">Price format</span><p>At the bottom of the “General” tab: <b>Currency</b> (Uzbekistani som, UZS), <b>Currency position</b> (left, right, with a space), <b>Thousand separator</b>, <b>Decimal separator</b>, <b>Number of decimals</b>. The usual choice for the soum: right with a space, thousands — a space, decimals — 0. To make the symbol “so‘m”, a filter is used:</p></div>
-  <pre class="code"><span class="code-cap">PHP (child theme functions.php yoki kichik plagin)</span><span class="tb">add_filter</span>( <span class="ts">'woocommerce_currency_symbol'</span>, <span class="tk">function</span> ( $belgi, $valyuta ) {
+  <pre class="code"><span class="code-cap">PHP (child theme functions.php or a small plugin)</span><span class="tb">add_filter</span>( <span class="ts">'woocommerce_currency_symbol'</span>, <span class="tk">function</span> ( $belgi, $valyuta ) {
     <span class="tk">if</span> ( <span class="ts">'UZS'</span> === $valyuta ) {
         $belgi = <span class="ts">'so‘m'</span>;
     }
@@ -737,7 +737,7 @@ code{color:var(--accent)}
       <div class="a17-g">
         <div><label>Currency</label><select class="a17-cur"><option value="USD" selected>US dollar (USD)</option><option value="UZS">Uzbekistani som (UZS)</option><option value="EUR">Euro (EUR)</option></select></div>
         <div><label>Currency position</label><select class="a17-pos"><option value="left" selected>Left</option><option value="right">Right</option><option value="left_space">Left with space</option><option value="right_space">Right with space</option></select></div>
-        <div><label>Thousand separator</label><select class="a17-th"><option value="," selected>, (comma)</option><option value=" ">bo‘shliq</option><option value=".">. (dot)</option><option value="">yo‘q</option></select></div>
+        <div><label>Thousand separator</label><select class="a17-th"><option value="," selected>, (comma)</option><option value=" ">space</option><option value=".">. (dot)</option><option value="">no</option></select></div>
         <div><label>Decimal separator</label><select class="a17-dec"><option value="." selected>. (dot)</option><option value=",">, (comma)</option></select></div>
         <div><label>Number of decimals</label><input type="number" class="a17-nd" min="0" max="4" value="2"></div>
       </div>
@@ -770,8 +770,8 @@ code{color:var(--accent)}
     <div class="a17-p" data-p="ship">
       <div class="a17-zones"></div>
       <div class="a17-g" style="margin-top:8px">
-        <div><label>Zone name</label><input type="text" class="a17-zn" placeholder="Andijon viloyati"></div>
-        <div><label>Region</label><select class="a17-zr"><option value="170*">Postcode: 170*, 171* (Andijon)</option><option value="100*">Postcode: 100* (Toshkent city)</option><option value="UZ">Davlat: O‘zbekiston</option></select></div>
+        <div><label>Zone name</label><input type="text" class="a17-zn" placeholder="Andijan region"></div>
+        <div><label>Region</label><select class="a17-zr"><option value="170*">Postcode: 170*, 171* (Andijon)</option><option value="100*">Postcode: 100* (Toshkent city)</option><option value="UZ">Country: Uzbekistan</option></select></div>
         <div><label>Flat rate price (0 — none)</label><input type="number" class="a17-zf" value="15000"></div>
         <div><label>Free: minimum amount (0 — none)</label><input type="number" class="a17-zb" value="0"></div>
       </div>
@@ -824,7 +824,7 @@ code{color:var(--accent)}
       if(err){ m.style.color='var(--bad)'; m.textContent=err; return; }
       m.style.color=n>=2?'var(--ok)':'var(--warn)'; m.textContent='Saved. Active payment methods: '+n+'.'+(n<2?' Give the customer at least 2 options.':'');
       if(n>=2 && q('.a17-str').checked && q('.a17-tm').checked) ms(3); });
-    function drawZ(){ var h=''; Z.forEach(function(z,i){ h+='<div class="a17-z"><b>'+(i+1)+'. '+z.nom+'</b><span>'+(z.r==='UZ'?'Davlat: O‘zbekiston':(z.r==='170*'?'170*, 171*':'100*'))+'</span><span>'+(z.f?'Flat rate: '+z.f:'')+(z.b?' · Bepul: '+z.b+' dan':'')+'</span><button class="btn sm" type="button" data-up="'+i+'">↑</button><button class="btn sm" type="button" data-dn="'+i+'">↓</button><button class="btn sm" type="button" data-rm="'+i+'">✕</button></div>'; });
+    function drawZ(){ var h=''; Z.forEach(function(z,i){ h+='<div class="a17-z"><b>'+(i+1)+'. '+z.nom+'</b><span>'+(z.r==='UZ'?'Country: Uzbekistan':(z.r==='170*'?'170*, 171*':'100*'))+'</span><span>'+(z.f?'Flat rate: '+z.f:'')+(z.b?' · Bepul: '+z.b+' dan':'')+'</span><button class="btn sm" type="button" data-up="'+i+'">↑</button><button class="btn sm" type="button" data-dn="'+i+'">↓</button><button class="btn sm" type="button" data-rm="'+i+'">✕</button></div>'; });
       h+='<div class="a17-z" style="opacity:.7"><b>Other regions</b><span>“Locations not covered by other zones” — no method</span></div>'; q('.a17-zones').innerHTML=h; chkZ(); }
     function chkZ(){ var ia=-1, iu=-1; Z.forEach(function(z,i){ if(z.r==='170*'&&z.f===15000&&z.b===300000&&ia<0) ia=i; if(z.r==='UZ'&&z.f===30000&&iu<0) iu=i; }); if(ia>=0) ms(4); if(ia>=0&&iu>ia) ms(5); }
     q('.a17-zones').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; var i;
@@ -888,7 +888,7 @@ code{color:var(--accent)}
 
   <h3>Sample task 5. Test order</h3>
   <ol class="steps">
-    <li><div class="st-title">Andijon</div><p>As a guest, put 320 000 soum worth of products in the cart; at checkout, with the postcode <code>170100</code>, “Free shipping” must appear. Place the order with “Cash on delivery”.</p></li>
+    <li><div class="st-title">Andijan</div><p>As a guest, put 320 000 soum worth of products in the cart; at checkout, with the postcode <code>170100</code>, “Free shipping” must appear. Place the order with “Cash on delivery”.</p></li>
     <li><div class="st-title">Another region</div><p>A new order: postcode <code>140100</code>, pay with the Stripe test card. Shipping — 30 000.</p></li>
     <li><div class="st-title">Admin side</div><p><b>WooCommerce → Orders</b>: check the status of both orders (Processing), that the stock decreased and the emails that arrived (in LocalWP Mailpit).</p></li>
   </ol>
@@ -1118,7 +1118,7 @@ document.getElementById("olcham").addEventListener("change", e => {
     <h3>Boss level: the checkout calculator</h3>
     <p>Replicate in full what happens inside the WooCommerce checkout: cart → coupon → zone → shipping method → total. <span class="xp">+60 XP</span></p>
     <ul>
-      <li>Input: line 1 — the postcode; line 2 — the coupon code or <code>-</code>; line 3 — N; then N lines of <code>SKU quantity</code>.</li>
+      <li>Input: line 1 — the postcode; line 2 — the coupon code or <code>-</code>; line 3 — N; then N lines of <code>SKU soni</code>.</li>
       <li>For an unknown SKU print <code>Noma’lum SKU: X</code> and skip it. If the coupon (case-insensitive) is not found — <code>Kupon topilmadi</code>. A percentage discount — integer division (<code>//</code>), a fixed one — it must not exceed the subtotal.</li>
       <li>The zone is the first match (the rule of task 3). If the zone has a free-shipping threshold and the amount after the discount is not below it — <code>Bepul yetkazib berish</code>, 0.</li>
       <li>Output: <code>Oraliq jami: …</code>, <code>Chegirma: …</code>, <code>Zona: NOM — USUL: …</code>, <code>Jami: …</code> (amounts in the format “250 000 so‘m”).</li>
@@ -1259,7 +1259,7 @@ print("Jami:", som(qolgan + narx))
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Clear results</button></div>
 </section>
 <nav class="pager"><a class="prev" href="16_Uchinchi_tomon_xizmatini_integratsiya_qilish.html"><small>← Previous lesson</small><b>Lab work 16. Integrating a third-party service (for example, email notification or SMS)</b></a><a class="next" href="18_Mobil_qurilmalarda_moslashuvchanlikni_tekshirish_va_optimalla.html"><small>Next lesson →</small><b>Lab work 18. Checking and optimizing responsiveness on mobile devices</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · based on the “CMS Systems” course program (CMST2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home page · eduhakimov.github.io</a></footer>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the “CMS Systems” course syllabus (CMST2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Back to top">↑</button>

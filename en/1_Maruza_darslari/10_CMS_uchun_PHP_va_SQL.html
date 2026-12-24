@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lecture 10. PHP and SQL for CMS — CMS Systems</title>
-<meta name="description" content="The admin panel does a lot with buttons. But to show a “5 most-read sports news” block on the home page, to add “Reading time: 3 minutes” to the end of every article, or to connect the site to another system, you need code. In this lesson we go into WordPress’s internal “engine”: WP">
+<meta name="description" content="The admin panel does a great many things with buttons. But to show a “5 most read sports news” block on the home page, add “Reading time: 3 minutes” to the end of every article or connect the site to another system, you need code.">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
 <link rel="canonical" href="https://eduhakimov.github.io/cms-tizimlari/en/1_Maruza_darslari/10_CMS_uchun_PHP_va_SQL.html">
 <meta name="theme-color" content="#FBF9F4">
@@ -612,7 +612,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/cms-tizimlari/1_Maruza_darslari/10_CMS_uchun_PHP_va_SQL.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/cms-tizimlari/en/1_Maruza_darslari/10_CMS_uchun_PHP_va_SQL.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/cms-tizimlari/ru/1_Maruza_darslari/10_CMS_uchun_PHP_va_SQL.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/cms-tizimlari/zh/1_Maruza_darslari/10_CMS_uchun_PHP_va_SQL.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/cms-tizimlari/1_Maruza_darslari/10_CMS_uchun_PHP_va_SQL.html">
 </head>
 <body data-prog="cms">
-<script type="application/json" id="lesson-meta">{"id": "M10", "kind": "maruza", "num": 10, "prog": "cms", "title": "PHP and SQL for CMS", "lead": "Admin panel juda ko‘p ishni tugmalar bilan bajaradi. Lekin bosh sahifada «eng ko‘p o‘qilgan 5 ta sport yangiligi» blokini chiqarish, har bir maqola oxiriga «O‘qish vaqti: 3 daqiqa» qo‘shish yoki saytni boshqa tizim bilan bog‘lash uchun <b>kod</b> kerak. Bu darsda WordPress’ning ichki «motori»ga kiramiz: <b>WP_Query</b> va <b>$wpdb</b> bilan so‘rovlar, ma’lumotlar ustida <b>CRUD</b> amallari, <b>hook’lar</b> (actions va filters) va Joomla hamda Drupal’ning shunga o‘xshash API’lari. SQL so‘rovlarni shu sahifadagi haqiqiy SQLite bazasida bajarasiz.", "duration": "2 academic hours (80 minutes)", "goals": ["You can build a custom query with WP_Query arguments (post_type, category_name, posts_per_page, orderby, meta_key, tax_query)", "The Loop sikli va wp_reset_postdata() vazifasini tushuntira olasiz", "$wpdb obyekti va prepare() orqali xavfsiz SQL so‘rov yoza olasiz", "You can run SELECT, INSERT, UPDATE and DELETE on WordPress tables (wp_posts, wp_postmeta, wp_terms, wp_term_taxonomy, wp_term_relationships)", "You can choose the WordPress functions that match CRUD operations (wp_insert_post, wp_update_post, update_post_meta, wp_delete_post)", "You can explain the difference between action and filter hooks, and priority and execution order", "You can compare the Joomla Database API and the Drupal Entity/Database API with WordPress"], "plan": ["Maxsus so‘rovlar (WP_Query, $wpdb)", "Working with data (CRUD)", "WordPress hooks (actions and filters)", "APIs in Joomla and Drupal"], "file": "10_CMS_uchun_PHP_va_SQL.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M10", "kind": "maruza", "num": 10, "prog": "cms", "title": "PHP and SQL for CMS", "lead": "The admin panel does a great many things with buttons. But to show a “5 most read sports news” block on the home page, add “Reading time: 3 minutes” to the end of every article or connect the site to another system, you need <b>code</b>. In this lesson we go into WordPress’s internal “engine”: queries with <b>WP_Query</b> and <b>$wpdb</b>, <b>CRUD</b> operations on data, <b>hooks</b> (actions and filters) and the similar APIs of Joomla and Drupal. You will run SQL queries in a real SQLite database on this page.", "duration": "2 academic hours (80 minutes)", "goals": ["You can build a custom query with WP_Query arguments (post_type, category_name, posts_per_page, orderby, meta_key, tax_query)", "you can explain the purpose of The Loop and wp_reset_postdata()", "you can write a safe SQL query through the $wpdb object and prepare()", "You can run SELECT, INSERT, UPDATE and DELETE on WordPress tables (wp_posts, wp_postmeta, wp_terms, wp_term_taxonomy, wp_term_relationships)", "You can choose the WordPress functions that match CRUD operations (wp_insert_post, wp_update_post, update_post_meta, wp_delete_post)", "You can explain the difference between action and filter hooks, and priority and execution order", "You can compare the Joomla Database API and the Drupal Entity/Database API with WordPress"], "plan": ["Custom queries (WP_Query, $wpdb)", "Working with data (CRUD)", "WordPress hooks (actions and filters)", "APIs in Joomla and Drupal"], "file": "10_CMS_uchun_PHP_va_SQL.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▦</span><span>CMS Systems</span></a>
@@ -632,18 +632,18 @@ code{color:var(--accent)}
 </aside>
 <main>
 <header class="hero">
-  <span class="kicker">Lecture · Content Management Systems</span>
+  <span class="kicker">Lecture · Content management systems</span>
   <h1>PHP and SQL for CMS</h1>
-  <p class="lead">Admin panel juda ko‘p ishni tugmalar bilan bajaradi. Lekin bosh sahifada «eng ko‘p o‘qilgan 5 ta sport yangiligi» blokini chiqarish, har bir maqola oxiriga «O‘qish vaqti: 3 daqiqa» qo‘shish yoki saytni boshqa tizim bilan bog‘lash uchun <b>kod</b> kerak. Bu darsda WordPress’ning ichki «motori»ga kiramiz: <b>WP_Query</b> va <b>$wpdb</b> bilan so‘rovlar, ma’lumotlar ustida <b>CRUD</b> amallari, <b>hook’lar</b> (actions va filters) va Joomla hamda Drupal’ning shunga o‘xshash API’lari. SQL so‘rovlarni shu sahifadagi haqiqiy SQLite bazasida bajarasiz.</p>
+  <p class="lead">The admin panel does a great many things with buttons. But to show a “5 most read sports news” block on the home page, add “Reading time: 3 minutes” to the end of every article or connect the site to another system, you need <b>code</b>. In this lesson we go into WordPress’s internal “engine”: queries with <b>WP_Query</b> and <b>$wpdb</b>, <b>CRUD</b> operations on data, <b>hooks</b> (actions and filters) and the similar APIs of Joomla and Drupal. You will run SQL queries in a real SQLite database on this page.</p>
   <div class="meta">
     <span class="chip">:ik-kitob: <b>Lecture 10</b></span>
     <span class="chip">⏱ <b>2 academic hours (80 minutes)</b></span>
-    <span class="chip">:ik-pazl: <b>Site builder</b> · simulators</span>
-    <span class="chip">⚡ From the admin panel — to code</span>
+    <span class="chip">:ik-pazl: <b>Website builder</b> · simulators</span>
+    <span class="chip">⚡ From the admin panel to code</span>
   </div>
   <div class="num">10</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>You can build a custom query with WP_Query arguments (post_type, category_name, posts_per_page, orderby, meta_key, tax_query)</li><li>The Loop sikli va wp_reset_postdata() vazifasini tushuntira olasiz</li><li>$wpdb obyekti va prepare() orqali xavfsiz SQL so‘rov yoza olasiz</li><li>You can run SELECT, INSERT, UPDATE and DELETE on WordPress tables (wp_posts, wp_postmeta, wp_terms, wp_term_taxonomy, wp_term_relationships)</li><li>You can choose the WordPress functions that match CRUD operations (wp_insert_post, wp_update_post, update_post_meta, wp_delete_post)</li><li>You can explain the difference between action and filter hooks, and priority and execution order</li><li>You can compare the Joomla Database API and the Drupal Entity/Database API with WordPress</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Maxsus so‘rovlar (WP_Query, $wpdb)</li><li>Working with data (CRUD)</li><li>WordPress hooks (actions and filters)</li><li>APIs in Joomla and Drupal</li></ol></div></div><div class="pyto"><p>The rule: first look for a <b>WordPress function</b> (WP_Query, get_posts, wp_insert_post), and if it is not enough — <b>$wpdb</b>. Any value that comes from a user enters SQL only through <code>$wpdb-&gt;prepare()</code>. Breaking this rule is an open door to the SQL injection in Lecture 11.</p></div></section>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>You can build a custom query with WP_Query arguments (post_type, category_name, posts_per_page, orderby, meta_key, tax_query)</li><li>you can explain the purpose of The Loop and wp_reset_postdata()</li><li>you can write a safe SQL query through the $wpdb object and prepare()</li><li>You can run SELECT, INSERT, UPDATE and DELETE on WordPress tables (wp_posts, wp_postmeta, wp_terms, wp_term_taxonomy, wp_term_relationships)</li><li>You can choose the WordPress functions that match CRUD operations (wp_insert_post, wp_update_post, update_post_meta, wp_delete_post)</li><li>You can explain the difference between action and filter hooks, and priority and execution order</li><li>You can compare the Joomla Database API and the Drupal Entity/Database API with WordPress</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Custom queries (WP_Query, $wpdb)</li><li>Working with data (CRUD)</li><li>WordPress hooks (actions and filters)</li><li>APIs in Joomla and Drupal</li></ol></div></div><div class="pyto"><p>The rule: first look for a <b>WordPress function</b> (WP_Query, get_posts, wp_insert_post), and if it is not enough — <b>$wpdb</b>. Any value that comes from a user enters SQL only through <code>$wpdb-&gt;prepare()</code>. Breaking this rule is an open door to the SQL injection in Lecture 11.</p></div></section>
 <div class="hook"><b class="q">How does the “Most read” block on the home page know?</b><p>Open the home page of Kun.uz or Daryo.uz: there are “Latest news”, “Most read” and “Sport” blocks. The editor does not build them by hand — every block is a <b>query</b> sent to the database: “from the sport category, published, in descending order of view count, 5 articles”. In WordPress this query is written in a few lines of PHP. Today you will write these lines yourself and also see the SQL behind them.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
@@ -666,7 +666,7 @@ code{color:var(--accent)}
 </section>
 
 <section class="sec" data-toc="WP_Query and $wpdb" data-sub="Topic 10.1">
-  <h2>Maxsus so‘rovlar (WP_Query, $wpdb)</h2>
+  <h2>Custom queries (WP_Query, $wpdb)</h2>
   <p class="lead-p">Every time a page is opened, WordPress runs the <b>main query</b> itself: on the home page — the latest posts, on a category page — that category’s posts. If the page needs an extra block, you write a <b>custom query</b>.</p>
 
   <figure class="fig">
@@ -691,7 +691,7 @@ code{color:var(--accent)}
   </figure>
 
   <h3>WP_Query: an array of arguments</h3>
-  <pre class="code"><span class="code-cap">front-page.php — «Sport» bloki</span><span class="tn">$sport</span> = <span class="tk">new</span> <span class="tb">WP_Query</span>( [
+  <pre class="code"><span class="code-cap">front-page.php — the «Sport» block</span><span class="tn">$sport</span> = <span class="tk">new</span> <span class="tb">WP_Query</span>( [
     <span class="ts">'post_type'</span>      =&gt; <span class="ts">'post'</span>,
     <span class="ts">'category_name'</span>  =&gt; <span class="ts">'sport'</span>,        <span class="tc">// kategoriya slug’i</span>
     <span class="ts">'posts_per_page'</span> =&gt; <span class="tn">3</span>,
@@ -813,7 +813,7 @@ code{color:var(--accent)}
     <tr><td><code>update()</code>, <code>delete()</code></td><td>The number of rows changed, or false</td><td>Changing the status</td></tr>
     <tr><td><code>prepare( $sql, ...$qiymatlar )</code></td><td>A safe SQL string</td><td><code>%s</code>, <code>%d</code>, <code>%f</code></td></tr>
   </tbody></table></div>
-  <pre class="code"><span class="code-cap">eng ko‘p ko‘rilgan 5 ta maqola — $wpdb bilan</span><span class="tk">global</span> <span class="tn">$wpdb</span>;
+  <pre class="code"><span class="code-cap">top 5 most viewed articles — with $wpdb</span><span class="tk">global</span> <span class="tn">$wpdb</span>;
 <span class="tn">$limit</span> = <span class="tn">5</span>;
 <span class="tn">$sql</span> = <span class="tn">$wpdb</span>-&gt;<span class="tb">prepare</span>(
     <span class="ts">"SELECT p.ID, p.post_title, CAST(pm.meta_value AS UNSIGNED) AS views
@@ -963,7 +963,7 @@ LIMIT 5;
     <tr><td><b>D</b>elete</td><td><code>DELETE</code></td><td><code>wp_trash_post()</code>, <code>wp_delete_post( $id, true )</code></td><td><code>delete_post_meta()</code></td><td><code>delete_option()</code></td></tr>
   </tbody></table></div>
 
-  <pre class="code"><span class="code-cap">CRUD — bitta maqolaning hayoti</span><span class="tc">// C — yaratish (qoralama)</span>
+  <pre class="code"><span class="code-cap">CRUD — the life of one article</span><span class="tc">// C — yaratish (qoralama)</span>
 <span class="tn">$id</span> = <span class="tb">wp_insert_post</span>( [
     <span class="ts">'post_title'</span>   =&gt; <span class="ts">'Andijon yarim marafoni'</span>,
     <span class="ts">'post_content'</span> =&gt; <span class="ts">'Yakshanba kuni 3 000 dan ortiq yuguruvchi…'</span>,
@@ -1295,7 +1295,7 @@ print(apply_filters("the_title", matn))
   <div class="tabs">
     <div class="tab" data-label="Joomla">
       <p>In Joomla 4/5, the database object is taken from the DI container and the query is built with <b>chained methods</b>. The <code>#__</code> in a table name is automatically replaced with the site prefix (like <code>$wpdb-&gt;prefix</code> in WordPress).</p>
-      <pre class="code"><span class="code-cap">Joomla: oxirgi 5 ta nashr qilingan maqola</span><span class="tk">use</span> Joomla\CMS\Factory;
+      <pre class="code"><span class="code-cap">Joomla: the last 5 published articles</span><span class="tk">use</span> Joomla\CMS\Factory;
 <span class="tk">use</span> Joomla\Database\DatabaseInterface;
 
 <span class="tn">$db</span>    = Factory::<span class="tb">getContainer</span>()-&gt;<span class="tb">get</span>( DatabaseInterface::<span class="tk">class</span> );
@@ -1311,7 +1311,7 @@ print(apply_filters("the_title", matn))
     </div>
     <div class="tab" data-label="Drupal">
       <p>In Drupal, the units of content are <b>entities</b> (node, user, taxonomy_term). You are advised to access them through the <b>Entity API</b>, while direct SQL is written with the <b>Database API</b> (a query builder).</p>
-      <pre class="code"><span class="code-cap">Drupal: entityQuery va Database API</span><span class="tc">// Entity API: nashr qilingan oxirgi 5 ta «article»</span>
+      <pre class="code"><span class="code-cap">Drupal: entityQuery and Database API</span><span class="tc">// Entity API: nashr qilingan oxirgi 5 ta «article»</span>
 <span class="tn">$nids</span> = \Drupal::<span class="tb">entityQuery</span>( <span class="ts">'node'</span> )
     -&gt;<span class="tb">condition</span>( <span class="ts">'type'</span>, <span class="ts">'article'</span> )
     -&gt;<span class="tb">condition</span>( <span class="ts">'status'</span>, <span class="tn">1</span> )
@@ -1333,7 +1333,7 @@ print(apply_filters("the_title", matn))
   <div class="table-wrap"><div class="cap">Table 10.6. The same task in the three CMSs</div>
   <table><thead><tr><th>Task</th><th>WordPress</th><th>Joomla</th><th>Drupal</th></tr></thead><tbody>
     <tr><td>Database access</td><td><code>$wpdb</code>, <code>WP_Query</code></td><td><code>DatabaseInterface</code>, <code>getQuery(true)</code></td><td><code>\Drupal::database()</code>, <code>entityQuery()</code></td></tr>
-    <tr><td>Table prefix</td><td><code>$wpdb-&gt;prefix</code></td><td><code>#__</code></td><td><code>{table}</code> braces</td></tr>
+    <tr><td>Table prefix</td><td><code>$wpdb-&gt;prefix</code></td><td><code>#__</code></td><td><code>{jadval}</code> braces</td></tr>
     <tr><td>Putting values in safely</td><td><code>$wpdb-&gt;prepare()</code></td><td><code>bind()</code>, <code>quote()</code></td><td><code>condition()</code>, <code>:placeholder</code></td></tr>
     <tr><td>Extension points</td><td>actions, filters</td><td>plugins and events (<code>onContentPrepare</code>)</td><td>hooks, event subscribers</td></tr>
     <tr><td>Content unit</td><td>post (<code>wp_posts</code>)</td><td>article (<code>#__content</code>)</td><td>node entity (<code>node_field_data</code>)</td></tr>
@@ -1373,7 +1373,7 @@ print(apply_filters("the_title", matn))
     <div><span class="e">:ik-savat:</span><b>Online store</b>A “Cheap ones” block: products priced under 100 000 soum with <code>meta_query</code>.</div>
     <div><span class="e">:ik-grafik:</span><b>Dean’s office report</b><code>$wpdb</code>: “how many news items each department has posted” — a GROUP BY query.</div>
   </div>
-  <div class="w-tf" data-title="Right or wrong?"><script type="application/json">
+  <div class="w-tf" data-title="True or false?"><script type="application/json">
   [{"s":"<code>posts_per_page =&gt; -1</code> barcha postlarni qaytaradi.","a":true,"e":"But be careful on a large site — thousands of posts fill up memory."},
    {"s":"A post’s categories are stored in a separate column of the <code>wp_posts</code> table.","a":false,"e":"Through wp_term_relationships → wp_term_taxonomy → wp_terms."},
    {"s":"<code>wp_delete_post( $id )</code> ikkinchi parametrsiz postni darhol butunlay o‘chiradi.","a":false,"e":"Savat yoqilgan bo‘lsa, sukut bo‘yicha postlar avval savatga tushadi; butunlay o‘chirish — ikkinchi parametr true."},
@@ -1382,7 +1382,7 @@ print(apply_filters("the_title", matn))
   </script></div>
 </section>
 
-<section class="sec" data-toc="Final test" data-sub="Review">
+<section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 10"><script type="application/json">
   [{"q":"Which function must be called after a custom WP_Query loop?","o":["<code>wp_reset_postdata()</code>","<code>wp_reset_query_all()</code>","<code>the_post()</code>","<code>rewind_posts_now()</code>"],"a":0,"e":"Global $post asosiy so‘rovnikiga qaytadi."},
@@ -1449,7 +1449,7 @@ print(apply_filters("the_title", matn))
 <section class="sec" data-toc="Summary" data-sub="Wrap-up">
   <h2>Summary</h2>
   <div class="takeaways">
-    <div><b>WP_Query</b>Argumentlar massivi → SQL → WP_Post’lar; Loop va wp_reset_postdata().</div>
+    <div><b>WP_Query</b>Array of arguments → SQL → WP_Post objects; the Loop and wp_reset_postdata().</div>
     <div><b>$wpdb</b>For custom tables and reports; table name — $wpdb-&gt;posts, $wpdb-&gt;prefix.</div>
     <div><b>prepare()</b>%s, %d, %f — a user value enters SQL only this way.</div>
     <div><b>CRUD</b>wp_insert_post / get_post / wp_update_post / wp_delete_post and *_post_meta.</div>
@@ -1468,8 +1468,8 @@ print(apply_filters("the_title", matn))
   <div class="notes-box"></div>
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Clear results</button></div>
 </section>
-<nav class="pager"><a class="prev" href="09_Foydalanuvchi_boshqaruvi_va_rollarga_asoslangan_kirish_nazora.html"><small>← Previous lesson</small><b>Lecture 9. User management and role-based access control</b></a><a class="next" href="11_CMS_xavfsizlik_asoslari.html"><small>Next lesson →</small><b>Lecture 11. CMS security basics</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · based on the “CMS Systems” course syllabus (CMST2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
+<nav class="pager"><a class="prev" href="09_Foydalanuvchi_boshqaruvi_va_rollarga_asoslangan_kirish_nazora.html"><small>← Previous lesson</small><b>Lecture 9. User management and role-based access control</b></a><a class="next" href="11_CMS_xavfsizlik_asoslari.html"><small>Next lesson →</small><b>Lecture 11. CMS security fundamentals</b></a></nav>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the “CMS Systems” course syllabus (CMST2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Back to top">↑</button>

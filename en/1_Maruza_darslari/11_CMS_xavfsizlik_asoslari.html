@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lecture 11. CMS Security Basics — CMS Systems</title>
+<title>Lecture 11. CMS security fundamentals — CMS Systems</title>
 <meta name="description" content="WordPress runs a very large share of the sites on the internet — so it is also the most “interesting” target for attackers. Most attacks are not done by hand but automatically by bots: they look for an old plugin, a weak password or an unprotected form. In this lesson you will learn the four classic vulnerabilities — SQL">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
 <link rel="canonical" href="https://eduhakimov.github.io/cms-tizimlari/en/1_Maruza_darslari/11_CMS_xavfsizlik_asoslari.html">
@@ -612,7 +612,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/cms-tizimlari/1_Maruza_darslari/11_CMS_xavfsizlik_asoslari.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/cms-tizimlari/en/1_Maruza_darslari/11_CMS_xavfsizlik_asoslari.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/cms-tizimlari/ru/1_Maruza_darslari/11_CMS_xavfsizlik_asoslari.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/cms-tizimlari/zh/1_Maruza_darslari/11_CMS_xavfsizlik_asoslari.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/cms-tizimlari/1_Maruza_darslari/11_CMS_xavfsizlik_asoslari.html">
 </head>
 <body data-prog="cms">
-<script type="application/json" id="lesson-meta">{"id": "M11", "kind": "maruza", "num": 11, "prog": "cms", "title": "CMS Security Basics", "lead": "WordPress runs a very large share of the sites on the internet — so it is also the most “interesting” target for attackers. Most attacks are not done by hand but automatically by <b>bots</b>: they look for an old plugin, a weak password or an unprotected form. In this lesson you will see in safe simulators how the four classic vulnerabilities — <b>SQL injection, XSS, CSRF and brute force</b> — work, and then learn to defend against them with <b>SSL, login protection, two-factor authentication</b> and <b>security plugins</b>.", "duration": "2 academic hours (80 minutes)", "goals": ["You can explain with examples how SQL injection, XSS, CSRF and brute force attacks work", "WordPress’dagi himoya vositalarini ($wpdb->prepare, esc_html/esc_attr/esc_url, wp_kses, nonce, current_user_can) qo‘llash joyini aniqlay olasiz", "You can assess password strength (entropy) and justify anti-brute-force measures with calculations", "You can explain the purpose of SSL/TLS and HTTPS, and the steps of moving from HTTP to HTTPS", "You can explain how two-factor authentication (TOTP) works", "wp-config.php va server darajasidagi asosiy «qattiqlashtirish» (hardening) sozlamalarini sanay olasiz", "You can choose security plugins (Wordfence, Sucuri, Solid Security, Limit Login Attempts Reloaded, WP 2FA) according to their purpose"], "plan": ["Common vulnerabilities (SQL injection, XSS, CSRF, brute force)", "Security best practices (SSL, login protection, two-factor authentication)", "Xavfsizlik plaginlari"], "file": "11_CMS_xavfsizlik_asoslari.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M11", "kind": "maruza", "num": 11, "prog": "cms", "title": "CMS security fundamentals", "lead": "WordPress runs a very large share of the sites on the internet — so it is also the most “interesting” target for attackers. Most attacks are not done by hand but automatically by <b>bots</b>: they look for an old plugin, a weak password or an unprotected form. In this lesson you will see in safe simulators how the four classic vulnerabilities — <b>SQL injection, XSS, CSRF and brute force</b> — work, and then learn to defend against them with <b>SSL, login protection, two-factor authentication</b> and <b>security plugins</b>.", "duration": "2 academic hours (80 minutes)", "goals": ["You can explain with examples how SQL injection, XSS, CSRF and brute force attacks work", "you can identify where to apply WordPress’s protection tools ($wpdb->prepare, esc_html/esc_attr/esc_url, wp_kses, nonce, current_user_can)", "You can assess password strength (entropy) and justify anti-brute-force measures with calculations", "You can explain the purpose of SSL/TLS and HTTPS, and the steps of moving from HTTP to HTTPS", "You can explain how two-factor authentication (TOTP) works", "you can list the main hardening settings in wp-config.php and at server level", "You can choose security plugins (Wordfence, Sucuri, Solid Security, Limit Login Attempts Reloaded, WP 2FA) according to their purpose"], "plan": ["Common vulnerabilities (SQL injection, XSS, CSRF, brute force)", "Security best practices (SSL, login protection, two-factor authentication)", "Security plugins"], "file": "11_CMS_xavfsizlik_asoslari.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▦</span><span>CMS Systems</span></a>
@@ -632,18 +632,18 @@ code{color:var(--accent)}
 </aside>
 <main>
 <header class="hero">
-  <span class="kicker">Lecture · Content Management Systems</span>
-  <h1>CMS Security Basics</h1>
+  <span class="kicker">Lecture · Content management systems</span>
+  <h1>CMS security fundamentals</h1>
   <p class="lead">WordPress runs a very large share of the sites on the internet — so it is also the most “interesting” target for attackers. Most attacks are not done by hand but automatically by <b>bots</b>: they look for an old plugin, a weak password or an unprotected form. In this lesson you will see in safe simulators how the four classic vulnerabilities — <b>SQL injection, XSS, CSRF and brute force</b> — work, and then learn to defend against them with <b>SSL, login protection, two-factor authentication</b> and <b>security plugins</b>.</p>
   <div class="meta">
     <span class="chip">:ik-kitob: <b>Lecture 11</b></span>
     <span class="chip">⏱ <b>2 academic hours (80 minutes)</b></span>
-    <span class="chip">:ik-pazl: <b>Site builder</b> · simulators</span>
-    <span class="chip">⚡ Rebuilding the castle wall</span>
+    <span class="chip">:ik-pazl: <b>Website builder</b> · simulators</span>
+    <span class="chip">⚡ Raising the fortress walls</span>
   </div>
   <div class="num">11</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>You can explain with examples how SQL injection, XSS, CSRF and brute force attacks work</li><li>WordPress’dagi himoya vositalarini ($wpdb->prepare, esc_html/esc_attr/esc_url, wp_kses, nonce, current_user_can) qo‘llash joyini aniqlay olasiz</li><li>You can assess password strength (entropy) and justify anti-brute-force measures with calculations</li><li>You can explain the purpose of SSL/TLS and HTTPS, and the steps of moving from HTTP to HTTPS</li><li>You can explain how two-factor authentication (TOTP) works</li><li>wp-config.php va server darajasidagi asosiy «qattiqlashtirish» (hardening) sozlamalarini sanay olasiz</li><li>You can choose security plugins (Wordfence, Sucuri, Solid Security, Limit Login Attempts Reloaded, WP 2FA) according to their purpose</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Common vulnerabilities (SQL injection, XSS, CSRF, brute force)</li><li>Security best practices (SSL, login protection, two-factor authentication)</li><li>Xavfsizlik plaginlari</li></ol></div></div><div class="pyto"><p>Important: try the attacks in this lesson only on a training site <b>on your own computer</b> (LocalWP/XAMPP). “Testing” someone else’s site without permission is an offense in the field of information technology and is punished by law. To be a defender you must understand the attack — but only in your own arena.</p></div></section>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>You can explain with examples how SQL injection, XSS, CSRF and brute force attacks work</li><li>you can identify where to apply WordPress’s protection tools ($wpdb->prepare, esc_html/esc_attr/esc_url, wp_kses, nonce, current_user_can)</li><li>You can assess password strength (entropy) and justify anti-brute-force measures with calculations</li><li>You can explain the purpose of SSL/TLS and HTTPS, and the steps of moving from HTTP to HTTPS</li><li>You can explain how two-factor authentication (TOTP) works</li><li>you can list the main hardening settings in wp-config.php and at server level</li><li>You can choose security plugins (Wordfence, Sucuri, Solid Security, Limit Login Attempts Reloaded, WP 2FA) according to their purpose</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Common vulnerabilities (SQL injection, XSS, CSRF, brute force)</li><li>Security best practices (SSL, login protection, two-factor authentication)</li><li>Security plugins</li></ol></div></div><div class="pyto"><p>Important: try the attacks in this lesson only on a training site <b>on your own computer</b> (LocalWP/XAMPP). “Testing” someone else’s site without permission is an offense in the field of information technology and is punished by law. To be a defender you must understand the attack — but only in your own arena.</p></div></section>
 <div class="hook"><b class="q">Why was a site that opened yesterday “hacked” by morning?</b><p>A student put a portfolio site online: login — <code>admin</code>, password — <code>admin123</code>, plugins not updated for a year. Overnight, bots found the site, guessed the password and posted a stranger’s advertisement on the home page. Nobody “targeted” it — bots check all sites on the internet one after another. Security is not the question “who will hack me?” but the question <b>“when will they check?”</b>. Today we learn to build the defensive wall.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
@@ -716,8 +716,8 @@ code{color:var(--accent)}
     <h4 style="margin-top:0">:ik-baza: SQL injection lab</h4>
     <div class="m11s-g">
       <div><label>Login</label><input type="text" class="m11s-l" value="admin" aria-label="login"></div>
-      <div><label>Password</label><input type="text" class="m11s-p" value="" placeholder="' OR '1'='1" aria-label="parol"></div>
-      <div><button type="button" class="btn sm primary m11s-go">Sign in</button></div>
+      <div><label>Password</label><input type="text" class="m11s-p" value="" placeholder="' OR '1'='1" aria-label="password"></div>
+      <div><button type="button" class="btn sm primary m11s-go">Introduction</button></div>
     </div>
     <div class="m11s-mode"><label style="font-size:.9rem;color:var(--text)"><input type="radio" name="m11s-r" value="cat" checked> Vulnerable: joining strings (concatenation)</label><label style="font-size:.9rem;color:var(--text)"><input type="radio" name="m11s-r" value="prep"> Safe: <code>$wpdb-&gt;prepare()</code></label></div>
     <pre class="code m11s-sql">…</pre>
@@ -796,7 +796,7 @@ WHERE user_login = 'admin' AND user_pass = '' OR '1'='1';
     <textarea class="m11x-in" aria-label="comment text">Great article, thanks!</textarea>
     <div class="m11x-g">
       <div class="m11x-c"><h5 style="color:var(--bad)">Vulnerable output: <code>echo $izoh;</code></h5><div class="m11x-r1"></div></div>
-      <div class="m11x-c"><h5 style="color:var(--ok)">Himoyalangan: <code>echo esc_html( $izoh );</code></h5><div class="m11x-r2"></div></div>
+      <div class="m11x-c"><h5 style="color:var(--ok)">Protected: <code>echo esc_html( $izoh );</code></h5><div class="m11x-r2"></div></div>
     </div>
   </div>
   <script>
@@ -831,7 +831,7 @@ WHERE user_login = 'admin' AND user_pass = '' OR '1'='1';
 
   <h3>3. CSRF: a request sent in your name</h3>
   <p>While signed in to the admin panel, you opened a “You won an iPhone!” page on another site. That page has a hidden form — through your browser it sends your site a “create a new administrator” request. The browser adds the cookies by itself, and the server thinks <b>you</b> sent the request. The defense is a <b>nonce</b>: a time-limited token inside every form that only the site itself can issue.</p>
-  <pre class="code"><span class="code-cap">nonce bilan himoyalangan forma</span><span class="tc">&lt;!-- forma: token qo‘shiladi --&gt;</span>
+  <pre class="code"><span class="code-cap">form protected with a nonce</span><span class="tc">&lt;!-- forma: token qo‘shiladi --&gt;</span>
 &lt;form method="post"&gt;
   <span class="tk">&lt;?php</span> <span class="tb">wp_nonce_field</span>( <span class="ts">'bron_ochirish'</span>, <span class="ts">'_bron_nonce'</span> ); <span class="tk">?&gt;</span>
   &lt;button&gt;Bronni o‘chirish&lt;/button&gt;
@@ -867,7 +867,7 @@ WHERE user_login = 'admin' AND user_pass = '' OR '1'='1';
     <h4 style="margin-top:0">:ik-qulf: Brute force calculator</h4>
     <div class="m11b-g">
       <div>
-        <label>Password length: <b class="m11b-lv">8</b> characters</label><input type="range" min="4" max="20" value="8" class="m11b-len" aria-label="uzunlik">
+        <label>Password length: <b class="m11b-lv">8</b> characters</label><input type="range" min="4" max="20" value="8" class="m11b-len" aria-label="length">
         <label><input type="checkbox" class="m11b-c" data-n="26" checked> lowercase letters (26)</label>
         <label><input type="checkbox" class="m11b-c" data-n="26"> uppercase letters (26)</label>
         <label><input type="checkbox" class="m11b-c" data-n="10" checked> digits (10)</label>
@@ -959,11 +959,11 @@ print(f"{len(p)} belgi, alifbo {alifbo}, {bit} bit: {baho}")
 
   <div class="grid c3">
     <div class="feature"><div class="ic">1</div><h4>Network</h4><p>SSL/TLS (HTTPS), WAF, DDoS protection through a CDN.</p></div>
-    <div class="feature"><div class="ic">2</div><h4>Sign in</h4><p>A strong password, limiting attempts, 2FA, giving up the <code>admin</code> login, least privilege.</p></div>
+    <div class="feature"><div class="ic">2</div><h4>Introduction</h4><p>A strong password, limiting attempts, 2FA, giving up the <code>admin</code> login, least privilege.</p></div>
     <div class="feature"><div class="ic">3</div><h4>Application</h4><p>Update the core, plugins and themes; remove unneeded ones; install only from trusted sources.</p></div>
     <div class="feature"><div class="ic">4</div><h4>Configuration</h4><p>Hardening <code>wp-config.php</code>, file permissions, XML-RPC.</p></div>
     <div class="feature"><div class="ic">5</div><h4>Monitoring</h4><p>An activity log, file change monitoring, a malware scanner.</p></div>
-    <div class="feature"><div class="ic">6</div><h4>Recovery</h4><p>Regular backups (stored elsewhere) and a recovery plan.</p></div>
+    <div class="feature"><div class="ic">6</div><h4>Recover</h4><p>Regular backups (stored elsewhere) and a recovery plan.</p></div>
   </div>
 
   <h3>SSL/TLS and HTTPS</h3>
@@ -973,7 +973,7 @@ print(f"{len(p)} belgi, alifbo {alifbo}, {bit} bit: {baho}")
     <li><div class="st-title">Changing the WordPress addresses</div><p><b>Settings → General</b>: write the “WordPress Address” and “Site Address” starting with <code>https://</code>.</p></li>
     <li><div class="st-title">HTTP → HTTPS 301 redirect</div><p>In <code>.htaccess</code> (Apache) or the Nginx configuration, permanently redirect all HTTP requests to HTTPS.</p></li>
     <li><div class="st-title">Fixing mixed content</div><p>Replace the <code>http://</code> image links in articles (with a plugin such as Better Search Replace or WP-CLI <code>search-replace</code>).</p></li>
-    <li><div class="st-title">Forcing HTTPS in the admin panel</div><p><code>wp-config.php</code>: <code>define( 'FORCE_SSL_ADMIN', true );</code>. Keyinroq HSTS sarlavhasini qo‘shish mumkin.</p></li>
+    <li><div class="st-title">Forcing HTTPS in the admin panel</div><p><code>wp-config.php</code>: <code>define( 'FORCE_SSL_ADMIN', true );</code>. Later you can add the HSTS header.</p></li>
   </ol>
   <pre class="code"><span class="code-cap">.htaccess — 301 from HTTP to HTTPS</span>&lt;IfModule mod_rewrite.c&gt;
 RewriteEngine On
@@ -1051,7 +1051,7 @@ RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
   </script>
 
   <h3>Hardening wp-config.php and the server</h3>
-  <pre class="code"><span class="code-cap">wp-config.php — xavfsizlik sozlamalari</span><span class="tc">// 1) Admin paneldagi fayl muharririni o‘chirish (buzilgan admin hisobi PHP yozolmasin)</span>
+  <pre class="code"><span class="code-cap">wp-config.php — security settings</span><span class="tc">// 1) Admin paneldagi fayl muharririni o‘chirish (buzilgan admin hisobi PHP yozolmasin)</span>
 <span class="tb">define</span>( <span class="ts">'DISALLOW_FILE_EDIT'</span>, <span class="tk">true</span> );
 <span class="tc">// 2) Admin panel faqat HTTPS orqali</span>
 <span class="tb">define</span>( <span class="ts">'FORCE_SSL_ADMIN'</span>, <span class="tk">true</span> );
@@ -1062,7 +1062,7 @@ RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
 <span class="tc">// 5) Standart bo‘lmagan jadval prefiksi (o‘rnatishda tanlanadi)</span>
 <span class="tn">$table_prefix</span> = <span class="ts">'an7k_'</span>;</pre>
   <div class="table-wrap"><div class="cap">Table 11.3. Server-level recommendations</div>
-  <table><thead><tr><th>Setting</th><th>Recommendation</th></tr></thead><tbody>
+  <table><thead><tr><th>Settings</th><th>Recommendation</th></tr></thead><tbody>
     <tr><td>File permissions</td><td>Folders <code>755</code>, files <code>644</code>, <code>wp-config.php</code> — <code>440</code> or <code>400</code> (depending on the hosting requirements)</td></tr>
     <tr><td>Showing the directory listing</td><td>Turn it off: <code>Options -Indexes</code> (.htaccess)</td></tr>
     <tr><td><code>wp-content/uploads</code></td><td>Forbid running PHP files in this folder</td></tr>
@@ -1079,8 +1079,8 @@ RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
   </script></div>
 </section>
 
-<section class="sec" data-toc="Xavfsizlik plaginlari" data-sub="Topic 11.3">
-  <h2>Xavfsizlik plaginlari</h2>
+<section class="sec" data-toc="Security plugins" data-sub="Topic 11.3">
+  <h2>Security plugins</h2>
   <p class="lead-p">Security plugins gather many of the above measures in one panel. But “the more, the better” is not true: two firewalls can interfere with each other, slowing the site down or “breaking” it.</p>
 
   <div class="table-wrap"><div class="cap">Table 11.4. Popular WordPress security plugins</div>
@@ -1173,7 +1173,7 @@ RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
     <li>HTTPS: certificate → https addresses → 301 → mixed content → <code>FORCE_SSL_ADMIN</code>.</li>
     <li>Layered defense: updates, least privilege, <code>DISALLOW_FILE_EDIT</code>, backups, one main security plugin.</li>
   </ol></div>
-  <div class="w-tf" data-title="Right or wrong?"><script type="application/json">
+  <div class="w-tf" data-title="True or false?"><script type="application/json">
   [{"s":"<code>sanitize_text_field()</code> chiqishdagi XSS’dan to‘liq himoya qiladi, shuning uchun <code>esc_html()</code> kerak emas.","a":false,"e":"Tozalash va qochirish — ikki xil bosqich; chiqishda kontekstga mos esc_* baribir kerak."},
    {"s":"A nonce protects against CSRF, but it does not check the user’s capability.","a":true,"e":"Shu sababli current_user_can() alohida tekshiriladi."},
    {"s":"Finding a random 12-character password by brute force is twice as hard as a 6-character one.","a":false,"e":"Qiyinlik eksponensial o‘sadi: alifbo^12 / alifbo^6 = alifbo^6 baravar."},
@@ -1182,7 +1182,7 @@ RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
   </script></div>
 </section>
 
-<section class="sec" data-toc="Final test" data-sub="Review">
+<section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 11"><script type="application/json">
   [{"q":"<code>' OR '1'='1</code> qatori qaysi hujumga xos?","o":["SQL injection","XSS","CSRF","DDoS"],"a":0,"e":"It makes the query’s condition always TRUE."},
@@ -1250,7 +1250,7 @@ RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
   <div class="takeaways">
     <div><b>SQL injection</b>A value enters SQL only through prepare(); enforce the type (absint).</div>
     <div><b>XSS</b>On output, the context-appropriate esc_html / esc_attr / esc_url; wp_kses if HTML is needed.</div>
-    <div><b>CSRF</b>Har formada nonce + har amalda current_user_can().</div>
+    <div><b>CSRF</b>A nonce in every form + current_user_can() for every action.</div>
     <div><b>Brute force</b>A long random password, limiting attempts, 2FA, giving up the admin login.</div>
     <div><b>HTTPS</b>A certificate, https addresses, 301, mixed content, FORCE_SSL_ADMIN.</div>
     <div><b>2FA (TOTP)</b>A shared key + time → a new code every 30 seconds; protection even if the password is stolen.</div>
@@ -1268,7 +1268,7 @@ RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Clear results</button></div>
 </section>
 <nav class="pager"><a class="prev" href="10_CMS_uchun_PHP_va_SQL.html"><small>← Previous lesson</small><b>Lecture 10. PHP and SQL for CMS</b></a><a class="next" href="12_Unumdorlikni_optimallashtirish.html"><small>Next lesson →</small><b>Lecture 12. Performance optimization</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · based on the “CMS Systems” course syllabus (CMST2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the “CMS Systems” course syllabus (CMST2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Back to top">↑</button>

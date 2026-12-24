@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>实验室工作19：网站备份和迁移 （克隆，复制器插件）</title>
-<meta name="description" content="插件更新将网站转换为白屏幕，托管时间过去了或网站被攻击了. 你有备份吗？ 今天我们将学习如何正确地创建WordPress站点的备份并将其迁移到另一个服务器：全套与Duplicator手动 ">
+<title>实验课 19. 网站备份（backup）与迁移（Clone、Duplicator 插件） — CMS 系统</title>
+<meta name="description" content="插件一更新网站就“白屏”、主机到期或网站被黑——你有备份吗？今天你将学习正确创建 WordPress 网站的备份（backup）以及把它迁移到另一台服务器（migration）：用 Duplicator 打完整包、手动迁移（文件 + 数据库 + 替换 URL）、序列化数据陷阱和 3-2-1 原则。">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
 <link rel="canonical" href="https://eduhakimov.github.io/cms-tizimlari/zh/2_Laboratoriya_ishlari/19_Veb_sayt_zaxira_nusxasi_va_migratsiya.html">
 <meta name="theme-color" content="#FBF9F4">
@@ -612,11 +612,11 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/cms-tizimlari/2_Laboratoriya_ishlari/19_Veb_sayt_zaxira_nusxasi_va_migratsiya.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/cms-tizimlari/en/2_Laboratoriya_ishlari/19_Veb_sayt_zaxira_nusxasi_va_migratsiya.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/cms-tizimlari/ru/2_Laboratoriya_ishlari/19_Veb_sayt_zaxira_nusxasi_va_migratsiya.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/cms-tizimlari/zh/2_Laboratoriya_ishlari/19_Veb_sayt_zaxira_nusxasi_va_migratsiya.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/cms-tizimlari/2_Laboratoriya_ishlari/19_Veb_sayt_zaxira_nusxasi_va_migratsiya.html">
 </head>
 <body data-prog="cms">
-<script type="application/json" id="lesson-meta">{"id": "A19", "kind": "laboratoriya", "num": 19, "prog": "cms", "title": "网站备份和迁移 （克隆，复制器插件）", "lead": "插件更新导致网站变成白屏幕，托管时间过去了或网站被攻击了. 你有备份吗？ <b>备份副本</b> （backup） 正确的创建和使用 <b>移动到另一个服务器</b> （迁移） 您将学习：使用Duplicator的完整包，手动迁移 （文件+数据库+URL转换），序列化数据陷和3-2-1规则.首先在模拟器上练习如何将LocalWP网站迁移到真实托管中.", "duration": "2 个学时（80 分钟）", "goals": ["WordPress sayti qaysi qismlardan (fayllar, ma’lumotlar bazasi, wp-config.php) iboratligini va zaxira nusxaga nima kirishi kerakligini aniqlay olasiz", "Duplicator bilan paket (arxiv + installer.php) yaratib, katta fayllarni filtrlay olasiz", "将网站迁移到新服务器：您可以创建数据库和用户，通过安装程序进行安装，更改URL并删除安装文件", "在手动迁移中 ，您可以使用 SQL 更新 siteurl/home 和内容 URL", "在序列化数据中，你可以解释为什么简单的替换是危险的，并重新计算长度.", "根据3-2-1规则和存储时间 ，您可以制定备份策略"], "plan": ["网站备份和迁移 （克隆，复制器插件）"], "file": "19_Veb_sayt_zaxira_nusxasi_va_migratsiya.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A19", "kind": "laboratoriya", "num": 19, "prog": "cms", "title": "网站备份（backup）与迁移（Clone、Duplicator 插件）", "lead": "插件一更新网站就“白屏”、主机到期或网站被黑——你有备份吗？今天你将学习正确创建 WordPress 网站的<b>备份</b>（backup）以及把它<b>迁移到另一台服务器</b>（migration）：用 Duplicator 打完整包、手动迁移（文件 + 数据库 + 替换 URL）、序列化数据陷阱和 3-2-1 原则。把 LocalWP 网站迁到“真实主机”的过程会先在模拟器中练习。", "duration": "2 个学时（80 分钟）", "goals": ["能够说明 WordPress 网站由哪些部分组成（文件、数据库、wp-config.php）以及备份应包含什么", "能够用 Duplicator 创建安装包（归档 + installer.php）并过滤大文件", "将网站迁移到新服务器：您可以创建数据库和用户，通过安装程序进行安装，更改URL并删除安装文件", "在手动迁移中 ，您可以使用 SQL 更新 siteurl/home 和内容 URL", "在序列化数据中，你可以解释为什么简单的替换是危险的，并重新计算长度.", "根据3-2-1规则和存储时间 ，您可以制定备份策略"], "plan": ["网站备份（backup）与迁移（Clone、Duplicator 插件）"], "file": "19_Veb_sayt_zaxira_nusxasi_va_migratsiya.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▦</span><span>CMS 系统</span></a>
-  <span class="crumb">/ 实验室工作 / 19</span>
+  <span class="crumb">/ 实验课 / 实验课 19</span>
   <div class="actions">
     <a class="icon-btn" href="../index.html" aria-label="首页" title="首页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
     <button class="icon-btn" id="themeBtn" type="button" aria-label="切换颜色主题" title="深色 / 浅色模式"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
@@ -632,23 +632,23 @@ code{color:var(--accent)}
 </aside>
 <main>
 <header class="hero">
-  <span class="kicker">实验室工作 · 内容管理系统</span>
-  <h1>网站备份和迁移 （克隆，复制器插件）</h1>
-  <p class="lead">插件更新导致网站变成白屏幕，托管时间过去了或网站被攻击了. 你有备份吗？ <b>备份副本</b> （backup） 正确的创建和使用 <b>移动到另一个服务器</b> （迁移） 您将学习：使用Duplicator的完整包，手动迁移 （文件+数据库+URL转换），序列化数据陷和3-2-1规则.首先在模拟器上练习如何将LocalWP网站迁移到真实托管中.</p>
+  <span class="kicker">实验课 · 内容管理系统</span>
+  <h1>网站备份（backup）与迁移（Clone、Duplicator 插件）</h1>
+  <p class="lead">插件一更新网站就“白屏”、主机到期或网站被黑——你有备份吗？今天你将学习正确创建 WordPress 网站的<b>备份</b>（backup）以及把它<b>迁移到另一台服务器</b>（migration）：用 Duplicator 打完整包、手动迁移（文件 + 数据库 + 替换 URL）、序列化数据陷阱和 3-2-1 原则。把 LocalWP 网站迁到“真实主机”的过程会先在模拟器中练习。</p>
   <div class="meta">
-    <span class="chip">：双册： <b>实验室工作</b></span>
-    <span class="chip">⏱ <b>2个学术小时 （80分钟）</b></span>
-    <span class="chip">：二元期权： <b>网站构建器</b> · 模拟器</span>
-    <span class="chip">没有备份的网站 没有保险的车</span>
+    <span class="chip">:ik-kitob: <b>实验课 19</b></span>
+    <span class="chip">⏱ <b>2 学时（80 分钟）</b></span>
+    <span class="chip">:ik-pazl: <b>网站搭建器</b> · 模拟器</span>
+    <span class="chip">⚡ 没备份的网站，就像没保险的车</span>
   </div>
   <div class="num">19</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>WordPress sayti qaysi qismlardan (fayllar, ma’lumotlar bazasi, wp-config.php) iboratligini va zaxira nusxaga nima kirishi kerakligini aniqlay olasiz</li><li>Duplicator bilan paket (arxiv + installer.php) yaratib, katta fayllarni filtrlay olasiz</li><li>将网站迁移到新服务器：您可以创建数据库和用户，通过安装程序进行安装，更改URL并删除安装文件</li><li>在手动迁移中 ，您可以使用 SQL 更新 siteurl/home 和内容 URL</li><li>在序列化数据中，你可以解释为什么简单的替换是危险的，并重新计算长度.</li><li>根据3-2-1规则和存储时间 ，您可以制定备份策略</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>网站备份和迁移 （克隆，复制器插件）</li></ol></div></div><div class="pyto"><p>备份的价值是 <b>您可以恢复</b>没有恢复的备份是希望，而不是保证. 今天我们一定要在另一个地方打开每个包并检查它是否运行.</p></div></section>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>能够说明 WordPress 网站由哪些部分组成（文件、数据库、wp-config.php）以及备份应包含什么</li><li>能够用 Duplicator 创建安装包（归档 + installer.php）并过滤大文件</li><li>将网站迁移到新服务器：您可以创建数据库和用户，通过安装程序进行安装，更改URL并删除安装文件</li><li>在手动迁移中 ，您可以使用 SQL 更新 siteurl/home 和内容 URL</li><li>在序列化数据中，你可以解释为什么简单的替换是危险的，并重新计算长度.</li><li>根据3-2-1规则和存储时间 ，您可以制定备份策略</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>网站备份（backup）与迁移（Clone、Duplicator 插件）</li></ol></div></div><div class="pyto"><p>备份的价值是 <b>您可以恢复</b>没有恢复的备份是希望，而不是保证. 今天我们一定要在另一个地方打开每个包并检查它是否运行.</p></div></section>
 <div class="hook"><b class="q">如果您的网站今天失效，明天何时重新启动？</b><p>一个小商店主在一年内添加了500件产品，收集订单记录.有一天，托管服务器失效了，最后一个备份存储在...托管的服务器上. 这样的故事不少. 备份不是"我会做什么"， <b>自动化和经过测试</b> 迁移就是在其他地方重新利用这些资源.</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8 个术语"><script type="application/json">
+  <div class="w-flip" data-title="8个术语"><script type="application/json">
   [
    {"t":"备份（backup）","d":"网站文件和数据库的副本，无论是完整的 （full），仅为数据库，仅为文件或增量."},
    {"t":"Migratsiya","d":"移动网站：LocalWP → 托管，从一个主机到另一个主机，域名转换，HTTP → HTTPS."},
@@ -657,12 +657,12 @@ code{color:var(--accent)}
    {"t":"Search &amp; Replace","d":"Bazadagi eski URL’ni yangisiga almashtirish (masalan, <code>http://uzbekshop.local</code> → <code>https://uzbekshop.uz</code>). Serializatsiyani hisobga oluvchi vosita bilan bajariladi."},
    {"t":"Serializatsiya (PHP)","d":"Massiv/obyektni satrga aylantirish: <code>s:5:\"salom\";</code> — satr uzunligi baytlarda yozilgan. Uzunlik noto‘g‘ri bo‘lsa, ma’lumot o‘qilmaydi."},
    {"t":"3-2-1 qoidasi","d":"至少 <b>3</b> 一个副本， <b>2</b> 在不同的承运人， <b>1</b> 现在，我们可以将这些数据转移到其他地方 （离站式，例如云）."},
-   {"t":"WP-CLI","d":"在WordPress中使用命令行工具： <code>导出 wp db</code>, <code>wp搜索- 替换</code>在LocalWP中使用Open site shell打开."}
+   {"t":"WP-CLI","d":"在WordPress中使用命令行工具： <code>wp db export</code>, <code>wp search-replace</code>在LocalWP中使用Open site shell打开."}
   ]
   </script></div>
 </section>
 
-<section class="sec" data-toc="工作流程" data-sub="实验室">
+<section class="sec" data-toc="操作步骤" data-sub="实验室">
   <h2>关于实验课</h2>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: 实验目的</h4><p>培养创建完整的WordPress网站备份，将其迁移到另一个服务器 （或其他本地站点） 并恢复，正确替换URL和制定备份策略的能力.</p></div>
@@ -682,7 +682,7 @@ code{color:var(--accent)}
     <li data-pts="1">标题：科目，实验室工作号码和主题，个人资料，组</li>
     <li data-pts="2">Duplicator：扫描结果 （含过器）， 构建结果，存档和安装程序尺寸截图</li>
     <li data-pts="2">恢复：安装步骤 （数据库连接，更换URL），新位置的运行站点和已删除的安装文件</li>
-    <li data-pts="2">手动迁移： . sql 导出， SQL 查询或 <code>wp搜索- 替换</code> 命令和结果</li>
+    <li data-pts="2">手动迁移： . sql 导出， SQL 查询或 <code>wp search-replace</code> 命令和结果</li>
     <li data-pts="1">迁移后的检查清单 （链接，图片，永久链接，登录，表格）</li>
     <li data-pts="1">备份策略：什么，何时，在哪里，保存多久 （3-2-1）</li>
     <li data-pts="1">总结：您遇到的错误以及如何解决</li>
@@ -694,11 +694,11 @@ code{color:var(--accent)}
   <div class="table-wrap"><div class="cap">表 19.1 . 什么是WordPress站点 ，以及备份的内容</div>
   <table><thead><tr><th>部分</th><th>位置</th><th>是否可以备份</th><th>备注</th></tr></thead><tbody>
     <tr><td>数据库</td><td>在MySQL/ MariaDB中： <code>wp_posts</code>, <code>wp_options</code>, <code>wp_users</code>…</td><td><b>当然</b></td><td>所有内容，设置，用户，订单</td></tr>
-    <tr><td><code>在 wp-content/uploads</code></td><td>文件</td><td><b>当然</b></td><td>媒体库 不可恢复的部分</td></tr>
-    <tr><td><code>在 wp-content/themes</code>, <code>其他</code></td><td>文件</td><td>是</td><td>尤其是儿童主题和专用插件</td></tr>
-    <tr><td><code>在 wp-config.php</code>, <code>.htaccess</code></td><td>页面的根</td><td>是</td><td>在新服务器上更改数据库设置</td></tr>
-    <tr><td>这里是 WordPress 核心 （<code>这里是 wp-admin</code>, <code>这里包括</code>)</td><td>文件</td><td>可选</td><td>可以从官方网站重新下载，但将是完整的包</td></tr>
-    <tr><td>缓存文件 （<code>wp-content/cache/ 没有</code>)</td><td>文件</td><td><b>否</b></td><td>不必要地扩大临时档案</td></tr>
+    <tr><td><code>wp-content/uploads/</code></td><td>文件</td><td><b>当然</b></td><td>媒体库 不可恢复的部分</td></tr>
+    <tr><td><code>wp-content/themes/</code>, <code>plugins/</code></td><td>文件</td><td>是</td><td>尤其是儿童主题和专用插件</td></tr>
+    <tr><td><code>wp-config.php</code>, <code>.htaccess</code></td><td>页面的根</td><td>是</td><td>在新服务器上更改数据库设置</td></tr>
+    <tr><td>这里是 WordPress 核心 （<code>wp-admin</code>, <code>wp-includes</code>)</td><td>文件</td><td>可选</td><td>可以从官方网站重新下载，但将是完整的包</td></tr>
+    <tr><td>缓存文件 （<code>wp-content/cache/</code>)</td><td>文件</td><td><b>否</b></td><td>不必要地扩大临时档案</td></tr>
   </tbody></table></div>
   <div class="table-wrap"><div class="cap">19.2表 . 备份和转移工具 （示例）</div>
   <table><thead><tr><th>工具</th><th>优势</th><th>请注意</th></tr></thead><tbody>
@@ -709,7 +709,7 @@ code{color:var(--accent)}
     <tr><td><b>主机备份 / 快照</b></td><td>自动，在服务器上</td><td>但请不要相信：可能会随服务器消失</td></tr>
     <tr><td><b>手动使用</b>： phpMyAdmin + FTP/档案， WP-CLI</td><td>完全控制，任何尺寸</td><td>必须使用符合序列的工具来替换URL</td></tr>
   </tbody></table></div>
-  <div class="w-tf" data-title="热身：4 个想法"><script type="application/json">
+  <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
   [{"s":"仅需备份数据库，图片也会存储在数据库中.","a":false,"e":"Bazada faqat rasm haqidagi yozuv (attachment) bor; fayllarning o‘zi <code>wp-content/uploads/</code> da."},
    {"s":"Duplicator paketi ikki qismdan iborat: arxiv va installer.php.","a":true,"e":"这两个文件都会被加载到一个新的服务器的文件中."},
    {"s":"在 phpMyAdmin 中使用简单的 REPLACE 替换旧数据库URL，在所有表中都是安全的.","a":false,"e":"序列化数据会改变行长，导致它们被破坏.特殊工具 （重复器安装程序，WP-CLI search-replace） 会重新计算长度."},
@@ -718,7 +718,7 @@ code{color:var(--accent)}
 </section>
 
 <section class="sec" data-toc="备份和迁移" data-sub="主题 19.1">
-  <h2>网站备份和迁移 （克隆，复制器插件）</h2>
+  <h2>网站备份（backup）与迁移（Clone、Duplicator 插件）</h2>
   <p class="lead-p">在LocalWP中的任务 <code>http://uzbekshop.local</code> 这里是 <code>https://uzbekshop.uz</code> 转移到域名主机. 在模拟器中有三个窗口： <b>源网站</b> （复制器） <b>托管面板</b> （文件管理器和MySQL） 和 <b>浏览器</b> （安装程序和现成的站点）</p>
 
   <h3>工作室： Duplicator迁移模拟器</h3>
@@ -787,7 +787,7 @@ code{color:var(--accent)}
       if(S.tab==='src'){
         var s=S.src; h='<div class="a19-hd"><b>uzbekshop.local</b> · wp-admin · Duplicator → Backups (eski versiyalarda: Packages)</div><div class="a19-in">';
         if(s.step==='setup'){
-          h+='<h3>Yangi paket: 1. Setup</h3><div class="box"><h4>Nom</h4><input type="text" value="uzbekshop_20261128" style="width:100%"></div><div class="box"><h4>Archive → Files</h4><label><input type="checkbox" class="a19-fon"'+(s.filter?' checked':'')+'> Enable file filters</label><div style="margin-top:6px">Papkalar (har qatorda bitta):</div><textarea class="a19-filt" rows="3" placeholder="/wp-content/uploads/...">'+esc(s.filt)+'</textarea><small>提示：过缓存文件和大视频文件 （更好地将视频发布到 YouTube 等服务）.</small></div><button type="button" class="wpb" data-a="scan">下一个 → 扫描</button>';
+          h+='<h3>Yangi paket: 1. Setup</h3><div class="box"><h4>Nom</h4><input type="text" value="uzbekshop_20261128" style="width:100%"></div><div class="box"><h4>Archive → Files</h4><label><input type="checkbox" class="a19-fon"'+(s.filter?' checked':'')+'> Enable file filters</label><div style="margin-top:6px">Papkalar (har qatorda bitta):</div><textarea class="a19-filt" rows="3" placeholder="/wp-content/uploads/...">'+esc(s.filt)+'</textarea><small>Maslahat: kesh papkalari va katta video fayllarni filtrlang (videolarni YouTube kabi xizmatlarga joylash yaxshiroq).</small></div><button type="button" class="wpb" data-a="scan">Next → Scan</button>';
         } else if(s.step==='scan'){
           var sz=size();
           h+='<h3>2. Scan</h3><div class="box"><h4>Setup</h4><div class="ok">✓ PHP 8.2, MySQL 8.0 — mos</div></div><div class="box"><h4>Archive: Files</h4>'+(sz>500?'<div class="wa">! Size Checks: 1.31 GB — katta! Ko‘p hostinglar yuklash hajmini cheklaydi.</div><div class="wa">! Large Files: /wp-content/uploads/promo-video/aksiya-4k.mp4 (900 MB)</div>':'<div class="ok">✓ Size Checks: '+sz+' MB</div><div class="ok">✓ Large Files： 没有找到 （使用过器）</div>')+'<div class="ok">✓ 名字检查：没有问题</div></div><div class="box"><h4>档案：数据库</h4><div class="ok">✓ 18个表格， 24 MB</div></div>'+(sz>500?'<label><input type="checkbox" class="a19-ack"'+(s.ack?' checked':'')+'> Ha, ogohlantirishlarga qaramay davom etaman</label><br>':'')+'<button type="button" class="wpb sec" data-a="back">← Back</button><button type="button" class="wpb" data-a="build">Build</button>';
@@ -873,10 +873,10 @@ code{color:var(--accent)}
   <ol class="steps">
     <li><div class="st-title">准备源网站</div><p>在LocalWP的网站上：删除不需要的插件和主题，缓存插件中的 Purge All Caches. 这可以缩小档案并减少冲突.</p></li>
     <li><div class="st-title">设置重复器</div><p><b>插件 → 新增</b> → Duplicator → 安装 → 激活. 在菜单中 <b>复制器</b> 您可以在此处查看：</p></li>
-    <li><div class="st-title">创建一个包</div><p><b>复制 → 备份</b> （在以前的版本中 <b>组件：</b>) → <b>新增 / 创建</b>. 在设置阶段检查名称;不要使用过大的或不必要的文件 （例如 <code>wp-content / 缓存</code>大视频） <b>档案 → 文件 → 启用文件过器</b> 通过这个程序删除</p></li>
-    <li><div class="st-title">扫描和构建</div><p><b>下一个</b> → 阅读扫描结果 （黄色警告大文件，名字）. 如果所有内容都清晰，则可查看 <b>构建时间</b>. 在结束时， <b>下载两个文件</b>： 档案 （<code>_ 存档. zip</code> 或根据 <code>.daf</code>） 和第 <code>安装器. php</code>.</p></li>
-    <li><div class="st-title">准备目的地</div><p>在 XAMPP： <code>C:\xampp\htdocs\uzbekshop2\</code> — <b>没有</b> 创建文件，并将两个文件复制到该文件中. phpMyAdmin （<code>http://localhost/phpmyadmin</code>) → <b>数据库</b> → 新的数据库 <code>乌兹别克商店2</code>，编码 <code>utf8mb4_unicode_ci</code>. 在 XAMPP 中 ， 标准用户 <code>没有root</code> 只有在本地学习环境中使用.</p></li>
-    <li><div class="st-title">运行安装程序</div><p>在浏览器中 <code>http://localhost/uzbekshop2/installer.php</code>根据安装的安全设置 ，安装程序可能会要求您提供文件名或密码. 在数据库中： Host <code>在本地主机</code>数据库 <code>乌兹别克商店2</code>， 用户 <code>没有root</code>没有密码 → <b>验证日期</b> → 如果所有检查都为绿色，请继续.</p></li>
+    <li><div class="st-title">创建一个包</div><p><b>复制 → 备份</b> （在以前的版本中 <b>组件：</b>) → <b>新增 / 创建</b>. 在设置阶段检查名称;不要使用过大的或不必要的文件 （例如 <code>wp-content/cache</code>大视频） <b>档案 → 文件 → 启用文件过器</b> 通过这个程序删除</p></li>
+    <li><div class="st-title">扫描和构建</div><p><b>下一个</b> → 阅读扫描结果 （黄色警告大文件，名字）. 如果所有内容都清晰，则可查看 <b>构建时间</b>. 在结束时， <b>下载两个文件</b>： 档案 （<code>…_archive.zip</code> 或根据 <code>.daf</code>） 和第 <code>installer.php</code>.</p></li>
+    <li><div class="st-title">准备目的地</div><p>在 XAMPP： <code>C:\xampp\htdocs\uzbekshop2\</code> — <b>没有</b> 创建文件，并将两个文件复制到该文件中. phpMyAdmin （<code>http://localhost/phpmyadmin</code>) → <b>数据库</b> → 新的数据库 <code>uzbekshop2</code>，编码 <code>utf8mb4_unicode_ci</code>. 在 XAMPP 中 ， 标准用户 <code>root</code> 只有在本地学习环境中使用.</p></li>
+    <li><div class="st-title">运行安装程序</div><p>在浏览器中 <code>http://localhost/uzbekshop2/installer.php</code>根据安装的安全设置 ，安装程序可能会要求您提供文件名或密码. 在数据库中： Host <code>localhost</code>数据库 <code>uzbekshop2</code>， 用户 <code>root</code>没有密码 → <b>验证日期</b> → 如果所有检查都为绿色，请继续.</p></li>
     <li><div class="st-title">替换一个URL</div><p>在"更新数据 "阶段 ，自动检测 New URL： <code>http://localhost/uzbekshop2</code> 检查. 安装程序将对所有表格的旧地址进行更换，同时考虑序列化.</p></li>
     <li><div class="st-title">检查和清理</div><p><b>管理员登录</b> （源网站的登录/密码） 由复制器提供 <b>删除安装文件</b> 按一下 （或 <b>复制器 → 工具</b> （第十三节）. <b>设置 → 常规链接 → 保存</b>浏览网站：图片，菜单，内部链接，表格和WooCommerce的服务.</p></li>
   </ol>
@@ -884,23 +884,33 @@ code{color:var(--accent)}
 
   <h3>模范任务2 ，手动迁移和WP-CLI</h3>
   <p>有时插件无法运行 （网站太大，托管有限）. 手动迁移  4步： <b>导出数据库 → 复制文件 → wp-config.php → 替换网址</b>.</p>
-  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>当地WP → 开放站点外 （WP-CLI）</span></div><pre>$ wp db export uzbekshop.sql 成功： 导出到 ' uzbekshop .
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>当地WP → 开放站点外 （WP-CLI）</span></div><pre>$ wp db export uzbekshop.sql
+Success: Exported to 'uzbekshop.sql'.
 
-$ wp search-replace 'http：//uzbekshop.local' 'https：//uzbekshop，uz' --skip-columns=guid --dry-run +------------------+--------------+---------------+ Table 列替换 类型 +----------------------+----------------------+------+ wp_options 选项值 6 PHP 的 wp_posts 后内容 148 SQL 的 wp_post meta_value 37 PHP 的 ...              现在，我们已经完成了. 成功：还有214个替代品要做.</pre></div>
-  <p><code>--dry-run 在</code> 首先显示了什么会改变，没有写任何东西. <code>类型： PHP</code> WP-CLI打开并替换序列化数据，重计算长度的行. <code>--skip-columns=guid</code> — <code>在gids</code> 这一列是记录的永久标识符，不建议更改.</p>
-  <pre class="code"><span class="code-cap">wp-config.php — yangi serverda o‘zgaradigan qatorlar</span><span class="tb">define</span>( <span class="ts">'DB_NAME'</span>,     <span class="ts">'cpuzs_shop'</span> );
+$ wp search-replace 'http://uzbekshop.local' 'https://uzbekshop.uz' --skip-columns=guid --dry-run
++------------------+--------------+--------------+------+
+| Table            | Column       | Replacements | Type |
++------------------+--------------+--------------+------+
+| wp_options       | option_value | 6            | PHP  |
+| wp_posts         | post_content | 148          | SQL  |
+| wp_postmeta      | meta_value   | 37           | PHP  |
+| ...              | ...          | ...          | ...  |
++------------------+--------------+--------------+------+
+Success: 214 replacements to be made.</pre></div>
+  <p><code>--dry-run</code> 首先显示了什么会改变，没有写任何东西. <code>Type: PHP</code> WP-CLI打开并替换序列化数据，重计算长度的行. <code>--skip-columns=guid</code> — <code>guid</code> 这一列是记录的永久标识符，不建议更改.</p>
+  <pre class="code"><span class="code-cap">wp-config.php — 迁移到新服务器时需修改的行</span><span class="tb">define</span>( <span class="ts">'DB_NAME'</span>,     <span class="ts">'cpuzs_shop'</span> );
 <span class="tb">define</span>( <span class="ts">'DB_USER'</span>,     <span class="ts">'cpuzs_admin'</span> );
 <span class="tb">define</span>( <span class="ts">'DB_PASSWORD'</span>, <span class="ts">'••••••••'</span> );     <span class="tc">// hosting panelida yaratilgan parol</span>
 <span class="tb">define</span>( <span class="ts">'DB_HOST'</span>,     <span class="ts">'localhost'</span> );
 $table_prefix = <span class="ts">'wp_'</span>;                       <span class="tc">// manba saytdagi prefiks bilan BIR XIL bo‘lishi shart</span></pre>
-  <div class="callout warn"><span class="ct">序列化陷</span><p>可以在PHP中获取 Widget，主题设置和多个插件的信息 <code>serialize()</code> 保存时间为： <code>s:39:"http://uzbekshop.local/uploads/logo.png";</code>在 phpMyAdmin 中简单 <code>REPLACE</code> 如果您将地址替换为， 则该行会保持在 37 位， 但这条文中 <code>s：39 没有</code> PHP 不能读取它，并且会丢失设置. 因此使用能够理解序列化的工具 （如复制器安装程序，WP-CLI，更好的搜索替代等插件）.</p></div>
+  <div class="callout warn"><span class="ct">序列化陷</span><p>可以在PHP中获取 Widget，主题设置和多个插件的信息 <code>serialize()</code> 保存时间为： <code>s:39:"http://uzbekshop.local/uploads/logo.png";</code>在 phpMyAdmin 中简单 <code>REPLACE</code> 如果您将地址替换为， 则该行会保持在 37 位， 但这条文中 <code>s:39</code> PHP 不能读取它，并且会丢失设置. 因此使用能够理解序列化的工具 （如复制器安装程序，WP-CLI，更好的搜索替代等插件）.</p></div>
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
-  [{"t":"只有siteurl和home","task":"<p>只有手动迁移 <code>wp_options</code> 在第 <code>在siteurl</code> 和第 <code>在家 （home）</code> 没有任何其他东西.</p>","predict":{"q":"Nima bo‘ladi?","o":["Hammasi ishlaydi","页面打开，但文章中的图片和内部链接将返回旧地址","无法打开页面","只有管理板不能工作"],"a":1},"result":"内容中的URL已过时.","why":"这篇文章 （<code>post_content</code>）， meta字段和 widget 中保存完整的 URL.","more":"需要一个完整的 search- replace （包括序列化）."},
+  [{"t":"只有siteurl和home","task":"<p>只有手动迁移 <code>wp_options</code> 在第 <code>siteurl</code> 和第 <code>home</code> 没有任何其他东西.</p>","predict":{"q":"Nima bo‘ladi?","o":["Hammasi ishlaydi","页面打开，但文章中的图片和内部链接将返回旧地址","无法打开页面","只有管理板不能工作"],"a":1},"result":"内容中的URL已过时.","why":"这篇文章 （<code>post_content</code>）， meta字段和 widget 中保存完整的 URL.","more":"需要一个完整的 search- replace （包括序列化）."},
    {"t":"Jadval prefiksi","task":"<p>Manba saytda prefiks <code>uzs_</code>, yangi <code>wp-config.php</code> da esa <code>$table_prefix = 'wp_';</code> qoldi.</p>","predict":{"q":"当他们打开网站时会发生什么？","o":["Sayt ishlaydi","显示WordPress安装页面 无法找到表格","仅删除图片","Kesh xatosi"],"a":1},"result":"WordPress安装页面","why":"这是一个WordPress <code>wp_options</code> 在数据库中搜索 <code>uzs_options</code> 没有.","more":"序列前必须与来源相同."},
    {"t":"简单的REPLACE进行序列化","task":"<p>phpMyAdmin’da <code>UPDATE wp_options SET option_value = REPLACE(option_value, 'http://uzbekshop.local', 'https://uzbekshop.uz');</code></p>","predict":{"q":"主题设置怎么样？","o":["Yangilanadi","长度不匹配，无法读取设置 （标识和颜色丢失）","删除并重新创建","Hech narsa"],"a":1},"result":"主题设置将会被除.","why":"<code>s:39</code> satri endi 37 belgili — unserialize xato beradi.","more":"在独立任务的Python中，你自己编写长度计算."},
-   {"t":"在同一个服务器上备份","task":"<p>每日备份是网站所在的服务器 <code>/备份</code> 在文件中存储.</p>","predict":{"q":"如果服务器磁盘故障？","o":["Zaxiradan tiklaymiz","网站和备份都会消失","托管自行恢复 保证","仅丢失数据库"],"a":1},"result":"这一切都将一同灭亡.","why":"3-2-1 规则的1部分至少有一个副本在其他地方 （offsite）.","more":"云 （Google Drive，S3），其他服务器或外部磁盘."}]
+   {"t":"在同一个服务器上备份","task":"<p>每日备份是网站所在的服务器 <code>/backups</code> 在文件中存储.</p>","predict":{"q":"如果服务器磁盘故障？","o":["Zaxiradan tiklaymiz","网站和备份都会消失","托管自行恢复 保证","仅丢失数据库"],"a":1},"result":"这一切都将一同灭亡.","why":"3-2-1 规则的1部分至少有一个副本在其他地方 （offsite）.","more":"云 （Google Drive，S3），其他服务器或外部磁盘."}]
   </script></div>
 </section>
 
@@ -908,7 +918,7 @@ $table_prefix = <span class="ts">'wp_'</span>;                       <span class
   <h2>自主任务</h2>
   <p class="lead-p">8 个任务，轻松→难度大. 35 简化版的WordPress数据库 SQL （SQLite）， 68  Python （自动检查）.</p>
   <div class="callout note"><span class="ct">任务1 （模拟器）</span><p>在复制模拟器中完成8个任务，并保存最终清单的截图.</p></div>
-  <div class="callout note"><span class="ct">任务2 （实际站点）</span><p>移动您的网站到HAMPP （或第二个LocalWP） 在示例任务1中;在示例任务2中 <code>导出 wp db</code> 和第 <code>wp搜索- 替换 --dry- run</code> 在报告中添加结果.</p></div>
+  <div class="callout note"><span class="ct">任务2 （实际站点）</span><p>移动您的网站到HAMPP （或第二个LocalWP） 在示例任务1中;在示例任务2中 <code>wp db export</code> 和第 <code>wp search-replace --dry-run</code> 在报告中添加结果.</p></div>
 
   <div class="w-sql" data-title="3. 更新网站URL和主页" data-desc="网站已被迁移到https：//uzbekshop.uz. 在wp_options表中更新siteurl和home的值以一个UPDATE. 不要触摸其他行" data-tekshir="SELECT option_id, option_name, option_value FROM wp_options ORDER BY option_id">
   <script type="text/plain" class="baza">
@@ -927,7 +937,7 @@ SELECT option_name, option_value FROM wp_options;
 UPDATE wp_options SET option_value = 'https://uzbekshop.uz' WHERE option_name IN ('siteurl', 'home');
   </script></div>
 
-  <div class="w-sql" data-title="4. 内容中的URL" data-desc="在 wp_posts.post_content 中，将所有 http：//uzbekshop.local 地址都替换为 https：//uzbekshops.uz REPLACE （）." data-tekshir="SELECT ID, post_content, guid FROM wp_posts ORDER BY ID">
+  <div class="w-sql" data-title="4. 内容中的URL" data-desc="在 wp_posts.post_content 中，将所有 http：//uzbekshop.local 地址都替换为 https：//uzbekshops.uz REPLACE()." data-tekshir="SELECT ID, post_content, guid FROM wp_posts ORDER BY ID">
   <script type="text/plain" class="baza">
 CREATE TABLE wp_posts (ID INTEGER PRIMARY KEY, post_title TEXT, post_content TEXT, guid TEXT, post_type TEXT);
 INSERT INTO wp_posts VALUES (1,'Kuzgi aksiya','<img src="http://uzbekshop.local/wp-content/uploads/banner.webp"> Batafsil: <a href="http://uzbekshop.local/aksiya/">aksiya</a>','http://uzbekshop.local/?p=1','post');
@@ -1043,8 +1053,8 @@ print("Xulosa: 3-2-1 " + ("bajarildi" if x >= 3 and y >= 2 and z >= 1 else "baja
     <p>在迁移工具中写出运行的逻辑.输入：第 1 行是旧URL，第 2 行是新URL，第 3 行是N 个值，然后从数据库获取 N 个值 （每一个在一行内）.对于每个值： <span class="xp">+ 80 XP 的时间</span></p>
     <ul>
       <li>将旧的 URL 替换为新的 （所有访问）.</li>
-      <li>如果值是序列化的 （<code>一 ， 在</code>, <code>时间：</code> 或根据 <code>他表示：</code> 开始于 <code>:</code> （如果符号以后是数字） 所有 <code>s:N:"…";</code> 将 N 修改为 UTF-8 的字节长.</li>
-      <li>取出结果值，最后是： <code>已更换： K个值</code> （变化值的数量）</li>
+      <li>如果值是序列化的 （<code>a:</code>, <code>s:</code> 或根据 <code>O:</code> 开始于 <code>:</code> （如果符号以后是数字） 所有 <code>s:N:"…";</code> 将 N 修改为 UTF-8 的字节长.</li>
+      <li>取出结果值，最后是： <code>Almashtirildi: K ta qiymat</code> （变化值的数量）</li>
     </ul>
     <div class="w-py" id="py-4" data-title="搜索- 替换引擎" data-stdin='http://uzbekshop.local\nhttps://uzbekshop.uz\n3\nhttp://uzbekshop.local\na:1:{s:4:"logo";s:39:"http://uzbekshop.local/uploads/logo.png";}\nUzbekshop' data-rows="16">
     <script type="text/plain" class="kod">
@@ -1080,11 +1090,11 @@ print(f"Almashtirildi: {soni} ta qiymat")
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
+  <div class="w-quiz" data-title="5个问题"><script type="application/json">
   [{"q":"复制包包含哪两个文件？","o":["Arxiv va installer.php","wp-config.php va .htaccess","backup.sql va index.php","style.css va functions.php"],"a":0,"e":"这两种文件都会被加载到新服务器的同一个文件中."},
    {"q":"新的主机的安装程序说\"访问被拒绝\"，数据库存在. 最可能的原因是？","o":["用户未加入数据库或密码不正确","档案太小了","最新的 PHP 版本","Domen noto‘g‘ri"],"a":0,"e":"添加用户到数据库 + 正确的密码"},
    {"q":"为什么简单的 SQL REPLACE 会破坏序列化数据？","o":["s:N dagi uzunlik yangi satr uzunligiga mos kelmay qoladi","删除 SQL 行","REPLACE 仅适用于数字","Serializatsiya shifrlangan"],"a":0,"e":"PHP 严格检查无序的长度."},
-   {"q":"<code>wp搜索- 替换 ... --dry- run</code> 他会做什么？","o":["显示有多少更改需要执行","Bazani o‘chiradi","创建备份","仅更改手册"],"a":0,"e":"首先要进行预览，然后才安全运行."},
+   {"q":"<code>wp search-replace … --dry-run</code> 他会做什么？","o":["显示有多少更改需要执行","Bazani o‘chiradi","创建备份","仅更改手册"],"a":0,"e":"首先要进行预览，然后才安全运行."},
    {"q":"3-2-1 规则中的“1”表示什么？","o":["至少有一份副本在异地（offsite）","只需要一个备份","每天备份一次","Bitta tashuvchi"],"a":0,"e":"这样它就不会和服务器一起丢失."}]
   </script></div>
 </section>
@@ -1092,9 +1102,9 @@ print(f"Almashtirildi: {soni} ta qiymat")
 <section class="sec" data-toc="复习题" data-sub="问答">
   <h2>复习题</h2>
   <div class="qa-list">
-    <details class="qa"><summary>一个完整的 WordPress 网站备份包含什么？</summary><p>数据库 （全部） <code>没有 wp_</code> （本文标题） <code>这里是 wp-content</code> （上传，主题，插件）， <code>在 wp-config.php</code>, <code>.htaccess</code>; 删除缓存文件.</p></details>
+    <details class="qa"><summary>一个完整的 WordPress 网站备份包含什么？</summary><p>数据库 （全部） <code>wp_</code> （本文标题） <code>wp-content</code> （上传，主题，插件）， <code>wp-config.php</code>, <code>.htaccess</code>; 删除缓存文件.</p></details>
     <details class="qa"><summary>用复制器来列出迁移的步骤.</summary><p>创建包 （Setup， Scan， Build） → 下载档案和安装程序 → 上传到新服务器 → 创建数据库和用户 → installer.php （Validate， Install， Update Data， Test） → 删除安装文件 → 保存和检查永久链接</p></details>
-    <details class="qa"><summary>在手动迁移过程中，有哪些步骤？</summary><p>导出数据库 （phpMyAdmin/WP-CLI），复制文件，导入新数据库 <code>在 wp-config.php</code> 在数据库的参数和前，URL search-replace （使用序列化工具）.</p></details>
+    <details class="qa"><summary>在手动迁移过程中，有哪些步骤？</summary><p>导出数据库 （phpMyAdmin/WP-CLI），复制文件，导入新数据库 <code>wp-config.php</code> 在数据库的参数和前，URL search-replace （使用序列化工具）.</p></details>
     <details class="qa"><summary>序列化是什么，它在迁移过程中会带来哪些问题？</summary><p>PHP 将实体/对象转换为行;行长以字节计. 如果URL的长度变化且没有重新计算，数据将无法读取.</p></details>
     <details class="qa"><summary>为什么建议不更改gid列？</summary><p>这是一个永久的全球标识符 （例如，用于RSS读者）; 不被用作链接.</p></details>
     <details class="qa"><summary>Clone类插件与Duplicator有什么不同？</summary><p>在克隆插件中，新服务器首先安装一个干净的WordPress，然后通过旧站点的备份链接将插件重新安装到该服务器; 复制程序则使用 installer.php 安装到空文件中.</p></details>
@@ -1145,8 +1155,8 @@ print(f"Almashtirildi: {soni} ta qiymat")
   <div class="notes-box"></div>
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ 清除成绩</button></div>
 </section>
-<nav class="pager"><a class="prev" href="18_Mobil_qurilmalarda_moslashuvchanlikni_tekshirish_va_optimalla.html"><small>← 上一个课</small><b>实验室工作18 . 在移动设备上测试和优化适应性</b></a><a class="next" href="20_Kop_tilli_saytni_sozlash_WPML_yoki_Polylang.html"><small>下一个课 →</small><b>实验室工作20 . 多语言网站的配置 （WPML或Polylang）</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · 基于"CMS系统"科学计划 （CMST2606） · 安迪жан州立大学 · <a href="../index.html">课程页面</a> · <a href="https://eduhakimov.github.io/?lang=zh" rel="author">： 首页 · eduhakimov.github.io</a></footer>
+<nav class="pager"><a class="prev" href="18_Mobil_qurilmalarda_moslashuvchanlikni_tekshirish_va_optimalla.html"><small>← 上一课</small><b>实验课 18. 检查并优化在移动设备上的自适应表现</b></a><a class="next" href="20_Kop_tilli_saytni_sozlash_WPML_yoki_Polylang.html"><small>下一课 →</small><b>实验课 20. 配置多语言网站（WPML 或 Polylang）</b></a></nav>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · 依据《CMS 系统》课程大纲（CMST2606） · 安集延国立大学 · <a href="../index.html">课程主页</a> · <a href="https://eduhakimov.github.io/?lang=zh" rel="author">:ik-uy: 首页 · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="返回顶部">↑</button>

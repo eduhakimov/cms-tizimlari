@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lab work 12. Implementing security measures: installing SSL, login protection, security plugins — CMS Systems</title>
-<meta name="description" content="In the lecture you saw how attacks work. Today you are the defender: you move the “Andijon Yangiliklari” practice site to HTTPS, protect the login page from brute force, turn on two-factor authentication for administrators, configure a security plugin and scan the site, and harden wp-">
+<meta name="description" content="In the lecture you saw how attacks work. Today you play the defender: you will move the training site «Andijon Yangiliklari» to HTTPS, protect the login page against brute force, enable two-factor authentication for administrators, configure a security plugin, scan the site, and harden…">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
 <link rel="canonical" href="https://eduhakimov.github.io/cms-tizimlari/en/2_Laboratoriya_ishlari/12_Xavfsizlik_choralarini_joriy_qilish_SSL_ornatish_login_himoya.html">
 <meta name="theme-color" content="#FBF9F4">
@@ -612,7 +612,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/cms-tizimlari/2_Laboratoriya_ishlari/12_Xavfsizlik_choralarini_joriy_qilish_SSL_ornatish_login_himoya.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/cms-tizimlari/en/2_Laboratoriya_ishlari/12_Xavfsizlik_choralarini_joriy_qilish_SSL_ornatish_login_himoya.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/cms-tizimlari/ru/2_Laboratoriya_ishlari/12_Xavfsizlik_choralarini_joriy_qilish_SSL_ornatish_login_himoya.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/cms-tizimlari/zh/2_Laboratoriya_ishlari/12_Xavfsizlik_choralarini_joriy_qilish_SSL_ornatish_login_himoya.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/cms-tizimlari/2_Laboratoriya_ishlari/12_Xavfsizlik_choralarini_joriy_qilish_SSL_ornatish_login_himoya.html">
 </head>
 <body data-prog="cms">
-<script type="application/json" id="lesson-meta">{"id": "A12", "kind": "laboratoriya", "num": 12, "prog": "cms", "title": "Implementing security measures: installing SSL, login protection, security plugins", "lead": "Ma’ruzada hujumlar qanday ishlashini ko‘rdingiz. Bugun himoyachi rolidasiz: «Andijon Yangiliklari» o‘quv saytini <b>HTTPS</b>ga o‘tkazasiz, <b>login sahifasini</b> brute force’dan himoyalaysiz, administratorlar uchun <b>ikki faktorli autentifikatsiya</b>ni yoqasiz, <b>xavfsizlik plaginini</b> sozlab, saytni skanerlaysiz va <code>wp-config.php</code> hamda <code>.htaccess</code>ni qattiqlashtirasiz. Brauzerdagi «Xavfsizlik auditi» simulyatorida esa har bir choraning ta’sirini hujumlar simulyatsiyasi bilan tekshirasiz.", "duration": "2 academic hours (80 minutes)", "goals": ["You can install an SSL certificate on a local site (LocalWP or XAMPP) and move WordPress to HTTPS", "You can set up a 301 redirect from HTTP to HTTPS and fix mixed content", "You can protect the login page with Limit Login Attempts Reloaded and WP 2FA (or Wordfence Login Security)", "You can install a security plugin (Wordfence or Solid Security) and configure the firewall and scanner", "wp-config.php va .htaccess orqali saytni qattiqlashtira olasiz", "You can evaluate the result of a security audit and justify it in a report"], "plan": ["Implementing security measures: installing SSL, login protection, security plugins"], "file": "12_Xavfsizlik_choralarini_joriy_qilish_SSL_ornatish_login_himoya.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A12", "kind": "laboratoriya", "num": 12, "prog": "cms", "title": "Implementing security measures: installing SSL, login protection, security plugins", "lead": "In the lecture you saw how attacks work. Today you play the defender: you will move the training site «Andijon Yangiliklari» to <b>HTTPS</b>, protect the <b>login page</b> against brute force, enable <b>two-factor authentication</b> for administrators, configure a <b>security plugin</b>, scan the site, and harden <code>wp-config.php</code> and <code>.htaccess</code>. In the browser-based «Security audit» simulator you will check the effect of each measure by simulating attacks.", "duration": "2 academic hours (80 minutes)", "goals": ["You can install an SSL certificate on a local site (LocalWP or XAMPP) and move WordPress to HTTPS", "You can set up a 301 redirect from HTTP to HTTPS and fix mixed content", "You can protect the login page with Limit Login Attempts Reloaded and WP 2FA (or Wordfence Login Security)", "You can install a security plugin (Wordfence or Solid Security) and configure the firewall and scanner", "you can harden a site using wp-config.php and .htaccess", "You can evaluate the result of a security audit and justify it in a report"], "plan": ["Implementing security measures: installing SSL, login protection, security plugins"], "file": "12_Xavfsizlik_choralarini_joriy_qilish_SSL_ornatish_login_himoya.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▦</span><span>CMS Systems</span></a>
@@ -632,18 +632,18 @@ code{color:var(--accent)}
 </aside>
 <main>
 <header class="hero">
-  <span class="kicker">Lab work · Content Management Systems</span>
+  <span class="kicker">Lab work · Content management systems</span>
   <h1>Implementing security measures: installing SSL, login protection, security plugins</h1>
-  <p class="lead">Ma’ruzada hujumlar qanday ishlashini ko‘rdingiz. Bugun himoyachi rolidasiz: «Andijon Yangiliklari» o‘quv saytini <b>HTTPS</b>ga o‘tkazasiz, <b>login sahifasini</b> brute force’dan himoyalaysiz, administratorlar uchun <b>ikki faktorli autentifikatsiya</b>ni yoqasiz, <b>xavfsizlik plaginini</b> sozlab, saytni skanerlaysiz va <code>wp-config.php</code> hamda <code>.htaccess</code>ni qattiqlashtirasiz. Brauzerdagi «Xavfsizlik auditi» simulyatorida esa har bir choraning ta’sirini hujumlar simulyatsiyasi bilan tekshirasiz.</p>
+  <p class="lead">In the lecture you saw how attacks work. Today you play the defender: you will move the training site «Andijon Yangiliklari» to <b>HTTPS</b>, protect the <b>login page</b> against brute force, enable <b>two-factor authentication</b> for administrators, configure a <b>security plugin</b>, scan the site, and harden <code>wp-config.php</code> and <code>.htaccess</code>. In the browser-based «Security audit» simulator you will check the effect of each measure by simulating attacks.</p>
   <div class="meta">
     <span class="chip">:ik-kitob: <b>Lab work 12</b></span>
     <span class="chip">⏱ <b>2 academic hours (80 minutes)</b></span>
-    <span class="chip">:ik-pazl: <b>Site Builder</b> · simulators</span>
-    <span class="chip">⚡ Let’s strengthen the fortress</span>
+    <span class="chip">:ik-pazl: <b>Website builder</b> · simulators</span>
+    <span class="chip">⚡ Strengthening the fortress</span>
   </div>
   <div class="num">12</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>You can install an SSL certificate on a local site (LocalWP or XAMPP) and move WordPress to HTTPS</li><li>You can set up a 301 redirect from HTTP to HTTPS and fix mixed content</li><li>You can protect the login page with Limit Login Attempts Reloaded and WP 2FA (or Wordfence Login Security)</li><li>You can install a security plugin (Wordfence or Solid Security) and configure the firewall and scanner</li><li>wp-config.php va .htaccess orqali saytni qattiqlashtira olasiz</li><li>You can evaluate the result of a security audit and justify it in a report</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Implementing security measures: installing SSL, login protection, security plugins</li></ol></div></div><div class="pyto"><p>Two golden rules: 1) <b>take a backup before</b> every big change (or “Clone site” in LocalWP); 2) when configuring a security plugin, <b>don’t lock yourself out</b> — after testing the lockout, add your IP to the allowlist and save the 2FA backup codes.</p></div></section>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>You can install an SSL certificate on a local site (LocalWP or XAMPP) and move WordPress to HTTPS</li><li>You can set up a 301 redirect from HTTP to HTTPS and fix mixed content</li><li>You can protect the login page with Limit Login Attempts Reloaded and WP 2FA (or Wordfence Login Security)</li><li>You can install a security plugin (Wordfence or Solid Security) and configure the firewall and scanner</li><li>you can harden a site using wp-config.php and .htaccess</li><li>You can evaluate the result of a security audit and justify it in a report</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Implementing security measures: installing SSL, login protection, security plugins</li></ol></div></div><div class="pyto"><p>Two golden rules: 1) <b>take a backup before</b> every big change (or “Clone site” in LocalWP); 2) when configuring a security plugin, <b>don’t lock yourself out</b> — after testing the lockout, add your IP to the allowlist and save the 2FA backup codes.</p></div></section>
 <div class="hook"><b class="q">One lock, but how many doors?</b><p>If you make your front door iron but leave the window open, the thief comes in through the window. A site is the same: you set a strong password, but the plugin is old — the intruder gets in through the plugin; the plugins are new, but the site is on HTTP — the password is intercepted on the café Wi-Fi. Today we close all the “doors and windows” one by one and test each with an attack simulation.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
@@ -662,7 +662,7 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Workflow" data-sub="Lab">
+<section class="sec" data-toc="Work procedure" data-sub="Lab">
   <h2>About this lab work</h2>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Goal of the lab</h4><p style="margin:0">To build the skill of putting the basic security measures into practice on a WordPress site — SSL/HTTPS, login protection (attempt limiting, 2FA), a security plugin, configuration hardening and a backup — and of checking how effective they are.</p></div>
@@ -688,8 +688,8 @@ code{color:var(--accent)}
   </ul>
 </section>
 
-<section class="sec" data-toc="Theory refresher" data-sub="Review">
-  <h2>Theory refresher</h2>
+<section class="sec" data-toc="Theory notes" data-sub="Review">
+  <h2>Theory notes</h2>
   <div class="table-wrap"><div class="cap">Table 12.1. Threat → measure → tool</div>
   <table><thead><tr><th>Threat</th><th>Measure</th><th>Tool (today)</th></tr></thead><tbody>
     <tr><td>Traffic sniffing (open Wi-Fi)</td><td>HTTPS, 301, FORCE_SSL_ADMIN</td><td>LocalWP SSL / mkcert, Really Simple Security</td></tr>
@@ -700,7 +700,7 @@ code{color:var(--accent)}
     <tr><td>Planting code through a compromised admin account</td><td>Turning off the file editor</td><td><code>DISALLOW_FILE_EDIT</code></td></tr>
     <tr><td>Any successful attack</td><td>Fast recovery</td><td>UpdraftPlus — an external (cloud) backup</td></tr>
   </tbody></table></div>
-  <div class="w-tf" data-title="Warm-up: 4 statements"><script type="application/json">
+  <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
   [{"s":"You can try out HTTPS on a local site (localhost) too.","a":true,"e":"In LocalWP it is one button; in XAMPP — a self-signed certificate or mkcert."},
    {"s":"A Let’s Encrypt certificate is valid for a year and is renewed by hand.","a":false,"e":"90 kun; odatda avtomatik yangilanadi (Certbot yoki hosting paneli)."},
    {"s":"When 2FA is on, saving the backup codes is not necessary.","a":false,"e":"If you lose your phone, without backup codes you can’t get into your own site."},
@@ -738,12 +738,12 @@ code{color:var(--accent)}
   </div>
   <p>Then redirect all HTTP requests to HTTPS and force the admin panel onto HTTPS:</p>
   <div class="grid c2">
-    <pre class="code"><span class="code-cap">.htaccess (WordPress blokidan YUQORIDA)</span>&lt;IfModule mod_rewrite.c&gt;
+    <pre class="code"><span class="code-cap">.htaccess (ABOVE the WordPress block)</span>&lt;IfModule mod_rewrite.c&gt;
 RewriteEngine On
 RewriteCond %{HTTPS} off
 RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
 &lt;/IfModule&gt;</pre>
-    <pre class="code"><span class="code-cap">wp-config.php («That's all, stop editing!» dan oldin)</span><span class="tb">define</span>( <span class="ts">'FORCE_SSL_ADMIN'</span>, <span class="tk">true</span> );</pre>
+    <pre class="code"><span class="code-cap">wp-config.php (before «That's all, stop editing!»)</span><span class="tb">define</span>( <span class="ts">'FORCE_SSL_ADMIN'</span>, <span class="tk">true</span> );</pre>
   </div>
   <p><b>Mixed content.</b> Images in old articles may still be written with <code>http://</code>. In browser DevTools → <b>Console</b> look for “Mixed Content” warnings. The fix: the <b>Really Simple Security</b> plugin or WP-CLI:</p>
   <div class="term"><pre>$ wp search-replace 'http://andijon-news.local' 'https://andijon-news.local' --all-tables --dry-run
@@ -763,7 +763,7 @@ $ wp search-replace 'http://andijon-news.local' 'https://andijon-news.local' --a
   <h3>Sample task 3. A security plugin and hardening</h3>
   <ol class="steps">
     <li><div class="st-title">Wordfence (or Solid Security)</div><p>Install and activate it. On first run Wordfence asks for an email and a (free) license. In the <b>Firewall</b> section it offers “Optimize the Wordfence Firewall” (Extended Protection) — it changes the server configuration; you can try it on a local site.</p></li>
-    <li><div class="st-title">The scan</div><p><b>Wordfence → Scan → Start New Scan</b>. Read the results: outdated plugins, changed core files, weak passwords. Write a note for each finding (for the report).</p></li>
+    <li><div class="st-title">Scanner</div><p><b>Wordfence → Scan → Start New Scan</b>. Read the results: outdated plugins, changed core files, weak passwords. Write a note for each finding (for the report).</p></li>
     <li><div class="st-title">Avoid conflicts</div><p>Wordfence also has brute-force protection. If both run together, turn off the login limiting in one of them or deactivate Limit Login — one job, one tool.</p></li>
     <li><div class="st-title">wp-config.php and .htaccess</div><p>Add the lines below, and check the site after each one.</p></li>
   </ol>
@@ -772,7 +772,7 @@ $ wp search-replace 'http://andijon-news.local' 'https://andijon-news.local' --a
 <span class="tb">define</span>( <span class="ts">'WP_DEBUG'</span>, <span class="tk">false</span> );
 <span class="tc">// ishlab chiqishda: WP_DEBUG true, lekin
 // WP_DEBUG_DISPLAY false va WP_DEBUG_LOG true</span></pre>
-    <pre class="code"><span class="code-cap">.htaccess (sayt ildizida)</span>Options -Indexes
+    <pre class="code"><span class="code-cap">.htaccess (in the site root)</span>Options -Indexes
 
 &lt;Files wp-config.php&gt;
   Require all denied
@@ -783,7 +783,7 @@ $ wp search-replace 'http://andijon-news.local' 'https://andijon-news.local' --a
   Require all denied
 &lt;/Files&gt;</pre>
   </div>
-  <pre class="code"><span class="code-cap">wp-content/uploads/.htaccess — yuklanganlar orasida PHP bajarilmasin</span>&lt;FilesMatch "\.(php|phtml|php[0-9])$"&gt;
+  <pre class="code"><span class="code-cap">wp-content/uploads/.htaccess — do not let PHP run among uploaded files</span>&lt;FilesMatch "\.(php|phtml|php[0-9])$"&gt;
   Require all denied
 &lt;/FilesMatch&gt;</pre>
   <div class="callout note"><span class="ct">Apache and Nginx</span><p><code>Require all denied</code> is Apache 2.4 syntax (XAMPP and most hostings). If you chose Nginx as the web server in LocalWP, <code>.htaccess</code> is not read — these rules are written in the Nginx configuration (in <code>location</code> blocks), or you choose Apache in the site settings.</p></div>
@@ -1228,7 +1228,7 @@ for _ in range(n):
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Clear results</button></div>
 </section>
 <nav class="pager"><a class="prev" href="11_Foydalanuvchi_rollari_va_ruxsatlarini_sozlash.html"><small>← Previous lesson</small><b>Lab work 11. Configuring user roles and permissions (creating a new role, changing capabilities)</b></a><a class="next" href="13_Keshlashtirish_plaginini_sozlash_va_unumdorlikni_tekshirish.html"><small>Next lesson →</small><b>Lab work 13. Configuring a caching plugin (W3 Total Cache) and checking performance</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the “CMS Systems” syllabus (CMST2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the “CMS Systems” course syllabus (CMST2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Back to top">↑</button>

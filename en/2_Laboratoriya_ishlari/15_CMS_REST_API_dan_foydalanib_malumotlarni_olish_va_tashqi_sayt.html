@@ -612,7 +612,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/cms-tizimlari/2_Laboratoriya_ishlari/15_CMS_REST_API_dan_foydalanib_malumotlarni_olish_va_tashqi_sayt.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/cms-tizimlari/en/2_Laboratoriya_ishlari/15_CMS_REST_API_dan_foydalanib_malumotlarni_olish_va_tashqi_sayt.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/cms-tizimlari/ru/2_Laboratoriya_ishlari/15_CMS_REST_API_dan_foydalanib_malumotlarni_olish_va_tashqi_sayt.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/cms-tizimlari/zh/2_Laboratoriya_ishlari/15_CMS_REST_API_dan_foydalanib_malumotlarni_olish_va_tashqi_sayt.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/cms-tizimlari/2_Laboratoriya_ishlari/15_CMS_REST_API_dan_foydalanib_malumotlarni_olish_va_tashqi_sayt.html">
 </head>
 <body data-prog="cms">
-<script type="application/json" id="lesson-meta">{"id": "A15", "kind": "laboratoriya", "num": 15, "prog": "cms", "title": "Using the CMS REST API to fetch data and display it on an external site", "lead": "A news item appeared on the university site — it should automatically show up on the faculty site, the applicants portal and the library screen too. In this lab work you fetch data from the WordPress REST API and display it on <b>another (external) site</b>: we build the request URL with parameters, read the JSON in the response, handle pagination, categories, images and errors. First everything in the in-browser simulator and live editors, then on your own computer with LocalWP.", "duration": "2 academic hours (80 minutes)", "goals": ["You can build a WordPress REST API request URL (per_page, page, categories, search, order, _embed, _fields) to fit the task", "fetch() va Promise yordamida JSON javobni olib, DOM’da ro‘yxat va kartalar ko‘rinishida chiqara olasiz", "You can use _embed to get the featured image and author name, and a separate request to get category names, and display them", "You can build pagination and a “Load more” button based on the X-WP-TotalPages header", "You can handle response errors (404, network error) and show the user a clear message", "boshqa WordPress saytida wp_remote_get() va transient kesh bilan tashqi yangiliklarni qisqa kod orqali chiqarishni tushuntira olasiz"], "plan": ["Using the CMS REST API to fetch data and display it on an external site"], "file": "15_CMS_REST_API_dan_foydalanib_malumotlarni_olish_va_tashqi_sayt.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A15", "kind": "laboratoriya", "num": 15, "prog": "cms", "title": "Using the CMS REST API to fetch data and display it on an external site", "lead": "A news item appeared on the university site — it should automatically show up on the faculty site, the applicants portal and the library screen too. In this lab work you fetch data from the WordPress REST API and display it on <b>another (external) site</b>: we build the request URL with parameters, read the JSON in the response, handle pagination, categories, images and errors. First everything in the in-browser simulator and live editors, then on your own computer with LocalWP.", "duration": "2 academic hours (80 minutes)", "goals": ["You can build a WordPress REST API request URL (per_page, page, categories, search, order, _embed, _fields) to fit the task", "you can get a JSON response with fetch() and a Promise and display it in the DOM as a list and cards", "You can use _embed to get the featured image and author name, and a separate request to get category names, and display them", "You can build pagination and a “Load more” button based on the X-WP-TotalPages header", "You can handle response errors (404, network error) and show the user a clear message", "you can explain how to display external news on another WordPress site via a shortcode using wp_remote_get() and a transient cache"], "plan": ["Using the CMS REST API to fetch data and display it on an external site"], "file": "15_CMS_REST_API_dan_foydalanib_malumotlarni_olish_va_tashqi_sayt.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▦</span><span>CMS Systems</span></a>
@@ -632,18 +632,18 @@ code{color:var(--accent)}
 </aside>
 <main>
 <header class="hero">
-  <span class="kicker">Lab work · Content Management Systems</span>
+  <span class="kicker">Lab work · Content management systems</span>
   <h1>Using the CMS REST API to fetch data and display it on an external site</h1>
   <p class="lead">A news item appeared on the university site — it should automatically show up on the faculty site, the applicants portal and the library screen too. In this lab work you fetch data from the WordPress REST API and display it on <b>another (external) site</b>: we build the request URL with parameters, read the JSON in the response, handle pagination, categories, images and errors. First everything in the in-browser simulator and live editors, then on your own computer with LocalWP.</p>
   <div class="meta">
     <span class="chip">:ik-kitob: <b>Lab work 15</b></span>
     <span class="chip">⏱ <b>2 academic hours (80 minutes)</b></span>
-    <span class="chip">:ik-pazl: <b>Site builder</b> · simulators</span>
-    <span class="chip">⚡ One source — many showcases</span>
+    <span class="chip">:ik-pazl: <b>Website builder</b> · simulators</span>
+    <span class="chip">⚡ One source, many storefronts</span>
   </div>
   <div class="num">15</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>You can build a WordPress REST API request URL (per_page, page, categories, search, order, _embed, _fields) to fit the task</li><li>fetch() va Promise yordamida JSON javobni olib, DOM’da ro‘yxat va kartalar ko‘rinishida chiqara olasiz</li><li>You can use _embed to get the featured image and author name, and a separate request to get category names, and display them</li><li>You can build pagination and a “Load more” button based on the X-WP-TotalPages header</li><li>You can handle response errors (404, network error) and show the user a clear message</li><li>boshqa WordPress saytida wp_remote_get() va transient kesh bilan tashqi yangiliklarni qisqa kod orqali chiqarishni tushuntira olasiz</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Using the CMS REST API to fetch data and display it on an external site</li></ol></div></div><div class="pyto"><p>Lab secret: first open the URL in the browser and <b>look at the JSON with your own eyes</b>. Once you know which field lives where, the JS code writes itself: <code>p.title.rendered</code>, <code>p._embedded['wp:featuredmedia'][0].source_url</code>.</p></div></section>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>You can build a WordPress REST API request URL (per_page, page, categories, search, order, _embed, _fields) to fit the task</li><li>you can get a JSON response with fetch() and a Promise and display it in the DOM as a list and cards</li><li>You can use _embed to get the featured image and author name, and a separate request to get category names, and display them</li><li>You can build pagination and a “Load more” button based on the X-WP-TotalPages header</li><li>You can handle response errors (404, network error) and show the user a clear message</li><li>you can explain how to display external news on another WordPress site via a shortcode using wp_remote_get() and a transient cache</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Using the CMS REST API to fetch data and display it on an external site</li></ol></div></div><div class="pyto"><p>Lab secret: first open the URL in the browser and <b>look at the JSON with your own eyes</b>. Once you know which field lives where, the JS code writes itself: <code>p.title.rendered</code>, <code>p._embedded['wp:featuredmedia'][0].source_url</code>.</p></div></section>
 <div class="hook"><b class="q">Why should you not copy news to three sites by hand?</b><p>A press office employee posts the same news item three times a day: on the university, faculty and applicants sites. If they fix the date in one place, the other two still show the old one. The solution is simple: the news is written in <b>one</b> WordPress, and the other sites “read” it through the REST API. Today we build exactly this kind of external “showcase”.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
@@ -686,8 +686,8 @@ code{color:var(--accent)}
   </ul>
 </section>
 
-<section class="sec" data-toc="Theory note" data-sub="Review">
-  <h2>Theory note</h2>
+<section class="sec" data-toc="Theory notes" data-sub="Review">
+  <h2>Theory notes</h2>
   <div class="table-wrap"><div class="cap">Table 15.1. The most needed requests for an external site</div>
   <table><thead><tr><th>Task</th><th>Request</th></tr></thead><tbody>
     <tr><td>The latest 4 news items</td><td><code>/wp-json/wp/v2/posts?per_page=4</code></td></tr>
@@ -698,7 +698,7 @@ code{color:var(--accent)}
     <tr><td>Pagination</td><td><code>…/posts?per_page=2&amp;page=2</code> + the <code>X-WP-TotalPages</code> header</td></tr>
     <tr><td>Lightweight response</td><td><code>…/posts?_fields=id,title,link</code></td></tr>
   </tbody></table></div>
-  <pre class="code"><span class="code-cap">JS: tashqi saytdagi asosiy shablon</span><span class="tk">const</span> API = <span class="ts">"http://universitet.local/wp-json/wp/v2"</span>;
+  <pre class="code"><span class="code-cap">JS: the basic template on an external site</span><span class="tk">const</span> API = <span class="ts">"http://universitet.local/wp-json/wp/v2"</span>;
 
 <span class="tb">fetch</span>(API + <span class="ts">"/posts?_embed&amp;per_page=4"</span>)
   .<span class="tb">then</span>(javob =&gt; {
@@ -738,7 +738,7 @@ code{color:var(--accent)}
       <div><label>endpoint</label><select class="a15-ep"><option>posts</option><option>categories</option></select></div>
       <div><label>per_page (1–100)</label><input type="number" class="a15-pp" min="1" max="100" value="10"></div>
       <div><label>page</label><input type="number" class="a15-pg" min="1" value="1"></div>
-      <div><label>categories</label><select class="a15-cat"><option value="">— all —</option><option value="1">1 (Yangiliklar)</option><option value="2">2 (E’lonlar)</option><option value="3">3 (Tadbirlar)</option></select></div>
+      <div><label>categories</label><select class="a15-cat"><option value="">— all —</option><option value="1">1 (Yangiliklar)</option><option value="2">2 (Announcements)</option><option value="3">3 (Tadbirlar)</option></select></div>
       <div><label>search</label><input type="text" class="a15-s" placeholder="e.g.: qabul"></div>
       <div><label>order</label><select class="a15-or"><option value="">desc (default)</option><option value="asc">asc</option></select></div>
       <div><label>_fields</label><input type="text" class="a15-f" placeholder="id,title,link"></div>
@@ -871,7 +871,7 @@ wpFetch("/wp-json/wp/v2/posts?_embed&per_page=4")
 
   <h3>Showing it on another WordPress site (the PHP route)</h3>
   <p>If the “external site” is also WordPress (for example, the faculty site), instead of JS you can use <code>wp_remote_get()</code> on the server side and place the result on any page through a shortcode. So that the university site is not called every time a page opens, the response is kept in a <b>transient</b> cache for 10 minutes.</p>
-  <pre class="code"><span class="code-cap">PHP (fakultet saytining plagini): [adu_yangiliklar soni="3"]</span><span class="tb">add_shortcode</span>( <span class="ts">'adu_yangiliklar'</span>, <span class="tk">function</span> ( $atts ) {
+  <pre class="code"><span class="code-cap">PHP (faculty site plugin): [adu_yangiliklar soni="3"]</span><span class="tb">add_shortcode</span>( <span class="ts">'adu_yangiliklar'</span>, <span class="tk">function</span> ( $atts ) {
     $a     = <span class="tb">shortcode_atts</span>( <span class="tb">array</span>( <span class="ts">'soni'</span> =&gt; <span class="tn">3</span> ), $atts );
     $soni  = <span class="tb">min</span>( <span class="tn">20</span>, <span class="tb">absint</span>( $a[<span class="ts">'soni'</span>] ) );
     $kalit = <span class="ts">'adu_yangiliklar_'</span> . $soni;
@@ -968,7 +968,7 @@ wpFetch("/wp-json/wp/v2/posts?per_page=5")
   });
   </script></div>
 
-  <div class="w-web" data-title="2. Date format" data-height="220" data-desc="function sana(iso) yozing: «2026-11-24T09:00:00» → «24.11.2026». Har bir li: «24.11.2026 — Sarlavha». Barcha postlar (sukut bo‘yicha) chiqsin.">
+  <div class="w-web" data-title="2. Date format" data-height="220" data-desc="Write function sana(iso): «2026-11-24T09:00:00» → «24.11.2026». Each li: «24.11.2026 — Sarlavha». All posts (default) must be shown.">
   <script type="text/plain" class="html">
 <ul id="lenta"></ul>
   </script>
@@ -1443,7 +1443,7 @@ wpFetch("/wp-json/wp/v2/yangiliklar")
   <div class="boss">
     <h3>Boss level: the “University news” widget</h3>
     <p>Build a complete widget for the applicants portal. Requirements: 4 posts (<code>_embed</code>) and the categories load in parallel; each <code>article.karta</code> contains an image (or <code>.rasmsiz</code>), <code>span.kategoriya</code> (the name), <code>time</code> (in the “24.11.2026” format), an <code>h3</code> title, a short <code>p</code> text without HTML tags, and an <code>a.batafsil</code> link (<code>link</code>). At the bottom a <code>button#yana</code> adds the next page and hides on the last page. <span class="xp">+60 XP</span></p>
-    <p><b>Maslahat:</b> qisqa matndan teglarni olib tashlash uchun vaqtinchalik element: <code>const t = document.createElement("div"); t.innerHTML = html; t.textContent</code>. Sahifa raqamini o‘zgaruvchida saqlang.</p>
+    <p><b>Tip:</b> to strip tags from a short text, use a temporary element: <code>const t = document.createElement("div"); t.innerHTML = html; t.textContent</code>. Keep the page number in a variable.</p>
     <div class="w-web" data-title="University news widget" data-height="420">
     <script type="text/plain" class="html">
 <h2>Universitet yangiliklari</h2>
@@ -1634,7 +1634,7 @@ yukla();
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Clear results</button></div>
 </section>
 <nav class="pager"><a class="prev" href="14_SEO_sozlash_Yoast_SEO_yordamida_meta_teglar_sayt_xaritasi_rob.html"><small>← Previous lesson</small><b>Lab work 14. SEO setup: meta tags, sitemap and robots.txt with Yoast SEO</b></a><a class="next" href="16_Uchinchi_tomon_xizmatini_integratsiya_qilish.html"><small>Next lesson →</small><b>Lab work 16. Integrating a third-party service (for example, email notification or SMS)</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · based on the “CMS Systems” course program (CMST2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home page · eduhakimov.github.io</a></footer>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the “CMS Systems” course syllabus (CMST2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Back to top">↑</button>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lecture 3. CMS architecture and components — CMS Systems</title>
-<meta name="description" content="You type kafedra.uz/yangiliklar/ in the browser — and within a fraction of a second the page is ready. In that short time dozens of files run inside the CMS, plugins “wake up”, queries go to the database and the theme assembles the HTML. In this lesson, using WordPress as an example, we open up the internal structure of a CMS — front-end and back-end, core, plugins, themes, hooks, file structure, database tables and the content life cycle — through simulators and live SQL queries.">
+<meta name="description" content="You type kafedra.uz/yangiliklar/ into the browser, and in a fraction of a second the page is ready. In that short time dozens of files run inside the CMS, plugins “wake up”, queries go to the database and the theme assembles the HTML.">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
 <link rel="canonical" href="https://eduhakimov.github.io/cms-tizimlari/en/1_Maruza_darslari/03_CMS_arxitekturasi_va_komponentlari.html">
 <meta name="theme-color" content="#FBF9F4">
@@ -612,7 +612,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/cms-tizimlari/1_Maruza_darslari/03_CMS_arxitekturasi_va_komponentlari.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/cms-tizimlari/en/1_Maruza_darslari/03_CMS_arxitekturasi_va_komponentlari.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/cms-tizimlari/ru/1_Maruza_darslari/03_CMS_arxitekturasi_va_komponentlari.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/cms-tizimlari/zh/1_Maruza_darslari/03_CMS_arxitekturasi_va_komponentlari.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/cms-tizimlari/1_Maruza_darslari/03_CMS_arxitekturasi_va_komponentlari.html">
 </head>
 <body data-prog="cms">
-<script type="application/json" id="lesson-meta">{"id": "M03", "kind": "maruza", "num": 3, "prog": "cms", "title": "CMS architecture and components", "lead": "Brauzerga <code>kafedra.uz/yangiliklar/</code> deb yozasiz — va soniyaning bir qismida sahifa tayyor. Shu qisqa vaqt ichida CMS ichida o‘nlab fayl ishga tushadi, plaginlar «uyg‘onadi», ma’lumotlar bazasiga so‘rovlar ketadi va mavzu HTML yig‘adi. Bu darsda WordPress misolida CMS ning ichki tuzilishini — front-end va back-end, yadro, plaginlar, mavzular, hook’lar, fayl tuzilmasi, ma’lumotlar bazasi jadvallari va kontentning hayot siklini — simulyatorlar va jonli SQL so‘rovlari orqali ochib chiqamiz.", "duration": "2 academic hours (80 minutes)", "goals": ["distinguish the two meanings of the terms front-end and back-end in the CMS context (public site / admin panel and client / server)", "WordPress sahifasi yuklanishining asosiy bosqichlarini (index.php → wp-config.php → plaginlar → mavzu → shablon) ketma-ket ayta olasiz", "explain the roles of core, plugin, theme and hook (action, filter) and determine the priority order of filters", "show which folders in the WordPress file structure may be touched and which may not", "read the main tables of the WordPress database and the relationships between them with SQL queries", "demonstrate the content life cycle (draft → pending → publish/future → trash) and the effect of roles on it in a simulator"], "plan": ["Front-end and back-end", "Main components of a CMS (kernel, modules, templates, plugins)", "File structure and database architecture", "Content life cycle (create, edit, review, publish)"], "file": "03_CMS_arxitekturasi_va_komponentlari.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M03", "kind": "maruza", "num": 3, "prog": "cms", "title": "CMS architecture and components", "lead": "You type <code>kafedra.uz/yangiliklar/</code> into the browser, and in a fraction of a second the page is ready. In that short time dozens of files run inside the CMS, plugins “wake up”, queries go to the database and the theme assembles the HTML. In this lesson, using WordPress as an example, we uncover the internal structure of a CMS — front-end and back-end, core, plugins, themes, hooks, file structure, database tables and the content life cycle — through simulators and live SQL queries.", "duration": "2 academic hours (80 minutes)", "goals": ["distinguish the two meanings of the terms front-end and back-end in the CMS context (public site / admin panel and client / server)", "you can name in order the main stages of loading a WordPress page (index.php → wp-config.php → plugins → theme → template)", "explain the roles of core, plugin, theme and hook (action, filter) and determine the priority order of filters", "show which folders in the WordPress file structure may be touched and which may not", "read the main tables of the WordPress database and the relationships between them with SQL queries", "demonstrate the content life cycle (draft → pending → publish/future → trash) and the effect of roles on it in a simulator"], "plan": ["Front-end and back-end", "Main components of a CMS (kernel, modules, templates, plugins)", "File structure and database architecture", "Content life cycle (create, edit, review, publish)"], "file": "03_CMS_arxitekturasi_va_komponentlari.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▦</span><span>CMS Systems</span></a>
@@ -632,18 +632,18 @@ code{color:var(--accent)}
 </aside>
 <main>
 <header class="hero">
-  <span class="kicker">Lecture · Content Management Systems</span>
+  <span class="kicker">Lecture · Content management systems</span>
   <h1>CMS architecture and components</h1>
-  <p class="lead">Brauzerga <code>kafedra.uz/yangiliklar/</code> deb yozasiz — va soniyaning bir qismida sahifa tayyor. Shu qisqa vaqt ichida CMS ichida o‘nlab fayl ishga tushadi, plaginlar «uyg‘onadi», ma’lumotlar bazasiga so‘rovlar ketadi va mavzu HTML yig‘adi. Bu darsda WordPress misolida CMS ning ichki tuzilishini — front-end va back-end, yadro, plaginlar, mavzular, hook’lar, fayl tuzilmasi, ma’lumotlar bazasi jadvallari va kontentning hayot siklini — simulyatorlar va jonli SQL so‘rovlari orqali ochib chiqamiz.</p>
+  <p class="lead">You type <code>kafedra.uz/yangiliklar/</code> into the browser, and in a fraction of a second the page is ready. In that short time dozens of files run inside the CMS, plugins “wake up”, queries go to the database and the theme assembles the HTML. In this lesson, using WordPress as an example, we uncover the internal structure of a CMS — front-end and back-end, core, plugins, themes, hooks, file structure, database tables and the content life cycle — through simulators and live SQL queries.</p>
   <div class="meta">
     <span class="chip">:ik-kitob: <b>Lecture 3</b></span>
     <span class="chip">⏱ <b>2 academic hours (80 minutes)</b></span>
-    <span class="chip">:ik-pazl: <b>Site builder</b> · simulators</span>
-    <span class="chip">⚡ A look inside the CMS</span>
+    <span class="chip">:ik-pazl: <b>Website builder</b> · simulators</span>
+    <span class="chip">⚡ A look inside a CMS</span>
   </div>
   <div class="num">03</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>distinguish the two meanings of the terms front-end and back-end in the CMS context (public site / admin panel and client / server)</li><li>WordPress sahifasi yuklanishining asosiy bosqichlarini (index.php → wp-config.php → plaginlar → mavzu → shablon) ketma-ket ayta olasiz</li><li>explain the roles of core, plugin, theme and hook (action, filter) and determine the priority order of filters</li><li>show which folders in the WordPress file structure may be touched and which may not</li><li>read the main tables of the WordPress database and the relationships between them with SQL queries</li><li>demonstrate the content life cycle (draft → pending → publish/future → trash) and the effect of roles on it in a simulator</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Front-end and back-end</li><li>Main components of a CMS (kernel, modules, templates, plugins)</li><li>File structure and database architecture</li><li>Content life cycle (create, edit, review, publish)</li></ol></div></div><div class="pyto"><p>This lesson is a “lift the hood” lesson. Do not be afraid: all queries and simulators run inside your browser, and nothing happens to a real database. In the SQL tasks, first look at the structure with the “Tables” button.</p></div></section>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>distinguish the two meanings of the terms front-end and back-end in the CMS context (public site / admin panel and client / server)</li><li>you can name in order the main stages of loading a WordPress page (index.php → wp-config.php → plugins → theme → template)</li><li>explain the roles of core, plugin, theme and hook (action, filter) and determine the priority order of filters</li><li>show which folders in the WordPress file structure may be touched and which may not</li><li>read the main tables of the WordPress database and the relationships between them with SQL queries</li><li>demonstrate the content life cycle (draft → pending → publish/future → trash) and the effect of roles on it in a simulator</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Front-end and back-end</li><li>Main components of a CMS (kernel, modules, templates, plugins)</li><li>File structure and database architecture</li><li>Content life cycle (create, edit, review, publish)</li></ol></div></div><div class="pyto"><p>This lesson is a “lift the hood” lesson. Do not be afraid: all queries and simulators run inside your browser, and nothing happens to a real database. In the SQL tasks, first look at the structure with the “Tables” button.</p></div></section>
 <div class="hook"><b class="q">What happens in 0.3 seconds?</b><p>You clicked the link. The server ran a PHP file, which read the database connection password from the settings file, loaded 15 plugins, asked the theme “which page is needed?”, took the article, author, category and images from the database, put them into a template and sent you the ready HTML. All of this in the blink of an eye. Today we will slow this process down and watch it step by step.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
@@ -777,7 +777,7 @@ code{color:var(--accent)}
     <tr><td>Module / plugin</td><td>A new feature: form, SEO, cache, shop</td><td>Plugin: <code>wp-content/plugins/</code></td><td>Joomla: component, module, plugin; Drupal: module</td></tr>
     <tr><td>Template / theme</td><td>Look: layout, colors, fonts, page templates</td><td>Theme: <code>wp-content/themes/</code></td><td>Joomla: template; Drupal: theme (Twig)</td></tr>
     <tr><td>API</td><td>The rules through which components “talk” to the core</td><td>Hooks, functions, REST API</td><td>Joomla: events, Web Services API; Drupal: hooks, events, JSON:API</td></tr>
-    <tr><td>Ma’lumotlar bazasi</td><td>Content, users, settings</td><td>12 main tables (prefix <code>wp_</code>)</td><td>Its own tables (prefix <code>#__</code> in Joomla)</td></tr>
+    <tr><td>Database</td><td>Content, users, settings</td><td>12 main tables (prefix <code>wp_</code>)</td><td>Its own tables (prefix <code>#__</code> in Joomla)</td></tr>
   </tbody></table></div>
 
   <h3>Builder: core + plugins + theme</h3>
@@ -814,7 +814,7 @@ code{color:var(--accent)}
         <label><input type="checkbox" data-p="slider" checked><span>Smart Slider<small>slider on the home page</small></span></label>
         <label><input type="checkbox" data-p="cache"><span>W3 Total Cache<small>page cache</small></span></label>
         <b style="font-size:.85rem;display:block;margin-top:8px">Theme</b>
-        <div class="row"><button class="btn sm primary" type="button" data-t="th1">Classic</button><button class="btn sm" type="button" data-t="th2">Yorqin</button></div>
+        <div class="row"><button class="btn sm primary" type="button" data-t="th1">Classic</button><button class="btn sm" type="button" data-t="th2">Bright</button></div>
       </div>
       <div>
         <div class="m03-site th1"><div class="hd">Bog‘ishamol restaurant</div><div class="bd"></div></div>
@@ -840,7 +840,7 @@ code{color:var(--accent)}
       if(on('form')) head+='  &lt;link rel="stylesheet" href="…/contact-form-7/styles.css"&gt;\n';
       src.innerHTML=head+'&lt;/head&gt;'+(on('cache')?'\n&lt;!-- W3 Total Cache: sahifa keshdan berildi --&gt;':'');
       var t=ms(), n=['form','seo','slider','cache'].filter(on).length;
-      met.innerHTML='<span>Faol plaginlar: '+n+'</span><span>Yuklanish: ~'+t+' ms</span><span>Mavzu: '+(th==='th1'?'Klassik':'Yorqin')+'</span>';
+      met.innerHTML='<span>Faol plaginlar: '+n+'</span><span>Yuklanish: ~'+t+' ms</span><span>Mavzu: '+(th==='th1'?'Klassik':'Bright')+'</span>';
       [].forEach.call(w.querySelectorAll('button[data-t]'),function(b){ b.classList.toggle('primary',b.dataset.t===th); });
     }
     [].forEach.call(w.querySelectorAll('input[data-p]'),function(c){ c.addEventListener('change',draw); });
@@ -863,13 +863,13 @@ code{color:var(--accent)}
   <p>A plugin does not change core files. Instead, the core code has <b>hooks</b> left in advance: “whoever wants to add something here, let them add it”. There are two kinds:</p>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0">Action — “do a job when an event happens”</h4>
-<pre class="code"><span class="code-cap">PHP · plagin fayli</span><span class="tc">// Sahifa &lt;head&gt; qismiga meta teg qo‘shish</span>
+<pre class="code"><span class="code-cap">PHP · plugin file</span><span class="tc">// Sahifa &lt;head&gt; qismiga meta teg qo‘shish</span>
 <span class="tb">add_action</span>( <span class="ts">'wp_head'</span>, <span class="ts">'kafedra_meta'</span> );
 <span class="tk">function</span> kafedra_meta() {
     <span class="tk">echo</span> <span class="ts">'&lt;meta name="author" content="ADU"&gt;'</span>;
 }</pre></div>
     <div class="card"><h4 style="margin-top:0">Filter — “change the data and return it”</h4>
-<pre class="code"><span class="code-cap">PHP · plagin fayli</span><span class="tc">// Har bir post oxiriga imzo qo‘shish</span>
+<pre class="code"><span class="code-cap">PHP · plugin file</span><span class="tc">// Har bir post oxiriga imzo qo‘shish</span>
 <span class="tb">add_filter</span>( <span class="ts">'the_content'</span>, <span class="ts">'imzo_qosh'</span>, <span class="tn">20</span> );
 <span class="tk">function</span> imzo_qosh( $matn ) {
     <span class="tk">return</span> $matn . <span class="ts">'&lt;p&gt;— Kafedra matbuot xizmati&lt;/p&gt;'</span>;
@@ -1349,7 +1349,7 @@ UPDATE wp_posts SET post_status = 'publish' WHERE ID = 3;
   </script></div>
 </section>
 
-<section class="sec" data-toc="Final test" data-sub="Review">
+<section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test on Lecture 3"><script type="application/json">
   [{"q":"In which file are the database connection details stored in WordPress?","o":["wp-config.php","index.php","functions.php",".htaccess"],"a":0,"e":"DB_NAME, DB_USER, DB_PASSWORD, DB_HOST."},
@@ -1360,7 +1360,7 @@ UPDATE wp_posts SET post_status = 'publish' WHERE ID = 3;
    {"q":"By which column are posts, pages and media files distinguished?","o":["post_type","post_status","post_name","post_parent"],"a":0,"e":"post, page, attachment, revision…"},
    {"q":"Which action runs after the URL is parsed and before the theme is chosen?","o":["template_redirect","plugins_loaded","after_setup_theme","shutdown"],"a":0,"e":"A convenient place for redirects and access restrictions."},
    {"q":"Which tables are needed to get a post’s categories?","o":["wp_term_relationships, wp_term_taxonomy, wp_terms","wp_postmeta, wp_options","wp_users, wp_usermeta","only wp_terms"],"a":0,"e":"A three-table relationship."},
-   {"q":"What does “front-end” mean for a user?","o":["The public site that visitors see","Admin panel","Ma’lumotlar bazasi","PHP kodi"],"a":0,"e":"Back-end — the admin panel."},
+   {"q":"What does “front-end” mean for a user?","o":["The public site that visitors see","Admin panel","Database","PHP kodi"],"a":0,"e":"Back-end — the admin panel."},
    {"q":"When is a post in the Trash permanently deleted with the default settings?","o":["30 kundan keyin","Darhol","Hech qachon","1 yildan keyin"],"a":0,"e":"The default value of EMPTY_TRASH_DAYS is 30."}]
   </script></div>
 </section>
@@ -1424,8 +1424,8 @@ UPDATE wp_posts SET post_status = 'publish' WHERE ID = 3;
   <div class="notes-box"></div>
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Clear results</button></div>
 </section>
-<nav class="pager"><a class="prev" href="02_CMS_turlari_va_qiyosiy_tahlil.html"><small>← Previous lesson</small><b>Lecture 2. CMS types and comparative analysis</b></a><a class="next" href="04_Veb_hosting_va_bulutli_platformalar.html"><small>Next lesson →</small><b>Lecture 4. Web hosting and cloud platforms</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · based on the “CMS Systems” course program (CMST2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
+<nav class="pager"><a class="prev" href="02_CMS_turlari_va_qiyosiy_tahlil.html"><small>← Previous lesson</small><b>Lecture 2. Types of CMS and a comparative analysis</b></a><a class="next" href="04_Veb_hosting_va_bulutli_platformalar.html"><small>Next lesson →</small><b>Lecture 4. Web hosting and cloud platforms</b></a></nav>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the “CMS Systems” course syllabus (CMST2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Back to top">↑</button>

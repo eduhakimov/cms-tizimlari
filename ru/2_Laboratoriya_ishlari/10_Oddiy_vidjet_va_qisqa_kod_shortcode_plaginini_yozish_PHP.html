@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Лабораторная работа 10. Написание простого виджета и плагина шорткода (PHP) — CMS tizimlari</title>
-<meta name="description" content="На прошлом занятии вы настраивали готовые плагины. Сегодня роли меняются: автор плагина — вы. Сайту кафедры нужны две небольшие возможности: шорткод [ki_elon], который редактор может поставить в статье где угодно, и виджет «Foydali havolalar» («Полезные ссылки») для боковой панели. Обе вы напишете в плагине из одного PHP-файла">
+<title>Лабораторная работа 10. Написание простого виджета и плагина шорткода (shortcode) на PHP — Системы CMS</title>
+<meta name="description" content="На прошлом занятии вы настраивали готовые плагины. Сегодня роли меняются: автор плагина — вы. Сайту кафедры нужны две небольшие возможности: шорткод [ki_elon], который редактор может вставить в любое место статьи, и виджет «Полезные ссылки» в боковой панели.">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
 <link rel="canonical" href="https://eduhakimov.github.io/cms-tizimlari/ru/2_Laboratoriya_ishlari/10_Oddiy_vidjet_va_qisqa_kod_shortcode_plaginini_yozish_PHP.html">
 <meta name="theme-color" content="#FBF9F4">
@@ -612,10 +612,10 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/cms-tizimlari/2_Laboratoriya_ishlari/10_Oddiy_vidjet_va_qisqa_kod_shortcode_plaginini_yozish_PHP.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/cms-tizimlari/en/2_Laboratoriya_ishlari/10_Oddiy_vidjet_va_qisqa_kod_shortcode_plaginini_yozish_PHP.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/cms-tizimlari/ru/2_Laboratoriya_ishlari/10_Oddiy_vidjet_va_qisqa_kod_shortcode_plaginini_yozish_PHP.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/cms-tizimlari/zh/2_Laboratoriya_ishlari/10_Oddiy_vidjet_va_qisqa_kod_shortcode_plaginini_yozish_PHP.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/cms-tizimlari/2_Laboratoriya_ishlari/10_Oddiy_vidjet_va_qisqa_kod_shortcode_plaginini_yozish_PHP.html">
 </head>
 <body data-prog="cms">
-<script type="application/json" id="lesson-meta">{"id": "A10", "kind": "laboratoriya", "num": 10, "prog": "cms", "title": "Написание простого виджета и плагина шорткода (PHP)", "lead": "На прошлом занятии вы настраивали готовые плагины. Сегодня роли меняются: автор плагина — вы. Сайту кафедры нужны две небольшие возможности: <b>шорткод</b> <code>[ki_elon]</code>, который редактор может поставить в статье где угодно, и <b>виджет</b> «Foydali havolalar» («Полезные ссылки») для боковой панели. Обе вы напишете в плагине из одного PHP-файла, активируете в LocalWP, а логику будете проверять без ошибок в браузерном проверщике кода и «площадке» шорткодов.", "duration": "2 академических часа (80 минут)", "goals": ["Вы сможете создать папку плагина, основной файл и правильный заголовок (header)", "add_shortcode() va shortcode_atts() bilan atributli va yopiluvchi qisqa kod yoza olasiz", "qisqa kod funksiyasi nima uchun echo emas, return qilishi kerakligini tushuntira olasiz", "WP_Widget sinfidan meros olib, widget(), form(), update() metodlari bilan vidjet yarata olasiz", "chiquvchi ma’lumotni esc_html(), esc_attr(), esc_url() bilan qochirib, kiruvchisini sanitize_* bilan tozalay olasiz", "Вы сможете находить и исправлять типичные ошибки плагина (fatal error, неверный callback, конфликт имён)"], "plan": ["Написание простого виджета и плагина шорткода (PHP)"], "file": "10_Oddiy_vidjet_va_qisqa_kod_shortcode_plaginini_yozish_PHP.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A10", "kind": "laboratoriya", "num": 10, "prog": "cms", "title": "Написание простого виджета и плагина шорткода (shortcode) на PHP", "lead": "На прошлом занятии вы настраивали готовые плагины. Сегодня роли меняются: автор плагина — вы. Сайту кафедры нужны две небольшие возможности: <b>шорткод</b> <code>[ki_elon]</code>, который редактор может вставить в любое место статьи, и <b>виджет</b> «Полезные ссылки» в боковой панели. Оба вы напишете в плагине из одного PHP-файла, активируете в LocalWP, а в браузерной проверке кода и «песочнице» шорткодов будете проверять логику, пока не уйдут все ошибки.", "duration": "2 академических часа (80 минут)", "goals": ["Вы сможете создать папку плагина, основной файл и правильный заголовок (header)", "вы сможете написать шорткод с атрибутами и закрывающимся тегом с помощью add_shortcode() и shortcode_atts()", "вы сможете объяснить, почему функция шорткода должна делать return, а не echo", "вы сможете создать виджет, унаследовав класс WP_Widget, с методами widget(), form(), update()", "вы сможете экранировать выводимые данные с помощью esc_html(), esc_attr(), esc_url(), а входящие очищать функциями sanitize_*", "Вы сможете находить и исправлять типичные ошибки плагина (fatal error, неверный callback, конфликт имён)"], "plan": ["Написание простого виджета и плагина шорткода (shortcode) на PHP"], "file": "10_Oddiy_vidjet_va_qisqa_kod_shortcode_plaginini_yozish_PHP.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Содержание"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
-  <a class="brand" href="../index.html"><span class="logo">▦</span><span>CMS tizimlari</span></a>
+  <a class="brand" href="../index.html"><span class="logo">▦</span><span>Системы CMS</span></a>
   <span class="crumb">/ Лабораторная работа / Лабораторная работа 10</span>
   <div class="actions">
     <a class="icon-btn" href="../index.html" aria-label="Главная" title="Главная"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
@@ -633,17 +633,17 @@ code{color:var(--accent)}
 <main>
 <header class="hero">
   <span class="kicker">Лабораторная работа · Системы управления контентом</span>
-  <h1>Написание простого виджета и плагина шорткода (PHP)</h1>
-  <p class="lead">На прошлом занятии вы настраивали готовые плагины. Сегодня роли меняются: автор плагина — вы. Сайту кафедры нужны две небольшие возможности: <b>шорткод</b> <code>[ki_elon]</code>, который редактор может поставить в статье где угодно, и <b>виджет</b> «Foydali havolalar» («Полезные ссылки») для боковой панели. Обе вы напишете в плагине из одного PHP-файла, активируете в LocalWP, а логику будете проверять без ошибок в браузерном проверщике кода и «площадке» шорткодов.</p>
+  <h1>Написание простого виджета и плагина шорткода (shortcode) на PHP</h1>
+  <p class="lead">На прошлом занятии вы настраивали готовые плагины. Сегодня роли меняются: автор плагина — вы. Сайту кафедры нужны две небольшие возможности: <b>шорткод</b> <code>[ki_elon]</code>, который редактор может вставить в любое место статьи, и <b>виджет</b> «Полезные ссылки» в боковой панели. Оба вы напишете в плагине из одного PHP-файла, активируете в LocalWP, а в браузерной проверке кода и «песочнице» шорткодов будете проверять логику, пока не уйдут все ошибки.</p>
   <div class="meta">
-    <span class="chip">:ik-kitob: <b>10-laboratoriya ishi</b></span>
-    <span class="chip">⏱ <b>2 akademik soat (80 daqiqa)</b></span>
-    <span class="chip">:ik-pazl: <b>Sayt konstruktori</b> · simulyatorlar</span>
-    <span class="chip">⚡ Echo emas — return!</span>
+    <span class="chip">:ik-kitob: <b>Лабораторная работа 10</b></span>
+    <span class="chip">⏱ <b>2 академических часа (80 минут)</b></span>
+    <span class="chip">:ik-pazl: <b>Конструктор сайтов</b> · симуляторы</span>
+    <span class="chip">⚡ Не echo, а return!</span>
   </div>
   <div class="num">10</div>
 </header>
-<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы…</h4><ul class="clean"><li>Вы сможете создать папку плагина, основной файл и правильный заголовок (header)</li><li>add_shortcode() va shortcode_atts() bilan atributli va yopiluvchi qisqa kod yoza olasiz</li><li>qisqa kod funksiyasi nima uchun echo emas, return qilishi kerakligini tushuntira olasiz</li><li>WP_Widget sinfidan meros olib, widget(), form(), update() metodlari bilan vidjet yarata olasiz</li><li>chiquvchi ma’lumotni esc_html(), esc_attr(), esc_url() bilan qochirib, kiruvchisini sanitize_* bilan tozalay olasiz</li><li>Вы сможете находить и исправлять типичные ошибки плагина (fatal error, неверный callback, конфликт имён)</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Написание простого виджета и плагина шорткода (PHP)</li></ol></div></div><div class="pyto"><p>При написании плагина три привычки спасут вас от многих проблем: <b>уникальный префикс</b> (<code>ki_</code>), <b>проверка ABSPATH</b> и <b>экранирование вывода</b> (<code>esc_html</code>). Симулятор-проверщик кода смотрит именно на них.</p></div></section>
+<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы…</h4><ul class="clean"><li>Вы сможете создать папку плагина, основной файл и правильный заголовок (header)</li><li>вы сможете написать шорткод с атрибутами и закрывающимся тегом с помощью add_shortcode() и shortcode_atts()</li><li>вы сможете объяснить, почему функция шорткода должна делать return, а не echo</li><li>вы сможете создать виджет, унаследовав класс WP_Widget, с методами widget(), form(), update()</li><li>вы сможете экранировать выводимые данные с помощью esc_html(), esc_attr(), esc_url(), а входящие очищать функциями sanitize_*</li><li>Вы сможете находить и исправлять типичные ошибки плагина (fatal error, неверный callback, конфликт имён)</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Написание простого виджета и плагина шорткода (shortcode) на PHP</li></ol></div></div><div class="pyto"><p>При написании плагина три привычки спасут вас от многих проблем: <b>уникальный префикс</b> (<code>ki_</code>), <b>проверка ABSPATH</b> и <b>экранирование вывода</b> (<code>esc_html</code>). Симулятор-проверщик кода смотрит именно на них.</p></div></section>
 <div class="hook"><b class="q">Почему редактор, не знающий PHP, может поставить в статью «умный» блок?</b><p>Редактор кафедры, пишущий новость, вставляет посреди текста <code>[ki_elon tur="muhim"]Imtihon 20-dekabrda[/ki_elon]</code> — и на сайте появляется объявление с красной рамкой и значком. Если завтра дизайн изменится, разработчик правит одну функцию — и объявления в сотнях статей обновляются разом. В этом сила шорткода. Сегодня вы создадите этот «волшебный тег» сами.</p></div>
 
 <section class="sec" data-toc="Ключевые понятия" data-sub="Словарь">
@@ -666,11 +666,11 @@ code{color:var(--accent)}
   <h2>О лабораторной работе</h2>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Цель работы</h4><p style="margin:0">Написать плагин WordPress на PHP с нуля: заголовок, проверка безопасности, шорткод с атрибутами и закрывающий шорткод, классический виджет; активировать плагин, разместить шорткод в статье, а виджет — на боковой панели; проверить код по правилам безопасности и стандартам кодирования WordPress.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">Оборудование и программы</h4><p style="margin:0">WordPress в LocalWP (или XAMPP), тема с областью виджетов (например, Twenty Twenty-One); VS Code (с расширением PHP); тестовый сайт с включённым <code>WP_DEBUG</code> в <code>wp-config.php</code>; проверщик кода и «площадка» шорткодов на этой странице.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Оборудование и программы</h4><p style="margin:0">WordPress в LocalWP (или XAMPP), тема с областью виджетов (например, Twenty Twenty-One); VS Code (с расширением PHP); тестовый сайт с включённым <code>WP_DEBUG</code> в <code>wp-config.php</code>; проверщик кода и «площадка» шорткодов на этой странице.</p></div>
   </div>
   <h3>Порядок выполнения</h3>
   <ol class="steps">
-    <li><div class="st-title">Тестовый режим</div><p><code>wp-config.php</code> da <code>define( 'WP_DEBUG', true );</code> va <code>define( 'WP_DEBUG_LOG', true );</code> — xatolar <code>wp-content/debug.log</code> ga yoziladi. (Faqat mahalliy saytda!)</p></li>
+    <li><div class="st-title">Тестовый режим</div><p>В <code>wp-config.php</code> задайте <code>define( 'WP_DEBUG', true );</code> и <code>define( 'WP_DEBUG_LOG', true );</code> — ошибки будут записываться в <code>wp-content/debug.log</code>. (Только на локальном сайте!)</p></li>
     <li><div class="st-title">Симуляторы</div><p>Исправьте намеренно сломанный плагин в «Проверщике кода плагина» и понаблюдайте на «Площадке шорткодов», как выполняются шорткоды.</p></li>
     <li><div class="st-title">Настоящий плагин</div><p>Напишите, активируйте и проверьте плагин <code>ki-vidjet</code> по образцу задания.</p></li>
     <li><div class="st-title">Самостоятельные задания и Boss level</div><p>Выполните логику шорткода в модели на Python (с автоматическими тестами), а HTML результата — в живом редакторе.</p></li>
@@ -682,7 +682,7 @@ code{color:var(--accent)}
     <li data-pts="1">Полный PHP-код плагина (с комментариями) и скриншот активного состояния в списке Plugins</li>
     <li data-pts="1">Статья с шорткодом: вид в редакторе и на сайте (вариант с атрибутами и закрывающий)</li>
     <li data-pts="1">Виджет: форма настройки в админ-панели и результат на боковой панели</li>
-    <li data-pts="1">Kod tekshiruvchi va topshiriqlar natijalari + echo/return va escaping haqida 3–5 gaplik xulosa</li>
+    <li data-pts="1">Результаты проверки кода и заданий + вывод из 3–5 предложений об echo/return и экранировании</li>
   </ul>
 </section>
 
@@ -710,7 +710,7 @@ code{color:var(--accent)}
     <tr><td>Разрешённый HTML (как в статье)</td><td><code>wp_kses_post()</code></td><td>Текст внутри закрывающего шорткода</td></tr>
     <tr><td>Перед сохранением (вход)</td><td><code>sanitize_text_field()</code>, <code>sanitize_textarea_field()</code>, <code>absint()</code></td><td>Метод <code>update()</code> виджета</td></tr>
   </tbody></table></div>
-  <div class="w-tf" data-title="Разминка: 4 утверждения"><script type="application/json">
+  <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
   [{"s":"Callback шорткода должен делать <code>return</code> результата.","a":true,"e":"echo выводит результат не в том месте — до текста."},
    {"s":"<code>shortcode_atts()</code> foydalanuvchi yozgan noma’lum atributlarni ham saqlab qoladi.","a":false,"e":"Остаются только ключи из списка по умолчанию."},
    {"s":"Klassik vidjet <code>widgets_init</code> hook’ida <code>register_widget()</code> bilan ro‘yxatga olinadi.","a":true,"e":"Именно этот хук — для виджетов."},
@@ -719,13 +719,13 @@ code{color:var(--accent)}
 </section>
 
 <section class="sec" data-toc="Виджет и шорткод" data-sub="Лабораторная 10">
-  <h2>Написание простого виджета и плагина шорткода (PHP)</h2>
+  <h2>Написание простого виджета и плагина шорткода (shortcode) на PHP</h2>
 
   <h3>Образец задания: плагин ki-vidjet</h3>
   <ol class="steps">
     <li><div class="st-title">Папка и файл</div><p>Создайте папку <code>wp-content/plugins/ki-vidjet/</code> и в ней файл <code>ki-vidjet.php</code>. Хорошая привычка — чтобы имя файла совпадало с именем папки.</p></li>
     <li><div class="st-title">Заголовок и безопасность</div>
-  <pre class="code"><span class="code-cap">ki-vidjet.php — 1-qism</span><span class="tk">&lt;?php</span>
+  <pre class="code"><span class="code-cap">ki-vidjet.php — часть 1</span><span class="tk">&lt;?php</span>
 <span class="tc">/**
  * Plugin Name: KI Vidjet va Qisqa kod
  * Description: [ki_elon] qisqa kodi va «Foydali havolalar» vidjeti.
@@ -738,7 +738,7 @@ code{color:var(--accent)}
     <span class="tk">exit</span>;   <span class="tc">// to‘g‘ridan-to‘g‘ri chaqirilsa — hech narsa qilmaymiz</span>
 }</pre></li>
     <li><div class="st-title">Шорткод: с атрибутами и закрывающий</div>
-  <pre class="code"><span class="code-cap">ki-vidjet.php — 2-qism</span><span class="tc">// [ki_elon matn="…" tur="info|ogoh|muhim"]  yoki  [ki_elon tur="muhim"]matn[/ki_elon]</span>
+  <pre class="code"><span class="code-cap">ki-vidjet.php — часть 2</span><span class="tc">// [ki_elon matn="…" tur="info|ogoh|muhim"]  yoki  [ki_elon tur="muhim"]matn[/ki_elon]</span>
 <span class="tk">function</span> ki_elon_sc( $atts, $content = <span class="tk">null</span> ) {
     $a = shortcode_atts( <span class="tk">array</span>(
         <span class="ts">'matn'</span> =&gt; <span class="ts">'E’lon matni kiritilmagan'</span>,
@@ -761,7 +761,7 @@ add_shortcode( <span class="ts">'ki_elon'</span>, <span class="ts">'ki_elon_sc'<
 }
 add_action( <span class="ts">'wp_enqueue_scripts'</span>, <span class="ts">'ki_vidjet_resurslar'</span> );</pre></li>
     <li><div class="st-title">Виджет: класс WP_Widget</div>
-  <pre class="code"><span class="code-cap">ki-vidjet.php — 3-qism</span><span class="tk">class</span> KI_Havolalar_Widget <span class="tk">extends</span> WP_Widget {
+  <pre class="code"><span class="code-cap">ki-vidjet.php — часть 3</span><span class="tk">class</span> KI_Havolalar_Widget <span class="tk">extends</span> WP_Widget {
 
     <span class="tk">public function</span> __construct() {
         parent::__construct( <span class="ts">'ki_havolalar'</span>, <span class="ts">'KI: Foydali havolalar'</span>,
@@ -804,7 +804,7 @@ add_action( <span class="ts">'wp_enqueue_scripts'</span>, <span class="ts">'ki_v
     }
 }
 add_action( <span class="ts">'widgets_init'</span>, <span class="tk">function</span> () { register_widget( <span class="ts">'KI_Havolalar_Widget'</span> ); } );</pre></li>
-    <li><div class="st-title">Активация и проверка</div><p>В списке <b>Plugins</b> найдите «KI Vidjet va Qisqa kod» → Activate. В новой записи в блоке <b>Shortcode</b> напишите <code>[ki_elon tur="muhim"]Imtihon 20-dekabrda[/ki_elon]</code>. В <b>Appearance → Widgets</b>: в окне добавления блока найдите «KI: Foydali havolalar» (классический виджет добавляется как блок «Legacy Widget»), введите ссылки в виде <code>my.gov.uz|https://my.gov.uz</code>.</p></li>
+    <li><div class="st-title">Активация и проверка</div><p>В списке <b>Plugins</b> найдите «KI Vidjet va Qisqa kod» → Activate. В новой записи в блок <b>Shortcode</b> впишите <code>[ki_elon tur="muhim"]Imtihon 20-dekabrda[/ki_elon]</code>. <b>Appearance → Widgets</b>: в окне добавления блока найдите «KI: Foydali havolalar» (классический виджет добавляется как блок «Legacy Widget») и введите ссылки в виде <code>my.gov.uz|https://my.gov.uz</code>.</p></li>
     <li><div class="st-title">Проверьте debug.log</div><p>Откройте страницы и убедитесь, что в <code>wp-content/debug.log</code> нет предупреждений (Notice/Warning).</p></li>
   </ol>
   <div class="callout info"><span class="ct">Об эпохе блоков</span><p>В современном WordPress многое делается с помощью <b>блоков</b> Gutenberg (блоки пишутся на JavaScript/React). Но шорткоды и классические виджеты по-прежнему полностью поддерживаются, используются в тысячах плагинов и быстро пишутся на PHP — это лучшее начало для изучения разработки плагинов.</p></div>
@@ -1080,7 +1080,7 @@ body{font-family:system-ui;padding:10px}
     <tr><td>На странице сырой текст <code>[ki_elon]</code></td><td>Плагин не активен, имя тега неверно или callback не найден</td><td>Активируйте; проверьте имена в add_shortcode</td></tr>
     <tr><td>Вложенный шорткод не работает</td><td>Внешний callback возвращает <code>$content</code> как есть</td><td><code>do_shortcode( $content )</code></td></tr>
     <tr><td>Cannot redeclare valyuta()</td><td>Общее имя функции конфликтует с другим плагином</td><td>Уникальный префикс или класс/namespace</td></tr>
-    <tr><td>Настройка виджета не сохраняется</td><td><code>update()</code> не возвращает новый массив, или имя поля написано без <code>get_field_name()</code></td><td>update() da tozalangan massivni return qiling; nomlarni get_field_name() bilan bering</td></tr>
+    <tr><td>Настройка виджета не сохраняется</td><td><code>update()</code> не возвращает новый массив, или имя поля написано без <code>get_field_name()</code></td><td>В update() возвращайте очищенный массив; имена задавайте через get_field_name()</td></tr>
   </tbody></table></div>
 </section>
 
@@ -1172,7 +1172,7 @@ print(do_shortcode(matn))
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
     <tr><td>Плагин активируется, шорткод и виджет работают</td><td>2</td></tr>
-    <tr><td>shortcode_atts, return, escaping va sanitize to‘g‘ri ishlatilgan</td><td>1</td></tr>
+    <tr><td>shortcode_atts, return, экранирование и sanitize использованы правильно</td><td>1</td></tr>
     <tr><td>Уникальный префикс, ABSPATH, дополнительный хук, комментарии</td><td>1</td></tr>
     <tr><td>Отчёт: скриншоты и чистота debug.log</td><td>1</td></tr>
   </tbody></table></div>
@@ -1182,9 +1182,9 @@ print(do_shortcode(matn))
   <h2>Итоги</h2>
   <div class="takeaways">
     <div><b>Плагин</b>Папка + основной файл + заголовок Plugin Name + ABSPATH.</div>
-    <div><b>Qisqa kod</b>add_shortcode( teg, callback ); callback — shortcode_atts, escaping, return.</div>
-    <div><b>Yopiluvchi</b>$content parametri; ichma-ich uchun do_shortcode( $content ).</div>
-    <div><b>Vidjet</b>WP_Widget: widget(), form(), update(); widgets_init’da register_widget().</div>
+    <div><b>Шорткод</b>add_shortcode( teg, callback ); callback — shortcode_atts, экранирование, return.</div>
+    <div><b>Закрывающийся</b>параметр $content; для вложенности — do_shortcode( $content ).</div>
+    <div><b>Виджет</b>WP_Widget: widget(), form(), update(); register_widget() на хуке widgets_init.</div>
     <div><b>Безопасность</b>На входе sanitize_*, на выходе esc_*; префикс предотвращает конфликт имён.</div>
     <div><b>Debug</b>WP_DEBUG + debug.log — каждая ошибка с номером строки.</div>
     <div><b>Будущее</b>И в эпоху блоков шорткоды и виджеты работают — лучшее начало для разработки плагинов.</div>
@@ -1199,8 +1199,8 @@ print(do_shortcode(matn))
   <div class="notes-box"></div>
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Сбросить результаты</button></div>
 </section>
-<nav class="pager"><a class="prev" href="09_Plaginlarni_ornatish_faollashtirish_va_sozlash.html"><small>← Предыдущее занятие</small><b>Лабораторная работа 9. Установка, активация и настройка плагинов (например, контактная форма, слайдер)</b></a><a class="next" href="11_Foydalanuvchi_rollari_va_ruxsatlarini_sozlash.html"><small>Следующее занятие →</small><b>Лабораторная работа 11. Настройка ролей и прав пользователей (создание новой роли, изменение возможностей)</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · по программе дисциплины «CMS tizimlari» (CMST2606) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">:ik-uy: Главная · eduhakimov.github.io</a></footer>
+<nav class="pager"><a class="prev" href="09_Plaginlarni_ornatish_faollashtirish_va_sozlash.html"><small>← Предыдущее занятие</small><b>Лабораторная работа 9. Установка, активация и настройка плагинов (например, контактная форма, слайдер)</b></a><a class="next" href="11_Foydalanuvchi_rollari_va_ruxsatlarini_sozlash.html"><small>Следующее занятие →</small><b>Лабораторная работа 11. Настройка ролей и разрешений пользователей (создание новой роли, изменение прав)</b></a></nav>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · По программе курса «Системы CMS» (CMST2606) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">:ik-uy: Главная · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Наверх">↑</button>

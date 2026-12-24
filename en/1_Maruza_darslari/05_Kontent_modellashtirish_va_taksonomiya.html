@@ -612,7 +612,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/cms-tizimlari/1_Maruza_darslari/05_Kontent_modellashtirish_va_taksonomiya.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/cms-tizimlari/en/1_Maruza_darslari/05_Kontent_modellashtirish_va_taksonomiya.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/cms-tizimlari/ru/1_Maruza_darslari/05_Kontent_modellashtirish_va_taksonomiya.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/cms-tizimlari/zh/1_Maruza_darslari/05_Kontent_modellashtirish_va_taksonomiya.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/cms-tizimlari/1_Maruza_darslari/05_Kontent_modellashtirish_va_taksonomiya.html">
 </head>
 <body data-prog="cms">
-<script type="application/json" id="lesson-meta">{"id": "M05", "kind": "maruza", "num": 5, "prog": "cms", "title": "Content modeling and taxonomy", "lead": "You opened a restaurant site and entered every dish on the menu as an ordinary “post”. A month later the news feed on the home page was full of osh, mastava and chuchvara, and the price got lost inside the text… The art of preventing this kind of mess is <b>content modeling</b>. In this lesson you will learn the difference between post, page and media in WordPress, custom post types, categories and tags, hierarchical and flat taxonomies — and by writing SQL queries against the WordPress database you will look “under the hood” too.", "duration": "2 academic hours (80 minutes)", "goals": ["explain the difference between the post, page and media (attachment) content types and when to use each", "build a content model for a project and justify which data should be a custom post type, a field or a taxonomy", "register_post_type() va register_taxonomy() parametrlarini o‘qiy va to‘g‘ri tanlay olasiz", "explain the difference between categories and tags and how they are stored in the wp_terms, wp_term_taxonomy and wp_term_relationships tables", "distinguish hierarchical and non-hierarchical taxonomies and design a category tree for a real site", "write SQL queries against the WordPress database for content types, fields and terms"], "plan": ["Content types (post, page, media)", "Custom post types", "Taxonomy, categories, tags", "Hierarchical and non-hierarchical taxonomies"], "file": "05_Kontent_modellashtirish_va_taksonomiya.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M05", "kind": "maruza", "num": 5, "prog": "cms", "title": "Content modeling and taxonomy", "lead": "You opened a restaurant site and entered every dish on the menu as an ordinary “post”. A month later the news feed on the home page was full of osh, mastava and chuchvara, and the price got lost inside the text… The art of preventing this kind of mess is <b>content modeling</b>. In this lesson you will learn the difference between post, page and media in WordPress, custom post types, categories and tags, hierarchical and flat taxonomies — and by writing SQL queries against the WordPress database you will look “under the hood” too.", "duration": "2 academic hours (80 minutes)", "goals": ["explain the difference between the post, page and media (attachment) content types and when to use each", "build a content model for a project and justify which data should be a custom post type, a field or a taxonomy", "you can read the parameters of register_post_type() and register_taxonomy() and choose them correctly", "explain the difference between categories and tags and how they are stored in the wp_terms, wp_term_taxonomy and wp_term_relationships tables", "distinguish hierarchical and non-hierarchical taxonomies and design a category tree for a real site", "write SQL queries against the WordPress database for content types, fields and terms"], "plan": ["Content types (post, page, media)", "Custom post types", "Taxonomy, categories, tags", "Hierarchical and non-hierarchical taxonomies"], "file": "05_Kontent_modellashtirish_va_taksonomiya.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▦</span><span>CMS Systems</span></a>
@@ -632,18 +632,18 @@ code{color:var(--accent)}
 </aside>
 <main>
 <header class="hero">
-  <span class="kicker">Lecture · Content Management Systems</span>
+  <span class="kicker">Lecture · Content management systems</span>
   <h1>Content modeling and taxonomy</h1>
   <p class="lead">You opened a restaurant site and entered every dish on the menu as an ordinary “post”. A month later the news feed on the home page was full of osh, mastava and chuchvara, and the price got lost inside the text… The art of preventing this kind of mess is <b>content modeling</b>. In this lesson you will learn the difference between post, page and media in WordPress, custom post types, categories and tags, hierarchical and flat taxonomies — and by writing SQL queries against the WordPress database you will look “under the hood” too.</p>
   <div class="meta">
     <span class="chip">:ik-kitob: <b>Lecture 5</b></span>
     <span class="chip">⏱ <b>2 academic hours (80 minutes)</b></span>
-    <span class="chip">:ik-pazl: <b>Site builder</b> · simulators</span>
-    <span class="chip">⚡ First the model, then the content</span>
+    <span class="chip">:ik-pazl: <b>Website builder</b> · simulators</span>
+    <span class="chip">⚡ Model first, content later</span>
   </div>
   <div class="num">05</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>explain the difference between the post, page and media (attachment) content types and when to use each</li><li>build a content model for a project and justify which data should be a custom post type, a field or a taxonomy</li><li>register_post_type() va register_taxonomy() parametrlarini o‘qiy va to‘g‘ri tanlay olasiz</li><li>explain the difference between categories and tags and how they are stored in the wp_terms, wp_term_taxonomy and wp_term_relationships tables</li><li>distinguish hierarchical and non-hierarchical taxonomies and design a category tree for a real site</li><li>write SQL queries against the WordPress database for content types, fields and terms</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Content types (post, page, media)</li><li>Custom post types</li><li>Taxonomy, categories, tags</li><li>Hierarchical and non-hierarchical taxonomies</li></ol></div></div><div class="pyto"><p>The rule: <b>before</b> entering content, ask “what is this?”. News whose date and author matter — post. Permanent information — page. Something repeatable with its own fields (price, address, working hours) — a custom post type. If you need grouping and filtering — a taxonomy.</p></div></section>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>explain the difference between the post, page and media (attachment) content types and when to use each</li><li>build a content model for a project and justify which data should be a custom post type, a field or a taxonomy</li><li>you can read the parameters of register_post_type() and register_taxonomy() and choose them correctly</li><li>explain the difference between categories and tags and how they are stored in the wp_terms, wp_term_taxonomy and wp_term_relationships tables</li><li>distinguish hierarchical and non-hierarchical taxonomies and design a category tree for a real site</li><li>write SQL queries against the WordPress database for content types, fields and terms</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Content types (post, page, media)</li><li>Custom post types</li><li>Taxonomy, categories, tags</li><li>Hierarchical and non-hierarchical taxonomies</li></ol></div></div><div class="pyto"><p>The rule: <b>before</b> entering content, ask “what is this?”. News whose date and author matter — post. Permanent information — page. Something repeatable with its own fields (price, address, working hours) — a custom post type. If you need grouping and filtering — a taxonomy.</p></div></section>
 <div class="hook"><b class="q">Why does the “Sport” section on kun.uz show only sports news, while the “Champions League” tag can show articles from both sport and economics?</b><p>Because a news portal arranges content in at least two ways: a strict <b>tree of sections</b> (Society, Sport → Football, Economy…) and free <b>tags</b> (Champions League, Navro‘z, Payme…). This is not an accident — it is a <b>content model</b>. In any CMS, before building a site you answer the question “what content types are there and how are they grouped?”. Today we learn to answer it professionally.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
@@ -654,7 +654,7 @@ code{color:var(--accent)}
    {"t":"Content model","d":"A description of the site’s content types, their fields and their relationships. The “blueprint” of the site."},
    {"t":"Content type (post type)","d":"A group of records with the same structure. In WordPress: post, page, attachment and the custom types you create."},
    {"t":"Post (entry, article)","d":"Content sorted by date, included in RSS, with categories and tags: news, a blog article."},
-   {"t":"Page (sahifa)","d":"Permanent content that does not depend on time: “About us”, “Contact”. Hierarchical — it has parent and child pages."},
+   {"t":"Page","d":"Permanent content that does not depend on time: “About us”, “Contact”. Hierarchical — it has parent and child pages."},
    {"t":"Attachment (media)","d":"Media kutubxonadagi har bir fayl (rasm, PDF, video) — bu ham wp_posts jadvalidagi yozuv, post_type = attachment."},
    {"t":"Custom post type (CPT)","d":"Custom post type — register_post_type() bilan yaratiladigan yangi tur: taom, kurs, tadbir, mahsulot, xodim."},
    {"t":"Custom field","d":"Extra data attached to a record (price, calories). In WordPress it is stored as “key–value” in the wp_postmeta table."},
@@ -671,7 +671,7 @@ code{color:var(--accent)}
   <div class="callout def"><span class="ct">Definition</span><p>A <strong>content type</strong> is a set of content units with the same structure, behavior and display template. In WordPress it is called a <b>post type</b> and is stored in the <code>wp_posts.post_type</code> column.</p></div>
 
   <div class="table-wrap"><div class="cap">Table 5.1. Comparing the three main content types</div>
-  <table><thead><tr><th>Property</th><th>Post (yozuv)</th><th>Page (sahifa)</th><th>Media (attachment)</th></tr></thead><tbody>
+  <table><thead><tr><th>Property</th><th>Post</th><th>Page</th><th>Media (attachment)</th></tr></thead><tbody>
     <tr><td><code>post_type</code></td><td><code>post</code></td><td><code>page</code></td><td><code>attachment</code></td></tr>
     <tr><td>Time dependence</td><td>Yes — sorted from newest to oldest</td><td>No — permanent</td><td>The upload date is stored</td></tr>
     <tr><td>Categories and tags</td><td>Yes</td><td>Not by default</td><td>No (plugins can add them)</td></tr>
@@ -704,7 +704,7 @@ code{color:var(--accent)}
   <script>
   (function(){
     var w=document.getElementById('m05-model'); if(!w) return;
-    var opts=['— tanlang —','Post (yozuv)','Page (sahifa)','Media (attachment)','CPT: taom','CPT: filial','CPT: xodim'];
+    var opts=['— tanlang —','Post','Page','Media (attachment)','CPT: taom','CPT: filial','CPT: xodim'];
     var items=[
       ['“About us” — the restaurant’s history',2,'Permanent information that does not depend on time — a page.'],
       ['“A special menu for Ramadan has been announced” — news of March 1',1,'The date and author matter and it appears in the feed — a post.'],
@@ -801,7 +801,7 @@ WHERE post_type = 'page' AND post_status = 'publish'
 ORDER BY post_title;
   </script></div>
 
-  <div class="w-tf" data-title="Quick check: Topic 5.1"><script type="application/json">
+  <div class="w-tf" data-title="Quick check: topic 5.1"><script type="application/json">
   [{"s":"In WordPress both a page and a post are stored in the same <code>wp_posts</code> table.","a":true,"e":"They are told apart by the <code>post_type</code> column."},
    {"s":"Categories and tags are attached to pages by default.","a":false,"e":"By default categories and tags are only for posts. Pages are organized by hierarchy (parent/child)."},
    {"s":"An image uploaded to the media library is written to <code>wp_posts</code> as an attachment.","a":true,"e":"The file is on disk (uploads), and its description is in wp_posts and wp_postmeta."},
@@ -1248,7 +1248,7 @@ WHERE tt.taxonomy = 'taom_turi'
   AND tt.parent = (SELECT term_id FROM wp_terms WHERE slug = 'milliy-taomlar')
 ORDER BY t.name;
   </script></div>
-  <div class="callout info"><span class="ct">Did you know?</span><p>“Sho‘rvalar” did not appear in the result — it is a grandchild of “Milliy taomlar” (through Suyuq taomlar). To get all descendants, SQL needs a recursive query (<code>WITH RECURSIVE</code>). On the PHP side WordPress does this with the <code>get_term_children()</code> function, and <code>WP_Query</code> with <code>'include_children' =</code> true<code> (the default) inside &gt;tax_query</code>.</p></div>
+  <div class="callout info"><span class="ct">Did you know?</span><p>“Sho‘rvalar” did not appear in the result — it is a grandchild of “Milliy taomlar” (through Suyuq taomlar). To get all descendants, SQL needs a recursive query (<code>WITH RECURSIVE</code>). On the PHP side WordPress does this with the <code>get_term_children()</code> function, and <code>WP_Query</code> with <code>tax_query</code> true<code>'include_children' =&gt; true</code>.</p></div>
 </section>
 
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
@@ -1288,7 +1288,7 @@ ORDER BY t.name;
   </script></div>
 </section>
 
-<section class="sec" data-toc="Final test" data-sub="Review">
+<section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test on Lecture 5"><script type="application/json">
   [{"q":"In which table are a page, an article and media stored in WordPress?","o":["wp_posts","wp_pages","wp_content","wp_options"],"a":0,"e":"All in wp_posts, told apart by post_type."},
@@ -1365,7 +1365,7 @@ ORDER BY t.name;
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Clear results</button></div>
 </section>
 <nav class="pager"><a class="prev" href="04_Veb_hosting_va_bulutli_platformalar.html"><small>← Previous lesson</small><b>Lecture 4. Web hosting and cloud platforms</b></a><a class="next" href="06_CMS_ornatish_va_sozlash.html"><small>Next lesson →</small><b>Lecture 6. Installing and configuring a CMS</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · based on the “CMS Systems” course program (CMST2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the “CMS Systems” course syllabus (CMST2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Back to top">↑</button>

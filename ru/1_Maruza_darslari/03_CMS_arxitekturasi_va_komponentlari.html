@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Архитектура и компоненты CMS Системы CMS</title>
-<meta name="description" content="Вы пишете в браузер: kafedra.uz/news/ и за долю секунды страница уже готова. За это короткое время внутри CMS запущены десятки файлов, подключены плагины, отправлены запросы к базе данных и сгенерирована тема HTML. В этом уроке мы рассмотрим внутреннюю структуру CMS на примере WordPress как front-end">
+<title>Лекция 3. Архитектура и компоненты CMS — Системы CMS</title>
+<meta name="description" content="Вы вводите в браузере kafedra.uz/yangiliklar/ — и за долю секунды страница готова. За это короткое время внутри CMS запускаются десятки файлов, «просыпаются» плагины, уходят запросы в базу данных, а тема собирает HTML.">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
 <link rel="canonical" href="https://eduhakimov.github.io/cms-tizimlari/ru/1_Maruza_darslari/03_CMS_arxitekturasi_va_komponentlari.html">
 <meta name="theme-color" content="#FBF9F4">
@@ -612,11 +612,11 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/cms-tizimlari/1_Maruza_darslari/03_CMS_arxitekturasi_va_komponentlari.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/cms-tizimlari/en/1_Maruza_darslari/03_CMS_arxitekturasi_va_komponentlari.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/cms-tizimlari/ru/1_Maruza_darslari/03_CMS_arxitekturasi_va_komponentlari.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/cms-tizimlari/zh/1_Maruza_darslari/03_CMS_arxitekturasi_va_komponentlari.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/cms-tizimlari/1_Maruza_darslari/03_CMS_arxitekturasi_va_komponentlari.html">
 </head>
 <body data-prog="cms">
-<script type="application/json" id="lesson-meta">{"id": "M03", "kind": "maruza", "num": 3, "prog": "cms", "title": "Архитектура и компоненты CMS", "lead": "Brauzerga <code>kafedra.uz/yangiliklar/</code> deb yozasiz — va soniyaning bir qismida sahifa tayyor. Shu qisqa vaqt ichida CMS ichida o‘nlab fayl ishga tushadi, plaginlar «uyg‘onadi», ma’lumotlar bazasiga so‘rovlar ketadi va mavzu HTML yig‘adi. Bu darsda WordPress misolida CMS ning ichki tuzilishini — front-end va back-end, yadro, plaginlar, mavzular, hook’lar, fayl tuzilmasi, ma’lumotlar bazasi jadvallari va kontentning hayot siklini — simulyatorlar va jonli SQL so‘rovlari orqali ochib chiqamiz.", "duration": "2 академических часа (80 минут)", "goals": ["Вы можете различать два значения терминов front-end и back-end в контексте CMS (общедоступный сайт / панель администрирования и клиент / сервер)", "WordPress sahifasi yuklanishining asosiy bosqichlarini (index.php → wp-config.php → plaginlar → mavzu → shablon) ketma-ket ayta olasiz", "Объясните функции ядра, плагина, темы и крючка (action, filter), определив приоритетность фильтров", "В файловой структуре WordPress вы можете указать, какую папку можно нажимать и какую нет", "Вы можете читать основные таблицы баз данных WordPress и ссылки между ними , используя запросы SQL", "сможете показать на тренажере жизненный цикл контента (draft → pending → publish/future → trash) и влияние ролей на него"], "plan": ["Front-end и back-end", "Основные компоненты CMS (ядро, модули, шаблоны, плагины)", "Структура файла и архитектура базы данных", "Жизненный цикл контента (создание, редактирование, просмотр, публикация)"], "file": "03_CMS_arxitekturasi_va_komponentlari.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M03", "kind": "maruza", "num": 3, "prog": "cms", "title": "Архитектура и компоненты CMS", "lead": "Вы вводите в браузере <code>kafedra.uz/yangiliklar/</code> — и за долю секунды страница готова. За это короткое время внутри CMS запускаются десятки файлов, «просыпаются» плагины, уходят запросы в базу данных, а тема собирает HTML. На этом занятии на примере WordPress мы раскроем внутреннее устройство CMS — front-end и back-end, ядро, плагины, темы, хуки, структуру файлов, таблицы базы данных и жизненный цикл контента — с помощью симуляторов и живых SQL-запросов.", "duration": "2 академических часа (80 минут)", "goals": ["Вы можете различать два значения терминов front-end и back-end в контексте CMS (общедоступный сайт / панель администрирования и клиент / сервер)", "вы сможете по порядку назвать основные этапы загрузки страницы WordPress (index.php → wp-config.php → плагины → тема → шаблон)", "Объясните функции ядра, плагина, темы и крючка (action, filter), определив приоритетность фильтров", "В файловой структуре WordPress вы можете указать, какую папку можно нажимать и какую нет", "Вы можете читать основные таблицы баз данных WordPress и ссылки между ними , используя запросы SQL", "сможете показать на тренажере жизненный цикл контента (draft → pending → publish/future → trash) и влияние ролей на него"], "plan": ["Front-end и back-end", "Основные компоненты CMS (ядро, модули, шаблоны, плагины)", "Структура файла и архитектура базы данных", "Жизненный цикл контента (создание, редактирование, просмотр, публикация)"], "file": "03_CMS_arxitekturasi_va_komponentlari.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Содержание"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▦</span><span>Системы CMS</span></a>
-  <span class="crumb">/ Лекционный урок / 3 лекция</span>
+  <span class="crumb">/ Лекция / Лекция 3</span>
   <div class="actions">
     <a class="icon-btn" href="../index.html" aria-label="Главная" title="Главная"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
     <button class="icon-btn" id="themeBtn" type="button" aria-label="Сменить цветовую тему" title="Тёмный / светлый режим"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
@@ -632,18 +632,18 @@ code{color:var(--accent)}
 </aside>
 <main>
 <header class="hero">
-  <span class="kicker">Лекционный урок · Системы управления контентом</span>
+  <span class="kicker">Лекция · Системы управления контентом</span>
   <h1>Архитектура и компоненты CMS</h1>
-  <p class="lead">Brauzerga <code>kafedra.uz/yangiliklar/</code> deb yozasiz — va soniyaning bir qismida sahifa tayyor. Shu qisqa vaqt ichida CMS ichida o‘nlab fayl ishga tushadi, plaginlar «uyg‘onadi», ma’lumotlar bazasiga so‘rovlar ketadi va mavzu HTML yig‘adi. Bu darsda WordPress misolida CMS ning ichki tuzilishini — front-end va back-end, yadro, plaginlar, mavzular, hook’lar, fayl tuzilmasi, ma’lumotlar bazasi jadvallari va kontentning hayot siklini — simulyatorlar va jonli SQL so‘rovlari orqali ochib chiqamiz.</p>
+  <p class="lead">Вы вводите в браузере <code>kafedra.uz/yangiliklar/</code> — и за долю секунды страница готова. За это короткое время внутри CMS запускаются десятки файлов, «просыпаются» плагины, уходят запросы в базу данных, а тема собирает HTML. На этом занятии на примере WordPress мы раскроем внутреннее устройство CMS — front-end и back-end, ядро, плагины, темы, хуки, структуру файлов, таблицы базы данных и жизненный цикл контента — с помощью симуляторов и живых SQL-запросов.</p>
   <div class="meta">
-    <span class="chip">: двухкнига: <b>Доклад No 3</b></span>
+    <span class="chip">:ik-kitob: <b>Лекция 3</b></span>
     <span class="chip">⏱ <b>2 академических часа (80 минут)</b></span>
-    <span class="chip">: ик-пазл: <b>Конструктор сайта</b> · симуляторы</span>
-    <span class="chip">Внутри CMS</span>
+    <span class="chip">:ik-pazl: <b>Конструктор сайтов</b> · симуляторы</span>
+    <span class="chip">⚡ Взгляд внутрь CMS</span>
   </div>
   <div class="num">03</div>
 </header>
-<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы…</h4><ul class="clean"><li>Вы можете различать два значения терминов front-end и back-end в контексте CMS (общедоступный сайт / панель администрирования и клиент / сервер)</li><li>WordPress sahifasi yuklanishining asosiy bosqichlarini (index.php → wp-config.php → plaginlar → mavzu → shablon) ketma-ket ayta olasiz</li><li>Объясните функции ядра, плагина, темы и крючка (action, filter), определив приоритетность фильтров</li><li>В файловой структуре WordPress вы можете указать, какую папку можно нажимать и какую нет</li><li>Вы можете читать основные таблицы баз данных WordPress и ссылки между ними , используя запросы SQL</li><li>сможете показать на тренажере жизненный цикл контента (draft → pending → publish/future → trash) и влияние ролей на него</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Front-end и back-end</li><li>Основные компоненты CMS (ядро, модули, шаблоны, плагины)</li><li>Структура файла и архитектура базы данных</li><li>Жизненный цикл контента (создание, редактирование, просмотр, публикация)</li></ol></div></div><div class="pyto"><p>Это урок Открыть коробку. Не бойтесь: все запросы и симуляторы работают в вашем браузере, ничего не происходит с реальной базой данных. В SQL-заданиях сначала просмотрите структуру кнопкой Таблицы .</p></div></section>
+<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы…</h4><ul class="clean"><li>Вы можете различать два значения терминов front-end и back-end в контексте CMS (общедоступный сайт / панель администрирования и клиент / сервер)</li><li>вы сможете по порядку назвать основные этапы загрузки страницы WordPress (index.php → wp-config.php → плагины → тема → шаблон)</li><li>Объясните функции ядра, плагина, темы и крючка (action, filter), определив приоритетность фильтров</li><li>В файловой структуре WordPress вы можете указать, какую папку можно нажимать и какую нет</li><li>Вы можете читать основные таблицы баз данных WordPress и ссылки между ними , используя запросы SQL</li><li>сможете показать на тренажере жизненный цикл контента (draft → pending → publish/future → trash) и влияние ролей на него</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Front-end и back-end</li><li>Основные компоненты CMS (ядро, модули, шаблоны, плагины)</li><li>Структура файла и архитектура базы данных</li><li>Жизненный цикл контента (создание, редактирование, просмотр, публикация)</li></ol></div></div><div class="pyto"><p>Это урок Открыть коробку. Не бойтесь: все запросы и симуляторы работают в вашем браузере, ничего не происходит с реальной базой данных. В SQL-заданиях сначала просмотрите структуру кнопкой Таблицы .</p></div></section>
 <div class="hook"><b class="q">Что происходит за 0,3 секунды?</b><p>Вы нажимаете на ссылку. Сервер запускает файл PHP, читает пароль для подключения к базе данных из файла настроек, загружает 15 плагинов, спрашивает тематику "Какая страница нужна?" , получает статью, автора, категории и картинки из базы данных, вставляет их в шаблон и отправляет вам готовый HTML-файл. Сегодня мы собираемся замедлить этот процесс, и посмотреть на него шаг за шагом.</p></div>
 
 <section class="sec" data-toc="Ключевые понятия" data-sub="Словарь">
@@ -651,15 +651,15 @@ code{color:var(--accent)}
   <div class="w-flip" data-title="10 основных терминов"><script type="application/json">
   [
    {"t":"Front-end","d":"1) публичная часть сайта, которую видит посетитель. 2) в техническом смысле работающая в браузере: HTML, CSS, JavaScript."},
-   {"t":"Back-end","d":"1) Административная панель CMS (back-office, в WordPress <code>/ wp-admin</code>2) Технически часть, которая работает на сервере: PHP, база данных."},
+   {"t":"Back-end","d":"1) Административная панель CMS (back-office, в WordPress <code>/wp-admin</code>2) Технически часть, которая работает на сервере: PHP, база данных."},
    {"t":"Ядро (core, ядро)","d":"Основной код CMS: пользователи, контент, URL-адреса, взаимодействие с базой данных, API."},
-   {"t":"Plagin / modul","d":"Пакет кода , который добавляет новые возможности без касания ядра. в WordPress <code>wp-content/plugins/ (по умолчанию)</code> в папке."},
-   {"t":"Mavzu / shablon","d":"Набор файлов (PHP шаблоны, CSS, JS, изображения), которые определяют внешний вид сайта. <code>wp-content/themes/ (на английском языке)</code> в папке."},
+   {"t":"Plagin / modul","d":"Пакет кода , который добавляет новые возможности без касания ядра. в WordPress <code>wp-content/plugins/</code> в папке."},
+   {"t":"Mavzu / shablon","d":"Набор файлов (PHP шаблоны, CSS, JS, изображения), которые определяют внешний вид сайта. <code>wp-content/themes/</code> в папке."},
    {"t":"Hook (ilgak)","d":"Это точка соединения в коде ядра. Плагины и темы привязывают к нему свою функцию. Есть два типа: action и filter."},
    {"t":"Action и filter","d":"Action совершает действие при возникновении события (<code>add_action</code>Фильтр получает, изменяет и возвращает информацию (<code>add_filter</code>)."},
    {"t":"wp-config.php","d":"Файл основных настроек WordPress: имя базы данных, пользователь, пароль, хост, префикс таблицы, ключи безопасности."},
    {"t":"Metama’lumot (meta)","d":"Дополнительные качество ценность данные к основной записи: количество просмотров поста, субтитры изображения. <code>wp_postmeta</code>, <code>wp_usermeta</code> в таблицах."},
-   {"t":"Состояние поста (post_status)","d":"Стадия в жизненном цикле контента: <code>проект</code>, <code>входящий</code>, <code>будущее</code>, <code>опубликовать</code>, <code>частный</code>, <code>trash (траш)</code>."}
+   {"t":"Состояние поста (post_status)","d":"Стадия в жизненном цикле контента: <code>draft</code>, <code>pending</code>, <code>future</code>, <code>publish</code>, <code>private</code>, <code>trash</code>."}
   ]
   </script></div>
 </section>
@@ -670,7 +670,7 @@ code{color:var(--accent)}
 
   <div class="table-wrap"><div class="cap">Таблица 3.1 Два значения Front-end и back-end</div>
   <table><thead><tr><th>Значение</th><th>Front-end</th><th>Задней панель</th></tr></thead><tbody>
-    <tr><td><b>Для пользователей CMS</b> (Кто видит?)</td><td>Публичный сайт: <code>кафедра . Уз</code>, <code>кафедра.uz/новости/</code></td><td>Панель админа: <code>кафедра.uz/wp-admin/</code> только с логином</td></tr>
+    <tr><td><b>Для пользователей CMS</b> (Кто видит?)</td><td>Публичный сайт: <code>kafedra.uz</code>, <code>kafedra.uz/yangiliklar/</code></td><td>Панель админа: <code>kafedra.uz/wp-admin/</code> только с логином</td></tr>
     <tr><td><b>Для разработчика</b> (где будет работать код?)</td><td>В браузере: HTML, CSS, JavaScript</td><td>На сервере: PHP, MySQL, файловая система</td></tr>
     <tr><td>Файлы в WordPress</td><td>Файлы CSS/JS темы, вид блоков</td><td><code>wp-includes/</code>, <code>wp-admin/</code>, PHP-код плагинов</td></tr>
     <tr><td>Кто будет работать</td><td>Фронтэнд-программист, дизайнер</td><td>Бакенд-программист, администратор</td></tr>
@@ -692,7 +692,7 @@ code{color:var(--accent)}
       #m03-rq .m03-pg{height:6px;border-radius:3px;background:var(--surface-2);margin:8px 0;overflow:hidden}
       #m03-rq .m03-pg i{display:block;height:100%;background:linear-gradient(90deg,#3858E9,#EA580C);transition:width .3s}
     </style>
-    <h4 style="margin-top:0">: ик-стрелка: Путешествие запроса</h4>
+    <h4 style="margin-top:0">:ik-strelka: Путешествие запроса</h4>
     <div class="row"><button class="btn sm primary" type="button" data-m="f">Общественная страница: /новости/хакатон/</button><button class="btn sm" type="button" data-m="a">Панель админа: /wp-admin/</button></div>
     <div class="m03-ly"><div data-l="b">Браузер</div><div data-l="s">Веб-сервер</div><div data-l="c">Ядро (PHP)</div><div data-l="p">Плагины</div><div data-l="t">Тема</div><div data-l="d">MySQL</div></div>
     <div class="m03-pg"><i></i></div>
@@ -703,7 +703,7 @@ code{color:var(--accent)}
   (function(){
     var w=document.getElementById('m03-rq'); if(!w) return;
     var F=[
-      ['b','Браузер <code>GET /новости/хакатон/</code> отправляет запрос.','Avval DNS orqali domen IP manzili topiladi, so‘ng HTTP(S) so‘rov serverga ketadi.'],
+      ['b','Браузер <code>GET /yangiliklar/xakaton/</code> отправляет запрос.','Avval DNS orqali domen IP manzili topiladi, so‘ng HTTP(S) so‘rov serverga ketadi.'],
       ['s','Veb-server (Apache yoki Nginx) bunday fayl yo‘qligini ko‘radi va so‘rovni <code>index.php</code> ga yo‘naltiradi.','Вы можете сделать это в Apache <code>.htaccess</code> красивый URL именно поэтому он работает.'],
       ['c','<code>index.php</code> → <code>wp-blog-header.php</code> → <code>wp-load.php</code> → <code>wp-config.php</code>.','wp-config.php dan baza nomi, foydalanuvchi, parol, xost va jadval prefiksi o‘qiladi; bazaga ulanish o‘rnatiladi.'],
       ['d','<code>wp-settings.php</code> yadro funksiyalarini yuklaydi va <code>wp_options</code> jadvalidan avtomatik yuklanadigan sozlamalarni oladi.','Например: название сайта, URL-адрес, список активных плагинов (<code>active_plugins</code>), активная тема.'],
@@ -711,12 +711,12 @@ code{color:var(--accent)}
       ['t','Mavzuning <code>functions.php</code> fayli yuklanadi; <code>after_setup_theme</code>, keyin <code>init</code> action’lari ishlaydi.','Здесь вы можете зарегистрировать меню, размеры изображений и другие типы контента.'],
       ['c','<code>wp()</code> URL’ni tahlil qiladi: «/yangiliklar/xakaton/» — bu <b>post</b>, nomi (slug) <code>xakaton</code>.','Правила перезаписи преобразуют URL в переменные запроса.'],
       ['d','Asosiy so‘rov (<code>WP_Query</code>) bazaga SQL yuboradi: <code>SELECT … FROM wp_posts WHERE post_name = \'xakaton\' AND post_type = \'post\' …</code>','При необходимости также получаются автор (wp_users), категория (wp_terms...), метаданные (wp_postmeta).'],
-      ['t','<code>template-loader.php</code> shablon ierarxiyasi bo‘yicha fayl tanlaydi: <code>single-post.php</code> → <code>single.php</code> → <code>singular.php</code> → <code>index.php</code>.','В блочных темах в том же порядке <code>templates/*.html (по умолчанию)</code> ищут шаблоны.'],
+      ['t','<code>template-loader.php</code> shablon ierarxiyasi bo‘yicha fayl tanlaydi: <code>single-post.php</code> → <code>single.php</code> → <code>singular.php</code> → <code>index.php</code>.','В блочных темах в том же порядке <code>templates/*.html</code> ищут шаблоны.'],
       ['t','Сохранить шаблон HTML: <code>wp_head</code>, заголовок, <code>the_content</code> текст, прошедший через фильтр <code>wp_footer</code>.','Именно через эти крючки плагины добавляют свой элемент (мета-тег, скрипт, кнопку) на страницу.'],
       ['b','Tayyor HTML brauzerga yuboriladi; brauzer CSS, JS va rasmlarni yuklab, sahifani chizadi.','С этого момента работа переходит в "технический фронт-энд": анимации, формы, JS.']
     ];
     var A=[
-      ['b','Браузер <code>Вход в /wp-admin/</code> отправляет запрос и одновременно отсылает входный cookie.','Cookie электронное разрешение, выданное при предыдущем входе.'],
+      ['b','Браузер <code>GET /wp-admin/</code> отправляет запрос и одновременно отсылает входный cookie.','Cookie электронное разрешение, выданное при предыдущем входе.'],
       ['s','Veb-server <code>wp-admin/index.php</code> faylini ishga tushiradi.','Панель администрирования также содержит набор файлов PHP: <code>wp-admin/</code> в папке.'],
       ['c','<code>wp-load.php</code> → <code>wp-config.php</code> → <code>wp-settings.php</code>: yadro, plaginlar va mavzu xuddi ommaviy sahifadagidek yuklanadi.','Только теперь с включенным режимом admin, для админа будут работать специальные крючки (<code>admin_init</code>, <code>admin_menu</code>).'],
       ['d','Проверяется куки: есть ли пользователь в базе данных, действительна ли сессия? <code>wp_users</code>, <code>wp_usermeta</code>.','Cookie yo‘q yoki eskirgan bo‘lsa — <code>wp-login.php</code> sahifasiga yo‘naltiriladi.'],
@@ -773,11 +773,11 @@ code{color:var(--accent)}
 
   <div class="table-wrap"><div class="cap">Таблица 3.2 . Компоненты и их функция</div>
   <table><thead><tr><th>Компонент</th><th>Назначение</th><th>В WordPress</th><th>В Joomla / Drupal</th></tr></thead><tbody>
-    <tr><td>Ядро (ядро, ядро)</td><td>Основные механизмы: обработка запросов, пользователи, контент, безопасность, работа с базой данных</td><td><code>wp-includes/</code>, <code>wp-admin/</code></td><td>Joomla: <code>библиотеки /</code>; Drupal: <code>Ядро /</code></td></tr>
-    <tr><td>Модуль / плагин</td><td>Новая функция: форма, SEO, кэш, магазин</td><td>Плагин: <code>wp-content/plugins/ (по умолчанию)</code></td><td>Joomla: компонент, модуль, плагин; Drupal: модуль</td></tr>
-    <tr><td>Шаблон / тема</td><td>Вид: макет, цвета, шрифты, шаблоны страниц</td><td>Тема: <code>wp-content/themes/ (на английском языке)</code></td><td>Joomla: шаблон; Drupal: тема (Twig)</td></tr>
+    <tr><td>Ядро (ядро, ядро)</td><td>Основные механизмы: обработка запросов, пользователи, контент, безопасность, работа с базой данных</td><td><code>wp-includes/</code>, <code>wp-admin/</code></td><td>Joomla: <code>libraries/</code>; Drupal: <code>core/</code></td></tr>
+    <tr><td>Модуль / плагин</td><td>Новая функция: форма, SEO, кэш, магазин</td><td>Плагин: <code>wp-content/plugins/</code></td><td>Joomla: компонент, модуль, плагин; Drupal: модуль</td></tr>
+    <tr><td>Шаблон / тема</td><td>Вид: макет, цвета, шрифты, шаблоны страниц</td><td>Тема: <code>wp-content/themes/</code></td><td>Joomla: шаблон; Drupal: тема (Twig)</td></tr>
     <tr><td>API</td><td>Правила , по которым компоненты взаимодействуют с ядром</td><td>Кружки, функции, REST API</td><td>Joomla: events, Web Services API; Drupal: крючки, события, JSON:API</td></tr>
-    <tr><td>Ma’lumotlar bazasi</td><td>Содержание, пользователи и настройки</td><td>12 основных таблиц (<code>wp_</code> (префикс)</td><td>Собственные таблицы (<code>#__</code> префикс в Joomla)</td></tr>
+    <tr><td>База данных</td><td>Содержание, пользователи и настройки</td><td>12 основных таблиц (<code>wp_</code> (префикс)</td><td>Собственные таблицы (<code>#__</code> префикс в Joomla)</td></tr>
   </tbody></table></div>
 
   <h3>Конструктор: ядро + плагины + тема</h3>
@@ -804,17 +804,17 @@ code{color:var(--accent)}
       #m03-kit .m03-met span{padding:5px 9px;border-radius:9px;background:var(--surface-2);border:1px solid var(--line);font:600 .8rem var(--f-mono)}
       #m03-kit .m03-msg{margin-top:8px;padding:8px 10px;border-radius:10px;font-size:.9rem;background:var(--surface-2)}
     </style>
-    <h4 style="margin-top:0">: ik-kubik: Конструктор сайта</h4>
+    <h4 style="margin-top:0">:ik-kubik: Конструктор сайтов</h4>
     <div class="m03-g">
       <div class="m03-pl">
         <b style="font-size:.85rem">Ядро и плагины</b>
         <label class="lock"><input type="checkbox" checked disabled><span>Ядро WordPress<small>фундамент не удаляется</small></span></label>
-        <label><input type="checkbox" data-p="form"><span>Contact Form 7 (по умолчанию)<small>контактная форма</small></span></label>
+        <label><input type="checkbox" data-p="form"><span>Contact Form 7<small>контактная форма</small></span></label>
         <label><input type="checkbox" data-p="seo"><span>Yoast SEO<small>метатеги, карта сайта</small></span></label>
         <label><input type="checkbox" data-p="slider" checked><span>Умный слайдер<small>слайдер на главной странице</small></span></label>
         <label><input type="checkbox" data-p="cache"><span>W3 Total Cache (общая кэша)<small>Кэширование страниц</small></span></label>
         <b style="font-size:.85rem;display:block;margin-top:8px">Тема:</b>
-        <div class="row"><button class="btn sm primary" type="button" data-t="th1">Классический</button><button class="btn sm" type="button" data-t="th2">Yorqin</button></div>
+        <div class="row"><button class="btn sm primary" type="button" data-t="th1">Классический</button><button class="btn sm" type="button" data-t="th2">Яркая</button></div>
       </div>
       <div>
         <div class="m03-site th1"><div class="hd">Ресторан Багишамол</div><div class="bd"></div></div>
@@ -822,7 +822,7 @@ code{color:var(--accent)}
         <div class="m03-met"></div>
       </div>
     </div>
-    <div class="row" style="margin-top:8px"><button class="btn sm primary" type="button" data-act="check">:ик-текшер: Проверка требования клиента</button></div>
+    <div class="row" style="margin-top:8px"><button class="btn sm primary" type="button" data-act="check">:ik-tekshir: Проверка требований клиента</button></div>
     <div class="m03-msg">Включите или отключите плагины и выберите тему.</div>
   </div>
   <script>
@@ -840,7 +840,7 @@ code{color:var(--accent)}
       if(on('form')) head+='  &lt;link rel="stylesheet" href="…/contact-form-7/styles.css"&gt;\n';
       src.innerHTML=head+'&lt;/head&gt;'+(on('cache')?'\n&lt;!-- W3 Total Cache: sahifa keshdan berildi --&gt;':'');
       var t=ms(), n=['form','seo','slider','cache'].filter(on).length;
-      met.innerHTML='<span>Faol plaginlar: '+n+'</span><span>Yuklanish: ~'+t+' ms</span><span>Mavzu: '+(th==='th1'?'Klassik':'Yorqin')+'</span>';
+      met.innerHTML='<span>Faol plaginlar: '+n+'</span><span>Yuklanish: ~'+t+' ms</span><span>Mavzu: '+(th==='th1'?'Klassik':'Яркая')+'</span>';
       [].forEach.call(w.querySelectorAll('button[data-t]'),function(b){ b.classList.toggle('primary',b.dataset.t===th); });
     }
     [].forEach.call(w.querySelectorAll('input[data-p]'),function(c){ c.addEventListener('change',draw); });
@@ -863,13 +863,13 @@ code{color:var(--accent)}
   <p>Плагин не изменяет файл ядра. <b>привязки</b> Есть два типа: "Все, кто хочет добавить что-то" и "Всё, что вы хотите сделать".</p>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0">Action Действовать при возникновении события</h4>
-<pre class="code"><span class="code-cap">PHP · plagin fayli</span><span class="tc">// Sahifa &lt;head&gt; qismiga meta teg qo‘shish</span>
+<pre class="code"><span class="code-cap">PHP · файл плагина</span><span class="tc">// Sahifa &lt;head&gt; qismiga meta teg qo‘shish</span>
 <span class="tb">add_action</span>( <span class="ts">'wp_head'</span>, <span class="ts">'kafedra_meta'</span> );
 <span class="tk">function</span> kafedra_meta() {
     <span class="tk">echo</span> <span class="ts">'&lt;meta name="author" content="ADU"&gt;'</span>;
 }</pre></div>
     <div class="card"><h4 style="margin-top:0">Фильтр Изменить и вернуть данные</h4>
-<pre class="code"><span class="code-cap">PHP · plagin fayli</span><span class="tc">// Har bir post oxiriga imzo qo‘shish</span>
+<pre class="code"><span class="code-cap">PHP · файл плагина</span><span class="tc">// Har bir post oxiriga imzo qo‘shish</span>
 <span class="tb">add_filter</span>( <span class="ts">'the_content'</span>, <span class="ts">'imzo_qosh'</span>, <span class="tn">20</span> );
 <span class="tk">function</span> imzo_qosh( $matn ) {
     <span class="tk">return</span> $matn . <span class="ts">'&lt;p&gt;— Kafedra matbuot xizmati&lt;/p&gt;'</span>;
@@ -887,7 +887,7 @@ code{color:var(--accent)}
       #m03-hk .m03-tg{margin-top:8px;border-radius:10px;padding:8px 12px;background:var(--surface-2);font-size:.88rem}
       #m03-hk .m03-msg{margin-top:8px;font-weight:600}
     </style>
-    <h4 style="margin-top:0">Симулятор цепи фильтров: <code>apply_filters (('the_content', $matn) (применить фильтры</code></h4>
+    <h4 style="margin-top:0">:ik-havola: Симулятор цепочки фильтров: <code>apply_filters('the_content', $matn)</code></h4>
     <div class="m03-fs"></div>
     <div class="m03-chain"></div>
     <div class="m03-out"></div>
@@ -918,7 +918,7 @@ code{color:var(--accent)}
   })();
   </script>
 
-  <div class="callout info"><span class="ct">Знаете ли вы?</span><p>Ядро WordPress также использует крюки, например, для создания пустых строк в тексте сообщения. <code>&lt;п . ~ ~ ~ г&gt;</code> преобразующий в теги <code>wpautop (по умолчанию)</code> и функции <code>the_content</code> поэтому при написании плагина вы должны выбрать приоритет: ваш фильтр не должен отражать текст <code>wpautop (по умолчанию)</code> И если вы получите его до или после, это повлияет на результат.</p></div>
+  <div class="callout info"><span class="ct">Знаете ли вы?</span><p>Ядро WordPress также использует крюки, например, для создания пустых строк в тексте сообщения. <code>&lt;p&gt;</code> преобразующий в теги <code>wpautop</code> и функции <code>the_content</code> поэтому при написании плагина вы должны выбрать приоритет: ваш фильтр не должен отражать текст <code>wpautop</code> И если вы получите его до или после, это повлияет на результат.</p></div>
 
   <div class="table-wrap"><div class="cap">Таблица 3.3 . Основные действия , выполняемые при загрузке страницы (по порядку)</div>
   <table><thead><tr><th>#</th><th>Действия</th><th>Когда</th><th>Что обычно делается</th></tr></thead><tbody>
@@ -927,9 +927,9 @@ code{color:var(--accent)}
     <tr><td>3</td><td><code>init</code></td><td>После полного запуска ядра</td><td>Регистрация специальных типов контента и таксономий</td></tr>
     <tr><td>4</td><td><code>wp_loaded</code></td><td>Когда все загружены</td><td>Обработка форм</td></tr>
     <tr><td>5</td><td><code>template_redirect</code></td><td>Перед выбором шаблона</td><td>Направления, ограничения доступа</td></tr>
-    <tr><td>6</td><td><code>wp_head</code></td><td>&lt;head (глава)&gt; внутри</td><td>Ссылка на метатеги, CSS и JS</td></tr>
+    <tr><td>6</td><td><code>wp_head</code></td><td>&lt;head&gt; внутри</td><td>Ссылка на метатеги, CSS и JS</td></tr>
     <tr><td>7</td><td><code>wp_footer</code></td><td>&lt;/ тело&gt; перед</td><td>Аналитические скрипты, виджеты чата</td></tr>
-    <tr><td>8</td><td><code>отключение</code></td><td>Перед завершением работы PHP</td><td>Журналы, статистика</td></tr>
+    <tr><td>8</td><td><code>shutdown</code></td><td>Перед завершением работы PHP</td><td>Журналы, статистика</td></tr>
   </tbody></table></div>
 
   <div class="w-order" data-title="Распределять действия по порядку выполнения"><script type="application/json">
@@ -958,7 +958,7 @@ code{color:var(--accent)}
       #m03-ft .tag.y{background:rgba(5,150,105,.15);color:var(--ok)} #m03-ft .tag.n{background:rgba(220,38,38,.12);color:var(--bad)} #m03-ft .tag.e{background:rgba(180,83,9,.14);color:var(--warn)}
       #m03-ft .m03-q{margin-top:10px;padding:10px 12px;border-radius:12px;border:1px dashed var(--accent)}
     </style>
-    <h4 style="margin-top:0">:ik-папка: Карта папки WordPress</h4>
+    <h4 style="margin-top:0">:ik-papka: Карта папок WordPress</h4>
     <div class="m03-g"><div class="m03-tree"></div><div><div class="m03-info">Выберите элемент из левого дерева.</div><div class="m03-q"></div></div></div>
   </div>
   <script>
@@ -1006,10 +1006,10 @@ code{color:var(--accent)}
     <tr><td rowspan="2">Пользователи</td><td><code>wp_users</code></td><td>Вход, зашифрованный пароль, адрес электронной почты, видимое имя</td></tr>
     <tr><td><code>wp_usermeta</code></td><td>Ф.И.О., роль (<code>wp_capabilities</code>), admin цветовая схема и др .</td></tr>
     <tr><td rowspan="4">Таксономия</td><td><code>wp_terms</code></td><td>Атамалар: Жаңылықтар, хакатон</td></tr>
-    <tr><td><code>wp_term_taxonomy</code></td><td>К какой таксономии относится название: <code>категории</code>, <code>post_tag</code>, родительский , количество постов</td></tr>
+    <tr><td><code>wp_term_taxonomy</code></td><td>К какой таксономии относится название: <code>category</code>, <code>post_tag</code>, родительский , количество постов</td></tr>
     <tr><td><code>wp_term_relationships</code></td><td>Какой пост связан с каким термином (множественное число)</td></tr>
     <tr><td><code>wp_termmeta</code></td><td>Дополнительная информация о заголовках</td></tr>
-    <tr><td rowspan="2">Примечания</td><td><code>wp_comments</code></td><td>Примечания, их автор и состояние</td></tr>
+    <tr><td rowspan="2">Комментарии</td><td><code>wp_comments</code></td><td>Примечания, их автор и состояние</td></tr>
     <tr><td><code>wp_commentmeta</code></td><td>Дополнительная информация о комментариях</td></tr>
     <tr><td>Настройки</td><td><code>wp_options</code></td><td>Название сайта, URL, активные плагины, тема, настройки плагина</td></tr>
     <tr><td>Устаревшие</td><td><code>wp_links</code></td><td>Функция Ссылки (blogroll) устарела; в настоящее время практически не используется</td></tr>
@@ -1077,7 +1077,7 @@ WHERE post_type = 'post' AND post_status = 'publish'
 ORDER BY post_date DESC;
   </script></div>
 
-  <div class="w-sql" data-title="2 . Настройки сайта из wp_options" data-desc="Наименование сайта (<code>blogname (название блога)</code>), девиз (<code>описание блога</code>) и адрес (<code>siteurl (по умолчанию)</code>Вычитаем значения: столбцы option_name, option_value.">
+  <div class="w-sql" data-title="2 . Настройки сайта из wp_options" data-desc="Наименование сайта (<code>blogname</code>), девиз (<code>blogdescription</code>) и адрес (<code>siteurl</code>Вычитаем значения: столбцы option_name, option_value.">
   <script type="text/plain" class="baza">
 CREATE TABLE wp_options (option_id INTEGER PRIMARY KEY, option_name TEXT, option_value TEXT, autoload TEXT);
 INSERT INTO wp_options VALUES (1,'siteurl','http://localhost/kafedra','yes'),(2,'home','http://localhost/kafedra','yes'),(3,'blogname','Kompyuter injiniringi kafedrasi','yes'),(4,'blogdescription','Kelajak muhandislari','yes'),(5,'admin_email','admin@kafedra.test','yes'),(6,'posts_per_page','10','yes'),(7,'permalink_structure','/%postname%/','yes'),(8,'template','twentytwentyfive','yes'),(9,'active_plugins','a:1:{i:0;s:36:"contact-form-7/wp-contact-form-7.php";}','yes'),(10,'timezone_string','Asia/Tashkent','yes'),(11,'_transient_doing_cron','1767225600','no');
@@ -1093,7 +1093,7 @@ FROM wp_options
 WHERE option_name IN ('blogname', 'blogdescription', 'siteurl');
   </script></div>
 
-  <div class="w-sql" data-title="3.Пост и его автор (JOIN)" data-desc="Тип: <b>после</b> Выберите заголовок поста , статус поста и имя автора для всех доступных записей . Отсортируйте по идентификатору . Совет: <code>wp_posts.post_author = wp_users. ID (почтовый адрес)</code>.">
+  <div class="w-sql" data-title="3.Пост и его автор (JOIN)" data-desc="Тип: <b>после</b> Выберите заголовок поста , статус поста и имя автора для всех доступных записей . Отсортируйте по идентификатору . Совет: <code>wp_posts.post_author = wp_users.ID</code>.">
   <script type="text/plain" class="baza">
 CREATE TABLE wp_users (ID INTEGER PRIMARY KEY, user_login TEXT, user_email TEXT, display_name TEXT);
 INSERT INTO wp_users VALUES (1,'admin','admin@kafedra.test','Sayt administratori'),(2,'dilnoza','dilnoza@kafedra.test','Dilnoza Rahimova'),(3,'aziz','aziz@kafedra.test','Aziz Tursunov');
@@ -1121,7 +1121,7 @@ WHERE p.post_type = 'post'
 ORDER BY p.ID;
   </script></div>
 
-  <div class="w-sql" data-title="4 . Посты в категории &quot; Новинки &quot;" data-desc="Слог категории (taxonomy = ' category') <code>новости</code> Выберите заголовки постов, отсортируйте их по ID. Это три самых популярных таблицы в WordPress: JOIN: wp_posts → wp_term_relationships → wp_term_taxonomy → wp_terms">
+  <div class="w-sql" data-title="4 . Посты в категории &quot; Новинки &quot;" data-desc="Слог категории (taxonomy = ' category') <code>yangiliklar</code> Выберите заголовки постов, отсортируйте их по ID. Это три самых популярных таблицы в WordPress: JOIN: wp_posts → wp_term_relationships → wp_term_taxonomy → wp_terms">
   <script type="text/plain" class="baza">
 CREATE TABLE wp_posts (ID INTEGER PRIMARY KEY, post_author INTEGER, post_date TEXT, post_title TEXT, post_name TEXT, post_status TEXT, post_type TEXT, post_parent INTEGER);
 INSERT INTO wp_posts VALUES
@@ -1154,7 +1154,7 @@ WHERE tt.taxonomy = 'category' AND t.slug = 'yangiliklar'
 ORDER BY p.ID;
   </script></div>
 
-  <div class="callout warn"><span class="ct">Важное правило</span><p>Эти запросы базы данных <b>понимать</b> В настоящем проекте используются функции ядра , вместо того чтобы писать SQL в базу данных WordPress: <code>get_posts()</code>, <code>WP_Query</code>, <code>get_option()</code>, <code>update_post_meta()</code>. Они учитывают кеширование, крюки и безопасность. Если вам нужен прямой SQL <code>$ wpdb-&gt;prepare()</code> с (10-й версии). Перед ручным редактированием в phpMyAdmin обязательно создавайте резервную копию .</p></div>
+  <div class="callout warn"><span class="ct">Важное правило</span><p>Эти запросы базы данных <b>понимать</b> В настоящем проекте используются функции ядра , вместо того чтобы писать SQL в базу данных WordPress: <code>get_posts()</code>, <code>WP_Query</code>, <code>get_option()</code>, <code>update_post_meta()</code>. Они учитывают кеширование, крюки и безопасность. Если вам нужен прямой SQL <code>$wpdb-&gt;prepare()</code> с (10-й версии). Перед ручным редактированием в phpMyAdmin обязательно создавайте резервную копию .</p></div>
 </section>
 
 <section class="sec" data-toc="Жизненный цикл контента" data-sub="Тема 3.4">
@@ -1185,14 +1185,14 @@ ORDER BY p.ID;
 
   <div class="table-wrap"><div class="cap">Таблица 3.5 Состояния сообщений WordPress</div>
   <table><thead><tr><th>post_status</th><th>Значение</th><th>Показать на странице?</th></tr></thead><tbody>
-    <tr><td><code>авто- драфт</code></td><td>Автоматически создаваемая запись при нажатии кнопки " Добавить "</td><td>Нет</td></tr>
-    <tr><td><code>проект</code></td><td>Оборона работает над автором</td><td>Нет</td></tr>
-    <tr><td><code>входящий</code></td><td>Ожидается просмотр (подтверждение редактора)</td><td>Нет</td></tr>
-    <tr><td><code>будущее</code></td><td>Запланировано на будущую дату и время</td><td>Когда придет время да</td></tr>
-    <tr><td><code>опубликовать</code></td><td>Опубликовано</td><td>Да, всем</td></tr>
+    <tr><td><code>auto-draft</code></td><td>Автоматически создаваемая запись при нажатии кнопки " Добавить "</td><td>Нет</td></tr>
+    <tr><td><code>draft</code></td><td>Оборона работает над автором</td><td>Нет</td></tr>
+    <tr><td><code>pending</code></td><td>Ожидается просмотр (подтверждение редактора)</td><td>Нет</td></tr>
+    <tr><td><code>future</code></td><td>Запланировано на будущую дату и время</td><td>Когда придет время да</td></tr>
+    <tr><td><code>publish</code></td><td>Опубликовано</td><td>Да, всем</td></tr>
     <tr><td><code>private</code></td><td>Личный только для пользователей с соответствующими правами</td><td>Только для входящих</td></tr>
-    <tr><td><code>trash (траш)</code></td><td>В корзине (по умолчанию удаляется после 30 дней)</td><td>Нет</td></tr>
-    <tr><td><code>inherit (наследовать)</code></td><td>Ревизионные и медиафайлы получают число состояния исходного текста</td><td>Отцы , зависящие от записи</td></tr>
+    <tr><td><code>trash</code></td><td>В корзине (по умолчанию удаляется после 30 дней)</td><td>Нет</td></tr>
+    <tr><td><code>inherit</code></td><td>Ревизионные и медиафайлы получают число состояния исходного текста</td><td>Отцы , зависящие от записи</td></tr>
   </tbody></table></div>
 
   <h3>Симулятор: процесс редактирования</h3>
@@ -1217,7 +1217,7 @@ ORDER BY p.ID;
       #m03-wf .m03-ms div{border:1px solid var(--line);border-radius:10px;padding:6px 8px;font-size:.82rem;background:var(--surface)}
       #m03-wf .m03-ms div.ok{border-color:var(--ok);background:rgba(5,150,105,.08)}
     </style>
-    <h4 style="margin-top:0">Сотрудники: Редакционный рабочий процесс</h4>
+    <h4 style="margin-top:0">:ik-odamlar: Рабочий процесс редакции</h4>
     <div class="m03-roles"><button class="btn sm primary" type="button" data-r="c">Азиз Contributor</button><button class="btn sm" type="button" data-r="e">Заголовок Editor</button><button class="btn sm" type="button" data-act="reset">Начать заново</button></div>
     <div class="m03-ed"><div class="bar"><span class="who"></span><span>Состояние: <span class="st"></span></span></div><div class="in">
       <input class="t" value="Talabalar konferensiyasi" aria-label="Заголовок">
@@ -1266,7 +1266,7 @@ ORDER BY p.ID;
   })();
   </script>
 
-  <div class="w-sql" data-title="5 . Статистика случаев" data-desc="Только для <b>после</b> вывести количество записей в каждом состоянии (post_status) для записи типа: столбцы <code>post_status</code> и ~ ~ ~ статьями <code>количество</code>, в алфавитном порядке по названию состояния.">
+  <div class="w-sql" data-title="5 . Статистика случаев" data-desc="Только для <b>после</b> вывести количество записей в каждом состоянии (post_status) для записи типа: столбцы <code>post_status</code> и <code>soni</code>, в алфавитном порядке по названию состояния.">
   <script type="text/plain" class="baza">
 CREATE TABLE wp_posts (ID INTEGER PRIMARY KEY, post_author INTEGER, post_date TEXT, post_title TEXT, post_status TEXT, post_type TEXT);
 INSERT INTO wp_posts VALUES
@@ -1293,7 +1293,7 @@ GROUP BY post_status
 ORDER BY post_status;
   </script></div>
 
-  <div class="w-sql" data-title="6. Публикация в качестве редактора (UPDATE)" data-desc="Проверяет мастер-класс WordPress (ID = 3). <b>опубликовать</b>состояние: <code>опубликовать</code> Не трогайте другие записи! (На реальном сайте это одна кнопка в панели админа а здесь мы видим, что она означает в SQL.)" data-tekshir="SELECT ID, post_status FROM wp_posts ORDER BY ID">
+  <div class="w-sql" data-title="6. Публикация в качестве редактора (UPDATE)" data-desc="Проверяет мастер-класс WordPress (ID = 3). <b>опубликовать</b>состояние: <code>publish</code> Не трогайте другие записи! (На реальном сайте это одна кнопка в панели админа а здесь мы видим, что она означает в SQL.)" data-tekshir="SELECT ID, post_status FROM wp_posts ORDER BY ID">
   <script type="text/plain" class="baza">
 CREATE TABLE wp_posts (ID INTEGER PRIMARY KEY, post_title TEXT, post_status TEXT, post_type TEXT);
 INSERT INTO wp_posts VALUES (1,'Xakatonda birinchi o‘rin','publish','post'),(2,'Yangi multimedia laboratoriyasi','publish','post'),(3,'WordPress master-klassi','pending','post'),(4,'Yozgi amaliyot e’loni','future','post'),(7,'Talabalar konferensiyasi','draft','post');
@@ -1314,8 +1314,8 @@ UPDATE wp_posts SET post_status = 'publish' WHERE ID = 3;
   <h2>Частые ошибки</h2>
   <div class="table-wrap"><table><thead><tr><th>Ошибка</th><th>Последствие</th><th>Правильный ответ</th></tr></thead><tbody>
     <tr><td><code>wp-includes/</code> либо <code>wp-admin/</code> редактировать файлы</td><td>Изменения будут утеряны при следующем обновлении, сайт может быть поврежден</td><td>Добавить функцию через плагин или детскую тему</td></tr>
-    <tr><td>Сохранить только базу данных или только файлы</td><td>Изображения или контент будут утеряны при восстановлении</td><td>База + <code>wp-content/ (по умолчанию)</code> (и wp-config.php) вместе</td></tr>
-    <tr><td>Переместить сайт на другой адрес <code>siteurl (по умолчанию)</code>/<code>Домой</code> не обновлять</td><td>Перенаправление страницы на старое местоположение, невозможно получить доступ к панели админа</td><td>Миграционный плагин или инструмент прямого поиска-обмена (лаборатория 19)</td></tr>
+    <tr><td>Сохранить только базу данных или только файлы</td><td>Изображения или контент будут утеряны при восстановлении</td><td>База + <code>wp-content/</code> (и wp-config.php) вместе</td></tr>
+    <tr><td>Переместить сайт на другой адрес <code>siteurl</code>/<code>home</code> не обновлять</td><td>Перенаправление страницы на старое местоположение, невозможно получить доступ к панели админа</td><td>Миграционный плагин или инструмент прямого поиска-обмена (лаборатория 19)</td></tr>
     <tr><td>Изменить вручную без резервирования в phpMyAdmin</td><td>Одно неудачное UPDATE сотни записей повреждены</td><td>Сначала экспортировать (запас), а затем изменять; по возможности через панель администратора</td></tr>
     <tr><td>Функция фильтра <code>return</code> забыть</td><td>Удалить текст сообщения (пустую страницу)</td><td>Фильтр всегда возвращает (измененное) значение</td></tr>
     <tr><td>Предоставить автору права на публикацию</td><td>Дополнительные права Защита</td><td>Настройка роли или возможности редактора (лаборатория 11)</td></tr>
@@ -1329,13 +1329,13 @@ UPDATE wp_posts SET post_status = 'publish' WHERE ID = 3;
     <li>Загрузка: index.php → wp-config.php → wp - settings.php (ядро, плагины, тема) → wp ((() → WP_Query → шаблон → HTML</li>
     <li>Не касается ядра; возможности плагин, внешний вид тема, они не касаются ядра <b>крючок</b> Именно так и делается.</li>
     <li>Action выполняет , filter возвращает с изменением значения; подприоритет работает первым (стандарт 10).</li>
-    <li><code>wp-content/ (по умолчанию)</code> ваша область; 12 таблиц: posts, postmeta, users, usermeta, terms, term_taxonomy, term_relationships, терминология, comments, commentmeta, options, links.</li>
+    <li><code>wp-content/</code> ваша область; 12 таблиц: posts, postmeta, users, usermeta, terms, term_taxonomy, term_relationships, терминология, comments, commentmeta, options, links.</li>
     <li>Жизненный цикл: draft → pending → (ревизии) → future / publish → trash.</li>
   </ol></div>
   <div class="hayot">
-    <div><span class="e">: двухдокумент:</span><b>Портал новостей</b>Журналист Соавтор, редактор отдела Редактор, главный редактор Администратор.</div>
-    <div><span class="e">: двухклассный:</span><b>Магазин онлайн</b>Продукция <code>wp_posts</code> da (<code>post_type = продукт</code>), цены и складские остатки <code>wp_postmeta</code> Да, это так.</div>
-    <div><span class="e">: поднастройка:</span><b>Разработчик плагинов</b>Не ядерный код. <code>the_content</code>, <code>wp_head</code>, <code>init (по умолчанию)</code> Они подключаются к крюкам.</div>
+    <div><span class="e">:ik-hujjat:</span><b>Новостной портал</b>Журналист — Contributor, редактор отдела — Editor, главный редактор — Administrator. Каждая статья проходит через pending.</div>
+    <div><span class="e">:ik-savat:</span><b>Интернет-магазин</b>Товары тоже в <code>wp_posts</code> (<code>post_type = product</code>), цена и остаток на складе — в <code>wp_postmeta</code>.</div>
+    <div><span class="e">:ik-sozlama:</span><b>Разработчик плагинов</b>Подключается не к коду ядра, а к хукам <code>the_content</code>, <code>wp_head</code>, <code>init</code>.</div>
   </div>
   <div class="w-tf" data-title="Верно или неверно?"><script type="application/json">
   [{"s":"Записи о медиафайлах также сохраняются в таблице wp_posts .","a":true,"e":"post_type = 'attachment'; faylning o‘zi esa wp-content/uploads da."},
@@ -1360,7 +1360,7 @@ UPDATE wp_posts SET post_status = 'publish' WHERE ID = 3;
    {"q":"Какой столбец отличает сообщения, страницы и медиафайлы?","o":["post_type","post_status","post_name","post_parent"],"a":0,"e":"post, page, attachment, revision... (пост, страница, вложение, пересмотр)"},
    {"q":"Какие действия будут выполняться при анализе URL до выбора темы?","o":["template_redirect","plugins_loaded","after_setup_theme","shutdown"],"a":0,"e":"Удобная зона для маршрутизации и ограничений доступа."},
    {"q":"Какие таблицы нужны, чтобы получить категории поста?","o":["wp_term_relationships, wp_term_taxonomy","wp_postmeta, wp_options","wp_users , wp_usermeta","только wp_terms"],"a":0,"e":"Трехмерная ссылка."},
-   {"q":"Что означает \"фронт-энд\" для пользователя?","o":["Общедоступный сайт , который могут просматривать посетители","Admin panel","Ma’lumotlar bazasi","PHP kodi"],"a":0,"e":"Бэк-энд панель админа"},
+   {"q":"Что означает \"фронт-энд\" для пользователя?","o":["Общедоступный сайт , который могут просматривать посетители","Admin panel","База данных","PHP kodi"],"a":0,"e":"Бэк-энд панель админа"},
    {"q":"Когда пост в корзине будет полностью удален при стандартных настройках?","o":["30 kundan keyin","Darhol","Hech qachon","1 yildan keyin"],"a":0,"e":"Стандартное значение EMPTY_TRASH_DAYS 30"}]
   </script></div>
 </section>
@@ -1371,7 +1371,7 @@ UPDATE wp_posts SET post_status = 'publish' WHERE ID = 3;
     <details class="qa"><summary>Объясните два значения терминов Front-end и back-end в CMS.</summary><p>С точки зрения пользователя: общедоступный сайт и панель администрирования. С точки зрения разработчика: код, который работает в браузере (HTML/CSS/JS) и на сервере (PHP/MySQL).</p></details>
     <details class="qa"><summary>Как загружается страница WordPress?</summary><p>Веб-сервер отправляет запрос в index.php → wp-blog-header.php → WP-load.php → WP - config.php → WP settings.php (ядро, плагины, тема, init) → WP ((() URL анализируется и WP_Query → template-loader выбирает шаблон → HTML для браузера</p></details>
     <details class="qa"><summary>В чем разница между ядром, плагином и темой?</summary><p>Ядро основные механизмы, не трогаемые; плагин добавляет функциональность; тема определяет внешний вид.</p></details>
-    <details class="qa"><summary>Приведите пример, показывающий разницу между крюками Action и Filter.</summary><p>Выполнить действие при событии Action : <code>add_action('wp_head', ...)</code> получает мета-тег. фильтр принимает значение и изменяет его: <code>add_filter('the_content', ...) - содержимое</code> добавляет подпись к тексту сообщения.</p></details>
+    <details class="qa"><summary>Приведите пример, показывающий разницу между крюками Action и Filter.</summary><p>Выполнить действие при событии Action : <code>add_action('wp_head', …)</code> получает мета-тег. фильтр принимает значение и изменяет его: <code>add_filter('the_content', …)</code> добавляет подпись к тексту сообщения.</p></details>
     <details class="qa"><summary>Как работает приоритетность крючка?</summary><p>Третий аргумент (стандартный 10); меньшее число выполняется первым; равное в порядке сложения.</p></details>
     <details class="qa"><summary>Укажите основные папки и файлы в файловой структуре WordPress.</summary><p>wp-admin/ (админ), wp-includes/ (ядро), wp-content/ (темы, плагины, загрузки), index.php, wp-config.php, .htaccess, wp-login.php, wp</p></details>
     <details class="qa"><summary>Определите таблицы в базе данных WordPress по семействам.</summary><p>Контент: posts, postmeta; пользователи: users, usermeta; таксономия: terms, term_taxonomy, term_relationships, терммета; комментарии: comments, commentmeta; настройки: options; устаревший: links.</p></details>
@@ -1424,8 +1424,8 @@ UPDATE wp_posts SET post_status = 'publish' WHERE ID = 3;
   <div class="notes-box"></div>
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Сбросить результаты</button></div>
 </section>
-<nav class="pager"><a class="prev" href="02_CMS_turlari_va_qiyosiy_tahlil.html"><small>← Предыдущий урок</small><b>Доклад No 2 . Типы CMS и сравнительный анализ</b></a><a class="next" href="04_Veb_hosting_va_bulutli_platformalar.html"><small>Следующий урок →</small><b>Доклад 4 . Веб-хостинг и облачные платформы</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · на основе научной программы " Системы CMS " (CMST2606) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">Дом: Главная страница eduhakimov.github.io</a></footer>
+<nav class="pager"><a class="prev" href="02_CMS_turlari_va_qiyosiy_tahlil.html"><small>← Предыдущее занятие</small><b>Лекция 2. Виды CMS и сравнительный анализ</b></a><a class="next" href="04_Veb_hosting_va_bulutli_platformalar.html"><small>Следующее занятие →</small><b>Лекция 4. Веб-хостинг и облачные платформы</b></a></nav>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · По программе курса «Системы CMS» (CMST2606) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">:ik-uy: Главная · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Наверх">↑</button>

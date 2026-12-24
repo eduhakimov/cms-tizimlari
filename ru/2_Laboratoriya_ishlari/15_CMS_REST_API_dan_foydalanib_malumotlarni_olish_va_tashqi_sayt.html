@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Лабораторная работа 15. Получение данных через REST API CMS и вывод на внешнем сайте — Системы CMS</title>
-<meta name="description" content="На сайте университета появилась новость — она должна автоматически появиться и на сайте факультета, на портале абитуриентов и на экране библиотеки. В этой лабораторной работе вы получите данные из WordPress REST API и покажете их на другом (внешнем) сайте: построим адрес запроса с параметрами, прочитаем JSON в ответе, разберёмся с постраничной загрузкой, категориями, изображениями и ошибками.">
+<title>Лабораторная работа 15. Получение данных через REST API CMS и отображение их на внешнем сайте — Системы CMS</title>
+<meta name="description" content="На сайте университета вышла новость — она должна автоматически появиться и на сайте факультета, и на портале абитуриентов, и на экране библиотеки.">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
 <link rel="canonical" href="https://eduhakimov.github.io/cms-tizimlari/ru/2_Laboratoriya_ishlari/15_CMS_REST_API_dan_foydalanib_malumotlarni_olish_va_tashqi_sayt.html">
 <meta name="theme-color" content="#FBF9F4">
@@ -612,7 +612,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/cms-tizimlari/2_Laboratoriya_ishlari/15_CMS_REST_API_dan_foydalanib_malumotlarni_olish_va_tashqi_sayt.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/cms-tizimlari/en/2_Laboratoriya_ishlari/15_CMS_REST_API_dan_foydalanib_malumotlarni_olish_va_tashqi_sayt.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/cms-tizimlari/ru/2_Laboratoriya_ishlari/15_CMS_REST_API_dan_foydalanib_malumotlarni_olish_va_tashqi_sayt.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/cms-tizimlari/zh/2_Laboratoriya_ishlari/15_CMS_REST_API_dan_foydalanib_malumotlarni_olish_va_tashqi_sayt.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/cms-tizimlari/2_Laboratoriya_ishlari/15_CMS_REST_API_dan_foydalanib_malumotlarni_olish_va_tashqi_sayt.html">
 </head>
 <body data-prog="cms">
-<script type="application/json" id="lesson-meta">{"id": "A15", "kind": "laboratoriya", "num": 15, "prog": "cms", "title": "Получение данных через REST API CMS и вывод на внешнем сайте", "lead": "На сайте университета появилась новость — она должна автоматически появиться и на сайте факультета, на портале абитуриентов и на экране библиотеки. В этой лабораторной работе вы получите данные из WordPress REST API и покажете их <b>на другом (внешнем) сайте</b>: построим адрес запроса с параметрами, прочитаем JSON в ответе, разберёмся с постраничной загрузкой, категориями, изображениями и ошибками. Сначала всё — в браузерном симуляторе и живых редакторах, затем на вашем компьютере с LocalWP.", "duration": "2 академических часа (80 минут)", "goals": ["вы сможете составить адрес запроса WordPress REST API (per_page, page, categories, search, order, _embed, _fields) под нужную задачу", "fetch() va Promise yordamida JSON javobni olib, DOM’da ro‘yxat va kartalar ko‘rinishida chiqara olasiz", "вы сможете получить и показать главное изображение и имя автора через _embed, а названия категорий — отдельным запросом", "вы сможете сделать постраничную загрузку по заголовку X-WP-TotalPages и кнопку «Загрузить ещё»", "вы сможете обработать ошибки ответа (404, сетевая ошибка) и показать пользователю понятное сообщение", "boshqa WordPress saytida wp_remote_get() va transient kesh bilan tashqi yangiliklarni qisqa kod orqali chiqarishni tushuntira olasiz"], "plan": ["Получение данных через REST API CMS и вывод на внешнем сайте"], "file": "15_CMS_REST_API_dan_foydalanib_malumotlarni_olish_va_tashqi_sayt.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A15", "kind": "laboratoriya", "num": 15, "prog": "cms", "title": "Получение данных через REST API CMS и отображение их на внешнем сайте", "lead": "На сайте университета вышла новость — она должна автоматически появиться и на сайте факультета, и на портале абитуриентов, и на экране библиотеки. В этой лабораторной работе вы получите данные через WordPress REST API и покажете их на <b>другом (внешнем) сайте</b>: соберём адрес запроса с параметрами, прочитаем JSON из ответа, обработаем постраничный вывод, рубрики, изображения и ошибки. Всё сначала в браузерном симуляторе и живых редакторах, потом на своём компьютере в LocalWP.", "duration": "2 академических часа (80 минут)", "goals": ["вы сможете составить адрес запроса WordPress REST API (per_page, page, categories, search, order, _embed, _fields) под нужную задачу", "вы сможете получить JSON-ответ с помощью fetch() и Promise и вывести его в DOM в виде списка и карточек", "вы сможете получить и показать главное изображение и имя автора через _embed, а названия категорий — отдельным запросом", "вы сможете сделать постраничную загрузку по заголовку X-WP-TotalPages и кнопку «Загрузить ещё»", "вы сможете обработать ошибки ответа (404, сетевая ошибка) и показать пользователю понятное сообщение", "вы сможете объяснить, как вывести внешние новости на другом сайте WordPress через шорткод с помощью wp_remote_get() и transient-кеша"], "plan": ["Получение данных через REST API CMS и отображение их на внешнем сайте"], "file": "15_CMS_REST_API_dan_foydalanib_malumotlarni_olish_va_tashqi_sayt.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Содержание"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▦</span><span>Системы CMS</span></a>
@@ -633,8 +633,8 @@ code{color:var(--accent)}
 <main>
 <header class="hero">
   <span class="kicker">Лабораторная работа · Системы управления контентом</span>
-  <h1>Получение данных через REST API CMS и вывод на внешнем сайте</h1>
-  <p class="lead">На сайте университета появилась новость — она должна автоматически появиться и на сайте факультета, на портале абитуриентов и на экране библиотеки. В этой лабораторной работе вы получите данные из WordPress REST API и покажете их <b>на другом (внешнем) сайте</b>: построим адрес запроса с параметрами, прочитаем JSON в ответе, разберёмся с постраничной загрузкой, категориями, изображениями и ошибками. Сначала всё — в браузерном симуляторе и живых редакторах, затем на вашем компьютере с LocalWP.</p>
+  <h1>Получение данных через REST API CMS и отображение их на внешнем сайте</h1>
+  <p class="lead">На сайте университета вышла новость — она должна автоматически появиться и на сайте факультета, и на портале абитуриентов, и на экране библиотеки. В этой лабораторной работе вы получите данные через WordPress REST API и покажете их на <b>другом (внешнем) сайте</b>: соберём адрес запроса с параметрами, прочитаем JSON из ответа, обработаем постраничный вывод, рубрики, изображения и ошибки. Всё сначала в браузерном симуляторе и живых редакторах, потом на своём компьютере в LocalWP.</p>
   <div class="meta">
     <span class="chip">:ik-kitob: <b>Лабораторная работа 15</b></span>
     <span class="chip">⏱ <b>2 академических часа (80 минут)</b></span>
@@ -643,7 +643,7 @@ code{color:var(--accent)}
   </div>
   <div class="num">15</div>
 </header>
-<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы…</h4><ul class="clean"><li>вы сможете составить адрес запроса WordPress REST API (per_page, page, categories, search, order, _embed, _fields) под нужную задачу</li><li>fetch() va Promise yordamida JSON javobni olib, DOM’da ro‘yxat va kartalar ko‘rinishida chiqara olasiz</li><li>вы сможете получить и показать главное изображение и имя автора через _embed, а названия категорий — отдельным запросом</li><li>вы сможете сделать постраничную загрузку по заголовку X-WP-TotalPages и кнопку «Загрузить ещё»</li><li>вы сможете обработать ошибки ответа (404, сетевая ошибка) и показать пользователю понятное сообщение</li><li>boshqa WordPress saytida wp_remote_get() va transient kesh bilan tashqi yangiliklarni qisqa kod orqali chiqarishni tushuntira olasiz</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Получение данных через REST API CMS и вывод на внешнем сайте</li></ol></div></div><div class="pyto"><p>Секрет лабораторной: сначала откройте адрес в браузере и <b>посмотрите глазами</b> на JSON. Когда знаете, где лежит каждое поле, JS-код пишется сам: <code>p.title.rendered</code>, <code>p._embedded['wp:featuredmedia'][0].source_url</code>.</p></div></section>
+<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы…</h4><ul class="clean"><li>вы сможете составить адрес запроса WordPress REST API (per_page, page, categories, search, order, _embed, _fields) под нужную задачу</li><li>вы сможете получить JSON-ответ с помощью fetch() и Promise и вывести его в DOM в виде списка и карточек</li><li>вы сможете получить и показать главное изображение и имя автора через _embed, а названия категорий — отдельным запросом</li><li>вы сможете сделать постраничную загрузку по заголовку X-WP-TotalPages и кнопку «Загрузить ещё»</li><li>вы сможете обработать ошибки ответа (404, сетевая ошибка) и показать пользователю понятное сообщение</li><li>вы сможете объяснить, как вывести внешние новости на другом сайте WordPress через шорткод с помощью wp_remote_get() и transient-кеша</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Получение данных через REST API CMS и отображение их на внешнем сайте</li></ol></div></div><div class="pyto"><p>Секрет лабораторной: сначала откройте адрес в браузере и <b>посмотрите глазами</b> на JSON. Когда знаете, где лежит каждое поле, JS-код пишется сам: <code>p.title.rendered</code>, <code>p._embedded['wp:featuredmedia'][0].source_url</code>.</p></div></section>
 <div class="hook"><b class="q">Зачем не копировать новость вручную на три сайта?</b><p>Сотрудник пресс-службы каждый день публикует одну и ту же новость на сайте университета, факультета и абитуриентов — трижды. Исправил дату в одном месте, а в двух других осталась старая. Решение простое: новость пишется в <b>одном</b> WordPress, а остальные сайты «читают» её через REST API. Сегодня мы сделаем именно такую внешнюю «витрину».</p></div>
 
 <section class="sec" data-toc="Ключевые понятия" data-sub="Словарь">
@@ -662,11 +662,11 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="О лабораторной работе" data-sub="Вход">
+<section class="sec" data-toc="О лабораторной работе" data-sub="Введение">
   <h2>О лабораторной работе</h2>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Цель работы</h4><p>Сформировать навык получения контента (посты, категории, медиа, авторы) через WordPress REST API, разбора ответа и удобного вывода его (список, карточки, постраничная загрузка, поиск) на самостоятельной внешней веб-странице.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">Оборудование и программы</h4><p>Компьютер; <b>LocalWP</b> (или XAMPP + WordPress 6.x); современный браузер и его панель DevTools; <b>VS Code</b> + расширение «Live Server» (для внешнего сайта); по желанию — Postman или Insomnia. Для упражнений в браузере ничего устанавливать не нужно.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Оборудование и программы</h4><p>Компьютер; <b>LocalWP</b> (или XAMPP + WordPress 6.x); современный браузер и его панель DevTools; <b>VS Code</b> + расширение «Live Server» (для внешнего сайта); по желанию — Postman или Insomnia. Для упражнений в браузере ничего устанавливать не нужно.</p></div>
   </div>
   <h3>Порядок выполнения</h3>
   <ol class="num-list">
@@ -698,7 +698,7 @@ code{color:var(--accent)}
     <tr><td>Постраничная загрузка</td><td><code>…/posts?per_page=2&amp;page=2</code> + заголовок <code>X-WP-TotalPages</code></td></tr>
     <tr><td>Лёгкий ответ</td><td><code>…/posts?_fields=id,title,link</code></td></tr>
   </tbody></table></div>
-  <pre class="code"><span class="code-cap">JS: tashqi saytdagi asosiy shablon</span><span class="tk">const</span> API = <span class="ts">"http://universitet.local/wp-json/wp/v2"</span>;
+  <pre class="code"><span class="code-cap">JS: основной шаблон на внешнем сайте</span><span class="tk">const</span> API = <span class="ts">"http://universitet.local/wp-json/wp/v2"</span>;
 
 <span class="tb">fetch</span>(API + <span class="ts">"/posts?_embed&amp;per_page=4"</span>)
   .<span class="tb">then</span>(javob =&gt; {
@@ -738,9 +738,9 @@ code{color:var(--accent)}
       <div><label>endpoint</label><select class="a15-ep"><option>posts</option><option>categories</option></select></div>
       <div><label>per_page (1–100)</label><input type="number" class="a15-pp" min="1" max="100" value="10"></div>
       <div><label>page</label><input type="number" class="a15-pg" min="1" value="1"></div>
-      <div><label>categories</label><select class="a15-cat"><option value="">— все —</option><option value="1">1 (Yangiliklar)</option><option value="2">2 (E’lonlar)</option><option value="3">3 (Tadbirlar)</option></select></div>
+      <div><label>categories</label><select class="a15-cat"><option value="">— все —</option><option value="1">1 (Yangiliklar)</option><option value="2">2 (Объявления)</option><option value="3">3 (Tadbirlar)</option></select></div>
       <div><label>search</label><input type="text" class="a15-s" placeholder="например: qabul"></div>
-      <div><label>order</label><select class="a15-or"><option value="">desc (по умолчанию)</option><option value="asc">asc</option></select></div>
+      <div><label>order</label><select class="a15-or"><option value="">desc</option><option value="asc">asc</option></select></div>
       <div><label>_fields</label><input type="text" class="a15-f" placeholder="id,title,link"></div>
       <div><span class="a15-chk"><input type="checkbox" class="a15-em" id="a15-em"><label for="a15-em" style="display:inline;color:var(--text)">_embed</label></span></div>
     </div>
@@ -798,7 +798,7 @@ code{color:var(--accent)}
 </section>
 
 <section class="sec" data-toc="REST API и внешний сайт" data-sub="Тема 15.1">
-  <h2>Получение данных через REST API CMS и вывод на внешнем сайте</h2>
+  <h2>Получение данных через REST API CMS и отображение их на внешнем сайте</h2>
   <p class="lead-p">Образцовое задание выполним на своём компьютере: получим новости с сайта «universitet» в LocalWP и покажем их на отдельной странице, созданной в VS Code. После каждого шага ставьте отметку «Выполнено».</p>
 
   <h3>Образцовое задание 1. Подготовка сайта-источника</h3>
@@ -871,7 +871,7 @@ wpFetch("/wp-json/wp/v2/posts?_embed&per_page=4")
 
   <h3>Вывод на другом сайте WordPress (путь через PHP)</h3>
   <p>Если «внешний сайт» тоже на WordPress (например, сайт факультета), вместо JS можно на стороне сервера использовать <code>wp_remote_get()</code> и поместить результат на любую страницу через шорткод. Чтобы не обращаться к сайту университета при каждом открытии страницы, ответ на 10 минут сохраняется в <b>transient</b>-кеше.</p>
-  <pre class="code"><span class="code-cap">PHP (fakultet saytining plagini): [adu_yangiliklar soni="3"]</span><span class="tb">add_shortcode</span>( <span class="ts">'adu_yangiliklar'</span>, <span class="tk">function</span> ( $atts ) {
+  <pre class="code"><span class="code-cap">PHP (плагин сайта факультета): [adu_yangiliklar soni="3"]</span><span class="tb">add_shortcode</span>( <span class="ts">'adu_yangiliklar'</span>, <span class="tk">function</span> ( $atts ) {
     $a     = <span class="tb">shortcode_atts</span>( <span class="tb">array</span>( <span class="ts">'soni'</span> =&gt; <span class="tn">3</span> ), $atts );
     $soni  = <span class="tb">min</span>( <span class="tn">20</span>, <span class="tb">absint</span>( $a[<span class="ts">'soni'</span>] ) );
     $kalit = <span class="ts">'adu_yangiliklar_'</span> . $soni;
@@ -968,7 +968,7 @@ wpFetch("/wp-json/wp/v2/posts?per_page=5")
   });
   </script></div>
 
-  <div class="w-web" data-title="2. Формат даты" data-height="220" data-desc="function sana(iso) yozing: «2026-11-24T09:00:00» → «24.11.2026». Har bir li: «24.11.2026 — Sarlavha». Barcha postlar (sukut bo‘yicha) chiqsin.">
+  <div class="w-web" data-title="2. Формат даты" data-height="220" data-desc="Напишите function sana(iso): «2026-11-24T09:00:00» → «24.11.2026». Каждый li: «24.11.2026 — Sarlavha». Должны выводиться все посты (по умолчанию).">
   <script type="text/plain" class="html">
 <ul id="lenta"></ul>
   </script>
@@ -1443,7 +1443,7 @@ wpFetch("/wp-json/wp/v2/yangiliklar")
   <div class="boss">
     <h3>Boss level: виджет «Новости университета»</h3>
     <p>Сделайте полноценный виджет для портала абитуриентов. Требования: 4 поста (<code>_embed</code>) и категории загружаются параллельно; в каждом <code>article.karta</code> — изображение (или <code>.rasmsiz</code>), <code>span.kategoriya</code> (название), <code>time</code> (в формате «24.11.2026»), заголовок <code>h3</code>, короткий текст <code>p</code> без HTML-тегов и ссылка <code>a.batafsil</code> (<code>link</code>). Внизу <code>button#yana</code> — добавляет следующую страницу и скрывается на последней. <span class="xp">+60 XP</span></p>
-    <p><b>Maslahat:</b> qisqa matndan teglarni olib tashlash uchun vaqtinchalik element: <code>const t = document.createElement("div"); t.innerHTML = html; t.textContent</code>. Sahifa raqamini o‘zgaruvchida saqlang.</p>
+    <p><b>Совет:</b> чтобы убрать теги из короткого текста, используйте временный элемент: <code>const t = document.createElement("div"); t.innerHTML = html; t.textContent</code>. Номер страницы храните в переменной.</p>
     <div class="w-web" data-title="Виджет «Новости университета»" data-height="420">
     <script type="text/plain" class="html">
 <h2>Universitet yangiliklari</h2>
@@ -1633,8 +1633,8 @@ yukla();
   <div class="notes-box"></div>
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Сбросить результаты</button></div>
 </section>
-<nav class="pager"><a class="prev" href="14_SEO_sozlash_Yoast_SEO_yordamida_meta_teglar_sayt_xaritasi_rob.html"><small>← Предыдущий урок</small><b>Лабораторная работа 14. Настройка SEO: мета-теги, карта сайта, robots.txt с помощью Yoast SEO</b></a><a class="next" href="16_Uchinchi_tomon_xizmatini_integratsiya_qilish.html"><small>Следующий урок →</small><b>Лабораторная работа 16. Интеграция стороннего сервиса (например, email- или SMS-уведомление)</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · по программе дисциплины «Системы CMS» (CMST2606) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">:ik-uy: Главная · eduhakimov.github.io</a></footer>
+<nav class="pager"><a class="prev" href="14_SEO_sozlash_Yoast_SEO_yordamida_meta_teglar_sayt_xaritasi_rob.html"><small>← Предыдущее занятие</small><b>Лабораторная работа 14. Настройка SEO: мета-теги, карта сайта, robots.txt с помощью Yoast SEO</b></a><a class="next" href="16_Uchinchi_tomon_xizmatini_integratsiya_qilish.html"><small>Следующее занятие →</small><b>Лабораторная работа 16. Интеграция сторонней службы (например, email-уведомления или SMS)</b></a></nav>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · По программе курса «Системы CMS» (CMST2606) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">:ik-uy: Главная · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Наверх">↑</button>

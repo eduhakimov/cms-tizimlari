@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lecture 12. Performance Optimization — CMS Systems</title>
+<title>Lecture 12. Performance optimization — CMS Systems</title>
 <meta name="description" content="An online store advertised on a sale day — visitors poured in, but the site opens in 8 seconds and shoppers abandon their carts. Is the server weak? Often it is not: the site “bakes” the same page from scratch for every visitor, sends 3 MB images uncompressed, and answers a customer in Tashkent from Frankfurt. In this lesson">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
 <link rel="canonical" href="https://eduhakimov.github.io/cms-tizimlari/en/1_Maruza_darslari/12_Unumdorlikni_optimallashtirish.html">
@@ -612,7 +612,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/cms-tizimlari/1_Maruza_darslari/12_Unumdorlikni_optimallashtirish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/cms-tizimlari/en/1_Maruza_darslari/12_Unumdorlikni_optimallashtirish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/cms-tizimlari/ru/1_Maruza_darslari/12_Unumdorlikni_optimallashtirish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/cms-tizimlari/zh/1_Maruza_darslari/12_Unumdorlikni_optimallashtirish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/cms-tizimlari/1_Maruza_darslari/12_Unumdorlikni_optimallashtirish.html">
 </head>
 <body data-prog="cms">
-<script type="application/json" id="lesson-meta">{"id": "M12", "kind": "maruza", "num": 12, "prog": "cms", "title": "Unumdorlikni optimallashtirish", "lead": "An online store advertised on a sale day — visitors poured in, but the site opens in 8 seconds and shoppers abandon their carts. Is the server weak? Often it is not: the site “bakes” the same page from scratch for every visitor, sends 3 MB images uncompressed, and answers a customer in Tashkent from Frankfurt. In this lesson you will learn, by measuring in simulators, the three pillars of speeding up a WordPress site — <b>caching</b>, <b>lightening the load</b> and <b>CDN</b>.", "duration": "2 academic hours (80 minutes)", "goals": ["You can explain how a WordPress page is “assembled” (PHP + MySQL + theme) and what TTFB depends on", "You can tell page cache, object cache (Redis/Memcached, transients) and browser cache apart, and determine which one is needed when", "You can apply image optimization (WebP/AVIF, size, srcset, lazy loading), CSS/JS minify, compression (gzip/Brotli) and defer", "You can read the Core Web Vitals metrics (LCP, INP, CLS) and calculate page weight", "You can explain how a CDN works (origin, edge/PoP, HIT/MISS) and choose ways to connect it to a WordPress site", "You can calculate cache hit ratio and latency in Python and justify the optimization result with numbers"], "plan": ["Caching strategies (page cache, object cache, browser cache)", "Optimizing load time (image optimization, minify)", "CDN integratsiyasi"], "file": "12_Unumdorlikni_optimallashtirish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M12", "kind": "maruza", "num": 12, "prog": "cms", "title": "Performance optimization", "lead": "An online store advertised on a sale day — visitors poured in, but the site opens in 8 seconds and shoppers abandon their carts. Is the server weak? Often it is not: the site “bakes” the same page from scratch for every visitor, sends 3 MB images uncompressed, and answers a customer in Tashkent from Frankfurt. In this lesson you will learn, by measuring in simulators, the three pillars of speeding up a WordPress site — <b>caching</b>, <b>lightening the load</b> and <b>CDN</b>.", "duration": "2 academic hours (80 minutes)", "goals": ["You can explain how a WordPress page is “assembled” (PHP + MySQL + theme) and what TTFB depends on", "You can tell page cache, object cache (Redis/Memcached, transients) and browser cache apart, and determine which one is needed when", "You can apply image optimization (WebP/AVIF, size, srcset, lazy loading), CSS/JS minify, compression (gzip/Brotli) and defer", "You can read the Core Web Vitals metrics (LCP, INP, CLS) and calculate page weight", "You can explain how a CDN works (origin, edge/PoP, HIT/MISS) and choose ways to connect it to a WordPress site", "You can calculate cache hit ratio and latency in Python and justify the optimization result with numbers"], "plan": ["Caching strategies (page cache, object cache, browser cache)", "Optimizing load time (image optimization, minify)", "CDN integratsiyasi"], "file": "12_Unumdorlikni_optimallashtirish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▦</span><span>CMS Systems</span></a>
@@ -632,14 +632,14 @@ code{color:var(--accent)}
 </aside>
 <main>
 <header class="hero">
-  <span class="kicker">Lecture · Content Management Systems</span>
-  <h1>Unumdorlikni optimallashtirish</h1>
+  <span class="kicker">Lecture · Content management systems</span>
+  <h1>Performance optimization</h1>
   <p class="lead">An online store advertised on a sale day — visitors poured in, but the site opens in 8 seconds and shoppers abandon their carts. Is the server weak? Often it is not: the site “bakes” the same page from scratch for every visitor, sends 3 MB images uncompressed, and answers a customer in Tashkent from Frankfurt. In this lesson you will learn, by measuring in simulators, the three pillars of speeding up a WordPress site — <b>caching</b>, <b>lightening the load</b> and <b>CDN</b>.</p>
   <div class="meta">
     <span class="chip">:ik-kitob: <b>Lecture 12</b></span>
     <span class="chip">⏱ <b>2 academic hours (80 minutes)</b></span>
-    <span class="chip">:ik-pazl: <b>Site builder</b> · simulators</span>
-    <span class="chip">⚡ A fast site is a selling site</span>
+    <span class="chip">:ik-pazl: <b>Website builder</b> · simulators</span>
+    <span class="chip">⚡ A fast site is a site that sells</span>
   </div>
   <div class="num">12</div>
 </header>
@@ -675,7 +675,7 @@ code{color:var(--accent)}
       <g font-family="Inter, sans-serif" font-size="13">
         <rect x="10" y="80" width="100" height="64" rx="12" fill="#EEF2FF" stroke="#3858E9" stroke-width="2"/><text x="60" y="108" text-anchor="middle" font-weight="700" fill="#141A2E">Browser</text><text x="60" y="127" text-anchor="middle" fill="#424A66" font-size="11">browser cache</text>
         <rect x="150" y="80" width="110" height="64" rx="12" fill="#FFF7ED" stroke="#EA580C" stroke-width="2"/><text x="205" y="104" text-anchor="middle" font-weight="700" fill="#141A2E">CDN / Nginx</text><text x="205" y="123" text-anchor="middle" fill="#424A66" font-size="11">page cache</text><text x="205" y="138" text-anchor="middle" fill="#424A66" font-size="11">(ready HTML)</text>
-        <rect x="300" y="80" width="120" height="64" rx="12" fill="#F1F5F9" stroke="#64748B" stroke-width="2"/><text x="360" y="104" text-anchor="middle" font-weight="700" fill="#141A2E">PHP + WordPress</text><text x="360" y="123" text-anchor="middle" fill="#424A66" font-size="11">core, plugins,</text><text x="360" y="138" text-anchor="middle" fill="#424A66" font-size="11">mavzu</text>
+        <rect x="300" y="80" width="120" height="64" rx="12" fill="#F1F5F9" stroke="#64748B" stroke-width="2"/><text x="360" y="104" text-anchor="middle" font-weight="700" fill="#141A2E">PHP + WordPress</text><text x="360" y="123" text-anchor="middle" fill="#424A66" font-size="11">core, plugins,</text><text x="360" y="138" text-anchor="middle" fill="#424A66" font-size="11">theme</text>
         <rect x="460" y="80" width="110" height="64" rx="12" fill="#ECFDF5" stroke="#059669" stroke-width="2"/><text x="515" y="104" text-anchor="middle" font-weight="700" fill="#141A2E">Redis</text><text x="515" y="123" text-anchor="middle" fill="#424A66" font-size="11">object cache</text>
         <rect x="610" y="80" width="100" height="64" rx="12" fill="#FEF2F2" stroke="#DC2626" stroke-width="2"/><text x="660" y="108" text-anchor="middle" font-weight="700" fill="#141A2E">MySQL</text><text x="660" y="127" text-anchor="middle" fill="#424A66" font-size="11">wp_posts…</text>
         <line x1="110" y1="100" x2="148" y2="100" stroke="#3858E9" stroke-width="2" marker-end="url(#m12ar)"/>
@@ -804,7 +804,7 @@ code{color:var(--accent)}
   <div class="callout tip"><span class="ct">Observation</span><p>When the page cache is on, the <b>first</b> request is still a MISS: someone has to “warm up” the cache. That is why cache plugins have a <b>preload</b> (pre-warming) feature — it opens all the pages in the sitemap once by itself.</p></div>
 
   <h3>Page cache: bake the page once, serve it many times</h3>
-  <p>Page cache yoqilganda WordPress <code>wp-config.php</code> faylida <code>define( 'WP_CACHE', true );</code> qatori paydo bo‘ladi va <code>wp-content/advanced-cache.php</code> «drop-in» fayli yaratiladi. WordPress yuklanishining eng boshida bu fayl tekshiradi: shu URL uchun tayyor HTML bormi? Bo‘lsa — darhol qaytaradi, plaginlar, mavzu va SQL’gacha yetib bormaydi.</p>
+  <p>When page cache is enabled, the line <code>define( 'WP_CACHE', true );</code> appears in WordPress’s <code>wp-config.php</code> file and the <code>wp-content/advanced-cache.php</code> “drop-in” file is created. At the very start of loading WordPress, this file checks: is there ready HTML for this URL? If there is, it returns it at once, never reaching plugins, the theme or SQL.</p>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0;color:var(--ok)">✓ Can be cached</h4><ul><li>The home page, articles, category archives</li><li>Product cards (if the price changes — purge)</li><li>Pages such as “About us” and “Contact”</li></ul></div>
     <div class="card"><h4 style="margin-top:0;color:var(--bad)">✗ Must not be cached</h4><ul><li>Pages of logged-in users, <code>/wp-admin/</code></li><li>The cart (<code>/cart/</code>), checkout (<code>/checkout/</code>), “My account”</li><li>POST requests (form submissions), pages with personal data</li></ul></div>
@@ -813,7 +813,7 @@ code{color:var(--accent)}
 
   <h3>Object cache and transients: saving SQL</h3>
   <p>WordPress has a <code>WP_Object_Cache</code> class. By default it lives <b>only for the duration of one request</b> (not persistent): once the page is ready, the memory is cleared. If the <code>object-cache.php</code> drop-in is installed with Redis or Memcached, the cache is kept between requests. The handiest tool for a developer is the <b>Transients API</b>: “remember this result for 1 hour”.</p>
-  <pre class="code"><span class="code-cap">functions.php — eng ko‘p o‘qilgan 5 ta maqola, 1 soatlik kesh bilan</span><span class="tk">function</span> <span class="tb">uzs_top_maqolalar</span>() {
+  <pre class="code"><span class="code-cap">functions.php — top 5 most read articles, with a 1-hour cache</span><span class="tk">function</span> <span class="tb">uzs_top_maqolalar</span>() {
     $top = <span class="tb">get_transient</span>( <span class="ts">'uzs_top5'</span> );          <span class="tc">// 1) keshdan so‘raymiz</span>
     <span class="tk">if</span> ( <span class="tk">false</span> === $top ) {                          <span class="tc">// 2) MISS — hisoblaymiz</span>
         $q = <span class="tk">new</span> <span class="tb">WP_Query</span>( <span class="tk">array</span>(
@@ -849,7 +849,7 @@ code{color:var(--accent)}
   <p>The question arises: “What if the file changes?” WordPress solves this with a <b>version parameter</b>: <code>wp_enqueue_style( 'uzs', get_stylesheet_uri(), array(), '1.4.2' )</code> → <code>style.css?ver=1.4.2</code>. When the version changes, the URL changes and the browser downloads the new file (cache busting).</p>
 
   <div class="table-wrap"><div class="cap">Table 12.2. Important HTTP cache headers</div>
-  <table><thead><tr><th>Header</th><th>Example</th><th>Meaning</th></tr></thead><tbody>
+  <table><thead><tr><th>Title</th><th>Example</th><th>Meaning</th></tr></thead><tbody>
     <tr><td><code>Cache-Control</code></td><td><code>public, max-age=31536000</code></td><td>It can be stored for 1 year (in seconds); intermediate caches (CDN) can store it too</td></tr>
     <tr><td><code>Cache-Control</code></td><td><code>no-store</code></td><td>Do not store at all (payment, account pages)</td></tr>
     <tr><td><code>ETag</code></td><td><code>"5f1a-62b"</code></td><td>A file “fingerprint”; if the browser asks again and the file has not changed, the server returns <b>304 Not Modified</b></td></tr>
@@ -905,7 +905,7 @@ else:
 
   <h3>Core Web Vitals — what does Google measure?</h3>
   <div class="table-wrap"><div class="cap">Table 12.3. Core Web Vitals and their “good” thresholds</div>
-  <table><thead><tr><th>Metric</th><th>What it measures</th><th>Good</th><th>Poor</th><th>Common cause</th></tr></thead><tbody>
+  <table><thead><tr><th>Indicator</th><th>What it measures</th><th>Good</th><th>Poor</th><th>Common cause</th></tr></thead><tbody>
     <tr><td><b>LCP</b> (Largest Contentful Paint)</td><td>The time when the largest element on screen (a banner, a heading) appears</td><td>≤ 2.5 s</td><td>&gt; 4 s</td><td>A heavy hero image, slow TTFB, CSS/JS that blocks rendering</td></tr>
     <tr><td><b>INP</b> (Interaction to Next Paint)</td><td>How fast the page responds after a click/tap</td><td>≤ 200 ms</td><td>&gt; 500 ms</td><td>Heavy JavaScript, many plugin scripts</td></tr>
     <tr><td><b>CLS</b> (Cumulative Layout Shift)</td><td>How much the content “jumps” while loading</td><td>≤ 0,1</td><td>&gt; 0,25</td><td>Images with no size given, late-appearing ads</td></tr>
@@ -914,7 +914,7 @@ else:
 
   <h3>What does WordPress do with images?</h3>
   <p>If you upload one image to the Media Library, WordPress creates several copies of it: <code>thumbnail</code> (150×150), <code>medium</code> (300), <code>medium_large</code> (768), <code>large</code> (1024) and two more sizes for large screens. When the theme calls <code>the_post_thumbnail()</code>, WordPress automatically adds <code>srcset</code> and <code>sizes</code> to the <code>&lt;img&gt;</code> tag — a phone gets the small copy, a monitor the large one. Since version 5.5, <code>loading="lazy"</code> is also added to images automatically; WebP upload has been supported since 5.8 and AVIF since 6.5.</p>
-  <pre class="code"><span class="code-cap">An image output by WordPress (simplified)</span>&lt;img src=<span class="ts">"/uploads/2026/11/iphone-1024x683.webp"</span>
+  <pre class="code"><span class="code-cap">Image output by WordPress (simplified)</span>&lt;img src=<span class="ts">"/uploads/2026/11/iphone-1024x683.webp"</span>
      srcset=<span class="ts">"/uploads/2026/11/iphone-300x200.webp 300w,
              /uploads/2026/11/iphone-768x512.webp 768w,
              /uploads/2026/11/iphone-1024x683.webp 1024w"</span>
@@ -1197,7 +1197,7 @@ print(css.strip())
     <div><span class="e">:ik-hujjat:</span><b>News portal</b>On sites like Kun.uz, thousands of people read one article — without page cache, SQL would run for each of them.</div>
     <div><span class="e">:ik-telefon:</span><b>Mobile user</b>3G in the metro — every megabyte turns into seconds. WebP and lazy loading help exactly them.</div>
   </div>
-  <div class="w-tf" data-title="Right or wrong?"><script type="application/json">
+  <div class="w-tf" data-title="True or false?"><script type="application/json">
   [{"s":"A CDN is needed only for videos.","a":false,"e":"A CDN delivers images, CSS, JS, fonts and even HTML pages."},
    {"s":"The <code>defer</code> attribute reduces the size of the JS file.","a":false,"e":"Hajm o‘zgarmaydi; fayl parallel yuklanadi va HTML tahlilidan keyin bajariladi — sahifa tezroq chiziladi."},
    {"s":"Page cache sharply reduces TTFB.","a":true,"e":"The PHP and SQL stages are bypassed, and the ready HTML is served at once."},
@@ -1206,7 +1206,7 @@ print(css.strip())
   </script></div>
 </section>
 
-<section class="sec" data-toc="Final test" data-sub="Review">
+<section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 12"><script type="application/json">
   [{"q":"Which cache type stores a ready HTML page?","o":["Page cache","Object cache","Browser cache","Opcode cache"],"a":0,"e":"Page cache stores the whole page and bypasses PHP and SQL."},
@@ -1282,8 +1282,8 @@ print(css.strip())
   <div class="notes-box"></div>
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Clear results</button></div>
 </section>
-<nav class="pager"><a class="prev" href="11_CMS_xavfsizlik_asoslari.html"><small>← Previous lesson</small><b>Lecture 11. CMS security basics</b></a><a class="next" href="13_Qidiruv_tizimlari_uchun_optimallashtirish_SEO.html"><small>Next lesson →</small><b>Lecture 13. Search engine optimization (SEO)</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · based on the “CMS Systems” course syllabus (CMST2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
+<nav class="pager"><a class="prev" href="11_CMS_xavfsizlik_asoslari.html"><small>← Previous lesson</small><b>Lecture 11. CMS security fundamentals</b></a><a class="next" href="13_Qidiruv_tizimlari_uchun_optimallashtirish_SEO.html"><small>Next lesson →</small><b>Lecture 13. Search engine optimization (SEO)</b></a></nav>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the “CMS Systems” course syllabus (CMST2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Back to top">↑</button>

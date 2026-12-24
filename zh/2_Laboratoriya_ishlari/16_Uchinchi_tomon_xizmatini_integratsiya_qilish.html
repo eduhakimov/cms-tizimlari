@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>实验室16：整合第三方服务 （如电子邮件通知或短信）</title>
-<meta name="description" content="您订购了产品，在3秒内收到了短信. 您注册了产品. 在邮箱里有个漂亮的欢迎信. 这不是什么&quot;秘密&quot;：网站会抓住事件并向第三方服务 （SMS通道，SMTP，Telegram） 的API发送请求.">
+<title>实验课 16. 集成第三方服务（例如电子邮件通知或短信） — CMS 系统</title>
+<meta name="description" content="下了订单——3 秒后手机收到短信。注册账号——邮箱里出现一封漂亮的欢迎信。这不是“魔法”：网站捕捉到事件后，向第三方服务（短信网关、SMTP、Telegram）的 API 发送请求。">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
 <link rel="canonical" href="https://eduhakimov.github.io/cms-tizimlari/zh/2_Laboratoriya_ishlari/16_Uchinchi_tomon_xizmatini_integratsiya_qilish.html">
 <meta name="theme-color" content="#FBF9F4">
@@ -612,11 +612,11 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/cms-tizimlari/2_Laboratoriya_ishlari/16_Uchinchi_tomon_xizmatini_integratsiya_qilish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/cms-tizimlari/en/2_Laboratoriya_ishlari/16_Uchinchi_tomon_xizmatini_integratsiya_qilish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/cms-tizimlari/ru/2_Laboratoriya_ishlari/16_Uchinchi_tomon_xizmatini_integratsiya_qilish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/cms-tizimlari/zh/2_Laboratoriya_ishlari/16_Uchinchi_tomon_xizmatini_integratsiya_qilish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/cms-tizimlari/2_Laboratoriya_ishlari/16_Uchinchi_tomon_xizmatini_integratsiya_qilish.html">
 </head>
 <body data-prog="cms">
-<script type="application/json" id="lesson-meta">{"id": "A16", "kind": "laboratoriya", "num": 16, "prog": "cms", "title": "集成第三方服务 （如电子邮件通知或短信）", "lead": "你订购了，三秒钟后你收到了短信. 登录了，邮箱上有个好看的欢迎信. 这不是什么魔术： <b>第三方服务</b> 在这个实验室工作中，你将学习如何把电子邮件和短信通知连接到WordPress：挂，wp_mail和SMTP，SMS API请求，错误 （401，422，429），重试和避免重复） 首先在模拟器上，然后在您的计算机上.", "duration": "2 个学时（80 分钟）", "goals": ["您可以根据WordPress事件 （user_register，WooCommerce订单状态，联系表格） 来设置通知模式", "wp_mail() va SMTP plagini yordamida email xabarnomalarini sozlab, LocalWP’ning pochta tutqichida tekshira olasiz", "SMS shlyuz API’siga wp_remote_post() orqali avtorizatsiyali so‘rov yuboruvchi kichik plagin yoza olasiz", "编写标准化电话号码，填写模板和转换短信到GSM-7的程序", "您可以识别401，422，429和5xx的回复，并使用反和排队策略.", "能够遵守安全存储重复消息 （idempotent） 和密钥的规则"], "plan": ["集成第三方服务 （如电子邮件通知或短信）"], "file": "16_Uchinchi_tomon_xizmatini_integratsiya_qilish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A16", "kind": "laboratoriya", "num": 16, "prog": "cms", "title": "集成第三方服务（例如电子邮件通知或短信）", "lead": "下了订单——3 秒后手机收到短信。注册账号——邮箱里出现一封漂亮的欢迎信。这不是“魔法”：网站捕捉到事件后，向<b>第三方服务</b>（短信网关、SMTP、Telegram）的 API 发送请求。在本实验课中，你将学习把电子邮件和短信通知接入 WordPress：钩子、wp_mail 与 SMTP、短信 API 请求、错误（401、422、429）、重试和防止重复发送——先在模拟器中，再在自己的电脑上。", "duration": "2 个学时（80 分钟）", "goals": ["您可以根据WordPress事件 （user_register，WooCommerce订单状态，联系表格） 来设置通知模式", "能够用 wp_mail() 和 SMTP 插件配置电子邮件通知，并在 LocalWP 的邮件捕获工具中测试", "能够编写一个小插件，通过 wp_remote_post() 向短信网关 API 发送带授权的请求", "编写标准化电话号码，填写模板和转换短信到GSM-7的程序", "您可以识别401，422，429和5xx的回复，并使用反和排队策略.", "能够遵守安全存储重复消息 （idempotent） 和密钥的规则"], "plan": ["集成第三方服务（例如电子邮件通知或短信）"], "file": "16_Uchinchi_tomon_xizmatini_integratsiya_qilish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▦</span><span>CMS 系统</span></a>
-  <span class="crumb">/ 实验室工作 / 16</span>
+  <span class="crumb">/ 实验课 / 实验课 16</span>
   <div class="actions">
     <a class="icon-btn" href="../index.html" aria-label="首页" title="首页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
     <button class="icon-btn" id="themeBtn" type="button" aria-label="切换颜色主题" title="深色 / 浅色模式"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
@@ -632,26 +632,26 @@ code{color:var(--accent)}
 </aside>
 <main>
 <header class="hero">
-  <span class="kicker">实验室工作 · 内容管理系统</span>
-  <h1>集成第三方服务 （如电子邮件通知或短信）</h1>
-  <p class="lead">你订购了，三秒钟后你收到了短信. 登录了，邮箱上有个好看的欢迎信. 这不是什么魔术： <b>第三方服务</b> 在这个实验室工作中，你将学习如何把电子邮件和短信通知连接到WordPress：挂，wp_mail和SMTP，SMS API请求，错误 （401，422，429），重试和避免重复） 首先在模拟器上，然后在您的计算机上.</p>
+  <span class="kicker">实验课 · 内容管理系统</span>
+  <h1>集成第三方服务（例如电子邮件通知或短信）</h1>
+  <p class="lead">下了订单——3 秒后手机收到短信。注册账号——邮箱里出现一封漂亮的欢迎信。这不是“魔法”：网站捕捉到事件后，向<b>第三方服务</b>（短信网关、SMTP、Telegram）的 API 发送请求。在本实验课中，你将学习把电子邮件和短信通知接入 WordPress：钩子、wp_mail 与 SMTP、短信 API 请求、错误（401、422、429）、重试和防止重复发送——先在模拟器中，再在自己的电脑上。</p>
   <div class="meta">
-    <span class="chip">：双册： <b>实验室工作16</b></span>
-    <span class="chip">⏱ <b>2个学术小时 （80分钟）</b></span>
-    <span class="chip">：二元期权： <b>网站构建器</b> · 模拟器</span>
-    <span class="chip">自动报道</span>
+    <span class="chip">:ik-kitob: <b>实验课 16</b></span>
+    <span class="chip">⏱ <b>2 学时（80 分钟）</b></span>
+    <span class="chip">:ik-pazl: <b>网站搭建器</b> · 模拟器</span>
+    <span class="chip">⚡ 网站会主动报信</span>
   </div>
   <div class="num">16</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>您可以根据WordPress事件 （user_register，WooCommerce订单状态，联系表格） 来设置通知模式</li><li>wp_mail() va SMTP plagini yordamida email xabarnomalarini sozlab, LocalWP’ning pochta tutqichida tekshira olasiz</li><li>SMS shlyuz API’siga wp_remote_post() orqali avtorizatsiyali so‘rov yuboruvchi kichik plagin yoza olasiz</li><li>编写标准化电话号码，填写模板和转换短信到GSM-7的程序</li><li>您可以识别401，422，429和5xx的回复，并使用反和排队策略.</li><li>能够遵守安全存储重复消息 （idempotent） 和密钥的规则</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>集成第三方服务 （如电子邮件通知或短信）</li></ol></div></div><div class="pyto"><p>整合的黄金规则是： <b>每个外部请求都可能失败</b>互联网断开，代币过时了，服务提供商说速度慢.一个好的插件会等待：检查，记录，然后再试一次.</p></div></section>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>您可以根据WordPress事件 （user_register，WooCommerce订单状态，联系表格） 来设置通知模式</li><li>能够用 wp_mail() 和 SMTP 插件配置电子邮件通知，并在 LocalWP 的邮件捕获工具中测试</li><li>能够编写一个小插件，通过 wp_remote_post() 向短信网关 API 发送带授权的请求</li><li>编写标准化电话号码，填写模板和转换短信到GSM-7的程序</li><li>您可以识别401，422，429和5xx的回复，并使用反和排队策略.</li><li>能够遵守安全存储重复消息 （idempotent） 和密钥的规则</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>集成第三方服务（例如电子邮件通知或短信）</li></ol></div></div><div class="pyto"><p>整合的黄金规则是： <b>每个外部请求都可能失败</b>互联网断开，代币过时了，服务提供商说速度慢.一个好的插件会等待：检查，记录，然后再试一次.</p></div></section>
 <div class="hook"><b class="q">为什么一个客户会收到7条短信？</b><p>启动发送短信的程序 <code>woocommerce_thankyou</code> 每次你打开一个"谢谢"页面，它就会打开. 客户页面更新7次 - - 7条短信，7倍的费用和1个愤怒的顾客. 这种整合不仅仅是发送请求： <b>选择一个正确的事件</b>我们今天要学习的内容包括： 如何避免重复，以及如何管理错误.</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8 个术语"><script type="application/json">
+  <div class="w-flip" data-title="8个术语"><script type="application/json">
   [
    {"t":"一个SMS门户","d":"这是一个服务，可以将网站的请求传送给移动运营商. 乌兹别克斯坦有 Eskiz 和 Play Mobile 等提供者. 该站点会访问他们的 HTTP API."},
-   {"t":"Bearer token","d":"使用 API 授权的临时密钥： <code>授权： Bearer &lt;这是一个代币&gt;</code>. 401到期后，必须更新代币."},
+   {"t":"Bearer token","d":"使用 API 授权的临时密钥： <code>Authorization: Bearer &lt;token&gt;</code>. 401到期后，必须更新代币."},
    {"t":"wp_mail()","d":"WordPress’ning email yuborish funksiyasi: <code>wp_mail( $kimga, $mavzu, $matn, $sarlavhalar )</code>. Ichida PHPMailer ishlaydi."},
    {"t":"SMTP","d":"邮件发送协议.网站通过真实邮件服务器 （Gmail，Yandex，企业） 使用 SMTP 来发送电子邮件以避免垃圾邮件."},
    {"t":"Action hook","d":"WordPress hodisasi nuqtasi: <code>do_action('user_register', $user_id)</code>. Siz unga <code>add_action</code> bilan o‘z funksiyangizni ulaysiz."},
@@ -662,7 +662,7 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="关于实验课" data-sub="入口">
+<section class="sec" data-toc="关于实验课" data-sub="导论">
   <h2>关于实验课</h2>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: 实验目的</h4><p>与第三方服务 （电子邮件/SMTP，短信道，Telegram bot） 集成WordPress网站：培养事件选择，消息模板准备，授权发送API请求，处理响应和错误，通过日志监控结果的能力.</p></div>
@@ -672,7 +672,7 @@ code{color:var(--accent)}
   <ol class="num-list">
     <li>阅读理论说明书，并在"通报中心"模拟器中执行6个任务.</li>
     <li>模范任务 1： 在 LocalWP 中设置邮件通讯，然后在 Mailpit 中进行验证.</li>
-    <li>模范任务2： <code>标签： 公告</code> 输入插件 （SMS + email），键 <code>在 wp-config.php</code> 现在，把它放到</li>
+    <li>模范任务2： <code>adu-xabarnoma</code> 输入插件 （SMS + email），键 <code>wp-config.php</code> 现在，把它放到</li>
     <li>在测试工作中预测结果;完成6个独立的任务，然后点击"检查".</li>
     <li>解开主管级的通知调度器，并生成报告.</li>
   </ol>
@@ -681,7 +681,7 @@ code{color:var(--accent)}
     <li data-pts="1">标题：科目，实验室工作号码和主题，个人资料，组</li>
     <li data-pts="2">集成图：事件 → 勾接 → 模板 → API 请求 → 回复 → 日志 （每个频道）</li>
     <li data-pts="2">联系人表单和登录邮件的屏幕截图; WP Mail SMTP设置 （隐藏密码）</li>
-    <li data-pts="3">插件代码 （<code>时间表. php</code>） 和第 <code>error_log</code> / log表中的记录;独立任务结果</li>
+    <li data-pts="3">插件代码 （<code>adu-xabarnoma.php</code>） 和第 <code>error_log</code> / log表中的记录;独立任务结果</li>
     <li data-pts="2">管理层解决方案和错误处理策略 （表401，422，429 ，5xx）</li>
   </ul>
 </section>
@@ -709,9 +709,9 @@ code{color:var(--accent)}
   </figure>
   <div class="table-wrap"><div class="cap">图表16.1，该连接到哪个事件？</div>
   <table><thead><tr><th>状态</th><th>连接方式</th><th>备注</th></tr></thead><tbody>
-    <tr><td>新用户已注册</td><td><code>user_register</code></td><td>参数： <code>$ user_id （用户名）</code></td></tr>
+    <tr><td>新用户已注册</td><td><code>user_register</code></td><td>参数： <code>$user_id</code></td></tr>
     <tr><td>文章首次发布</td><td><code>transition_post_status</code></td><td><code>$new === 'publish' &amp;&amp; $old !== 'publish'</code></td></tr>
-    <tr><td>订单已付款 / 正在处理中</td><td><code>woocommerce_order_status_processing</code></td><td>参数： <code>$order_id， $order 在一个文件中</code></td></tr>
+    <tr><td>订单已付款 / 正在处理中</td><td><code>woocommerce_order_status_processing</code></td><td>参数： <code>$order_id, $order</code></td></tr>
     <tr><td>已交付订单</td><td><code>woocommerce_order_status_completed</code></td><td>您的订单已交付短信</td></tr>
     <tr><td>已发送联系表格7邮件</td><td><code>wpcf7_mail_sent</code></td><td>参数： 表格对象</td></tr>
     <tr><td><b>错误的选择：</b> 感谢页面</td><td><code>woocommerce_thankyou</code></td><td>每次浏览页面都会运行 → 复制消息！</td></tr>
@@ -743,7 +743,7 @@ code{color:var(--accent)}
       #a16-hub .a16-ms li{padding:6px 10px;border-radius:10px;background:var(--surface-2);font-size:.85rem;border:1px solid transparent}
       #a16-hub .a16-ms li.ok{border-color:var(--ok);background:rgba(16,185,129,.1)}
     </style>
-    <h4 style="margin-top:0">： 声： 通知中心 呼叫-通告插件</h4>
+    <h4 style="margin-top:0">:ik-qongiroq: 通知中心 — adu-xabarnoma 插件</h4>
     <div class="a16-g">
       <div>
         <label>事件 （）</label>
@@ -763,7 +763,7 @@ code{color:var(--accent)}
         <span class="a16-ch"><input type="checkbox" class="a16-qu" id="a16-qu"><label for="a16-qu" style="display:inline;margin:0;color:var(--text)">排队 + 重试 （动作调度器）</label></span>
       </div>
     </div>
-    <div style="margin-top:10px"><button class="btn sm primary a16-go" type="button">： 运行：启动事件</button></div>
+    <div style="margin-top:10px"><button class="btn sm primary a16-go" type="button">:ik-ijro: 触发事件</button></div>
     <div class="a16-log">日志为空。</div>
     <ol class="a16-ms">
       <li data-m="1">1. 在注册时发送电子邮件</li>
@@ -826,23 +826,23 @@ code{color:var(--accent)}
 </section>
 
 <section class="sec" data-toc="电子邮件和短信集成" data-sub="主题 16.1">
-  <h2>集成第三方服务 （如电子邮件通知或短信）</h2>
+  <h2>集成第三方服务（例如电子邮件通知或短信）</h2>
   <p class="lead-p">现在，它在您的计算机上.我们首先启动电子邮件 （LocalWP可以在不将其发送到实际网络时捕获电子邮件 - - 这非常适合测试），然后编写一个小短信插件.</p>
 
   <h3>范例任务 1. 电子邮件：联系表格和 SMTP</h3>
   <ol class="steps">
     <li><div class="st-title">打开邮件持有器</div><p>当地WP → 您的网站 → Tools标签 → <b>邮件包</b> （在旧版本的MailHog中） → Open Mailpit. 所有网站发送的邮件都会在这里显示，而不是到正确的地址.</p></li>
     <li><div class="st-title">联系方式</div><p><b>插件 → 新增</b> → Contact Form 7 → 安装和激活. 转到"联系我们"页面 <code>[contact-form-7 id="…" title="Aloqa"]</code> 输入简码. 填写表格，然后在Mailpit中找到邮件.</p></li>
-    <li><div class="st-title">邮箱标签</div><p>通过编辑表格，在收件人 （<code>这里是decanat@adu.test</code>），主题 （<code>[your-subject]</code>） 和自定义文本. Mail （2）  自动回复用户自己.</p></li>
-    <li><div class="st-title">SMTP （在本站主机上）</div><p>WP邮件 SMTP插件：地址，邮箱 （Other SMTP / Gmail / SendGrid），主机，端口 （587  TLS），登录. 不在插件设置中使用密码 <code>在 wp-config.php</code> 在此处使用恒定存储选项. 试用Email Test</p></li>
+    <li><div class="st-title">邮箱标签</div><p>通过编辑表格，在收件人 （<code>dekanat@adu.test</code>），主题 （<code>[your-subject]</code>） 和自定义文本. Mail （2）  自动回复用户自己.</p></li>
+    <li><div class="st-title">SMTP （在本站主机上）</div><p>WP邮件 SMTP插件：地址，邮箱 （Other SMTP / Gmail / SendGrid），主机，端口 （587  TLS），登录. 不在插件设置中使用密码 <code>wp-config.php</code> 在此处使用恒定存储选项. 试用Email Test</p></li>
     <li><div class="st-title">注册邮件</div><p><b>设置 → 通用</b> → 任何人都可以注册.创建新用户 邮箱会显示WordPress的标准信件和我们下一步插件的欢迎信件</p></li>
   </ol>
 
   <h3>模范任务 2 . 报名-通知插件</h3>
   <ol class="steps">
-    <li><div class="st-title">密钥在 wp-config.php 中</div><p><code>/* That's all, stop editing! */</code> qatoridan <b>oldin</b> qo‘shing: <code>define( 'ADU_SMS_URL', 'https://…' ); define( 'ADU_SMS_LOGIN', '…' ); define( 'ADU_SMS_PAROL', '…' );</code> Haqiqiy qiymatlar provayder kabinetidan olinadi (sinov hisobi bilan boshlang).</p></li>
-    <li><div class="st-title">插件文件</div><p><code>wp-content/plugins/通知文件/通知文件. php</code> 然后创建下面的代码. <b>插件</b> 在页面上，请激活 ADU通知.</p></li>
-    <li><div class="st-title">测试</div><p>在WooCommerce中创建一个试用订单，并将其状态改为"正在运行". 您可以在SMS提供商的柜 （或 <code>wp-content/debug.log 在线记录</code> 检查结果. 如果您再次改变订单状态，请确保没有第二条短信.</p></li>
+    <li><div class="st-title">密钥在 wp-config.php 中</div><p>在 <code>/* That's all, stop editing! */</code> 这一行<b>之前</b>添加：<code>define( 'ADU_SMS_URL', 'https://…' ); define( 'ADU_SMS_LOGIN', '…' ); define( 'ADU_SMS_PAROL', '…' );</code> 实际值从服务商后台获取（先用测试账户）。</p></li>
+    <li><div class="st-title">插件文件</div><p><code>wp-content/plugins/adu-xabarnoma/adu-xabarnoma.php</code> 然后创建下面的代码. <b>插件</b> 在页面上，请激活 ADU通知.</p></li>
+    <li><div class="st-title">测试</div><p>在WooCommerce中创建一个试用订单，并将其状态改为"正在运行". 您可以在SMS提供商的柜 （或 <code>wp-content/debug.log</code> 检查结果. 如果您再次改变订单状态，请确保没有第二条短信.</p></li>
   </ol>
   <pre class="code"><span class="code-cap">wp-content/plugins/adu-xabarnoma/adu-xabarnoma.php</span>&lt;?php
 <span class="tc">/**
@@ -907,12 +907,12 @@ code{color:var(--accent)}
     <span class="tb">wp_mail</span>( $u-&gt;user_email, <span class="ts">'ADU portaliga xush kelibsiz!'</span>,
         <span class="ts">"Salom, "</span> . $u-&gt;display_name . <span class="ts">"!\nShaxsiy kabinet: "</span> . <span class="tb">home_url</span>( <span class="ts">'/kabinet/'</span> ) );
 } );</pre>
-  <div class="callout warn"><span class="ct">注意</span><p>上面的SMS地址，域名 （<code>mobile_phone</code>, <code>没有消息</code>, <code>从 （</code>） 和答案结构 <b>标题：</b>每个提供商的API都是不同的：登录方式，发送者名称 （字母或简号），预先验证消息模板的要求. 在编码之前，请阅读提供商的官方文件并通过测试帐户进行检查.</p></div>
-  <div class="callout tip"><span class="ct">提示</span><p>Xatoliklarni ko‘rish uchun <code>wp-config.php</code> da: <code>define( 'WP_DEBUG', true ); define( 'WP_DEBUG_LOG', true ); define( 'WP_DEBUG_DISPLAY', false );</code>. Loglar <code>wp-content/debug.log</code> ga yoziladi. Ishlab turgan saytda <code>WP_DEBUG_DISPLAY</code> hech qachon <code>true</code> bo‘lmasin.</p></div>
+  <div class="callout warn"><span class="ct">注意</span><p>上面的SMS地址，域名 （<code>mobile_phone</code>, <code>message</code>, <code>from</code>） 和答案结构 <b>标题：</b>每个提供商的API都是不同的：登录方式，发送者名称 （字母或简号），预先验证消息模板的要求. 在编码之前，请阅读提供商的官方文件并通过测试帐户进行检查.</p></div>
+  <div class="callout tip"><span class="ct">提示</span><p>要查看错误，请在 <code>wp-config.php</code> 中设置：<code>define( 'WP_DEBUG', true ); define( 'WP_DEBUG_LOG', true ); define( 'WP_DEBUG_DISPLAY', false );</code>。日志写入 <code>wp-content/debug.log</code>。在正式运行的网站上，<code>WP_DEBUG_DISPLAY</code> 绝不能为 <code>true</code>。</p></div>
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
-  [{"t":"№ va ‘ belgilari","task":"<p>在模拟器中使用标准模板 （<code>№</code> 和第 <code>苏姆</code> 启动一个短信通道.</p>","predict":{"q":"它们有多少个？","o":["1 ta, GSM-7","2 ta, UCS-2","3 ta","SMS yuborilmaydi"],"a":1},"result":"UCS-2, 2 segment","why":"一个Unicode字符将整个信息转换为UCS-2：一个SMS只有70个字符，而这段文字是78个.","more":"<code>№</code> 取代了 <code>没有</code>, <code>没有</code> 取代了 <code>'</code> 1段将是GSM-7 （任务3）."},
+  [{"t":"№ va ‘ belgilari","task":"<p>在模拟器中使用标准模板 （<code>№</code> 和第 <code>so‘m</code> 启动一个短信通道.</p>","predict":{"q":"它们有多少个？","o":["1 ta, GSM-7","2 ta, UCS-2","3 ta","SMS yuborilmaydi"],"a":1},"result":"UCS-2, 2 segment","why":"一个Unicode字符将整个信息转换为UCS-2：一个SMS只有70个字符，而这段文字是78个.","more":"<code>№</code> 取代了 <code>No</code>, <code>‘</code> 取代了 <code>'</code> 1段将是GSM-7 （任务3）."},
    {"t":"Token eskirdi","task":"<p>提供者状态：令牌过期了，在401更新令牌被关闭.</p>","predict":{"q":"Natija?","o":["短信仍然会消失","401, SMS yuborilmaydi","429","网站失效"],"a":1},"result":"HTTP 401 没有收到客户端消息","why":"代币是暂存的，但在提供商端已经过期.如果没有更新意义的话，所有短信都会然消失.","more":"所以如果这个插件是401，我们可以更新代币， <b>只有一次</b> 重复发送 （没有无限周期）."},
    {"t":"Qaysi hook?","task":"<p>发送同事的短信 <code>woocommerce_thankyou</code> 没有重复检查.</p>","predict":{"q":"如果客户更新了感谢页面3次？","o":["1 ta SMS","3 ta SMS","0 ta SMS","Xato chiqadi"],"a":1},"result":"3 ta SMS","why":"页面显示，而不是订单状态发生变化.","more":"正确路径： 状态 （<code>woocommerce_order_status_processing</code>) + <code>_adu_sms_yuborildi</code> 这是一个元标记."},
    {"t":"422 再试一次","task":"<p>Provayder <code>422 {\"message\":\"Invalid phone\"}</code> qaytardi.</p>","predict":{"q":"插件应该做什么？","o":["在 60 秒后重新尝试","不再尝试，记录并要求修复号码","Tokenni yangilash","Saytni o‘chirish"],"a":1},"result":"Qayta urinilmaydi","why":"4xx （除429） 请求本身是错误的.无论你发送多少次，结果不会改变，只会花费钱和限制.","more":"重试只适用于临时错误： 429，5xx，时间过期."}]
@@ -1057,19 +1057,19 @@ print(f"Yuborildi: {a}, o‘tkazildi: {b}")
 </table>
 <p style="font-family:Arial,sans-serif;padding:8px"><a class="tugma" href="https://hunarmand.test/kabinet/buyurtma/1045/" style="display:inline-block;background:#3858E9;color:#ffffff;padding:10px 18px;border-radius:8px;text-decoration:none">Buyurtmani kuzatish</a></p>
   </script></div>
-  <div class="callout note"><span class="ct">在WordPress中使用HTML邮件</span><p>给出一个 HTML 邮件发送标题： <code>wp_mail（$给谁， $主题， $html， array （（' 内容类型： text/html; charset=UTF-8 ' ））;</code>. WooCommerce 能够使用自己的邮件 <b>WooCommerce → 设置 → 电子邮件</b> 在主题中使用模拟器来控制 <code>电子邮件/</code> 您可以将其复制到文件中，然后更改.</p></div>
+  <div class="callout note"><span class="ct">在WordPress中使用HTML邮件</span><p>给出一个 HTML 邮件发送标题： <code>wp_mail( $kimga, $mavzu, $html, array( 'Content-Type: text/html; charset=UTF-8' ) );</code>. WooCommerce 能够使用自己的邮件 <b>WooCommerce → 设置 → 电子邮件</b> 在主题中使用模拟器来控制 <code>woocommerce/emails/</code> 您可以将其复制到文件中，然后更改.</p></div>
 </section>
 
 <section class="sec" data-toc="常见错误" data-sub="注意">
   <h2>常见错误</h2>
   <div class="table-wrap"><table><thead><tr><th>错误</th><th>后果</th><th>正确答案</th></tr></thead><tbody>
-    <tr><td>在插件代码或 GitHub 中找到 SMS 密码/令牌</td><td>其他人使用您的帐户发送短信</td><td><code>在 wp-config.php</code> 在 token  的常数中</td></tr>
+    <tr><td>在插件代码或 GitHub 中找到 SMS 密码/令牌</td><td>其他人使用您的帐户发送短信</td><td><code>wp-config.php</code> 在 token  的常数中</td></tr>
     <tr><td>连接到页面的挂 （<code>woocommerce_thankyou</code>)</td><td>需要重复的短信</td><td>状态标签 + 元号</td></tr>
     <tr><td><code>wp_remote_post</code> 不检查结果</td><td>没有人知道邮件是否已发送</td><td><code>is_wp_error</code>状态码 <code>error_log</code></td></tr>
     <tr><td>在 401 无限重复尝试</td><td>循环，站点减速，服务提供商封锁</td><td>更新代币只需一次</td></tr>
     <tr><td>转发所有 422</td><td>没有现金和限额</td><td>只有在 429/5xx/timeout 中重试</td></tr>
     <tr><td>直接使用PHP邮件 <code>mail()</code> 通过</td><td>电子邮件会被垃圾邮件包裹或根本没有</td><td>SMTP 或交易邮件服务</td></tr>
-    <tr><td>在文本中 <code>没有</code>, <code>№</code>, <code>«»</code></td><td>短信比UCS-2的成本高出23倍</td><td>转换为： <code>'</code>, <code>没有</code>, <code>"</code></td></tr>
+    <tr><td>在文本中 <code>‘</code>, <code>№</code>, <code>«»</code></td><td>短信比UCS-2的成本高出23倍</td><td>转换为： <code>'</code>, <code>No</code>, <code>"</code></td></tr>
   </tbody></table></div>
 </section>
 
@@ -1080,9 +1080,9 @@ print(f"Yuborildi: {a}, o‘tkazildi: {b}")
     <p>商店在一天中收集了大量的事件.调度员必须将每一个都转到正确的频道上. <span class="xp">+ 60 XP 的时间</span></p>
     <ul>
       <li>在第1行，N，然后 N 行： <code>hodisa;ism;telefon;email;summa</code>.</li>
-      <li>模板： <code>在线</code> → <code>尊敬的 {name}，您的订单得到了接受.</code>; <code>已发送</code> → <code>亲爱的 {name}，您的订单已经发送.</code> 其他事件 → <code>错误 {name}：未知事件</code>.</li>
-      <li>如果电话正常化 （第1项规则） <code>短信9989 ...： 文本</code>; 否则在电子邮件中 <code>@</code> 如果是 <code>电子邮件地址：</code> （没有地址空格和小写）; 两者至少是 <code>错误 {name}：没有联系方式</code>.</li>
-      <li>如果同一个 （事件，地址） 偶尔出现第二次 <code>感谢 { 名 }</code>. 总和以千位数为单位.</li>
+      <li>模板： <code>buyurtma</code> → <code>Hurmatli {ism}, buyurtmangiz qabul qilindi. Summa: {summa} so'm.</code>; <code>yuborildi</code> → <code>Hurmatli {ism}, buyurtmangiz yo'lga chiqdi.</code> 其他事件 → <code>XATO {ism}: noma'lum hodisa</code>.</li>
+      <li>如果电话正常化 （第1项规则） <code>SMS 9989…: matn</code>; 否则在电子邮件中 <code>@</code> 如果是 <code>电子邮件地址：</code> （没有地址空格和小写）; 两者至少是 <code>XATO {ism}: aloqa ma'lumoti yo'q</code>.</li>
+      <li>如果同一个 （事件，地址） 偶尔出现第二次 <code>TAKROR {ism}</code>. 总和以千位数为单位.</li>
       <li>最后： <code>总数：S短信，E电子邮件，X错误，T重复</code>.</li>
     </ul>
     <div class="w-py" id="py-6" data-title="公告调度员" data-rows="16" data-stdin="5\nbuyurtma;Aziz;+998 (90) 123-45-67;;250000\nbuyurtma;Malika;;Malika@Mail.uz;1500000\nyuborildi;Aziz;90 123 45 67;;\nbuyurtma;Aziz;998901234567;;250000\nbuyurtma;Jasur;12345;;99000">
@@ -1142,13 +1142,13 @@ for _ in range(n):
         email += 1
 print(f"Jami: {sms} SMS, {email} email, {xato} xato, {takror} takror")
     </script></div>
-    <p style="margin-top:10px"><b>在您的计算机上：</b> 同样的逻辑 <code>标签： 公告</code> 在PHP中添加插件：在订单时先发短信，如果不是电话就发电子邮件;通过订单元重复检查.</p>
+    <p style="margin-top:10px"><b>在您的计算机上：</b> 同样的逻辑 <code>adu-xabarnoma</code> 在PHP中添加插件：在订单时先发短信，如果不是电话就发电子邮件;通过订单元重复检查.</p>
   </div>
 </section>
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
+  <div class="w-quiz" data-title="5个问题"><script type="application/json">
   [{"q":"在新订单付款时发送短信的最佳子是什么？","o":["<code>woocommerce_order_status_processing</code>","<code>woocommerce_thankyou</code>","<code>wp_head</code>","<code>init</code>"],"a":0,"e":"Holat o‘zgarganda bir marta ishlaydi; «Rahmat» sahifasi esa har ochilganda."},
    {"q":"短信提供商返回了401.","o":["更新代币并重新发送一次","无限制的转发","Raqamni o‘chirish","什么都不做"],"a":0,"e":"更新和一次重复，如果代币过时."},
    {"q":"哪个答案是可以回复的？","o":["429 va 5xx","422","400","404"],"a":0,"e":"暂时错误：限制，服务器和网络."},
@@ -1162,12 +1162,12 @@ print(f"Jami: {sms} SMS, {email} email, {xato} xato, {takror} takror")
   <div class="qa-list">
     <details class="qa"><summary>描述第三方服务集成的关节.</summary><p>事件 → hook → 模板/数据准备 → API请求 （有授权） → 回复检查和日志; 在错误时，策略 （重试，队列，警告）.</p></details>
     <details class="qa"><summary><code>wp_mail()</code> 什么是垃圾邮件？</summary><p>基于PHPMailer的WordPress电子邮件功能 . 标准PHP <code>mail()</code> 由于没有身份验证，这些邮件会被垃圾发送; SMTP或交易服务也会连接.</p></details>
-    <details class="qa"><summary>在哪里存储SMS API密钥和代币？</summary><p>登录/密码 <code>在 wp-config.php</code> 在常数或环境变量中; 临时代码在瞬态中，而不是在代码， JS 和存储库中.</p></details>
+    <details class="qa"><summary>在哪里存储SMS API密钥和代币？</summary><p>登录/密码 <code>wp-config.php</code> 在常数或环境变量中; 临时代码在瞬态中，而不是在代码， JS 和存储库中.</p></details>
     <details class="qa"><summary>对于401，422，429和503的答案，你会怎么回应呢？</summary><p>401 更新代币并重试一次; 422 不重试，修复数据; 429 和 503 重试备份，在限度过后通知管理员.</p></details>
     <details class="qa"><summary>如何避免重复的邮件？</summary><p>选择正确的子 （状态变化） 并标记发送 （订单元格，发送表） 无权威性.</p></details>
     <details class="qa"><summary>为什么建议避免在短信中使用乌兹别克语的ʼ符号？</summary><p>它不在GSM-7表中：消息转移到UCS-2，每段可容纳70个字符而不是160个，价格上.</p></details>
     <details class="qa"><summary>为什么要把重整合或慢整合放在排队？</summary><p>避免用户页面等待外部服务回复，或因临时错误而丢失消息 （WP-Cron ， Action Scheduler）.</p></details>
-    <details class="qa"><summary>为什么电子邮件HTML模板使用表格和线条样式？</summary><p>许多邮件应用程序使用外部CSS， <code>&lt;style 字体&gt;</code> 删除或部分使用脚本; 表格+线条样式是最稳定的.</p></details>
+    <details class="qa"><summary>为什么电子邮件HTML模板使用表格和线条样式？</summary><p>许多邮件应用程序使用外部CSS， <code>&lt;style&gt;</code> 删除或部分使用脚本; 表格+线条样式是最稳定的.</p></details>
   </div>
 </section>
 
@@ -1177,7 +1177,7 @@ print(f"Jami: {sms} SMS, {email} email, {xato} xato, {takror} takror")
   <ol class="num-list">
     <li>查看服务API文档，并创建授权方式，关键端点，错误代码和限制表.</li>
     <li>在后台 （或在开放的测试API） 运行2个请求，并将请求/响应添加到报告中.</li>
-    <li>在LocalWP中编写与此事件相关的小插件：验证，查询，日志，重复保护;密钥 <code>在 wp-config.php</code> 没有.</li>
+    <li>在LocalWP中编写与此事件相关的小插件：验证，查询，日志，重复保护;密钥 <code>wp-config.php</code> 没有.</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
   ["商店： 在订单已交付状态下发送短信 + 3 天后回复电子邮件 （WP-Cron）","大学： 在发布新帖子时通知 Telegram 频道 （Bot API sendMessage）.","诊所：接待时间提醒 SMS （预定任务） 在接待前24小时 .","图书馆： 明天的返回日期通知电子邮件 （HTML模板）","Fitnes zal: obuna tugashiga 3 kun qolganda SMS; GSM-7 da 160 belgidan oshmasin.","联系表格： 将来自 CF7 的邮件发送到 Telegram 群组 （wpcf7_mail_sent）.","餐厅：厨房发送电报给客户，而客户则收到短信.","在线课程： 报名者欢迎信 + 第一个课程链接 （user_register）","房地产：当新帖子被添加时，给订阅者发电子邮件 （排队50张）.","旅行社： 在付款时附加PDF电子邮件 （wp_mail attachments）.","电脑中心：通过OTP码进行电话验证 （6位数代码，有效时间为5分钟，暂时）.","博客： 在收到新评论时 ，发送给作者的电报 （comment_post hook）."]
@@ -1212,8 +1212,8 @@ print(f"Jami: {sms} SMS, {email} email, {xato} xato, {takror} takror")
   <div class="notes-box"></div>
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ 清除成绩</button></div>
 </section>
-<nav class="pager"><a class="prev" href="15_CMS_REST_API_dan_foydalanib_malumotlarni_olish_va_tashqi_sayt.html"><small>← 上一个课</small><b>实验室 15. 使用CMS REST API获取数据并将其显示在外部网站上</b></a><a class="next" href="17_Elektron_tijorat_moduli_ni_ornatish_va_sozlash.html"><small>下一个课 →</small><b>实验室17：电子商务模块 （WooCommerce） 的安装和配置 （产品，支付，交货）</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · 基于"CMS系统"科学计划 （CMST2606） · 安迪жан州立大学 · <a href="../index.html">课程页面</a> · <a href="https://eduhakimov.github.io/?lang=zh" rel="author">： 首页 · eduhakimov.github.io</a></footer>
+<nav class="pager"><a class="prev" href="15_CMS_REST_API_dan_foydalanib_malumotlarni_olish_va_tashqi_sayt.html"><small>← 上一课</small><b>实验课 15. 使用 CMS REST API 获取数据并在外部网站上显示</b></a><a class="next" href="17_Elektron_tijorat_moduli_ni_ornatish_va_sozlash.html"><small>下一课 →</small><b>实验课 17. 安装和配置电子商务模块（WooCommerce）（商品、支付、配送）</b></a></nav>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · 依据《CMS 系统》课程大纲（CMST2606） · 安集延国立大学 · <a href="../index.html">课程主页</a> · <a href="https://eduhakimov.github.io/?lang=zh" rel="author">:ik-uy: 首页 · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="返回顶部">↑</button>

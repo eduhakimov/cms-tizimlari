@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lecture 14. CMS API and integration — CMS Systems</title>
-<meta name="description" content="A news item on kun.uz appears on the website, in the mobile app and in the Telegram channel at the same time. When you place an order on Uzum, an SMS reaches your phone, Payme confirms the payment and the courier service gets a message. All of this is tied together by APIs, integration and webhooks. In this lesson you will “query” the WordPress REST API in a browser console simulator, compare it with GraphQL, design SMS and payment integration, and verify a webhook signature.">
+<meta name="description" content="A news item on kun.uz appears on the website, in the mobile app and in the Telegram channel at the same time. Place an order on Uzum and an SMS arrives on your phone, Payme confirms the payment and the courier service gets a notification. All of this is linked by APIs, integrations and webhooks.">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
 <link rel="canonical" href="https://eduhakimov.github.io/cms-tizimlari/en/1_Maruza_darslari/14_CMS_API_va_integratsiya.html">
 <meta name="theme-color" content="#FBF9F4">
@@ -612,7 +612,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/cms-tizimlari/1_Maruza_darslari/14_CMS_API_va_integratsiya.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/cms-tizimlari/en/1_Maruza_darslari/14_CMS_API_va_integratsiya.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/cms-tizimlari/ru/1_Maruza_darslari/14_CMS_API_va_integratsiya.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/cms-tizimlari/zh/1_Maruza_darslari/14_CMS_API_va_integratsiya.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/cms-tizimlari/1_Maruza_darslari/14_CMS_API_va_integratsiya.html">
 </head>
 <body data-prog="cms">
-<script type="application/json" id="lesson-meta">{"id": "M14", "kind": "maruza", "num": 14, "prog": "cms", "title": "CMS API and integration", "lead": "kun.uz’dagi yangilik bir vaqtning o‘zida saytda, mobil ilovada va Telegram kanalida paydo bo‘ladi. Uzum’da buyurtma bersangiz — telefoningizga SMS keladi, Payme to‘lovni tasdiqlaydi, kuryer xizmati esa xabar oladi. Bularning barchasini <b>API</b>, <b>integratsiya</b> va <b>webhook</b>lar bog‘laydi. Bu darsda WordPress REST API’ni brauzerdagi konsol-simulyatorda «so‘roq qilasiz», GraphQL bilan solishtirasiz, SMS va to‘lov integratsiyasini loyihalaysiz hamda webhook imzosini tekshirasiz.", "duration": "2 academic hours (80 minutes)", "goals": ["explain API, REST, endpoint, HTTP methods and status codes using the WordPress REST API as an example", "build correct GET, POST and DELETE requests to the WordPress REST API and read the JSON and headers (X-WP-Total) in the response", "compare the REST and GraphQL approaches by data volume and number of requests", "design a scheme for integrating SMS, email, payment systems and social networks with a CMS", "API kalitlarini xavfsiz saqlash (wp-config.php) va wp_remote_post() bilan tashqi xizmatga murojaat qilishni tushuntira olasiz", "tell the difference between a webhook and polling, and verify a webhook signature (HMAC)"], "plan": ["REST API, GraphQL", "Integrating third-party services (SMS, email, payment systems, social media)", "Webhook’lar"], "file": "14_CMS_API_va_integratsiya.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M14", "kind": "maruza", "num": 14, "prog": "cms", "title": "CMS API and integration", "lead": "A news item on kun.uz appears on the website, in the mobile app and in the Telegram channel at the same time. Place an order on Uzum and an SMS arrives on your phone, Payme confirms the payment and the courier service gets a notification. All of this is linked by <b>APIs</b>, <b>integrations</b> and <b>webhooks</b>. In this lesson you will “interrogate” the WordPress REST API in a console simulator in the browser, compare it with GraphQL, design SMS and payment integrations and verify a webhook signature.", "duration": "2 academic hours (80 minutes)", "goals": ["explain API, REST, endpoint, HTTP methods and status codes using the WordPress REST API as an example", "build correct GET, POST and DELETE requests to the WordPress REST API and read the JSON and headers (X-WP-Total) in the response", "compare the REST and GraphQL approaches by data volume and number of requests", "design a scheme for integrating SMS, email, payment systems and social networks with a CMS", "you can explain how to store API keys safely (wp-config.php) and call an external service with wp_remote_post()", "tell the difference between a webhook and polling, and verify a webhook signature (HMAC)"], "plan": ["REST API, GraphQL", "Integrating third-party services (SMS, email, payment systems, social media)", "Webhooks"], "file": "14_CMS_API_va_integratsiya.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▦</span><span>CMS Systems</span></a>
@@ -632,18 +632,18 @@ code{color:var(--accent)}
 </aside>
 <main>
 <header class="hero">
-  <span class="kicker">Lecture · Content Management Systems</span>
+  <span class="kicker">Lecture · Content management systems</span>
   <h1>CMS API and integration</h1>
-  <p class="lead">kun.uz’dagi yangilik bir vaqtning o‘zida saytda, mobil ilovada va Telegram kanalida paydo bo‘ladi. Uzum’da buyurtma bersangiz — telefoningizga SMS keladi, Payme to‘lovni tasdiqlaydi, kuryer xizmati esa xabar oladi. Bularning barchasini <b>API</b>, <b>integratsiya</b> va <b>webhook</b>lar bog‘laydi. Bu darsda WordPress REST API’ni brauzerdagi konsol-simulyatorda «so‘roq qilasiz», GraphQL bilan solishtirasiz, SMS va to‘lov integratsiyasini loyihalaysiz hamda webhook imzosini tekshirasiz.</p>
+  <p class="lead">A news item on kun.uz appears on the website, in the mobile app and in the Telegram channel at the same time. Place an order on Uzum and an SMS arrives on your phone, Payme confirms the payment and the courier service gets a notification. All of this is linked by <b>APIs</b>, <b>integrations</b> and <b>webhooks</b>. In this lesson you will “interrogate” the WordPress REST API in a console simulator in the browser, compare it with GraphQL, design SMS and payment integrations and verify a webhook signature.</p>
   <div class="meta">
     <span class="chip">:ik-kitob: <b>Lecture 14</b></span>
     <span class="chip">⏱ <b>2 academic hours (80 minutes)</b></span>
-    <span class="chip">:ik-pazl: <b>Site builder</b> · simulators</span>
-    <span class="chip">⚡ Sites talk to each other</span>
+    <span class="chip">:ik-pazl: <b>Website builder</b> · simulators</span>
+    <span class="chip">⚡ Websites talk to each other</span>
   </div>
   <div class="num">14</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>explain API, REST, endpoint, HTTP methods and status codes using the WordPress REST API as an example</li><li>build correct GET, POST and DELETE requests to the WordPress REST API and read the JSON and headers (X-WP-Total) in the response</li><li>compare the REST and GraphQL approaches by data volume and number of requests</li><li>design a scheme for integrating SMS, email, payment systems and social networks with a CMS</li><li>API kalitlarini xavfsiz saqlash (wp-config.php) va wp_remote_post() bilan tashqi xizmatga murojaat qilishni tushuntira olasiz</li><li>tell the difference between a webhook and polling, and verify a webhook signature (HMAC)</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>REST API, GraphQL</li><li>Integrating third-party services (SMS, email, payment systems, social media)</li><li>Webhook’lar</li></ol></div></div><div class="pyto"><p>Today’s rule: <b>an API is a restaurant menu</b>. You do not walk into the kitchen — you order a dish from the menu (the endpoint) and the waiter (HTTP) brings it. Make mistakes freely in the simulators — 401 and 404 are very useful lessons too.</p></div></section>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>explain API, REST, endpoint, HTTP methods and status codes using the WordPress REST API as an example</li><li>build correct GET, POST and DELETE requests to the WordPress REST API and read the JSON and headers (X-WP-Total) in the response</li><li>compare the REST and GraphQL approaches by data volume and number of requests</li><li>design a scheme for integrating SMS, email, payment systems and social networks with a CMS</li><li>you can explain how to store API keys safely (wp-config.php) and call an external service with wp_remote_post()</li><li>tell the difference between a webhook and polling, and verify a webhook signature (HMAC)</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>REST API, GraphQL</li><li>Integrating third-party services (SMS, email, payment systems, social media)</li><li>Webhooks</li></ol></div></div><div class="pyto"><p>Today’s rule: <b>an API is a restaurant menu</b>. You do not walk into the kitchen — you order a dish from the menu (the endpoint) and the waiter (HTTP) brings it. Make mistakes freely in the simulators — 401 and 404 are very useful lessons too.</p></div></section>
 <div class="hook"><b class="q">How does one news item appear in three places at once?</b><p>The editor pressed “Publish” in WordPress. A second later the same article is on the site, in the iPhone app and in the Telegram channel. The app developer does not go into the WordPress database directly, and Telegram knows nothing about your site’s PHP code. They talk to each other through an <b>API</b>, in an agreed “language” — JSON and HTTP. Today we learn exactly this “language”.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
@@ -886,7 +886,7 @@ code{color:var(--accent)}
 
   <h3>GraphQL: “I only need these fields”</h3>
   <p>In REST every resource has its own URL and the server returns a <b>ready-made set</b>. Even if a mobile app needs only the title and the date, the response also carries the excerpt, link, categories and more (<b>over-fetching</b> — loading too much). If the author’s name is needed, you must send one more request or add <code>_embed</code> (<b>under-fetching</b> — a shortfall). With <b>GraphQL</b> the client itself “draws” the query. In WordPress it works through the <b>WPGraphQL</b> plugin at the <code>/graphql</code> address.</p>
-  <pre class="code"><span class="code-cap">GraphQL so‘rovi (WPGraphQL)</span>{
+  <pre class="code"><span class="code-cap">GraphQL query (WPGraphQL)</span>{
   posts(first: <span class="tn">3</span>) {
     nodes {
       title
@@ -909,8 +909,8 @@ code{color:var(--accent)}
     </style>
     <h4 style="margin-top:0">:ik-tarozi: REST vs GraphQL comparer (3 posts)</h4>
     <div class="m14g-f">
-      <label><input type="checkbox" value="title" checked> sarlavha</label>
-      <label><input type="checkbox" value="date" checked> sana</label>
+      <label><input type="checkbox" value="title" checked> title</label>
+      <label><input type="checkbox" value="date" checked> date</label>
       <label><input type="checkbox" value="excerpt"> excerpt</label>
       <label><input type="checkbox" value="author"> author name</label>
       <label><input type="checkbox" value="image"> featured image URL</label>
@@ -1052,7 +1052,7 @@ wpFetch("/wp-json/wp/v2/posts?per_page=3")
 
   <h3>The general scheme of integration</h3>
   <p>Almost any integration fits one mold: <b>event</b> → <b>hook</b> → <b>HTTP request to an external API</b> → <b>check the response and log</b>. WordPress uses the <code>wp_remote_get()</code> and <code>wp_remote_post()</code> functions for external requests (they pick the cURL or other transport on the server themselves).</p>
-  <pre class="code"><span class="code-cap">PHP: yangi post nashr qilinganda Telegram kanalga e’lon</span><span class="tb">add_action</span>( <span class="ts">'transition_post_status'</span>, <span class="ts">'adu_telegramga_yubor'</span>, <span class="tn">10</span>, <span class="tn">3</span> );
+  <pre class="code"><span class="code-cap">PHP: announcement to a Telegram channel when a new post is published</span><span class="tb">add_action</span>( <span class="ts">'transition_post_status'</span>, <span class="ts">'adu_telegramga_yubor'</span>, <span class="tn">10</span>, <span class="tn">3</span> );
 
 <span class="tk">function</span> <span class="tb">adu_telegramga_yubor</span>( $yangi, $eski, $post ) {
     <span class="tk">if</span> ( $yangi !== <span class="ts">'publish'</span> || $eski === <span class="ts">'publish'</span> || $post-&gt;post_type !== <span class="ts">'post'</span> ) {
@@ -1070,7 +1070,7 @@ wpFetch("/wp-json/wp/v2/posts?per_page=3")
         <span class="tb">error_log</span>( <span class="ts">'Telegram xatosi: '</span> . <span class="tb">wp_json_encode</span>( $javob ) );
     }
 }</pre>
-  <div class="callout bad"><span class="ct">Keys do not belong in code!</span><p><code>ADU_TG_TOKEN</code> — bu <b>konstanta</b>. U <code>wp-config.php</code> da (Git’ga yuklanmaydigan faylda) yoki server muhit o‘zgaruvchisida saqlanadi: <code>define( 'ADU_TG_TOKEN', '…' );</code>. Token, API kalit yoki SMS parolini mavzu faylida, JS kodda yoki GitHub’da qoldirish — eng ko‘p uchraydigan va eng qimmatga tushadigan xato.</p></div>
+  <div class="callout bad"><span class="ct">Keys do not belong in code!</span><p><code>ADU_TG_TOKEN</code> is a <b>constant</b>. It is kept in <code>wp-config.php</code> (a file that is not uploaded to Git) or in a server environment variable: <code>define( 'ADU_TG_TOKEN', '…' );</code>. Leaving a token, API key or SMS password in a theme file, in JS code or on GitHub is the most common and the most expensive mistake.</p></div>
 
   <h3>How does payment integration work?</h3>
   <p>Payme, Click, PayPal or Stripe — the technical details differ, but the logic is the same. For example, in Payme’s merchant API the payment system sends JSON-RPC requests to a special address on your site (<code>CheckPerformTransaction</code>, <code>CreateTransaction</code>, <code>PerformTransaction</code> and others), while Click sends <code>Prepare</code> and <code>Complete</code> requests. Put the steps in the correct order:</p>
@@ -1107,8 +1107,8 @@ print(f"{tur}: {n} belgi, {sms} SMS")
   </script></div>
 </section>
 
-<section class="sec" data-toc="Webhook’lar" data-sub="Topic 14.3">
-  <h2>Webhook’lar</h2>
+<section class="sec" data-toc="Webhooks" data-sub="Topic 14.3">
+  <h2>Webhooks</h2>
   <p class="lead-p">Imagine calling the courier every 5 minutes to ask “has the order arrived?”. That is <b>polling</b> (asking repeatedly). Or the courier calls you as soon as the order arrives. That is a <b>webhook</b>. The second is faster and wastes nobody’s time.</p>
   <div class="callout def"><span class="ct">Definition</span><p>A <strong>webhook</strong> is when, on some event in a system (an order was created, a payment went through, a post was published), that system sends an HTTP POST request with the event data (<b>payload</b>) to a URL given in advance. It is sometimes called a “reverse API” or an “HTTP callback”.</p></div>
 
@@ -1164,7 +1164,7 @@ print(f"{tur}: {n} belgi, {sms} SMS")
   <h3>WooCommerce webhooks</h3>
   <p>In WooCommerce a webhook is created in <b>WooCommerce → Settings → Advanced → Webhooks</b>: you specify a name, a status (active/paused), a <b>topic</b> (for example <code>order.created</code>, <code>order.updated</code>, <code>product.created</code>, <code>customer.created</code>), a <b>delivery URL</b> and a <b>secret</b>. On every delivery WooCommerce adds the following headers:</p>
   <div class="table-wrap"><div class="cap">Table 14.4. WooCommerce webhook headers</div>
-  <table><thead><tr><th>Header</th><th>Meaning</th></tr></thead><tbody>
+  <table><thead><tr><th>Title</th><th>Meaning</th></tr></thead><tbody>
     <tr><td><code>X-WC-Webhook-Topic</code></td><td>The event topic, for example <code>order.created</code></td></tr>
     <tr><td><code>X-WC-Webhook-Resource</code> / <code>-Event</code></td><td>The resource (order) and the event (created)</td></tr>
     <tr><td><code>X-WC-Webhook-Signature</code></td><td>The HMAC-SHA256 signature of the body computed with the secret key (base64)</td></tr>
@@ -1219,7 +1219,7 @@ else:
 
   <h3>The WordPress side that receives a webhook</h3>
   <p>WordPress can also receive webhooks — the <code>register_rest_route</code> you learned above is enough for this. For example, the address to which an SMS provider sends a “message delivered” report:</p>
-  <pre class="code"><span class="code-cap">PHP: webhook qabul qiluvchi endpoint</span><span class="tb">register_rest_route</span>( <span class="ts">'adu/v1'</span>, <span class="ts">'/sms-hisobot'</span>, <span class="tb">array</span>(
+  <pre class="code"><span class="code-cap">PHP: webhook receiving endpoint</span><span class="tb">register_rest_route</span>( <span class="ts">'adu/v1'</span>, <span class="ts">'/sms-hisobot'</span>, <span class="tb">array</span>(
     <span class="ts">'methods'</span>             =&gt; <span class="ts">'POST'</span>,
     <span class="ts">'permission_callback'</span> =&gt; <span class="ts">'__return_true'</span>,          <span class="tc">// tekshiruv callback ichida</span>
     <span class="ts">'callback'</span>            =&gt; <span class="tk">function</span> ( $req ) {
@@ -1283,7 +1283,7 @@ else:
   </script></div>
 </section>
 
-<section class="sec" data-toc="Final test" data-sub="Review">
+<section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 14"><script type="application/json">
   [{"q":"What is the standard address of the post list in the WordPress REST API?","o":["<code>/wp-json/wp/v2/posts</code>","<code>/wp-admin/posts.php</code>","<code>/api/posts.json</code>","<code>/wp-content/posts</code>"],"a":0,"e":"The namespace is <code>wp/v2</code>, the resource is <code>posts</code>."},
@@ -1358,8 +1358,8 @@ else:
   <div class="notes-box"></div>
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Clear results</button></div>
 </section>
-<nav class="pager"><a class="prev" href="13_Qidiruv_tizimlari_uchun_optimallashtirish_SEO.html"><small>← Previous lesson</small><b>Lecture 13. Search Engine Optimization (SEO)</b></a><a class="next" href="15_CMS_asosida_elektron_tijorat.html"><small>Next lesson →</small><b>Lecture 15. E-commerce with a CMS</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · based on the “CMS Systems” course program (CMST2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
+<nav class="pager"><a class="prev" href="13_Qidiruv_tizimlari_uchun_optimallashtirish_SEO.html"><small>← Previous lesson</small><b>Lecture 13. Search engine optimization (SEO)</b></a><a class="next" href="15_CMS_asosida_elektron_tijorat.html"><small>Next lesson →</small><b>Lecture 15. E-commerce based on a CMS</b></a></nav>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the “CMS Systems” course syllabus (CMST2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Back to top">↑</button>

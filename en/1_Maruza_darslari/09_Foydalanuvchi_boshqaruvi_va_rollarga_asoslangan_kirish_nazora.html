@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lecture 9. User Management and Role-Based Access Control — CMS Systems</title>
-<meta name="description" content="Dozens of journalists, editors, SEO specialists and developers work on a news portal like Kun.uz. If everyone is given “administrator”, one day someone will accidentally deactivate a plugin or change the entire home page. In this lesson you will learn the WordPress system of roles and capabilities">
+<title>Lecture 9. User management and role-based access control — CMS Systems</title>
+<meta name="description" content="A news portal like Kun.uz employs dozens of journalists, editors, SEO specialists and developers. If all of them are made “administrators”, one day someone will accidentally delete a plugin or change the whole home page.">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
 <link rel="canonical" href="https://eduhakimov.github.io/cms-tizimlari/en/1_Maruza_darslari/09_Foydalanuvchi_boshqaruvi_va_rollarga_asoslangan_kirish_nazora.html">
 <meta name="theme-color" content="#FBF9F4">
@@ -612,7 +612,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/cms-tizimlari/1_Maruza_darslari/09_Foydalanuvchi_boshqaruvi_va_rollarga_asoslangan_kirish_nazora.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/cms-tizimlari/en/1_Maruza_darslari/09_Foydalanuvchi_boshqaruvi_va_rollarga_asoslangan_kirish_nazora.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/cms-tizimlari/ru/1_Maruza_darslari/09_Foydalanuvchi_boshqaruvi_va_rollarga_asoslangan_kirish_nazora.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/cms-tizimlari/zh/1_Maruza_darslari/09_Foydalanuvchi_boshqaruvi_va_rollarga_asoslangan_kirish_nazora.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/cms-tizimlari/1_Maruza_darslari/09_Foydalanuvchi_boshqaruvi_va_rollarga_asoslangan_kirish_nazora.html">
 </head>
 <body data-prog="cms">
-<script type="application/json" id="lesson-meta">{"id": "M09", "kind": "maruza", "num": 9, "prog": "cms", "title": "User Management and Role-Based Access Control", "lead": "Kun.uz kabi yangiliklar portalida o‘nlab jurnalist, muharrir, SEO mutaxassisi va dasturchi ishlaydi. Agar hammasiga «administrator» berilsa, bir kun kimdir tasodifan plaginni o‘chiradi yoki butun bosh sahifani o‘zgartirib yuboradi. Bu darsda WordPress’ning <b>rollar</b> va <b>imkoniyatlar (capabilities)</b> tizimini, Joomla va Drupal’dagi muqobillarini hamda katta tashkilotlar foydalanadigan <b>IAM</b> tushunchasini o‘rganasiz. Admin panel simulyatorida har bir rolni «uning ko‘zi bilan» ko‘rasiz.", "duration": "2 academic hours (80 minutes)", "goals": ["You can explain the standard WordPress roles (Administrator, Editor, Author, Contributor, Subscriber) and how they differ", "You can choose the lowest sufficient role for an employee based on the task (the principle of least privilege)", "You can tell a role from a capability, and primitive capabilities from meta capabilities", "add_role(), add_cap(), remove_cap(), current_user_can() funksiyalarining vazifasini tushuntira olasiz", "You can use SQL to check how roles and user rights are stored in the database (wp_options, wp_usermeta)", "You can explain the IAM concept (identification, authentication, authorization, audit), RBAC and SSO", "You can compare Joomla ACL and the Drupal permissions system with WordPress"], "plan": ["User roles (Administrator, Editor, Author, Subscriber)", "Managing permissions and capabilities", "IAM tushunchasi"], "file": "09_Foydalanuvchi_boshqaruvi_va_rollarga_asoslangan_kirish_nazora.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M09", "kind": "maruza", "num": 9, "prog": "cms", "title": "User management and role-based access control", "lead": "A news portal like Kun.uz employs dozens of journalists, editors, SEO specialists and developers. If all of them are made “administrators”, one day someone will accidentally delete a plugin or change the whole home page. In this lesson you will study WordPress’s system of <b>roles</b> and <b>capabilities</b>, its equivalents in Joomla and Drupal, and the concept of <b>IAM</b> used by large organisations. In an admin panel simulator you will see each role “through its own eyes”.", "duration": "2 academic hours (80 minutes)", "goals": ["You can explain the standard WordPress roles (Administrator, Editor, Author, Contributor, Subscriber) and how they differ", "You can choose the lowest sufficient role for an employee based on the task (the principle of least privilege)", "You can tell a role from a capability, and primitive capabilities from meta capabilities", "you can explain the purpose of the add_role(), add_cap(), remove_cap() and current_user_can() functions", "You can use SQL to check how roles and user rights are stored in the database (wp_options, wp_usermeta)", "You can explain the IAM concept (identification, authentication, authorization, audit), RBAC and SSO", "You can compare Joomla ACL and the Drupal permissions system with WordPress"], "plan": ["User roles (Administrator, Editor, Author, Subscriber)", "Managing permissions and capabilities", "IAM tushunchasi"], "file": "09_Foydalanuvchi_boshqaruvi_va_rollarga_asoslangan_kirish_nazora.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▦</span><span>CMS Systems</span></a>
@@ -632,18 +632,18 @@ code{color:var(--accent)}
 </aside>
 <main>
 <header class="hero">
-  <span class="kicker">Lecture · Content Management Systems</span>
-  <h1>User Management and Role-Based Access Control</h1>
-  <p class="lead">Kun.uz kabi yangiliklar portalida o‘nlab jurnalist, muharrir, SEO mutaxassisi va dasturchi ishlaydi. Agar hammasiga «administrator» berilsa, bir kun kimdir tasodifan plaginni o‘chiradi yoki butun bosh sahifani o‘zgartirib yuboradi. Bu darsda WordPress’ning <b>rollar</b> va <b>imkoniyatlar (capabilities)</b> tizimini, Joomla va Drupal’dagi muqobillarini hamda katta tashkilotlar foydalanadigan <b>IAM</b> tushunchasini o‘rganasiz. Admin panel simulyatorida har bir rolni «uning ko‘zi bilan» ko‘rasiz.</p>
+  <span class="kicker">Lecture · Content management systems</span>
+  <h1>User management and role-based access control</h1>
+  <p class="lead">A news portal like Kun.uz employs dozens of journalists, editors, SEO specialists and developers. If all of them are made “administrators”, one day someone will accidentally delete a plugin or change the whole home page. In this lesson you will study WordPress’s system of <b>roles</b> and <b>capabilities</b>, its equivalents in Joomla and Drupal, and the concept of <b>IAM</b> used by large organisations. In an admin panel simulator you will see each role “through its own eyes”.</p>
   <div class="meta">
     <span class="chip">:ik-kitob: <b>Lecture 9</b></span>
     <span class="chip">⏱ <b>2 academic hours (80 minutes)</b></span>
-    <span class="chip">:ik-pazl: <b>Site builder</b> · simulators</span>
-    <span class="chip">⚡ A key for everyone — their own</span>
+    <span class="chip">:ik-pazl: <b>Website builder</b> · simulators</span>
+    <span class="chip">⚡ To each their own key</span>
   </div>
   <div class="num">09</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>You can explain the standard WordPress roles (Administrator, Editor, Author, Contributor, Subscriber) and how they differ</li><li>You can choose the lowest sufficient role for an employee based on the task (the principle of least privilege)</li><li>You can tell a role from a capability, and primitive capabilities from meta capabilities</li><li>add_role(), add_cap(), remove_cap(), current_user_can() funksiyalarining vazifasini tushuntira olasiz</li><li>You can use SQL to check how roles and user rights are stored in the database (wp_options, wp_usermeta)</li><li>You can explain the IAM concept (identification, authentication, authorization, audit), RBAC and SSO</li><li>You can compare Joomla ACL and the Drupal permissions system with WordPress</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>User roles (Administrator, Editor, Author, Subscriber)</li><li>Managing permissions and capabilities</li><li>The IAM concept</li></ol></div></div><div class="pyto"><p>The golden rule: <b>“as much as needed, no more”</b>. Before choosing a role for an employee, ask “Exactly what tasks will they do?”, then give the lowest role that can perform those tasks. Administrator is the bunch of keys — do not hand it to everyone.</p></div></section>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>You can explain the standard WordPress roles (Administrator, Editor, Author, Contributor, Subscriber) and how they differ</li><li>You can choose the lowest sufficient role for an employee based on the task (the principle of least privilege)</li><li>You can tell a role from a capability, and primitive capabilities from meta capabilities</li><li>you can explain the purpose of the add_role(), add_cap(), remove_cap() and current_user_can() functions</li><li>You can use SQL to check how roles and user rights are stored in the database (wp_options, wp_usermeta)</li><li>You can explain the IAM concept (identification, authentication, authorization, audit), RBAC and SSO</li><li>You can compare Joomla ACL and the Drupal permissions system with WordPress</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>User roles (Administrator, Editor, Author, Subscriber)</li><li>Managing permissions and capabilities</li><li>The IAM concept</li></ol></div></div><div class="pyto"><p>The golden rule: <b>“as much as needed, no more”</b>. Before choosing a role for an employee, ask “Exactly what tasks will they do?”, then give the lowest role that can perform those tasks. Administrator is the bunch of keys — do not hand it to everyone.</p></div></section>
 <div class="hook"><b class="q">Why did the intern journalist “break” the home page?</b><p>Imagine a new intern arrives at a regional news site. In a rush, they were given administrator rights too. The next day they changed the theme to “make it prettier” and deactivated one plugin as “unneeded” — the site was down for half a day. The intern is not to blame, <b>the wrongly granted right is</b>. CMSs have a weapon against this: <b>roles</b> and <b>capabilities</b>. Today we learn to configure them.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
@@ -682,9 +682,9 @@ code{color:var(--accent)}
         <rect x="80" y="178" width="580" height="50" rx="10" fill="url(#m09zg)" stroke="#60A5FA"/>
         <text x="96" y="200" font-weight="700" fill="#1E3A8A">Ishtirokchi (Contributor)</text><text x="96" y="218" fill="#64748B">writes articles but cannot publish — edit_posts</text>
         <rect x="140" y="126" width="520" height="50" rx="10" fill="url(#m09zg)" stroke="#3B82F6"/>
-        <text x="156" y="148" font-weight="700" fill="#1E3A8A">Muallif (Author)</text><text x="156" y="166" fill="#64748B">publishes their own articles, uploads images — publish_posts</text>
+        <text x="156" y="148" font-weight="700" fill="#1E3A8A">Author</text><text x="156" y="166" fill="#64748B">publishes their own articles, uploads images — publish_posts</text>
         <rect x="200" y="74" width="460" height="50" rx="10" fill="url(#m09zg)" stroke="#3858E9"/>
-        <text x="216" y="96" font-weight="700" fill="#1E3A8A">Muharrir (Editor)</text><text x="216" y="114" fill="#64748B">manages everyone’s content — edit_others_posts</text>
+        <text x="216" y="96" font-weight="700" fill="#1E3A8A">Editor</text><text x="216" y="114" fill="#64748B">manages everyone’s content — edit_others_posts</text>
         <rect x="260" y="22" width="400" height="50" rx="10" fill="#3858E9" fill-opacity=".22" stroke="#1E40AF" stroke-width="2"/>
         <text x="276" y="44" font-weight="700" fill="#1E3A8A">Administrator</text><text x="276" y="62" fill="#475569">the site owner: plugins, themes, settings — manage_options</text>
         <path d="M30 210 L30 40" stroke="#EA580C" stroke-width="2" marker-end="url(#m09ar)"/>
@@ -928,7 +928,7 @@ code{color:var(--accent)}
     <tr><td><code>user_can( $user, $cap )</code></td><td>Checks any user</td></tr>
   </tbody></table></div>
 
-  <pre class="code"><span class="code-cap">plagin: andijon-rollar.php</span><span class="tc">&lt;?php
+  <pre class="code"><span class="code-cap">plugin: andijon-rollar.php</span><span class="tc">&lt;?php
 /*
  * Plugin Name: Andijon Yangiliklari — rollar
  */</span>
@@ -1076,7 +1076,7 @@ else:
     <h4 style="margin-top:0">:ik-qalqon: The IAM pipeline</h4>
     <div class="m09i-f">
       <div><label>Login</label><select class="m09i-l"><option value="malika">malika (exists)</option><option value="admin">admin (does not exist)</option></select></div>
-      <div><label>Password</label><select class="m09i-pw"><option value="1">to‘g‘ri</option><option value="0">noto‘g‘ri</option></select></div>
+      <div><label>Password</label><select class="m09i-pw"><option value="1">correct</option><option value="0">incorrect</option></select></div>
       <div><label>2FA code (from the app)</label><select class="m09i-2"><option value="1">correct, within 30 s</option><option value="0">expired code</option><option value="x">2FA is turned off</option></select></div>
       <div><label>Requested action</label><select class="m09i-a"><option value="edit_others_posts">edit someone else’s article</option><option value="install_plugins">install a plugin</option><option value="moderate_comments">approve a comment</option></select></div>
     </div>
@@ -1187,7 +1187,7 @@ else:
     <div><span class="e">:ik-bino:</span><b>Bank branch</b>A cashier hands out money but cannot approve a loan — separation of duties.</div>
     <div><span class="e">:ik-kalit:</span><b>Hotel key card</b>Each card opens only its own room and works until a certain date — least privilege and life cycle.</div>
   </div>
-  <div class="w-tf" data-title="Right or wrong?"><script type="application/json">
+  <div class="w-tf" data-title="True or false?"><script type="application/json">
   [{"s":"Authentication answers the question “What are you allowed to do?”.","a":false,"e":"That is authorization. Authentication is: “Are you really that person?”."},
    {"s":"In WordPress, giving one user several roles is technically possible.","a":true,"e":"<code>$user-&gt;add_role()</code> bilan; standart admin interfeysi esa bitta rol ko‘rsatadi (plaginlar bir nechtasini boshqarishga imkon beradi)."},
    {"s":"In Joomla, the “Denied” value wins over “Allowed”.","a":true,"e":"If it is Denied in the parent group or in this group, permission cannot be granted through inheritance."},
@@ -1196,10 +1196,10 @@ else:
   </script></div>
 </section>
 
-<section class="sec" data-toc="Final test" data-sub="Review">
+<section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 9"><script type="application/json">
-  [{"q":"An intern should write articles but not publish them without an editor’s review. Which role fits?","o":["Ishtirokchi (Contributor)","Muallif (Author)","Muharrir (Editor)","Obunachi (Subscriber)"],"a":0,"e":"Contributor has edit_posts but not publish_posts."},
+  [{"q":"An intern should write articles but not publish them without an editor’s review. Which role fits?","o":["Ishtirokchi (Contributor)","Author","Editor","Obunachi (Subscriber)"],"a":0,"e":"Contributor has edit_posts but not publish_posts."},
    {"q":"Which capability belongs only to the Administrator?","o":["<code>manage_options</code>","<code>edit_others_posts</code>","<code>publish_posts</code>","<code>moderate_comments</code>"],"a":0,"e":"The others are also in the Editor."},
    {"q":"What is the correct way to check a right in code?","o":["<code>current_user_can( 'publish_posts' )</code>","<code>current_user_can( 'author' )</code>","<code>$user-&gt;role == 'author'</code>","<code>is_admin()</code>"],"a":0,"e":"Rol nomi emas, imkoniyat tekshiriladi. is_admin() esa faqat admin panel sahifasidamizmi — shuni bildiradi."},
    {"q":"<code>add_role()</code> ni chaqirish uchun eng to‘g‘ri joy?","o":["<code>register_activation_hook</code>","<code>wp_head</code>","the <code>the_content</code> filter","on every <code>init</code>"],"a":0,"e":"The role is written to the database — once, on activation."},
@@ -1264,7 +1264,7 @@ else:
   <h2>Summary</h2>
   <div class="takeaways">
     <div><b>5 roles</b>Administrator, Editor, Author, Contributor, Subscriber; Super Admin in Multisite.</div>
-    <div><b>Imkoniyat — asosiy birlik</b>Kod rolni emas, imkoniyatni tekshiradi: current_user_can().</div>
+    <div><b>The capability is the basic unit</b>Code checks the capability, not the role: current_user_can().</div>
     <div><b>Meta capabilities</b>edit_post → map_meta_cap() → primitives depending on the owner and status.</div>
     <div><b>API</b>add_role, remove_role, get_role()-&gt;add_cap / remove_cap — on the activation hook.</div>
     <div><b>In the database</b>wp_options.wp_user_roles — roles; wp_usermeta.wp_capabilities — the user’s role.</div>
@@ -1283,7 +1283,7 @@ else:
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Clear results</button></div>
 </section>
 <nav class="pager"><a class="prev" href="08_Plaginlar_kengaytmalar_va_modullar.html"><small>← Previous lesson</small><b>Lecture 8. Plugins, extensions and modules</b></a><a class="next" href="10_CMS_uchun_PHP_va_SQL.html"><small>Next lesson →</small><b>Lecture 10. PHP and SQL for CMS</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · based on the “CMS Systems” course syllabus (CMST2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the “CMS Systems” course syllabus (CMST2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Back to top">↑</button>
