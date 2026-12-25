@@ -612,7 +612,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/cms-tizimlari/1_Maruza_darslari/08_Plaginlar_kengaytmalar_va_modullar.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/cms-tizimlari/en/1_Maruza_darslari/08_Plaginlar_kengaytmalar_va_modullar.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/cms-tizimlari/ru/1_Maruza_darslari/08_Plaginlar_kengaytmalar_va_modullar.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/cms-tizimlari/zh/1_Maruza_darslari/08_Plaginlar_kengaytmalar_va_modullar.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/cms-tizimlari/1_Maruza_darslari/08_Plaginlar_kengaytmalar_va_modullar.html">
 </head>
 <body data-prog="cms">
-<script type="application/json" id="lesson-meta">{"id": "M08", "kind": "maruza", "num": 8, "prog": "cms", "title": "Plugins, extensions and modules", "lead": "Just as you install an app on your phone, you can add a new feature to a WordPress site with one button: a contact form, a slider, SEO, an online store, two-factor login. These features are provided by <b>plugins</b>. In this lesson you will learn how to choose, install and configure a plugin properly, and then the secrets of writing your own plugin: <b>hooks</b> (actions and filters), shortcodes and widgets. At the end we compare them with Joomla and Drupal extensions.", "duration": "2 academic hours (80 minutes)", "goals": ["You can choose a plugin by evaluating it against reliability criteria (update date, compatibility, reviews, support)", "You know how to install, activate, delete and configure a plugin through the admin panel, a ZIP file, FTP and WP-CLI", "You can write a plugin header and a minimal plugin file", "You can explain the difference between action and filter hooks, and the priority and execution order", "you know the principle of creating a shortcode and a widget with add_shortcode() and WP_Widget", "You can compare Joomla extensions (component, module, plugin) and Drupal extensions (module) with WordPress plugins"], "plan": ["Finding, installing and configuring plugins", "Developing a custom plugin (widget, shortcode, hooks)", "Extensions in Joomla and Drupal"], "file": "08_Plaginlar_kengaytmalar_va_modullar.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M08", "kind": "maruza", "num": 8, "prog": "cms", "title": "Plugins, extensions and modules", "lead": "Just as you install an app on your phone, you can add a new feature to a WordPress site with one button: a contact form, a slider, SEO, an online store, two-factor login. These features are provided by <b>plugins</b>. In this lesson you will learn how to choose, install and configure a plugin properly, and then the secrets of writing your own plugin: <b>hooks</b> (actions and filters), shortcodes and widgets. At the end we compare them with Joomla and Drupal extensions.", "duration": "2 academic hours (80 minutes)", "goals": ["evaluate and choose a plugin by reliability criteria (last update date, compatibility, reviews, support)", "use the ways of installing, activating, removing and configuring a plugin via the admin panel, a ZIP file, FTP and WP-CLI", "write a plugin header and a minimal plugin file", "explain the difference between action and filter hooks, priority and execution order", "you know the principle of creating a shortcode and a widget with add_shortcode() and WP_Widget", "compare Joomla (component, module, plugin) and Drupal (module) extensions with WordPress plugins"], "plan": ["Finding, installing and configuring plugins", "Developing a custom plugin (widget, shortcode, hooks)", "Extensions in Joomla and Drupal"], "file": "08_Plaginlar_kengaytmalar_va_modullar.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▦</span><span>CMS Systems</span></a>
@@ -638,13 +638,13 @@ code{color:var(--accent)}
   <div class="meta">
     <span class="chip">:ik-kitob: <b>Lecture 8</b></span>
     <span class="chip">⏱ <b>2 academic hours (80 minutes)</b></span>
-    <span class="chip">:ik-pazl: <b>Website builder</b> · simulators</span>
-    <span class="chip">⚡ Don’t touch the core — hang it on a hook</span>
+    <span class="chip">:ik-pazl: <b>Site builder</b> · simulators</span>
+    <span class="chip">⚡ Don't touch the core — hang it on a hook</span>
   </div>
   <div class="num">08</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>You can choose a plugin by evaluating it against reliability criteria (update date, compatibility, reviews, support)</li><li>You know how to install, activate, delete and configure a plugin through the admin panel, a ZIP file, FTP and WP-CLI</li><li>You can write a plugin header and a minimal plugin file</li><li>You can explain the difference between action and filter hooks, and the priority and execution order</li><li>you know the principle of creating a shortcode and a widget with add_shortcode() and WP_Widget</li><li>You can compare Joomla extensions (component, module, plugin) and Drupal extensions (module) with WordPress plugins</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Finding, installing and configuring plugins</li><li>Developing a custom plugin (widget, shortcode, hooks)</li><li>Extensions in Joomla and Drupal</li></ol></div></div><div class="pyto"><p>The golden rule: never edit the WordPress core files (wp-includes, wp-admin). Where needed, WordPress itself leaves a “hook” — you hang your code on that hook. Everything stays in place even when an update arrives.</p></div></section>
-<div class="hook"><b class="q">Why can 10 lines of code add a signature to the end of every article on the whole site?</b><p>The administrator of a department site asked to add the line “Source: ADU Computer Engineering Department” to the end of hundreds of news items. Editing every article by hand is a week of work. A plugin developer just tells WordPress one sentence: <i>“Before you output the article text, show it to me — I will add a signature and return it”</i>. That sentence is <code>add_filter( 'the_content', … )</code>. Today we learn this magic.</p></div>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>evaluate and choose a plugin by reliability criteria (last update date, compatibility, reviews, support)</li><li>use the ways of installing, activating, removing and configuring a plugin via the admin panel, a ZIP file, FTP and WP-CLI</li><li>write a plugin header and a minimal plugin file</li><li>explain the difference between action and filter hooks, priority and execution order</li><li>you know the principle of creating a shortcode and a widget with add_shortcode() and WP_Widget</li><li>compare Joomla (component, module, plugin) and Drupal (module) extensions with WordPress plugins</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Finding, installing and configuring plugins</li><li>Developing a custom plugin (widget, shortcode, hooks)</li><li>Extensions in Joomla and Drupal</li></ol></div></div><div class="pyto"><p>The golden rule: never edit WordPress core files (wp-includes, wp-admin). Where needed, WordPress has left a “hook” itself — you hang your code on that hook. Everything stays in place even when updates arrive.</p></div></section>
+<div class="hook"><b class="q">How can 10 lines of code add a signature to the end of every article on an entire site?</b><p>The administrator of a department website asked to add the line “Source: ADU Department of Computer Engineering” to the end of each of hundreds of news items. Editing every article by hand is a week's work. But a plugin writer tells WordPress a single sentence: <i>“Before displaying the article text, show it to me — I will add a signature and give it back”</i>. That sentence is <code>add_filter( 'the_content', … )</code>. Today we will learn this magic.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
@@ -667,34 +667,34 @@ code{color:var(--accent)}
 
 <section class="sec" data-toc="Choosing and installing a plugin" data-sub="Topic 8.1">
   <h2>Finding, installing and configuring plugins</h2>
-  <p class="lead-p">The official directory <b>wordpress.org/plugins</b> has tens of thousands of free plugins. The problem is the abundance of choice: among dozens of plugins that do the same job, you must find a safe, high-quality one. A wrongly chosen plugin can slow your site down, break it, or open a “back door” for hackers.</p>
+  <p class="lead-p">The official directory <b>wordpress.org/plugins</b> has tens of thousands of free plugins. The problem is the abundance of choice: among dozens of plugins doing the same job you have to find a safe, high-quality one. A badly chosen plugin can slow the site down, break it or open a “back door” for hackers.</p>
 
   <h3>6 criteria for choosing a plugin</h3>
-  <div class="table-wrap"><div class="cap">Table 8.1. What to look at on a plugin card?</div>
+  <div class="table-wrap"><div class="cap">Table 8.1. What to look at on a plugin card</div>
   <table><thead><tr><th>Criterion</th><th>Good sign</th><th>Warning sign</th></tr></thead><tbody>
     <tr><td>Last updated</td><td>A few weeks or months ago</td><td>Not updated for years</td></tr>
-    <tr><td>Compatibility (Tested up to)</td><td>Tested with the current WordPress version</td><td>The warning “Not tested with the last 3 major versions”</td></tr>
+    <tr><td>Compatibility (Tested up to)</td><td>Tested with the current WordPress version</td><td>The warning “not tested with the last 3 major releases”</td></tr>
     <tr><td>Active installations</td><td>Many sites use it — bugs are found quickly</td><td>Very few installations and no reviews</td></tr>
-    <tr><td>Rating and reviews</td><td>High rating, recent reviews are positive</td><td>Recent reviews contain complaints like “it broke my site”</td></tr>
-    <tr><td>Support forum</td><td>Questions get answered</td><td>Hundreds of unanswered topics</td></tr>
-    <tr><td>Source</td><td>The official directory or the developer’s official website</td><td>“Free PRO” (nulled) versions — often with malicious code</td></tr>
+    <tr><td>Rating and reviews</td><td>A high rating, recent reviews positive</td><td>Recent reviews complain that it “broke the site”</td></tr>
+    <tr><td>Support forum</td><td>Questions get answered</td><td>Hundreds of unanswered threads</td></tr>
+    <tr><td>Source</td><td>The official directory or the developer's official website</td><td>“Free PRO” (nulled) versions — often with malicious code</td></tr>
   </tbody></table></div>
-  <div class="callout bad"><span class="ct">Never</span><p>Do not install <b>nulled</b> (paid with a “cracked” license) plugins. They are often distributed with code that creates a hidden administrator, inserts spam links or sends mail from your server. The money you save is far less than the cost of cleaning your site.</p></div>
+  <div class="callout bad"><span class="ct">Never</span><p>Do not install <b>nulled</b> (paid with a “cracked” licence) plugins. They are often distributed with code that creates a hidden administrator, inserts spam links or sends mail from the server. The money you save is far less than the cost of cleaning up the site.</p></div>
 
   <h3>4 ways to install</h3>
   <div class="tabs">
     <div class="tab" data-label="1. Admin panel">
       <ol class="steps">
-        <li><div class="st-title">Plugins → Add New Plugin</div><p>(Plugins → Add New Plugin). Type a keyword in the search field: “contact form”, “slider”, “seo”.</p></li>
-        <li><div class="st-title">Evaluate the card</div><p>By the 6 criteria above. The “More Details” link shows the changelog and screenshots.</p></li>
-        <li><div class="st-title">Install → Activate</div><p>Installing uploads the files to <code>wp-content/plugins/</code>; <b>activating</b> runs the code. A plugin that is installed but not active does not work.</p></li>
+        <li><div class="st-title">Plugins → Add New Plugin</div><p>(Plugins → Add New Plugin). Type a keyword into the search field: “contact form”, “slider”, “seo”.</p></li>
+        <li><div class="st-title">Evaluate the card</div><p>By the 6 criteria above. The “More details” link shows the changelog and screenshots.</p></li>
+        <li><div class="st-title">Install → Activate</div><p>Installing downloads the files into <code>wp-content/plugins/</code>; <b>activation</b> makes the code run. An installed but inactive plugin does nothing.</p></li>
       </ol>
     </div>
     <div class="tab" data-label="2. ZIP fayl">
-      <p>For a paid plugin or one that is not in the directory: <b>Plugins → Add New Plugin → Upload Plugin</b>, choose the <code>.zip</code> file and click “Install Now”. The ZIP must contain the plugin folder, for example <code>oson-forma/oson-forma.php</code>.</p>
+      <p>For a paid plugin or one not in the directory: <b>Plugins → Add New Plugin → Upload Plugin</b>, choose the <code>.zip</code> file and “Install Now”. The ZIP must contain the plugin folder, for example <code>oson-forma/oson-forma.php</code>.</p>
     </div>
     <div class="tab" data-label="3. FTP / fayl menejeri">
-      <p>On the hosting or in LocalWP, extract the archive and copy the folder into <code>wp-content/plugins/</code>. Then it appears in the Plugins list in the admin panel — activate it. This method comes in handy when you cannot get into the admin panel or with large plugins.</p>
+      <p>On hosting or in LocalWP, unpack the archive and copy the folder into <code>wp-content/plugins/</code>. It then appears in the Plugins list in the admin panel — activate it. This method helps when you cannot log in to the admin panel or for large plugins.</p>
     </div>
     <div class="tab" data-label="4. WP-CLI">
       <div class="term"><pre>$ wp plugin install contact-form-7 --activate
@@ -702,19 +702,19 @@ $ wp plugin list --status=active
 $ wp plugin deactivate hello
 $ wp plugin delete hello
 $ wp plugin update --all</pre></div>
-      <p>In LocalWP, the “Open site shell” command on the site name opens a terminal with WP-CLI ready. If you need to configure several sites the same way, this is the fastest route.</p>
+      <p>In LocalWP, the “Open site shell” command on the site name opens a terminal with WP-CLI ready. If several sites have to be configured the same way, this is the fastest route.</p>
     </div>
   </div>
 
-  <h3>Deactivating and deleting — there is a difference</h3>
+  <h3>Deactivating and deleting are not the same</h3>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0">Deactivate</h4><p style="margin:0">The code stops running, while the files and settings (the <code>wp_options</code> records in the database) <b>are kept</b>. This is how you turn plugins off one by one when looking for a problem.</p></div>
-    <div class="card"><h4 style="margin-top:0">Delete</h4><p style="margin:0">Only for an <b>inactive</b> plugin. The files are deleted; if the plugin has <code>uninstall.php</code> or an uninstall hook, it also cleans up its own tables and settings.</p></div>
+    <div class="card"><h4 style="margin-top:0">Deactivate</h4><p style="margin:0">The code stops running, while the files and settings (the <code>wp_options</code> entries in the database) <b>are preserved</b>. This is how you switch plugins off one by one when hunting for a problem.</p></div>
+    <div class="card"><h4 style="margin-top:0">Delete</h4><p style="margin:0">Only for an <b>inactive</b> plugin. The files are deleted; if the plugin has an <code>uninstall.php</code> or an uninstall hook, it also cleans up its tables and settings.</p></div>
   </div>
-  <div class="callout info"><span class="ct">Did you know?</span><p>Since WordPress 5.5, you can turn on <b>automatic updates</b> for each plugin in the plugin list. Security fixes arrive quickly, but on important sites it is recommended to test updates on a staging copy first.</p></div>
+  <div class="callout info"><span class="ct">Did you know?</span><p>Since WordPress 5.5, <b>automatic updates</b> can be enabled for each plugin in the plugin list. Security fixes arrive quickly, but on important sites it is recommended to test updates on a staging copy first.</p></div>
 
   <h3>Simulator: wp-admin → Plugins</h3>
-  <p>The faculty site needs a contact form. Work in a simulator that looks like the real admin panel: choose the right plugin from the directory, install it, activate it, configure it, and clean up the unneeded ones. Be careful: the directory also has “trap” plugins.</p>
+  <p>The faculty website needs a contact form. Work in a simulator resembling the real admin panel: choose the right plugin from the directory, install, activate and configure it, and clean out the unnecessary ones. Caution: the directory also contains “trap” plugins.</p>
 
   <div class="card" id="m08-pl">
     <style>
@@ -839,11 +839,11 @@ $ wp plugin update --all</pre></div>
   </script></div>
 </section>
 
-<section class="sec" data-toc="A custom plugin" data-sub="Topic 8.2">
+<section class="sec" data-toc="Custom plugin" data-sub="Topic 8.2">
   <h2>Developing a custom plugin (widget, shortcode, hooks)</h2>
-  <p class="lead-p">If you cannot find what you need in the directory, or you do not want to install a heavy plugin for “one small job”, you write your own plugin. The simplest plugin consists of a single PHP file.</p>
+  <p class="lead-p">If the directory does not have what you need, or you do not want to install a heavy plugin for “one small task”, you write your own. The simplest plugin consists of a single PHP file.</p>
 
-  <h3>The plugin header</h3>
+  <h3>Plugin header</h3>
   <pre class="code"><span class="code-cap">wp-content/plugins/kafedra-imzo/kafedra-imzo.php</span><span class="tk">&lt;?php</span>
 <span class="tc">/**
  * Plugin Name: Kafedra imzosi
@@ -859,7 +859,7 @@ $ wp plugin update --all</pre></div>
 <span class="tk">if</span> ( ! defined( <span class="ts">'ABSPATH'</span> ) ) { <span class="tk">exit</span>; }   <span class="tc">// block direct access to the file from the browser</span></pre>
   <p>WordPress recognizes a file as a plugin only if it has a <code>Plugin Name</code> line. The <code>ABSPATH</code> check is a security habit: if the file is called without WordPress, nothing is executed.</p>
 
-  <h3>Hooks: action and filter</h3>
+  <h3>Hooks: actions and filters</h3>
   <p>While assembling a page, WordPress passes through hundreds of hook points along the way. At each point it asks “are there any functions hooked here?” and calls them in order of <b>priority</b>.</p>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">Action — “do something”</h4><pre class="code"><span class="tc">// Inside WordPress:</span>
@@ -870,7 +870,7 @@ do_action( <span class="ts">'wp_footer'</span> );
     <span class="tb">echo</span> <span class="ts">'&lt;p&gt;Sayt KI-31 tomonidan&lt;/p&gt;'</span>;
 }
 add_action( <span class="ts">'wp_footer'</span>, <span class="ts">'ki_footer_matn'</span> );</pre><p style="margin:0">No result is returned — the function does the work itself (outputs, saves, sends).</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent-2)">Filter — “change it and return it”</h4><pre class="code"><span class="tc">// Inside WordPress:</span>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent-2)">Filter — “change it and give it back”</h4><pre class="code"><span class="tc">// Inside WordPress:</span>
 $matn = apply_filters( <span class="ts">'the_content'</span>, $matn );
 
 <span class="tc">// Plaginda:</span>
@@ -880,18 +880,18 @@ $matn = apply_filters( <span class="ts">'the_content'</span>, $matn );
     }
     <span class="tk">return</span> $matn;   <span class="tc">// ← unutsangiz, matn yo‘qoladi!</span>
 }
-add_filter( <span class="ts">'the_content'</span>, <span class="ts">'ki_imzo'</span>, <span class="tn">20</span> );</pre><p style="margin:0">The function takes a value and <b>must return it</b>.</p></div>
+add_filter( <span class="ts">'the_content'</span>, <span class="ts">'ki_imzo'</span>, <span class="tn">20</span> );</pre><p style="margin:0">The function receives a value and <b>must return it</b>.</p></div>
   </div>
   <div class="table-wrap"><div class="cap">Table 8.2. Parameters of add_action / add_filter</div>
   <table><thead><tr><th>Parameter</th><th>Meaning</th><th>Default</th></tr></thead><tbody>
     <tr><td><code>$hook_name</code></td><td>Hook name: <code>'init'</code>, <code>'the_content'</code></td><td>—</td></tr>
     <tr><td><code>$callback</code></td><td>The name of the function to call, or an anonymous function</td><td>—</td></tr>
-    <tr><td><code>$priority</code></td><td>Order: the smaller number runs first; for equal numbers — the order they were added</td><td>10</td></tr>
+    <tr><td><code>$priority</code></td><td>Order: a smaller number runs first; if equal, the order of adding</td><td>10</td></tr>
     <tr><td><code>$accepted_args</code></td><td>How many arguments the callback accepts</td><td>1</td></tr>
   </tbody></table></div>
 
   <h3>Simulator: in what order do hooks run?</h3>
-  <p>Below are the main hooks in the page load sequence and 6 functions of “our plugin”. Change each function’s hook and priority, then press <b>Load page</b>. The missions are checked by the result.</p>
+  <p>Below are the sequence of the main hooks during page loading and 6 functions of “our plugin”. Change the hook and priority of each function, then press <b>Load page</b>. The missions are checked by the result.</p>
 
   <div class="card" id="m08-hk">
     <style>
@@ -915,7 +915,7 @@ add_filter( <span class="ts">'the_content'</span>, <span class="ts">'ki_imzo'</s
     <div class="m08-g">
       <div><b>Plugin functions</b><div class="m08-cbs" style="margin-top:6px"></div>
         <button type="button" class="btn sm primary m08-run">▶ Load page</button></div>
-      <div><b>Life of a request</b><ul class="m08-tl" style="margin-top:6px"></ul></div>
+      <div><b>The life of a request</b><ul class="m08-tl" style="margin-top:6px"></ul></div>
     </div>
     <div class="m08-out">The result appears here.</div>
     <div class="m08-ms"></div>
@@ -981,10 +981,10 @@ add_filter( <span class="ts">'the_content'</span>, <span class="ts">'ki_imzo'</s
     W.querySelector('.m08-run').onclick=run; check();
   })();
   </script>
-  <div class="callout tip"><span class="ct">Summary from the simulator</span><p><code>register_post_type()</code> and <code>register_taxonomy()</code> — on <code>init</code>; theme features — on <code>after_setup_theme</code>; CSS/JS — on <code>wp_enqueue_scripts</code>; meta tags — on <code>wp_head</code>. The order of filters on one hook is set by <b>priority</b>.</p></div>
+  <div class="callout tip"><span class="ct">Takeaway from the simulator</span><p><code>register_post_type()</code> and <code>register_taxonomy()</code> go on <code>init</code>; theme features on <code>after_setup_theme</code>; CSS/JS on <code>wp_enqueue_scripts</code>; meta tags on <code>wp_head</code>. The order of filters on one hook is set by <b>priority</b>.</p></div>
 
-  <p>“Program” the filter chain yourself: a simplified model of <code>apply_filters()</code>.</p>
-  <div class="w-py" id="py-1" data-title="apply_filters model: a chain by priority" data-desc="Line 1 — the initial text, line 2 — the number of filters k, then in the next k lines “priority action”. Actions: katta (uppercase), undov (appends ! at the end), qavs (wraps in […]), imzo (appends « - ADU» at the end). The smaller priority goes first; for equal ones — the order they were entered. Print the final text." data-stdin="salom\n2\n10 katta\n5 qavs">
+  <p>“Program” a filter chain yourself: a simplified model of <code>apply_filters()</code>.</p>
+  <div class="w-py" id="py-1" data-title="apply_filters model: a chain by priority" data-desc="Line 1 is the initial text, line 2 the number of filters k, and each of the next k lines is “priority action”. Actions: katta (upper), undov (add ! at the end), qavs ([…]), imzo (add “ - ADU” at the end). Lower priority goes first; with equal priority, the input order. Print the final text." data-stdin="salom\n2\n10 katta\n5 qavs">
   <script type="text/plain" class="kod">
 matn = input()
 k = int(input())
@@ -1030,7 +1030,7 @@ print(matn)
 add_shortcode( <span class="ts">'valyuta'</span>, <span class="ts">'ki_valyuta_sc'</span> );</pre>
 
   <h3>Widget (classic WP_Widget)</h3>
-  <p>A classic widget is a PHP class that inherits from the <code>WP_Widget</code> class. It has four parts: the constructor (the name), <code>widget()</code> (output on the site), <code>form()</code> (the settings form in the admin panel), <code>update()</code> (cleaning before saving). Since WordPress 5.8, the widgets screen is block-based, and classic widgets are added through the “Legacy Widget” block.</p>
+  <p>A classic widget is a PHP class that inherits from <code>WP_Widget</code>. It has four parts: the constructor (the name), <code>widget()</code> (output on the site), <code>form()</code> (the settings form in the admin panel) and <code>update()</code> (cleaning before saving). Since WordPress 5.8 the widgets screen is block-based, and classic widgets are added through the “Legacy Widget” block.</p>
   <pre class="code"><span class="code-cap">the shortest widget</span><span class="tk">class</span> Ki_Elon_Widget <span class="tk">extends</span> WP_Widget {
     <span class="tk">public function</span> __construct() {
         parent::__construct( <span class="ts">'ki_elon'</span>, <span class="ts">'Kafedra e’loni'</span> );
@@ -1044,31 +1044,31 @@ add_shortcode( <span class="ts">'valyuta'</span>, <span class="ts">'ki_valyuta_s
     }
 }
 add_action( <span class="ts">'widgets_init'</span>, <span class="tk">function</span> () { register_widget( <span class="ts">'Ki_Elon_Widget'</span> ); } );</pre>
-  <div class="callout note"><span class="ct">A security habit</span><p><b>Sanitize</b> incoming data (sanitize: <code>sanitize_text_field()</code>) and <b>escape</b> outgoing data (escape: <code>esc_html()</code>, <code>esc_attr()</code>, <code>esc_url()</code>). This is the main rule of protection against XSS attacks (Lecture 11).</p></div>
+  <div class="callout note"><span class="ct">Security habit</span><p><b>Sanitize</b> incoming data (sanitize: <code>sanitize_text_field()</code>) and <b>escape</b> outgoing data (escape: <code>esc_html()</code>, <code>esc_attr()</code>, <code>esc_url()</code>). This is the main rule of protection against XSS attacks (Lecture 11).</p></div>
 
-  <div class="w-match" data-title="Task and the matching hook"><script type="application/json">
+  <div class="w-match" data-title="Tasks and the matching hooks"><script type="application/json">
   [["Registering a custom post type","<code>init</code>"],["Enabling theme features","<code>after_setup_theme</code>"],["Loading CSS and JS","<code>wp_enqueue_scripts</code>"],["Changing the article text","<code>the_content</code> (filter)"],["Registering a classic widget","<code>widgets_init</code>"],["Adding a meta tag to &lt;head&gt;","<code>wp_head</code>"]]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Joomla and Drupal" data-sub="Topic 8.3">
   <h2>Extensions in Joomla and Drupal</h2>
-  <p class="lead-p">Unlike WordPress’s “everything is a plugin” approach, Joomla divides extensions into several types by purpose, while Drupal calls almost everything a <b>module</b>.</p>
+  <p class="lead-p">Unlike WordPress's “everything is a plugin” approach, Joomla divides extensions into several types by their function, while Drupal calls almost everything a <b>module</b>.</p>
 
   <h3>Joomla extension types</h3>
   <div class="table-wrap"><div class="cap">Table 8.3. Joomla extensions</div>
   <table><thead><tr><th>Type</th><th>Prefix</th><th>Purpose</th><th>Example</th></tr></thead><tbody>
-    <tr><td>Component</td><td><code>com_</code></td><td>A full application in the main part of the page; it has its own admin section</td><td><code>com_content</code> (articles), <code>com_contact</code></td></tr>
-    <tr><td>Module</td><td><code>mod_</code></td><td>A small block around the page (placed in a position) — similar to a WordPress widget</td><td><code>mod_menu</code>, <code>mod_login</code></td></tr>
-    <tr><td>Plagin (plugin)</td><td><code>plg_</code></td><td>Code that responds to events; divided into groups: system, content, user, authentication…</td><td>Replacing a shortcode inside content</td></tr>
-    <tr><td>Template</td><td><code>tpl_</code></td><td>The look of the site or the admin panel</td><td>Cassiopeia (the default template of Joomla 4/5)</td></tr>
+    <tr><td>Component</td><td><code>com_</code></td><td>A full application in the main area of the page; has its own admin section</td><td><code>com_content</code> (articles), <code>com_contact</code></td></tr>
+    <tr><td>Module</td><td><code>mod_</code></td><td>A small block around the page (placed in a position) — like a WordPress widget</td><td><code>mod_menu</code>, <code>mod_login</code></td></tr>
+    <tr><td>Plagin (plugin)</td><td><code>plg_</code></td><td>Code that responds to events; divided into groups: system, content, user, authentication…</td><td>Replacing a shortcode within content</td></tr>
+    <tr><td>Template</td><td><code>tpl_</code></td><td>The look of the site or admin panel</td><td>Cassiopeia (the default Joomla 4/5 template)</td></tr>
     <tr><td>Language</td><td>—</td><td>Interface translation</td><td>Uzbek language pack</td></tr>
-    <tr><td>Libraries, packages, files</td><td><code>lib_</code>, <code>pkg_</code></td><td>Common code and installing several extensions together</td><td>A set of component + module + plugin</td></tr>
+    <tr><td>Library, package, files</td><td><code>lib_</code>, <code>pkg_</code></td><td>Shared code and installing several extensions together</td><td>A component + module + plugin set</td></tr>
   </tbody></table></div>
-  <p>In Joomla, extensions are installed with a ZIP file or a URL through <b>System → Install → Extensions</b>; the official directory is the <b>Joomla Extensions Directory (JED)</b>. Joomla plugins, like WordPress hooks, subscribe to <b>events</b> (for example, <code>onContentPrepare</code>).</p>
+  <p>In Joomla, extensions are installed from a ZIP file or URL via <b>System → Install → Extensions</b>; the official directory is the <b>Joomla Extensions Directory (JED)</b>. Joomla plugins subscribe to <b>events</b> (for example, <code>onContentPrepare</code>), much like WordPress hooks.</p>
 
   <h3>Drupal modules</h3>
-  <p>In Drupal, extensions come from three kinds of sources: <b>core modules</b>, community-written <b>contrib</b> modules (drupal.org) and your own <b>custom</b> modules. In modern Drupal (version 8 and later), modules are usually downloaded with <b>Composer</b> and enabled through <b>Drush</b> or the “Extend” page.</p>
+  <p>Extensions in Drupal come from three sources: <b>core modules</b> (core), community-written <b>contrib</b> modules (drupal.org) and your own <b>custom</b> modules. In modern Drupal (version 8 and later), modules are usually downloaded with <b>Composer</b> and enabled with <b>Drush</b> or on the “Extend” page.</p>
   <div class="term"><pre>$ composer require drupal/pathauto
 $ drush en pathauto -y
 $ drush cr          # clear the cache</pre></div>
@@ -1083,7 +1083,7 @@ package: Custom</pre>
     $form[<span class="ts">'actions'</span>][<span class="ts">'submit'</span>][<span class="ts">'#value'</span>] = <span class="ts">'Yuborish'</span>;
   }
 }</pre>
-  <p>Drupal hooks work by a <b>naming convention</b>: to implement <code>hook_form_alter</code> you write the function <code>modulnomi_form_alter()</code>. In addition, Drupal relies on Symfony components and also uses OOP mechanisms such as event subscribers and services.</p>
+  <p>Drupal hooks work through a <b>naming convention</b>: to implement <code>hook_form_alter</code> you write a function <code>modulnomi_form_alter()</code>. In addition, Drupal is built on Symfony components and also uses OOP mechanisms such as event subscribers and services.</p>
 
   <div class="table-wrap"><div class="cap">Table 8.4. Extending the three CMSs — a comparison</div>
   <table><thead><tr><th>Aspect</th><th>WordPress</th><th>Joomla</th><th>Drupal</th></tr></thead><tbody>
@@ -1092,10 +1092,10 @@ package: Custom</pre>
     <tr><td>Installation</td><td>Admin panel, ZIP, WP-CLI</td><td>Admin panel (ZIP/URL)</td><td>Composer + Drush or the Extend page</td></tr>
     <tr><td>Extension mechanism</td><td>Actions and filters</td><td>Events and plugin groups</td><td>Hook functions, event subscribers, services</td></tr>
     <tr><td>Description file</td><td>The header comment in the main PHP file</td><td>XML manifest file</td><td><code>.info.yml</code></td></tr>
-    <tr><td>Entry barrier</td><td>Lowest</td><td>Mean</td><td>High (friendly for developers)</td></tr>
+    <tr><td>Entry threshold</td><td>Lowest</td><td>Moderately often</td><td>High (convenient for developers)</td></tr>
   </tbody></table></div>
 
-  <div class="w-match" data-title="Match the extension to its type"><script type="application/json">
+  <div class="w-match" data-title="Match each extension to the right type"><script type="application/json">
   [["Joomla: the “Latest news” block at the edge of the page","Modul (mod_)"],["Joomla: a full “Online admission” application with its own admin section","Komponent (com_)"],["Joomla: code that runs at login","Plugin (plg_, user group)"],["Drupal: .info.yml fayli bor kod paketi","Module"],["WordPress: functions.php ga emas, alohida papkaga yozilgan imkoniyat","Plagin"],["Drupal: kafedra_form_alter() funksiyasi","Hook implementation"]]
   </script></div>
 </section>
@@ -1104,23 +1104,23 @@ package: Custom</pre>
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
     <tr><td><code>return</code> forgotten in a filter function</td><td>The article text comes out empty</td><td>Always <code>return $matn;</code></td></tr>
-    <tr><td><code>echo</code> in a shortcode function</td><td>The result appears at the top of the page, not inside the text</td><td><code>return</code> the result as a string</td></tr>
-    <tr><td>Calling <code>register_post_type()</code> after <code>init</code></td><td>The pages of the new type give 404, no rewrite rules</td><td><code>add_action( 'init', … )</code></td></tr>
-    <tr><td>A generic function name: <code>function imzo()</code></td><td>A “Cannot redeclare” fatal error with another plugin</td><td>A unique prefix: <code>ki_imzo()</code> or a namespace/class</td></tr>
-    <tr><td>Editing a core file (wp-includes)</td><td>It is erased on update, and the site may break</td><td>Hook + plugin</td></tr>
-    <tr><td>Never updating active plugins</td><td>Break-ins through known vulnerabilities</td><td>Update regularly, replace outdated ones</td></tr>
-    <tr><td>A separate heavy plugin for every small job</td><td>The site slows down, conflicts multiply</td><td>The necessary minimum; small jobs — in your own small plugin</td></tr>
+    <tr><td><code>echo</code> inside a shortcode function</td><td>The result appears at the top of the page instead of inside the text</td><td><code>return</code> the result as a string</td></tr>
+    <tr><td>Calling <code>register_post_type()</code> later than <code>init</code></td><td>Pages of the new type return 404, no rewrite rules</td><td><code>add_action( 'init', … )</code></td></tr>
+    <tr><td>A generic function name: <code>function imzo()</code></td><td>A “Cannot redeclare” fatal error with another plugin</td><td>A unique prefix: <code>ki_imzo()</code>, or a namespace/class</td></tr>
+    <tr><td>Editing a core file (wp-includes)</td><td>Wiped out on update, and the site may break</td><td>A hook + a plugin</td></tr>
+    <tr><td>Never updating active plugins</td><td>Break-ins through known vulnerabilities</td><td>Update regularly and replace outdated ones</td></tr>
+    <tr><td>A separate heavy plugin for every small task</td><td>The site slows down and conflicts multiply</td><td>The necessary minimum; small jobs go into your own small plugin</td></tr>
   </tbody></table></div>
-  <div class="callout tip"><span class="ct">If a plugin turns your site into a “white screen”</span><p>If you cannot get into the admin panel: through FTP or a file manager, temporarily rename the problem plugin’s folder inside <code>wp-content/plugins/</code> (for example, <code>oson-forma-off</code>). WordPress will not find it and will deactivate it. To see the error text, turn on <code>WP_DEBUG</code> in <code>wp-config.php</code> (only on a test site).</p></div>
+  <div class="callout tip"><span class="ct">If a plugin turns the site into a “white screen”</span><p>If you cannot log in to the admin panel: using FTP or a file manager, temporarily rename the problem plugin's folder inside <code>wp-content/plugins/</code> (for example, to <code>oson-forma-off</code>). WordPress will not find it and will deactivate it. To see the error text, enable <code>WP_DEBUG</code> in <code>wp-config.php</code> (only on a test site).</p></div>
 </section>
 
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="minut"><h4>// REMEMBER IN 1 MINUTE</h4><ol>
-    <li>Selection criteria: updates, compatibility, installations, reviews, support, source. Nulled — never.</li>
-    <li>Install ≠ activate; deactivating keeps the settings, deleting removes the files.</li>
-    <li>Plugin = a PHP file with a <code>Plugin Name</code> header, in <code>wp-content/plugins/</code>.</li>
-    <li>Action — does work; filter — takes a value and <b>returns</b> it. Priority: a smaller number — earlier, the default is 10.</li>
+    <li>Selection criteria: updates, compatibility, installations, reviews, support, source. Nulled — no.</li>
+    <li>Installation is not activation; deactivating keeps the settings, deleting removes the files.</li>
+    <li>A plugin is a PHP file with a <code>Plugin Name</code> header, located in <code>wp-content/plugins/</code>.</li>
+    <li>An action does work; a filter takes a value and <b>returns it</b>. Priority: smaller number first, default 10.</li>
     <li>Shortcode: <code>add_shortcode()</code> + <code>shortcode_atts()</code> + <code>return</code>. Widget: <code>WP_Widget</code> + <code>widgets_init</code>.</li>
     <li>Joomla: component / module / plugin / template / language; Drupal: module (Composer + Drush), <code>.info.yml</code>.</li>
   </ol></div>
@@ -1157,50 +1157,50 @@ package: Custom</pre>
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>Which criteria do you pay attention to when choosing a plugin?</summary><p>The last update date, compatibility with the current WordPress, the number of active installations, the rating and recent reviews, the activity of the support forum, the reliability of the source.</p></details>
+    <details class="qa"><summary>What criteria do you pay attention to when choosing a plugin?</summary><p>The date of the last update, compatibility with the current WordPress, the number of active installations, the rating and recent reviews, activity in the support forum, the reliability of the source.</p></details>
     <details class="qa"><summary>What ways are there to install a plugin?</summary><p>The admin panel directory, uploading a ZIP file, copying via FTP/file manager, WP-CLI (<code>wp plugin install … --activate</code>).</p></details>
-    <details class="qa"><summary>What is the difference between deactivating and deleting?</summary><p>When deactivating, the code stops, while the files and settings remain. When deleting, the files are removed and the uninstall process may clean up the data.</p></details>
-    <details class="qa"><summary>How is a minimal plugin built?</summary><p>A <code>wp-content/plugins/nom/nom.php</code> file: a <code>Plugin Name</code> header comment, an <code>ABSPATH</code> check and functions attached to hooks.</p></details>
-    <details class="qa"><summary>Explain action and filter hooks with an example.</summary><p>Action: <code>add_action('wp_footer', 'f')</code> — outputting text in the footer. Filter: <code>add_filter('the_content', 'g')</code> — taking the text, adding a signature and returning it.</p></details>
-    <details class="qa"><summary>What is priority and how does it work?</summary><p>The order of callbacks on one hook. A smaller number runs first, the default is 10, and for equal numbers the order they were added is kept.</p></details>
-    <details class="qa"><summary>How is a shortcode created? Why is shortcode_atts() needed?</summary><p><code>add_shortcode('nom', 'funksiya')</code>. <code>shortcode_atts()</code> merges the default values with the attributes given by the user and drops unknown attributes.</p></details>
+    <details class="qa"><summary>What is the difference between deactivating and deleting?</summary><p>On deactivation the code stops, while the files and settings remain. On deletion the files are removed, and the uninstall process may clean up the data.</p></details>
+    <details class="qa"><summary>How is a minimal plugin structured?</summary><p>A file <code>wp-content/plugins/nom/nom.php</code>: the <code>Plugin Name</code> header comment, an <code>ABSPATH</code> check and functions attached to hooks.</p></details>
+    <details class="qa"><summary>Explain action and filter hooks with an example.</summary><p>Action: <code>add_action('wp_footer', 'f')</code> — output text in the footer. Filter: <code>add_filter('the_content', 'g')</code> — take the text, add a signature and return it.</p></details>
+    <details class="qa"><summary>What is priority and how does it work?</summary><p>The order of callbacks on one hook. A smaller number runs first, the default is 10, and equal ones keep the order of adding.</p></details>
+    <details class="qa"><summary>How is a shortcode created? What is shortcode_atts() for?</summary><p><code>add_shortcode('nom', 'funksiya')</code>. <code>shortcode_atts()</code> merges the default values with the attributes given by the user and discards unknown attributes.</p></details>
     <details class="qa"><summary>Name the main methods of a classic widget class.</summary><p><code>__construct()</code>, <code>widget()</code> — output, <code>form()</code> — the settings form, <code>update()</code> — cleaning before saving.</p></details>
     <details class="qa"><summary>List the Joomla extension types.</summary><p>Component, module, plugin, template, language; also library, package and files.</p></details>
-    <details class="qa"><summary>How is a module installed and enabled in Drupal?</summary><p>It is downloaded with Composer (<code>composer require drupal/…</code>), then enabled through Drush (<code>drush en …</code>) or the “Extend” page.</p></details>
+    <details class="qa"><summary>How is a module installed and enabled in Drupal?</summary><p>It is downloaded with Composer (<code>composer require drupal/…</code>) and then enabled via Drush (<code>drush en …</code>) or the “Extend” page.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>The independent study topic in the course syllabus: <b>“Plugin development: hooks, filters, shortcodes”</b> (6 hours). According to your variant, write a small plugin in WordPress on LocalWP/XAMPP.</p>
+  <p>Independent work topic in the course syllabus: <b>“Plugin development: hooks, filters, shortcodes”</b> (6 hours). For your variant, write a small plugin in WordPress on LocalWP/XAMPP.</p>
   <ol class="num-list">
     <li>The plugin folder and header; functions with a unique prefix; an <code>ABSPATH</code> check.</li>
     <li>At least one <b>action</b>, one <b>filter</b> and one <b>shortcode</b> (with attributes and default values).</li>
     <li>All output data must be escaped with <code>esc_html()</code>/<code>esc_attr()</code>.</li>
-    <li>Report: the code, a screenshot of the page where the shortcode is used, and 3–5 sentences about the order in which the hooks run.</li>
+    <li>Report: the code, a screenshot of a page using the shortcode, and 3–5 sentences on the order in which the hooks run.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
   ["[valyuta kod=\"USD\" summa=\"100\"] qisqa kodi + har bir yozuv oxiriga «Kurslar o‘quv maqsadida» filtri.","[ish_vaqti] qisqa kodi (kofexona ish vaqti jadvali) + footer’ga manzil chiqaruvchi action.","[talabalar_soni fakultet=\"KI\"] qisqa kodi + sarlavhalarga «Yangilik:» prefiksini qo‘shuvchi the_title filtri.","[ob_havo shahar=\"Andijon\"] (statik ma’lumot bilan) + wp_head’ga meta tavsif qo‘shuvchi action.","[tugma matn=\"Ro‘yxatdan o‘tish\" havola=\"/qabul/\"] qisqa kodi + o‘qish vaqtini hisoblovchi the_content filtri.","[narx summa=\"250000\" chegirma=\"10\"] qisqa kodi + footer’ga «Payme va Click qabul qilinadi» action.","[ogohlantirish tur=\"info\"]…[/ogohlantirish] yopiluvchi qisqa kodi + login sahifasiga logotip qo‘shuvchi login_head action.","[sanoq sana=\"2026-06-25\"] — imtihongacha qolgan kunlar + izohlar oxiriga imzo filtri (comment_text).","[telegram kanal=\"adu_ki\"] — kanal havolasi tugmasi + excerpt_length filtri bilan parcha uzunligini 25 so‘z qilish.","[kafedra_elon] — oxirgi 3 ta «elon» yozuvi + init’da «elon» post turini ro‘yxatga olish.","[savol_javob]…[/savol_javob] — ochiluvchi blok + admin_notices orqali administratorga eslatma.","[reyting ball=\"4\"] — 5 yulduzli reyting chizish (SVG) + the_content’ga «Bu maqola foydali bo‘ldimi?» blokini qo‘shish."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>The plugin activates, runs without errors, the header is complete</td><td>2</td></tr>
+    <tr><td>The plugin activates, runs without errors, and the header is complete</td><td>2</td></tr>
     <tr><td>Actions, filters and shortcodes are attached to the right hooks (a filter returns a value, a shortcode uses return)</td><td>1</td></tr>
     <tr><td>Security: ABSPATH, sanitize/escape, a unique prefix</td><td>1</td></tr>
-    <tr><td>Report: screenshots and the hook order explained</td><td>1</td></tr>
+    <tr><td>Report: screenshots and an explanation of the hook order</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Summary" data-sub="Wrap-up">
   <h2>Summary</h2>
   <div class="takeaways">
-    <div><b>Plugin</b>Adds a feature without touching the core; lives in wp-content/plugins/.</div>
+    <div><b>Plugin</b>Adds features without touching the core; lives in wp-content/plugins/.</div>
     <div><b>Choosing</b>Updates, compatibility, reviews, support; nulled — never.</div>
     <div><b>Life cycle</b>Install → activate → configure → update → deactivate → delete.</div>
-    <div><b>Hooks</b>Action — does work, filter — returns a value; priority sets the order.</div>
-    <div><b>The right hook</b>CPT — init, features — after_setup_theme, CSS/JS — wp_enqueue_scripts.</div>
+    <div><b>Hooks</b>An action does work, a filter returns a value; priority sets the order.</div>
+    <div><b>The right hook</b>CPT — init, theme features — after_setup_theme, CSS/JS — wp_enqueue_scripts.</div>
     <div><b>Shortcode and widget</b>add_shortcode + shortcode_atts + return; WP_Widget + widgets_init.</div>
-    <div><b>Joomla</b>Component, module, plugin, template, language — each with its own job.</div>
+    <div><b>Joomla</b>Component, module, plugin, template, language — each has its own job.</div>
     <div><b>Drupal</b>Module: .info.yml, Composer + Drush, hook functions and event subscribers.</div>
   </div>
 </section>

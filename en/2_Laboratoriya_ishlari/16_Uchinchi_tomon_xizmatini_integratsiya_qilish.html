@@ -612,7 +612,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/cms-tizimlari/2_Laboratoriya_ishlari/16_Uchinchi_tomon_xizmatini_integratsiya_qilish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/cms-tizimlari/en/2_Laboratoriya_ishlari/16_Uchinchi_tomon_xizmatini_integratsiya_qilish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/cms-tizimlari/ru/2_Laboratoriya_ishlari/16_Uchinchi_tomon_xizmatini_integratsiya_qilish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/cms-tizimlari/zh/2_Laboratoriya_ishlari/16_Uchinchi_tomon_xizmatini_integratsiya_qilish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/cms-tizimlari/2_Laboratoriya_ishlari/16_Uchinchi_tomon_xizmatini_integratsiya_qilish.html">
 </head>
 <body data-prog="cms">
-<script type="application/json" id="lesson-meta">{"id": "A16", "kind": "laboratoriya", "num": 16, "prog": "cms", "title": "Integrating a third-party service (for example, email notification or SMS)", "lead": "You placed an order — within 3 seconds an SMS arrived on your phone. You signed up — a nice welcome email is in your inbox. This is not “magic”: the site catches an event and sends a request to the API of a <b>third-party service</b> (SMS gateway, SMTP, Telegram). In this lab work you learn to connect email and SMS notifications to WordPress: hooks, wp_mail and SMTP, an SMS API request, errors (401, 422, 429), retrying and preventing duplicates — first in the simulator, then on your own computer.", "duration": "2 academic hours (80 minutes)", "goals": ["You can design a notification scheme based on WordPress events (user_register, WooCommerce order statuses, a contact form)", "you can set up email notifications with wp_mail() and an SMTP plugin and test them in LocalWP’s mail catcher", "you can write a small plugin that sends authorized requests to an SMS gateway API via wp_remote_post()", "You can write programs that normalize a phone number, fill in a template and adapt an SMS to GSM-7 (transliteration)", "You can tell 401, 422, 429 and 5xx responses apart and apply a retry (backoff) and queue strategy", "You can follow the rules for avoiding duplicate messages (idempotency) and for storing secret keys safely"], "plan": ["Integrating a third-party service (for example, email notification or SMS)"], "file": "16_Uchinchi_tomon_xizmatini_integratsiya_qilish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A16", "kind": "laboratoriya", "num": 16, "prog": "cms", "title": "Integrating a third-party service (for example, email notification or SMS)", "lead": "You placed an order — within 3 seconds an SMS arrived on your phone. You signed up — a nice welcome email is in your inbox. This is not “magic”: the site catches an event and sends a request to the API of a <b>third-party service</b> (SMS gateway, SMTP, Telegram). In this lab work you learn to connect email and SMS notifications to WordPress: hooks, wp_mail and SMTP, an SMS API request, errors (401, 422, 429), retrying and preventing duplicates — first in the simulator, then on your own computer.", "duration": "2 academic hours (80 minutes)", "goals": ["design a notification scheme based on WordPress events (user_register, WooCommerce order statuses, contact form)", "set up email notifications with wp_mail() and an SMTP plugin and test them in LocalWP’s mail catcher", "write a small plugin that sends authorized requests to an SMS gateway API via wp_remote_post()", "write programs that normalise a phone number, fill in a template and adapt an SMS to GSM-7 (transliteration)", "distinguish 401, 422, 429 and 5xx responses and apply a retry (backoff) and queue strategy", "follow the rules on duplicate messages (idempotency) and safe storage of secret keys"], "plan": ["Integrating a third-party service (for example, email notification or SMS)"], "file": "16_Uchinchi_tomon_xizmatini_integratsiya_qilish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▦</span><span>CMS Systems</span></a>
@@ -639,12 +639,12 @@ code{color:var(--accent)}
     <span class="chip">:ik-kitob: <b>Lab work 16</b></span>
     <span class="chip">⏱ <b>2 academic hours (80 minutes)</b></span>
     <span class="chip">:ik-pazl: <b>Website builder</b> · simulators</span>
-    <span class="chip">⚡ The site notifies you itself</span>
+    <span class="chip">⚡ The site sends the news itself</span>
   </div>
   <div class="num">16</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>You can design a notification scheme based on WordPress events (user_register, WooCommerce order statuses, a contact form)</li><li>you can set up email notifications with wp_mail() and an SMTP plugin and test them in LocalWP’s mail catcher</li><li>you can write a small plugin that sends authorized requests to an SMS gateway API via wp_remote_post()</li><li>You can write programs that normalize a phone number, fill in a template and adapt an SMS to GSM-7 (transliteration)</li><li>You can tell 401, 422, 429 and 5xx responses apart and apply a retry (backoff) and queue strategy</li><li>You can follow the rules for avoiding duplicate messages (idempotency) and for storing secret keys safely</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Integrating a third-party service (for example, email notification or SMS)</li></ol></div></div><div class="pyto"><p>The golden rule of integration: <b>every external request can fail</b>. The internet drops, a token expires, the provider says “slow down”. A good plugin expects this: it checks, writes a log and retries later.</p></div></section>
-<div class="hook"><b class="q">Why did one customer get 7 SMS messages for a single order?</b><p>The developer had attached sending the SMS to the <code>woocommerce_thankyou</code> hook. This hook runs every time the “Thank you” page is opened. The customer refreshed the page 7 times — 7 SMS messages, 7 times the cost and one angry customer. Integration is not only “sending a request”: <b>choosing the right event</b>, preventing duplicates and handling errors matter too. Today we learn all of this in practice.</p></div>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>design a notification scheme based on WordPress events (user_register, WooCommerce order statuses, contact form)</li><li>set up email notifications with wp_mail() and an SMTP plugin and test them in LocalWP’s mail catcher</li><li>write a small plugin that sends authorized requests to an SMS gateway API via wp_remote_post()</li><li>write programs that normalise a phone number, fill in a template and adapt an SMS to GSM-7 (transliteration)</li><li>distinguish 401, 422, 429 and 5xx responses and apply a retry (backoff) and queue strategy</li><li>follow the rules on duplicate messages (idempotency) and safe storage of secret keys</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Integrating a third-party service (for example, email notification or SMS)</li></ol></div></div><div class="pyto"><p>The golden rule of integration: <b>every external request can fail</b>. The internet drops, a token expires, the provider says “slow down”. A good plugin expects this: it checks, writes a log and retries later.</p></div></section>
+<div class="hook"><b class="q">Why did one customer get 7 SMS messages for one order?</b><p>A developer had attached SMS sending to the <code>woocommerce_thankyou</code> hook. This hook fires every time the “Thank you” page is opened. The customer refreshed the page 7 times — 7 SMS messages, 7 times the cost and one angry customer. Integration is not just “sending a request”: it also means <b>choosing the right event</b>, preventing repeats and managing errors. Today we will learn these in practice.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
@@ -665,24 +665,24 @@ code{color:var(--accent)}
 <section class="sec" data-toc="About the lab work" data-sub="Introduction">
   <h2>About the lab work</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Goal of the work</h4><p>To build the skill of integrating a WordPress site with third-party services (email/SMTP, an SMS gateway, a Telegram bot): choosing an event, preparing a message template, sending an API request with authorization, handling the response and errors, and monitoring the result through a log.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Equipment and software</h4><p><b>LocalWP</b> (with the <b>Mailpit</b> mail catcher inside; MailHog in older versions) or XAMPP; WordPress 6.x; <b>Contact Form 7</b> or WPForms; the <b>WP Mail SMTP</b> plugin; VS Code; optionally Postman, the SMS provider’s test account, a Telegram bot (@BotFather). For the in-browser exercises you do not need to install anything.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Goal of the work</h4><p>Develop the skill of integrating a WordPress site with third-party services (email/SMTP, SMS gateway, Telegram bot): choosing an event, preparing a message template, sending an API request with authorisation, handling the response and errors, and monitoring the result through a log.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Equipment and software</h4><p><b>LocalWP</b> (with its built-in <b>Mailpit</b> mail catcher, MailHog in older versions) or XAMPP; WordPress 6.x; <b>Contact Form 7</b> or WPForms; the <b>WP Mail SMTP</b> plugin; VS Code; optionally Postman, an SMS provider's test account, a Telegram bot (@BotFather). Nothing needs installing for the exercises in the browser.</p></div>
   </div>
   <h3>Steps</h3>
   <ol class="num-list">
-    <li>Read the theory note and complete the 6 missions in the “Notification center” simulator.</li>
-    <li>Sample task 1: set up an email notification in LocalWP and check it in Mailpit.</li>
+    <li>Read the theory note and complete 6 missions in the “Notification centre” simulator.</li>
+    <li>Sample task 1: set up email notification in LocalWP and check it in Mailpit.</li>
     <li>Sample task 2: write the <code>adu-xabarnoma</code> plugin (SMS + email) and put the keys into <code>wp-config.php</code>.</li>
-    <li>In the test cases, predict the result; complete the 6 independent tasks and press “Check”.</li>
-    <li>Solve the Boss level “Notification dispatcher” and prepare the report.</li>
+    <li>In the trial exercises predict the result; complete the 6 independent tasks and press “Check”.</li>
+    <li>Solve the “Notification dispatcher” in the Boss level and prepare a report.</li>
   </ol>
   <h3>Report format</h3>
   <ul class="checklist">
     <li data-pts="1">Title page: subject, lab work number and topic, full name, group</li>
     <li data-pts="2">Integration scheme: event → hook → template → API request → response → log (for each channel)</li>
-    <li data-pts="2">Screenshots of the contact form and sign-up emails in Mailpit; the WP Mail SMTP settings (password hidden)</li>
-    <li data-pts="3">The plugin code (<code>adu-xabarnoma.php</code>) and the entries in <code>error_log</code> / the log table; the results of the independent tasks</li>
-    <li data-pts="2">The Boss level solution and the error-handling strategy (a table for 401, 422, 429, 5xx)</li>
+    <li data-pts="2">Screenshots of the contact form and registration emails in Mailpit; WP Mail SMTP settings (password hidden)</li>
+    <li data-pts="3">Plugin code (<code>adu-xabarnoma.php</code>) and the entries in <code>error_log</code> / the log table; results of the independent tasks</li>
+    <li data-pts="2">The Boss level solution and the error handling strategy (a table for 401, 422, 429, 5xx)</li>
   </ul>
 </section>
 
@@ -705,28 +705,28 @@ code{color:var(--accent)}
         <text x="540" y="138" text-anchor="middle" fill="#DC2626">429/5xx → retry later</text>
       </g>
     </svg>
-    <figcaption><b>Fig. 16.1.</b> The 5 links of any notification integration</figcaption>
+    <figcaption><b>Figure 16.1.</b> The 5 links of any notification integration</figcaption>
   </figure>
   <div class="table-wrap"><div class="cap">Table 16.1. Which event should you hook into?</div>
   <table><thead><tr><th>Situation</th><th>Hook</th><th>Note</th></tr></thead><tbody>
-    <tr><td>A new user signed up</td><td><code>user_register</code></td><td>Argument: <code>$user_id</code></td></tr>
+    <tr><td>A new user registered</td><td><code>user_register</code></td><td>Argument: <code>$user_id</code></td></tr>
     <tr><td>A post was published for the first time</td><td><code>transition_post_status</code></td><td><code>$new === 'publish' &amp;&amp; $old !== 'publish'</code></td></tr>
-    <tr><td>Order paid / processing</td><td><code>woocommerce_order_status_processing</code></td><td>Arguments: <code>$order_id, $order</code></td></tr>
-    <tr><td>Order delivered</td><td><code>woocommerce_order_status_completed</code></td><td>A “Your order has been delivered” SMS</td></tr>
-    <tr><td>A Contact Form 7 email was sent</td><td><code>wpcf7_mail_sent</code></td><td>Argument: the form object</td></tr>
-    <tr><td><b>A bad choice:</b> the “Thank you” page</td><td><code>woocommerce_thankyou</code></td><td>Runs every time the page opens → duplicate messages!</td></tr>
+    <tr><td>Order paid / being processed</td><td><code>woocommerce_order_status_processing</code></td><td>Arguments: <code>$order_id, $order</code></td></tr>
+    <tr><td>Order delivered</td><td><code>woocommerce_order_status_completed</code></td><td>The “Your order has been delivered” SMS</td></tr>
+    <tr><td>A Contact Form 7 message was sent</td><td><code>wpcf7_mail_sent</code></td><td>Argument: the form object</td></tr>
+    <tr><td><b>Bad choice:</b> the “Thank you” page</td><td><code>woocommerce_thankyou</code></td><td>Fires every time the page is opened → duplicate messages!</td></tr>
   </tbody></table></div>
   <div class="table-wrap"><div class="cap">Table 16.2. What to do depending on the API response?</div>
   <table><thead><tr><th>Response</th><th>Meaning</th><th>Action</th></tr></thead><tbody>
     <tr><td>200 / 201</td><td>Accepted</td><td>Log it, save the message ID</td></tr>
     <tr><td>401</td><td>Token missing or expired</td><td>Refresh the token and resend <b>once</b></td></tr>
-    <tr><td>400 / 422</td><td>The request is wrong (number, text)</td><td>Do not retry, fix the data, log it</td></tr>
+    <tr><td>400 / 422</td><td>Bad request (number, text)</td><td>Do not retry; fix the data, log it</td></tr>
     <tr><td>429</td><td>Too many requests</td><td>Wait and retry (backoff), queue</td></tr>
-    <tr><td>500 / 502 / 503 / timeout</td><td>A provider or network problem</td><td>Retry with backoff; notify the administrator after the limit</td></tr>
+    <tr><td>500 / 502 / 503 / timeout</td><td>A provider or network problem</td><td>Retry with backoff; after the limit, notify the administrator</td></tr>
   </tbody></table></div>
 
-  <h3>Simulator: notification center</h3>
-  <p>Choose the event, channel, recipient and template, change the provider status and press “Trigger the event”. The log shows every step of the plugin — just like <code>error_log</code>.</p>
+  <h3>Simulator: notification centre</h3>
+  <p>Choose the event, channel, recipient and template, change the provider status and press “Trigger event”. The journal shows every step of the plugin — just like <code>error_log</code>.</p>
   <div class="card" id="a16-hub">
     <style>
       #a16-hub .a16-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -747,7 +747,7 @@ code{color:var(--accent)}
     <div class="a16-g">
       <div>
         <label>Event (hook)</label>
-        <select class="a16-ev"><option value="user_register">user_register — sign-up</option><option value="woocommerce_order_status_processing" selected>woocommerce_order_status_processing — new order</option><option value="woocommerce_order_status_completed">woocommerce_order_status_completed — delivered</option><option value="wpcf7_mail_sent">wpcf7_mail_sent — contact form</option></select>
+        <select class="a16-ev"><option value="user_register">user_register — registration</option><option value="woocommerce_order_status_processing" selected>woocommerce_order_status_processing — new order</option><option value="woocommerce_order_status_completed">woocommerce_order_status_completed — delivered</option><option value="wpcf7_mail_sent">wpcf7_mail_sent — contact form</option></select>
         <label>Channel</label>
         <select class="a16-kn"><option value="sms" selected>SMS (gateway API)</option><option value="email">Email (wp_mail + SMTP)</option><option value="tg">Telegram (Bot API)</option></select>
         <label>Recipient (phone / email / chat_id)</label>
@@ -755,7 +755,7 @@ code{color:var(--accent)}
       </div>
       <div>
         <label>Template: {ism} {buyurtma} {summa}</label>
-        <textarea class="a16-tp">Hurmatli {ism}, buyurtmangiz №{buyurtma} qabul qilindi. Summa: {summa} so‘m. Rahmat!</textarea>
+        <textarea class="a16-tp">Dear {ism}, your order №{buyurtma} has been accepted. Amount: {summa} soum. Thank you!</textarea>
         <div class="a16-info"></div>
         <label>Provider status</label>
         <select class="a16-pv"><option value="ok">Normal</option><option value="401">Token expired</option><option value="429">Limit exceeded (429)</option></select>
@@ -766,12 +766,12 @@ code{color:var(--accent)}
     <div style="margin-top:10px"><button class="btn sm primary a16-go" type="button">:ik-ijro: Trigger the event</button></div>
     <div class="a16-log">The log is empty.</div>
     <ol class="a16-ms">
-      <li data-m="1">1. Send an email on sign-up</li>
-      <li data-m="2">2. An SMS on a new order (with {buyurtma} and {summa})</li>
-      <li data-m="3">3. The SMS fits into one segment (GSM-7, ≤ 160)</li>
-      <li data-m="4">4. Validation catches a wrong number</li>
-      <li data-m="5">5. The SMS arrives even when the token has expired</li>
-      <li data-m="6">6. No message is lost in the 429 case</li>
+      <li data-m="1">1. Send an email on registration</li>
+      <li data-m="2">2. SMS on a new order (with {buyurtma} and {summa})</li>
+      <li data-m="3">3. The SMS must fit into one segment (GSM-7, ≤ 160)</li>
+      <li data-m="4">4. Let validation catch an invalid number</li>
+      <li data-m="5">5. Let the SMS arrive even when the token has expired</li>
+      <li data-m="6">6. Don't let the message get lost on a 429</li>
     </ol>
   </div>
   <script>
@@ -827,22 +827,22 @@ code{color:var(--accent)}
 
 <section class="sec" data-toc="Email and SMS integration" data-sub="Topic 16.1">
   <h2>Integrating a third-party service (for example, email notification or SMS)</h2>
-  <p class="lead-p">Now on your own computer. First we get email working (LocalWP catches the emails without sending them to the real internet — ideal for testing), then we write a small plugin for SMS.</p>
+  <p class="lead-p">Now on your own computer. First we get email running (LocalWP catches messages without letting them out to the real internet, which is ideal for testing), then we write a small plugin for SMS.</p>
 
-  <h3>Sample task 1. Email: the contact form and SMTP</h3>
+  <h3>Sample task 1. Email: contact form and SMTP</h3>
   <ol class="steps">
-    <li><div class="st-title">Open the mail catcher</div><p>LocalWP → your site → the “Tools” tab → <b>Mailpit</b> (MailHog in older versions) → “Open Mailpit”. All emails sent by the site appear here; they do not go to real addresses.</p></li>
-    <li><div class="st-title">The contact form</div><p><b>Plugins → Add New</b> → “Contact Form 7” → install and activate. Put the shortcode <code>[contact-form-7 id="…" title="Aloqa"]</code> on the “Aloqa” (Contact) page. Fill in and submit the form and find the email in Mailpit.</p></li>
-    <li><div class="st-title">The “Mail” tab</div><p>Edit the form and on the “Mail” tab set the recipient (<code>dekanat@adu.test</code>), the subject (<code>[your-subject]</code>) and the body. “Mail (2)” is an automatic reply to the user themself.</p></li>
-    <li><div class="st-title">SMTP (on real hosting)</div><p>The “WP Mail SMTP” plugin: the “From” address, the mailer (Other SMTP / Gmail / SendGrid), host, port (587 — TLS), login. Instead of keeping the password in the plugin settings, use the option of keeping it in a constant in <code>wp-config.php</code>. Test it with “Email Test”.</p></li>
-    <li><div class="st-title">The sign-up email</div><p><b>Settings → General</b> → “Anyone can register”. Create a new user — in Mailpit you will see WordPress’s standard email and the “welcome” email from our plugin in the next step.</p></li>
+    <li><div class="st-title">Open the mail catcher</div><p>LocalWP → your site → the “Tools” tab → <b>Mailpit</b> (MailHog in older versions) → “Open Mailpit”. Every message sent by the site appears here and never reaches a real address.</p></li>
+    <li><div class="st-title">Contact form</div><p><b>Plugins → Add New</b> → “Contact Form 7” → install and activate. Place the <code>[contact-form-7 id="…" title="Aloqa"]</code> shortcode on the “Contact” page. Fill in the form, submit it and find the message in Mailpit.</p></li>
+    <li><div class="st-title">The “Mail” tab</div><p>Edit the form and, on the “Mail” tab, set up the recipient (<code>dekanat@adu.test</code>), the subject (<code>[your-subject]</code>) and the message body. “Mail (2)” is the automatic reply to the user.</p></li>
+    <li><div class="st-title">SMTP (on real hosting)</div><p>The “WP Mail SMTP” plugin: the “From” address, the mailer (Other SMTP / Gmail / SendGrid), host, port (587 for TLS) and login. Use the option of keeping the password not in the plugin settings but in a constant in <code>wp-config.php</code>. Test it with “Email Test”.</p></li>
+    <li><div class="st-title">Registration email</div><p><b>Settings → General</b> → “Anyone can register”. Create a new user: Mailpit will show the standard WordPress email and the “welcome” email from the plugin of the next step.</p></li>
   </ol>
 
   <h3>Sample task 2. The adu-xabarnoma plugin</h3>
   <ol class="steps">
     <li><div class="st-title">Keys in wp-config.php</div><p>Add <b>before</b> the <code>/* That's all, stop editing! */</code> line: <code>define( 'ADU_SMS_URL', 'https://…' ); define( 'ADU_SMS_LOGIN', '…' ); define( 'ADU_SMS_PAROL', '…' );</code> The real values come from your provider account (start with a test account).</p></li>
-    <li><div class="st-title">The plugin file</div><p>Create <code>wp-content/plugins/adu-xabarnoma/adu-xabarnoma.php</code> and write the code below. On the <b>Plugins</b> page, activate “ADU Xabarnoma”.</p></li>
-    <li><div class="st-title">Testing</div><p>Create a test order in WooCommerce and set its status to “Processing”. Check the result in the SMS provider’s dashboard (or in <code>wp-content/debug.log</code>). If you change the order status again and switch it back, make sure a second SMS is not sent.</p></li>
+    <li><div class="st-title">Plugin file</div><p>Create <code>wp-content/plugins/adu-xabarnoma/adu-xabarnoma.php</code> and write the code below into it. Activate “ADU Xabarnoma” on the <b>Plugins</b> page.</p></li>
+    <li><div class="st-title">Testing</div><p>Create a test order in WooCommerce and set its status to “Processing”. Check the result in your SMS provider account (or in <code>wp-content/debug.log</code>). Change the order status again and back, and make sure that a second SMS is not sent.</p></li>
   </ol>
   <pre class="code"><span class="code-cap">wp-content/plugins/adu-xabarnoma/adu-xabarnoma.php</span>&lt;?php
 <span class="tc">/**
@@ -907,11 +907,11 @@ code{color:var(--accent)}
     <span class="tb">wp_mail</span>( $u-&gt;user_email, <span class="ts">'ADU portaliga xush kelibsiz!'</span>,
         <span class="ts">"Salom, "</span> . $u-&gt;display_name . <span class="ts">"!\nShaxsiy kabinet: "</span> . <span class="tb">home_url</span>( <span class="ts">'/kabinet/'</span> ) );
 } );</pre>
-  <div class="callout warn"><span class="ct">Watch out</span><p>The SMS addresses above, the field names (<code>mobile_phone</code>, <code>message</code>, <code>from</code>) and the response structure are <b>examples</b>. Every provider’s API is different: the login method, the sender name (an alphanumeric name or a short number) and the requirements for pre-approving message templates all vary. Before writing code, read the provider’s official documentation and test with a test account.</p></div>
-  <div class="callout tip"><span class="ct">Tip</span><p>To see errors, set in <code>wp-config.php</code>: <code>define( 'WP_DEBUG', true ); define( 'WP_DEBUG_LOG', true ); define( 'WP_DEBUG_DISPLAY', false );</code>. Logs are written to <code>wp-content/debug.log</code>. On a live site <code>WP_DEBUG_DISPLAY</code> must never be <code>true</code>.</p></div>
+  <div class="callout warn"><span class="ct">Watch out</span><p>The SMS addresses above, the field names (<code>mobile_phone</code>, <code>message</code>, <code>from</code>) and the response structure are <b>examples</b>. Every provider's API is different: the sign-in method, the sender name (alphanumeric name or short code) and the requirement to get message templates approved in advance all vary. Read the provider's official documentation before writing code, and test with a trial account.</p></div>
+  <div class="callout tip"><span class="ct">Tip</span><p>To see errors, add to <code>wp-config.php</code>: <code>define( 'WP_DEBUG', true ); define( 'WP_DEBUG_LOG', true ); define( 'WP_DEBUG_DISPLAY', false );</code>. Logs are written to <code>wp-content/debug.log</code>. On a live site <code>WP_DEBUG_DISPLAY</code> must never be <code>true</code>.</p></div>
 
   <h3>Test cases: predict first, then check</h3>
-  <div class="w-trials" data-title="Predict the result in advance"><script type="application/json">
+  <div class="w-trials" data-title="Predict the result"><script type="application/json">
   [{"t":"№ va ‘ belgilari","task":"<p>In the simulator, trigger the SMS channel with the default template (it contains <code>№</code> and <code>so‘m</code>).</p>","predict":{"q":"How many segments will it be?","o":["1 ta, GSM-7","2 ta, UCS-2","3 ta","SMS yuborilmaydi"],"a":1},"result":"UCS-2, 2 segment","why":"A single Unicode character switches the whole message to UCS-2: only 70 characters fit in one SMS, and this text is 78 characters.","more":"Write <code>No</code> instead of <code>№</code> and <code>'</code> instead of <code>‘</code> — it becomes 1 GSM-7 segment (mission 3)."},
    {"t":"Token eskirdi","task":"<p>Provider status: “Token expired”, “Refresh the token on 401” — turned off.</p>","predict":{"q":"Natija?","o":["The SMS is sent anyway","401, SMS yuborilmaydi","429","The site goes down"],"a":1},"result":"HTTP 401 — the customer did not get the message","why":"The token is stored in a transient, but it has expired on the provider’s side. Without refresh logic, all SMS messages are silently lost.","more":"That is why in the plugin, on a 401, the token is refreshed and the SMS is resent <b>only once</b> (so there is no infinite loop)."},
    {"t":"Qaysi hook?","task":"<p>Your colleague attaches the SMS to <code>woocommerce_thankyou</code>, with no duplicate check.</p>","predict":{"q":"What if the customer refreshes the “Thank you” page 3 times?","o":["1 ta SMS","3 ta SMS","0 ta SMS","Xato chiqadi"],"a":1},"result":"3 ta SMS","why":"This hook runs when the page is shown, not when the order status changes.","more":"The right way: a status hook (<code>woocommerce_order_status_processing</code>) + the <code>_adu_sms_yuborildi</code> meta flag."},
@@ -921,9 +921,9 @@ code{color:var(--accent)}
 
 <section class="sec" data-toc="Independent tasks" data-sub="Practice">
   <h2>Independent tasks</h2>
-  <p class="lead-p">We write the integration logic in Python (the same algorithm as in PHP) and the email template in HTML. Use <code>input()</code> without a prompt text. Each one has a “Check” button.</p>
+  <p class="lead-p">We write the integration logic in Python (the same algorithm as in PHP) and the email template in HTML. Use <code>input()</code> without a prompt string. Each task has a “Check” button.</p>
 
-  <div class="w-py" id="py-1" data-title="1. Normalize a phone number" data-desc="Users write the number in different forms. Keep only the digits; if there are 9 digits, prepend 998. If the result is 12 digits starting with 998 — print it, otherwise print “Noto‘g‘ri raqam”." data-stdin="+998 (90) 123-45-67">
+  <div class="w-py" id="py-1" data-title="1. Normalising a phone number" data-desc="Users type a number in different forms. Keep only the digits; if there are 9 digits, add 998 in front. If the result is a 12-digit number starting with 998, print it; otherwise print «Noto‘g‘ri raqam»." data-stdin="+998 (90) 123-45-67">
   <script type="text/plain" class="kod">
 tel = input()
   </script>
@@ -939,7 +939,7 @@ else:
     print("Noto‘g‘ri raqam")
   </script></div>
 
-  <div class="w-py" id="py-2" data-title="2. Fill in the template" data-desc="Line 1 is the template, the next ones are the name, the order number and the amount (an integer). Replace {ism}, {buyurtma}, {summa}; the amount has a space as the thousands separator (250 000). Unknown placeholders stay unchanged." data-stdin="Salom {ism}! #{buyurtma} buyurtma: {summa} so'm\nAziz\n1045\n250000">
+  <div class="w-py" id="py-2" data-title="2. Filling in a template" data-desc="Line 1 is the template, the following lines are the name, the order number and the amount (an integer). Replace {ism}, {buyurtma} and {summa}; write the amount with a space between thousands (250 000). Unknown placeholders must stay unchanged." data-stdin="Salom {ism}! #{buyurtma} buyurtma: {summa} so'm\nAziz\n1045\n250000">
   <script type="text/plain" class="kod">
 shablon = input()
 ism = input()
@@ -958,7 +958,7 @@ matn = shablon.replace("{ism}", ism).replace("{buyurtma}", buyurtma).replace("{s
 print(matn)
   </script></div>
 
-  <div class="w-py" id="py-3" data-title="3. Adapt the SMS to GSM-7" data-desc="In the text replace the characters ‘ ’ ʻ ʼ ` with ', « » “ ” with &quot;, — and – with -, and № with No. In line 1 print the new text, in line 2 print “TUR: N belgi, K SMS” (if all characters are ASCII, GSM-7 160/153, otherwise UCS-2 70/67)." data-stdin="Buyurtmangiz №1045 yo‘lga chiqdi — kuryer qo‘ng‘iroq qiladi.">
+  <div class="w-py" id="py-3" data-title="3. Adapting an SMS to GSM-7" data-desc="In the text, replace the characters ‘ ’ ʻ ʼ ` with ', the characters « » “ ” with &quot;, the characters — and – with -, and № with No. Print the new text on line 1 and «TUR: N belgi, K SMS» on line 2 (if all characters are ASCII it is GSM-7 160/153, otherwise UCS-2 70/67)." data-stdin="Buyurtmangiz №1045 yo‘lga chiqdi — kuryer qo‘ng‘iroq qiladi.">
   <script type="text/plain" class="kod">
 matn = input()
   </script>
@@ -980,7 +980,7 @@ print(matn)
 print(f"{tur}: {n} belgi, {sms} SMS")
   </script></div>
 
-  <div class="w-py" id="py-4" data-title="4. Retry (backoff)" data-desc="On one line, the provider responses (status codes) separated by spaces. For each attempt: 200/201 — “k-urinish: S — yuborildi” and stop; 429 or 5xx — if k &lt; 4, “k-urinish: S — D s dan keyin qayta” (D = 60·2^(k−1)), if k = 4, “4-urinish: S — urinishlar tugadi, administratorga xabar” and stop; other codes — “k-urinish: S — qayta urinilmaydi (so‘rov xato)” and stop." data-stdin="500 429 503 200">
+  <div class="w-py" id="py-4" data-title="4. Retrying (backoff)" data-desc="One line contains the provider's responses (status codes) separated by spaces. For each attempt: 200/201 — «k-urinish: S — yuborildi» and stop; 429 or 5xx — if k &lt; 4, «k-urinish: S — D s dan keyin qayta» (D = 60·2^(k−1)), if k = 4, «4-urinish: S — urinishlar tugadi, administratorga xabar» and stop; other codes — «k-urinish: S — qayta urinilmaydi (so‘rov xato)» and stop." data-stdin="500 429 503 200">
   <script type="text/plain" class="kod">
 javoblar = list(map(int, input().split()))
   </script>
@@ -1002,7 +1002,7 @@ for k, s in enumerate(javoblar, 1):
         break
   </script></div>
 
-  <div class="w-py" id="py-5" data-title="5. Block duplicate messages" data-desc="On line 1, N, then N lines: “buyurtma_id;hodisa”. For each pair the first time print “YUBORISH buyurtma_id hodisa”, the next time “O‘TKAZILDI buyurtma_id hodisa”. At the end print “Yuborildi: A, o‘tkazildi: B”." data-stdin="5\n1045;processing\n1045;processing\n1045;completed\n1046;processing\n1045;processing">
+  <div class="w-py" id="py-5" data-title="5. Blocking duplicate messages" data-desc="Line 1 contains N, then N lines of the form «buyurtma_id;hodisa». Each pair gives «YUBORISH buyurtma_id hodisa» only the first time and «O‘TKAZILDI buyurtma_id hodisa» afterwards. At the end print «Yuborildi: A, o‘tkazildi: B»." data-stdin="5\n1045;processing\n1045;processing\n1045;completed\n1046;processing\n1045;processing">
   <script type="text/plain" class="kod">
 n = int(input())
 yuborilgan = set()
@@ -1024,7 +1024,7 @@ for _ in range(n):
 print(f"Yuborildi: {a}, o‘tkazildi: {b}")
   </script></div>
 
-  <div class="w-web" data-title="6. Order confirmation: an HTML email template" data-height="360" data-desc="Email clients (Gmail, Outlook) often strip external CSS and scripts, so an email uses a table and inline styles in HTML. Requirements: in table.buyurtma 3 product rows (tbody tr), a “Jami” row in tfoot, at least 5 td with a style attribute, a link-button a.tugma (with href), no script and no external CSS depending on class=&quot;…&quot; (leave the CSS tab empty).">
+  <div class="w-web" data-title="6. Order confirmation: an HTML email template" data-height="360" data-desc="Mail clients (Gmail, Outlook) often strip out external CSS and scripts, so HTML email uses tables and inline styles. Requirements: 3 product rows (tbody tr) in table.buyurtma, a «Jami» row in tfoot, at least 5 td elements with a style attribute, a button link a.tugma (with href), no script at all and no external CSS that depends on class=&quot;…&quot; (leave the CSS tab empty).">
   <script type="text/plain" class="html">
 <table width="100%" style="max-width:520px;font-family:Arial,sans-serif;border-collapse:collapse">
   <tr><td style="background:#3858E9;color:#ffffff;padding:16px;font-size:20px">Andijon hunarmandlari</td></tr>
@@ -1057,32 +1057,32 @@ print(f"Yuborildi: {a}, o‘tkazildi: {b}")
 </table>
 <p style="font-family:Arial,sans-serif;padding:8px"><a class="tugma" href="https://hunarmand.test/kabinet/buyurtma/1045/" style="display:inline-block;background:#3858E9;color:#ffffff;padding:10px 18px;border-radius:8px;text-decoration:none">Buyurtmani kuzatish</a></p>
   </script></div>
-  <div class="callout note"><span class="ct">An HTML email in WordPress</span><p>To send an HTML email, you pass a header: <code>wp_mail( $kimga, $mavzu, $html, array( 'Content-Type: text/html; charset=UTF-8' ) );</code>. WooCommerce manages its own emails through templates in <b>WooCommerce → Settings → Emails</b>; you can copy them into the <code>woocommerce/emails/</code> folder inside the theme and edit them.</p></div>
+  <div class="callout note"><span class="ct">HTML email in WordPress</span><p>To send an HTML email you pass a header: <code>wp_mail( $kimga, $mavzu, $html, array( 'Content-Type: text/html; charset=UTF-8' ) );</code>. WooCommerce manages its own emails through templates in <b>WooCommerce → Settings → Emails</b>; you can change them by copying them into the <code>woocommerce/emails/</code> folder inside your theme.</p></div>
 </section>
 
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
-    <tr><td>The SMS password/token in the plugin code or on GitHub</td><td>Others send SMS from your account</td><td><code>wp-config.php</code> constants, the token in a transient</td></tr>
-    <tr><td>Hooking into a hook that runs when a page is displayed (<code>woocommerce_thankyou</code>)</td><td>Duplicate SMS messages</td><td>A status hook + a meta flag</td></tr>
+    <tr><td>SMS password/token in the plugin code or on GitHub</td><td>Others send SMS from your account</td><td>Constants in <code>wp-config.php</code>, the token in a transient</td></tr>
+    <tr><td>Attaching to a page display hook (<code>woocommerce_thankyou</code>)</td><td>Duplicate SMS messages</td><td>A status hook plus a meta flag</td></tr>
     <tr><td>Not checking the result of <code>wp_remote_post</code></td><td>Nobody knows the message was not sent</td><td><code>is_wp_error</code>, the status code, <code>error_log</code></td></tr>
-    <tr><td>Infinite retrying on 401</td><td>A loop, the site slows down, the provider blocks you</td><td>Refresh the token — only once</td></tr>
-    <tr><td>Resending on 422 as well</td><td>Money and limit wasted</td><td>Only 429/5xx/timeout are retried</td></tr>
-    <tr><td>Email directly through PHP <code>mail()</code></td><td>Emails land in spam or never arrive</td><td>SMTP or a transactional email service</td></tr>
-    <tr><td>In the text: <code>‘</code>, <code>№</code>, <code>«»</code></td><td>The SMS switches to UCS-2 and costs 2–3 times more</td><td>Transliteration: <code>'</code>, <code>No</code>, <code>"</code></td></tr>
+    <tr><td>Endless retries on 401</td><td>A loop, the site slows down, the provider blocks you</td><td>Refresh the token and retry only once</td></tr>
+    <tr><td>Resending on 422 as well</td><td>Money and quota are wasted</td><td>Retry only on 429/5xx/timeout</td></tr>
+    <tr><td>Sending email directly with PHP <code>mail()</code></td><td>Messages go to spam or never arrive at all</td><td>SMTP or a transactional email service</td></tr>
+    <tr><td><code>‘</code>, <code>№</code>, <code>«»</code> in the text</td><td>The SMS switches to UCS-2 and costs 2–3 times more</td><td>Transliteration: <code>'</code>, <code>No</code>, <code>"</code></td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Boss level" data-sub="Project">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>Boss level: the notification dispatcher</h3>
-    <p>The shop collected a queue of events during the day. The dispatcher must route each one to the right channel. <span class="xp">+60 XP</span></p>
+    <h3>Boss level: notification dispatcher</h3>
+    <p>The shop has collected a queue of events over the day. The dispatcher must route each one to the right channel. <span class="xp">+60 XP</span></p>
     <ul>
-      <li>On line 1, N, then N lines: <code>hodisa;ism;telefon;email;summa</code>.</li>
+      <li>Line 1 contains N, then N lines: <code>hodisa;ism;telefon;email;summa</code>.</li>
       <li>Templates: <code>buyurtma</code> → <code>Hurmatli {ism}, buyurtmangiz qabul qilindi. Summa: {summa} so'm.</code>; <code>yuborildi</code> → <code>Hurmatli {ism}, buyurtmangiz yo'lga chiqdi.</code> Any other event → <code>XATO {ism}: noma'lum hodisa</code>.</li>
-      <li>If the phone normalizes (the rule of task 1) — <code>SMS 9989…: matn</code>; otherwise, if the email contains <code>@</code> — <code>EMAIL manzil: matn</code> (the address without spaces and in lower case); if neither exists — <code>XATO {ism}: aloqa ma'lumoti yo'q</code>.</li>
-      <li>If the same (event, address) pair comes a second time — <code>TAKROR {ism}</code>. The amount uses a space as the thousands separator.</li>
+      <li>If the phone number can be normalised (the rule of task 1), print <code>SMS 9989…: matn</code>; otherwise, if the email contains <code>@</code>, print <code>EMAIL manzil: matn</code> (the address without spaces and in lower case); if neither works, print <code>XATO {ism}: aloqa ma'lumoti yo'q</code>.</li>
+      <li>If the same (hodisa, address) pair comes a second time, print <code>TAKROR {ism}</code>. Write the amount with a space between thousands.</li>
       <li>At the end: <code>Jami: S SMS, E email, X xato, T takror</code>.</li>
     </ul>
     <div class="w-py" id="py-6" data-title="Notification dispatcher" data-rows="16" data-stdin="5\nbuyurtma;Aziz;+998 (90) 123-45-67;;250000\nbuyurtma;Malika;;Malika@Mail.uz;1500000\nyuborildi;Aziz;90 123 45 67;;\nbuyurtma;Aziz;998901234567;;250000\nbuyurtma;Jasur;12345;;99000">
@@ -1142,7 +1142,7 @@ for _ in range(n):
         email += 1
 print(f"Jami: {sms} SMS, {email} email, {xato} xato, {takror} takror")
     </script></div>
-    <p style="margin-top:10px"><b>On your computer:</b> add the same logic in PHP to the <code>adu-xabarnoma</code> plugin: on an order event, SMS first, email if there is no phone; the duplicate check through the order meta.</p>
+    <p style="margin-top:10px"><b>On your computer:</b> add the same logic in PHP to the <code>adu-xabarnoma</code> plugin: on an order event try SMS first, and email if there is no phone; check for duplicates through order meta.</p>
   </div>
 </section>
 
@@ -1160,47 +1160,47 @@ print(f"Jami: {sms} SMS, {email} email, {xato} xato, {takror} takror")
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>Name the links of a third-party service integration.</summary><p>Event → hook → preparing the template/data → the API request (with authorization) → checking the response and logging; on an error — a strategy (retry, queue, alert).</p></details>
-    <details class="qa"><summary>What is <code>wp_mail()</code> and why can emails land in spam?</summary><p>WordPress’s email function (based on PHPMailer). Emails sent with plain PHP <code>mail()</code> have no authentication, so they land in spam; SMTP or a transactional service is connected.</p></details>
-    <details class="qa"><summary>Where should SMS API keys and tokens be stored?</summary><p>Login/password — in <code>wp-config.php</code> constants or an environment variable; a temporary token — in a transient. Not in the code, in JS or in the repository.</p></details>
-    <details class="qa"><summary>How do you respond to 401, 422, 429 and 503 responses?</summary><p>401 — refresh the token and resend once; 422 — do not retry, fix the data; 429 and 503 — retry with backoff and notify the administrator after the limit.</p></details>
-    <details class="qa"><summary>How do you prevent duplicate messages?</summary><p>By choosing the right hook (a status change) and marking the message as sent (order meta, a table of sent messages) — idempotency.</p></details>
-    <details class="qa"><summary>Why is it recommended to avoid the Uzbek ‘ character in SMS text?</summary><p>It is not in the GSM-7 table: the message switches to UCS-2, only 70 characters fit in one segment instead of 160, and the price goes up.</p></details>
-    <details class="qa"><summary>Why should a heavy or slow integration be put in a queue?</summary><p>So that the user’s page does not freeze waiting for the external service’s response and no message is lost on temporary errors (WP-Cron, Action Scheduler).</p></details>
-    <details class="qa"><summary>Why are a table and inline styles used in an email’s HTML template?</summary><p>Many email clients strip or only partly apply external CSS, <code>&lt;style&gt;</code> and scripts; a table + inline styles give the most stable appearance.</p></details>
+    <details class="qa"><summary>Name the links of a third-party service integration.</summary><p>Event → hook → preparing the template/data → API request (with authorisation) → checking the response and logging; on error, a strategy (retry, queue, alert).</p></details>
+    <details class="qa"><summary>What is <code>wp_mail()</code> and why can emails end up in spam?</summary><p>It is the WordPress email function (based on PHPMailer). Messages sent with standard PHP <code>mail()</code> have no authentication, so they go to spam; SMTP or a transactional service is connected instead.</p></details>
+    <details class="qa"><summary>Where should SMS API keys and tokens be stored?</summary><p>The login and password go in <code>wp-config.php</code> constants or environment variables; the temporary token goes in a transient. Not in code, JS or the repository.</p></details>
+    <details class="qa"><summary>How do you react to 401, 422, 429 and 503 responses?</summary><p>401: refresh the token and retry once; 422: do not retry, fix the data; 429 and 503: retry with backoff, and notify the administrator once the limit is reached.</p></details>
+    <details class="qa"><summary>How do you prevent duplicate messages?</summary><p>Choose the right hook (status change) and mark what has been sent (order meta, a table of sent messages): idempotency.</p></details>
+    <details class="qa"><summary>Why is it recommended to avoid the Uzbek ‘ character in SMS text?</summary><p>It is not in the GSM-7 table: the message switches to UCS-2, one segment holds 70 characters instead of 160 and the price goes up.</p></details>
+    <details class="qa"><summary>Why should a heavy or slow integration be put in a queue?</summary><p>So that the user's page does not freeze while waiting for the external service and messages are not lost on temporary errors (WP-Cron, Action Scheduler).</p></details>
+    <details class="qa"><summary>Why are tables and inline styles used in an HTML email template?</summary><p>Many mail clients strip out or only partly support external CSS, <code>&lt;style&gt;</code> and scripts; a table plus inline styles gives the most consistent appearance.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>The independent-study topic in the course program: <b>“Using the CMS REST API and GraphQL”</b> (6 hours). Integration is the most practical form of using an API: this time WordPress calls an external service’s API as an API <b>client</b>. According to your variant:</p>
+  <p>Independent study topic from the course syllabus: <b>“Using the CMS REST API and GraphQL”</b> (6 hours). Integration is the most practical form of using an API: this time WordPress acts as a <b>client</b> calling the API of an external service. For your variant:</p>
   <ol class="num-list">
-    <li>Study the API documentation of your variant’s service and build a table of the authorization method, the main endpoints, the error codes and the limits.</li>
-    <li>In Postman, make 2 requests with a test account (or on an open test API) and add the request/response to the report.</li>
-    <li>In LocalWP, write a small plugin attached to your variant’s event: validation, a request, a log, duplicate protection; the keys in <code>wp-config.php</code>.</li>
+    <li>Study the API documentation of the service in your variant and draw up a table of the authorisation method, main endpoints, error codes and limits.</li>
+    <li>Run 2 requests in Postman with a trial account (or against a public test API) and add the requests and responses to your report.</li>
+    <li>In LocalWP, write a small plugin attached to the event in your variant: validation, request, logging, duplicate protection; keys in <code>wp-config.php</code>.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
   ["Shop: an SMS when an order is “delivered” + a feedback-request email 3 days later (WP-Cron).","University: a message to a Telegram channel when a new announcement is published (Bot API sendMessage).","Clinic: an appointment reminder — an SMS 24 hours before the visit (a scheduled task).","Library: an email that a book’s return deadline ends tomorrow (an HTML template).","Fitnes zal: obuna tugashiga 3 kun qolganda SMS; GSM-7 da 160 belgidan oshmasin.","Contact form: send a CF7 submission to a Telegram group (wpcf7_mail_sent).","Restaurant: when an order arrives, a message to the kitchen’s Telegram bot and an SMS to the customer.","Online course: a welcome email on sign-up + a link to lesson 1 (user_register).","Real estate: an email to subscribers when a new listing is added (through a queue, 50 at a time).","Travel agency: an email with a PDF voucher attached when payment goes through (wp_mail attachments).","IT center: phone verification with an OTP code (a 6-digit code valid for 5 minutes, a transient).","Blog: a Telegram message to the author when a new comment arrives (the comment_post hook)."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>Analysis of the API documentation (authorization, endpoints, error codes, limits)</td><td>1</td></tr>
-    <tr><td>The plugin works: the right hook, validation, request, log</td><td>2</td></tr>
+    <tr><td>Analysis of the API documentation (authorisation, endpoints, error codes, limits)</td><td>1</td></tr>
+    <tr><td>The plugin works: correct hook, validation, request, log</td><td>2</td></tr>
     <tr><td>Error handling (401/4xx/429/5xx) and duplicate protection</td><td>1</td></tr>
-    <tr><td>The keys are stored safely; the report and screenshots are complete</td><td>1</td></tr>
+    <tr><td>Keys stored securely, report and screenshots complete</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Summary" data-sub="Wrap-up">
   <h2>Summary</h2>
   <div class="takeaways">
-    <div><b>The chain</b>Event → hook → template → API request → response and log.</div>
+    <div><b>Chain</b>Event → hook → template → API request → response and log.</div>
     <div><b>The right hook</b>A status change (processing, completed), not the “Thank you” page.</div>
-    <div><b>Email</b>wp_mail + SMTP; test with Mailpit in LocalWP; an HTML email uses a table and inline styles.</div>
-    <div><b>SMS</b>A normalized number, text adapted to GSM-7, a Bearer token, wp_remote_post.</div>
-    <div><b>Errors</b>401 — refresh the token (once), 4xx — do not retry, 429/5xx — backoff.</div>
-    <div><b>Idempotency</b>One event — one message: a meta flag or a list of sent messages.</div>
-    <div><b>Security</b>Keys in wp-config.php, tokens in a transient, not in the code or on GitHub.</div>
+    <div><b>Email</b>wp_mail + SMTP; test with Mailpit in LocalWP; HTML email: tables and inline styles.</div>
+    <div><b>SMS</b>A normalised number, text adapted to GSM-7, a Bearer token, wp_remote_post.</div>
+    <div><b>Errors</b>401: refresh the token (once), 4xx: do not retry, 429/5xx: backoff.</div>
+    <div><b>Idempotency</b>One event, one message: a meta flag or a list of sent items.</div>
+    <div><b>Security</b>Keys in wp-config.php, tokens in a transient, not in code or on GitHub.</div>
   </div>
 </section>
 <section class="final" id="natija">

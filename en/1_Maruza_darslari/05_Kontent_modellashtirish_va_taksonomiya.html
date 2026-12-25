@@ -612,7 +612,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/cms-tizimlari/1_Maruza_darslari/05_Kontent_modellashtirish_va_taksonomiya.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/cms-tizimlari/en/1_Maruza_darslari/05_Kontent_modellashtirish_va_taksonomiya.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/cms-tizimlari/ru/1_Maruza_darslari/05_Kontent_modellashtirish_va_taksonomiya.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/cms-tizimlari/zh/1_Maruza_darslari/05_Kontent_modellashtirish_va_taksonomiya.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/cms-tizimlari/1_Maruza_darslari/05_Kontent_modellashtirish_va_taksonomiya.html">
 </head>
 <body data-prog="cms">
-<script type="application/json" id="lesson-meta">{"id": "M05", "kind": "maruza", "num": 5, "prog": "cms", "title": "Content modeling and taxonomy", "lead": "You opened a restaurant site and entered every dish on the menu as an ordinary “post”. A month later the news feed on the home page was full of osh, mastava and chuchvara, and the price got lost inside the text… The art of preventing this kind of mess is <b>content modeling</b>. In this lesson you will learn the difference between post, page and media in WordPress, custom post types, categories and tags, hierarchical and flat taxonomies — and by writing SQL queries against the WordPress database you will look “under the hood” too.", "duration": "2 academic hours (80 minutes)", "goals": ["explain the difference between the post, page and media (attachment) content types and when to use each", "build a content model for a project and justify which data should be a custom post type, a field or a taxonomy", "you can read the parameters of register_post_type() and register_taxonomy() and choose them correctly", "explain the difference between categories and tags and how they are stored in the wp_terms, wp_term_taxonomy and wp_term_relationships tables", "distinguish hierarchical and non-hierarchical taxonomies and design a category tree for a real site", "write SQL queries against the WordPress database for content types, fields and terms"], "plan": ["Content types (post, page, media)", "Custom post types", "Taxonomy, categories, tags", "Hierarchical and non-hierarchical taxonomies"], "file": "05_Kontent_modellashtirish_va_taksonomiya.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M05", "kind": "maruza", "num": 5, "prog": "cms", "title": "Content modeling and taxonomy", "lead": "You opened a restaurant site and entered every dish on the menu as an ordinary “post”. A month later the news feed on the home page was full of osh, mastava and chuchvara, and the price got lost inside the text… The art of preventing this kind of mess is <b>content modeling</b>. In this lesson you will learn the difference between post, page and media in WordPress, custom post types, categories and tags, hierarchical and flat taxonomies — and by writing SQL queries against the WordPress database you will look “under the hood” too.", "duration": "2 academic hours (80 minutes)", "goals": ["explain the difference between the post, page and media (attachment) content types and when each is used", "build a content model for a project and justify which data should be a custom content type, a field or a taxonomy", "read the parameters of register_post_type() and register_taxonomy() and choose them correctly", "explain the difference between categories and tags and how they are stored in the wp_terms, wp_term_taxonomy and wp_term_relationships tables", "distinguish hierarchical and non-hierarchical taxonomies and design a section tree for a real website", "write SQL queries on content types, fields and terms from the WordPress database"], "plan": ["Content types (post, page, media)", "Custom content types", "Taxonomy, categories, tags", "Hierarchical and non-hierarchical kinds of taxonomies"], "file": "05_Kontent_modellashtirish_va_taksonomiya.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▦</span><span>CMS Systems</span></a>
@@ -639,12 +639,12 @@ code{color:var(--accent)}
     <span class="chip">:ik-kitob: <b>Lecture 5</b></span>
     <span class="chip">⏱ <b>2 academic hours (80 minutes)</b></span>
     <span class="chip">:ik-pazl: <b>Website builder</b> · simulators</span>
-    <span class="chip">⚡ Model first, content later</span>
+    <span class="chip">⚡ Model first, content second</span>
   </div>
   <div class="num">05</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>explain the difference between the post, page and media (attachment) content types and when to use each</li><li>build a content model for a project and justify which data should be a custom post type, a field or a taxonomy</li><li>you can read the parameters of register_post_type() and register_taxonomy() and choose them correctly</li><li>explain the difference between categories and tags and how they are stored in the wp_terms, wp_term_taxonomy and wp_term_relationships tables</li><li>distinguish hierarchical and non-hierarchical taxonomies and design a category tree for a real site</li><li>write SQL queries against the WordPress database for content types, fields and terms</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Content types (post, page, media)</li><li>Custom post types</li><li>Taxonomy, categories, tags</li><li>Hierarchical and non-hierarchical taxonomies</li></ol></div></div><div class="pyto"><p>The rule: <b>before</b> entering content, ask “what is this?”. News whose date and author matter — post. Permanent information — page. Something repeatable with its own fields (price, address, working hours) — a custom post type. If you need grouping and filtering — a taxonomy.</p></div></section>
-<div class="hook"><b class="q">Why does the “Sport” section on kun.uz show only sports news, while the “Champions League” tag can show articles from both sport and economics?</b><p>Because a news portal arranges content in at least two ways: a strict <b>tree of sections</b> (Society, Sport → Football, Economy…) and free <b>tags</b> (Champions League, Navro‘z, Payme…). This is not an accident — it is a <b>content model</b>. In any CMS, before building a site you answer the question “what content types are there and how are they grouped?”. Today we learn to answer it professionally.</p></div>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>explain the difference between the post, page and media (attachment) content types and when each is used</li><li>build a content model for a project and justify which data should be a custom content type, a field or a taxonomy</li><li>read the parameters of register_post_type() and register_taxonomy() and choose them correctly</li><li>explain the difference between categories and tags and how they are stored in the wp_terms, wp_term_taxonomy and wp_term_relationships tables</li><li>distinguish hierarchical and non-hierarchical taxonomies and design a section tree for a real website</li><li>write SQL queries on content types, fields and terms from the WordPress database</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Content types (post, page, media)</li><li>Custom content types</li><li>Taxonomy, categories, tags</li><li>Hierarchical and non-hierarchical kinds of taxonomies</li></ol></div></div><div class="pyto"><p>Rule: <b>before</b> entering content, ask “what is this?”. News where the date and author matter is a post. Permanent information is a page. A repeating thing with its own fields (price, address, opening hours) is a custom content type. If it needs grouping and filtering, it is a taxonomy.</p></div></section>
+<div class="hook"><b class="q">Why is it that on kun.uz, clicking the “Sport” section shows only sports news, while clicking the “Champions League” tag may show articles from both sport and economics?</b><p>Because a news portal organises content in at least two different ways: a strict <b>tree of sections</b> (Society, Sport → Football, Economy…) and free <b>tags</b> (Champions League, Navruz, Payme…). This is no accident — it is a <b>content model</b>. In any CMS, before building a site you answer the question “what content types are there and how are they grouped?”. Today we learn to answer it professionally.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
@@ -667,24 +667,24 @@ code{color:var(--accent)}
 
 <section class="sec" data-toc="Post, page, media" data-sub="Topic 5.1">
   <h2>Content types (post, page, media)</h2>
-  <p class="lead-p">In WordPress almost everything is a “post”. An article, a page, an image, even a menu item is one row in the <code>wp_posts</code> table. What tells them apart is the <code>post_type</code> column. This is a simple but very powerful idea: one table, one API, unlimited types.</p>
-  <div class="callout def"><span class="ct">Definition</span><p>A <strong>content type</strong> is a set of content units with the same structure, behavior and display template. In WordPress it is called a <b>post type</b> and is stored in the <code>wp_posts.post_type</code> column.</p></div>
+  <p class="lead-p">In WordPress almost everything is a “post”. An article, a page, an image and even a menu item are each one row in the <code>wp_posts</code> table. The <code>post_type</code> column tells them apart. This is a simple but very powerful idea: one table, one API, unlimited types.</p>
+  <div class="callout def"><span class="ct">Definition</span><p>A <strong>content type</strong> is a set of content units with the same structure, behaviour and display template. In WordPress it is called a <b>post type</b> and is stored in the <code>wp_posts.post_type</code> column.</p></div>
 
-  <div class="table-wrap"><div class="cap">Table 5.1. Comparing the three main content types</div>
-  <table><thead><tr><th>Property</th><th>Post</th><th>Page</th><th>Media (attachment)</th></tr></thead><tbody>
+  <div class="table-wrap"><div class="cap">Table 5.1. Comparison of the three main content types</div>
+  <table><thead><tr><th>Feature</th><th>Post</th><th>Page</th><th>Media (attachment)</th></tr></thead><tbody>
     <tr><td><code>post_type</code></td><td><code>post</code></td><td><code>page</code></td><td><code>attachment</code></td></tr>
-    <tr><td>Time dependence</td><td>Yes — sorted from newest to oldest</td><td>No — permanent</td><td>The upload date is stored</td></tr>
+    <tr><td>Tied to time</td><td>Yes — sorted from newest to oldest</td><td>No — permanent</td><td>The upload date is kept</td></tr>
     <tr><td>Categories and tags</td><td>Yes</td><td>Not by default</td><td>No (plugins can add them)</td></tr>
     <tr><td>Hierarchy</td><td>No</td><td>Yes: parent/child pages</td><td>Attached to a “parent” record (<code>post_parent</code>)</td></tr>
     <tr><td>RSS feed, archives</td><td>Yes</td><td>No</td><td>No</td></tr>
     <tr><td>Special template</td><td>Depends on the theme</td><td>Yes (Page Template)</td><td>attachment.php, image.php</td></tr>
     <tr><td>Examples</td><td>News, blog, announcement</td><td>About us, Contact, Privacy policy</td><td>osh.jpg, menyu.pdf, promo.mp4</td></tr>
   </tbody></table></div>
-  <p>When you upload a media file, WordPress does two things: it saves the file in the <code>wp-content/uploads/YYYY/MM/</code> folder and adds an <code>attachment</code> record to <code>wp_posts</code> (<code>post_status = inherit</code>, <code>post_mime_type = image/jpeg</code>). For an image, copies in several sizes are created automatically — by default “thumbnail” is 150×150, “medium” up to 300 and “large” up to 1024 pixels (changed in Settings → Media). Information about the file path and sizes is written to <code>wp_postmeta</code>.</p>
-  <div class="callout info"><span class="ct">Did you know?</span><p>WordPress also has “hidden” types: <code>revision</code> (edit history), <code>nav_menu_item</code> (menu items), and in block themes <code>wp_template</code>, <code>wp_template_part</code>, <code>wp_navigation</code>, <code>wp_global_styles</code>. That is why, if you save an article 20 times, up to 20 revision rows can appear in the database.</p></div>
+  <p>When you upload a media file, WordPress does two things: it saves the file in the <code>wp-content/uploads/YYYY/MM/</code> folder and adds an <code>attachment</code> record to <code>wp_posts</code> (<code>post_status = inherit</code>, <code>post_mime_type = image/jpeg</code>). For an image, copies in several sizes are created automatically — by default “thumbnail” 150×150, “medium” up to 300 and “large” up to 1024 pixels (changed in Settings → Media). The file path and size information is written to <code>wp_postmeta</code>.</p>
+  <div class="callout info"><span class="ct">Did you know?</span><p>Inside WordPress there are also “hidden” types: <code>revision</code> (edit history), <code>nav_menu_item</code> (menu items), and in block themes <code>wp_template</code>, <code>wp_template_part</code>, <code>wp_navigation</code>, <code>wp_global_styles</code>. That is why, if you save an article 20 times, up to 20 revision rows may appear in the database.</p></div>
 
-  <h3>Exercise: put the content on the right “shelf”</h3>
-  <p>The “Andijon Food” national-cuisine restaurant is building a site. For each content unit, choose the right type. Remember: for things that <b>have their own fields and repeat many times</b> it is right to create a separate custom post type (CPT).</p>
+  <h3>Exercise: put content on the right “shelf”</h3>
+  <p>The national cuisine restaurant “Andijon Food” is creating a website. Choose the suitable type for each content unit. Remember: for things that <b>have their own fields and repeat many times</b>, it is right to create a separate custom content type (CPT).</p>
   <div class="card" id="m05-model">
     <style>
       #m05-model .m05-list{display:grid;gap:6px;margin:10px 0}
@@ -743,9 +743,9 @@ code{color:var(--accent)}
   })();
   </script>
 
-  <h3>“Under the hood”: the wp_posts table</h3>
-  <p>Now let us look at a simplified database of that same restaurant site. The SQL editor below runs in the browser (SQLite), and the tables are created with the original WordPress names and main columns. First run the ready-made query.</p>
-  <div class="w-sql" data-title="Record count by post_type" data-desc="Four different content types live in one table. Run the query, then add WHERE post_status = 'publish' and watch how the result changes.">
+  <h3>“Under the bonnet”: the wp_posts table</h3>
+  <p>Now let us look at the simplified database of that restaurant’s site. The SQL editor below runs in the browser (SQLite), and the tables are created with the original WordPress names and main columns. First run the ready query.</p>
+  <div class="w-sql" data-title="Number of records by post_type" data-desc="Four different content types live in one table. Run the query, then add WHERE post_status = 'publish' and watch how the result changes.">
   <script type="text/plain" class="baza">
 CREATE TABLE wp_posts(ID INTEGER PRIMARY KEY, post_date TEXT, post_title TEXT, post_name TEXT, post_type TEXT, post_status TEXT, post_parent INTEGER DEFAULT 0, post_mime_type TEXT DEFAULT '');
 INSERT INTO wp_posts VALUES
@@ -771,7 +771,7 @@ FROM wp_posts
 GROUP BY post_type
 ORDER BY soni DESC, post_type;
   </script></div>
-  <div class="w-sql" data-title="Task: published pages" data-desc="Show only the titles (post_title) of published (publish) pages (page), in alphabetical order.">
+  <div class="w-sql" data-title="Task: published pages" data-desc="Display the titles (post_title) of only the published (publish) pages (page) in alphabetical order.">
   <script type="text/plain" class="baza">
 CREATE TABLE wp_posts(ID INTEGER PRIMARY KEY, post_date TEXT, post_title TEXT, post_name TEXT, post_type TEXT, post_status TEXT, post_parent INTEGER DEFAULT 0, post_mime_type TEXT DEFAULT '');
 INSERT INTO wp_posts VALUES
@@ -809,20 +809,20 @@ ORDER BY post_title;
   </script></div>
 </section>
 
-<section class="sec" data-toc="Custom post types" data-sub="Topic 5.2">
-  <h2>Custom post types</h2>
-  <p class="lead-p">Post and page are universal “clothing”, but they do not fit everything. A dish, a course, an event, a real-estate listing, a product — each of them should have <b>its own fields, its own archive page and its own admin menu</b>. For this a custom post type (CPT) is created.</p>
-  <div class="callout def"><span class="ct">Definition</span><p>A <strong>custom post type (CPT)</strong> is a new post type registered with the <code>register_post_type()</code> function. In the admin panel it gets a separate menu item, its own URL structure (<code>/menyu/andijon-oshi/</code>), an archive page and template files.</p></div>
+<section class="sec" data-toc="Custom content types" data-sub="Topic 5.2">
+  <h2>Custom content types</h2>
+  <p class="lead-p">Post and page are universal “clothes”, but they do not fit everything. A dish, a course, an event, a property listing, a product — each of them should have <b>its own fields, its own archive page and its own admin menu</b>. A custom content type (CPT) is created for this.</p>
+  <div class="callout def"><span class="ct">Definition</span><p>A <strong>custom post type (CPT)</strong> is a new post type registered with the <code>register_post_type()</code> function. It gets a separate menu item in the admin panel, its own URL structure (<code>/menyu/andijon-oshi/</code>), an archive page and template files.</p></div>
 
   <h3>When is a CPT needed?</h3>
   <div class="grid c3">
-    <div class="feature"><div class="ic">1</div><h4>It has its own fields</h4><p>A dish’s price and calories; an event’s date and place. A post’s title and text are not enough.</p></div>
-    <div class="feature"><div class="ic">2</div><h4>It repeats many times</h4><p>One “About us” — a page. 60 dishes, 12 branches — a CPT.</p></div>
-    <div class="feature"><div class="ic">3</div><h4>It is shown separately</h4><p>Its own list page (archive), its own card design, it does not mix into the blog feed.</p></div>
+    <div class="feature"><div class="ic">1</div><h4>Has its own fields</h4><p>A dish’s price and calories; an event’s date and venue. A post’s title and text are not enough.</p></div>
+    <div class="feature"><div class="ic">2</div><h4>Repeats many times</h4><p>A single “About us” is a page. 60 dishes or 12 branches are a CPT.</p></div>
+    <div class="feature"><div class="ic">3</div><h4>Displayed separately</h4><p>Its own list page (archive), its own card design, not mixed into the blog feed.</p></div>
   </div>
 
-  <h3>register_post_type(): the CPT code</h3>
-  <p>A CPT is usually registered in a plugin or in the theme’s <code>functions.php</code> file, on the <code>init</code> hook. Below is real, working code for the “taom” type:</p>
+  <h3>register_post_type(): CPT code</h3>
+  <p>A CPT is usually registered in a plugin or in the theme’s <code>functions.php</code> file, on the <code>init</code> hook. Below is real, working code for the “taom” (dish) type:</p>
   <pre class="code"><span class="code-cap">wp-content/plugins/andijon-food/andijon-food.php</span><span class="tc">&lt;?php</span>
 <span class="tc">/* Plugin Name: Andijon Food kontent modeli */</span>
 <span class="tb">add_action</span>( <span class="ts">'init'</span>, <span class="ts">'af_register_taom'</span> );
@@ -844,16 +844,16 @@ ORDER BY post_title;
 }</pre>
   <div class="table-wrap"><div class="cap">Table 5.2. The most important parameters of register_post_type()</div>
   <table><thead><tr><th>Parameter</th><th>What it does</th><th>If forgotten…</th></tr></thead><tbody>
-    <tr><td><code>public</code></td><td>Makes it visible on the site and in admin</td><td>The default is <code>false</code> — the type stays “hidden”</td></tr>
-    <tr><td><code>has_archive</code></td><td>Creates a page listing all records</td><td>The <code>/menyu/</code> address gives a 404</td></tr>
-    <tr><td><code>show_in_rest</code></td><td>Enables the REST API and the Gutenberg block editor</td><td>The classic editor opens, not visible in REST</td></tr>
-    <tr><td><code>supports</code></td><td>Features on the edit screen: title, text, featured image…</td><td>Only the title and text will be there</td></tr>
+    <tr><td><code>public</code></td><td>Makes it visible on the site and in the admin</td><td>The default is <code>false</code> — the type stays “hidden”</td></tr>
+    <tr><td><code>has_archive</code></td><td>Creates a page listing all records</td><td>The <code>/menyu/</code> address returns 404</td></tr>
+    <tr><td><code>show_in_rest</code></td><td>Enables the REST API and the Gutenberg block editor</td><td>The classic editor opens; not visible in REST</td></tr>
+    <tr><td><code>supports</code></td><td>Features on the editing screen: title, text, featured image…</td><td>Only the title and text are there</td></tr>
     <tr><td><code>hierarchical</code></td><td><code>true</code> — a parent/child structure like pages</td><td>A flat list (like posts)</td></tr>
-    <tr><td><code>rewrite</code></td><td>The URL part: <code>/menyu/andijon-oshi/</code></td><td>The type key is used: <code>/taom/andijon-oshi/</code></td></tr>
+    <tr><td><code>rewrite</code></td><td>URL part: <code>/menyu/andijon-oshi/</code></td><td>The type key is used: <code>/taom/andijon-oshi/</code></td></tr>
   </tbody></table></div>
-  <div class="callout warn"><span class="ct">Note: key rules</span><p>The type key (<code>'taom'</code>) must be <b>no longer than 20 characters</b> and consist only of lowercase Latin letters, digits, hyphens and underscores. Do not use names reserved by WordPress (<code>post</code>, <code>page</code>, <code>attachment</code>, <code>revision</code>, <code>nav_menu_item</code>, as well as <code>action</code>, <code>author</code>, <code>order</code>, <code>theme</code>). After a new type is added, press “Save Changes” on the <b>Settings → Permalinks</b> page — otherwise the new URLs return 404.</p></div>
+  <div class="callout warn"><span class="ct">Note: key rules</span><p>The type key (<code>'taom'</code>) must be <b>no longer than 20 characters</b> and consist only of lowercase Latin letters, digits, hyphens and underscores. Do not use names reserved by WordPress (<code>post</code>, <code>page</code>, <code>attachment</code>, <code>revision</code>, <code>nav_menu_item</code>, as well as <code>action</code>, <code>author</code>, <code>order</code>, <code>theme</code>). After adding a new type, press “Save Changes” on the <b>Settings → Permalinks</b> page — otherwise the new URLs return 404.</p></div>
 
-  <p>In the builder below, design your own CPT: as the form changes, the PHP code and the admin menu update immediately, and errors are shown in red.</p>
+  <p>Design your own CPT in the builder below: as the form changes, the PHP code and the admin menu update immediately, and errors are shown in red.</p>
   <div class="card" id="m05-cpt">
     <style>
       #m05-cpt .m05-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px}
@@ -879,7 +879,7 @@ ORDER BY post_title;
         <label>Singular name (singular_name)</label><input type="text" class="m05-sg" value="Taom" aria-label="Singular name">
         <label>URL part (rewrite slug)</label><input type="text" class="m05-sl" value="menyu" aria-label="URL part">
         <label>Menu icon</label><select class="m05-ic"><option>dashicons-carrot</option><option>dashicons-calendar-alt</option><option>dashicons-location</option><option>dashicons-groups</option><option>dashicons-book</option><option>dashicons-portfolio</option></select>
-        <label>Parameters</label>
+        <label>Options</label>
         <div class="m05-cb"><label><input type="checkbox" class="m05-pub" checked> public</label><label><input type="checkbox" class="m05-arc" checked> has_archive</label><label><input type="checkbox" class="m05-rest" checked> show_in_rest</label><label><input type="checkbox" class="m05-hie"> hierarchical</label></div>
         <label>supports</label>
         <div class="m05-cb m05-sup"><label><input type="checkbox" value="title" checked> title</label><label><input type="checkbox" value="editor" checked> editor</label><label><input type="checkbox" value="thumbnail" checked> thumbnail</label><label><input type="checkbox" value="excerpt"> excerpt</label><label><input type="checkbox" value="custom-fields"> custom-fields</label><label><input type="checkbox" value="page-attributes"> page-attributes</label></div>
@@ -887,7 +887,7 @@ ORDER BY post_title;
       </div>
       <div>
         <pre class="code m05-code"></pre>
-        <div class="m05-adm"><div class="m05-side"><div>Dashboard</div><div>Posts</div><div>Media</div><div>Pages</div><div class="new m05-mi">Taomlar</div><div>Appearance</div><div>Plugins</div></div><div class="m05-main"><b class="m05-ttl">Taomlar</b> <span class="btn sm" style="pointer-events:none">Add New</span><div style="margin-top:8px">Archive: <span class="m05-url"></span></div><div>Single entry: <span class="m05-url2 m05-url"></span></div><div class="m05-ed" style="margin-top:6px;color:var(--text-2)"></div></div></div>
+        <div class="m05-adm"><div class="m05-side"><div>Dashboard</div><div>Posts</div><div>Media</div><div>Pages</div><div class="new m05-mi">Dishes</div><div>Appearance</div><div>Plugins</div></div><div class="m05-main"><b class="m05-ttl">Dishes</b> <span class="btn sm" style="pointer-events:none">Add New</span><div style="margin-top:8px">Archive: <span class="m05-url"></span></div><div>Single record: <span class="m05-url2 m05-url"></span></div><div class="m05-ed" style="margin-top:6px;color:var(--text-2)"></div></div></div>
       </div>
     </div>
   </div>
@@ -927,9 +927,9 @@ ORDER BY post_title;
   </script>
 
   <h3>Custom fields and wp_postmeta</h3>
-  <p>A dish’s price and calories are not written inside the text — they are stored in separate <b>fields</b>. For this WordPress uses the <code>wp_postmeta</code> table: each row says “which record, which key, which value”. In code it is written with <code>update_post_meta( $id, 'narx', 45000 )</code> and read with <code>get_post_meta( $id, 'narx', true )</code>. To create convenient fields in the admin panel, plugins such as <b>Advanced Custom Fields (ACF)</b> are often used, and for creating a CPT without code the <b>Custom Post Type UI</b> plugin is popular.</p>
+  <p>A dish’s price and calories are not written into the text — they are stored in separate <b>fields</b>. WordPress uses the <code>wp_postmeta</code> table for this: each row says “which record, which key, what value”. In code it is written with <code>update_post_meta( $id, 'narx', 45000 )</code> and read with <code>get_post_meta( $id, 'narx', true )</code>. Plugins such as <b>Advanced Custom Fields (ACF)</b> are often used to create convenient fields in the admin panel, and the <b>Custom Post Type UI</b> plugin is popular for creating CPTs without code.</p>
   <figure class="fig">
-    <svg viewBox="0 0 640 160" role="img" aria-label="How wp_posts and wp_postmeta are linked">
+    <svg viewBox="0 0 640 160" role="img" aria-label="The relationship between wp_posts and wp_postmeta">
       <g font-family="JetBrains Mono, monospace" font-size="12">
         <rect x="20" y="20" width="230" height="120" rx="10" fill="#3858E9" fill-opacity=".08" stroke="#3858E9"/>
         <text x="35" y="42" fill="#3858E9" font-weight="700">wp_posts</text>
@@ -940,9 +940,9 @@ ORDER BY post_title;
         <path d="M250 80 H378" stroke="#64748B" stroke-width="2"/><text x="270" y="72" fill="#64748B">1 → many</text>
       </g>
     </svg>
-    <figcaption><b>Figure 5.1.</b> Many “key–value” fields for one record. Keys that start with an underscore (<code>_thumbnail_id</code>) are hidden in the “Custom Fields” box of the admin panel</figcaption>
+    <figcaption><b>Figure 5.1.</b> Many “key–value” fields for one record. Keys that begin with an underscore (<code>_thumbnail_id</code>) are hidden in the “Custom Fields” box of the admin panel</figcaption>
   </figure>
-  <div class="w-sql" data-title="Task: cheap dishes" data-desc="From the published dishes, show the name (post_title) and price (narx) of those cheaper than 35 000 soum, sorted from cheapest to most expensive. Note: meta_value is text, so use CAST(meta_value AS INTEGER) for comparing and sorting.">
+  <div class="w-sql" data-title="Task: cheap dishes" data-desc="Display the name (post_title) and price (narx) of published dishes that cost less than 35,000 soum, sorted from cheapest to most expensive. Note: meta_value is text, so use CAST(meta_value AS INTEGER) when comparing and sorting.">
   <script type="text/plain" class="baza">
 CREATE TABLE wp_posts(ID INTEGER PRIMARY KEY, post_title TEXT, post_type TEXT, post_status TEXT);
 INSERT INTO wp_posts VALUES (6,'Uyda osh damlash sirlari','post','publish'),(11,'Andijon oshi','taom','publish'),(12,'Mastava','taom','publish'),(13,'Chuchvara','taom','publish'),(14,'Navvot halva','taom','publish'),(15,'Lag‘mon','taom','draft');
@@ -969,9 +969,9 @@ WHERE p.post_type = 'taom' AND p.post_status = 'publish'
   AND m.meta_key = 'narx' AND CAST(m.meta_value AS INTEGER) < 35000
 ORDER BY CAST(m.meta_value AS INTEGER);
   </script></div>
-  <div class="callout tip"><span class="ct">Why CAST?</span><p>The <code>meta_value</code> column is of text type. As text, <code>'9000' &gt; '35000'</code> — because the first characters are compared ('9' &gt; '3'). That is why WordPress’s <code>WP_Query</code> also asks for the <code>'type' =&gt; 'NUMERIC'</code> parameter in a numeric meta query. Don’t lose the navvat halva!</p></div>
+  <div class="callout tip"><span class="ct">Why CAST?</span><p>The <code>meta_value</code> column is of a text type. As text, <code>'9000' &gt; '35000'</code> — because the first characters are compared ('9' &gt; '3'). That is why WordPress’s <code>WP_Query</code> also asks for the <code>'type' =&gt; 'NUMERIC'</code> parameter in a numeric meta query. Don’t lose your navvot halva!</p></div>
 
-  <div class="w-trials" data-title="Predict: CPT traps"><script type="application/json">
+  <div class="w-trials" data-title="Predict: CPT pitfalls"><script type="application/json">
   [{"t":"Permalinks yangilanmadi","task":"<p>Dasturchi <code>register_post_type('taom', …)</code> kodini qo‘shdi, «Andijon oshi»ni nashr qildi va <code>/menyu/andijon-oshi/</code> manzilini ochdi. Settings → Permalinks sahifasiga kirmadi.</p>","predict":{"q":"Nima ko‘rinadi?","o":["Taom sahifasi","404 — sahifa topilmadi","Home","PHP xatosi"],"a":1},"result":"Ko‘pincha 404.","why":"WordPress’s URL rules (rewrite rules) are cached. The rules for the new type work after they are regenerated — the easiest way: “Save Changes” on the Permalinks page.","more":"Plaginlarda buni faollashtirish hook’ida bir marta <code>flush_rewrite_rules()</code> chaqirib qilish mumkin (har sahifa yuklanganda emas!)."},
    {"t":"show_in_rest was forgotten","task":"<p>The CPT was registered without the <code>show_in_rest</code> parameter. The editor clicked the “Add New Taom” button.</p>","predict":{"q":"Which editor opens?","o":["The Gutenberg block editor","Klassik muharrir","Nothing opens","Elementor"],"a":1},"result":"The classic (TinyMCE) editor.","why":"The block editor works through the REST API. Since show_in_rest is false by default, WordPress shows the classic editor and the type is not visible in the REST API either."},
    {"t":"Mavzu o‘zgardi","task":"<p>CPT kodi mavzuning <code>functions.php</code> fayliga yozilgan edi. Sayt egasi boshqa mavzuga o‘tdi.</p>","predict":{"q":"What happens to the 60 dishes?","o":["O‘chib ketadi","They stay in the database, but become invisible in admin and on the site","Postlarga aylanadi","They move to the new theme automatically"],"a":1},"result":"The records are in wp_posts, but WordPress does not show them because the type is not registered.","why":"The content model must be independent of design. That is why it is recommended to register CPTs and taxonomies not in the theme but in a separate plugin (or an mu-plugin)."}]
@@ -980,20 +980,20 @@ ORDER BY CAST(m.meta_value AS INTEGER);
 
 <section class="sec" data-toc="Categories and tags" data-sub="Topic 5.3">
   <h2>Taxonomy, categories, tags</h2>
-  <p class="lead-p">Imagine a library: books are placed on shelves by section (History → History of Uzbekistan), and each book has colored stickers (“Timurids”, “new”, “recommended”). The shelves are <b>categories</b>, the stickers are <b>tags</b>, and together they are the <b>taxonomy</b> system.</p>
-  <div class="callout def"><span class="ct">Definition</span><p><strong>Taxonomy</strong> (Greek taxis — order, nomos — law) is a way of grouping content by common features. In WordPress each group inside a taxonomy is called a <strong>term</strong>. The default taxonomies are <code>category</code> (category / section) and <code>post_tag</code> (tag).</p></div>
-  <div class="table-wrap"><div class="cap">Table 5.3. Comparing category and tag</div>
+  <p class="lead-p">Imagine a library: books are placed on shelves by section (History → History of Uzbekistan), and each book has coloured stickers on it (“Temurids”, “new”, “recommended”). The shelves are <b>categories</b>, the stickers are <b>tags</b>, and the two together make a <b>taxonomy</b> system.</p>
+  <div class="callout def"><span class="ct">Definition</span><p><strong>Taxonomy</strong> (from the Greek taxis — order, nomos — law) is a way of grouping content by shared features. In WordPress each group inside a taxonomy is called a <strong>term</strong>. The standard taxonomies are <code>category</code> (category / section) and <code>post_tag</code> (tag).</p></div>
+  <div class="table-wrap"><div class="cap">Table 5.3. Comparison of categories and tags</div>
   <table><thead><tr><th>Criterion</th><th>Category (category)</th><th>Tag (post_tag)</th></tr></thead><tbody>
-    <tr><td>Purpose</td><td>The main sections of the site, navigation</td><td>A specific topic, a keyword, cross-cutting topics</td></tr>
+    <tr><td>Purpose</td><td>The site’s main sections, navigation</td><td>A specific topic, keyword, cross-cutting themes</td></tr>
     <tr><td>Structure</td><td>Hierarchical: Sport → Football</td><td>Flat: all tags are equal</td></tr>
-    <tr><td>Required?</td><td>Yes: a post is in at least one category; if none is chosen — the default category (“Uncategorized”)</td><td>No</td></tr>
+    <tr><td>Required?</td><td>Yes: a post is in at least one category; if none is chosen, the default one (“Uncategorized”, in Uzbek “Turkumlanmagan”)</td><td>No</td></tr>
     <tr><td>Count</td><td>Few and stable (5–15)</td><td>Many and growing</td></tr>
-    <tr><td>In the admin panel</td><td>A tree of checkboxes</td><td>A comma-separated field, “most used”</td></tr>
+    <tr><td>In the admin panel</td><td>A tree of checkboxes</td><td>A comma-separated input field, “most used”</td></tr>
     <tr><td>URL</td><td><code>/category/sport/futbol/</code></td><td><code>/tag/superliga/</code></td></tr>
   </tbody></table></div>
 
-  <h3>How is taxonomy stored in the database?</h3>
-  <p>WordPress stores terms in three tables. This looks a bit complicated, but the logic is simple: <b>the term name</b> is separate, <b>which taxonomy it belongs to</b> is separate, and <b>which record it is attached to</b> is separate.</p>
+  <h3>How is a taxonomy stored in the database?</h3>
+  <p>WordPress stores terms in three tables. It looks a bit complex, but the logic is simple: the <b>term name</b> is kept separately, <b>which taxonomy it belongs to</b> separately, and <b>which record it is attached to</b> separately.</p>
   <figure class="fig">
     <svg viewBox="0 0 700 220" role="img" aria-label="WordPress taxonomy tables">
       <defs><marker id="m05ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#64748B"/></marker></defs>
@@ -1005,10 +1005,10 @@ ORDER BY CAST(m.meta_value AS INTEGER);
         <g stroke="#64748B" stroke-width="1.6" fill="none" marker-end="url(#m05ar)"><path d="M188 62H162"/><path d="M390 82H418"/><path d="M555 150V166"/></g>
       </g>
     </svg>
-    <figcaption><b>Figure 5.2.</b> A “many-to-many” relationship: many terms on one post, many posts on one term</figcaption>
+    <figcaption><b>Figure 5.2.</b> A many-to-many relationship: one post has many terms, one term has many posts</figcaption>
   </figure>
-  <p>Now we write a query: to show the published posts in the “Yangiliklar” category, four tables must be joined. First study the ready query and run it:</p>
-  <div class="w-sql" data-title="Posts in the “Yangiliklar” category" data-desc="Run the query. Then change the slug to 'retseptlar': why does the “Somsa” article not appear?">
+  <p>Now let us write a query: to display the published posts in the “News” category, four tables must be joined. First study the ready query and run it:</p>
+  <div class="w-sql" data-title="Posts in the “News” category" data-desc="Run the query. Then replace the slug with 'retseptlar': why does the article “Somsa” not appear?">
   <script type="text/plain" class="baza">
 CREATE TABLE wp_posts(ID INTEGER PRIMARY KEY, post_date TEXT, post_title TEXT, post_type TEXT, post_status TEXT);
 INSERT INTO wp_posts VALUES (5,'2026-03-01','Ramazon menyusi e’lon qilindi','post','publish'),(6,'2026-03-10','Uyda osh damlash sirlari','post','publish'),(7,'2026-04-02','Yangi filial ochildi','post','publish'),(8,'2026-04-20','Somsa: tandirda va duxovkada','post','draft');
@@ -1030,7 +1030,7 @@ WHERE tt.taxonomy = 'category'
   AND p.post_status = 'publish'
 ORDER BY p.post_date DESC;
   </script></div>
-  <div class="w-sql" data-title="Task: count the tag cloud" data-desc="Show the name of each tag (taxonomy = 'post_tag') and the number of posts attached to it (soni). Ignore the posts’ status (drafts count too), and tags with no posts should also appear with 0. Sort by count descending, and by name if equal. Hint: LEFT JOIN.">
+  <div class="w-sql" data-title="Task: calculate the tag cloud" data-desc="Display the name of every tag (taxonomy = 'post_tag') and the number of posts attached to it (soni). Ignore the post status (drafts count too), and tags with no posts must also appear with 0. Sort by the number in descending order, and by name if equal. Hint: LEFT JOIN.">
   <script type="text/plain" class="baza">
 CREATE TABLE wp_terms(term_id INTEGER PRIMARY KEY, name TEXT, slug TEXT);
 INSERT INTO wp_terms VALUES (1,'Turkumlanmagan','turkumlanmagan'),(2,'Yangiliklar','yangiliklar'),(3,'Retseptlar','retseptlar'),(4,'Aksiyalar','aksiyalar'),(5,'osh','osh'),(6,'ramazon','ramazon'),(7,'somsa','somsa'),(8,'vegetarian','vegetarian'),(9,'navro‘z','navroz');
@@ -1055,9 +1055,9 @@ GROUP BY t.term_id, t.name
 ORDER BY soni DESC, t.name;
   </script></div>
 
-  <h3>Slug: the name’s “URL passport”</h3>
-  <p>Every term (and every post) has a <b>slug</b>. WordPress makes it automatically from the name: it lowercases it, removes diacritics and special characters, and replaces spaces with hyphens. The apostrophe in the Uzbek Latin letters <code>o‘</code> and <code>g‘</code> is removed too: “O‘zbekiston” → <code>ozbekiston</code>. Write a simplified version of such a function in Python.</p>
-  <div class="w-py" id="py-1" data-title="Slug generator" data-stdin="O‘zbekiston yangiliklari" data-desc="A name is entered on one line. Make a slug: 1) convert to lowercase; 2) remove the apostrophes (‘ ’ ' ʻ ʼ) completely; 3) replace every sequence of characters other than Latin letters (a–z) and digits with a single “-”; 4) remove hyphens at the start and the end.">
+  <h3>Slug: the “URL passport” of a name</h3>
+  <p>Every term (and every post) has a <b>slug</b>. WordPress makes it automatically from the name: converts to lowercase, removes apostrophe-like and special characters and replaces spaces with hyphens. The apostrophe mark in the Uzbek Latin letters <code>o‘</code> and <code>g‘</code> is also removed: «O‘zbekiston» → <code>ozbekiston</code>. Write a simplified version of such a function in Python.</p>
+  <div class="w-py" id="py-1" data-title="Slug generator" data-stdin="O‘zbekiston yangiliklari" data-desc="A name is entered on one line. Make a slug: 1) convert to lowercase; 2) remove apostrophes of all kinds (‘ ’ ' ʻ ʼ) completely; 3) replace any sequence of characters other than Latin letters (a–z) and digits with a single “-”; 4) strip hyphens from the start and end.">
   <script type="text/plain" class="kod">
 import re
 nom = input()
@@ -1089,19 +1089,19 @@ print(s.strip("-"))
         <span class="ts">'rewrite'</span>           =&gt; <span class="tb">array</span>( <span class="ts">'slug'</span> =&gt; <span class="ts">'taom-turi'</span>, <span class="ts">'hierarchical'</span> =&gt; <span class="tn">true</span> ),
     ) );
 } );</pre>
-  <p>The first argument is the taxonomy key (up to 32 characters), the second is the list of content types it is attached to. One taxonomy can also be attached to several types: for example, a <code>shahar</code> taxonomy for both <code>filial</code> and <code>tadbir</code>.</p>
+  <p>The first argument is the taxonomy key (up to 32 characters), the second is the list of content types it is attached to. One taxonomy can also be attached to several types: for example, a <code>shahar</code> (city) taxonomy for both <code>filial</code> (branch) and <code>tadbir</code> (event).</p>
 </section>
 
 <section class="sec" data-toc="Hierarchical and flat" data-sub="Topic 5.4">
-  <h2>Hierarchical and non-hierarchical taxonomies</h2>
-  <p class="lead-p">When creating a taxonomy, one main decision is made: will the terms be a <b>tree</b> (hierarchical) or a <b>flat list</b> (non-hierarchical)? This decision changes the admin interface, the URLs and how content is selected.</p>
+  <h2>Hierarchical and non-hierarchical kinds of taxonomies</h2>
+  <p class="lead-p">When creating a taxonomy, one main decision is made: will the terms form a <b>tree</b> (hierarchical) or a <b>flat list</b> (non-hierarchical)? This decision changes the admin panel interface, the URLs and how content is selected.</p>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-daraxt: Hierarchical (hierarchical = true)</h4><ul><li>Terms have parents: <b>Faculties → Information technology → Computer engineering</b>.</li><li>A tree of checkboxes in the admin panel; the term must be created beforehand.</li><li>When a parent term is queried, content in its child terms can be included too.</li><li>Examples: <code>category</code>, faculty/department, a product catalog, region (province → district).</li></ul></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent-2)">:ik-havola: Non-hierarchical (hierarchical = false)</h4><ul><li>All terms are equal, there is no “parent”.</li><li>A text field in the admin panel: you write with commas, and a new term is created immediately.</li><li>Convenient for labels that are many and grow fast.</li><li>Examples: <code>post_tag</code>, technologies (PHP, React), ingredients, author tags, <code>post_format</code>.</li></ul></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-daraxt: Hierarchical (hierarchical = true)</h4><ul><li>Terms have parents: <b>Faculties → Information Technology → Computer Engineering</b>.</li><li>A tree of checkboxes in the admin panel; the term has to be created in advance.</li><li>Querying a parent term can also include content from its child terms.</li><li>Examples: <code>category</code>, faculty/department, product catalogue, territory (region → district).</li></ul></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent-2)">:ik-havola: Non-hierarchical (hierarchical = false)</h4><ul><li>All terms are equal; there is no “parent”.</li><li>A text field in the admin panel: you type them separated by commas, and a new term is created on the spot.</li><li>Convenient for numerous, fast-growing labels.</li><li>Examples: <code>post_tag</code>, technologies (PHP, React), ingredients, author tags, <code>post_format</code>.</li></ul></div>
   </div>
-  <div class="callout note"><span class="ct">How to choose?</span><p>Ask yourself: <b>“Does it make sense for this group to have subgroups?”</b> and <b>“Who manages the list of terms?”</b> If the administrator plans the structure in advance and it is reflected in the site menu — hierarchical. If every author puts labels freely — flat. When in doubt, use both: one hierarchical taxonomy for sections and one flat one for keywords.</p></div>
+  <div class="callout note"><span class="ct">How to choose?</span><p>Ask yourself: <b>“Does it make sense for this group to have a subgroup?”</b> and <b>“Who manages the list of terms?”</b> If an administrator plans the structure in advance and it is reflected in the site menu — hierarchical. If every author adds labels freely — flat. If in doubt, use both: one hierarchical taxonomy for sections and one flat taxonomy for keywords.</p></div>
 
-  <p>In the simulator below, create a tree of sections and tags for a news portal in the style of kun.uz. When you click a term, its URL address and “breadcrumbs” are shown. Below, compare how the same taxonomy looks in the article editor when it is hierarchical and when it is flat.</p>
+  <p>In the simulator below, create a section tree and tags for a news portal in the style of kun.uz. When you click a term, its URL and “breadcrumbs” appear. Below, compare how the same taxonomy looks in the article editor when it is hierarchical and when it is flat.</p>
   <div class="card" id="m05-tax">
     <style>
       #m05-tax .m05-g{display:grid;grid-template-columns:1fr 1fr;gap:14px}
@@ -1140,14 +1140,14 @@ print(s.strip("-"))
       </div>
     </div>
     <ul class="m05-ms">
-      <li data-m="1">1. At least 3 top-level sections (for example, Jamiyat, Sport, Iqtisod)</li>
+      <li data-m="1">1. At least 3 top-level sections (for example, Society, Sport, Economy)</li>
       <li data-m="2">2. The “Futbol” section is a child of “Sport”</li>
       <li data-m="3">3. A 3-level chain (for example, Sport → Futbol → Superliga)</li>
       <li data-m="4">4. At least 4 tags</li>
     </ul>
     <div class="m05-g">
-      <div class="m05-box"><h5>Panel in the editor: hierarchical = true</h5><div class="m05-cbx"></div></div>
-      <div class="m05-box"><h5>Panel in the editor: hierarchical = false</h5><input type="text" placeholder="Add a tag" style="width:100%;box-sizing:border-box" aria-label="Tag field example" readonly><div class="m05-tg2" style="margin-top:6px;color:var(--text-2)"></div></div>
+      <div class="m05-box"><h5>Editor panel: hierarchical = true</h5><div class="m05-cbx"></div></div>
+      <div class="m05-box"><h5>Editor panel: hierarchical = false</h5><input type="text" placeholder="Add a tag" style="width:100%;box-sizing:border-box" aria-label="Tag field sample" readonly><div class="m05-tg2" style="margin-top:6px;color:var(--text-2)"></div></div>
     </div>
   </div>
   <script>
@@ -1194,8 +1194,8 @@ print(s.strip("-"))
   })();
   </script>
 
-  <p>In a hierarchical taxonomy, building “breadcrumbs” and a URL chain means walking up the parent terms one by one and collecting them. Write this algorithm in Python.</p>
-  <div class="w-py" id="py-2" data-title="Breadcrumb generator" data-stdin="4\n1 Sport 0\n2 Futbol 1\n3 Superliga 2\n4 Jamiyat 0\n3" data-desc="The first line is the number of terms N. In the next N lines: “id name parent_id” (name is one word, 0 if there is no parent). The last line is a term’s id. For that term, print the path from the root separated by “ &gt; ”: “Sport &gt; Futbol &gt; Superliga”.">
+  <p>Building “breadcrumbs” and a URL chain in a hierarchical taxonomy means collecting parent terms by walking “upwards” one after another. Write this algorithm in Python.</p>
+  <div class="w-py" id="py-2" data-title="Breadcrumb generator" data-stdin="4\n1 Sport 0\n2 Futbol 1\n3 Superliga 2\n4 Jamiyat 0\n3" data-desc="The first line holds the number of terms N. In the next N lines: “id name parent_id” (the name is one word; 0 if there is no parent). The last line holds a term’s id. For that term, output the path starting from the root, separated by “ &gt; ”: «Sport &gt; Futbol &gt; Superliga».">
   <script type="text/plain" class="kod">
 n = int(input())
 nomi = {}
@@ -1226,8 +1226,8 @@ print(" > ".join(yol))
   </script></div>
 
   <h3>Searching by parent term</h3>
-  <p>In the database the hierarchy is stored in the <code>wp_term_taxonomy.parent</code> column (it holds the <code>term_id</code> number of the parent term). For example, let us find the direct child terms of “Milliy taomlar”:</p>
-  <div class="w-sql" data-title="Task: child terms" data-desc="In the taom_turi taxonomy, show the names (name) of the direct child terms of the term whose slug is 'milliy-taomlar', in alphabetical order. Do not type the parent term’s id by hand — use a subquery.">
+  <p>In the database the hierarchy is stored in the <code>wp_term_taxonomy.parent</code> column (it holds the <code>term_id</code> number of the parent term). For example, let us find the direct child terms of “National dishes”:</p>
+  <div class="w-sql" data-title="Task: child terms" data-desc="In the taom_turi taxonomy, display the names (name) of the direct child terms of the term with the slug 'milliy-taomlar', in alphabetical order. Do not type the parent term’s id by hand — use a subquery.">
   <script type="text/plain" class="baza">
 CREATE TABLE wp_terms(term_id INTEGER PRIMARY KEY, name TEXT, slug TEXT);
 INSERT INTO wp_terms VALUES (9,'Milliy taomlar','milliy-taomlar'),(10,'Suyuq taomlar','suyuq-taomlar'),(11,'Quyuq taomlar','quyuq-taomlar'),(12,'Shirinliklar','shirinliklar'),(13,'Xamir taomlar','xamir-taomlar'),(14,'Sho‘rvalar','shorvalar'),(2,'Yangiliklar','yangiliklar');
@@ -1248,31 +1248,31 @@ WHERE tt.taxonomy = 'taom_turi'
   AND tt.parent = (SELECT term_id FROM wp_terms WHERE slug = 'milliy-taomlar')
 ORDER BY t.name;
   </script></div>
-  <div class="callout info"><span class="ct">Did you know?</span><p>“Sho‘rvalar” did not appear in the result — it is a grandchild of “Milliy taomlar” (through Suyuq taomlar). To get all descendants, SQL needs a recursive query (<code>WITH RECURSIVE</code>). On the PHP side WordPress does this with the <code>get_term_children()</code> function, and <code>WP_Query</code> with <code>tax_query</code> true<code>'include_children' =&gt; true</code>.</p></div>
+  <div class="callout info"><span class="ct">Did you know?</span><p>“Soups (sho‘rvalar)” did not appear in the result — it is a grandchild of “National dishes” (through liquid dishes). To get all descendants, a recursive query (<code>WITH RECURSIVE</code>) is needed in SQL. On the WordPress PHP side this is done by the <code>get_term_children()</code> function, and <code>WP_Query</code> does it with <code>'include_children' =&gt; true</code> (the default value) inside <code>tax_query</code>.</p></div>
 </section>
 
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>The right way</th></tr></thead><tbody>
-    <tr><td>Making everything a post and telling types apart by category (a “Dishes” category)</td><td>Price/calories in the text, the blog feed mixes with the menu</td><td>A separate CPT + fields</td></tr>
-    <tr><td>Opening a new category for every article</td><td>Hundreds of empty sections, a confusing menu</td><td>Few, stable categories; details in tags</td></tr>
-    <tr><td>Giving a category and a tag the same name (“Sport” category + “sport” tag)</td><td>Duplicate pages, harm to SEO</td><td>Each concept in a single place</td></tr>
-    <tr><td>Storing the price as a tag (a “45000” tag)</td><td>You cannot sort or filter by range</td><td>A numeric value — a field (post meta)</td></tr>
-    <tr><td>Registering a CPT in the theme’s functions.php</td><td>If the theme changes, the content “disappears”</td><td>A separate plugin or mu-plugin</td></tr>
-    <tr><td>A capital letter or the letter “o‘” in the key: <code>'Taom'</code>, <code>'o‘quv_kurs'</code></td><td>The type does not work or gives unexpected errors</td><td>Lowercase Latin: <code>taom</code>, <code>oquv_kurs</code>; up to 20 characters</td></tr>
-    <tr><td>Permalinks were not updated after adding a CPT</td><td>The new pages give 404</td><td>Settings → Permalinks → Save Changes</td></tr>
+    <tr><td>Making everything a post and telling types apart by category (a “Dishes” category)</td><td>Price/calories are in the text, and the blog feed gets mixed with the menu</td><td>A separate CPT + fields</td></tr>
+    <tr><td>Opening a new category for every article</td><td>Hundreds of empty sections, a confusing menu</td><td>Categories few and stable, details in tags</td></tr>
+    <tr><td>Making category and tag names identical (“Sport” category + “sport” tag)</td><td>Duplicate pages, harm to SEO</td><td>Each concept in one place</td></tr>
+    <tr><td>Storing the price as a tag (the tag “45000”)</td><td>You cannot sort or filter by range</td><td>A numeric value is a field (post meta)</td></tr>
+    <tr><td>Registering a CPT in the theme’s functions.php</td><td>When the theme is changed, the content “disappears”</td><td>A separate plugin or mu-plugin</td></tr>
+    <tr><td>A capital letter or o‘ in the key: <code>'Taom'</code>, <code>'o‘quv_kurs'</code></td><td>The type does not work, or unexpected errors occur</td><td>Lowercase Latin: <code>taom</code>, <code>oquv_kurs</code>; up to 20 characters</td></tr>
+    <tr><td>Permalinks were not updated after adding the CPT</td><td>New pages give 404</td><td>Settings → Permalinks → Save Changes</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="minut"><h4>// REMEMBER IN 1 MINUTE</h4><ol>
-    <li>All content is in <code>wp_posts</code>; the type is set by <code>post_type</code>: post, page, attachment, CPT.</li>
-    <li>Post — time-dependent, with categories/tags. Page — permanent, hierarchical. Media — attachment + the uploads folder.</li>
+    <li>All content is in <code>wp_posts</code>; its type is defined by <code>post_type</code>: post, page, attachment, CPT.</li>
+    <li>Post — tied to time, with categories/tags. Page — permanent, hierarchical. Media — attachment + the uploads folder.</li>
     <li>CPT — repeating content with its own fields: <code>register_post_type()</code>, key ≤ 20 characters, then save Permalinks.</li>
-    <li>Fields — <code>wp_postmeta</code> (key–value); CAST / NUMERIC for numeric comparison.</li>
+    <li>Fields are in <code>wp_postmeta</code> (key–value); for numeric comparison use CAST / NUMERIC.</li>
     <li>Taxonomy = a system of terms: wp_terms + wp_term_taxonomy + wp_term_relationships.</li>
-    <li>Hierarchical (category, a tree of sections) and flat (post_tag, keywords).</li>
+    <li>Hierarchical (category, section tree) and flat (post_tag, keywords).</li>
   </ol></div>
   <div class="hayot">
     <div><span class="e">:ik-sumka:</span><b>A shop like Uzum</b>Product — CPT; price and stock count — fields; “Electronics → Smartphones” — hierarchical; “new”, “discount” — tags.</div>
@@ -1307,27 +1307,27 @@ ORDER BY t.name;
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>What is a content model and why is it made before building a site?</summary><p>A description of content types, their fields and grouping methods. If it is not made in advance, the content gets mixed up, and restructuring later is expensive.</p></details>
-    <details class="qa"><summary>State the main differences between post and page.</summary><p>Post — time-dependent, in the feed and RSS, with categories/tags. Page — permanent, hierarchical (parent/child), has page templates, no categories.</p></details>
-    <details class="qa"><summary>What does WordPress do when an image is uploaded?</summary><p>It saves the file to wp-content/uploads/YYYY/MM, creates copies in several sizes, and writes an attachment record to wp_posts and the file path and metadata to wp_postmeta.</p></details>
-    <details class="qa"><summary>When is a custom post type needed? Give three examples.</summary><p>For content that has its own fields, is numerous and is shown separately: a dish (price), an event (date, place), a course (duration, teacher).</p></details>
-    <details class="qa"><summary>Explain the public, has_archive and supports parameters of register_post_type().</summary><p>public — visibility on the site and in admin; has_archive — a page listing all records; supports — features on the edit screen (title, editor, thumbnail…).</p></details>
-    <details class="qa"><summary>Why is it recommended to keep CPT code in a plugin rather than in the theme?</summary><p>The content model should not depend on design: when the theme is changed, the types stay unregistered and the content becomes invisible.</p></details>
-    <details class="qa"><summary>What is the difference between a category and a tag?</summary><p>Category — hierarchical, few and stable, the main sections of the site, required. Tag — flat, many, free keywords, optional.</p></details>
-    <details class="qa"><summary>In which three tables is taxonomy stored and how are they linked?</summary><p>wp_terms (name, slug), wp_term_taxonomy (taxonomy type, parent, count), wp_term_relationships (record ↔ term). A “many-to-many” relationship between posts and terms.</p></details>
-    <details class="qa"><summary>How does a hierarchical taxonomy show up in the admin panel and in the URL?</summary><p>In the admin panel — a tree of checkboxes; in a category URL the parent slugs also take part: /category/sport/futbol/.</p></details>
-    <details class="qa"><summary>Why is storing a price as a tag wrong?</summary><p>A tag is a text group: sorting, filtering by range and calculating with it are inconvenient. A numeric property is a custom field (post meta).</p></details>
+    <details class="qa"><summary>What is a content model and why is it built before the website?</summary><p>A description of content types, their fields and ways of grouping them. If it is not made in advance, content gets muddled, and restructuring later is expensive.</p></details>
+    <details class="qa"><summary>Name the main differences between a post and a page.</summary><p>A post is tied to time, appears in the feed and RSS, and has categories/tags. A page is permanent, hierarchical (parent/child), has page templates and no categories.</p></details>
+    <details class="qa"><summary>What does WordPress do when an image is uploaded?</summary><p>It saves the file to wp-content/uploads/YYYY/MM, creates copies in several sizes, writes an attachment record to wp_posts and writes the file path and metadata to wp_postmeta.</p></details>
+    <details class="qa"><summary>When is a custom content type needed? Give three examples.</summary><p>For numerous content with its own fields that is displayed separately: a dish (price), an event (date, place), a course (duration, teacher).</p></details>
+    <details class="qa"><summary>Explain the public, has_archive and supports parameters of register_post_type().</summary><p>public — visibility on the site and in the admin; has_archive — a page listing all records; supports — features on the editing screen (title, editor, thumbnail…).</p></details>
+    <details class="qa"><summary>Why is it recommended to keep CPT code in a plugin rather than in the theme?</summary><p>The content model should not depend on the design: when the theme is changed, the types stop being registered and the content is no longer visible.</p></details>
+    <details class="qa"><summary>What is the difference between a category and a tag?</summary><p>A category is hierarchical, few and stable, the site’s main sections, mandatory. A tag is flat, numerous, free keywords, optional.</p></details>
+    <details class="qa"><summary>In which three tables is a taxonomy stored and how are they related?</summary><p>wp_terms (name, slug), wp_term_taxonomy (taxonomy type, parent, count), wp_term_relationships (record ↔ term). A many-to-many relationship between posts and terms.</p></details>
+    <details class="qa"><summary>How is a hierarchical taxonomy reflected in the admin panel and in URLs?</summary><p>A tree of checkboxes in the admin panel; parent slugs also take part in a category URL: /category/sport/futbol/.</p></details>
+    <details class="qa"><summary>Why is it wrong to store a price as a tag?</summary><p>A tag is a text group: sorting by it, filtering by range and calculating are awkward. A numeric property is a custom field (post meta).</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>Independent-study topic in the course program: <b>“Studying the principles of content modeling and taxonomy”</b> (6 hours). Design a complete content model for the site in your variant.</p>
+  <p>Independent study topic from the course syllabus: <b>“Studying the principles of content modelling and taxonomy”</b> (6 hours). Design a complete content model for the site in your variant.</p>
   <ol class="num-list">
     <li>Content inventory: list all the content units the site will have (at least 12).</li>
-    <li>A content types table: for each type — post/page/CPT, fields (name, type, required), which taxonomies are attached.</li>
-    <li>At least one hierarchical (up to 3 levels) and one flat taxonomy; the list of terms and their slugs.</li>
-    <li>The <code>register_post_type()</code> / <code>register_taxonomy()</code> code for the CPTs and taxonomies (as a plugin file).</li>
+    <li>A table of content types: for each type — post/page/CPT, fields (name, type, whether required) and which taxonomies are attached.</li>
+    <li>At least one hierarchical (up to 3 levels) and one flat taxonomy; a list of terms and their slugs.</li>
+    <li><code>register_post_type()</code> / <code>register_taxonomy()</code> code for the CPTs and taxonomies (as a plugin file).</li>
     <li>A model diagram (draw.io or by hand): the relationships between types, fields and taxonomies.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
@@ -1335,7 +1335,7 @@ ORDER BY t.name;
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>The content inventory is complete, the types are chosen correctly (post/page/CPT)</td><td>1</td></tr>
+    <tr><td>The content inventory is complete and the types are chosen correctly (post/page/CPT)</td><td>1</td></tr>
     <tr><td>Fields and taxonomies are justified, the hierarchical/flat difference is applied correctly</td><td>2</td></tr>
     <tr><td>The register_post_type / register_taxonomy code is correct (key rules, show_in_rest, rewrite)</td><td>1</td></tr>
     <tr><td>The model diagram is clear and readable</td><td>1</td></tr>
@@ -1345,14 +1345,14 @@ ORDER BY t.name;
 <section class="sec" data-toc="Summary" data-sub="Wrap-up">
   <h2>Summary</h2>
   <div class="takeaways">
-    <div><b>Content model</b>First the model, then the content: types, fields, grouping.</div>
-    <div><b>Everything is a post</b>Post, page, attachment and CPT are in one wp_posts table, told apart by post_type.</div>
-    <div><b>Post and page</b>Post — time-dependent, in the feed; page — permanent, hierarchical.</div>
-    <div><b>Media</b>The file is in the uploads folder, its description is an attachment record and postmeta.</div>
+    <div><b>Content model</b>Model first, content second: types, fields, grouping.</div>
+    <div><b>Everything is a post</b>Post, page, attachment and CPT live in one wp_posts table, told apart by post_type.</div>
+    <div><b>Post and page</b>A post is tied to time and appears in the feed; a page is permanent and hierarchical.</div>
+    <div><b>Media</b>The file is in the uploads folder; its description is in the attachment record and postmeta.</div>
     <div><b>CPT</b>register_post_type(): public, has_archive, show_in_rest, supports, rewrite; key ≤ 20 characters.</div>
-    <div><b>Fields</b>wp_postmeta — key–value; CAST/NUMERIC for numbers.</div>
-    <div><b>Taxonomy</b>wp_terms + wp_term_taxonomy + wp_term_relationships; category and tag are the defaults.</div>
-    <div><b>Hierarchical and flat</b>A tree (category, sections) or equal labels (post_tag, keywords).</div>
+    <div><b>Fields</b>wp_postmeta — key–value pairs; use CAST/NUMERIC for numbers.</div>
+    <div><b>Taxonomy</b>wp_terms + wp_term_taxonomy + wp_term_relationships; categories and tags are built in.</div>
+    <div><b>Hierarchical vs. flat</b>A tree (category, i.e. categories) or equal-level labels (post_tag, i.e. keywords).</div>
   </div>
 </section>
 <section class="final" id="natija">

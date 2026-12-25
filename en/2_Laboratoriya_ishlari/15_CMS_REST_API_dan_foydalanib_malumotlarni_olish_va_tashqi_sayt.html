@@ -612,7 +612,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/cms-tizimlari/2_Laboratoriya_ishlari/15_CMS_REST_API_dan_foydalanib_malumotlarni_olish_va_tashqi_sayt.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/cms-tizimlari/en/2_Laboratoriya_ishlari/15_CMS_REST_API_dan_foydalanib_malumotlarni_olish_va_tashqi_sayt.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/cms-tizimlari/ru/2_Laboratoriya_ishlari/15_CMS_REST_API_dan_foydalanib_malumotlarni_olish_va_tashqi_sayt.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/cms-tizimlari/zh/2_Laboratoriya_ishlari/15_CMS_REST_API_dan_foydalanib_malumotlarni_olish_va_tashqi_sayt.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/cms-tizimlari/2_Laboratoriya_ishlari/15_CMS_REST_API_dan_foydalanib_malumotlarni_olish_va_tashqi_sayt.html">
 </head>
 <body data-prog="cms">
-<script type="application/json" id="lesson-meta">{"id": "A15", "kind": "laboratoriya", "num": 15, "prog": "cms", "title": "Using the CMS REST API to fetch data and display it on an external site", "lead": "A news item appeared on the university site — it should automatically show up on the faculty site, the applicants portal and the library screen too. In this lab work you fetch data from the WordPress REST API and display it on <b>another (external) site</b>: we build the request URL with parameters, read the JSON in the response, handle pagination, categories, images and errors. First everything in the in-browser simulator and live editors, then on your own computer with LocalWP.", "duration": "2 academic hours (80 minutes)", "goals": ["You can build a WordPress REST API request URL (per_page, page, categories, search, order, _embed, _fields) to fit the task", "you can get a JSON response with fetch() and a Promise and display it in the DOM as a list and cards", "You can use _embed to get the featured image and author name, and a separate request to get category names, and display them", "You can build pagination and a “Load more” button based on the X-WP-TotalPages header", "You can handle response errors (404, network error) and show the user a clear message", "you can explain how to display external news on another WordPress site via a shortcode using wp_remote_get() and a transient cache"], "plan": ["Using the CMS REST API to fetch data and display it on an external site"], "file": "15_CMS_REST_API_dan_foydalanib_malumotlarni_olish_va_tashqi_sayt.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A15", "kind": "laboratoriya", "num": 15, "prog": "cms", "title": "Using the CMS REST API to fetch data and display it on an external site", "lead": "A news item appeared on the university site — it should automatically show up on the faculty site, the applicants portal and the library screen too. In this lab work you fetch data from the WordPress REST API and display it on <b>another (external) site</b>: we build the request URL with parameters, read the JSON in the response, handle pagination, categories, images and errors. First everything in the in-browser simulator and live editors, then on your own computer with LocalWP.", "duration": "2 academic hours (80 minutes)", "goals": ["build a WordPress REST API request URL (per_page, page, categories, search, order, _embed, _fields) to suit a task", "get a JSON response with fetch() and a Promise and display it in the DOM as a list and cards", "get and display the featured image and author name via _embed, and category names via a separate request", "build pagination and a “Load more” button based on the X-WP-TotalPages header", "handle response errors (404, network error) and show the user a clear message", "explain how to display external news on another WordPress site via a shortcode using wp_remote_get() and a transient cache"], "plan": ["Using the CMS REST API to fetch data and display it on an external site"], "file": "15_CMS_REST_API_dan_foydalanib_malumotlarni_olish_va_tashqi_sayt.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▦</span><span>CMS Systems</span></a>
@@ -639,12 +639,12 @@ code{color:var(--accent)}
     <span class="chip">:ik-kitob: <b>Lab work 15</b></span>
     <span class="chip">⏱ <b>2 academic hours (80 minutes)</b></span>
     <span class="chip">:ik-pazl: <b>Website builder</b> · simulators</span>
-    <span class="chip">⚡ One source, many storefronts</span>
+    <span class="chip">⚡ One source — many storefronts</span>
   </div>
   <div class="num">15</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>You can build a WordPress REST API request URL (per_page, page, categories, search, order, _embed, _fields) to fit the task</li><li>you can get a JSON response with fetch() and a Promise and display it in the DOM as a list and cards</li><li>You can use _embed to get the featured image and author name, and a separate request to get category names, and display them</li><li>You can build pagination and a “Load more” button based on the X-WP-TotalPages header</li><li>You can handle response errors (404, network error) and show the user a clear message</li><li>you can explain how to display external news on another WordPress site via a shortcode using wp_remote_get() and a transient cache</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Using the CMS REST API to fetch data and display it on an external site</li></ol></div></div><div class="pyto"><p>Lab secret: first open the URL in the browser and <b>look at the JSON with your own eyes</b>. Once you know which field lives where, the JS code writes itself: <code>p.title.rendered</code>, <code>p._embedded['wp:featuredmedia'][0].source_url</code>.</p></div></section>
-<div class="hook"><b class="q">Why should you not copy news to three sites by hand?</b><p>A press office employee posts the same news item three times a day: on the university, faculty and applicants sites. If they fix the date in one place, the other two still show the old one. The solution is simple: the news is written in <b>one</b> WordPress, and the other sites “read” it through the REST API. Today we build exactly this kind of external “showcase”.</p></div>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>build a WordPress REST API request URL (per_page, page, categories, search, order, _embed, _fields) to suit a task</li><li>get a JSON response with fetch() and a Promise and display it in the DOM as a list and cards</li><li>get and display the featured image and author name via _embed, and category names via a separate request</li><li>build pagination and a “Load more” button based on the X-WP-TotalPages header</li><li>handle response errors (404, network error) and show the user a clear message</li><li>explain how to display external news on another WordPress site via a shortcode using wp_remote_get() and a transient cache</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Using the CMS REST API to fetch data and display it on an external site</li></ol></div></div><div class="pyto"><p>The lab secret: first open the address in the browser and look at the JSON <b>with your eyes</b>. If you know which field sits where, the JS code writes itself: <code>p.title.rendered</code>, <code>p._embedded['wp:featuredmedia'][0].source_url</code>.</p></div></section>
+<div class="hook"><b class="q">Why is there no need to copy a news item to three sites by hand?</b><p>A press office employee posts the same news item three times every day — to the university, faculty and applicants' sites. If a date is corrected in one place, the other two keep the old one. The solution is simple: the news is written in <b>one</b> WordPress, and the other sites “read” it through the REST API. Today we will build exactly such an external “storefront”.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
@@ -665,24 +665,24 @@ code{color:var(--accent)}
 <section class="sec" data-toc="About the lab work" data-sub="Introduction">
   <h2>About the lab work</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Goal of the work</h4><p>To build the skill of fetching content (posts, categories, media, authors) through the WordPress REST API, analyzing the response and displaying it conveniently (list, cards, pagination, search) on an independent external web page.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Equipment and software</h4><p>A computer; <b>LocalWP</b> (or XAMPP + WordPress 6.x); a modern browser and its DevTools panel; <b>VS Code</b> + the “Live Server” extension (for the external site); optionally Postman or Insomnia. For the in-browser exercises you do not need to install anything.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Goal of the work</h4><p>Develop the skill of fetching content (posts, categories, media, authors) through the WordPress REST API, parsing the response and presenting it in a convenient form (list, cards, pagination, search) on an independent external web page.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Equipment and software</h4><p>A computer; <b>LocalWP</b> (or XAMPP + WordPress 6.x); a modern browser and its DevTools panel; <b>VS Code</b> + the “Live Server” extension (for the external site); optionally Postman or Insomnia. Nothing needs installing for the exercises in the browser.</p></div>
   </div>
   <h3>Steps</h3>
   <ol class="num-list">
-    <li>Read the “Theory note” and complete the 6 missions in the request-builder simulator.</li>
-    <li>Repeat the sample task step by step on your own computer: LocalWP site → JSON → external page.</li>
+    <li>Read the “Theory note” and complete 6 missions in the request builder simulator.</li>
+    <li>Repeat the sample task step by step on your computer: LocalWP site → JSON → external page.</li>
     <li>In the test cases, predict the result first, then check it.</li>
-    <li>Complete the 7 independent tasks in the live editor and press “Check” in each one.</li>
-    <li>Finish the Boss level “University news widget”, connect it to your own LocalWP site and test it; prepare the report.</li>
+    <li>Complete the 7 independent tasks in the live editor and press the “Check” button in each.</li>
+    <li>Finish the “University news widget” in the Boss level and test it connected to your LocalWP site; prepare a report.</li>
   </ol>
   <h3>Report format</h3>
   <ul class="checklist">
     <li data-pts="1">Title page: subject, lab work number and topic, full name, group</li>
     <li data-pts="2">Screenshots of the <code>/wp-json/wp/v2/posts</code> and <code>/categories</code> responses on your LocalWP site; a table of 5 requests with different parameters and their results</li>
     <li data-pts="2">DevTools → Network: the request, the status code, and the <code>X-WP-Total</code>, <code>X-WP-TotalPages</code> and <code>Access-Control-Allow-Origin</code> headers</li>
-    <li data-pts="3">Code of the independent tasks and the “Check” results (all requirements green)</li>
-    <li data-pts="2">Boss level: a screenshot and the code of the external page (Live Server) showing the LocalWP data</li>
+    <li data-pts="3">The code of the independent tasks and the “Check” results (all requirements green)</li>
+    <li data-pts="2">Boss level: a screenshot of the external page (Live Server) showing LocalWP data, and its code</li>
   </ul>
 </section>
 
@@ -694,9 +694,9 @@ code{color:var(--accent)}
     <tr><td>With image and author</td><td><code>…/posts?_embed&amp;per_page=4</code></td></tr>
     <tr><td>Only one category</td><td><code>…/posts?categories=2</code> (get the ID from <code>/categories</code>)</td></tr>
     <tr><td>Search</td><td><code>…/posts?search=qabul</code></td></tr>
-    <tr><td>Oldest first</td><td><code>…/posts?order=asc</code> (default: <code>orderby=date&amp;order=desc</code>)</td></tr>
+    <tr><td>Oldest first</td><td><code>…/posts?order=asc</code> (by default <code>orderby=date&amp;order=desc</code>)</td></tr>
     <tr><td>Pagination</td><td><code>…/posts?per_page=2&amp;page=2</code> + the <code>X-WP-TotalPages</code> header</td></tr>
-    <tr><td>Lightweight response</td><td><code>…/posts?_fields=id,title,link</code></td></tr>
+    <tr><td>A light response</td><td><code>…/posts?_fields=id,title,link</code></td></tr>
   </tbody></table></div>
   <pre class="code"><span class="code-cap">JS: the basic template on an external site</span><span class="tk">const</span> API = <span class="ts">"http://universitet.local/wp-json/wp/v2"</span>;
 
@@ -708,10 +708,10 @@ code{color:var(--accent)}
   })
   .<span class="tb">then</span>(postlar =&gt; postlar.<span class="tb">forEach</span>(p =&gt; <span class="tb">console</span>.<span class="tb">log</span>(p.title.rendered)))
   .<span class="tb">catch</span>(xato =&gt; <span class="tb">console</span>.<span class="tb">error</span>(<span class="ts">"Yuklab bo‘lmadi:"</span>, xato.message));</pre>
-  <div class="callout info"><span class="ct">About CORS</span><p>Because the external site is on another domain (for example, <code>127.0.0.1:5500</code>), the browser checks the CORS rules. By default the WordPress REST API adds the <code>Access-Control-Allow-Origin</code> header to the response, so open GET requests usually work without trouble. Problems sometimes come from security plugins, server settings or <b>mixed content</b> (the external site is on HTTPS while WordPress is on HTTP).</p></div>
+  <div class="callout info"><span class="ct">About CORS</span><p>Because the external site is a different domain (for example, <code>127.0.0.1:5500</code>), the browser checks CORS rules. By default the WordPress REST API adds the <code>Access-Control-Allow-Origin</code> header to the response, so public GET requests usually work without problems. A problem sometimes arises from security plugins, server configuration or <b>mixed content</b> (the external site is HTTPS while WordPress is HTTP).</p></div>
 
   <h3>Simulator: request builder</h3>
-  <p>Choose the parameters — the URL assembles itself. Press “Send” and watch the response headers, the JSON and the view on the external site. The 6 missions are checked automatically.</p>
+  <p>Choose the parameters — the address is assembled automatically. Press “Send” and watch the response headers, the JSON and how it looks on the external site. 6 missions are checked automatically.</p>
   <div class="card" id="a15-qb">
     <style>
       #a15-qb .a15-g{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
@@ -738,8 +738,8 @@ code{color:var(--accent)}
       <div><label>endpoint</label><select class="a15-ep"><option>posts</option><option>categories</option></select></div>
       <div><label>per_page (1–100)</label><input type="number" class="a15-pp" min="1" max="100" value="10"></div>
       <div><label>page</label><input type="number" class="a15-pg" min="1" value="1"></div>
-      <div><label>categories</label><select class="a15-cat"><option value="">— all —</option><option value="1">1 (Yangiliklar)</option><option value="2">2 (Announcements)</option><option value="3">3 (Tadbirlar)</option></select></div>
-      <div><label>search</label><input type="text" class="a15-s" placeholder="e.g.: qabul"></div>
+      <div><label>categories</label><select class="a15-cat"><option value="">— all —</option><option value="1">1 (News)</option><option value="2">2 (Announcements)</option><option value="3">3 (Events)</option></select></div>
+      <div><label>search</label><input type="text" class="a15-s" placeholder="for example: qabul"></div>
       <div><label>order</label><select class="a15-or"><option value="">desc (default)</option><option value="asc">asc</option></select></div>
       <div><label>_fields</label><input type="text" class="a15-f" placeholder="id,title,link"></div>
       <div><span class="a15-chk"><input type="checkbox" class="a15-em" id="a15-em"><label for="a15-em" style="display:inline;color:var(--text)">_embed</label></span></div>
@@ -749,10 +749,10 @@ code{color:var(--accent)}
     <div class="a15-res"><pre class="a15-out">The response appears here.</pre><div class="a15-site"><h5>External site view</h5><div class="a15-cards" style="color:#64748B">—</div></div></div>
     <ol class="a15-ms">
       <li data-m="1">1. The 4 newest posts</li>
-      <li data-m="2">2. Only the “E’lonlar” category</li>
+      <li data-m="2">2. Only the “Announcements” category</li>
       <li data-m="3">3. With image and author (_embed)</li>
-      <li data-m="4">4. Lightweight response: only id, title, link</li>
-      <li data-m="5">5. Sort from the oldest</li>
+      <li data-m="4">4. A light response: only id, title, link</li>
+      <li data-m="5">5. Sorting from the oldest</li>
       <li data-m="6">6. 2 per page — get page 2</li>
     </ol>
   </div>
@@ -797,27 +797,27 @@ code{color:var(--accent)}
   </script>
 </section>
 
-<section class="sec" data-toc="REST API and the external site" data-sub="Topic 15.1">
+<section class="sec" data-toc="REST API and an external site" data-sub="Topic 15.1">
   <h2>Using the CMS REST API to fetch data and display it on an external site</h2>
-  <p class="lead-p">We do the sample task on your own computer: we take the news from the “universitet” site in LocalWP and show it on a separate page created in VS Code. After each step, tick “Done”.</p>
+  <p class="lead-p">We do the sample task on your computer: take news from the “universitet” site in LocalWP and show it on a separate page created in VS Code. After each step, tick “Done”.</p>
 
-  <h3>Sample task 1. Prepare the source site</h3>
+  <h3>Sample task 1. Preparing the source site</h3>
   <ol class="steps">
-    <li><div class="st-title">Create a site in LocalWP</div><p>LocalWP → “+” → “Create a new site” → name it <code>universitet</code> → “Preferred” environment → admin login/password. The site address: <code>http://universitet.local</code>. (With XAMPP: <code>http://localhost/universitet</code>.)</p></li>
-    <li><div class="st-title">Set up permalinks</div><p><b>Settings → Permalinks</b> → “Post name” → Save. Then the API URL works in the form <code>/wp-json/…</code>. With “Plain” permalinks, <code>/?rest_route=/wp/v2/posts</code> is used.</p></li>
-    <li><div class="st-title">Add content</div><p>3 categories (Yangiliklar, E’lonlar, Tadbirlar) and at least 6 posts; set a <b>Featured image</b> on 4–5 of them and leave one without an image on purpose.</p></li>
-    <li><div class="st-title">Look at the JSON</div><p>Open <code>http://universitet.local/wp-json/wp/v2/posts</code> in the browser. Firefox shows JSON nicely; in Chrome, click “Pretty-print”. Find the fields <code>id</code>, <code>date</code>, <code>title.rendered</code>, <code>link</code> and <code>categories</code>.</p></li>
-    <li><div class="st-title">Write down the category IDs</div><p><code>/wp-json/wp/v2/categories</code> — you will need the <code>id</code> of each one (filter by ID, not by name!).</p></li>
+    <li><div class="st-title">Create a site in LocalWP</div><p>LocalWP → “+” → “Create a new site” → name <code>universitet</code> → “Preferred” environment → admin login/password. Site address: <code>http://universitet.local</code>. (In XAMPP: <code>http://localhost/universitet</code>.)</p></li>
+    <li><div class="st-title">Set up permalinks</div><p><b>Settings → Permalinks</b> → “Post name” → Save. Then the API address works in the <code>/wp-json/…</code> form. With “Plain” links, <code>/?rest_route=/wp/v2/posts</code> is used.</p></li>
+    <li><div class="st-title">Add content</div><p>3 categories (News, Announcements, Events) and at least 6 posts; set a <b>featured image</b> (Featured image) on 4–5 of them and deliberately leave one without an image.</p></li>
+    <li><div class="st-title">Look at the JSON</div><p>Open <code>http://universitet.local/wp-json/wp/v2/posts</code> in the browser. Firefox shows JSON nicely; in Chrome tick “Pretty-print”. Find the <code>id</code>, <code>date</code>, <code>title.rendered</code>, <code>link</code> and <code>categories</code> fields.</p></li>
+    <li><div class="st-title">Note down the category IDs</div><p><code>/wp-json/wp/v2/categories</code> — you will need the <code>id</code> of each (the filter works by ID, not by name!).</p></li>
   </ol>
 
   <h3>Sample task 2. The external page</h3>
   <ol class="steps">
-    <li><div class="st-title">A separate folder</div><p>On the Desktop, create a <code>tashqi-sayt</code> folder with <code>index.html</code> and <code>app.js</code>. Open it in VS Code and start it with “Live Server” — the address will be <code>http://127.0.0.1:5500</code>. This is a <b>different domain</b> from WordPress.</p></li>
+    <li><div class="st-title">A separate folder</div><p>On the desktop, a <code>tashqi-sayt</code> folder: <code>index.html</code> and <code>app.js</code>. Open it in VS Code and run it with “Live Server” — the address will be <code>http://127.0.0.1:5500</code>. This is <b>a different domain</b> from WordPress.</p></li>
     <li><div class="st-title">HTML skeleton</div><p><code>&lt;h1&gt;Universitet yangiliklari&lt;/h1&gt;&lt;div id="lenta"&gt;Yuklanmoqda…&lt;/div&gt;&lt;script src="app.js"&gt;&lt;/script&gt;</code></p></li>
-    <li><div class="st-title">app.js</div><p>Write the template from the theory note, but create cards instead of <code>console.log</code>. The live editor below has the same code — the only difference is that the learning <code>wpFetch</code> is used instead of <code>fetch</code>.</p></li>
-    <li><div class="st-title">DevTools → Network</div><p>F12 → Network → refresh the page → select the <code>posts?_embed…</code> request. In the Headers section find <code>X-WP-Total</code>, <code>X-WP-TotalPages</code> and <code>Access-Control-Allow-Origin</code> and take a screenshot.</p></li>
+    <li><div class="st-title">app.js</div><p>Write the template from the theory note, and instead of <code>console.log</code> create cards. The live editor below has the same code — the only difference is that the training <code>wpFetch</code> is used instead of <code>fetch</code>.</p></li>
+    <li><div class="st-title">DevTools → Network</div><p>F12 → Network → reload the page → select the <code>posts?_embed…</code> request. In the Headers section find <code>X-WP-Total</code>, <code>X-WP-TotalPages</code> and <code>Access-Control-Allow-Origin</code> and take a screenshot.</p></li>
   </ol>
-  <div class="w-web" data-title="Example: cards (image, author, date)" data-height="380">
+  <div class="w-web" data-title="Sample: cards (image, author, date)" data-height="380">
   <script type="text/plain" class="html">
 <h2>Universitet yangiliklari</h2>
 <div id="lenta">Yuklanmoqda...</div>
@@ -867,10 +867,10 @@ wpFetch("/wp-json/wp/v2/posts?_embed&per_page=4")
     });
   });
   </script></div>
-  <div class="callout tip"><span class="ct">Watch out</span><p>In a post without an image, <code>_embedded["wp:featuredmedia"]</code> does not exist at all. So we check first (<code>rasm ? … : …</code>); otherwise you get <code>undefined[0]</code> — the “Cannot read properties of undefined” error — and the whole feed stops.</p></div>
+  <div class="callout tip"><span class="ct">Watch out</span><p>A post without an image has no <code>_embedded["wp:featuredmedia"]</code> at all. So we check first (<code>rasm ? … : …</code>); otherwise <code>undefined[0]</code> gives a “Cannot read properties of undefined” error and the whole feed stops.</p></div>
 
-  <h3>Showing it on another WordPress site (the PHP route)</h3>
-  <p>If the “external site” is also WordPress (for example, the faculty site), instead of JS you can use <code>wp_remote_get()</code> on the server side and place the result on any page through a shortcode. So that the university site is not called every time a page opens, the response is kept in a <b>transient</b> cache for 10 minutes.</p>
+  <h3>Showing it on another WordPress site (the PHP way)</h3>
+  <p>If the “external site” is also WordPress (for example, a faculty site), you can use <code>wp_remote_get()</code> on the server side instead of JS and place the result on any page with a shortcode. So that the university site is not queried on every page load, the response is stored in a <b>transient</b> cache for 10 minutes.</p>
   <pre class="code"><span class="code-cap">PHP (faculty site plugin): [adu_yangiliklar soni="3"]</span><span class="tb">add_shortcode</span>( <span class="ts">'adu_yangiliklar'</span>, <span class="tk">function</span> ( $atts ) {
     $a     = <span class="tb">shortcode_atts</span>( <span class="tb">array</span>( <span class="ts">'soni'</span> =&gt; <span class="tn">3</span> ), $atts );
     $soni  = <span class="tb">min</span>( <span class="tn">20</span>, <span class="tb">absint</span>( $a[<span class="ts">'soni'</span>] ) );
@@ -893,7 +893,7 @@ wpFetch("/wp-json/wp/v2/posts?_embed&per_page=4")
 } );</pre>
 
   <h3>Test cases: predict first, then check</h3>
-  <div class="w-trials" data-title="Predict the result in advance"><script type="application/json">
+  <div class="w-trials" data-title="Predict the result"><script type="application/json">
   [{"t":"_embed’siz rasm","task":"<p>In the sample editor, delete the <code>_embed&amp;</code> part from the URL.</p>","predict":{"q":"Nima bo‘ladi?","o":["The images still appear","A JS error appears instead of the cards","Only the author disappears","The page is empty, with no error"],"a":1},"result":"«JS xato: Cannot read properties of undefined (reading 'wp:featuredmedia')»","why":"<code>_embed</code> bo‘lmasa javobda <code>_embedded</code> kaliti umuman yo‘q, demak <code>p._embedded[…]</code> — undefined’dan xossa o‘qish.","more":"Himoyalangan yozuv: <code>p._embedded?.author?.[0]?.name ?? \"Noma’lum\"</code> (optional chaining)."},
    {"t":"Filtering by category name","task":"<p>Simulyatorda «search» bo‘sh, manzilni qo‘lda <code>posts?categories=E’lonlar</code> deb yozdingiz deb tasavvur qiling.</p>","predict":{"q":"What does real WordPress return?","o":["E’lonlar postlari","400 error: categories must be a list of integers","Barcha postlar","404"],"a":1},"result":"<code>400 rest_invalid_param</code>","why":"<code>categories</code> parametri faqat ID’lar ro‘yxatini qabul qiladi. Nom/slug bo‘yicha avval <code>/categories?slug=elonlar</code> dan ID olinadi.","more":"This two-step request is very common on external sites."},
    {"t":"Sahifalar soni","task":"<p>Simulyatorda per_page = 4, boshqa filtrlar yo‘q. Jami 6 ta post.</p>","predict":{"q":"X-WP-TotalPages qancha?","o":["1","2","4","6"],"a":1},"result":"<code>X-WP-TotalPages: 2</code>","why":"6 / 4 = 1.5 → yuqoriga yaxlitlanadi: 2 sahifa (4 + 2).","more":"The “Load more” button is hidden when the current page reaches X-WP-TotalPages."},
@@ -903,9 +903,9 @@ wpFetch("/wp-json/wp/v2/posts?_embed&per_page=4")
 
 <section class="sec" data-toc="Independent tasks" data-sub="Practice">
   <h2>Independent tasks</h2>
-  <p class="lead-p">7 tasks from easy to hard. At the top of each editor sits the learning API (<code>wpFetch</code>) — do not change it, write your code below. You also build the request URL yourself: the check grades the result.</p>
+  <p class="lead-p">7 tasks ordered from easy to hard. At the top of each editor is the training API (<code>wpFetch</code>) — do not change it, write your code below. You also build the request address yourself: the check judges by the result.</p>
 
-  <div class="w-web" data-title="1. List of titles" data-height="220" data-desc="Fetch the 5 newest posts (per_page) and output each title as an li inside ul#lenta.">
+  <div class="w-web" data-title="1. A list of titles" data-height="220" data-desc="Get the 5 newest posts (per_page) and output each title as an li inside ul#lenta.">
   <script type="text/plain" class="html">
 <h3>So‘nggi yangiliklar</h3>
 <ul id="lenta"></ul>
@@ -1045,7 +1045,7 @@ wpFetch("/wp-json/wp/v2/posts")
   });
   </script></div>
 
-  <div class="w-web" data-title="3. Category names (two requests)" data-height="230" data-desc="Fetch posts and categories in parallel with Promise.all. Each li: “[Category name] Title”, for example “[E’lonlar] Qabul-2027: …”.">
+  <div class="w-web" data-title="3. Category names (two requests)" data-height="230" data-desc="Get posts and categories in parallel with Promise.all. Each li: «[Kategoriya nomi] Sarlavha», for example «[E’lonlar] Qabul-2027: …».">
   <script type="text/plain" class="html">
 <ul id="lenta"></ul>
   </script>
@@ -1112,7 +1112,7 @@ Promise.all([
 });
   </script></div>
 
-  <div class="w-web" data-title="4. Image cards and a fallback image" data-height="320" data-desc="Fetch the 3 newest posts with _embed. Each is an article.karta; an img if there is an image, otherwise a div.rasmsiz; the author name goes inside span.muallif.">
+  <div class="w-web" data-title="4. Image cards and a fallback image" data-height="320" data-desc="Get the 3 newest posts with _embed. Each one: article.karta; img if there is an image, otherwise div.rasmsiz; the author name inside span.muallif.">
   <script type="text/plain" class="html">
 <div id="lenta"></div>
   </script>
@@ -1185,7 +1185,7 @@ wpFetch("/wp-json/wp/v2/posts?_embed&per_page=3")
   });
   </script></div>
 
-  <div class="w-web" data-title="5. Pagination buttons" data-height="230" data-desc="2 posts per page. Show the first page, read the X-WP-TotalPages header and create that many buttons inside #sahifalar (text 1, 2, 3). Clicking a button loads that page.">
+  <div class="w-web" data-title="5. Pagination buttons" data-height="230" data-desc="2 posts per page. Show the first page, read the X-WP-TotalPages header and create that many button elements inside #sahifalar (text 1, 2, 3). Clicking a button loads that page.">
   <script type="text/plain" class="html">
 <ul id="lenta"></ul>
 <div id="sahifalar"></div>
@@ -1277,7 +1277,7 @@ function yukla(sahifa) {
 yukla(1);
   </script></div>
 
-  <div class="w-web" data-title="6. Live search" data-height="250" data-desc="Load all posts once. When the user types into input#qidir, hide the li elements whose title does not contain that text (case-insensitive) (li.hidden = true).">
+  <div class="w-web" data-title="6. Live search" data-height="250" data-desc="Load all posts once. When the user types in input#qidir, hide the li elements whose title does not contain that text (case-insensitive) (li.hidden = true).">
   <script type="text/plain" class="html">
 <input id="qidir" placeholder="Qidirish...">
 <ul id="lenta"></ul>
@@ -1357,7 +1357,7 @@ document.getElementById("qidir").addEventListener("input", e => {
 });
   </script></div>
 
-  <div class="w-web" data-title="7. Showing the error to the user" data-height="200" data-desc="The endpoint in the code is deliberately wrong (/yangiliklar). Check javob.ok: if it is false, write “Yangiliklarni yuklab bo‘lmadi (404)” into #xato (the status code must be taken from the response). No JS error should appear.">
+  <div class="w-web" data-title="7. Showing the error to the user" data-height="200" data-desc="The endpoint in the code is deliberately wrong (/yangiliklar). Check javob.ok: if it is false, write «Yangiliklarni yuklab bo‘lmadi (404)» into #xato (take the status code from the response). No JS error should occur.">
   <script type="text/plain" class="html">
 <ul id="lenta"></ul>
 <p id="xato" style="color:#DC2626"></p>
@@ -1429,12 +1429,12 @@ wpFetch("/wp-json/wp/v2/yangiliklar")
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Symptom</th><th>Solution</th></tr></thead><tbody>
     <tr><td>Permalinks in “Plain” mode</td><td><code>/wp-json/</code> returns 404</td><td>“Post name” mode or <code>?rest_route=/wp/v2/posts</code></td></tr>
-    <tr><td><code>_embed</code> forgotten</td><td><code>Cannot read properties of undefined</code></td><td>Add <code>_embed</code> to the URL; check the missing field (<code>?.</code>)</td></tr>
+    <tr><td><code>_embed</code> forgotten</td><td><code>Cannot read properties of undefined</code></td><td><code>_embed</code> in the address; check for a missing field (<code>?.</code>)</td></tr>
     <tr><td>Filtering by category name</td><td>400 <code>rest_invalid_param</code></td><td>First get the ID from <code>/categories</code></td></tr>
-    <tr><td><code>javob.ok</code> is not checked</td><td>In a 404 response the object has no <code>forEach</code> → JS error</td><td><code>if (!javob.ok) throw …</code> + <code>.catch()</code></td></tr>
-    <tr><td>External site on HTTPS, WordPress on HTTP</td><td>“Mixed Content” is blocked in the console</td><td>Both on the same protocol; enable SSL in LocalWP</td></tr>
-    <tr><td>Inserting <code>title.rendered</code> from an untrusted source with innerHTML</td><td>XSS risk</td><td>If it is not your own site — <code>textContent</code> or sanitizing</td></tr>
-    <tr><td>A request to the external API every time the page opens (PHP)</td><td>Slow page, load on the source site</td><td>Cache with <code>set_transient()</code></td></tr>
+    <tr><td><code>javob.ok</code> is not checked</td><td>The object in a 404 response has no <code>forEach</code> → JS error</td><td><code>if (!javob.ok) throw …</code> + <code>.catch()</code></td></tr>
+    <tr><td>The external site is HTTPS, WordPress is HTTP</td><td>“Mixed Content” blocked in the console</td><td>Both on the same protocol; enable SSL in LocalWP</td></tr>
+    <tr><td>Inserting <code>title.rendered</code> from an untrusted source with innerHTML</td><td>XSS risk</td><td>If it is not your own site — <code>textContent</code> or sanitising</td></tr>
+    <tr><td>A request to an external API on every page load (PHP)</td><td>Slow page, load on the source site</td><td>Caching with <code>set_transient()</code></td></tr>
   </tbody></table></div>
 </section>
 
@@ -1442,7 +1442,7 @@ wpFetch("/wp-json/wp/v2/yangiliklar")
   <h2>Boss level</h2>
   <div class="boss">
     <h3>Boss level: the “University news” widget</h3>
-    <p>Build a complete widget for the applicants portal. Requirements: 4 posts (<code>_embed</code>) and the categories load in parallel; each <code>article.karta</code> contains an image (or <code>.rasmsiz</code>), <code>span.kategoriya</code> (the name), <code>time</code> (in the “24.11.2026” format), an <code>h3</code> title, a short <code>p</code> text without HTML tags, and an <code>a.batafsil</code> link (<code>link</code>). At the bottom a <code>button#yana</code> adds the next page and hides on the last page. <span class="xp">+60 XP</span></p>
+    <p>Build a complete widget for the applicants' portal. Requirements: 4 posts (<code>_embed</code>) + categories are loaded in parallel; inside each <code>article.karta</code> there is an image (or <code>.rasmsiz</code>), <code>span.kategoriya</code> (name), <code>time</code> (in the «24.11.2026» format), an <code>h3</code> title, a short <code>p</code> text without HTML tags and an <code>a.batafsil</code> link (<code>link</code>). At the bottom, <code>button#yana</code> adds the next page and hides on the last page. <span class="xp">+60 XP</span></p>
     <p><b>Tip:</b> to strip tags from a short text, use a temporary element: <code>const t = document.createElement("div"); t.innerHTML = html; t.textContent</code>. Keep the page number in a variable.</p>
     <div class="w-web" data-title="University news widget" data-height="420">
     <script type="text/plain" class="html">
@@ -1563,7 +1563,7 @@ function yukla() {
 document.getElementById("yana").addEventListener("click", () => { sahifa++; yukla(); });
 yukla();
     </script></div>
-    <p style="margin-top:10px"><b>On your computer:</b> remove the <code>wpFetch</code> block, replace <code>wpFetch("/wp-json/…")</code> with <code>fetch("http://universitet.local/wp-json/…")</code> and open it in Live Server. If the real posts from your LocalWP site appear, the boss is defeated.</p>
+    <p style="margin-top:10px"><b>On your computer:</b> delete the <code>wpFetch</code> block, replace <code>wpFetch("/wp-json/…")</code> with <code>fetch("http://universitet.local/wp-json/…")</code> and open it in Live Server. If the real posts from your LocalWP site appear, the boss is defeated.</p>
   </div>
 </section>
 
@@ -1581,47 +1581,47 @@ yukla();
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>How does an external site get WordPress data?</summary><p>It sends requests over HTTP to the REST API endpoints (for example, <code>/wp-json/wp/v2/posts</code>) and reads the JSON response; it does not connect to the database directly.</p></details>
-    <details class="qa"><summary>What does the <code>_embed</code> parameter give?</summary><p>It returns related objects such as the author, the featured image and taxonomy terms inside <code>_embedded</code> in a single response.</p></details>
-    <details class="qa"><summary>Which parameters and headers are used for pagination?</summary><p>The <code>per_page</code> and <code>page</code> parameters; the <code>X-WP-Total</code> and <code>X-WP-TotalPages</code> headers in the response.</p></details>
-    <details class="qa"><summary>What is CORS and what problem can it cause with the WordPress REST API?</summary><p>The browser’s permission for a request from another domain. WordPress sends the CORS header by default; problems come from server/plugin settings or mixed content (HTTPS and HTTP).</p></details>
-    <details class="qa"><summary>How do you handle errors in <code>fetch</code>?</summary><p>Check <code>javob.ok</code> / <code>javob.status</code> and <code>throw</code> on an error; at the end of the chain a clear message is shown to the user in <code>.catch()</code>. A network error also lands in <code>.catch()</code>.</p></details>
-    <details class="qa"><summary>Why should <code>title.rendered</code> be displayed with care?</summary><p>It can contain HTML (entities and tags). From a trusted source use <code>innerHTML</code>; otherwise sanitize it or show it with <code>textContent</code> — protection against XSS.</p></details>
+    <details class="qa"><summary>How does an external site get WordPress data?</summary><p>It sends HTTP requests to REST API endpoints (for example, <code>/wp-json/wp/v2/posts</code>) and reads the JSON response; it does not connect to the database directly.</p></details>
+    <details class="qa"><summary>What does the <code>_embed</code> parameter give?</summary><p>It returns related objects such as the author, featured image and taxonomy terms inside <code>_embedded</code> in a single response.</p></details>
+    <details class="qa"><summary>Which parameters and headers are used for pagination?</summary><p>The <code>per_page</code> and <code>page</code> parameters; the <code>X-WP-Total</code> and <code>X-WP-TotalPages</code> response headers.</p></details>
+    <details class="qa"><summary>What is CORS and what problem can arise with the WordPress REST API?</summary><p>The browser's permission for a request from another domain. WordPress sends the CORS header by default; problems arise from server/plugin configuration or mixed content (HTTPS and HTTP).</p></details>
+    <details class="qa"><summary>How do you handle errors in <code>fetch</code>?</summary><p>Check <code>javob.ok</code> / <code>javob.status</code> and <code>throw</code> on error; at the end of the chain, show the user a clear message in <code>.catch()</code>. A network error also lands in <code>.catch()</code>.</p></details>
+    <details class="qa"><summary>Why should <code>title.rendered</code> be displayed with care?</summary><p>It may contain HTML (entities and tags). From a trusted source use <code>innerHTML</code>; otherwise display it sanitised or with <code>textContent</code> — protection against XSS.</p></details>
     <details class="qa"><summary>When is Promise.all useful?</summary><p>To send several independent requests (posts and categories) in parallel and process them together when all are ready.</p></details>
-    <details class="qa"><summary>What are the steps for showing external API data on the PHP side?</summary><p><code>wp_remote_get()</code> → check the error and status → <code>json_decode</code> → cache with <code>set_transient</code> → safe output with <code>esc_url</code>/<code>esc_html</code> (usually through a shortcode).</p></details>
+    <details class="qa"><summary>What are the steps for displaying external API data on the PHP side?</summary><p><code>wp_remote_get()</code> → error and status check → <code>json_decode</code> → caching with <code>set_transient</code> → safe output with <code>esc_url</code>/<code>esc_html</code> (usually via a shortcode).</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>The independent-study topic in the course program: <b>“Headless CMS and JAMstack architecture”</b> (6 hours). Today’s external page is a small example of the headless approach: WordPress only provides the content, while a separate page draws the look. According to your variant:</p>
+  <p>Independent work topic from the course syllabus: <b>“Headless CMS and JAMstack architecture”</b> (6 hours). Today's external page is a small example of the headless approach: WordPress only supplies the content, and a separate page draws the view. According to your variant:</p>
   <ol class="num-list">
-    <li>Prepare the content of your variant in LocalWP (at least 8 posts, 3 categories, images).</li>
-    <li>Create a separate “JAMstack” page (HTML + JS): a list/cards, a category filter, pagination or search, and error display.</li>
-    <li>Compare the headless and the traditional (WordPress theme) approach on 5 criteria: speed, SEO, security, development difficulty, hosting.</li>
+    <li>Prepare the content from your variant in LocalWP (at least 8 posts, 3 categories, images).</li>
+    <li>Create a separate “JAMstack” page (HTML + JS): list/cards, category filter, pagination or search, error display.</li>
+    <li>Compare the headless and traditional (WordPress theme) approaches on 5 criteria: speed, SEO, security, development difficulty, hosting.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
   ["Applicants portal: posts in the “E’lonlar” category, sorting by date, “Load more”.","Faculty site: a filter by departments (category buttons), cards for each.","Library screen: new books (image + author), automatic refresh every 60 seconds.","Student newspaper: a search field (server-side search with the search parameter).","Sports club: a list of events, splitting past and upcoming events by date.","Restoran: menyu postlari (kategoriya = taom turi), narx custom field sifatida (meta ni REST’da ko‘rsatish g‘oyasi).","Travel agency: cards of tour packages, a fallback image for posts without an image.","IT courses center: a list of courses with a lightweight request using _fields, pagination.","City news: the latest 5 news items as a “ticker” (a running line).","Music school: concert announcements, the author (teacher) name through _embed.","Clinic: doctors’ articles, category name + short text (without HTML tags).","Ko‘chmas mulk: e’lonlar ro‘yxati, order=asc/desc almashtirish tugmasi."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>The REST requests are built correctly and the LocalWP data appears on the external page</td><td>2</td></tr>
-    <tr><td>The extra feature of the variant (filter, pagination, search…) works</td><td>1</td></tr>
+    <tr><td>REST requests are built correctly and LocalWP data appears on the external page</td><td>2</td></tr>
+    <tr><td>The extra feature from your variant (filter, pagination, search…) works</td><td>1</td></tr>
     <tr><td>Errors (404, post without an image, network) are handled correctly</td><td>1</td></tr>
-    <tr><td>The comparison of the headless and traditional approaches is well reasoned</td><td>1</td></tr>
+    <tr><td>The comparison of the headless and traditional approaches is justified</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Summary" data-sub="Wrap-up">
   <h2>Summary</h2>
   <div class="takeaways">
-    <div><b>One source</b>Content is written in a single WordPress, and external sites fetch it through the REST API.</div>
+    <div><b>One source</b>Content is written in one WordPress; external sites get it through the REST API.</div>
     <div><b>Building a request</b>per_page, page, categories (ID), search, order, _fields, _embed.</div>
-    <div><b>Response</b>JSON body + the X-WP-Total, X-WP-TotalPages headers.</div>
-    <div><b>_embed</b>The image and author are in <code>_embedded</code>; check for a post without an image.</div>
-    <div><b>Parallel requests</b>Promise.all — posts and categories together.</div>
+    <div><b>Response</b>JSON body + X-WP-Total and X-WP-TotalPages headers.</div>
+    <div><b>_embed</b>Image and author are in <code>_embedded</code>; check for a post without an image.</div>
+    <div><b>Parallel request</b>Promise.all — posts and categories together.</div>
     <div><b>Errors</b>javob.ok + throw + catch; a clear message for the user.</div>
-    <div><b>The PHP route</b>wp_remote_get + transient cache + esc_url/esc_html; output through a shortcode.</div>
+    <div><b>The PHP way</b>wp_remote_get + transient cache + esc_url/esc_html; output via a shortcode.</div>
   </div>
 </section>
 <section class="final" id="natija">

@@ -612,7 +612,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/cms-tizimlari/2_Laboratoriya_ishlari/04_Maxsus_kontent_turlari_va_taksonomiyalar_kategoriya_teg_yarat.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/cms-tizimlari/en/2_Laboratoriya_ishlari/04_Maxsus_kontent_turlari_va_taksonomiyalar_kategoriya_teg_yarat.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/cms-tizimlari/ru/2_Laboratoriya_ishlari/04_Maxsus_kontent_turlari_va_taksonomiyalar_kategoriya_teg_yarat.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/cms-tizimlari/zh/2_Laboratoriya_ishlari/04_Maxsus_kontent_turlari_va_taksonomiyalar_kategoriya_teg_yarat.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/cms-tizimlari/2_Laboratoriya_ishlari/04_Maxsus_kontent_turlari_va_taksonomiyalar_kategoriya_teg_yarat.html">
 </head>
 <body data-prog="cms">
-<script type="application/json" id="lesson-meta">{"id": "A04", "kind": "laboratoriya", "num": 4, "prog": "cms", "title": "Creating custom content types and taxonomies (category, tag)", "lead": "Today you will build the content model for the “ADU IT Academy” training center site: categories and tags for blog posts, a separate <b>“course”</b> content type for courses, a hierarchical <b>“direction”</b> taxonomy and a flat <b>“technology”</b> taxonomy. First you practice in the browser-based wp-admin simulator (it “responds” to your mistakes just like WordPress), then you repeat the same work in WordPress on your computer with the CPT UI plugin and PHP code.", "duration": "2 academic hours (80 minutes)", "goals": ["You can create hierarchical categories and tags in Posts → Categories and Tags and attach them to posts", "You can register a custom content type and taxonomies without code through the Custom Post Type UI plugin", "you can write the same content model as a plugin using register_post_type() and register_taxonomy()", "You can show in practice the editor difference between hierarchical and flat taxonomies", "You can prevent 404 errors by refreshing Permalinks and checking the archive and term pages", "You can check how content types and terms are stored in the database with SQL queries"], "plan": ["Creating custom content types and taxonomies (category, tag)"], "file": "04_Maxsus_kontent_turlari_va_taksonomiyalar_kategoriya_teg_yarat.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A04", "kind": "laboratoriya", "num": 4, "prog": "cms", "title": "Creating custom content types and taxonomies (category, tag)", "lead": "Today you will build the content model for the “ADU IT Academy” training center site: categories and tags for blog posts, a separate <b>“course”</b> content type for courses, a hierarchical <b>“direction”</b> taxonomy and a flat <b>“technology”</b> taxonomy. First you practice in the browser-based wp-admin simulator (it “responds” to your mistakes just like WordPress), then you repeat the same work in WordPress on your computer with the CPT UI plugin and PHP code.", "duration": "2 academic hours (80 minutes)", "goals": ["create hierarchical categories and tags in the Posts → Categories and Tags sections and assign them to posts", "register a custom post type and taxonomies without code using the Custom Post Type UI plugin", "write the same content model as a plugin using register_post_type() and register_taxonomy()", "demonstrate in practice how hierarchical and flat taxonomies differ in the editor", "prevent 404 errors by refreshing permalinks and checking archive and term pages", "check with SQL queries how content types and terms are stored in the database"], "plan": ["Creating custom content types and taxonomies (category, tag)"], "file": "04_Maxsus_kontent_turlari_va_taksonomiyalar_kategoriya_teg_yarat.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▦</span><span>CMS Systems</span></a>
@@ -638,13 +638,13 @@ code{color:var(--accent)}
   <div class="meta">
     <span class="chip">:ik-kitob: <b>Lab work 4</b></span>
     <span class="chip">⏱ <b>2 academic hours (80 minutes)</b></span>
-    <span class="chip">:ik-pazl: <b>Website builder</b> · simulators</span>
+    <span class="chip">:ik-pazl: <b>Site builder</b> · simulators</span>
     <span class="chip">⚡ Building a home for content</span>
   </div>
   <div class="num">04</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>You can create hierarchical categories and tags in Posts → Categories and Tags and attach them to posts</li><li>You can register a custom content type and taxonomies without code through the Custom Post Type UI plugin</li><li>you can write the same content model as a plugin using register_post_type() and register_taxonomy()</li><li>You can show in practice the editor difference between hierarchical and flat taxonomies</li><li>You can prevent 404 errors by refreshing Permalinks and checking the archive and term pages</li><li>You can check how content types and terms are stored in the database with SQL queries</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Creating custom content types and taxonomies (category, tag)</li></ol></div></div><div class="pyto"><p>Lab order: <b>first the type, then the taxonomy, then the terms, content last</b>. If you work in the reverse order, you will later have to reopen every entry and attach terms by hand.</p></div></section>
-<div class="hook"><b class="q">If you click the “Dasturlash” (Programming) button on the courses page, both “Veb-dasturlash” (Web development) and “Mobil dasturlash” (Mobile development) courses should appear. How do you do that?</b><p>If you write courses as ordinary posts, then to filter them you would type the word “Programming” into the text of every post and hope for the search. The right way is different: a course is a separate <b>content type</b>, “Programming → Web development” is a <b>hierarchical taxonomy</b>, and “PHP”, “React” are a <b>flat taxonomy</b>. Then WordPress itself creates the <code>/yonalish/dasturlash/</code> page and also shows the courses in the child directions. Today we build exactly this system by hand.</p></div>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>create hierarchical categories and tags in the Posts → Categories and Tags sections and assign them to posts</li><li>register a custom post type and taxonomies without code using the Custom Post Type UI plugin</li><li>write the same content model as a plugin using register_post_type() and register_taxonomy()</li><li>demonstrate in practice how hierarchical and flat taxonomies differ in the editor</li><li>prevent 404 errors by refreshing permalinks and checking archive and term pages</li><li>check with SQL queries how content types and terms are stored in the database</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Creating custom content types and taxonomies (category, tag)</li></ol></div></div><div class="pyto"><p>The order of the lab: <b>first the type, then the taxonomy, then the terms, and the content last</b>. If you work in the reverse order, you will later have to reopen every entry and assign the terms by hand.</p></div></section>
+<div class="hook"><b class="q">On the courses page, clicking the “Dasturlash” button should show both the “Veb-dasturlash” and the “Mobil dasturlash” courses. How would you do that?</b><p>If you write courses as ordinary posts, you will have to type the word “Dasturlash” into the text of every post for filtering and hope the search works. The right way is different: a course is a separate <b>content type</b>, “Dasturlash → Veb-dasturlash” is a <b>hierarchical taxonomy</b>, and “PHP”, “React” are a <b>flat taxonomy</b>. Then WordPress itself creates the <code>/yonalish/dasturlash/</code> page and also shows the courses of the child tracks. Today we build exactly this system by hand.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
@@ -665,14 +665,14 @@ code{color:var(--accent)}
 <section class="sec" data-toc="Work procedure" data-sub="Lab">
   <h2>About this lab work</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Goal of the lab</h4><p style="margin:0">To build the skills of working with WordPress’s standard taxonomies (category, tag), creating a custom content type and custom hierarchical and flat taxonomies with a plugin (CPT UI) and with PHP code, attaching them to content, and checking archive pages on the site side.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Equipment and software</h4><p style="margin:0">A computer; the WordPress installed in Lab 1 (XAMPP or Local); a browser; the <b>Custom Post Type UI</b> plugin (via Plugins → Add New); a text editor (VS Code); the wp-admin simulator, SQL and web editors on this page.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Goal of the lab</h4><p style="margin:0">To develop the skills of working with the standard taxonomies (category, tag) in WordPress, creating a custom post type and custom hierarchical and flat taxonomies with a plugin (CPT UI) and with PHP code, assigning them to content, and checking archive pages on the site side.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Equipment and software</h4><p style="margin:0">A computer; the WordPress installed in lab work 1 (XAMPP or Local); a browser; the <b>Custom Post Type UI</b> plugin (via Plugins → Add New); a text editor (VS Code); the wp-admin simulator, SQL and web editors on this page.</p></div>
   </div>
   <h3>Steps</h3>
   <ol class="num-list">
-    <li>Read the theory recap and take the warm-up test (10 minutes).</li>
+    <li>Read the theory note and take the warm-up test (10 minutes).</li>
     <li>Read through the sample task (parts A, B, C) and complete the 8 missions in the wp-admin simulator.</li>
-    <li>Repeat the same work in WordPress on your own computer: part A — categories and tags, part B — CPT UI, part C — the plugin code.</li>
+    <li>Repeat the same work in the WordPress on your own computer: part A — categories and tags, part B — CPT UI, part C — plugin code.</li>
     <li>In the test cases, predict the result first, then check it.</li>
     <li>Complete the independent tasks (SQL, Python, web) and confirm each with the Check button.</li>
     <li>Complete the Boss level and send the report to the lesson post on Discord.</li>
@@ -680,24 +680,24 @@ code{color:var(--accent)}
   <h3>Report format</h3>
   <ul class="checklist">
     <li data-pts="1">Title page: full name, group, lab work title and date</li>
-    <li data-pts="1">Completion of the 8 simulator missions and the results of the independent tasks (screenshots)</li>
-    <li data-pts="1">From your own WordPress: Posts → Categories (the tree), the Courses list (with direction and technology columns)</li>
-    <li data-pts="1">Site side: screenshots of the <code>/kurs/</code> archive and a <code>/yonalish/…/</code> term page</li>
-    <li data-pts="1">The code of the plugin file <code>oquv-markazi.php</code> and a short conclusion: the pros and cons of the CPT UI and code approaches</li>
+    <li data-pts="1">The 8 missions completed in the simulator and the results of the independent tasks (screenshots)</li>
+    <li data-pts="1">From your own WordPress: Posts → Categories (the tree), the list of Kurslar (with the track and technology columns)</li>
+    <li data-pts="1">The site side: screenshots of the <code>/kurs/</code> archive and a <code>/yonalish/…/</code> term page</li>
+    <li data-pts="1">The code of the plugin file <code>oquv-markazi.php</code> and a short conclusion: advantages and disadvantages of CPT UI and the code approach</li>
   </ul>
 </section>
 
 <section class="sec" data-toc="Theory notes" data-sub="Review">
   <h2>Theory notes</h2>
-  <div class="table-wrap"><div class="cap">Table 4.1. Today’s content model</div>
-  <table><thead><tr><th>Element</th><th>Type</th><th>Key</th><th>Attached to</th><th>Example terms</th></tr></thead><tbody>
-    <tr><td>Categories</td><td>Hierarchical (default)</td><td><code>category</code></td><td>post</td><td>News, Announcements → Admissions</td></tr>
-    <tr><td>Tags</td><td>Flat (default)</td><td><code>post_tag</code></td><td>post</td><td>hackathon, scholarship, IT-Park</td></tr>
-    <tr><td>Courses</td><td>Custom content type</td><td><code>kurs</code></td><td>—</td><td>“Creating a site in WordPress”</td></tr>
-    <tr><td>Directions</td><td>Hierarchical (custom)</td><td><code>yonalish</code></td><td>course</td><td>Programming → Web development, Mobile; Design</td></tr>
-    <tr><td>Technologies</td><td>Flat (custom)</td><td><code>texnologiya</code></td><td>course</td><td>PHP, WordPress, React, Figma</td></tr>
+  <div class="table-wrap"><div class="cap">Table 4.1. Today's content model</div>
+  <table><thead><tr><th>Element</th><th>Type</th><th>Key</th><th>Assigned to</th><th>Example terms</th></tr></thead><tbody>
+    <tr><td>Categories</td><td>Hierarchical (standard)</td><td><code>category</code></td><td>post</td><td>Yangiliklar, E’lonlar → Qabul</td></tr>
+    <tr><td>Tags</td><td>Flat (standard)</td><td><code>post_tag</code></td><td>post</td><td>hakaton, stipendiya, IT-Park</td></tr>
+    <tr><td>Courses</td><td>Custom post type</td><td><code>kurs</code></td><td>—</td><td>“Building a site in WordPress”</td></tr>
+    <tr><td>Tracks</td><td>Hierarchical (custom)</td><td><code>yonalish</code></td><td>year</td><td>Dasturlash → Veb-dasturlash, Mobil; Dizayn</td></tr>
+    <tr><td>Technologies</td><td>Flat (custom)</td><td><code>texnologiya</code></td><td>year</td><td>PHP, WordPress, React, Figma</td></tr>
   </tbody></table></div>
-  <div class="callout info"><span class="ct">About keys</span><p>A content type key is up to 20 characters, a taxonomy key up to 32; both allow only lowercase Latin letters, digits and underscore (a type may also have a hyphen). That is why it is <code>yonalish</code>, not “yo‘nalish”. The names users see (labels), however, can be in any language: “Yo‘nalishlar”.</p></div>
+  <div class="callout info"><span class="ct">About keys</span><p>A post type key is up to 20 characters, a taxonomy key up to 32; both allow only lowercase Latin letters, digits and underscores (a type may also have a hyphen). That is why it is not “yo‘nalish” but <code>yonalish</code>. The names the user sees (labels), however, can be in any language: “Yo‘nalishlar”.</p></div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
   [{"s":"By default a category can be attached to pages.","a":false,"e":"By default category and post_tag are attached only to the post type."},
    {"s":"One custom taxonomy can be attached to several content types.","a":true,"e":"register_taxonomy() ikkinchi argumentiga turlar massivi beriladi; CPT UI’da bir nechta katakcha belgilanadi."},
@@ -706,29 +706,29 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="CPTs and taxonomies" data-sub="Lab 4">
+<section class="sec" data-toc="CPT and taxonomies" data-sub="Lab 4">
   <h2>Creating custom content types and taxonomies (category, tag)</h2>
-  <p class="lead-p">The work has three parts: A — the default category and tags, B — the course type and taxonomies with the CPT UI plugin, C — the same with PHP code. Do each part first in the simulator, then in your own WordPress.</p>
+  <p class="lead-p">The work has three parts: A — standard categories and tags, B — a course type and taxonomies with the CPT UI plugin, C — the same with PHP code. Do each part first in the simulator, then in your own WordPress.</p>
 
   <h3>Sample task. Part A: categories and tags</h3>
   <ol class="steps">
-    <li><div class="st-title">The category tree</div><p><b>Posts → Categories</b>. Name: <code>Yangiliklar</code> (“News”; type the Uzbek names) → <b>Add New Category</b>. Then <code>E’lonlar</code> (“Announcements”). Then Name: <code>Qabul</code> (“Admissions”), <b>Parent Category: E’lonlar</b>. If you leave the Slug field empty, WordPress generates it from the name (<code>elonlar</code>, <code>qabul</code>).</p></li>
-    <li><div class="st-title">Changing the default category</div><p><b>Settings → Writing → Default Post Category</b>: “Yangiliklar” → <b>Save Changes</b>. Now a post left without a category goes into “Yangiliklar”, not into “Uncategorized”.</p></li>
-    <li><div class="st-title">Tags</div><p>Via <b>Posts → Tags</b> or directly in the post editor: in the <b>Tags</b> field in the right panel type <code>hakaton, IT-Park</code> (“hackathon, IT-Park”) and press Enter.</p></li>
-    <li><div class="st-title">Creating a post</div><p><b>Posts → Add New</b>: title “Hakaton g‘oliblari aniqlandi” (“Hackathon winners announced”), in the right panel Categories → <b>E’lonlar</b>, Tags → 2 tags → <b>Publish</b>.</p></li>
+    <li><div class="st-title">The category tree</div><p><b>Posts → Categories</b>. Name: <code>Yangiliklar</code> → <b>Add New Category</b>. Then <code>E’lonlar</code>. Then Name: <code>Qabul</code>, <b>Parent Category: E’lonlar</b>. If you leave the Slug field empty, WordPress makes it from the name (<code>elonlar</code>, <code>qabul</code>).</p></li>
+    <li><div class="st-title">Changing the default category</div><p><b>Settings → Writing → Default Post Category</b>: “Yangiliklar” → <b>Save Changes</b>. Now a post left without a category goes not to “Uncategorized” but to “Yangiliklar”.</p></li>
+    <li><div class="st-title">Tags</div><p>Through <b>Posts → Tags</b>, or directly in the post editor: in the <b>Tags</b> field of the right panel type <code>hakaton, IT-Park</code> and press Enter.</p></li>
+    <li><div class="st-title">Creating a post</div><p><b>Posts → Add New</b>: title “Hackathon winners announced”; in the right panel Categories → <b>E’lonlar</b>, Tags → 2 tags → <b>Publish</b>.</p></li>
   </ol>
 
   <h3>Sample task. Part B: the “kurs” type with CPT UI</h3>
   <ol class="steps">
     <li><div class="st-title">Installing the plugin</div><p><b>Plugins → Add New</b>, search for <code>Custom Post Type UI</code> → <b>Install Now</b> → <b>Activate</b>. A <b>CPT UI</b> section appears in the menu.</p></li>
-    <li><div class="st-title">The content type</div><p><b>CPT UI → Add/Edit Post Types</b>: Post Type Slug <code>kurs</code>, Plural Label <code>Kurslar</code>, Singular Label <code>Kurs</code>. Settings: <b>Has Archive: True</b>, <b>Show in REST API: True</b>; Supports: Title, Editor, Featured Image, Excerpt; Menu Icon (for example, <code>dashicons-welcome-learn-more</code>) → <b>Add Post Type</b>.</p></li>
-    <li><div class="st-title">The hierarchical taxonomy</div><p><b>CPT UI → Add/Edit Taxonomies</b>: Slug <code>yonalish</code>, Plural <code>Yo‘nalishlar</code>, Singular <code>Yo‘nalish</code>, <b>Attach to Post Type: Kurslar</b>; Settings: <b>Hierarchical: True</b>, Show in REST API: True, Show Admin Column: True → <b>Add Taxonomy</b>.</p></li>
-    <li><div class="st-title">The flat taxonomy</div><p>The same way: <code>texnologiya</code> / Texnologiyalar / Texnologiya, attached to Kurslar, <b>Hierarchical: False</b>.</p></li>
-    <li><div class="st-title">Permalinks and terms</div><p><b>Settings → Permalinks</b> → make sure “Post name” is selected → <b>Save Changes</b>. Then <b>Kurslar → Yo‘nalishlar</b>: Dasturlash, Dizayn; Veb-dasturlash and Mobil dasturlash (Parent: Dasturlash). (These are Uzbek for Programming, Design, Web development and Mobile development.)</p></li>
-    <li><div class="st-title">Adding and checking courses</div><p><b>Kurslar → Add New</b>: 3 courses, each with a direction and technologies in the right panel. Then open the <code>/kurs/</code> and <code>/yonalish/dasturlash/</code> pages on the site.</p></li>
+    <li><div class="st-title">Content type</div><p><b>CPT UI → Add/Edit Post Types</b>: Post Type Slug <code>kurs</code>, Plural Label <code>Kurslar</code>, Singular Label <code>Kurs</code>. Settings: <b>Has Archive: True</b>, <b>Show in REST API: True</b>; Supports: Title, Editor, Featured Image, Excerpt; Menu Icon (for example, <code>dashicons-welcome-learn-more</code>) → <b>Add Post Type</b>.</p></li>
+    <li><div class="st-title">Hierarchical taxonomy</div><p><b>CPT UI → Add/Edit Taxonomies</b>: Slug <code>yonalish</code>, Plural <code>Yo‘nalishlar</code>, Singular <code>Yo‘nalish</code>, <b>Attach to Post Type: Kurslar</b>; Settings: <b>Hierarchical: True</b>, Show in REST API: True, Show Admin Column: True → <b>Add Taxonomy</b>.</p></li>
+    <li><div class="st-title">Flat taxonomy</div><p>In the same way: <code>texnologiya</code> / Texnologiyalar / Texnologiya, attached to Kurslar, <b>Hierarchical: False</b>.</p></li>
+    <li><div class="st-title">Permalinks and terms</div><p><b>Settings → Permalinks</b> → make sure “Post name” is selected → <b>Save Changes</b>. Then <b>Kurslar → Yo‘nalishlar</b>: Dasturlash, Dizayn; Veb-dasturlash and Mobil dasturlash (Parent: Dasturlash).</p></li>
+    <li><div class="st-title">Adding courses and checking</div><p><b>Kurslar → Add New</b>: 3 courses, each with a track and technologies in the right panel. Then open the <code>/kurs/</code> and <code>/yonalish/dasturlash/</code> pages on the site.</p></li>
   </ol>
 
-  <p>Now do it in the simulator. This is a simplified wp-admin: the left menu, forms and the site itself (“View site”). The missions are checked automatically. <b>Note:</b> in the simulator CPT UI does not refresh Permalinks automatically either — you must do it yourself.</p>
+  <p>Now do it in the simulator. It is a simplified wp-admin: the left menu, forms and the site itself (“View site”). The missions are checked automatically. <b>Note:</b> in the simulator, too, CPT UI does not refresh Permalinks automatically — you must do it yourself.</p>
   <div class="card" id="a04-wp">
     <style>
       #a04-wp .a04-shell{display:flex;border:1px solid var(--line-2);border-radius:12px;overflow:hidden;min-height:430px;background:var(--surface)}
@@ -770,14 +770,14 @@ code{color:var(--accent)}
     <h4 style="margin-top:0">:ik-sozlama: wp-admin simulator: “ADU IT Academy”</h4>
     <div class="a04-shell"><nav class="a04-side" aria-label="Admin menu"></nav><div class="a04-main"></div></div>
     <ul class="a04-ms">
-      <li data-m="1">1. Categories: «Yangiliklar» (News), «E’lonlar» (Announcements) and its child «Qabul» (Admissions)</li>
-      <li data-m="2">2. A new post with 2 tags published in the «E’lonlar» category</li>
-      <li data-m="3">3. The «kurs» type, with an archive, REST and a featured image (thumbnail)</li>
-      <li data-m="4">4. The hierarchical «yonalish» taxonomy attached to the course: at least 2 parent terms and 1 child term</li>
-      <li data-m="5">5. The flat «texnologiya» taxonomy attached to the course, at least 3 terms</li>
-      <li data-m="6">6. 3 courses published, each with a direction and a technology</li>
-      <li data-m="7">7. The /kurs/ archive opened on the site (Permalinks refreshed)</li>
-      <li data-m="8">8. The default category changed to «Yangiliklar»</li>
+      <li data-m="1">1. Categories: “Yangiliklar”, “E’lonlar” and its child “Qabul”</li>
+      <li data-m="2">2. A new post with 2 tags published in the “E’lonlar” category</li>
+      <li data-m="3">3. The “kurs” type: with archive, REST and featured image (thumbnail)</li>
+      <li data-m="4">4. A hierarchical “yonalish” taxonomy attached to kurs: at least 2 parent terms and 1 child term</li>
+      <li data-m="5">5. A flat “texnologiya” taxonomy attached to kurs, at least 3 terms</li>
+      <li data-m="6">6. 3 courses published, each with a track and a technology</li>
+      <li data-m="7">7. The /kurs/ archive opens on the site (Permalinks refreshed)</li>
+      <li data-m="8">8. The default category changed to “Yangiliklar”</li>
     </ul>
   </div>
   <script>
@@ -953,11 +953,11 @@ code{color:var(--accent)}
   })();
   </script>
 
-  <h3>Sample task. Part C: the same model — with PHP code</h3>
-  <p>CPT UI is convenient, but in professional projects the content model is often written in code: it is stored in Git, moves easily to another site and does not depend on plugins. CPT UI itself also has a <b>Tools → Get Code</b> section — it gives you ready-made PHP code for the types you created.</p>
+  <h3>Sample task. Part C: the same model with PHP code</h3>
+  <p>CPT UI is convenient, but in professional projects the content model is often written in code: it is stored in Git, moves easily to another site and does not depend on plugins. CPT UI itself also has a <b>Tools → Get Code</b> section that gives ready PHP code for the types you created.</p>
   <ol class="steps">
     <li><div class="st-title">The plugin folder</div><p>Create the folder <code>wp-content/plugins/oquv-markazi/</code> and put the file <code>oquv-markazi.php</code> inside it.</p></li>
-    <li><div class="st-title">The code</div><p>Write the code below. If in part B you created types with the same names in CPT UI, delete them in CPT UI first — registering twice causes confusion (the content stays in the database).</p></li>
+    <li><div class="st-title">The code</div><p>Write the following code. If in part B you created a type with the same name in CPT UI, first delete them in CPT UI — registering twice causes confusion (the content stays in the database).</p></li>
     <li><div class="st-title">Activation</div><p><b>Plugins</b> → “O‘quv markazi kontent modeli” → <b>Activate</b>. The activation hook refreshes the URL rules once.</p></li>
   </ol>
   <pre class="code"><span class="code-cap">wp-content/plugins/oquv-markazi/oquv-markazi.php</span><span class="tc">&lt;?php
@@ -1014,9 +1014,9 @@ code{color:var(--accent)}
 
 <section class="sec" data-toc="Independent tasks" data-sub="Practice">
   <h2>Independent tasks</h2>
-  <p class="lead-p">The 8 missions in the simulator are the first part of the independent tasks. The tasks below check the content model “from under the hood” — from the database, code and site template side. Confirm each with the Check button.</p>
+  <p class="lead-p">The 8 missions in the simulator are the first part of the independent tasks. The tasks below check the content model “under the hood” — from the side of the database, the code and the site template. Confirm each with the Check button.</p>
 
-  <div class="w-py" id="py-1" data-title="1. Key validator" data-stdin="kurs" data-desc="Write a program that validates a content type key (the register_post_type rules). A key is entered. If its length is 1–20 characters, it consists only of a–z, 0–9, “_” and “-”, and it is not in the list of reserved names (post, page, attachment, revision, nav_menu_item, action, author, order, theme) — print «OK», otherwise «XATO» (Uzbek for “ERROR”; print it exactly as written).">
+  <div class="w-py" id="py-1" data-title="1. Key validator" data-stdin="kurs" data-desc="Write a program that checks a post type key (the register_post_type rules). A key is entered. If its length is 1–20 characters, it consists only of a–z, 0–9, “_” and “-” and is not in the list of reserved names (post, page, attachment, revision, nav_menu_item, action, author, order, theme), print “OK”, otherwise “XATO”.">
   <script type="text/plain" class="kod">
 import re
 kalit = input()
@@ -1034,7 +1034,7 @@ else:
     print("XATO")
   </script></div>
 
-  <div class="w-sql" data-title="2. Courses and their directions" data-desc="Print the title (post_title) and the direction name (yonalish) of published courses (post_type = 'kurs'). Take only terms with taxonomy = 'yonalish'. Order alphabetically by course title.">
+  <div class="w-sql" data-title="2. Courses and their tracks" data-desc="Output the title (post_title) of published courses (post_type = 'kurs') and the name of their track (yonalish). Take only terms with taxonomy = 'yonalish'. In alphabetical order of the course title.">
   <script type="text/plain" class="baza">
 CREATE TABLE wp_posts(ID INTEGER PRIMARY KEY, post_title TEXT, post_name TEXT, post_type TEXT, post_status TEXT);
 INSERT INTO wp_posts VALUES (1,'Salom, dunyo!','salom-dunyo','post','publish'),(20,'WordPress’da sayt yaratish','wordpress-sayt','kurs','publish'),(21,'Flutter bilan mobil ilova','flutter','kurs','publish'),(22,'Figma: interfeys dizayni','figma','kurs','publish'),(23,'Laravel asoslari','laravel','kurs','draft'),(24,'Hakaton g‘oliblari aniqlandi','hakaton-goliblari','post','publish');
@@ -1060,7 +1060,7 @@ WHERE p.post_type = 'kurs' AND p.post_status = 'publish' AND tt.taxonomy = 'yona
 ORDER BY p.post_title;
   </script></div>
 
-  <div class="w-sql" data-title="3. Add a new term (INSERT)" data-desc="Add the “Kiberxavfsizlik” (Cybersecurity) direction as a child of “Dasturlash”: into wp_terms (term_id = 14, name = 'Kiberxavfsizlik', slug = 'kiberxavfsizlik') and into wp_term_taxonomy (term_taxonomy_id = 14, term_id = 14, taxonomy = 'yonalish', parent = 10, count = 0). Write two INSERTs." data-tekshir="SELECT t.term_id, t.name, t.slug, tt.taxonomy, tt.parent FROM wp_terms t JOIN wp_term_taxonomy tt ON tt.term_id = t.term_id ORDER BY t.term_id">
+  <div class="w-sql" data-title="3. Add a new term (INSERT)" data-desc="Add the “Kiberxavfsizlik” track as a child of “Dasturlash”: into wp_terms (term_id = 14, name = 'Kiberxavfsizlik', slug = 'kiberxavfsizlik') and into wp_term_taxonomy (term_taxonomy_id = 14, term_id = 14, taxonomy = 'yonalish', parent = 10, count = 0). Write two INSERTs." data-tekshir="SELECT t.term_id, t.name, t.slug, tt.taxonomy, tt.parent FROM wp_terms t JOIN wp_term_taxonomy tt ON tt.term_id = t.term_id ORDER BY t.term_id">
   <script type="text/plain" class="baza">
 CREATE TABLE wp_terms(term_id INTEGER PRIMARY KEY, name TEXT, slug TEXT);
 INSERT INTO wp_terms VALUES (10,'Dasturlash','dasturlash'),(11,'Veb-dasturlash','veb-dasturlash'),(12,'Mobil dasturlash','mobil-dasturlash'),(13,'Dizayn','dizayn');
@@ -1075,9 +1075,9 @@ INSERT INTO wp_terms (term_id, name, slug) VALUES (14, 'Kiberxavfsizlik', 'kiber
 INSERT INTO wp_terms (term_id, name, slug) VALUES (14, 'Kiberxavfsizlik', 'kiberxavfsizlik');
 INSERT INTO wp_term_taxonomy (term_taxonomy_id, term_id, taxonomy, parent, count) VALUES (14, 14, 'yonalish', 10, 0);
   </script></div>
-  <div class="callout note"><span class="ct">In a real project</span><p>Inserting terms directly into the database with INSERT is only for understanding. Real code uses <code>wp_insert_term( 'Kiberxavfsizlik', 'yonalish', array( 'parent' =&gt; 10 ) )</code>: it generates the slug, checks for duplicates, clears the cache and fires the hooks.</p></div>
+  <div class="callout note"><span class="ct">In a real project</span><p>Inserting terms directly into the database with INSERT is only for understanding. In real code <code>wp_insert_term( 'Kiberxavfsizlik', 'yonalish', array( 'parent' =&gt; 10 ) )</code> is used: it builds the slug, checks for duplicates, clears the cache and fires hooks.</p></div>
 
-  <div class="w-sql" data-title="4. Find the empty directions" data-desc="Print the names of terms in the yonalish taxonomy that are not attached to any entry (do not trust the count column — check via wp_term_relationships). Order by name.">
+  <div class="w-sql" data-title="4. Find empty tracks" data-desc="Output the names of the terms in the yonalish taxonomy that are not assigned to any entry (do not trust the count column — check in wp_term_relationships). Sort by name.">
   <script type="text/plain" class="baza">
 CREATE TABLE wp_terms(term_id INTEGER PRIMARY KEY, name TEXT, slug TEXT);
 INSERT INTO wp_terms VALUES (10,'Dasturlash','dasturlash'),(11,'Veb-dasturlash','veb-dasturlash'),(12,'Mobil dasturlash','mobil-dasturlash'),(13,'Dizayn','dizayn'),(14,'Kiberxavfsizlik','kiberxavfsizlik'),(15,'Sun’iy intellekt','suniy-intellekt'),(30,'PHP','php');
@@ -1100,9 +1100,9 @@ WHERE tt.taxonomy = 'yonalish'
   AND tt.term_taxonomy_id NOT IN (SELECT term_taxonomy_id FROM wp_term_relationships)
 ORDER BY t.name;
   </script></div>
-  <div class="callout tip"><span class="ct">Note</span><p>“Dasturlash” appeared in the result even though <code>count = 3</code> is written: no course is attached to it directly, the courses are in its children. <code>count</code> is a cached value and does not always mean what you expect — do the check through the relationships table.</p></div>
+  <div class="callout tip"><span class="ct">Note</span><p>“Dasturlash” appeared in the result even though <code>count = 3</code> is written: no course is assigned to it directly, the courses are in its children. <code>count</code> is a cached value and does not always mean what you expect — do the check against the relationships table.</p></div>
 
-  <div class="w-web" data-title="5. A courses archive template" data-desc="From the list of courses in the JS tab (like data from the REST API) build a page: for each course an &lt;article class=&quot;kurs&quot;&gt; containing an &lt;h3&gt; heading, a &lt;span class=&quot;yonalish&quot;&gt; and for each technology a &lt;span class=&quot;teg&quot;&gt;. In #filtr create a button with a data-y attribute for each unique direction; when clicked, only that direction’s courses are visible (the others get style.display = 'none')." data-height="320">
+  <div class="w-web" data-title="5. The course archive template" data-desc="Build a page from the list of courses in the JS tab (similar to data coming from the REST API): for each course an &lt;article class=&quot;kurs&quot;&gt; containing an &lt;h3&gt; heading, a &lt;span class=&quot;yonalish&quot;&gt; and a &lt;span class=&quot;teg&quot;&gt; for each technology. Inside #filtr create a button with a data-y attribute for each unique track; when clicked, only the courses of that track should be visible (the others style.display = 'none')." data-height="320">
   <script type="text/plain" class="html">
 <h2>Kurslar</h2>
 <div id="filtr"></div>
@@ -1170,23 +1170,23 @@ yonalishlar.forEach(function (y) {
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
-    <tr><td>Permalinks not saved after adding a CPT/taxonomy</td><td><code>/kurs/</code> and <code>/yonalish/…/</code> — 404</td><td>Settings → Permalinks → Save Changes</td></tr>
-    <tr><td>Has Archive = False was left as is</td><td>There is no courses list page</td><td>Has Archive: True (or a custom page template)</td></tr>
-    <tr><td>The taxonomy was not attached to the course (Attach to Post Type is empty or only Posts)</td><td>The panel does not appear in the course editor</td><td>Tick the correct content type</td></tr>
-    <tr><td>Hierarchical = False for “Yo‘nalish” (Direction)</td><td>No parent-child structure, the term is typed by hand every time</td><td>A section tree — Hierarchical: True</td></tr>
-    <tr><td>Show in REST API = False</td><td>Classic editor; the taxonomy panel is not visible in the block editor</td><td>True</td></tr>
-    <tr><td>A type with the same name in CPT UI and in code</td><td>Registered twice, unexpected settings</td><td>One source: either the plugin or the code</td></tr>
-    <tr><td>Uzbek characters in keys: <code>yo‘nalish</code></td><td>The key is not accepted or breaks</td><td><code>yonalish</code>; the Uzbek name only in the label</td></tr>
+    <tr><td>Permalinks were not saved after adding the CPT/taxonomy</td><td><code>/kurs/</code> and <code>/yonalish/…/</code> — 404</td><td>Settings → Permalinks → Save Changes</td></tr>
+    <tr><td>Has Archive = False was left</td><td>There is no course list page</td><td>Has Archive: True (or a special page template)</td></tr>
+    <tr><td>The taxonomy was not attached to kurs (Attach to Post Type is empty or only Posts)</td><td>The panel does not appear in the course editor</td><td>Tick the correct post type</td></tr>
+    <tr><td>Hierarchical = False for “Yo‘nalish”</td><td>No parent-child structure, the term is typed by hand every time</td><td>A rubric tree needs Hierarchical: True</td></tr>
+    <tr><td>Show in REST API = False</td><td>The classic editor; in the block editor the taxonomy panel is not visible</td><td>True</td></tr>
+    <tr><td>A type with the same name in both CPT UI and code</td><td>Double registration, unexpected settings</td><td>A single source: either the plugin or the code</td></tr>
+    <tr><td>Uzbek characters in keys: <code>yo‘nalish</code></td><td>The key is rejected or gets corrupted</td><td><code>yonalish</code>; the Uzbek name goes only in the label</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Boss level" data-sub="Project">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>Boss level: a report by directions</h3>
-    <p>The academy director asked: “How many <b>published</b> courses are there in each direction? Directions without courses should also appear, with 0.” Result columns: <code>yonalish</code> (the term name) and <code>kurslar</code> (the count). Only directly attached courses are counted. Sorting: by course count descending, and by name when equal. <span class="xp">+60 XP</span></p>
-    <p><b>Hint:</b> a LEFT JOIN chain; put the publish status not in WHERE but in the condition <code>LEFT JOIN wp_posts … ON … AND p.post_status = 'publish' AND p.post_type = 'kurs'</code> and count with <code>COUNT(p.ID)</code> — otherwise the directions without courses disappear.</p>
-    <div class="w-sql" data-title="Directions report">
+    <h3>Boss level: a report by track</h3>
+    <p>The director of the academy asked: “How many <b>published</b> courses are there in each track? Tracks without courses should also be shown, with 0”. The result columns: <code>yonalish</code> (the term name) and <code>kurslar</code> (the count). Only directly assigned courses are counted. Sorting: by number of courses descending, ties by name. <span class="xp">+60 XP</span></p>
+    <p><b>Hint:</b> a chain of LEFT JOINs; put the publication status not in WHERE but in the condition <code>LEFT JOIN wp_posts … ON … AND p.post_status = 'publish' AND p.post_type = 'kurs'</code> and count <code>COUNT(p.ID)</code> — otherwise the tracks without courses disappear.</p>
+    <div class="w-sql" data-title="Report by track">
     <script type="text/plain" class="baza">
 CREATE TABLE wp_posts(ID INTEGER PRIMARY KEY, post_title TEXT, post_type TEXT, post_status TEXT);
 INSERT INTO wp_posts VALUES (20,'WordPress’da sayt yaratish','kurs','publish'),(21,'Flutter bilan mobil ilova','kurs','publish'),(22,'Figma: interfeys dizayni','kurs','publish'),(23,'Laravel asoslari','kurs','draft'),(25,'React va REST API','kurs','publish'),(26,'Kotlin asoslari','kurs','publish'),(24,'Hakaton g‘oliblari aniqlandi','post','publish');
@@ -1213,7 +1213,7 @@ WHERE tt.taxonomy = 'yonalish'
 GROUP BY t.term_id, t.name
 ORDER BY kurslar DESC, t.name;
     </script></div>
-    <p style="margin-bottom:0"><b>Extra question (for the report):</b> why does the result show 2 rather than 3 for “Veb-dasturlash”? Find the two traps (a draft course, and a… post attached to the course!).</p>
+    <p style="margin-bottom:0"><b>Extra question (for the report):</b> why is the result for “Veb-dasturlash” 2 and not 3? Find the two traps (a draft course and a… post assigned to the course track!).</p>
   </div>
 </section>
 
@@ -1231,35 +1231,35 @@ ORDER BY kurslar DESC, t.name;
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>How are categories and tags created in the admin panel and attached to a post?</summary><p>On the Posts → Categories/Tags pages or directly in the right panel of the post editor: categories are chosen with checkboxes, tags are typed with commas.</p></details>
-    <details class="qa"><summary>What is the default category and where is it changed?</summary><p>The category given to a post with no category chosen; Settings → Writing → Default Post Category.</p></details>
-    <details class="qa"><summary>Which fields are required when creating a content type in CPT UI, and which settings are important?</summary><p>Required: Post Type Slug, Plural and Singular Label. Important: Has Archive, Show in REST API, Supports (title, editor, thumbnail…), Menu Icon.</p></details>
-    <details class="qa"><summary>How is a taxonomy attached to a content type?</summary><p>In CPT UI, the “Attach to Post Type” checkboxes; in code, the second argument of register_taxonomy() (an array of types).</p></details>
-    <details class="qa"><summary>How do hierarchical and flat taxonomies differ in the editor?</summary><p>Hierarchical — you choose from the tree of existing terms with checkboxes; flat — you type into a text field with commas, and new terms are created immediately.</p></details>
-    <details class="qa"><summary>Why do you save Permalinks after creating a CPT?</summary><p>WordPress caches the URL rewrite rules; the rules for the new type and taxonomy work only once they are regenerated, otherwise 404.</p></details>
-    <details class="qa"><summary>What are the pros and cons of creating the content model with CPT UI versus code?</summary><p>CPT UI — fast, no code, but depends on a plugin and is hard to version. Code — stored in Git, easy to move, full control, but needs PHP knowledge.</p></details>
-    <details class="qa"><summary>If you delete a parent term, what happens to the child terms and the courses?</summary><p>The child terms move to the deleted term’s parent; the courses are kept, only the link to the deleted term is lost.</p></details>
+    <details class="qa"><summary>How are a category and a tag created in the admin panel and assigned to a post?</summary><p>On the Posts → Categories/Tags pages or directly in the right panel of the post editor: categories are selected with checkboxes, tags are typed separated by commas.</p></details>
+    <details class="qa"><summary>What is the default category and where is it changed?</summary><p>The category given to a post with no category selected; Settings → Writing → Default Post Category.</p></details>
+    <details class="qa"><summary>Which fields are required when creating a post type in CPT UI and which settings are important?</summary><p>Required: Post Type Slug, Plural and Singular Label. Important: Has Archive, Show in REST API, Supports (title, editor, thumbnail…), Menu Icon.</p></details>
+    <details class="qa"><summary>How is a taxonomy attached to a post type?</summary><p>With the “Attach to Post Type” checkboxes in CPT UI; in code, with the second argument of register_taxonomy() (an array of types).</p></details>
+    <details class="qa"><summary>How do hierarchical and flat taxonomies differ in the editor?</summary><p>Hierarchical terms are picked with checkboxes from the tree of existing terms; flat ones are typed into a text field separated by commas, and new terms are created on the spot.</p></details>
+    <details class="qa"><summary>Why are Permalinks saved after a CPT is created?</summary><p>WordPress caches the URL rewrite rules; the rules of a new type and taxonomy work only after they are regenerated, otherwise you get 404.</p></details>
+    <details class="qa"><summary>What are the advantages and disadvantages of creating the content model with CPT UI and with code?</summary><p>CPT UI is fast and needs no code, but depends on a plugin and is hard to version. Code is stored in Git, easy to move and gives full control, but requires knowledge of PHP.</p></details>
+    <details class="qa"><summary>What happens to child terms and courses if you delete a parent term?</summary><p>Child terms move to the parent of the deleted term; the courses are kept, only the link with the deleted term is lost.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>The independent-study topic in the syllabus: <b>“Practice in creating a custom content type and taxonomy in WordPress”</b> (6 hours). Create a complete content model in your own WordPress according to your variant.</p>
+  <p>Independent work topic from the course syllabus: <b>“Practice of creating a custom post type and taxonomy in WordPress”</b> (6 hours). Create a complete content model for your variant in your own WordPress.</p>
   <ol class="num-list">
-    <li>Register the custom content type of your variant in code (as a separate plugin): has_archive, show_in_rest, suitable supports and a menu icon.</li>
+    <li>Register the custom post type of your variant with code (a separate plugin): has_archive, show_in_rest, suitable supports and a menu icon.</li>
     <li>Create one hierarchical (at least 2 levels) and one flat taxonomy and attach them to the type.</li>
-    <li>Enter at least 6 entries, attach terms to each, and set featured images.</li>
-    <li>On the site side show the archive, one entry and two term pages with a screenshot.</li>
-    <li>In phpMyAdmin, write 2 SQL queries showing how your entries are stored in <code>wp_posts</code> and the terms in <code>wp_terms</code>/<code>wp_term_taxonomy</code>/<code>wp_term_relationships</code>.</li>
+    <li>Add at least 6 entries, assign terms to each and set featured images.</li>
+    <li>Show with screenshots the archive, a single entry and two term pages on the site side.</li>
+    <li>Write 2 SQL queries in phpMyAdmin showing how your entries are stored in <code>wp_posts</code> and the terms in <code>wp_terms</code>/<code>wp_term_taxonomy</code>/<code>wp_term_relationships</code>.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
   ["Restoran: «taom» turi; ierarxik «taom_turi» (Milliy → Suyuq/Quyuq); tekis «ingredient».","Universitet: «oqituvchi» turi; ierarxik «kafedra» (Fakultet → Kafedra); tekis «ilmiy_soha».","Turistik agentlik: «tur» turi; ierarxik «hudud» (Davlat → Viloyat); tekis «tur_xususiyati» (oilaviy, ekstrim…).","Ko‘chmas mulk: «elon» turi; ierarxik «joylashuv» (Shahar → Tuman); tekis «qulaylik» (lift, avtoturargoh…).","Kitob do‘koni: «kitob» turi; ierarxik «janr» (Badiiy → Roman/She’riyat); tekis «muallif».","Kino-afisha: «film» turi; ierarxik «janr»; tekis «aktyor».","Avtosalon: «avtomobil» turi; ierarxik «brend» (Brend → Model); tekis «yoqilgi_turi».","Sport klubi: «mashgulot» turi; ierarxik «sport_turi» (Jamoaviy → Futbol); tekis «yosh_guruhi».","Tadbirlar: «tadbir» turi; ierarxik «shahar» (Viloyat → Shahar); tekis «mavzu».","Shifoxona: «shifokor» turi; ierarxik «bolim» (Terapiya → Kardiologiya); tekis «xizmat».","Portfolio: «loyiha» turi; ierarxik «xizmat_turi» (Dizayn → Logotip); tekis «mijoz_sohasi».","Ilmiy jurnal: «maqola» turi (post emas!); ierarxik «ilmiy_yonalish»; tekis «kalit_soz»."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>The CPT code is correct (key rules, archive, REST, supports), as a plugin</td><td>2</td></tr>
-    <tr><td>Hierarchical and flat taxonomies are chosen and attached correctly</td><td>1</td></tr>
-    <tr><td>Content is entered, the site-side pages work (no 404)</td><td>1</td></tr>
+    <tr><td>The CPT code is correct (key rules, archive, REST, supports), in the form of a plugin</td><td>2</td></tr>
+    <tr><td>Hierarchical and flat taxonomies chosen and attached correctly</td><td>1</td></tr>
+    <tr><td>Content entered, the site pages work (no 404)</td><td>1</td></tr>
     <tr><td>SQL queries and an explanation of the database structure</td><td>1</td></tr>
   </tbody></table></div>
 </section>
@@ -1268,12 +1268,12 @@ ORDER BY kurslar DESC, t.name;
   <h2>Summary</h2>
   <div class="takeaways">
     <div><b>Order</b>Type → taxonomy → terms → content.</div>
-    <div><b>Category and tag</b>Posts → Categories/Tags; the default category — Settings → Writing.</div>
-    <div><b>CPT UI</b>No code: slug, labels, Has Archive, Show in REST, Supports; Get Code — ready PHP.</div>
+    <div><b>Category and tag</b>Posts → Categories/Tags; the default category is in Settings → Writing.</div>
+    <div><b>CPT UI</b>No code: slug, labels, Has Archive, Show in REST, Supports; Get Code gives ready PHP.</div>
     <div><b>With code</b>register_post_type() and register_taxonomy() on the init hook, in a separate plugin.</div>
-    <div><b>Hierarchical / flat</b>The directions tree — True; technologies — False.</div>
-    <div><b>Permalinks</b>Save after a new type and taxonomy — otherwise 404.</div>
-    <div><b>Database</b>Courses — wp_posts, terms — three tables; trust the relationships, not count.</div>
+    <div><b>Hierarchical / flat</b>A tree of tracks — True; technologies — False.</div>
+    <div><b>Permalinks</b>Save them after adding a new type or taxonomy — otherwise 404.</div>
+    <div><b>Database</b>Courses are in wp_posts, terms in three tables; trust the relationships, not count.</div>
   </div>
 </section>
 <section class="final" id="natija">

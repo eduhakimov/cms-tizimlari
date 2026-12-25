@@ -612,7 +612,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/cms-tizimlari/2_Laboratoriya_ishlari/10_Oddiy_vidjet_va_qisqa_kod_shortcode_plaginini_yozish_PHP.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/cms-tizimlari/en/2_Laboratoriya_ishlari/10_Oddiy_vidjet_va_qisqa_kod_shortcode_plaginini_yozish_PHP.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/cms-tizimlari/ru/2_Laboratoriya_ishlari/10_Oddiy_vidjet_va_qisqa_kod_shortcode_plaginini_yozish_PHP.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/cms-tizimlari/zh/2_Laboratoriya_ishlari/10_Oddiy_vidjet_va_qisqa_kod_shortcode_plaginini_yozish_PHP.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/cms-tizimlari/2_Laboratoriya_ishlari/10_Oddiy_vidjet_va_qisqa_kod_shortcode_plaginini_yozish_PHP.html">
 </head>
 <body data-prog="cms">
-<script type="application/json" id="lesson-meta">{"id": "A10", "kind": "laboratoriya", "num": 10, "prog": "cms", "title": "编写简单的小工具和短代码（shortcode）插件（PHP）", "lead": "上一课你配置了现成的插件。今天角色互换：插件作者是你。教研室网站需要两个小功能：编辑可以插入文章任意位置的 <code>[ki_elon]</code> <b>短代码</b>，以及侧边栏中的“实用链接”<b>小工具</b>。你将把两者写进一个只含单个 PHP 文件的插件，在 LocalWP 中启用，并在浏览器代码检查器和短代码“演练场”中反复测试，直到逻辑没有错误。", "duration": "2 个学时（80 分钟）", "goals": ["您可以创建插件文件，主文件和正确的标题", "能够使用 add_shortcode() 和 shortcode_atts() 编写带属性的短代码和闭合短代码", "能够解释短代码函数为什么必须用 return 而不是 echo", "能够继承 WP_Widget 类，用 widget()、form()、update() 方法创建小工具", "能够用 esc_html()、esc_attr()、esc_url() 对输出数据进行转义，并用 sanitize_* 清理输入数据", "您可以找到并修复常见的插件错误 （致命错误，不正确的回调，名称冲突）"], "plan": ["编写简单的小工具和短代码（shortcode）插件（PHP）"], "file": "10_Oddiy_vidjet_va_qisqa_kod_shortcode_plaginini_yozish_PHP.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A10", "kind": "laboratoriya", "num": 10, "prog": "cms", "title": "编写简单的小工具和短代码（shortcode）插件（PHP）", "lead": "上一课你配置了现成的插件。今天角色互换：插件作者是你。教研室网站需要两个小功能：编辑可以插入文章任意位置的 <code>[ki_elon]</code> <b>短代码</b>，以及侧边栏中的“实用链接”<b>小工具</b>。你将把两者写进一个只含单个 PHP 文件的插件，在 LocalWP 中启用，并在浏览器代码检查器和短代码“演练场”中反复测试，直到逻辑没有错误。", "duration": "2 个学时（80 分钟）", "goals": ["创建插件文件夹、主文件和正确的文件头（header）", "使用 add_shortcode() 和 shortcode_atts() 编写带属性的短代码和闭合短代码", "解释短代码函数为什么必须用 return 而不是 echo", "继承 WP_Widget 类，用 widget()、form()、update() 方法创建小工具", "用 esc_html()、esc_attr()、esc_url() 对输出数据进行转义，并用 sanitize_* 清理输入数据", "发现并修复插件中的典型错误（fatal error、错误的 callback、命名冲突）"], "plan": ["编写简单的小工具和短代码（shortcode）插件（PHP）"], "file": "10_Oddiy_vidjet_va_qisqa_kod_shortcode_plaginini_yozish_PHP.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▦</span><span>CMS 系统</span></a>
@@ -638,19 +638,19 @@ code{color:var(--accent)}
   <div class="meta">
     <span class="chip">:ik-kitob: <b>实验课 10</b></span>
     <span class="chip">⏱ <b>2 学时（80 分钟）</b></span>
-    <span class="chip">:ik-pazl: <b>网站搭建器</b> · 模拟器</span>
-    <span class="chip">⚡ 不要echo——要return！</span>
+    <span class="chip">:ik-pazl: <b>网站构建器</b> · 模拟器</span>
+    <span class="chip">⚡ 不要 echo，要 return！</span>
   </div>
   <div class="num">10</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>您可以创建插件文件，主文件和正确的标题</li><li>能够使用 add_shortcode() 和 shortcode_atts() 编写带属性的短代码和闭合短代码</li><li>能够解释短代码函数为什么必须用 return 而不是 echo</li><li>能够继承 WP_Widget 类，用 widget()、form()、update() 方法创建小工具</li><li>能够用 esc_html()、esc_attr()、esc_url() 对输出数据进行转义，并用 sanitize_* 清理输入数据</li><li>您可以找到并修复常见的插件错误 （致命错误，不正确的回调，名称冲突）</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>编写简单的小工具和短代码（shortcode）插件（PHP）</li></ol></div></div><div class="pyto"><p>在编写插件时 ，以下三种习惯可以帮助您避免很多麻烦： <b>独特的前</b> (<code>ki_</code>), <b>检查 ABSPATH</b> 和第 <b>避免退出</b> (<code>esc_html</code>这正是代码检查模拟器所关注的.</p></div></section>
-<div class="hook"><b class="q">为什么编辑不懂PHP却能在文章中添加智能块？</b><p>科室的编辑在写新闻时， <code>[ki_elon tur="muhim"]Imtihon 20-dekabrda[/ki_elon]</code> 网站上会出现一个标签，红色框的广告. 如果明天设计发生变化，程序员将编辑一项功能. 这就是短码的力量. 今天你就能创建这个神奇的标签了.</p></div>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>创建插件文件夹、主文件和正确的文件头（header）</li><li>使用 add_shortcode() 和 shortcode_atts() 编写带属性的短代码和闭合短代码</li><li>解释短代码函数为什么必须用 return 而不是 echo</li><li>继承 WP_Widget 类，用 widget()、form()、update() 方法创建小工具</li><li>用 esc_html()、esc_attr()、esc_url() 对输出数据进行转义，并用 sanitize_* 清理输入数据</li><li>发现并修复插件中的典型错误（fatal error、错误的 callback、命名冲突）</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>编写简单的小工具和短代码（shortcode）插件（PHP）</li></ol></div></div><div class="pyto"><p>编写插件时的三个习惯能帮你避开很多问题：<b>唯一前缀</b>（<code>ki_</code>）、<b>ABSPATH 检查</b>和<b>输出转义</b>（<code>esc_html</code>）。代码检查模拟器看的正是这几点。</p></div></section>
+<div class="hook"><b class="q">不懂 PHP 的编辑为什么也能在文章里插入“智能”区块？</b><p>教研室的编辑在写新闻时，在正文中间输入 <code>[ki_elon tur="muhim"]Imtihon 20-dekabrda[/ki_elon]</code>，网站上就会出现一个带红框和图标的公告。如果明天设计变了，开发者只需修改一个函数，几百篇文章里的公告就会一起更新。这就是简码的威力。今天你将亲手创建这个“魔法标签”。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8个术语"><script type="application/json">
+  <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"插件标题","d":"主 PHP 文件的注释： <code>Plugin Name</code> （必填）， 描述，版本，作者，许可证，文本域名"},
+   {"t":"插件文件头（header）","d":"主 PHP 文件的注释： <code>Plugin Name</code> （必填）， 描述，版本，作者，许可证，文本域名"},
    {"t":"add_shortcode()","d":"Qisqa kodni ro‘yxatga oladi: <code>add_shortcode( 'ki_elon', 'ki_elon_sc' )</code> — teg nomi va callback funksiya."},
    {"t":"shortcode_atts()","d":"Standart qiymatlarni foydalanuvchi atributlari bilan birlashtiradi va noma’lum atributlarni tashlaydi; uchinchi parametr — teg nomi (filtr uchun)."},
    {"t":"关闭的代码","d":"<code>[ki_elon]matn[/ki_elon]</code> — ichidagi matn callback’ga <code>$content</code> parametri bo‘lib keladi."},
@@ -662,26 +662,26 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="操作步骤" data-sub="实验室">
+<section class="sec" data-toc="操作步骤" data-sub="实验">
   <h2>关于实验课</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: 实验目的</h4><p style="margin:0">在PHP中从头开始编写WordPress插件：标题，安全检查，属性和可关闭的短代码，经典小程序;激活插件并将短代码放置在文章和小程序侧面板中;根据安全性和WordPress编码习惯进行代码验证.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: 设备与软件</h4><p style="margin:0">在LocalWP （或HAMPP） 上的WordPress，一个具有插件空间的主题 （例如Twenty Twenty-One）; VS Code （带有PHP扩展）; <code>wp-config.php</code> 在 <code>WP_DEBUG</code> 已启动的测试站点;该页面上的代码检查器和短码字段.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: 实验目的</h4><p style="margin:0">用 PHP 从零编写 WordPress 插件：文件头、安全检查、带属性的闭合型简码、经典小工具；启用插件，把简码插入文章、把小工具放到侧边栏；按安全要求和 WordPress 编码习惯检查代码。</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: 设备与软件</h4><p style="margin:0">LocalWP（或 XAMPP）中的 WordPress、带小工具区域的主题（如 Twenty Twenty-One）；VS Code（安装 PHP 扩展）；在 <code>wp-config.php</code> 中开启了 <code>WP_DEBUG</code> 的测试站点；本页的代码检查器和简码练习场。</p></div>
   </div>
   <h3>执行步骤</h3>
   <ol class="steps">
     <li><div class="st-title">测试模式</div><p>在 <code>wp-config.php</code> 中设置 <code>define( 'WP_DEBUG', true );</code> 和 <code>define( 'WP_DEBUG_LOG', true );</code>——错误会写入 <code>wp-content/debug.log</code>。（仅限本地站点！）</p></li>
-    <li><div class="st-title">模拟器</div><p>在"插件代码检查器"中修复故障的插件，在"短代码字段"中观察短代码的执行情况.</p></li>
-    <li><div class="st-title">这是一个正确的插件</div><p>根据示例任务 <code>ki-vidjet</code> 写一个插件，激活它并测试.</p></li>
-    <li><div class="st-title">自主任务与 Boss level</div><p>在Python模型中运行短代码逻辑 （使用自动测试），并在实时编辑器中执行结果HTML.</p></li>
-    <li><div class="st-title">报告</div><p>在下面的表格中，请将其发送到 Discord 的课堂.</p></li>
+    <li><div class="st-title">模拟器</div><p>在“插件代码检查器”中修复有问题的插件，并在“简码练习场”中观察简码是如何执行的。</p></li>
+    <li><div class="st-title">真实插件</div><p>按示例任务编写 <code>ki-vidjet</code> 插件，启用并测试。</p></li>
+    <li><div class="st-title">自主任务与 Boss level</div><p>用 Python 模型（带自动测试）实现简码逻辑，并在实时编辑器中完成输出的 HTML。</p></li>
+    <li><div class="st-title">报告</div><p>按以下格式整理，并提交到 Discord 上本节课的帖子中。</p></li>
   </ol>
   <h3>报告格式</h3>
   <ul class="checklist">
     <li data-pts="1">标题页：姓名、小组、实验课名称和日期</li>
-    <li data-pts="1">插件的完整PHP代码 （含注释） 和在插件列表中显示的状态截图</li>
-    <li data-pts="1">文章使用简码： 在编辑器和站点中显示 （有属性和可关闭）</li>
-    <li data-pts="1">插件：管理板中的配置表格和侧面板的结果</li>
+    <li data-pts="1">插件的完整 PHP 代码（带注释）以及插件列表中启用状态的截图</li>
+    <li data-pts="1">使用简码的文章：在编辑器中和网站上的显示效果（带属性的形式和闭合形式）</li>
+    <li data-pts="1">小工具：管理后台中的设置表单和侧边栏中的效果</li>
     <li data-pts="1">代码检查器和任务的结果 + 关于 echo/return 与转义的 3–5 句总结</li>
   </ul>
 </section>
@@ -689,26 +689,26 @@ code{color:var(--accent)}
 <section class="sec" data-toc="理论提示" data-sub="复习">
   <h2>理论提示</h2>
   <figure class="fig">
-    <svg viewBox="0 0 700 200" role="img" aria-label="短代码的执行过程">
+    <svg viewBox="0 0 700 200" role="img" aria-label="简码的执行过程">
       <defs><marker id="a10ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3858E9"/></marker></defs>
       <g font-family="JetBrains Mono, monospace" font-size="12.5">
-        <rect x="10" y="30" width="200" height="70" rx="12" fill="#EEF2FF" stroke="#3858E9"/><text x="110" y="55" text-anchor="middle" fill="#1E2A6B">后内容：</text><text x="110" y="78" text-anchor="middle" fill="#1E2A6B">[ki_elon tur="muhim"]</text>
+        <rect x="10" y="30" width="200" height="70" rx="12" fill="#EEF2FF" stroke="#3858E9"/><text x="110" y="55" text-anchor="middle" fill="#1E2A6B">post_content:</text><text x="110" y="78" text-anchor="middle" fill="#1E2A6B">[ki_elon tur="muhim"]</text>
         <line x1="210" y1="65" x2="255" y2="65" stroke="#3858E9" stroke-width="2" marker-end="url(#a10ar)"/>
-        <rect x="260" y="20" width="200" height="90" rx="12" fill="#FFF7ED" stroke="#EA580C"/><text x="360" y="45" text-anchor="middle" fill="#7C2D12">内容过器</text><text x="360" y="67" text-anchor="middle" fill="#7C2D12">do_shortcode()</text><text x="360" y="89" text-anchor="middle" fill="#7C2D12">→ ki_elon_sc（ $atts） 在一个单元中</text>
+        <rect x="260" y="20" width="200" height="90" rx="12" fill="#FFF7ED" stroke="#EA580C"/><text x="360" y="45" text-anchor="middle" fill="#7C2D12">the_content 过滤器</text><text x="360" y="67" text-anchor="middle" fill="#7C2D12">do_shortcode()</text><text x="360" y="89" text-anchor="middle" fill="#7C2D12">→ ki_elon_sc( $atts )</text>
         <line x1="460" y1="65" x2="505" y2="65" stroke="#3858E9" stroke-width="2" marker-end="url(#a10ar)"/>
-        <rect x="510" y="30" width="180" height="70" rx="12" fill="#DCFCE7" stroke="#059669"/><text x="600" y="55" text-anchor="middle" fill="#065F46">return '&lt;div …&gt;'</text><text x="600" y="78" text-anchor="middle" fill="#065F46">替换文字</text>
-        <text x="360" y="150" text-anchor="middle" fill="#B91C1C" font-family="Inter, sans-serif" font-size="13">如果使用 echo：将结果打印在 the_content 输出之前，而不是在文本中</text>
+        <rect x="510" y="30" width="180" height="70" rx="12" fill="#DCFCE7" stroke="#059669"/><text x="600" y="55" text-anchor="middle" fill="#065F46">return '&lt;div …&gt;'</text><text x="600" y="78" text-anchor="middle" fill="#065F46">替换到原文本位置</text>
+        <text x="360" y="150" text-anchor="middle" fill="#B91C1C" font-family="Inter, sans-serif" font-size="13">如果使用 echo：结果不会出现在正文中，而是在 the_content 输出之前打印</text>
       </g>
     </svg>
-    <figcaption><b>图 10.1 这里</b> 短码： <code>the_content</code> 在过器中执行： 返回callback的行将被替换为标签</figcaption>
+    <figcaption><b>图 10.1</b> 简码在 <code>the_content</code> 过滤器内部执行：回调函数返回的字符串会替换标签</figcaption>
   </figure>
-  <div class="table-wrap"><div class="cap">表10.1 . 逃避函数：哪里是什么</div>
+  <div class="table-wrap"><div class="cap">表 10.1 转义函数：哪里用哪个</div>
   <table><thead><tr><th>上下文</th><th>函数</th><th>示例</th></tr></thead><tbody>
-    <tr><td>标签间的文字</td><td><code>esc_html()</code></td><td><code>&lt;b&gt;&lt;?php echo esc_html( $ism ); ?&gt;&lt;/b&gt;</code></td></tr>
-    <tr><td>属性的值</td><td><code>esc_attr()</code></td><td><code>class="&lt;?php echo esc_attr( $tur ); ?&gt;"</code></td></tr>
+    <tr><td>标签之间的文本</td><td><code>esc_html()</code></td><td><code>&lt;b&gt;&lt;?php echo esc_html( $ism ); ?&gt;&lt;/b&gt;</code></td></tr>
+    <tr><td>属性值</td><td><code>esc_attr()</code></td><td><code>class="&lt;?php echo esc_attr( $tur ); ?&gt;"</code></td></tr>
     <tr><td>链接地址</td><td><code>esc_url()</code></td><td><code>href="&lt;?php echo esc_url( $url ); ?&gt;"</code></td></tr>
-    <tr><td>允许的HTML （如文章）</td><td><code>wp_kses_post()</code></td><td>关闭字符中文</td></tr>
-    <tr><td>在保存之前 （输入）</td><td><code>sanitize_text_field()</code>、<code>sanitize_textarea_field()</code>、<code>absint()</code></td><td>视频中的 <code>update()</code> 的方法</td></tr>
+    <tr><td>允许的 HTML（如文章内容）</td><td><code>wp_kses_post()</code></td><td>闭合型简码内的文本</td></tr>
+    <tr><td>保存之前（输入）</td><td><code>sanitize_text_field()</code>、<code>sanitize_textarea_field()</code>、<code>absint()</code></td><td>小工具的 <code>update()</code> 方法</td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
   [{"s":"查看回调结果 <code>return</code> 现在是时候.","a":true,"e":"在错误的位置， echo 将结果放在字符之前."},
@@ -718,13 +718,13 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="标签和简码" data-sub="实验课 10">
+<section class="sec" data-toc="小工具与简码" data-sub="实验课 10">
   <h2>编写简单的小工具和短代码（shortcode）插件（PHP）</h2>
 
-  <h3>范例任务：一个ki-widget插件</h3>
+  <h3>示例任务：ki-vidjet 插件</h3>
   <ol class="steps">
-    <li><div class="st-title">文件夹与文件</div><p><code>wp-content/plugins/ki-vidjet/</code> 在该文件中 <code>ki-vidjet.php</code> 创建一个文件. 是很好的习惯，如果文件名和文件的名字是一样的.</p></li>
-    <li><div class="st-title">标题和安全性</div>
+    <li><div class="st-title">文件夹和文件</div><p>创建 <code>wp-content/plugins/ki-vidjet/</code> 文件夹，并在其中创建 <code>ki-vidjet.php</code> 文件。让文件名与文件夹名相同是个好习惯。</p></li>
+    <li><div class="st-title">文件头与安全</div>
   <pre class="code"><span class="code-cap">ki-vidjet.php — 第 1 部分</span><span class="tk">&lt;?php</span>
 <span class="tc">/**
  * Plugin Name: KI Vidjet va Qisqa kod
@@ -737,7 +737,7 @@ code{color:var(--accent)}
 <span class="tk">if</span> ( ! defined( <span class="ts">'ABSPATH'</span> ) ) {
     <span class="tk">exit</span>;   <span class="tc">// to‘g‘ridan-to‘g‘ri chaqirilsa — hech narsa qilmaymiz</span>
 }</pre></li>
-    <li><div class="st-title">短码： 有属性且可以关闭</div>
+    <li><div class="st-title">简码：带属性与闭合型</div>
   <pre class="code"><span class="code-cap">ki-vidjet.php — 第 2 部分</span><span class="tc">// [ki_elon matn="…" tur="info|ogoh|muhim"]  yoki  [ki_elon tur="muhim"]matn[/ki_elon]</span>
 <span class="tk">function</span> ki_elon_sc( $atts, $content = <span class="tk">null</span> ) {
     $a = shortcode_atts( <span class="tk">array</span>(
@@ -760,7 +760,7 @@ add_shortcode( <span class="ts">'ki_elon'</span>, <span class="ts">'ki_elon_sc'<
     wp_register_style( <span class="ts">'ki-vidjet'</span>, plugins_url( <span class="ts">'css/ki-vidjet.css'</span>, __FILE__ ), <span class="tk">array</span>(), <span class="ts">'1.0.0'</span> );
 }
 add_action( <span class="ts">'wp_enqueue_scripts'</span>, <span class="ts">'ki_vidjet_resurslar'</span> );</pre></li>
-    <li><div class="st-title">标签： WP_Widget 的类</div>
+    <li><div class="st-title">小工具：WP_Widget 类</div>
   <pre class="code"><span class="code-cap">ki-vidjet.php — 第 3 部分</span><span class="tk">class</span> KI_Havolalar_Widget <span class="tk">extends</span> WP_Widget {
 
     <span class="tk">public function</span> __construct() {
@@ -804,13 +804,13 @@ add_action( <span class="ts">'wp_enqueue_scripts'</span>, <span class="ts">'ki_v
     }
 }
 add_action( <span class="ts">'widgets_init'</span>, <span class="tk">function</span> () { register_widget( <span class="ts">'KI_Havolalar_Widget'</span> ); } );</pre></li>
-    <li><div class="st-title">启动和测试</div><p><b>插件</b> 在列表中 KI Widget 和 Shortcode  → 激活. 新的条目 <b>短码：</b> 在该块 <code>[ki_elon tur="muhim"]Imtihon 20-dekabrda[/ki_elon]</code> 写下来 <b>外观 → 插件</b>： 在添加块的窗口中 ， KI： 搜索有用链接 （经典小程序是作为一个旧小程序块添加）， <code>my.gov.uz|https://my.gov.uz</code> 输入一个字符.</p></li>
-    <li><div class="st-title">检查 debug.log 的情况</div><p>打开页面并 <code>wp-content/debug.log</code> 确保没有任何通知/警告.</p></li>
+    <li><div class="st-title">启用与测试</div><p>在<b>插件</b>列表中找到“KI Vidjet va Qisqa kod” → 启用。在新文章的<b>简码</b>区块中输入 <code>[ki_elon tur="muhim"]Imtihon 20-dekabrda[/ki_elon]</code>。<b>外观 → 小工具</b>：在添加区块窗口中搜索“KI: Foydali havolalar”（经典小工具以“旧版小工具”区块形式添加），按 <code>my.gov.uz|https://my.gov.uz</code> 的格式输入链接。</p></li>
+    <li><div class="st-title">检查 debug.log</div><p>逐一打开页面，确认 <code>wp-content/debug.log</code> 中没有警告（Notice/Warning）。</p></li>
   </ol>
-  <div class="callout info"><span class="ct">关于区块周期</span><p>在现代WordPress中 ，很多东西都是Gutenberg <b>其他区块</b> 但是它仍然完全支持短代码和经典的小程序，在数千个插件中使用，并且可以快速地用PHP编写.</p></div>
+  <div class="callout info"><span class="ct">关于区块时代</span><p>在现代 WordPress 中，很多功能通过 Gutenberg <b>区块</b>实现（区块用 JavaScript/React 编写）。但简码和经典小工具仍被完全支持，用于成千上万的插件中，而且用 PHP 写起来很快——是学习插件开发的最佳起点。</p></div>
 
-  <h3>模拟器 1： 插件代码检查</h3>
-  <p>下面是一个故意破坏的外汇代币插件. <b>分析时间</b> 按检查代码是否符合WordPress的编码习惯，并显示"激活". 在所有8个验证都变成绿色之前修改.</p>
+  <h3>模拟器 1：插件代码检查器</h3>
+  <p>下面是故意写错的“汇率小工具”插件版本。<b>分析</b>按钮会按 WordPress 编码习惯检查代码，并显示“启用”结果。请一直修改到 8 项检查全部变绿。</p>
 
   <div class="card" id="a10-ln">
     <style>
@@ -833,8 +833,8 @@ add_action( <span class="ts">'widgets_init'</span>, <span class="tk">function</s
     <div class="a10-g">
       <textarea spellcheck="false" aria-label="插件代码"></textarea>
       <div class="a10-r">
-        <div class="a10-bar"><button type="button" class="btn sm primary a10-run">分析时间</button><button type="button" class="btn sm a10-reset">原始代码</button><span class="a10-sc">0 / 8</span></div>
-        <div class="a10-wp">插件页面：我们做了分析，结果就在这里.</div>
+        <div class="a10-bar"><button type="button" class="btn sm primary a10-run">分析</button><button type="button" class="btn sm a10-reset">原始代码</button><span class="a10-sc">0 / 8</span></div>
+        <div class="a10-wp">插件页面：分析后结果将显示在这里。</div>
         <ul class="a10-ck"></ul>
       </div>
     </div>
@@ -884,8 +884,8 @@ add_action( <span class="ts">'widgets_init'</span>, <span class="tk">function</s
   })();
   </script>
 
-  <h3>模拟器 2： 短码字段</h3>
-  <p>左边是文章文本 （编辑），右边是网站结果. 列出的短码为： <code>[salom ism="…"]</code>, <code>[valyuta kod="USD|EUR" summa="…"]</code>，可以关闭的 <code>[ki_elon tur="info|ogoh|muhim"]…[/ki_elon]</code>. 下表为每个短码 <code>shortcode_atts()</code> 删除了do_shortcode（$content）） 的符号，然后看它会显示什么.</p>
+  <h3>模拟器 2：简码练习场</h3>
+  <p>左侧是文章文本（编辑器），右侧是网站上的效果。已注册的简码：<code>[salom ism="…"]</code>、<code>[valyuta kod="USD|EUR" summa="…"]</code>，以及闭合型的 <code>[ki_elon tur="info|ogoh|muhim"]…[/ki_elon]</code>。下方表格显示每个简码经 <code>shortcode_atts()</code> 处理后的结果。取消勾选“do_shortcode( $content )”，观察嵌套简码会怎样。</p>
 
   <div class="card" id="a10-sc">
     <style>
@@ -908,10 +908,10 @@ add_action( <span class="ts">'widgets_init'</span>, <span class="tk">function</s
 [ki_elon]Kutubxona shanba kuni ham ishlaydi.[/ki_elon]
 Bugungi kurs: [valyuta summa="100"].
 [noma_lum_kod]</textarea>
-      <label style="display:flex;gap:6px;align-items:center;margin-top:6px;font-size:.9rem"><input type="checkbox" class="a10-ds" checked> ki_elon 的回调 <code>do_shortcode( $content )</code> 调用</label></div>
+      <label style="display:flex;gap:6px;align-items:center;margin-top:6px;font-size:.9rem"><input type="checkbox" class="a10-ds" checked> ki_elon 回调函数调用 <code>do_shortcode( $content )</code></label></div>
       <div class="a10-out"></div>
     </div>
-    <div class="table-wrap"><table><thead><tr><th>标签</th><th>用户属性</th><th>在shortcode_atts()） 之后</th></tr></thead><tbody class="a10-tb"></tbody></table></div>
+    <div class="table-wrap"><table><thead><tr><th>标签</th><th>用户属性</th><th>经过 shortcode_atts() 之后</th></tr></thead><tbody class="a10-tb"></tbody></table></div>
     <div class="a10-ms"></div>
   </div>
   <script>
@@ -957,7 +957,7 @@ Bugungi kurs: [valyuta summa="100"].
   </script>
 
   <h3>测试：先预测，再验证</h3>
-  <div class="w-trials" data-title="先说出结果"><script type="application/json">
+  <div class="w-trials" data-title="预测结果"><script type="application/json">
   [{"t":"echo 的短代码","task":"<p>Callback: <code>function ki_salom() { echo 'Salom!'; }</code>. Maqola: «Birinchi qator. [salom] Ikkinchi qator.»</p>","predict":{"q":"在网站上，什么时候会出现\"你好？\"","o":["正是在[好]的位置","在文章文本之前 （上方）","Umuman chiqmaydi","Maqola oxirida"],"a":1},"result":"Matndan oldin","why":"Qisqa kodlar <code>the_content</code> filtri ichida bajariladi; echo natijani darhol chiqaradi, filtr esa matnni keyinroq chiqaradi.","more":"To‘g‘risi: <code>return 'Salom!';</code>. Murakkab HTML uchun <code>ob_start()</code> … <code>return ob_get_clean();</code> usuli ham bor."},
    {"t":"回调名称错误","task":"<p><code>add_shortcode( 'valyuta', 'ki_valyutaa' );</code>, lekin funksiya <code>ki_valyuta()</code> deb e’lon qilingan.</p>","predict":{"q":"Nima bo‘ladi?","o":["Ishlaydi","调用shortcode时出现PHP警告/错误和没有结果","页面无法完全打开","只能在管理员中运行"],"a":1},"result":"Qisqa kod ishlamaydi, debug.log’da callback topilmagani haqida xabar","why":"WordPress 不能调用这个名字的函数","more":"这正是模拟器1的第3次测试所做的."},
    {"t":"Noma’lum atribut","task":"<p><code>shortcode_atts( array( 'tur' =&gt; 'info' ), $atts )</code>. Muharrir yozdi: <code>[ki_elon tur=\"ogoh\" rang=\"qizil\"]</code></p>","predict":{"q":"$a massivida nima bo‘ladi?","o":["tur=ogoh, rang=qizil","tur=ogoh","tur=info","Bo‘sh"],"a":1},"result":"<code>array( 'tur' =&gt; 'ogoh' )</code>","why":"shortcode_atts 仅保留标准列表中的密钥","more":"因此，插件无法将未预期的属性解读到代码中."},
@@ -967,13 +967,13 @@ Bugungi kurs: [valyuta summa="100"].
 
 <section class="sec" data-toc="自主任务" data-sub="实践">
   <h2>自主任务</h2>
-  <p class="lead-p">在浏览器中，PHP无法运行，所以我们需要修改 <b>在 Python 模型中</b> 测试会自动检查每个解决方案，然后在实时编辑器中输出 HTML.</p>
+  <p class="lead-p">浏览器中无法运行 PHP，因此我们用 <b>Python 模型</b>编写简码机制（与 WordPress 函数逻辑完全一致），测试会自动检查每个解答。输出的 HTML 则在实时编辑器中完成。</p>
 
-  <div class="w-order" data-title="1. 编写和启动插件的程序"><script type="application/json">
+  <div class="w-order" data-title="1. 编写和启用插件的步骤顺序"><script type="application/json">
   ["<code>wp-content/plugins/ki-vidjet/</code> papkasi va <code>ki-vidjet.php</code> faylini yaratish","编写插件名称标题和 ABSPATH检查","Qisqa kod funksiyasi (shortcode_atts, esc_html, return) va add_shortcode()","WP_Widget sinfi (widget, form, update) va widgets_init’da register_widget()","在插件列表中激活","Maqolaga qisqa kod, yon panelga vidjet qo‘yib, debug.log’ni tekshirish"]
   </script></div>
 
-  <div class="w-py" id="py-1" data-title="2. shortcode_atts() 模式" data-desc="1 行 标准值 关键=价值 （含空格）， 2 行 用户属性 （可能含空格）. 将结果输出为标准的形式： 关键=值;丢弃未知密钥." data-stdin="kod=USD summa=1\nsumma=100 rang=qizil">
+  <div class="w-py" id="py-1" data-title="2. shortcode_atts() 模型" data-desc="第 1 行是默认值 «kalit=qiymat»（以空格分隔），第 2 行是用户属性（可能为空）。按默认值的顺序以 «kalit=qiymat» 形式、用空格分隔输出结果；丢弃未知的键。" data-stdin="kod=USD summa=1\nsumma=100 rang=qizil">
   <script type="text/plain" class="kod">
 standart = dict(q.split("=", 1) for q in input().split())
 foydalanuvchi = dict(q.split("=", 1) for q in input().split())
@@ -989,7 +989,7 @@ for k, v in standart.items():
 print(" ".join(natija))
   </script></div>
 
-  <div class="w-py" id="py-2" data-title="3 ， 解析属性 （shortcode_parse_atts）" data-desc="输入一个短码： [ nomkey=&quot;这个值&quot; 键=值'键=值]. 在第一个行中，标签：name，然后在单独的行中输出每个属性key=value （小写关键字，按顺序排列）." data-stdin="[valyuta kod=&quot;EUR&quot; summa='50']">
+  <div class="w-py" id="py-2" data-title="3. 解析属性（shortcode_parse_atts）" data-desc="输入一个简码：[nom kalit=&quot;qiymat&quot; kalit='qiymat' kalit=qiymat]。第一行输出 «teg: nom»，然后每个属性单独占一行，格式为 «kalit=qiymat»（键用小写，按输入顺序）。" data-stdin="[valyuta kod=&quot;EUR&quot; summa='50']">
   <script type="text/plain" class="kod">
 import re
 s = input().strip()
@@ -1008,7 +1008,7 @@ for m in re.finditer(r'([\w-]+)\s*=\s*(?:"([^"]*)"|\'([^\']*)\'|(\S+))', qolgan)
     print(kalit + "=" + qiymat)
   </script></div>
 
-  <div class="w-py" id="py-3" data-title="4. do_shortcode() 模型： [好吧]" data-desc="输入一行文本，其中的每一个[问候]或[问候名=&quot;X&quot;] 换成&quot;Hello， X！ （默认名称：客户） &quot; . 别改变其他平方括号标签." data-stdin="Xush kelibsiz! [salom ism=&quot;Aziz&quot;] Bugun [salom].">
+  <div class="w-py" id="py-3" data-title="4. do_shortcode() 模型：[salom]" data-desc="输入一行文本。把其中每个 [salom] 或 [salom ism=&quot;X&quot;] 替换为 «Salom, X!»（默认名字为 mehmon）。其他方括号标签保持不变。" data-stdin="Xush kelibsiz! [salom ism=&quot;Aziz&quot;] Bugun [salom].">
   <script type="text/plain" class="kod">
 import re
 matn = input()
@@ -1025,7 +1025,7 @@ def salom(m):
 print(re.sub(r'\[salom(\s[^\]]*)?\]', salom, matn))
   </script></div>
 
-  <div class="w-py" id="py-4" data-title="5. 更新小程序 （）： 在 sanitize_text_field模型中" data-desc="插件标题被添加. 简化清理：将HTML标签 （&lt;…&gt;） 删除，将连续的空格带到一个空格中，切断边缘的空格.结果是空 （标准标题）." data-stdin="  Foydali   &lt;b&gt;havolalar&lt;/b&gt; ">
+  <div class="w-py" id="py-4" data-title="5. 小工具 update()：sanitize_text_field 模型" data-desc="输入一个小工具标题。简化的清理：删除 HTML 标签（&lt;…&gt;），将连续空格合并为一个，去掉首尾空格。如果结果为空，使用 «Foydali havolalar»（默认标题）。" data-stdin="  Foydali   &lt;b&gt;havolalar&lt;/b&gt; ">
   <script type="text/plain" class="kod">
 import re
 s = input()
@@ -1039,7 +1039,7 @@ s = re.sub(r"\s+", " ", s).strip()
 print(s if s else "Foydali havolalar")
   </script></div>
 
-  <div class="w-web" data-title="6 ， 视频结果和简码方式" data-height="300" data-desc="HTML 主题被 before_widget/before_title 包裹的 widget 和 [ki_elon] 的结果.输入CSS： .ki-elon 左边框为4px，内空是8px 12px; --关键类型的边框#d63638; .ki-引用列表没有点 （list-style： none） 与左空是0; 视频标题 （.widget-title） 是大写的">
+  <div class="w-web" data-title="6. 小工具输出与简码样式" data-height="300" data-desc="HTML 是主题用 before_widget/before_title 包裹的小工具以及 [ki_elon] 的输出。编写 CSS：.ki-elon 左边框 4px、内边距 8px 12px；--muhim 类型的边框为 #d63638；.ki-havolalar 列表去掉圆点（list-style: none）、左内边距为 0；小工具标题（.widget-title）全部大写。">
   <script type="text/plain" class="html">
 <aside class="widget-area">
   <section id="ki_havolalar-2" class="widget widget_ki_havolalar">
@@ -1073,23 +1073,23 @@ body{font-family:system-ui;padding:10px}
 
 <section class="sec" data-toc="常见错误" data-sub="注意">
   <h2>常见错误</h2>
-  <div class="table-wrap"><table><thead><tr><th>标志</th><th>原因</th><th>修正</th></tr></thead><tbody>
-    <tr><td>无法激活插件...致命的错误</td><td>语法错误 （点-垂直，括号），不准确 <code>&lt;?php</code></td><td>debug.log 和行号; VS Code 检查 PHP</td></tr>
-    <tr><td>没有在列表中显示的插件</td><td>没有插件名或文件在文件的两个级别</td><td>主文件在插件文件的根部，标题</td></tr>
-    <tr><td>短码结果在文章顶部</td><td>在回调中 <code>echo</code></td><td><code>return</code> （或者 ob_start/ob_get_clean）</td></tr>
-    <tr><td>在页面上 <code>[ki_elon]</code> 原文</td><td>插件不活跃，标签名称错误或无法找到回调</td><td>激活; 在add_shortcode中检查名称</td></tr>
-    <tr><td>内部的简码无法工作</td><td>外部回调 <code>$content</code> 返回原始值</td><td><code>do_shortcode( $content )</code></td></tr>
-    <tr><td>不能重新声明货币 （））</td><td>通用函数名称与其他插件发生冲突</td><td>独特的前或类/名字空间</td></tr>
-    <tr><td>无法保存对象设置</td><td><code>update()</code> 不能返回新面积 ，或没有 <code>get_field_name()</code> 这是你写的</td><td>在 update() 中返回清理后的数组；用 get_field_name() 设置名称</td></tr>
+  <div class="table-wrap"><table><thead><tr><th>标志</th><th>原因</th><th>改正方法</th></tr></thead><tbody>
+    <tr><td>“插件无法启用……致命错误”</td><td>语法错误（分号、括号），<code>&lt;?php</code> 写错</td><td>查看 debug.log 和行号；使用 VS Code 的 PHP 检查</td></tr>
+    <tr><td>插件没有出现在列表中</td><td>文件头中没有 Plugin Name，或文件位于文件夹下两层</td><td>主文件放在插件文件夹根目录，并带文件头</td></tr>
+    <tr><td>简码结果出现在文章顶部</td><td>回调函数中使用了 <code>echo</code></td><td>用 <code>return</code>（或 ob_start/ob_get_clean）</td></tr>
+    <tr><td>页面上显示原始文字 <code>[ki_elon]</code></td><td>插件未启用、标签名错误或找不到回调函数</td><td>启用插件；检查 add_shortcode 中的名称</td></tr>
+    <tr><td>嵌套简码不起作用</td><td>外层回调函数原样返回了 <code>$content</code></td><td><code>do_shortcode( $content )</code></td></tr>
+    <tr><td>Cannot redeclare valyuta()</td><td>通用的函数名与其他插件冲突</td><td>使用唯一前缀或类/命名空间</td></tr>
+    <tr><td>小工具设置没有保存</td><td><code>update()</code> 没有返回新数组，或字段名没有用 <code>get_field_name()</code> 生成</td><td>在 update() 中返回清理后的数组；用 get_field_name() 设置名称</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Boss level" data-sub="项目">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>主人级别： 迷你do_shortcode() 引擎</h3>
-    <p>如何简化WordPress的短代码引擎. 这只需要输入一行文本. 支持的标签是： <code>[valyuta kod="…" summa="…"]</code> 汇率是USD=12800，EUR=13900 （标准代码是USD，总和是1），结果是：S KOD = N somm （N 整数，代码大写;如果不清楚的代码则空行）;闭式 <code>[katta]…[/katta]</code> 将  中的文本大写并执行其中的短码 （do_shortcode）; <code>[salom ism="…"]</code> 你好，ISM！ （标准：客户）. 未知标签将保持不变. <span class="xp">+ 50 XP 的时间</span></p>
-    <div class="w-py" id="py-5" data-title="主持人： 迷你do_short" data-rows="22" data-stdin="Kurs: [valyuta kod=&quot;eur&quot; summa=&quot;2&quot;]. [katta]diqqat, [salom ism=&quot;aziz&quot;][/katta] [foo]">
+    <h3>终极关卡：迷你 do_shortcode() 引擎</h3>
+    <p>编写一个简化版的 WordPress 简码引擎。输入一行文本。支持的标签：<code>[valyuta kod="…" summa="…"]</code>，汇率 USD=12800、EUR=13900（默认 kod=USD，summa=1），结果为 «S KOD = N so‘m»（N 为整数，代码大写；代码未知时输出空字符串）；闭合型 <code>[katta]…[/katta]</code> 把内部文本转为大写，并执行其中的简码（do_shortcode）；<code>[salom ism="…"]</code> 输出 «Salom, ISM!»（默认：mehmon）。未知标签保持不变。<span class="xp">+50 XP</span></p>
+    <div class="w-py" id="py-5" data-title="终极挑战：迷你 do_shortcode" data-rows="22" data-stdin="Kurs: [valyuta kod=&quot;eur&quot; summa=&quot;2&quot;]. [katta]diqqat, [salom ism=&quot;aziz&quot;][/katta] [foo]">
     <script type="text/plain" class="kod">
 import re
 matn = input()
@@ -1133,7 +1133,7 @@ print(do_shortcode(matn))
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5个问题"><script type="application/json">
+  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"如何让短代码回调产生效果？","o":["return bilan satr qaytarib","echo bilan","print_r bilan","exit bilan"],"a":0,"e":"在the_content过器中执行简码 将返回的行替换为标签."},
    {"q":"<code>shortcode_atts( array( 'tur' =&gt; 'info' ), $atts, 'ki_elon' )</code> dagi uchinchi parametr nima beradi?","o":["标签名：其他代码可以通过 shortcode_atts_ki_elon 过器修改属性","Standart qiymat","Callback nomi","Hech narsa"],"a":0,"e":"如果选中第三个，WordPress会启动相应的过器."},
    {"q":"哪个方法可以在管理面板中生成经典小程序的设置形式？","o":["form()","widget()","update()","__construct()"],"a":0,"e":"widget() — saytda, update() — saqlashdan oldin tozalash."},
@@ -1145,49 +1145,49 @@ print(do_shortcode(matn))
 <section class="sec" data-toc="复习题" data-sub="问答">
   <h2>复习题</h2>
   <div class="qa-list">
-    <details class="qa"><summary>如何创建一个最小插件，以及WordPress如何识别它？</summary><p><code>wp-content/plugins/nom/nom.php</code> 文件，在开始时 <code>Plugin Name</code> 它扫描了WordPress插件文件，并读取了标题.</p></details>
-    <details class="qa"><summary>为什么需要ABSPATH检查？</summary><p>文件不是WordPress，所以当直接从浏览器调用时代码不会执行.</p></details>
-    <details class="qa"><summary>什么是属性和关闭的短码之间的区别？</summary><p>有属性： <code>[teg a="1"]</code> 信息 <code>$atts</code> 关闭时间： <code>[teg]matn[/teg]</code> 中文 <code>$content</code> 这是一个非常重要的参数.</p></details>
-    <details class="qa"><summary>如何使用shortcode_atts？</summary><p>根据标准的密钥数组生成结果：如果用户输入了值，那么是相同的值;否则为标准;丢弃未知密钥.</p></details>
-    <details class="qa"><summary>指定WP_Widget类的方法和任务</summary><p><code>__construct()</code> ID 和名称; <code>widget()</code> 在网站上发布; <code>form()</code> 管理员表格; <code>update()</code> 在存储前清洁.</p></details>
-    <details class="qa"><summary>逃生和避难有什么区别？</summary><p>清理是存储前清除入口数据;逃生是输出之前进行上下文安全化. 这两者一起可以防止SSD.</p></details>
-    <details class="qa"><summary>为什么函数会有一个独特的前？</summary><p>所有的插件和主题都运行在一个全球PHP命名域中;相同的名字会导致致命的错误.</p></details>
-    <details class="qa"><summary>您如何检测插件错误？</summary><p>在测试站点上启用WP_DEBUG和WP_DEBUG_LOG， <code>wp-content/debug.log</code> 你看到一个致命的激活错误.</p></details>
+    <details class="qa"><summary>最小插件由什么构成？WordPress 如何识别它？</summary><p>一个 <code>wp-content/plugins/nom/nom.php</code> 文件，开头是包含 <code>Plugin Name</code> 的文件头注释。WordPress 扫描插件文件夹并读取文件头。</p></details>
+    <details class="qa"><summary>ABSPATH 检查有什么用？</summary><p>防止在没有 WordPress 的情况下从浏览器直接访问该文件时执行代码。</p></details>
+    <details class="qa"><summary>带属性的简码和闭合型简码有什么区别？</summary><p>带属性：<code>[teg a="1"]</code>，数据在 <code>$atts</code> 中。闭合型：<code>[teg]matn[/teg]</code>，内部文本通过 <code>$content</code> 参数传入。</p></details>
+    <details class="qa"><summary>shortcode_atts() 是如何工作的？</summary><p>它按默认数组的键生成结果：用户提供了值就用该值，否则用默认值；未知的键会被丢弃。</p></details>
+    <details class="qa"><summary>说出 WP_Widget 类的方法及其作用。</summary><p><code>__construct()</code>：ID 和名称；<code>widget()</code>：在网站上输出；<code>form()</code>：后台表单；<code>update()</code>：保存前清理。</p></details>
+    <details class="qa"><summary>escaping 和 sanitizing 有什么区别？</summary><p>sanitizing 是在保存前清理输入数据；escaping 是在输出前按上下文做安全处理。两者结合可防御 XSS。</p></details>
+    <details class="qa"><summary>为什么要给函数加唯一前缀？</summary><p>所有插件和主题都运行在同一个全局 PHP 命名空间中；重名会导致“Cannot redeclare”致命错误。</p></details>
+    <details class="qa"><summary>如何定位插件错误？</summary><p>在测试站点开启 WP_DEBUG 和 WP_DEBUG_LOG，阅读 <code>wp-content/debug.log</code>；查看启用时的致命错误信息。</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="自主学习" data-sub="任务">
   <h2>自主学习</h2>
-  <p>科目课程中的独立教育主题： <b>插件开发：连接，过器和简短代码</b> 根据您的选择，在一个插件中编写简短代码和小程序，使用至少一个额外的子 （action或filter）.</p>
+  <p>课程大纲中的自主学习课题：<b>“插件开发：钩子、过滤器、简码”</b>（6 学时）。按照你的方案编号，在一个插件中编写简码和小工具，并至少使用一个附加钩子（action 或 filter）。</p>
   <ol class="num-list">
-    <li>插件：完整的标题，简单的路径，独特的前和注释.</li>
-    <li>短码：至少有2个属性 （含标准值），删除输出;如果选项指定，则闭式.</li>
-    <li>视频： widget()， form()， update()） （使用扫描）</li>
-    <li>另一个问题是： <code>wp_enqueue_scripts</code> 在CSS中，或者 <code>the_content</code> 没有过器.</li>
-    <li>报告：代码，编辑器和网站截图， debug.log 的清理</li>
+    <li>插件：完整的文件头、ABSPATH、唯一前缀、注释。</li>
+    <li>简码：至少 2 个属性（带默认值），输出经过转义；如方案有要求，则用闭合形式。</li>
+    <li>小工具：widget()、form()、update()（带 sanitize 清理）。</li>
+    <li>附加钩子：例如在 <code>wp_enqueue_scripts</code> 中加载 CSS，或使用 <code>the_content</code> 过滤器。</li>
+    <li>报告：代码、编辑器和网站截图、干净的 debug.log。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
   ["[valyuta kod summa] qisqa kodi + «Valyuta kurslari» vidjeti (USD, EUR, RUB jadvali).","[ish_vaqti kun] qisqa kodi + «Bugun ochiqmi?» vidjeti (hafta kuniga qarab).","[sanoq sana matn] — qolgan kunlar + «Yaqin imtihonlar» vidjeti (3 ta sana).","[tugma matn havola rang] qisqa kodi + «Tezkor havolalar» vidjeti.","[ki_elon tur]…[/ki_elon] yopiluvchi qisqa kodi + «So‘nggi e’lonlar» vidjeti (oxirgi 3 yozuv, WP_Query).","[ob_havo shahar harorat] (statik) + «Andijon ob-havosi» vidjeti.","[narx summa chegirma] — chegirmali narx + «Kun taklifi» vidjeti.","[telegram kanal matn] — kanal tugmasi + «Bizni kuzating» vidjeti (ijtimoiy havolalar).","[spoyler sarlavha]…[/spoyler] — ochiluvchi blok (details/summary) + «FAQ» vidjeti.","[iqtibos muallif]…[/iqtibos] + «Kun iqtibosi» vidjeti (tasodifiy iqtibos).","[jadval_qator kun vaqt fan] + «Bugungi dars jadvali» vidjeti.","[progress foiz rang] — progress chiziq + «Loyiha holati» vidjeti."]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
-    <tr><td>插件被激活，简短代码和小程序运行</td><td>2</td></tr>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
+    <tr><td>插件可以启用，简码和小工具工作正常</td><td>2</td></tr>
     <tr><td>正确使用了 shortcode_atts、return、转义和 sanitize</td><td>1</td></tr>
-    <tr><td>罕见的前，ABSPATH，附加引号，注释</td><td>1</td></tr>
-    <tr><td>报告： 清理屏幕截图和 debug.log</td><td>1</td></tr>
+    <tr><td>唯一前缀、ABSPATH、附加钩子、注释</td><td>1</td></tr>
+    <tr><td>报告：截图和干净的 debug.log</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="小结" data-sub="总结">
   <h2>小结</h2>
   <div class="takeaways">
-    <div><b>这是一个插件</b>文件 + 主文件 + 插件名称标题 + ABSPATH</div>
+    <div><b>插件</b>文件夹 + 主文件 + Plugin Name 文件头 + ABSPATH。</div>
     <div><b>短代码</b>add_shortcode( teg, callback ); callback —— shortcode_atts、转义、return。</div>
     <div><b>闭合短代码</b>$content 参数；嵌套时使用 do_shortcode( $content )。</div>
     <div><b>小工具</b>WP_Widget：widget()、form()、update()；在 widgets_init 中调用 register_widget()。</div>
-    <div><b>安全性</b>在输入时使用 sanitize_*，在输出时使用 esc_*; 避免名称与前发生冲突.</div>
-    <div><b>进行调试</b>每一个错误的行号.</div>
-    <div><b>在未来</b>短代码和小程序在区块链时代仍然存在，这是一个很好的开端.</div>
+    <div><b>安全</b>输入用 sanitize_*，输出用 esc_*；用前缀避免命名冲突。</div>
+    <div><b>调试</b>WP_DEBUG + debug.log：每个错误都带行号。</div>
+    <div><b>未来</b>即使在区块时代，简码和小工具依然有效，是学习插件开发的最佳起点。</div>
   </div>
 </section>
 <section class="final" id="natija">

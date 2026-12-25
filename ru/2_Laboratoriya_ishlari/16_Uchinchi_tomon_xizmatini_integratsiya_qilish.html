@@ -612,7 +612,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/cms-tizimlari/2_Laboratoriya_ishlari/16_Uchinchi_tomon_xizmatini_integratsiya_qilish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/cms-tizimlari/en/2_Laboratoriya_ishlari/16_Uchinchi_tomon_xizmatini_integratsiya_qilish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/cms-tizimlari/ru/2_Laboratoriya_ishlari/16_Uchinchi_tomon_xizmatini_integratsiya_qilish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/cms-tizimlari/zh/2_Laboratoriya_ishlari/16_Uchinchi_tomon_xizmatini_integratsiya_qilish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/cms-tizimlari/2_Laboratoriya_ishlari/16_Uchinchi_tomon_xizmatini_integratsiya_qilish.html">
 </head>
 <body data-prog="cms">
-<script type="application/json" id="lesson-meta">{"id": "A16", "kind": "laboratoriya", "num": 16, "prog": "cms", "title": "Интеграция сторонней службы (например, email-уведомления или SMS)", "lead": "Вы оформили заказ — через 3 секунды на телефон пришла SMS. Зарегистрировались — в почте красивое приветственное письмо. Это не «волшебство»: сайт перехватывает событие и отправляет запрос в API <b>стороннего сервиса</b> (SMS-шлюз, SMTP, Telegram). В этой лабораторной работе вы научитесь подключать к WordPress email- и SMS-уведомления: хуки, wp_mail и SMTP, запрос к SMS API, ошибки (401, 422, 429), повторные попытки и защиту от дублей — сначала в симуляторе, затем на своём компьютере.", "duration": "2 академических часа (80 минут)", "goals": ["вы сможете построить схему отправки уведомлений на основе событий WordPress (user_register, статусы заказов WooCommerce, контактная форма)", "вы сможете настроить email-уведомления с помощью wp_mail() и SMTP-плагина и проверить их в перехватчике почты LocalWP", "вы сможете написать небольшой плагин, отправляющий авторизованные запросы к API SMS-шлюза через wp_remote_post()", "вы сможете написать программы для нормализации номера телефона, заполнения шаблона и приведения SMS к GSM-7 (транслитерация)", "вы сможете различать ответы 401, 422, 429 и 5xx и применять стратегии повторных попыток (backoff) и очереди", "вы сможете соблюдать правила защиты от дублирующих сообщений (идемпотентность) и безопасного хранения секретных ключей"], "plan": ["Интеграция сторонней службы (например, email-уведомления или SMS)"], "file": "16_Uchinchi_tomon_xizmatini_integratsiya_qilish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A16", "kind": "laboratoriya", "num": 16, "prog": "cms", "title": "Интеграция сторонней службы (например, email-уведомления или SMS)", "lead": "Вы оформили заказ — через 3 секунды на телефон пришла SMS. Зарегистрировались — в почте красивое приветственное письмо. Это не «волшебство»: сайт перехватывает событие и отправляет запрос в API <b>стороннего сервиса</b> (SMS-шлюз, SMTP, Telegram). В этой лабораторной работе вы научитесь подключать к WordPress email- и SMS-уведомления: хуки, wp_mail и SMTP, запрос к SMS API, ошибки (401, 422, 429), повторные попытки и защиту от дублей — сначала в симуляторе, затем на своём компьютере.", "duration": "2 академических часа (80 минут)", "goals": ["составлять схему отправки уведомлений по событиям WordPress (user_register, статусы заказов WooCommerce, контактная форма)", "настроить email-уведомления с помощью wp_mail() и SMTP-плагина и проверить их в перехватчике почты LocalWP", "написать небольшой плагин, отправляющий авторизованные запросы к API SMS-шлюза через wp_remote_post()", "писать программы нормализации телефонного номера, заполнения шаблона и приведения SMS к GSM-7 (транслитерация)", "различать ответы 401, 422, 429 и 5xx и применять стратегию повторных попыток (backoff) и очереди", "соблюдать правила о повторных сообщениях (идемпотентность) и безопасном хранении секретных ключей"], "plan": ["Интеграция сторонней службы (например, email-уведомления или SMS)"], "file": "16_Uchinchi_tomon_xizmatini_integratsiya_qilish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Содержание"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▦</span><span>Системы CMS</span></a>
@@ -643,8 +643,8 @@ code{color:var(--accent)}
   </div>
   <div class="num">16</div>
 </header>
-<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы…</h4><ul class="clean"><li>вы сможете построить схему отправки уведомлений на основе событий WordPress (user_register, статусы заказов WooCommerce, контактная форма)</li><li>вы сможете настроить email-уведомления с помощью wp_mail() и SMTP-плагина и проверить их в перехватчике почты LocalWP</li><li>вы сможете написать небольшой плагин, отправляющий авторизованные запросы к API SMS-шлюза через wp_remote_post()</li><li>вы сможете написать программы для нормализации номера телефона, заполнения шаблона и приведения SMS к GSM-7 (транслитерация)</li><li>вы сможете различать ответы 401, 422, 429 и 5xx и применять стратегии повторных попыток (backoff) и очереди</li><li>вы сможете соблюдать правила защиты от дублирующих сообщений (идемпотентность) и безопасного хранения секретных ключей</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Интеграция сторонней службы (например, email-уведомления или SMS)</li></ol></div></div><div class="pyto"><p>Золотое правило интеграции: <b>любой внешний запрос может завершиться неудачей</b>. Интернет пропадает, токен устаревает, провайдер отвечает «помедленнее». Хороший плагин это учитывает: проверяет, пишет лог, пробует позже.</p></div></section>
-<div class="hook"><b class="q">Почему одному покупателю за один заказ пришло 7 SMS?</b><p>Разработчик подключил отправку SMS к хуку <code>woocommerce_thankyou</code>. Этот хук срабатывает при каждом открытии страницы «Спасибо». Покупатель обновил страницу 7 раз — 7 SMS, расходы в 7 раз больше и один рассерженный клиент. Интеграция — это не только «отправить запрос»: ещё и <b>выбор правильного события</b>, защита от дублей и обработка ошибок. Сегодня мы изучим всё это на практике.</p></div>
+<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы сможете…</h4><ul class="clean"><li>составлять схему отправки уведомлений по событиям WordPress (user_register, статусы заказов WooCommerce, контактная форма)</li><li>настроить email-уведомления с помощью wp_mail() и SMTP-плагина и проверить их в перехватчике почты LocalWP</li><li>написать небольшой плагин, отправляющий авторизованные запросы к API SMS-шлюза через wp_remote_post()</li><li>писать программы нормализации телефонного номера, заполнения шаблона и приведения SMS к GSM-7 (транслитерация)</li><li>различать ответы 401, 422, 429 и 5xx и применять стратегию повторных попыток (backoff) и очереди</li><li>соблюдать правила о повторных сообщениях (идемпотентность) и безопасном хранении секретных ключей</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Интеграция сторонней службы (например, email-уведомления или SMS)</li></ol></div></div><div class="pyto"><p>Золотое правило интеграции: <b>любой внешний запрос может завершиться неудачей</b>. Пропадает интернет, истекает токен, провайдер говорит «помедленнее». Хороший плагин этого ждёт: проверяет, пишет лог, повторяет позже.</p></div></section>
+<div class="hook"><b class="q">Почему один покупатель получил 7 SMS об одном заказе?</b><p>Разработчик подключил отправку SMS к хуку <code>woocommerce_thankyou</code>. Этот хук срабатывает при каждом открытии страницы «Спасибо». Покупатель обновил страницу 7 раз — 7 SMS, в 7 раз больше расходов и один рассерженный клиент. Интеграция — это не только «отправить запрос»: это ещё и <b>выбор правильного события</b>, предотвращение повторов и обработка ошибок. Сегодня освоим это на практике.</p></div>
 
 <section class="sec" data-toc="Ключевые понятия" data-sub="Словарь">
   <h2>Ключевые понятия</h2>
@@ -665,16 +665,16 @@ code{color:var(--accent)}
 <section class="sec" data-toc="О лабораторной работе" data-sub="Введение">
   <h2>О лабораторной работе</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Цель работы</h4><p>Сформировать навык интеграции сайта WordPress со сторонними сервисами (email/SMTP, SMS-шлюз, Telegram-бот): выбор события, подготовка шаблона сообщения, отправка API-запроса с авторизацией, обработка ответа и ошибок, контроль результата через лог.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Оборудование и программы</h4><p><b>LocalWP</b> (со встроенным почтовым перехватчиком <b>Mailpit</b>, в старых версиях MailHog) или XAMPP; WordPress 6.x; <b>Contact Form 7</b> или WPForms; плагин <b>WP Mail SMTP</b>; VS Code; по желанию — Postman, тестовый аккаунт SMS-провайдера, Telegram-бот (@BotFather). Для упражнений в браузере ничего устанавливать не нужно.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Цель работы</h4><p>Сформировать навык интеграции сайта WordPress со сторонними сервисами (email/SMTP, SMS-шлюз, Telegram-бот): выбор события, подготовка шаблона сообщения, отправка API-запроса с авторизацией, обработка ответа и ошибок, контроль результата по логу.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Оборудование и программы</h4><p><b>LocalWP</b> (со встроенным перехватчиком почты <b>Mailpit</b>, в старых версиях MailHog) или XAMPP; WordPress 6.x; <b>Contact Form 7</b> или WPForms; плагин <b>WP Mail SMTP</b>; VS Code; по желанию — Postman, тестовый аккаунт SMS-провайдера, Telegram-бот (@BotFather). Для упражнений в браузере ничего устанавливать не нужно.</p></div>
   </div>
   <h3>Порядок выполнения</h3>
   <ol class="num-list">
     <li>Прочитайте теоретическую справку и выполните 6 миссий в симуляторе «Центр уведомлений».</li>
-    <li>Образцовое задание 1: настройте email-уведомление в LocalWP и проверьте в Mailpit.</li>
-    <li>Образцовое задание 2: напишите плагин <code>adu-xabarnoma</code> (SMS + email), ключи поместите в <code>wp-config.php</code>.</li>
-    <li>В пробных заданиях предсказывайте результат; выполните 6 самостоятельных заданий и нажмите «Проверить».</li>
-    <li>Решите «Диспетчер уведомлений» на Boss level и подготовьте отчёт.</li>
+    <li>Типовое задание 1: настройте email-уведомление в LocalWP и проверьте в Mailpit.</li>
+    <li>Типовое задание 2: напишите плагин <code>adu-xabarnoma</code> (SMS + email), ключи поместите в <code>wp-config.php</code>.</li>
+    <li>В пробных заданиях предскажите результат; выполните 6 самостоятельных заданий и нажмите «Проверить».</li>
+    <li>Решите «Диспетчер уведомлений» из Boss level и подготовьте отчёт.</li>
   </ol>
   <h3>Форма отчёта</h3>
   <ul class="checklist">
@@ -702,31 +702,31 @@ code{color:var(--accent)}
         <line x1="384" y1="72" x2="405" y2="72" stroke="#3858E9" stroke-width="2" marker-end="url(#a16ar)"/>
         <line x1="528" y1="72" x2="549" y2="72" stroke="#3858E9" stroke-width="2" marker-end="url(#a16ar)"/>
         <path d="M613,104 C613,140 468,140 468,108" fill="none" stroke="#DC2626" stroke-dasharray="4 3" marker-end="url(#a16ar)"/>
-        <text x="540" y="138" text-anchor="middle" fill="#DC2626">429/5xx → повторить позже</text>
+        <text x="540" y="138" text-anchor="middle" fill="#DC2626">429/5xx → повтор позже</text>
       </g>
     </svg>
     <figcaption><b>Рис. 16.1.</b> 5 звеньев любой интеграции уведомлений</figcaption>
   </figure>
-  <div class="table-wrap"><div class="cap">Таблица 16.1. К какому событию подключать?</div>
+  <div class="table-wrap"><div class="cap">Таблица 16.1. К какому событию подключаться?</div>
   <table><thead><tr><th>Ситуация</th><th>Hook</th><th>Примечание</th></tr></thead><tbody>
-    <tr><td>Новый пользователь зарегистрировался</td><td><code>user_register</code></td><td>Аргумент: <code>$user_id</code></td></tr>
-    <tr><td>Пост опубликован впервые</td><td><code>transition_post_status</code></td><td><code>$new === 'publish' &amp;&amp; $old !== 'publish'</code></td></tr>
-    <tr><td>Заказ оплачен / обрабатывается</td><td><code>woocommerce_order_status_processing</code></td><td>Аргументы: <code>$order_id, $order</code></td></tr>
+    <tr><td>Зарегистрировался новый пользователь</td><td><code>user_register</code></td><td>Аргумент: <code>$user_id</code></td></tr>
+    <tr><td>Запись опубликована впервые</td><td><code>transition_post_status</code></td><td><code>$new === 'publish' &amp;&amp; $old !== 'publish'</code></td></tr>
+    <tr><td>Заказ оплачен / в обработке</td><td><code>woocommerce_order_status_processing</code></td><td>Аргументы: <code>$order_id, $order</code></td></tr>
     <tr><td>Заказ доставлен</td><td><code>woocommerce_order_status_completed</code></td><td>SMS «Ваш заказ доставлен»</td></tr>
-    <tr><td>Письмо Contact Form 7 отправлено</td><td><code>wpcf7_mail_sent</code></td><td>Аргумент: объект формы</td></tr>
-    <tr><td><b>Плохой выбор:</b> страница «Спасибо»</td><td><code>woocommerce_thankyou</code></td><td>Срабатывает при каждом открытии страницы → дубли сообщений!</td></tr>
+    <tr><td>Отправлено письмо Contact Form 7</td><td><code>wpcf7_mail_sent</code></td><td>Аргумент: объект формы</td></tr>
+    <tr><td><b>Плохой выбор:</b> страница «Спасибо»</td><td><code>woocommerce_thankyou</code></td><td>Срабатывает при каждом открытии страницы → повторные сообщения!</td></tr>
   </tbody></table></div>
   <div class="table-wrap"><div class="cap">Таблица 16.2. Что делать в зависимости от ответа API?</div>
   <table><thead><tr><th>Ответ</th><th>Значение</th><th>Действие</th></tr></thead><tbody>
     <tr><td>200 / 201</td><td>Принято</td><td>Лог, сохранить ID сообщения</td></tr>
-    <tr><td>401</td><td>Токена нет или он устарел</td><td>Обновить токен и отправить повторно <b>один раз</b></td></tr>
+    <tr><td>401</td><td>Токен отсутствует или устарел</td><td>Обновить токен и отправить повторно <b>один раз</b></td></tr>
     <tr><td>400 / 422</td><td>Ошибка в запросе (номер, текст)</td><td>Не повторять, исправить данные, лог</td></tr>
-    <tr><td>429</td><td>Слишком много запросов</td><td>Подождать и повторить (backoff), очередь</td></tr>
-    <tr><td>500 / 502 / 503 / timeout</td><td>Проблема у провайдера или в сети</td><td>Повтор с backoff, после лимита — сообщить администратору</td></tr>
+    <tr><td>429</td><td>Слишком много запросов</td><td>Повтор после паузы (backoff), очередь</td></tr>
+    <tr><td>500 / 502 / 503 / timeout</td><td>Проблема у провайдера или в сети</td><td>Повтор с backoff, после лимита — уведомить администратора</td></tr>
   </tbody></table></div>
 
   <h3>Симулятор: центр уведомлений</h3>
-  <p>Выберите событие, канал, получателя и шаблон, измените состояние провайдера и нажмите «Запустить событие». В журнале видны все шаги плагина — как в <code>error_log</code>.</p>
+  <p>Выберите событие, канал, получателя и шаблон, измените состояние провайдера и нажмите «Запустить событие». В журнале виден каждый шаг плагина — как в <code>error_log</code>.</p>
   <div class="card" id="a16-hub">
     <style>
       #a16-hub .a16-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -755,12 +755,12 @@ code{color:var(--accent)}
       </div>
       <div>
         <label>Шаблон: {ism} {buyurtma} {summa}</label>
-        <textarea class="a16-tp">Hurmatli {ism}, buyurtmangiz №{buyurtma} qabul qilindi. Summa: {summa} so‘m. Rahmat!</textarea>
+        <textarea class="a16-tp">Уважаемый(ая) {ism}, ваш заказ №{buyurtma} принят. Сумма: {summa} сум. Спасибо!</textarea>
         <div class="a16-info"></div>
         <label>Состояние провайдера</label>
-        <select class="a16-pv"><option value="ok">Нормально</option><option value="401">Срок токена истёк</option><option value="429">Лимит превышен (429)</option></select>
+        <select class="a16-pv"><option value="ok">Нормально</option><option value="401">Срок токена истёк</option><option value="429">Превышен лимит (429)</option></select>
         <span class="a16-ch"><input type="checkbox" class="a16-rf" id="a16-rf"><label for="a16-rf" style="display:inline;margin:0;color:var(--text)">Обновлять токен при 401</label></span>
-        <span class="a16-ch"><input type="checkbox" class="a16-qu" id="a16-qu"><label for="a16-qu" style="display:inline;margin:0;color:var(--text)">Очередь + повторная попытка (Action Scheduler)</label></span>
+        <span class="a16-ch"><input type="checkbox" class="a16-qu" id="a16-qu"><label for="a16-qu" style="display:inline;margin:0;color:var(--text)">Очередь + повтор (Action Scheduler)</label></span>
       </div>
     </div>
     <div style="margin-top:10px"><button class="btn sm primary a16-go" type="button">:ik-ijro: Запустить событие</button></div>
@@ -768,10 +768,10 @@ code{color:var(--accent)}
     <ol class="a16-ms">
       <li data-m="1">1. Отправьте email при регистрации</li>
       <li data-m="2">2. SMS при новом заказе (с {buyurtma} и {summa})</li>
-      <li data-m="3">3. SMS должно уместиться в один сегмент (GSM-7, ≤ 160)</li>
-      <li data-m="4">4. Валидация должна ловить неверный номер</li>
-      <li data-m="5">5. SMS должно дойти, даже если токен устарел</li>
-      <li data-m="6">6. При 429 сообщение не должно потеряться</li>
+      <li data-m="3">3. SMS должна укладываться в один сегмент (GSM-7, ≤ 160)</li>
+      <li data-m="4">4. Пусть проверка отлавливает неверный номер</li>
+      <li data-m="5">5. Пусть SMS доходит даже при устаревшем токене</li>
+      <li data-m="6">6. Пусть при ответе 429 сообщение не теряется</li>
     </ol>
   </div>
   <script>
@@ -827,22 +827,22 @@ code{color:var(--accent)}
 
 <section class="sec" data-toc="Интеграция email и SMS" data-sub="Тема 16.1">
   <h2>Интеграция сторонней службы (например, email-уведомления или SMS)</h2>
-  <p class="lead-p">Теперь на своём компьютере. Сначала запустим email (LocalWP перехватывает письма, не выпуская их в настоящий интернет — идеально для проверки), затем напишем небольшой плагин для SMS.</p>
+  <p class="lead-p">Теперь на вашем компьютере. Сначала запустим email (LocalWP перехватывает письма, не выпуская их в настоящий интернет, — идеально для тестирования), а затем напишем небольшой плагин для SMS.</p>
 
-  <h3>Образцовое задание 1. Email: контактная форма и SMTP</h3>
+  <h3>Образец задания 1. Email: контактная форма и SMTP</h3>
   <ol class="steps">
-    <li><div class="st-title">Откройте почтовый перехватчик</div><p>LocalWP → ваш сайт → вкладка «Tools» → <b>Mailpit</b> (в старых версиях MailHog) → «Open Mailpit». Все письма, отправленные сайтом, видны здесь и не уходят на настоящие адреса.</p></li>
-    <li><div class="st-title">Контактная форма</div><p><b>Plugins → Add New</b> → «Contact Form 7» → установите и активируйте. На страницу «Aloqa» вставьте шорткод <code>[contact-form-7 id="…" title="Aloqa"]</code>. Заполните и отправьте форму, найдите письмо в Mailpit.</p></li>
-    <li><div class="st-title">Вкладка «Mail»</div><p>В редактировании формы на вкладке «Mail» настройте получателя (<code>dekanat@adu.test</code>), тему (<code>[your-subject]</code>) и текст. «Mail (2)» — автоответ самому пользователю.</p></li>
-    <li><div class="st-title">SMTP (на настоящем хостинге)</div><p>Плагин «WP Mail SMTP»: адрес «From», почтовый сервис (Other SMTP / Gmail / SendGrid), host, port (587 — TLS), логин. Пароль храните не в настройках плагина, а в константе в <code>wp-config.php</code> — плагин это позволяет. Проверьте через «Email Test».</p></li>
-    <li><div class="st-title">Письмо при регистрации</div><p><b>Settings → General</b> → «Anyone can register». Создайте нового пользователя — в Mailpit появится стандартное письмо WordPress и «приветственное» письмо нашего плагина из следующего шага.</p></li>
+    <li><div class="st-title">Откройте перехватчик почты</div><p>LocalWP → ваш сайт → вкладка «Tools» → <b>Mailpit</b> (в старых версиях MailHog) → «Open Mailpit». Здесь видны все письма, отправленные сайтом, и на настоящие адреса они не уходят.</p></li>
+    <li><div class="st-title">Контактная форма</div><p><b>Плагины → Добавить новый</b> → «Contact Form 7» → установите и активируйте. Вставьте на страницу «Контакты» шорткод <code>[contact-form-7 id="…" title="Aloqa"]</code>. Заполните и отправьте форму, затем найдите письмо в Mailpit.</p></li>
+    <li><div class="st-title">Вкладка «Письмо»</div><p>Отредактируйте форму и на вкладке «Письмо» настройте получателя (<code>dekanat@adu.test</code>), тему (<code>[your-subject]</code>) и текст. «Mail (2)» — это автоматический ответ самому пользователю.</p></li>
+    <li><div class="st-title">SMTP (на настоящем хостинге)</div><p>Плагин «WP Mail SMTP»: адрес отправителя, почтовый сервис (Other SMTP / Gmail / SendGrid), хост, порт (587 — TLS), логин. Воспользуйтесь возможностью хранить пароль не в настройках плагина, а в константе в <code>wp-config.php</code>. Проверьте через «Email Test».</p></li>
+    <li><div class="st-title">Письмо о регистрации</div><p><b>Настройки → Общие</b> → «Любой может зарегистрироваться». Создайте нового пользователя — в Mailpit появятся стандартное письмо WordPress и приветственное письмо нашего плагина из следующего шага.</p></li>
   </ol>
 
-  <h3>Образцовое задание 2. Плагин adu-xabarnoma</h3>
+  <h3>Образец задания 2. Плагин adu-xabarnoma</h3>
   <ol class="steps">
     <li><div class="st-title">Ключи в wp-config.php</div><p>Добавьте <b>перед</b> строкой <code>/* That's all, stop editing! */</code>: <code>define( 'ADU_SMS_URL', 'https://…' ); define( 'ADU_SMS_LOGIN', '…' ); define( 'ADU_SMS_PAROL', '…' );</code> Настоящие значения берутся в личном кабинете провайдера (начните с тестовой учётной записи).</p></li>
-    <li><div class="st-title">Файл плагина</div><p>Создайте <code>wp-content/plugins/adu-xabarnoma/adu-xabarnoma.php</code> и напишите приведённый ниже код. На странице <b>Plugins</b> активируйте «ADU Xabarnoma».</p></li>
-    <li><div class="st-title">Тест</div><p>Создайте в WooCommerce тестовый заказ и переведите его в статус «Processing». Проверьте результат в кабинете SMS-провайдера (или в <code>wp-content/debug.log</code>). Снова измените статус заказа и убедитесь, что второе SMS не уходит.</p></li>
+    <li><div class="st-title">Файл плагина</div><p>Создайте <code>wp-content/plugins/adu-xabarnoma/adu-xabarnoma.php</code> и напишите в нём приведённый ниже код. Активируйте «ADU Xabarnoma» на странице <b>Плагины</b>.</p></li>
+    <li><div class="st-title">Тест</div><p>Создайте в WooCommerce тестовый заказ и переведите его в статус «Обработка». Проверьте результат в кабинете SMS-провайдера (или в <code>wp-content/debug.log</code>). Измените статус заказа ещё раз и верните обратно — убедитесь, что второе SMS не отправляется.</p></li>
   </ol>
   <pre class="code"><span class="code-cap">wp-content/plugins/adu-xabarnoma/adu-xabarnoma.php</span>&lt;?php
 <span class="tc">/**
@@ -907,11 +907,11 @@ code{color:var(--accent)}
     <span class="tb">wp_mail</span>( $u-&gt;user_email, <span class="ts">'ADU portaliga xush kelibsiz!'</span>,
         <span class="ts">"Salom, "</span> . $u-&gt;display_name . <span class="ts">"!\nShaxsiy kabinet: "</span> . <span class="tb">home_url</span>( <span class="ts">'/kabinet/'</span> ) );
 } );</pre>
-  <div class="callout warn"><span class="ct">Внимание</span><p>Приведённые выше адреса SMS, названия полей (<code>mobile_phone</code>, <code>message</code>, <code>from</code>) и структура ответа — <b>пример</b>. У каждого провайдера свой API: различаются способ входа, имя отправителя (альфа-имя или короткий номер), требования к предварительному согласованию шаблонов сообщений. Перед написанием кода прочитайте официальную документацию провайдера и проверьте на тестовом аккаунте.</p></div>
-  <div class="callout tip"><span class="ct">Совет</span><p>Чтобы видеть ошибки, задайте в <code>wp-config.php</code>: <code>define( 'WP_DEBUG', true ); define( 'WP_DEBUG_LOG', true ); define( 'WP_DEBUG_DISPLAY', false );</code>. Логи записываются в <code>wp-content/debug.log</code>. На работающем сайте <code>WP_DEBUG_DISPLAY</code> никогда не должен быть <code>true</code>.</p></div>
+  <div class="callout warn"><span class="ct">Внимание</span><p>Приведённые выше адреса SMS, названия полей (<code>mobile_phone</code>, <code>message</code>, <code>from</code>) и структура ответа — это <b>пример</b>. API каждого провайдера устроен по-своему: различаются способ входа, имя отправителя (буквенное имя или короткий номер) и требования предварительно согласовывать шаблоны сообщений. Прежде чем писать код, прочитайте официальную документацию провайдера и проверьте всё на тестовом аккаунте.</p></div>
+  <div class="callout tip"><span class="ct">Совет</span><p>Чтобы видеть ошибки, добавьте в <code>wp-config.php</code>: <code>define( 'WP_DEBUG', true ); define( 'WP_DEBUG_LOG', true ); define( 'WP_DEBUG_DISPLAY', false );</code>. Логи записываются в <code>wp-content/debug.log</code>. На работающем сайте <code>WP_DEBUG_DISPLAY</code> никогда не должен быть <code>true</code>.</p></div>
 
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
-  <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
+  <div class="w-trials" data-title="Предскажите результат"><script type="application/json">
   [{"t":"№ va ‘ belgilari","task":"<p>Запустите SMS-канал в симуляторе со стандартным шаблоном (в нём есть <code>№</code> и <code>so‘m</code>).</p>","predict":{"q":"Сколько получится сегментов?","o":["1 ta, GSM-7","2 ta, UCS-2","3 ta","SMS yuborilmaydi"],"a":1},"result":"UCS-2, 2 segment","why":"Один символ Unicode переводит всё сообщение в UCS-2: в одно SMS помещается всего 70 символов, а этот текст — 78 символов.","more":"Напишите <code>No</code> вместо <code>№</code> и <code>'</code> вместо <code>‘</code> — получится 1 сегмент GSM-7 (миссия 3)."},
    {"t":"Token eskirdi","task":"<p>Состояние провайдера: «Срок токена истёк», «Обновлять токен при 401» — отключено.</p>","predict":{"q":"Natija?","o":["SMS всё равно уйдёт","401, SMS yuborilmaydi","429","Сайт выходит из строя"],"a":1},"result":"HTTP 401 — покупатель не получил сообщение","why":"Токен хранится в transient, но у провайдера срок его действия истёк. Без логики обновления все SMS молча пропадают.","more":"Поэтому в плагине при 401 токен обновляется и запрос отправляется повторно <b>только один раз</b> (чтобы не было бесконечного цикла)."},
    {"t":"Qaysi hook?","task":"<p>Ваш коллега подключает SMS к <code>woocommerce_thankyou</code>, проверки на дубли нет.</p>","predict":{"q":"Если покупатель обновит страницу «Спасибо» 3 раза?","o":["1 ta SMS","3 ta SMS","0 ta SMS","Xato chiqadi"],"a":1},"result":"3 ta SMS","why":"Этот хук срабатывает при показе страницы, а не при смене статуса заказа.","more":"Правильный путь: хук статуса (<code>woocommerce_order_status_processing</code>) + мета-метка <code>_adu_sms_yuborildi</code>."},
@@ -921,9 +921,9 @@ code{color:var(--accent)}
 
 <section class="sec" data-toc="Самостоятельные задания" data-sub="Практика">
   <h2>Самостоятельные задания</h2>
-  <p class="lead-p">Логику интеграции пишем на Python (тот же алгоритм, что и в PHP), а шаблон email — на HTML. Используйте <code>input()</code> без текста приглашения. В каждом задании есть кнопка «Проверить».</p>
+  <p class="lead-p">Логику интеграции напишем на Python (тот же алгоритм, что и в PHP), а шаблон письма — на HTML. Используйте <code>input()</code> без текста приглашения. В каждом задании есть кнопка «Проверить».</p>
 
-  <div class="w-py" id="py-1" data-title="1. Нормализация номера телефона" data-desc="Пользователь вводит номер в разных видах. Оставьте только цифры; если цифр 9 — добавьте в начало 998. Если результат — 12-значное число, начинающееся с 998, выведите его, иначе выведите «Noto‘g‘ri raqam»." data-stdin="+998 (90) 123-45-67">
+  <div class="w-py" id="py-1" data-title="1. Нормализация номера телефона" data-desc="Пользователь вводит номер в разном виде. Оставьте только цифры; если цифр 9, добавьте в начало 998. Если получилось 12-значное число, начинающееся с 998, выведите его, иначе «Noto‘g‘ri raqam»." data-stdin="+998 (90) 123-45-67">
   <script type="text/plain" class="kod">
 tel = input()
   </script>
@@ -939,7 +939,7 @@ else:
     print("Noto‘g‘ri raqam")
   </script></div>
 
-  <div class="w-py" id="py-2" data-title="2. Заполнение шаблона" data-desc="1-я строка — шаблон, следующие — имя, номер заказа, сумма (целое число). Замените {ism}, {buyurtma}, {summa}; сумму выведите с пробелом-разделителем тысяч (250 000). Неизвестные подстановки оставьте без изменений." data-stdin="Salom {ism}! #{buyurtma} buyurtma: {summa} so'm\nAziz\n1045\n250000">
+  <div class="w-py" id="py-2" data-title="2. Заполнение шаблона" data-desc="1-я строка — шаблон, следующие — имя, номер заказа, сумма (целое число). Замените {ism}, {buyurtma}, {summa}; сумму запишите с пробелом между тысячами (250 000). Неизвестные подстановки оставьте без изменений." data-stdin="Salom {ism}! #{buyurtma} buyurtma: {summa} so'm\nAziz\n1045\n250000">
   <script type="text/plain" class="kod">
 shablon = input()
 ism = input()
@@ -958,7 +958,7 @@ matn = shablon.replace("{ism}", ism).replace("{buyurtma}", buyurtma).replace("{s
 print(matn)
   </script></div>
 
-  <div class="w-py" id="py-3" data-title="3. Приведение SMS к GSM-7" data-desc="В тексте замените символы ‘ ’ ʻ ʼ ` на ', « » “ ” на &quot;, — и – на -, № на No. В 1-й строке выведите новый текст, во 2-й — «TUR: N belgi, K SMS» (если все символы ASCII — GSM-7 160/153, иначе UCS-2 70/67)." data-stdin="Buyurtmangiz №1045 yo‘lga chiqdi — kuryer qo‘ng‘iroq qiladi.">
+  <div class="w-py" id="py-3" data-title="3. Приведение SMS к GSM-7" data-desc="Замените в тексте символы ‘ ’ ʻ ʼ ` на ', « » “ ” на &quot;, — и – на -, № на No. В 1-й строке выведите новый текст, во 2-й — «TUR: N belgi, K SMS» (если все символы ASCII, это GSM-7 160/153, иначе UCS-2 70/67)." data-stdin="Buyurtmangiz №1045 yo‘lga chiqdi — kuryer qo‘ng‘iroq qiladi.">
   <script type="text/plain" class="kod">
 matn = input()
   </script>
@@ -980,7 +980,7 @@ print(matn)
 print(f"{tur}: {n} belgi, {sms} SMS")
   </script></div>
 
-  <div class="w-py" id="py-4" data-title="4. Повторные попытки (backoff)" data-desc="В одной строке ответы провайдера (коды статуса) через пробел. Для каждой попытки: 200/201 — «k-urinish: S — yuborildi» и остановка; 429 или 5xx — если k &lt; 4, «k-urinish: S — D s dan keyin qayta» (D = 60·2^(k−1)), если k = 4, «4-urinish: S — urinishlar tugadi, administratorga xabar» и остановка; другие коды — «k-urinish: S — qayta urinilmaydi (so‘rov xato)» и остановка." data-stdin="500 429 503 200">
+  <div class="w-py" id="py-4" data-title="4. Повторные попытки (backoff)" data-desc="В одной строке через пробел даны ответы провайдера (коды состояния). Для каждой попытки: 200/201 — «k-urinish: S — yuborildi» и остановка; 429 или 5xx — если k &lt; 4, то «k-urinish: S — D s dan keyin qayta» (D = 60·2^(k−1)), если k = 4, то «4-urinish: S — urinishlar tugadi, administratorga xabar» и остановка; другие коды — «k-urinish: S — qayta urinilmaydi (so‘rov xato)» и остановка." data-stdin="500 429 503 200">
   <script type="text/plain" class="kod">
 javoblar = list(map(int, input().split()))
   </script>
@@ -1002,7 +1002,7 @@ for k, s in enumerate(javoblar, 1):
         break
   </script></div>
 
-  <div class="w-py" id="py-5" data-title="5. Защита от дублирующих сообщений" data-desc="В 1-й строке N, затем N строк: «buyurtma_id;hodisa». Каждая пара — только в первый раз «YUBORISH buyurtma_id hodisa», в следующий раз «O‘TKAZILDI buyurtma_id hodisa». В конце «Yuborildi: A, o‘tkazildi: B»." data-stdin="5\n1045;processing\n1045;processing\n1045;completed\n1046;processing\n1045;processing">
+  <div class="w-py" id="py-5" data-title="5. Защита от повторных сообщений" data-desc="В 1-й строке N, затем N строк вида «buyurtma_id;hodisa». Для каждой пары только в первый раз выводится «YUBORISH buyurtma_id hodisa», в следующие разы — «O‘TKAZILDI buyurtma_id hodisa». В конце — «Yuborildi: A, o‘tkazildi: B»." data-stdin="5\n1045;processing\n1045;processing\n1045;completed\n1046;processing\n1045;processing">
   <script type="text/plain" class="kod">
 n = int(input())
 yuborilgan = set()
@@ -1024,7 +1024,7 @@ for _ in range(n):
 print(f"Yuborildi: {a}, o‘tkazildi: {b}")
   </script></div>
 
-  <div class="w-web" data-title="6. Подтверждение заказа: HTML-шаблон email" data-height="360" data-desc="Почтовые клиенты (Gmail, Outlook) часто вырезают внешний CSS и скрипты, поэтому в email-HTML используют таблицу и inline style. Требования: в table.buyurtma 3 строки товаров (tbody tr), в tfoot строка «Jami», не менее 5 td с атрибутом style, ссылка-кнопка a.tugma (с href), никаких script и внешнего CSS, зависящего от class=&quot;…&quot; (вкладка CSS должна остаться пустой).">
+  <div class="w-web" data-title="6. Подтверждение заказа: HTML-шаблон письма" data-height="360" data-desc="Почтовые программы (Gmail, Outlook) часто вырезают внешние CSS и скрипты, поэтому в HTML-письмах используют таблицы и встроенные стили. Требования: в table.buyurtma 3 строки товаров (tbody tr), в tfoot строка «Jami», не менее 5 ячеек td с атрибутом style, ссылка-кнопка a.tugma (с href), никаких script и никакого внешнего CSS, зависящего от class=&quot;…&quot; (вкладка CSS должна остаться пустой).">
   <script type="text/plain" class="html">
 <table width="100%" style="max-width:520px;font-family:Arial,sans-serif;border-collapse:collapse">
   <tr><td style="background:#3858E9;color:#ffffff;padding:16px;font-size:20px">Andijon hunarmandlari</td></tr>
@@ -1057,32 +1057,32 @@ print(f"Yuborildi: {a}, o‘tkazildi: {b}")
 </table>
 <p style="font-family:Arial,sans-serif;padding:8px"><a class="tugma" href="https://hunarmand.test/kabinet/buyurtma/1045/" style="display:inline-block;background:#3858E9;color:#ffffff;padding:10px 18px;border-radius:8px;text-decoration:none">Buyurtmani kuzatish</a></p>
   </script></div>
-  <div class="callout note"><span class="ct">HTML-письмо в WordPress</span><p>Чтобы отправить HTML-письмо, передают заголовок: <code>wp_mail( $kimga, $mavzu, $html, array( 'Content-Type: text/html; charset=UTF-8' ) );</code>. WooCommerce управляет своими письмами через шаблоны в разделе <b>WooCommerce → Settings → Emails</b>; их можно скопировать в папку <code>woocommerce/emails/</code> внутри темы и изменить.</p></div>
+  <div class="callout note"><span class="ct">HTML-письмо в WordPress</span><p>Чтобы отправить HTML-письмо, передают заголовок: <code>wp_mail( $kimga, $mavzu, $html, array( 'Content-Type: text/html; charset=UTF-8' ) );</code>. Свои письма WooCommerce настраивает через шаблоны в разделе <b>WooCommerce → Настройки → Emails</b>; изменить их можно, скопировав в папку <code>woocommerce/emails/</code> внутри темы.</p></div>
 </section>
 
 <section class="sec" data-toc="Частые ошибки" data-sub="Предупреждение">
   <h2>Частые ошибки</h2>
   <div class="table-wrap"><table><thead><tr><th>Ошибка</th><th>Последствие</th><th>Правильный ответ</th></tr></thead><tbody>
-    <tr><td>SMS-пароль/токен в коде плагина или на GitHub</td><td>Другие отправляют SMS за ваш счёт</td><td>Константы <code>wp-config.php</code>, токен — в transient</td></tr>
-    <tr><td>Подключение к хуку, срабатывающему при показе страницы (<code>woocommerce_thankyou</code>)</td><td>Дублирующие SMS</td><td>Хук статуса + мета-метка</td></tr>
-    <tr><td>Не проверять результат <code>wp_remote_post</code></td><td>Никто не знает, что сообщение не ушло</td><td><code>is_wp_error</code>, код статуса, <code>error_log</code></td></tr>
-    <tr><td>Бесконечные повторы при 401</td><td>Цикл, сайт тормозит, провайдер блокирует</td><td>Обновить токен — только один раз</td></tr>
-    <tr><td>Повторять и 422</td><td>Деньги и лимит расходуются зря</td><td>Повторять только 429/5xx/timeout</td></tr>
-    <tr><td>Email напрямую через PHP <code>mail()</code></td><td>Письма попадают в спам или не доходят вообще</td><td>SMTP или сервис транзакционных email</td></tr>
-    <tr><td>В тексте <code>‘</code>, <code>№</code>, <code>«»</code></td><td>SMS переходит в UCS-2 и становится в 2–3 раза дороже</td><td>Транслитерация: <code>'</code>, <code>No</code>, <code>"</code></td></tr>
+    <tr><td>Пароль или токен SMS в коде плагина или на GitHub</td><td>Посторонние отправляют SMS с вашего аккаунта</td><td>Константы в <code>wp-config.php</code>, токен — в transient</td></tr>
+    <tr><td>Привязка к хуку показа страницы (<code>woocommerce_thankyou</code>)</td><td>Повторные SMS</td><td>Хук смены статуса + метка в метаданных</td></tr>
+    <tr><td>Не проверять результат <code>wp_remote_post</code></td><td>Никто не узнает, что сообщение не отправлено</td><td><code>is_wp_error</code>, код состояния, <code>error_log</code></td></tr>
+    <tr><td>Бесконечные повторы при 401</td><td>Цикл, сайт тормозит, провайдер блокирует</td><td>Обновить токен и повторить только один раз</td></tr>
+    <tr><td>Повторно отправлять и при 422</td><td>Впустую тратятся деньги и лимит</td><td>Повторять только при 429/5xx/тайм-ауте</td></tr>
+    <tr><td>Отправка email напрямую через PHP <code>mail()</code></td><td>Письма попадают в спам или вовсе не доходят</td><td>SMTP или сервис транзакционных писем</td></tr>
+    <tr><td><code>‘</code>, <code>№</code>, <code>«»</code> в тексте</td><td>SMS переходит в UCS-2 и стоит в 2–3 раза дороже</td><td>Транслитерация: <code>'</code>, <code>No</code>, <code>"</code></td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Boss level" data-sub="Проект">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>Boss level: диспетчер уведомлений</h3>
-    <p>За день магазин накопил очередь событий. Диспетчер должен направить каждое в нужный канал. <span class="xp">+60 XP</span></p>
+    <h3>Уровень босса: диспетчер уведомлений</h3>
+    <p>За день в магазине накопилась очередь событий. Диспетчер должен направить каждое в нужный канал. <span class="xp">+60 XP</span></p>
     <ul>
       <li>В 1-й строке N, затем N строк: <code>hodisa;ism;telefon;email;summa</code>.</li>
       <li>Шаблоны: <code>buyurtma</code> → <code>Hurmatli {ism}, buyurtmangiz qabul qilindi. Summa: {summa} so'm.</code>; <code>yuborildi</code> → <code>Hurmatli {ism}, buyurtmangiz yo'lga chiqdi.</code> Любое другое событие → <code>XATO {ism}: noma'lum hodisa</code>.</li>
-      <li>Если телефон нормализуется (правило задания 1) — <code>SMS 9989…: matn</code>; иначе, если в email есть <code>@</code> — <code>EMAIL manzil: matn</code> (адрес без пробелов и в нижнем регистре); если нет ни того, ни другого — <code>XATO {ism}: aloqa ma'lumoti yo'q</code>.</li>
-      <li>Если та же пара (событие, адрес) встречается второй раз — <code>TAKROR {ism}</code>. Сумма — с пробелом-разделителем тысяч.</li>
+      <li>Если телефон нормализуется (правило из задания 1) — <code>SMS 9989…: matn</code>; иначе, если в email есть <code>@</code>, — <code>EMAIL manzil: matn</code> (адрес без пробелов и в нижнем регистре); если нет ни того ни другого — <code>XATO {ism}: aloqa ma'lumoti yo'q</code>.</li>
+      <li>Если та же пара (hodisa, адрес) приходит второй раз — <code>TAKROR {ism}</code>. Сумма — с пробелом между тысячами.</li>
       <li>В конце: <code>Jami: S SMS, E email, X xato, T takror</code>.</li>
     </ul>
     <div class="w-py" id="py-6" data-title="Диспетчер уведомлений" data-rows="16" data-stdin="5\nbuyurtma;Aziz;+998 (90) 123-45-67;;250000\nbuyurtma;Malika;;Malika@Mail.uz;1500000\nyuborildi;Aziz;90 123 45 67;;\nbuyurtma;Aziz;998901234567;;250000\nbuyurtma;Jasur;12345;;99000">
@@ -1142,7 +1142,7 @@ for _ in range(n):
         email += 1
 print(f"Jami: {sms} SMS, {email} email, {xato} xato, {takror} takror")
     </script></div>
-    <p style="margin-top:10px"><b>На вашем компьютере:</b> добавьте эту же логику в плагин <code>adu-xabarnoma</code> на PHP: при событии заказа сначала SMS, а если телефона нет — email; проверка дублей — через мета-данные заказа.</p>
+    <p style="margin-top:10px"><b>На вашем компьютере:</b> добавьте ту же логику на PHP в плагин <code>adu-xabarnoma</code>: при событии заказа сначала SMS, а если нет телефона — email; проверка повторов — через метаданные заказа.</p>
   </div>
 </section>
 
@@ -1160,33 +1160,33 @@ print(f"Jami: {sms} SMS, {email} email, {xato} xato, {takror} takror")
 <section class="sec" data-toc="Контрольные вопросы" data-sub="Вопросы и ответы">
   <h2>Контрольные вопросы</h2>
   <div class="qa-list">
-    <details class="qa"><summary>Назовите звенья интеграции стороннего сервиса.</summary><p>Событие → хук → подготовка шаблона/данных → API-запрос (с авторизацией) → проверка ответа и лог; при ошибке — стратегия (повтор, очередь, оповещение).</p></details>
-    <details class="qa"><summary>Что такое <code>wp_mail()</code> и почему письма могут попадать в спам?</summary><p>Функция WordPress для отправки email (на основе PHPMailer). Письма, отправленные обычным PHP <code>mail()</code>, попадают в спам, потому что не аутентифицированы; подключают SMTP или транзакционный сервис.</p></details>
-    <details class="qa"><summary>Где хранить ключи и токены SMS API?</summary><p>Логин/пароль — в константах <code>wp-config.php</code> или в переменной окружения; временный токен — в transient. Не в коде, не в JS и не в репозитории.</p></details>
-    <details class="qa"><summary>Как вы отреагируете на ответы 401, 422, 429 и 503?</summary><p>401 — обновить токен и повторить один раз; 422 — не повторять, исправить данные; 429 и 503 — повторять с backoff, после лимита сообщить администратору.</p></details>
-    <details class="qa"><summary>Как предотвратить дублирующие сообщения?</summary><p>Выбрать правильный хук (смена статуса) и помечать отправленное (мета-данные заказа, таблица отправленных) — идемпотентность.</p></details>
-    <details class="qa"><summary>Почему в тексте SMS рекомендуется избегать узбекского символа ‘?</summary><p>Его нет в таблице GSM-7: сообщение переходит в UCS-2, в один сегмент помещается 70 символов вместо 160, и цена растёт.</p></details>
-    <details class="qa"><summary>Почему тяжёлую или медленную интеграцию нужно ставить в очередь?</summary><p>Чтобы страница пользователя не зависала в ожидании ответа внешнего сервиса, а сообщение не терялось при временных ошибках (WP-Cron, Action Scheduler).</p></details>
-    <details class="qa"><summary>Почему в HTML-шаблоне email используют таблицу и inline style?</summary><p>Многие почтовые клиенты вырезают или частично применяют внешний CSS, <code>&lt;style&gt;</code> и скрипты; таблица + inline style дают самый стабильный вид.</p></details>
+    <details class="qa"><summary>Назовите звенья интеграции стороннего сервиса.</summary><p>Событие → хук → подготовка шаблона и данных → запрос к API (с авторизацией) → проверка ответа и лог; при ошибке — стратегия (повтор, очередь, оповещение).</p></details>
+    <details class="qa"><summary>Что такое <code>wp_mail()</code> и почему письма могут попадать в спам?</summary><p>Это функция WordPress для отправки email (на основе PHPMailer). Письма, отправленные стандартной функцией PHP <code>mail()</code>, не проходят аутентификацию и поэтому попадают в спам; подключают SMTP или транзакционный сервис.</p></details>
+    <details class="qa"><summary>Где хранить ключи и токены SMS API?</summary><p>Логин и пароль — в константах <code>wp-config.php</code> или в переменных окружения; временный токен — в transient. Не в коде, не в JS и не в репозитории.</p></details>
+    <details class="qa"><summary>Как вы реагируете на ответы 401, 422, 429 и 503?</summary><p>401 — обновить токен и повторить один раз; 422 — не повторять, а исправить данные; 429 и 503 — повторять с backoff, после исчерпания лимита сообщить администратору.</p></details>
+    <details class="qa"><summary>Как вы предотвращаете повторные сообщения?</summary><p>Выбрать правильный хук (изменение статуса) и помечать отправленное (метаданные заказа, таблица отправленных) — идемпотентность.</p></details>
+    <details class="qa"><summary>Почему в тексте SMS советуют избегать узбекского знака ‘?</summary><p>Его нет в таблице GSM-7: сообщение переходит в UCS-2, в один сегмент помещается 70 символов вместо 160, и цена растёт.</p></details>
+    <details class="qa"><summary>Почему тяжёлую или медленную интеграцию нужно ставить в очередь?</summary><p>Чтобы страница пользователя не зависала в ожидании ответа внешнего сервиса и сообщения не терялись при временных ошибках (WP-Cron, Action Scheduler).</p></details>
+    <details class="qa"><summary>Почему в HTML-шаблоне письма используют таблицы и встроенные стили?</summary><p>Многие почтовые программы вырезают или лишь частично поддерживают внешние CSS, <code>&lt;style&gt;</code> и скрипты; таблица со встроенными стилями даёт самый стабильный вид.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Самостоятельная работа" data-sub="Задание">
   <h2>Самостоятельная работа</h2>
-  <p>Тема самостоятельного обучения по программе дисциплины: <b>«Использование CMS REST API и GraphQL»</b> (6 часов). Интеграция — самая практичная форма использования API: на этот раз WordPress выступает <b>клиентом</b> API внешнего сервиса. По вашему варианту:</p>
+  <p>Тема самостоятельной работы из программы дисциплины: <b>«Использование REST API и GraphQL в CMS»</b> (6 часов). Интеграция — самый практичный способ применения API: на этот раз WordPress обращается к API внешнего сервиса в роли <b>клиента</b>. По вашему варианту:</p>
   <ol class="num-list">
-    <li>Изучив документацию API сервиса из варианта, составьте таблицу: способ авторизации, основные endpoint’ы, коды ошибок и лимиты.</li>
-    <li>Выполните в Postman 2 запроса с тестовым аккаунтом (или на открытом тестовом API), добавьте запрос/ответ в отчёт.</li>
-    <li>Напишите в LocalWP небольшой плагин, подключённый к событию из варианта: валидация, запрос, лог, защита от дублей; ключи — в <code>wp-config.php</code>.</li>
+    <li>Изучите документацию API сервиса из вашего варианта и составьте таблицу: способ авторизации, основные эндпоинты, коды ошибок и лимиты.</li>
+    <li>Выполните в Postman 2 запроса с тестовым аккаунтом (или к открытому тестовому API) и добавьте запросы и ответы в отчёт.</li>
+    <li>Напишите в LocalWP небольшой плагин, привязанный к событию из вашего варианта: проверка данных, запрос, лог, защита от повторов; ключи — в <code>wp-config.php</code>.</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
   ["Магазин: SMS при статусе заказа «доставлен» + email с просьбой об отзыве через 3 дня (WP-Cron).","Университет: сообщение в Telegram-канал при публикации нового объявления (Bot API sendMessage).","Клиника: напоминание о приёме — SMS за 24 часа до приёма (запланированная задача).","Библиотека: email о том, что срок возврата книги истекает завтра (HTML-шаблон).","Fitnes zal: obuna tugashiga 3 kun qolganda SMS; GSM-7 da 160 belgidan oshmasin.","Контактная форма: отправка обращения из CF7 в Telegram-группу (wpcf7_mail_sent).","Ресторан: при поступлении заказа — Telegram-боту кухни, а клиенту — SMS.","Онлайн-курс: приветственное письмо + ссылка на 1-й урок для зарегистрировавшегося (user_register).","Недвижимость: email подписчикам при добавлении нового объявления (очередью, по 50).","Турагентство: email с приложенным PDF-ваучером при оплате (wp_mail attachments).","IT-центр: подтверждение телефона по OTP-коду (6-значный код, действует 5 минут, transient).","Блог: Telegram-сообщение автору при новом комментарии (хук comment_post)."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
-    <tr><td>Анализ документации API (авторизация, endpoint’ы, коды ошибок, лимиты)</td><td>1</td></tr>
-    <tr><td>Плагин работает: правильный хук, валидация, запрос, лог</td><td>2</td></tr>
-    <tr><td>Обработка ошибок (401/4xx/429/5xx) и защита от дублей</td><td>1</td></tr>
+    <tr><td>Анализ документации API (авторизация, эндпоинты, коды ошибок, лимиты)</td><td>1</td></tr>
+    <tr><td>Плагин работает: правильный хук, проверка данных, запрос, лог</td><td>2</td></tr>
+    <tr><td>Обработка ошибок (401/4xx/429/5xx) и защита от повторов</td><td>1</td></tr>
     <tr><td>Ключи хранятся безопасно, отчёт и скриншоты полные</td><td>1</td></tr>
   </tbody></table></div>
 </section>
@@ -1194,12 +1194,12 @@ print(f"Jami: {sms} SMS, {email} email, {xato} xato, {takror} takror")
 <section class="sec" data-toc="Итоги" data-sub="Завершение">
   <h2>Итоги</h2>
   <div class="takeaways">
-    <div><b>Цепочка</b>Событие → хук → шаблон → API-запрос → ответ и лог.</div>
-    <div><b>Правильный хук</b>Смена статуса (processing, completed), а не страница «Спасибо».</div>
-    <div><b>Email</b>wp_mail + SMTP; проверка в LocalWP через Mailpit; HTML-письмо — таблица и inline style.</div>
+    <div><b>Цепочка</b>Событие → хук → шаблон → запрос к API → ответ и лог.</div>
+    <div><b>Правильный хук</b>Изменение статуса (processing, completed), а не страница «Спасибо».</div>
+    <div><b>Email</b>wp_mail + SMTP; тестирование через Mailpit в LocalWP; HTML-письмо — таблицы и встроенные стили.</div>
     <div><b>SMS</b>Нормализованный номер, текст, приведённый к GSM-7, Bearer-токен, wp_remote_post.</div>
     <div><b>Ошибки</b>401 — обновить токен (один раз), 4xx — не повторять, 429/5xx — backoff.</div>
-    <div><b>Идемпотентность</b>Одно событие — одно сообщение: мета-метка или список отправленных.</div>
+    <div><b>Идемпотентность</b>Одно событие — одно сообщение: метка в метаданных или список отправленных.</div>
     <div><b>Безопасность</b>Ключи — в wp-config.php, токены — в transient, не в коде и не на GitHub.</div>
   </div>
 </section>

@@ -612,7 +612,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/cms-tizimlari/2_Laboratoriya_ishlari/07_Child_theme_yaratish_va_asosiy_shablon_fayllarini_ozgartirish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/cms-tizimlari/en/2_Laboratoriya_ishlari/07_Child_theme_yaratish_va_asosiy_shablon_fayllarini_ozgartirish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/cms-tizimlari/ru/2_Laboratoriya_ishlari/07_Child_theme_yaratish_va_asosiy_shablon_fayllarini_ozgartirish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/cms-tizimlari/zh/2_Laboratoriya_ishlari/07_Child_theme_yaratish_va_asosiy_shablon_fayllarini_ozgartirish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/cms-tizimlari/2_Laboratoriya_ishlari/07_Child_theme_yaratish_va_asosiy_shablon_fayllarini_ozgartirish.html">
 </head>
 <body data-prog="cms">
-<script type="application/json" id="lesson-meta">{"id": "A07", "kind": "laboratoriya", "num": 7, "prog": "cms", "title": "创建子主题（Child theme）并修改主要模板文件", "lead": "客户喜欢现成的主题，但希望 footer 中的 «Proudly powered by WordPress» 换成教研室名称，标题使用大学的颜色。如果直接修改主题文件，第一次更新就会全部丢失。今天你将掌握专业做法：创建 <b>child theme</b>（子主题），加载它的样式，并安全地替换主要模板文件——先在浏览器模拟器中练习，再在自己电脑的 LocalWP 或 XAMPP 上完成。", "duration": "2 个学时（80 分钟）", "goals": ["能够正确创建child theme文件夹、style.css文件头（含Template字段）和functions.php", "能够用wp_enqueue_style()在父主题样式之后加载子主题样式", "能够说明WordPress先在子主题、再在父主题中查找模板文件，并能安全地替换footer.php等文件", "您可以使用 CSS 缓冲和选择器来改变主题的样式", "能够发现并修复child theme的典型错误（Template写错、Cannot redeclare、style.css未加载）"], "plan": ["创建子主题（Child theme）并修改主要模板文件"], "file": "07_Child_theme_yaratish_va_asosiy_shablon_fayllarini_ozgartirish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A07", "kind": "laboratoriya", "num": 7, "prog": "cms", "title": "创建子主题（Child theme）并修改主要模板文件", "lead": "客户喜欢现成的主题，但希望 footer 中的 «Proudly powered by WordPress» 换成教研室名称，标题使用大学的颜色。如果直接修改主题文件，第一次更新就会全部丢失。今天你将掌握专业做法：创建 <b>child theme</b>（子主题），加载它的样式，并安全地替换主要模板文件——先在浏览器模拟器中练习，再在自己电脑的 LocalWP 或 XAMPP 上完成。", "duration": "2 个学时（80 分钟）", "goals": ["正确创建child theme文件夹、style.css文件头（含Template字段）和functions.php", "用wp_enqueue_style()在父主题样式之后加载子主题样式", "说明WordPress先在子主题、再在父主题中查找模板文件，并能安全地替换footer.php等文件", "利用 CSS 层叠和选择器权重“覆盖”父主题的样式", "发现并修复child theme的典型错误（Template写错、Cannot redeclare、style.css未加载）"], "plan": ["创建子主题（Child theme）并修改主要模板文件"], "file": "07_Child_theme_yaratish_va_asosiy_shablon_fayllarini_ozgartirish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▦</span><span>CMS 系统</span></a>
@@ -643,12 +643,12 @@ code{color:var(--accent)}
   </div>
   <div class="num">07</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>能够正确创建child theme文件夹、style.css文件头（含Template字段）和functions.php</li><li>能够用wp_enqueue_style()在父主题样式之后加载子主题样式</li><li>能够说明WordPress先在子主题、再在父主题中查找模板文件，并能安全地替换footer.php等文件</li><li>您可以使用 CSS 缓冲和选择器来改变主题的样式</li><li>能够发现并修复child theme的典型错误（Template写错、Cannot redeclare、style.css未加载）</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>创建子主题（Child theme）并修改主要模板文件</li></ol></div></div><div class="pyto"><p>儿童主题有一个黄金规则： <b>模板：</b> 在主题中 <b>文件名称</b> 这不是一个漂亮的名字. <code>twentytwentyone</code>.</p></div></section>
-<div class="hook"><b class="q">为什么专业的程序员永远不会编辑已成的主题文件？</b><p>想象一下：你在安迪翁咖啡店 <code>footer.php</code> 你编辑了主题，输入了一个咖啡馆的地址. 一个月后WordPress会说："这个主题有更新"，用户点击一个按，您的位置，颜色和所有更改都将消失无踪. 子主题解决了这一问题：你的更改被存储在单独的文件中，而父主题可以随时进行更新.</p></div>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>正确创建child theme文件夹、style.css文件头（含Template字段）和functions.php</li><li>用wp_enqueue_style()在父主题样式之后加载子主题样式</li><li>说明WordPress先在子主题、再在父主题中查找模板文件，并能安全地替换footer.php等文件</li><li>利用 CSS 层叠和选择器权重“覆盖”父主题的样式</li><li>发现并修复child theme的典型错误（Template写错、Cannot redeclare、style.css未加载）</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>创建子主题（Child theme）并修改主要模板文件</li></ol></div></div><div class="pyto"><p>子主题有一条黄金法则：<b>Template:</b> 字段填写父主题的<b>文件夹名</b>，而不是它的显示名称。不是“Twenty Twenty-One”，而是 <code>twentytwentyone</code>。</p></div></section>
+<div class="hook"><b class="q">为什么专业开发者从不直接编辑现成主题的文件？</b><p>想象一下：你在“Andijon Kofe”网站上编辑了 <code>footer.php</code>，写上了咖啡馆的地址。一个月后 WordPress 提示“主题有可用更新”，客户点击按钮——地址、颜色以及所有修改都消失得无影无踪。子主题解决了这个问题：修改保存在单独的文件夹中，父主题可以放心更新。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8个术语"><script type="application/json">
+  <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
    {"t":"父主题","d":"基本上，所有的模式和风格都在这里. <code>twentytwentyone</code>."},
    {"t":"儿童主题","d":"从父主题继承的子主题：只保留已修改的文件. 当父主题更新时，将保存更改."},
@@ -662,55 +662,55 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="操作步骤" data-sub="实验室">
+<section class="sec" data-toc="操作步骤" data-sub="实验">
   <h2>关于实验课</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: 实验目的</h4><p style="margin:0">创建一个 WordPress 主题的子主题，正确地连接其样式，在 child 中替换父主题的主模板文件 （footer.php， single.php），并实践检查父主题更新时是否保留更改.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: 设备与软件</h4><p style="margin:0">Kompyuter; <b>在 LocalWP</b> （或使用 XAMPP + WordPress） <b>二十二十一</b> 主题 （外观 → 主题 → 免费安装，只需添加新内容）;代码编辑器 （VS Code）;浏览器及其 DevTools （F12） 面板;本页面的模拟和实时编辑器.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: 实验目的</h4><p style="margin:0">为现成的 WordPress 主题创建子主题，正确引入其样式，在子主题中替换父主题的主要模板文件（footer.php、single.php），并实际验证父主题更新后修改依然保留。</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: 设备与软件</h4><p style="margin:0">电脑；<b>LocalWP</b>（或 XAMPP + WordPress）；<b>Twenty Twenty-One</b> 主题（通过 外观 → 主题 → 添加新主题 免费安装）；代码编辑器（VS Code）；浏览器及其 DevTools（F12）面板；本页面上的模拟器和在线编辑器。</p></div>
   </div>
   <h3>执行步骤</h3>
   <ol class="steps">
-    <li><div class="st-title">准备</div><p>在LocalWP中创建一个新站点 （或使用实验室1的网站）. 安装和激活Twenty Twenty-One主题，添加23条记录.</p></li>
-    <li><div class="st-title">在模拟器上练习</div><p>在下面的 Child Theme 工作坊中，完成这五个任务.</p></li>
-    <li><div class="st-title">正确的子主题</div><p>在您的计算机上重复标准任务步骤：文件，style.css，functions.php，footer.php</p></li>
-    <li><div class="st-title">自主任务</div><p>完成7个自动检查任务，然后进入Boss级别.</p></li>
-    <li><div class="st-title">更新测试</div><p>在父主题文件中添加一个测试注释，以显示重置 （或更新） 的主题的变更仍然存在.</p></li>
-    <li><div class="st-title">报告</div><p>在下面的表格中做好并将其发送到Discord上的课件.</p></li>
+    <li><div class="st-title">准备</div><p>在 LocalWP 中新建一个站点（或使用实验课 1 的站点）。安装并启用 Twenty Twenty-One 主题，添加 2–3 篇文章。</p></li>
+    <li><div class="st-title">在模拟器中练习</div><p>在下面的“子主题工坊”中完成 5 个任务——它们与实际工作中的步骤完全一致。</p></li>
+    <li><div class="st-title">真正的子主题</div><p>在自己的电脑上重复示范任务的步骤：文件夹、style.css、functions.php、footer.php。</p></li>
+    <li><div class="st-title">自主任务</div><p>完成 7 个自动检查的任务，然后挑战 Boss level。</p></li>
+    <li><div class="st-title">更新测试</div><p>在父主题文件夹的某个文件中添加一条测试注释，然后重新安装（或更新）该主题，证明子主题中的修改依然保留。</p></li>
+    <li><div class="st-title">报告</div><p>按以下格式整理，并提交到 Discord 上本节课的帖子中。</p></li>
   </ol>
   <h3>报告格式</h3>
   <ul class="checklist">
     <li data-pts="1">标题页：姓名、小组、实验课名称和日期</li>
-    <li data-pts="1">子主题文件的结构 （文件树） 和 <code>style.css</code> 标题：</li>
-    <li data-pts="1"><code>functions.php</code> 在 DevTools → 网络上显示 child style. css 的代码和截图</li>
-    <li data-pts="1">已更改 <code>footer.php</code> （或根据 <code>single.php</code>） 和网站上的结果截图</li>
-    <li data-pts="1">模拟和自主任务结果 （所有要求都达成） + 35句结论</li>
+    <li data-pts="1">子主题文件夹结构（文件树）和 <code>style.css</code> 的文件头</li>
+    <li data-pts="1"><code>functions.php</code> 代码，以及 DevTools → Network 中显示子主题 style.css 已加载的截图</li>
+    <li data-pts="1">修改后的 <code>footer.php</code>（或 <code>single.php</code>）以及网站上效果的截图</li>
+    <li data-pts="1">模拟器和自主任务的结果（“所有要求均已完成”）+ 3–5 句话的小结</li>
   </ul>
 </section>
 
 <section class="sec" data-toc="理论提示" data-sub="复习">
   <h2>理论提示</h2>
-  <div class="table-wrap"><div class="cap">表7.1. 父亲和孩子的主题的作用</div>
-  <table><thead><tr><th>方面</th><th>主题主题</th><th>儿童主题</th></tr></thead><tbody>
-    <tr><td>内容</td><td>所有模板，CSS，JS和图像</td><td>至少 <code>style.css</code>通常是： <code>functions.php</code> 和已替换的文件</td></tr>
-    <tr><td>模板文件</td><td>备份 （如果未在文件中）</td><td>如果有的话 <b>这里是</b> （首先检查）</td></tr>
-    <tr><td><code>functions.php</code></td><td>在子里 <b>然后</b> 已加载</td><td><b>在此之前</b> 将会加载; 不会替换父文件 两者都可以使用</td></tr>
-    <tr><td>更新</td><td>完全更换文件</td><td>不可以触摸</td></tr>
+  <div class="table-wrap"><div class="cap">表 7.1 父主题与子主题的角色</div>
+  <table><thead><tr><th>方面</th><th>父主题</th><th>子主题（child theme）</th></tr></thead><tbody>
+    <tr><td>内容</td><td>所有模板、CSS、JS、图片</td><td>至少有 <code>style.css</code>；通常还有 <code>functions.php</code> 和被替换的文件</td></tr>
+    <tr><td>模板文件</td><td>备用（子主题中没有时使用）</td><td>如果存在——<b>优先</b>（先被检查）</td></tr>
+    <tr><td><code>functions.php</code></td><td>在子主题之<b>后</b>加载</td><td><b>先</b>加载；它不替换父主题的文件——两者都会执行</td></tr>
+    <tr><td>更新</td><td>文件被整体替换</td><td>不做改动</td></tr>
     <tr><td>路径函数</td><td><code>get_template_directory()</code>、<code>get_template_directory_uri()</code></td><td><code>get_stylesheet_directory()</code>, <code>get_stylesheet_uri()</code></td></tr>
   </tbody></table></div>
   <figure class="fig">
-    <svg viewBox="0 0 680 190" role="img" aria-label="搜索WordPress模板的第一个子主题，然后是父主题">
+    <svg viewBox="0 0 680 190" role="img" aria-label="WordPress 先在子主题中查找模板，再到父主题中查找">
       <defs><marker id="a07ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3858E9"/></marker></defs>
       <g font-family="JetBrains Mono, monospace" font-size="13">
-        <rect x="10" y="70" width="140" height="50" rx="12" fill="#EEF2FF" stroke="#3858E9"/><text x="80" y="92" text-anchor="middle" fill="#1E2A6B">查询时间：</text><text x="80" y="110" text-anchor="middle" fill="#1E2A6B">脚本. php</text>
+        <rect x="10" y="70" width="140" height="50" rx="12" fill="#EEF2FF" stroke="#3858E9"/><text x="80" y="92" text-anchor="middle" fill="#1E2A6B">请求：</text><text x="80" y="110" text-anchor="middle" fill="#1E2A6B">footer.php</text>
         <line x1="150" y1="95" x2="205" y2="50" stroke="#3858E9" stroke-width="2" marker-end="url(#a07ar)"/>
-        <rect x="210" y="20" width="230" height="56" rx="12" fill="#DCFCE7" stroke="#059669" stroke-width="2"/><text x="325" y="43" text-anchor="middle" fill="#065F46">1） 十二个孩子/</text><text x="325" y="63" text-anchor="middle" fill="#065F46">使用有 → 的 footer.php</text>
-        <rect x="210" y="115" width="230" height="56" rx="12" fill="#fff" stroke="#94A3B8" stroke-dasharray="5 4"/><text x="325" y="138" text-anchor="middle" fill="#64748B">2） 二十二十一</text><text x="325" y="158" text-anchor="middle" fill="#64748B">只有在字符串中</text>
+        <rect x="210" y="20" width="230" height="56" rx="12" fill="#DCFCE7" stroke="#059669" stroke-width="2"/><text x="325" y="43" text-anchor="middle" fill="#065F46">1) twentytwentyone-child/</text><text x="325" y="63" text-anchor="middle" fill="#065F46">有 footer.php → 使用它</text>
+        <rect x="210" y="115" width="230" height="56" rx="12" fill="#fff" stroke="#94A3B8" stroke-dasharray="5 4"/><text x="325" y="138" text-anchor="middle" fill="#64748B">2) twentytwentyone/</text><text x="325" y="158" text-anchor="middle" fill="#64748B">仅当子主题中没有时</text>
         <line x1="325" y1="76" x2="325" y2="112" stroke="#94A3B8" stroke-width="2" stroke-dasharray="4 4" marker-end="url(#a07ar)"/>
-        <text x="460" y="52" fill="#059669" font-family="Inter, sans-serif" font-size="13">儿童列</text>
-        <text x="460" y="147" fill="#64748B" font-family="Inter, sans-serif" font-size="13">父母 备份</text>
+        <text x="460" y="52" fill="#059669" font-family="Inter, sans-serif" font-size="13">子主题——优先</text>
+        <text x="460" y="147" fill="#64748B" font-family="Inter, sans-serif" font-size="13">父主题——备用</text>
       </g>
     </svg>
-    <figcaption><b>图7.1 这里</b> 对于每个模板名称，首先检查child主题文件，然后再检查父</figcaption>
+    <figcaption><b>图 7.1</b> 对每个模板名称，先检查子主题文件夹，再检查父主题文件夹</figcaption>
   </figure>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
   [{"s":"Child theme’ning functions.php fayli ota mavzuning functions.php sini butunlay almashtiradi.","a":false,"e":"两个人都会被带上去，首先是孩子，然后是父亲."},
@@ -722,10 +722,10 @@ code{color:var(--accent)}
 
 <section class="sec" data-toc="创建子主题" data-sub="实验课 7">
   <h2>创建子主题（Child theme）并修改主要模板文件</h2>
-  <p class="lead-p">首先我们在浏览器的实习室里进行练习，然后你可以在你的计算机上执行这些步骤.</p>
+  <p class="lead-p">先在浏览器中的工坊里练习，然后你在自己的电脑上完成同样的步骤。</p>
 
-  <h3>模拟器： 子主题工作室</h3>
-  <p>在这里 <code>wp-content/themes/</code> 文件，文件编辑器，外观 → 主题窗口和网站视图. 按序执行任务，每个任务都显示真实WordPress的反应方式.</p>
+  <h3>模拟器：子主题工坊</h3>
+  <p>这里有 <code>wp-content/themes/</code> 文件夹、文件编辑器、“外观 → 主题”窗口和网站预览。请按顺序完成任务——每个任务都展示真实 WordPress 会如何反应。</p>
 
   <div class="card" id="a07-ct">
     <style>
@@ -759,10 +759,10 @@ code{color:var(--accent)}
     </style>
     <div class="a07-g">
       <div class="a07-tree"></div>
-      <div class="a07-ed"><div class="a07-fn"><span class="a07-cur">没有选择文件</span><button type="button" class="a07-b a07-save">保存文件</button></div><textarea spellcheck="false" readonly>从左边选择一个文件或创建一个child文件.</textarea></div>
+      <div class="a07-ed"><div class="a07-fn"><span class="a07-cur">未选择文件</span><button type="button" class="a07-b a07-save">保存文件</button></div><textarea spellcheck="false" readonly>请在左侧选择文件，或创建子主题文件夹。</textarea></div>
     </div>
     <div class="a07-th"></div>
-    <iframe title="页面外观"></iframe>
+    <iframe title="网站预览"></iframe>
     <div class="a07-ms"></div>
   </div>
   <script>
@@ -841,13 +841,13 @@ code{color:var(--accent)}
     all();
   })();
   </script>
-  <div class="callout tip"><span class="ct">提示</span><p>在模拟器中的每个文件之后 <b>保存文件</b>按下""，就像在实体编辑器中使用Ctrl+S一样. 如果出现了"已删除主题"的消息，请将模板行中的值与父文件名称进行字母对比.</p></div>
+  <div class="callout tip"><span class="ct">提示</span><p>在模拟器中，每编辑完一个文件都要点击<b>保存文件</b>——就像在真实编辑器中按 Ctrl+S。如果出现“损坏的主题”提示，请把 Template 行的值与父主题文件夹名逐字符核对。</p></div>
 
-  <h3>样本任务： 在 LocalWP 中使用有效的子主题</h3>
+  <h3>示范任务：在 LocalWP 中制作真正的子主题</h3>
   <ol class="steps">
-    <li><div class="st-title">打开页面文件</div><p>在LocalWP中 ，在站点名称上 <b>转到网站文件</b> → <code>app/public/wp-content/themes/</code>. 在HAMPP： <code>C:\xampp\htdocs\&lt;网站&gt;\wp-content\themes\</code>. 在这里 <code>twentytwentyone</code> 需要一个文件.</p></li>
-    <li><div class="st-title">创建一个文件</div><p>新的文件： <code>twentytwentyone-child</code>名称中不要使用空格和大写.</p></li>
-    <li><div class="st-title">style.css</div><p>在子文件中创建一个文件并输入标题：</p>
+    <li><div class="st-title">打开站点文件夹</div><p>在 LocalWP 中，点击站点名称下的 <b>Go to site folder</b> → <code>app/public/wp-content/themes/</code>。XAMPP 中：<code>C:\xampp\htdocs\&lt;站点&gt;\wp-content\themes\</code>。这里应该有 <code>twentytwentyone</code> 文件夹。</p></li>
+    <li><div class="st-title">创建文件夹</div><p>新文件夹：<code>twentytwentyone-child</code>。名称中不要使用空格和大写字母。</p></li>
+    <li><div class="st-title">style.css</div><p>在子主题文件夹中创建文件并写入文件头：</p>
       <pre class="code"><span class="code-cap">twentytwentyone-child/style.css</span><span class="tc">/*
 Theme Name:  Twenty Twenty-One Child (KI)
 Template:    twentytwentyone
@@ -857,7 +857,7 @@ Text Domain: twentytwentyone-child
 */</span>
 .site-header { background: <span class="ts">#3858E9</span>; }
 .site-title a { color: <span class="ts">#fff</span>; }</pre></li>
-    <li><div class="st-title">在 functions.php</div><p>Twenty Twenty-One 创造了自己的风格 <code>get_template_directory_uri()</code> 接着是自己，所以child <b>自己的</b> 他将自己的方法与父亲的方法联系起来：</p>
+    <li><div class="st-title">functions.php</div><p>Twenty Twenty-One 用 <code>get_template_directory_uri()</code> 自行引入自己的样式，因此子主题只需引入<b>自己的</b>样式，并让它依赖父主题样式：</p>
       <pre class="code"><span class="code-cap">twentytwentyone-child/functions.php</span><span class="tk">&lt;?php</span>
 <span class="tk">if</span> ( ! defined( <span class="ts">'ABSPATH'</span> ) ) { <span class="tk">exit</span>; }
 
@@ -870,21 +870,21 @@ add_action( <span class="ts">'wp_enqueue_scripts'</span>, <span class="ts">'ki_c
         wp_get_theme()-&gt;get( <span class="ts">'Version'</span> )      <span class="tc">// keshni yangilash uchun versiya</span>
     );
 }</pre>
-      <div class="callout note"><span class="ct">用于其他主题</span><p>如果父主题用<code>get_stylesheet_uri()</code>加载自己的样式（子主题启用时它指向子主题），就需要你自己加载父主题样式：<code>wp_enqueue_style( 'ota-uslub', get_template_directory_uri() . '/style.css' );</code>——然后让子主题样式依赖它。属于哪种情况，读一下父主题的<code>functions.php</code>就知道了。</p></div></li>
-    <li><div class="st-title">启动时间</div><p><b>外观 → 主题</b>： 新的 Twenty Twenty-One Child （KI） 卡出现  启动. 打开网站，F12 → 在网络上 <code>twentytwentyone-child/style.css</code> 检查是否已上传.</p></li>
-    <li><div class="st-title">替换了 footer.php</div><p>从父文件 <code>footer.php</code> 在字符串中 <b>复制</b> （请不要移动！） <code>site-info</code> 在该块中 ，用您自己的行替换 Proudly powered by：</p>
+      <div class="callout note"><span class="ct">对于其他父主题</span><p>如果父主题用<code>get_stylesheet_uri()</code>加载自己的样式（子主题启用时它指向子主题），就需要你自己加载父主题样式：<code>wp_enqueue_style( 'ota-uslub', get_template_directory_uri() . '/style.css' );</code>——然后让子主题样式依赖它。属于哪种情况，读一下父主题的<code>functions.php</code>就知道了。</p></div></li>
+    <li><div class="st-title">启用</div><p><b>外观 → 主题</b>：会出现新的“Twenty Twenty-One Child (KI)”卡片——启用。打开网站，在 F12 → Network 中确认 <code>twentytwentyone-child/style.css</code> 已加载。</p></li>
+    <li><div class="st-title">替换 footer.php</div><p>把父主题文件夹中的 <code>footer.php</code> <b>复制</b>（不要移动！）到子主题。在其中把 <code>site-info</code> 区块里的“Proudly powered by”一行换成你自己的内容：</p>
       <pre class="code"><span class="code-cap">twentytwentyone-child/footer.php（节选）</span>&lt;div class="site-info"&gt;
     &lt;p&gt;&amp;copy; <span class="tk">&lt;?php</span> <span class="tb">echo</span> esc_html( wp_date( <span class="ts">'Y'</span> ) ); <span class="tk">?&gt;</span> ADU Kompyuter injiniringi kafedrasi&lt;/p&gt;
 &lt;/div&gt;
 <span class="tc">&lt;!-- wp_footer() ni o‘chirmang! --&gt;</span></pre></li>
-    <li><div class="st-title">可选： 截图. png</div><p>1200×900 的 Child 文件 <code>screenshot.png</code> 在主题窗口中，它会在地图上显示一个图.</p></li>
+    <li><div class="st-title">可选：screenshot.png</div><p>如果在子主题文件夹中放一张 1200×900 的 <code>screenshot.png</code>，“主题”窗口中的卡片上就会显示图片。</p></li>
   </ol>
-  <div class="callout info"><span class="ct">如果是块主题</span><p>您也可以为Twenty Twenty-Four等块主题创建一个 child： <code>style.css</code> （含模板） 和可选 <code>theme.json</code> 它只会输入您想要更改的颜色/字体，并与父设置结合. 在 child 中可以更改模板 <code>templates/single.html</code> 或根据 <code>parts/footer.html</code> 在块主题中，风格通常是 <code>functions.php</code> 你也可以.</p></div>
+  <div class="callout info"><span class="ct">如果父主题是区块主题</span><p>像 Twenty Twenty-Four 这样的区块主题也可以创建子主题：<code>style.css</code>（带 Template）和可选的 <code>theme.json</code>——其中只写想要修改的颜色/字体，它们会与父主题的设置合并。要替换模板，在子主题中创建 <code>templates/single.html</code> 或 <code>parts/footer.html</code>。区块主题中样式往往不需要 <code>functions.php</code> 也能生效。</p></div>
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
   [{"t":"在模板值中使用漂亮的名称","task":"<p>Child <code>style.css</code> ida: <code>Template: Twenty Twenty-One</code></p>","predict":{"q":"主题窗口会发生什么？","o":["Child 运行正常","已关闭主题列表中：没有找到主题","父主题会消失","页面变成白屏"],"a":1},"result":"已关闭的主题 没有找到主题","why":"模板的主题 <b>文件名称</b> (<code>twentytwentyone</code>），而不是主题名称.","more":"在模拟器中试用： 请将错误的值输入到模板."},
-   {"t":"同名函数","task":"<p>Child <code>functions.php</code> da <code>function kafe_sozla() {}</code> yozildi. Ota mavzuda ham xuddi shu nomli funksiya <code>function_exists</code> tekshiruvisiz e’lon qilingan.</p>","predict":{"q":"Nima bo‘ladi?","o":["子函数取代父函数","父母功能可以，子功能可以忽略","致命错误： 不能声明","Hech narsa"],"a":2},"result":"<b>Fatal error: Cannot redeclare kafe_sozla()</b>","why":"Child’ning functions.php avval yuklanadi; ota fayli o‘sha nomni qayta e’lon qilganda PHP xato beradi.","more":"Faqat ota mavzuda <code>if ( ! function_exists( … ) )</code> bilan o‘ralgan (pluggable) funksiyalarni child’da qayta yozish mumkin. Boshqa hollarda o‘z prefiksingiz bilan yangi funksiya va hook ishlating."},
+   {"t":"同名函数","task":"<p>Child <code>functions.php</code> da <code>function kafe_sozla() {}</code> yozildi. Ota mavzuda ham xuddi shu nomli funksiya <code>function_exists</code> tekshiruvisiz e’lon qilingan.</p>","predict":{"q":"Nima bo‘ladi?","o":["子函数取代父函数","父母功能可以，子功能可以忽略","Fatal error: Cannot redeclare","Hech narsa"],"a":2},"result":"<b>Fatal error: Cannot redeclare kafe_sozla()</b>","why":"Child’ning functions.php avval yuklanadi; ota fayli o‘sha nomni qayta e’lon qilganda PHP xato beradi.","more":"Faqat ota mavzuda <code>if ( ! function_exists( … ) )</code> bilan o‘ralgan (pluggable) funksiyalarni child’da qayta yozish mumkin. Boshqa hollarda o‘z prefiksingiz bilan yangi funksiya va hook ishlating."},
    {"t":"Ulanmagan style.css","task":"<p>Twenty Twenty-One child’ida <code>style.css</code> ga <code>body{background:#fff}</code> yozildi, lekin <code>functions.php</code> yo‘q.</p>","predict":{"q":"页面的背景是否会改变？","o":["Ha, darhol","Yo‘q — child style.css sahifaga ulanmagan","仅在管理员窗口中","仅在移动设备上"],"a":1},"result":"Fon o‘zgarmaydi","why":"Twenty Twenty-One ota uslubini ulaydi, child’nikini emas. Child uslubi <code>wp_enqueue_style()</code> bilan ulanishi kerak.","more":"Tekshirish: F12 → Network → «css» filtri — child style.css ro‘yxatda yo‘q."},
    {"t":"Footer’dan wp_footer() o‘chirildi","task":"<p>Child <code>footer.php</code> soddalashtirilib, <code>&lt;?php wp_footer(); ?&gt;</code> qatori o‘chirildi.</p>","predict":{"q":"Nima buziladi?","o":["Hech narsa","删除脚文本","无法加载管理器和插件子脚本","删除数据库"],"a":2},"result":"管理面板 （admin bar） 消失，许多插件无法工作","why":"可连接到脚本的 JS 文件 <code>wp_footer</code> 它们会通过子被释放出来.","more":"Shablonni almashtirganda <code>wp_head()</code>, <code>wp_body_open()</code>, <code>wp_footer()</code> chaqiruvlarini albatta saqlang."}]
   </script></div>
@@ -892,13 +892,13 @@ add_action( <span class="ts">'wp_enqueue_scripts'</span>, <span class="ts">'ki_c
 
 <section class="sec" data-toc="自主任务" data-sub="实践">
   <h2>自主任务</h2>
-  <p class="lead-p">七个任务，顺序简单 → 难度. 在Web任务中，主题样式在CSS标签的顶部提供请勿删除它，使用child规则 <b>在下方</b> 在每一个页面上，按一下"检查"，就能测量结果.</p>
+  <p class="lead-p">共 7 个任务，从易到难。Web 任务中，“父主题样式”位于 CSS 选项卡的上部——不要删除它，子主题规则写在<b>下面</b>（就像子主题的 style.css 在父样式之后加载一样）。每个任务都用“检查”按钮测量结果。</p>
 
-  <div class="w-order" data-title="1. 如何创建子主题" data-desc="请将步骤按正确顺序排列。"><script type="application/json">
+  <div class="w-order" data-title="1. 创建子主题的顺序" data-desc="请将步骤按正确顺序排列。"><script type="application/json">
   ["安装一个主题 （twentytwentyone）","<code>wp-content/themes/twentytwentyone-child</code> 创建一个新文件","<code>style.css</code> ga Theme Name va Template yozish","<code>functions.php</code> da child uslubini wp_enqueue_style bilan ulash","在主题中激活外观 → 框","Kerakli shablonni (footer.php) ota’dan nusxalab o‘zgartirish"]
   </script></div>
 
-  <div class="w-web" data-title="2. 字体风格：颜色和字体" data-height="220">
+  <div class="w-web" data-title="2. 子主题样式：颜色与字体" data-height="220">
   <script type="text/plain" class="html">
 <header class="site-header"><p class="site-title"><a href="#">Fakultet yangiliklari</a></p></header>
 <main><article><h2 class="entry-title">IT-hakaton</h2><p>48 soatlik musobaqa.</p></article></main>
@@ -931,7 +931,7 @@ body{background:#ffffff}
 .entry-title{font-size:22px;font-family:system-ui,sans-serif}
   </script></div>
 
-  <div class="w-web" data-title="3 ， 选择力： 白色标题链接" data-height="200" data-desc="父主题使用 id 强大的选择器. 在 Child 中，将链接变为白色而不是使用 ！important .">
+  <div class="w-web" data-title="3. 选择器权重：白色标题链接" data-height="200" data-desc="父主题使用了带 id 的高权重选择器。请在子主题中把链接改为白色——不使用 !important。">
   <script type="text/plain" class="html">
 <header id="masthead" class="site-header"><p class="site-title"><a href="#">Andijon Kofe</a></p></header>
   </script>
@@ -953,7 +953,7 @@ body{background:#ffffff}
 #masthead .site-title a{color:#fff}
   </script></div>
 
-  <div class="w-web" data-title="4. 替换&quot;脚.php &quot;" data-height="200" data-desc="HTML标签  被复制到 child 的 footer.php 结果中. 写下&quot;© 2026 ADU计算机工程系&quot;，而不是 &quot;Proudly powered...&quot;，然后在第二行添加电话：链接至该部门的电话号码.">
+  <div class="w-web" data-title="4. 替换 footer.php" data-height="200" data-desc="HTML 选项卡是复制到子主题的 footer.php 的输出结果。把“Proudly powered…”换成“© 2026 ADU Kompyuter injiniringi kafedrasi”，并在第二行添加指向系里电话的 tel: 链接。">
   <script type="text/plain" class="html">
 <footer id="colophon" class="site-footer">
   <div class="site-info">
@@ -975,7 +975,7 @@ body{background:#ffffff}
 </footer>
   </script></div>
 
-  <div class="w-py" id="py-1" data-title="5. 哪个文件是要上传的：child还是父？" data-desc="1 行是 子文件中的文件， 2 行是 父文件中的文件， 3 行是 依次序列的候选人 （从明确到一般）. WordPress 将对每个候选人先检查 child，然后检查 parent. 取出 child/fil 或 parent/fil ." data-stdin="style.css index.php\nindex.php single.php\nsingle.php singular.php index.php">
+  <div class="w-py" id="py-1" data-title="5. 加载哪个文件：子主题还是父主题？" data-desc="第 1 行是子主题文件夹中的文件，第 2 行是父主题文件夹中的文件，第 3 行是按层级排列的候选模板（从具体到通用）。对每个候选项，WordPress 先检查子主题，再检查父主题。输出“child/文件”或“parent/文件”。" data-stdin="style.css index.php\nindex.php single.php\nsingle.php singular.php index.php">
   <script type="text/plain" class="kod">
 child = input().split()
 parent = input().split()
@@ -996,7 +996,7 @@ for f in ierarxiya:
         break
   </script></div>
 
-  <div class="w-py" id="py-2" data-title="6. 解析 style.css 的标题" data-desc="1 行  有n行，然后是 （style.css的头） n行. 请忽略字符和空格. 如果没有主题名错误： 主题名不存在;如果没有模板则普通主题： NOM;否则儿童主题： NOM → TEMPLATE" data-stdin="4\n/*\nTheme Name: KI Child\nTemplate: twentytwentyone\n*/">
+  <div class="w-py" id="py-2" data-title="6. 解析 style.css 文件头" data-desc="第 1 行是行数 n，随后是 n 行（style.css 的开头部分）。忽略行首的空格和“*”字符。没有 Theme Name 时输出“Xato: Theme Name yo‘q”；没有 Template 时输出“Oddiy mavzu: NOM”；否则输出“Child theme: NOM → TEMPLATE”。" data-stdin="4\n/*\nTheme Name: KI Child\nTemplate: twentytwentyone\n*/">
   <script type="text/plain" class="kod">
 n = int(input())
 nom = None
@@ -1024,7 +1024,7 @@ else:
     print("Child theme: " + nom + " → " + shablon)
   </script></div>
 
-  <div class="w-web" data-title="7. 在single.php上添加阅读时间" data-height="240" data-desc="想象一下，你在Child的single.php中添加了一个新块.用JS计算文章 （.entry-content） 的单词数量，然后以每分钟200个字的速度将阅读时间向上圆成 .reading-time为&quot;阅读时间：N 分钟&quot;.">
+  <div class="w-web" data-title="7. 在 single.php 中添加“阅读时间”" data-height="240" data-desc="假设子主题的 single.php 中添加了一个新区块。用 JS 统计文章（.entry-content）的单词数，按每分钟 200 词计算阅读时间并向上取整，在 .reading-time 中写入“O‘qish vaqti: N daqiqa”。">
   <script type="text/plain" class="html">
 <article>
   <h2 class="entry-title">Fakultetda IT-hakaton</h2>
@@ -1052,28 +1052,28 @@ const sozlar = matn ? matn.split(/\s+/).length : 0;
 const daqiqa = Math.max(1, Math.ceil(sozlar / 200));
 document.querySelector(".reading-time").textContent = "O'qish vaqti: " + daqiqa + " daqiqa";
   </script></div>
-  <p>在真实的WordPress中 ，使用PHP编写相同的帐户： <code>$soz = str_word_count( wp_strip_all_tags( get_the_content() ) ); $daq = max( 1, ceil( $soz / 200 ) );</code> ，结果是child的 <code>single.php</code> （或根据 <code>template-parts/content/content-single.php</code>） 文件中删除. 注意： <code>str_word_count()</code> 不是拉丁字母，可能会错误地计算 <code>preg_split()</code> 这样更可靠.</p>
+  <p>在真正的 WordPress 中，同样的计算用 PHP 编写：<code>$soz = str_word_count( wp_strip_all_tags( get_the_content() ) ); $daq = max( 1, ceil( $soz / 200 ) );</code>——结果在子主题的 <code>single.php</code>（或 <code>template-parts/content/content-single.php</code>）文件中输出。注意：<code>str_word_count()</code> 对非拉丁字母的统计可能不准确，西里尔文本用 <code>preg_split()</code> 更可靠。</p>
 </section>
 
 <section class="sec" data-toc="常见错误" data-sub="注意">
   <h2>常见错误</h2>
-  <div class="table-wrap"><table><thead><tr><th>标志</th><th>原因</th><th>修正</th></tr></thead><tbody>
-    <tr><td>已关闭主题：没有找到主题</td><td>模板的文件名称错误或没有设置主题</td><td><code>Template: twentytwentyone</code>设置主题;</td></tr>
-    <tr><td>儿童已激活，但没有改变模式</td><td>没有连接 Child style. css 或浏览器缓存</td><td><code>wp_enqueue_style( …, get_stylesheet_uri() )</code>; Ctrl+F5 在</td></tr>
-    <tr><td>没有主页样式的网站是裸体的</td><td>选择主题的样式 <code>get_stylesheet_uri()</code> 连接到  现在它将显示 child</td><td>在 styles.css 中 <code>get_template_directory_uri()</code> 自动连接</td></tr>
-    <tr><td>致命错误： 不能声明</td><td>在 Child 中与父函数相同的名称</td><td>使用自定义前 （<code>ki_</code>）; 只重写可插入的函数</td></tr>
-    <tr><td>没有子CSS处理</td><td>父选择器更强 （id，多类）</td><td>在 DevTools 中查找获胜规则并输入等级/大选项</td></tr>
-    <tr><td>没有管理，滑块无法工作</td><td>在footer.php中更换 <code>wp_footer()</code> 没有</td><td>回复调用</td></tr>
-    <tr><td>查尔德图像的路径是不正确的</td><td><code>get_template_directory_uri()</code> 显示主文件</td><td>用于子资源 <code>get_stylesheet_directory_uri()</code></td></tr>
+  <div class="table-wrap"><table><thead><tr><th>标志</th><th>原因</th><th>改正方法</th></tr></thead><tbody>
+    <tr><td>“损坏的主题：缺少父主题”</td><td>Template 中的文件夹名错误，或父主题未安装</td><td><code>Template: twentytwentyone</code>；安装父主题</td></tr>
+    <tr><td>子主题已启用，但样式没有变化</td><td>子主题的 style.css 未引入，或浏览器缓存</td><td><code>wp_enqueue_style( …, get_stylesheet_uri() )</code>；Ctrl+F5</td></tr>
+    <tr><td>网站“光秃秃”的，没有父主题样式</td><td>父主题用 <code>get_stylesheet_uri()</code> 引入样式——现在它指向子主题</td><td>用 <code>get_template_directory_uri()</code> 自行引入父主题的 style.css</td></tr>
+    <tr><td>Fatal error: Cannot redeclare</td><td>子主题中的函数与父主题函数重名</td><td>使用自己的前缀（<code>ki_</code>）；只重写 pluggable 函数</td></tr>
+    <tr><td>子主题 CSS“不起作用”</td><td>父主题选择器权重更高（id、多个类）</td><td>在 DevTools 中找到生效的规则，写一个权重相同或更高的选择器</td></tr>
+    <tr><td>管理工具栏消失，轮播图失效</td><td>替换后的 footer.php 中缺少 <code>wp_footer()</code></td><td>把该调用加回来</td></tr>
+    <tr><td>子主题中图片路径错误</td><td><code>get_template_directory_uri()</code> 指向父主题文件夹</td><td>子主题资源用 <code>get_stylesheet_directory_uri()</code></td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Boss level" data-sub="项目">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>最终的 Boss level： Fakultet儿童主题版本</h3>
-    <p>仅处理 child：标题背景，而不要触及父主题的样式 <b>#3858E9</b> 网站名称是白色的;菜单链接是大写的;脚本中包含了© 2026 ADU文 （HTML标签）;屏幕侧面小于600px （<code>.widget-area</code>） 隐藏;与 JS <code>.reading-time</code> 阅读时间 （200字/分钟，圆上）. <span class="xp">+ 50 XP 的时间</span></p>
-    <div class="w-web" data-title="主机： 儿童主题" data-height="320">
+    <h3>Boss level：“学院”子主题的最终外观</h3>
+    <p>不改动父主题样式，只在子主题部分操作：页眉背景 <b>#3858E9</b>，站点名称为白色；菜单链接使用大写字母；页脚中写“© 2026 ADU”（在 HTML 选项卡中）；在窄于 600px 的屏幕上隐藏侧边栏（<code>.widget-area</code>）；用 JS 把阅读时间写入 <code>.reading-time</code>（每分钟 200 词，向上取整）。<span class="xp">+50 XP</span></p>
+    <div class="w-web" data-title="Boss：子主题" data-height="320">
     <script type="text/plain" class="html">
 <header id="masthead" class="site-header">
   <p class="site-title"><a href="#">Fakultet</a></p>
@@ -1143,7 +1143,7 @@ document.querySelector(".reading-time").textContent = "O'qish vaqti: " + Math.ce
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5个问题"><script type="application/json">
+  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"什么是子主题的唯一强制文件？","o":["style.css (Template maydoni bilan)","functions.php","index.php","screenshot.png"],"a":0,"e":"所有其他的文件都从主题中获取."},
    {"q":"主题文件 <code>astra</code>Astra. 这是正确的字符吗？","o":["<code>Template: astra</code>","<code>Template: Astra</code>","<code>Theme Name: astra</code>","<code>Parent: astra</code>"],"a":0,"e":"模板文件名称，逐字"},
    {"q":"Child va ota mavzularning functions.php fayllari qaysi tartibda yuklanadi?","o":["首先是孩子，然后是父亲","首先是父亲，然后是孩子","Faqat child","Faqat ota"],"a":0,"e":"因此，child可以预先声明可插入的函数."},
@@ -1155,48 +1155,48 @@ document.querySelector(".reading-time").textContent = "O'qish vaqti: " + Math.ce
 <section class="sec" data-toc="复习题" data-sub="问答">
   <h2>复习题</h2>
   <div class="qa-list">
-    <details class="qa"><summary>什么是儿童主题，为什么我们需要它？</summary><p>这是一个继承主题的主题，它只保留已修改的文件.当主题更新时，它不会丢失定制内容.</p></details>
-    <details class="qa"><summary>孩子主题的style.css标题中哪些字段是必需的？</summary><p><code>Theme Name</code> 和第 <code>Template</code> （主题文件的名称）</p></details>
-    <details class="qa"><summary>你如何将查尔德的方法连接起来，为什么我们会给出依赖关系？</summary><p><code>wp_enqueue_scripts</code> 在hook <code>wp_enqueue_style( 'handle', get_stylesheet_uri(), array( 'ota-handle' ) )</code>. 关联性保证了child方法会在父模式之后加载.</p></details>
-    <details class="qa"><summary>如何替换主题的 footer.php？</summary><p>您可以将文件复制到child文件中，然后修改其中的部分.WordPress首先会找到 child 中的文件.</p></details>
-    <details class="qa"><summary>functions.php 文件的加载顺序是什么，这会影响到什么？</summary><p>首先是child，然后是parent.Child可以替代其父的可插入函数;同名的简单函数会导致错误Cannot redeclare.</p></details>
-    <details class="qa"><summary>get_template_directory_uri() 和get_stylesheet_directory_iri() 之间的区别是什么</summary><p>一个总是父主题文件的地址，另一个则是子主题文件.</p></details>
-    <details class="qa"><summary>如果 Child CSS 规则不起作用，你会检查什么？</summary><p>查看在网络上使用的 style. css ，浏览器缓存和 DevTools 中优选规则 （选择权）.</p></details>
-    <details class="qa"><summary>在重置模板时必须保存哪些调用？</summary><p><code>wp_head()</code>, <code>wp_body_open()</code>, <code>wp_footer()</code>，以及 <code>body_class()</code> 和第 <code>get_header()</code>/<code>get_footer()</code>.</p></details>
+    <details class="qa"><summary>什么是子主题？它有什么用？</summary><p>继承父主题、只保存改动过的文件的主题。父主题更新时，定制内容不会丢失。</p></details>
+    <details class="qa"><summary>子主题 style.css 文件头中哪些字段是必需的？</summary><p><code>Theme Name</code> 和 <code>Template</code>（父主题文件夹名）。</p></details>
+    <details class="qa"><summary>如何引入子主题样式？为什么要声明依赖（dependency）？</summary><p>在 <code>wp_enqueue_scripts</code> 钩子中：<code>wp_enqueue_style( 'handle', get_stylesheet_uri(), array( 'ota-handle' ) )</code>。依赖关系保证子主题样式在父主题样式之后加载。</p></details>
+    <details class="qa"><summary>如何替换父主题的 footer.php？</summary><p>把该文件复制到子主题文件夹并修改需要的部分。WordPress 会先找到子主题中的文件。</p></details>
+    <details class="qa"><summary>functions.php 文件按什么顺序加载？这会产生什么影响？</summary><p>先加载子主题，再加载父主题。子主题可以替换父主题的 pluggable 函数；同名的普通函数会导致“Cannot redeclare”错误。</p></details>
+    <details class="qa"><summary>get_template_directory_uri() 和 get_stylesheet_directory_uri() 有什么区别？</summary><p>前者始终是父主题文件夹的地址，后者是当前启用的（子）主题文件夹的地址。</p></details>
+    <details class="qa"><summary>子主题的 CSS 规则不生效时要检查什么？</summary><p>子主题 style.css 是否已引入（Network）、浏览器缓存，以及 DevTools 中哪条规则生效（选择器权重）。</p></details>
+    <details class="qa"><summary>替换模板时必须保留哪些调用？</summary><p><code>wp_head()</code>、<code>wp_body_open()</code>、<code>wp_footer()</code>，以及 <code>body_class()</code> 和 <code>get_header()</code>/<code>get_footer()</code>。</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="自主学习" data-sub="任务">
   <h2>自主学习</h2>
-  <p>科目课程中的独立教育主题： <b>主题开发：PHP，CSS和JavaScript的集成</b> （6小时）. 创建您选择的主题的子主题，并将PHP （模板文件），CSS （风格） 和JavaScript （一个微型交互功能） 结合在一起.</p>
+  <p>课程大纲中的自主学习题目：<b>“主题（theme）开发：PHP、CSS、JavaScript 集成”</b>（6 学时）。为你方案中的父主题创建子主题，并在其中结合 PHP（模板文件）、CSS（样式）和 JavaScript（一个小型交互功能）。</p>
   <ol class="num-list">
-    <li>查尔德的纸 <code>style.css</code> （完整标题） <code>functions.php</code> （使用child风格和JS文件） <code>wp_enqueue_script()</code> ） 没有 .</li>
-    <li>替换模板文件，并说明该更改.</li>
-    <li>随机选项：根据阅读时间，返回按或移动菜单的选择.</li>
-    <li>通过更新 （或重新安装） 主题来确认您的更改.</li>
+    <li>子主题文件夹、<code>style.css</code>（完整文件头）、<code>functions.php</code>（子主题样式以及用 <code>wp_enqueue_script()</code> 引入的 JS 文件）。</li>
+    <li>替换你方案中的模板文件并说明改动。</li>
+    <li>JS 功能：阅读时间、“返回顶部”按钮或移动端菜单——按方案而定。</li>
+    <li>更新（或重新安装）父主题，证明修改得以保留。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
   ["Twenty Twenty-One → footer.php: kafedra manzili va telefon; JS: «tepaga qaytish» tugmasi.","Twenty Twenty-One → single.php (yoki content-single): muallif bloki; JS: o‘qish vaqti.","Astra → footer: ijtimoiy tarmoq havolalari; CSS: brend rangi; JS: mobil menyu animatsiyasi.","Twenty Twenty-One → header.php: e’lon chizig‘i (top bar); JS: uni yopish tugmasi.","GeneratePress → 404 sahifa: hazil matn va qidiruv; JS: tasodifiy maslahat ko‘rsatish.","Twenty Twenty-One → archive.php: kartalar to‘ri (grid); JS: «ko‘proq yuklash» tugmasi (statik).","Twenty Twenty-Four (blokli) → theme.json da ranglar palitrasi; parts/footer.html almashtirish.","Twenty Twenty-One → page.php: chop etish (print) tugmasi; CSS: @media print uslubi.","Astra → single: ulashish tugmalari (Telegram, Facebook); JS: havolani nusxalash.","Twenty Twenty-One → footer.php: ish vaqti jadvali; JS: hozir ochiq/yopiq holatini ko‘rsatish.","Twenty Twenty-Four (blokli) → templates/single.html: sana va kategoriya bloklari tartibini o‘zgartirish.","Twenty Twenty-One → search.php: natijalar soni; JS: qidiruv so‘zini natijalarda ajratib ko‘rsatish."]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
-    <tr><td>激活子主题，标题正确，风格和JS wp_enqueue连接</td><td>2</td></tr>
-    <tr><td>正确更换模板文件，保存了 wp_head/wp_footer</td><td>1</td></tr>
-    <tr><td>运行JS功能，代码已经解释</td><td>1</td></tr>
-    <tr><td>更新测试和报告与屏幕截图</td><td>1</td></tr>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
+    <tr><td>子主题可启用，文件头正确，样式和 JS 通过 wp_enqueue 引入</td><td>2</td></tr>
+    <tr><td>模板文件替换正确，保留了 wp_head/wp_footer</td><td>1</td></tr>
+    <tr><td>JS 功能正常，代码有注释</td><td>1</td></tr>
+    <tr><td>更新测试及附截图的报告</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="小结" data-sub="总结">
   <h2>小结</h2>
   <div class="takeaways">
-    <div><b>为什么是child？</b>修改在一个单独的文件中，可以轻松更新主题.</div>
-    <div><b>最低值</b>style. css： 主题名称 + 模板</div>
-    <div><b>连接方式</b>在 wp_enqueue_style （（手柄， get_stylesheet_uri()， [父-手柄]） 中.</div>
-    <div><b>替换模板</b>将文件复制到child 先检查child，然后检查父.</div>
-    <div><b>在 functions.php</b>两个字母加载：第一个是child; 同一个名字 Cannot redeclare.</div>
-    <div><b>路径：</b>样式表 活动 （child），模板 父.</div>
-    <div><b>缓冲方式</b>然后加载子CSS;如果父选择器很强，那么输入一个与一样强的选项.</div>
+    <div><b>为什么要用子主题？</b>修改放在单独的文件夹中——父主题可以放心更新。</div>
+    <div><b>最低要求</b>style.css：Theme Name + Template（父主题文件夹名）。</div>
+    <div><b>引入样式</b>wp_enqueue_style( handle, get_stylesheet_uri(), [ota-handle] )。</div>
+    <div><b>替换模板</b>把文件复制到子主题——先检查子主题，再检查父主题。</div>
+    <div><b>functions.php</b>两者都会加载：先子主题；重名会报 Cannot redeclare。</div>
+    <div><b>路径</b>stylesheet——当前启用的（子主题），template——父主题。</div>
+    <div><b>层叠</b>子主题 CSS 后加载；若父主题选择器权重高，就写权重相当的选择器。</div>
   </div>
 </section>
 <section class="final" id="natija">

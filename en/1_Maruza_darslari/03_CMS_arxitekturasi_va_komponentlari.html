@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lecture 3. CMS architecture and components — CMS Systems</title>
+<title>Lecture 3. CMS architecture and components — Content Management Systems</title>
 <meta name="description" content="You type kafedra.uz/yangiliklar/ into the browser, and in a fraction of a second the page is ready. In that short time dozens of files run inside the CMS, plugins “wake up”, queries go to the database and the theme assembles the HTML.">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
 <link rel="canonical" href="https://eduhakimov.github.io/cms-tizimlari/en/1_Maruza_darslari/03_CMS_arxitekturasi_va_komponentlari.html">
@@ -612,7 +612,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/cms-tizimlari/1_Maruza_darslari/03_CMS_arxitekturasi_va_komponentlari.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/cms-tizimlari/en/1_Maruza_darslari/03_CMS_arxitekturasi_va_komponentlari.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/cms-tizimlari/ru/1_Maruza_darslari/03_CMS_arxitekturasi_va_komponentlari.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/cms-tizimlari/zh/1_Maruza_darslari/03_CMS_arxitekturasi_va_komponentlari.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/cms-tizimlari/1_Maruza_darslari/03_CMS_arxitekturasi_va_komponentlari.html">
 </head>
 <body data-prog="cms">
-<script type="application/json" id="lesson-meta">{"id": "M03", "kind": "maruza", "num": 3, "prog": "cms", "title": "CMS architecture and components", "lead": "You type <code>kafedra.uz/yangiliklar/</code> into the browser, and in a fraction of a second the page is ready. In that short time dozens of files run inside the CMS, plugins “wake up”, queries go to the database and the theme assembles the HTML. In this lesson, using WordPress as an example, we uncover the internal structure of a CMS — front-end and back-end, core, plugins, themes, hooks, file structure, database tables and the content life cycle — through simulators and live SQL queries.", "duration": "2 academic hours (80 minutes)", "goals": ["distinguish the two meanings of the terms front-end and back-end in the CMS context (public site / admin panel and client / server)", "you can name in order the main stages of loading a WordPress page (index.php → wp-config.php → plugins → theme → template)", "explain the roles of core, plugin, theme and hook (action, filter) and determine the priority order of filters", "show which folders in the WordPress file structure may be touched and which may not", "read the main tables of the WordPress database and the relationships between them with SQL queries", "demonstrate the content life cycle (draft → pending → publish/future → trash) and the effect of roles on it in a simulator"], "plan": ["Front-end and back-end", "Main components of a CMS (kernel, modules, templates, plugins)", "File structure and database architecture", "Content life cycle (create, edit, review, publish)"], "file": "03_CMS_arxitekturasi_va_komponentlari.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M03", "kind": "maruza", "num": 3, "prog": "cms", "title": "CMS architecture and components", "lead": "You type <code>kafedra.uz/yangiliklar/</code> into the browser, and in a fraction of a second the page is ready. In that short time dozens of files run inside the CMS, plugins “wake up”, queries go to the database and the theme assembles the HTML. In this lesson, using WordPress as an example, we uncover the internal structure of a CMS — front-end and back-end, core, plugins, themes, hooks, file structure, database tables and the content life cycle — through simulators and live SQL queries.", "duration": "2 academic hours (80 minutes)", "goals": ["distinguish the two meanings of the terms front-end and back-end in the CMS context (public site / admin panel and client / server)", "name in order the main stages of loading a WordPress page (index.php → wp-config.php → plugins → theme → template)", "explain the roles of the core, plugins, themes and hooks (action, filter) and determine the priority order of filters", "show which folders in the WordPress file structure may be edited and which may not", "read the main tables of the WordPress database and the relationships between them with SQL queries", "demonstrate in a simulator the content life cycle (draft → pending → publish/future → trash) and how roles affect it"], "plan": ["Front-end and back-end", "The main components of a CMS (kernel, modules, templates, plugins)", "File structure and database architecture", "The content life cycle (creating, editing, reviewing, publishing)"], "file": "03_CMS_arxitekturasi_va_komponentlari.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▦</span><span>CMS Systems</span></a>
@@ -643,8 +643,8 @@ code{color:var(--accent)}
   </div>
   <div class="num">03</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>distinguish the two meanings of the terms front-end and back-end in the CMS context (public site / admin panel and client / server)</li><li>you can name in order the main stages of loading a WordPress page (index.php → wp-config.php → plugins → theme → template)</li><li>explain the roles of core, plugin, theme and hook (action, filter) and determine the priority order of filters</li><li>show which folders in the WordPress file structure may be touched and which may not</li><li>read the main tables of the WordPress database and the relationships between them with SQL queries</li><li>demonstrate the content life cycle (draft → pending → publish/future → trash) and the effect of roles on it in a simulator</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Front-end and back-end</li><li>Main components of a CMS (kernel, modules, templates, plugins)</li><li>File structure and database architecture</li><li>Content life cycle (create, edit, review, publish)</li></ol></div></div><div class="pyto"><p>This lesson is a “lift the hood” lesson. Do not be afraid: all queries and simulators run inside your browser, and nothing happens to a real database. In the SQL tasks, first look at the structure with the “Tables” button.</p></div></section>
-<div class="hook"><b class="q">What happens in 0.3 seconds?</b><p>You clicked the link. The server ran a PHP file, which read the database connection password from the settings file, loaded 15 plugins, asked the theme “which page is needed?”, took the article, author, category and images from the database, put them into a template and sent you the ready HTML. All of this in the blink of an eye. Today we will slow this process down and watch it step by step.</p></div>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>distinguish the two meanings of the terms front-end and back-end in the CMS context (public site / admin panel and client / server)</li><li>name in order the main stages of loading a WordPress page (index.php → wp-config.php → plugins → theme → template)</li><li>explain the roles of the core, plugins, themes and hooks (action, filter) and determine the priority order of filters</li><li>show which folders in the WordPress file structure may be edited and which may not</li><li>read the main tables of the WordPress database and the relationships between them with SQL queries</li><li>demonstrate in a simulator the content life cycle (draft → pending → publish/future → trash) and how roles affect it</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Front-end and back-end</li><li>The main components of a CMS (kernel, modules, templates, plugins)</li><li>File structure and database architecture</li><li>The content life cycle (creating, editing, reviewing, publishing)</li></ol></div></div><div class="pyto"><p>This is a “lift the bonnet” lesson. Don’t be afraid: all queries and simulators run inside your browser, and nothing happens to any real database. In the SQL tasks, first look at the structure with the “Tables” button.</p></div></section>
+<div class="hook"><b class="q">What happens in 0.3 seconds?</b><p>You clicked a link. The server ran a PHP file, which read the database password from the settings file, loaded 15 plugins, asked the theme “which page is needed?”, fetched the article, author, category and images from the database, placed them into templates and sent you the finished HTML. All of that in the blink of an eye. Today we will slow this process down and follow it step by step.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
@@ -666,19 +666,19 @@ code{color:var(--accent)}
 
 <section class="sec" data-toc="Front-end and back-end" data-sub="Topic 3.1">
   <h2>Front-end and back-end</h2>
-  <p class="lead-p">Imagine a restaurant: the dining room is where guests sit, a beautifully decorated place (front-end); the kitchen is where food is prepared and guests do not enter (back-end). A CMS has the same two “rooms”. There is just one subtle point: these terms are used in two different meanings.</p>
+  <p class="lead-p">Imagine a restaurant: the dining hall is a beautifully decorated place where guests sit (front-end); the kitchen is where the food is prepared and guests do not enter (back-end). A CMS has the same two “rooms”. There is just one subtlety: these terms are used in two different senses.</p>
 
   <div class="table-wrap"><div class="cap">Table 3.1. The two meanings of “front-end” and “back-end”</div>
   <table><thead><tr><th>Meaning</th><th>Front-end</th><th>Back-end</th></tr></thead><tbody>
-    <tr><td><b>For the CMS user</b> (who sees it?)</td><td>The public site: <code>kafedra.uz</code>, <code>kafedra.uz/yangiliklar/</code></td><td>The admin panel: <code>kafedra.uz/wp-admin/</code> — only with a login</td></tr>
+    <tr><td><b>For the CMS user</b> (who sees it?)</td><td>The public site: <code>kafedra.uz</code>, <code>kafedra.uz/yangiliklar/</code></td><td>Admin panel: <code>kafedra.uz/wp-admin/</code> — only with a login</td></tr>
     <tr><td><b>For the developer</b> (where does the code run?)</td><td>In the browser: HTML, CSS, JavaScript</td><td>On the server: PHP, MySQL, the file system</td></tr>
-    <tr><td>Files in WordPress</td><td>Theme CSS/JS files, how blocks look</td><td><code>wp-includes/</code>, <code>wp-admin/</code>, the PHP code of plugins</td></tr>
-    <tr><td>Who works on it</td><td>Frontend developer, designer</td><td>Backend developer, administrator</td></tr>
+    <tr><td>Files in WordPress</td><td>Theme CSS/JS files, the appearance of blocks</td><td><code>wp-includes/</code>, <code>wp-admin/</code>, the PHP code of plugins</td></tr>
+    <tr><td>Who works with it</td><td>Frontend developer, designer</td><td>Backend developer, administrator</td></tr>
   </tbody></table></div>
-  <div class="callout note"><span class="ct">Note</span><p>The admin panel is also opened in a browser, which means it has its own “technical front-end” (HTML/CSS/JS). The Gutenberg block editor is in fact a large JavaScript application written in React. So understand from the context which meaning is being used.</p></div>
+  <div class="callout note"><span class="ct">Note</span><p>The admin panel also opens in a browser, so it has its own “technical front-end” (HTML/CSS/JS) too. The Gutenberg block editor is in fact a large JavaScript application written in React. So work out from the context which meaning is intended.</p></div>
 
   <h3>Simulator: the journey of a request</h3>
-  <p>The simulator below shows the main steps that run when one page is requested in WordPress. At each step it highlights which <b>layer</b> is working (browser, web server, core, plugins, theme, database). Go through both modes to the end: “Public page” and “Admin panel”.</p>
+  <p>The simulator below shows the main steps performed when a single page is requested in WordPress. At each step the <b>layer</b> that is working is highlighted (browser, web server, core, plugins, theme, database). Go through both modes to the end: “Public page” and “Admin panel”.</p>
 
   <div class="card" id="m03-rq">
     <style>
@@ -754,13 +754,13 @@ code{color:var(--accent)}
 </section>
 
 <section class="sec" data-toc="Main components" data-sub="Topic 3.2">
-  <h2>Main components of a CMS (kernel, modules, templates, plugins)</h2>
+  <h2>The main components of a CMS (kernel, modules, templates, plugins)</h2>
   <p class="lead-p">A CMS can be compared to a smartphone: the operating system (core) is always there, you install and remove apps (plugins), you change the theme and wallpaper (template), and all the data is kept in memory (database). Apps talk to the system through special “doors” (API, hooks).</p>
 
   <figure class="fig">
     <svg viewBox="0 0 700 250" role="img" aria-label="Layers of CMS components">
       <g font-family="Inter, sans-serif" font-size="13">
-        <rect x="20" y="15" width="660" height="44" rx="12" fill="#FFF7ED" stroke="#EA580C" stroke-width="2"/><text x="350" y="42" text-anchor="middle" fill="#9A3412" font-weight="700">Theme / templates — the look (front-end)</text>
+        <rect x="20" y="15" width="660" height="44" rx="12" fill="#FFF7ED" stroke="#EA580C" stroke-width="2"/><text x="350" y="42" text-anchor="middle" fill="#9A3412" font-weight="700">Theme / templates — appearance (front-end)</text>
         <rect x="20" y="70" width="320" height="44" rx="12" fill="#EEF2FF" stroke="#3858E9" stroke-width="2"/><text x="180" y="97" text-anchor="middle" fill="#1E3A8A" font-weight="700">Plugins / modules</text>
         <rect x="360" y="70" width="320" height="44" rx="12" fill="#EEF2FF" stroke="#3858E9" stroke-width="2"/><text x="520" y="97" text-anchor="middle" fill="#1E3A8A" font-weight="700">Admin panel (CMA)</text>
         <rect x="20" y="125" width="660" height="34" rx="10" fill="#F5F3FF" stroke="#7C3AED" stroke-dasharray="5 3"/><text x="350" y="147" text-anchor="middle" fill="#5B21B6" font-weight="700" font-family="JetBrains Mono, monospace">API: hooks (action, filter), REST API, functions</text>
@@ -768,20 +768,20 @@ code{color:var(--accent)}
         <rect x="20" y="214" width="660" height="30" rx="10" fill="#ECFDF5" stroke="#059669" stroke-width="2"/><text x="350" y="234" text-anchor="middle" fill="#065F46" font-weight="700">Database (MySQL / MariaDB) + file system (uploads)</text>
       </g>
     </svg>
-    <figcaption><b>Figure 3.1.</b> CMS components: the core is the foundation, and plugins and themes connect to it through the API</figcaption>
+    <figcaption><b>Figure 3.1.</b> CMS components: the core is the foundation; plugins and themes connect to it through the API</figcaption>
   </figure>
 
   <div class="table-wrap"><div class="cap">Table 3.2. Components and their roles</div>
   <table><thead><tr><th>Component</th><th>Role</th><th>In WordPress</th><th>In Joomla / Drupal</th></tr></thead><tbody>
-    <tr><td>Core (kernel)</td><td>Basic mechanisms: request handling, users, content, security, working with the database</td><td><code>wp-includes/</code>, <code>wp-admin/</code></td><td>Joomla: <code>libraries/</code>; Drupal: <code>core/</code></td></tr>
-    <tr><td>Module / plugin</td><td>A new feature: form, SEO, cache, shop</td><td>Plugin: <code>wp-content/plugins/</code></td><td>Joomla: component, module, plugin; Drupal: module</td></tr>
-    <tr><td>Template / theme</td><td>Look: layout, colors, fonts, page templates</td><td>Theme: <code>wp-content/themes/</code></td><td>Joomla: template; Drupal: theme (Twig)</td></tr>
-    <tr><td>API</td><td>The rules through which components “talk” to the core</td><td>Hooks, functions, REST API</td><td>Joomla: events, Web Services API; Drupal: hooks, events, JSON:API</td></tr>
-    <tr><td>Database</td><td>Content, users, settings</td><td>12 main tables (prefix <code>wp_</code>)</td><td>Its own tables (prefix <code>#__</code> in Joomla)</td></tr>
+    <tr><td>Core (kernel, core)</td><td>The basic mechanisms: handling requests, users, content, security, working with the database</td><td><code>wp-includes/</code>, <code>wp-admin/</code></td><td>Joomla: <code>libraries/</code>; Drupal: <code>core/</code></td></tr>
+    <tr><td>Module / plugin</td><td>New functionality: forms, SEO, caching, a shop</td><td>Plugin: <code>wp-content/plugins/</code></td><td>Joomla: component, module, plugin; Drupal: module</td></tr>
+    <tr><td>Template / theme</td><td>Appearance: layout, colours, fonts, page templates</td><td>Theme: <code>wp-content/themes/</code></td><td>Joomla: template; Drupal: theme (Twig)</td></tr>
+    <tr><td>API</td><td>The rules by which components “talk” to the core</td><td>Hooks, functions, REST API</td><td>Joomla: events, Web Services API; Drupal: hooks, events, JSON:API</td></tr>
+    <tr><td>Database</td><td>Content, users, settings</td><td>12 main tables (<code>wp_</code> prefix)</td><td>Its own tables (<code>#__</code> prefix in Joomla)</td></tr>
   </tbody></table></div>
 
   <h3>Builder: core + plugins + theme</h3>
-  <p>Below is a small “site builder”. The core cannot be switched off (it is the foundation). Turn plugins on and off, switch the theme and watch how the site changes. <b>Mission:</b> the client’s requirement — the “Bright” theme, a contact form and SEO, the page must open in under 1 second, and no slider is needed.</p>
+  <p>Below is a small “website builder”. The core cannot be switched off (it is the foundation). Turn plugins on and off, change the theme and watch how the site changes. <b>Mission:</b> the client requires the “Bright” theme, a contact form and SEO, the page must open in under 1 second, and no slider is needed.</p>
 
   <div class="card" id="m03-kit">
     <style>
@@ -811,7 +811,7 @@ code{color:var(--accent)}
         <label class="lock"><input type="checkbox" checked disabled><span>WordPress core<small>the foundation — cannot be switched off</small></span></label>
         <label><input type="checkbox" data-p="form"><span>Contact Form 7<small>contact form</small></span></label>
         <label><input type="checkbox" data-p="seo"><span>Yoast SEO<small>meta tags, sitemap</small></span></label>
-        <label><input type="checkbox" data-p="slider" checked><span>Smart Slider<small>slider on the home page</small></span></label>
+        <label><input type="checkbox" data-p="slider" checked><span>Smart Slider<small>a slider on the home page</small></span></label>
         <label><input type="checkbox" data-p="cache"><span>W3 Total Cache<small>page cache</small></span></label>
         <b style="font-size:.85rem;display:block;margin-top:8px">Theme</b>
         <div class="row"><button class="btn sm primary" type="button" data-t="th1">Classic</button><button class="btn sm" type="button" data-t="th2">Bright</button></div>
@@ -860,9 +860,9 @@ code{color:var(--accent)}
   </script>
 
   <h3>Hooks — the “sockets” for plugins</h3>
-  <p>A plugin does not change core files. Instead, the core code has <b>hooks</b> left in advance: “whoever wants to add something here, let them add it”. There are two kinds:</p>
+  <p>A plugin does not change core files. Instead, the core code has <b>hooks</b> left in it in advance: “whoever wants to add something here, go ahead”. There are two types:</p>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0">Action — “do a job when an event happens”</h4>
+    <div class="card"><h4 style="margin-top:0">Action — “do something when an event happens”</h4>
 <pre class="code"><span class="code-cap">PHP · plugin file</span><span class="tc">// Sahifa &lt;head&gt; qismiga meta teg qo‘shish</span>
 <span class="tb">add_action</span>( <span class="ts">'wp_head'</span>, <span class="ts">'kafedra_meta'</span> );
 <span class="tk">function</span> kafedra_meta() {
@@ -875,7 +875,7 @@ code{color:var(--accent)}
     <span class="tk">return</span> $matn . <span class="ts">'&lt;p&gt;— Kafedra matbuot xizmati&lt;/p&gt;'</span>;
 }</pre></div>
   </div>
-  <p>The third argument of <code>add_filter</code> is the <b>priority</b>. The default value is 10; a <b>smaller number runs first</b>. If the priorities are equal, whichever was added earlier goes first. In the simulator below three plugins are attached to the <code>the_content</code> filter. Change the priorities so that the result comes out <b>exactly like the sample</b>.</p>
+  <p>The third argument of <code>add_filter</code> is the <b>priority</b>. The default value is 10; a <b>smaller number runs first</b>. If priorities are equal, the one added earlier runs first. In the simulator below, three plugins are attached to the <code>the_content</code> filter. Change the priorities so that the result comes out <b>exactly like the sample</b>.</p>
 
   <div class="card" id="m03-hk">
     <style>
@@ -891,7 +891,7 @@ code{color:var(--accent)}
     <div class="m03-fs"></div>
     <div class="m03-chain"></div>
     <div class="m03-out"></div>
-    <div class="m03-tg"><b>Sample (the required result):</b> [Reklama] → main text (without capital letters) → “Share: Telegram” → “— Department press office”</div>
+    <div class="m03-tg"><b>Sample (required result):</b> [Advertisement] → main text (not in capitals) → “Share: Telegram” → “— Department press service”</div>
     <div class="m03-msg"></div>
   </div>
   <script>
@@ -918,31 +918,31 @@ code{color:var(--accent)}
   })();
   </script>
 
-  <div class="callout info"><span class="ct">Did you know?</span><p>The WordPress core itself uses hooks widely. For example, the <code>wpautop</code> function, which turns blank lines in post text into <code>&lt;p&gt;</code> tags, is also hung on the <code>the_content</code> filter. So when writing a plugin, choose the priority carefully: whether your filter receives the text before or after <code>wpautop</code> affects the result.</p></div>
+  <div class="callout info"><span class="ct">Did you know?</span><p>The WordPress core itself also makes wide use of hooks. For example, the <code>wpautop</code> function, which turns blank lines in post text into <code>&lt;p&gt;</code> tags, is also hooked to the <code>the_content</code> filter. So when writing a plugin you need to choose the priority thoughtfully: whether your filter receives the text before or after <code>wpautop</code> affects the result.</p></div>
 
   <div class="table-wrap"><div class="cap">Table 3.3. The main actions that run on every page load (in order)</div>
-  <table><thead><tr><th>#</th><th>Action</th><th>When</th><th>What is usually done</th></tr></thead><tbody>
-    <tr><td>1</td><td><code>plugins_loaded</code></td><td>After all active plugins are loaded</td><td>Plugins check each other, load translations</td></tr>
+  <table><thead><tr><th>#</th><th>Action</th><th>When to use</th><th>What is usually done</th></tr></thead><tbody>
+    <tr><td>1</td><td><code>plugins_loaded</code></td><td>After all active plugins are loaded</td><td>Plugins check for each other and load translations</td></tr>
     <tr><td>2</td><td><code>after_setup_theme</code></td><td>After the theme’s functions.php is loaded</td><td>Menu locations, image sizes, theme features</td></tr>
     <tr><td>3</td><td><code>init</code></td><td>After the core has fully started</td><td>Registering custom content types and taxonomies</td></tr>
     <tr><td>4</td><td><code>wp_loaded</code></td><td>After everything is loaded</td><td>Processing forms</td></tr>
     <tr><td>5</td><td><code>template_redirect</code></td><td>Before the template is chosen</td><td>Redirects, access restrictions</td></tr>
-    <tr><td>6</td><td><code>wp_head</code></td><td>Inside &lt;head&gt;</td><td>Meta tags, attaching CSS and JS</td></tr>
+    <tr><td>6</td><td><code>wp_head</code></td><td>Inside &lt;head&gt;</td><td>Meta tags, linking CSS and JS</td></tr>
     <tr><td>7</td><td><code>wp_footer</code></td><td>Before &lt;/body&gt;</td><td>Analytics scripts, chat widgets</td></tr>
     <tr><td>8</td><td><code>shutdown</code></td><td>Before PHP finishes its work</td><td>Logs, statistics</td></tr>
   </tbody></table></div>
 
-  <div class="w-order" data-title="Put the actions in the order they run"><script type="application/json">
+  <div class="w-order" data-title="Place the actions in the order of execution"><script type="application/json">
   ["<code>plugins_loaded</code>","<code>after_setup_theme</code>","<code>init</code>","<code>template_redirect</code>","<code>wp_head</code>","<code>wp_footer</code>"]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Files and the database" data-sub="Topic 3.3">
   <h2>File structure and database architecture</h2>
-  <p class="lead-p">WordPress lives in two places: the <b>files</b> (code, themes, plugins, uploaded images) are on the server’s disk, and the <b>content and settings</b> are in the database. For a backup, and for moving a site, you need both — never forget this.</p>
+  <p class="lead-p">WordPress lives in two places: <b>files</b> (code, themes, plugins, uploaded images) on the server’s disk, and <b>content and settings</b> in the database. Both are needed when making a backup or moving a site — never forget this.</p>
 
   <h3>File structure: an interactive map</h3>
-  <p>Click the folders and files — each shows what it is for and <b>whether you may touch it</b>. Then answer the quest questions below by clicking in the tree.</p>
+  <p>Click folders and files — you will see what each is for and <b>whether it may be edited</b>. Then answer the quest questions below by clicking in the tree.</p>
 
   <div class="card" id="m03-ft">
     <style>
@@ -959,7 +959,7 @@ code{color:var(--accent)}
       #m03-ft .m03-q{margin-top:10px;padding:10px 12px;border-radius:12px;border:1px dashed var(--accent)}
     </style>
     <h4 style="margin-top:0">:ik-papka: WordPress folder map</h4>
-    <div class="m03-g"><div class="m03-tree"></div><div><div class="m03-info">Choose an item from the tree on the left.</div><div class="m03-q"></div></div></div>
+    <div class="m03-g"><div class="m03-tree"></div><div><div class="m03-info">Choose an item in the tree on the left.</div><div class="m03-q"></div></div></div>
   </div>
   <script>
   (function(){
@@ -998,25 +998,25 @@ code{color:var(--accent)}
   </script>
 
   <h3>Database: 12 main tables</h3>
-  <p>When an ordinary (single-site) WordPress is installed, <b>12 tables</b> are created in the database. Their names begin with the <code>wp_</code> prefix (the prefix can be changed during installation). It is easy to learn the tables by splitting them into “families”:</p>
+  <p>When an ordinary (single-site) WordPress is installed, <b>12 tables</b> are created in the database. Their names begin with the <code>wp_</code> prefix (the prefix can be changed during installation). It is easy to learn the tables by dividing them into “families”:</p>
   <div class="table-wrap"><div class="cap">Table 3.4. The main tables of the WordPress database</div>
   <table><thead><tr><th>Family</th><th>Table</th><th>What is stored</th></tr></thead><tbody>
-    <tr><td rowspan="2">Content</td><td><code>wp_posts</code></td><td>Posts, pages, media (attachments), revisions, menu items, custom types — distinguished by the <code>post_type</code> column</td></tr>
-    <tr><td><code>wp_postmeta</code></td><td>Extra “key — value” data for posts: featured image (<code>_thumbnail_id</code>), image alt text, custom fields</td></tr>
+    <tr><td rowspan="2">Content</td><td><code>wp_posts</code></td><td>Posts, pages, media (attachment), revisions, menu items, custom types — told apart by the <code>post_type</code> column</td></tr>
+    <tr><td><code>wp_postmeta</code></td><td>Extra “key — value” data for posts: the featured image (<code>_thumbnail_id</code>), image alt text, custom fields</td></tr>
     <tr><td rowspan="2">Users</td><td><code>wp_users</code></td><td>Login, hashed password, email, display name</td></tr>
-    <tr><td><code>wp_usermeta</code></td><td>First and last name, role (<code>wp_capabilities</code>), admin color scheme and others</td></tr>
-    <tr><td rowspan="4">Taxonomy</td><td><code>wp_terms</code></td><td>Terms: “News”, “hackathon”</td></tr>
+    <tr><td><code>wp_usermeta</code></td><td>First and last name, role (<code>wp_capabilities</code>), admin colour scheme and more</td></tr>
+    <tr><td rowspan="4">Taxonomy</td><td><code>wp_terms</code></td><td>Terms: “Yangiliklar” (news), “xakaton” (hackathon)</td></tr>
     <tr><td><code>wp_term_taxonomy</code></td><td>Which taxonomy a term belongs to: <code>category</code>, <code>post_tag</code>, parent term, number of posts</td></tr>
     <tr><td><code>wp_term_relationships</code></td><td>Which post is linked to which term (many-to-many)</td></tr>
-    <tr><td><code>wp_termmeta</code></td><td>Extra data for terms</td></tr>
+    <tr><td><code>wp_termmeta</code></td><td>Additional data about terms</td></tr>
     <tr><td rowspan="2">Comments</td><td><code>wp_comments</code></td><td>Comments, their authors and status</td></tr>
-    <tr><td><code>wp_commentmeta</code></td><td>Extra data for comments</td></tr>
-    <tr><td>Settings</td><td><code>wp_options</code></td><td>Site title, URL, active plugins, theme, plugin settings</td></tr>
-    <tr><td>Deprecated</td><td><code>wp_links</code></td><td>The old “Links” (blogroll) feature; hardly used now</td></tr>
+    <tr><td><code>wp_commentmeta</code></td><td>Additional data about comments</td></tr>
+    <tr><td>Settings</td><td><code>wp_options</code></td><td>Site name, URL, active plugins, theme, plugin settings</td></tr>
+    <tr><td>Obsolete</td><td><code>wp_links</code></td><td>The old “Links” (blogroll) feature; hardly used now</td></tr>
   </tbody></table></div>
 
   <figure class="fig">
-    <svg viewBox="0 0 720 240" role="img" aria-label="Relationships of WordPress tables">
+    <svg viewBox="0 0 720 240" role="img" aria-label="Relationships between WordPress tables">
       <g font-family="JetBrains Mono, monospace" font-size="12">
         <rect x="270" y="20" width="170" height="64" rx="10" fill="#EEF2FF" stroke="#3858E9" stroke-width="2"/><text x="355" y="42" text-anchor="middle" font-weight="700" fill="#1E3A8A">wp_posts</text><text x="355" y="60" text-anchor="middle" fill="#334155">ID, post_author,</text><text x="355" y="75" text-anchor="middle" fill="#334155">post_type, post_status</text>
         <rect x="20" y="20" width="170" height="50" rx="10" fill="#FFF7ED" stroke="#EA580C" stroke-width="2"/><text x="105" y="42" text-anchor="middle" font-weight="700" fill="#9A3412">wp_users</text><text x="105" y="60" text-anchor="middle" fill="#334155">ID, display_name</text>
@@ -1036,9 +1036,9 @@ code{color:var(--accent)}
   </figure>
 
   <h3>Live database: looking inside WordPress with SQL</h3>
-  <p>The widgets below contain a simplified WordPress database of the department site (the number of columns is reduced, the names are real). In each one, look at the structure with the “Tables” button, write the query and press <b>Check</b>.</p>
+  <p>The widgets below contain a simplified WordPress database of a department website (fewer columns, original names). In each one, view the structure with the “Tables” button, write a query and press <b>Check</b>.</p>
 
-  <div class="w-sql" data-title="1. Published news" data-desc="Output the title (post_title) and date (post_date) of only the <b>published</b> (post_status = 'publish') entries of type <b>post</b>, newest first. Pages, media and revisions must not be included!">
+  <div class="w-sql" data-title="1. Published news" data-desc="Display the title (post_title) and date (post_date) of records that are <b>published</b> (post_status = 'publish') and of type <b>post</b>, newest first. No pages, media or revisions!">
   <script type="text/plain" class="baza">
 CREATE TABLE wp_users (ID INTEGER PRIMARY KEY, user_login TEXT, user_email TEXT, display_name TEXT);
 INSERT INTO wp_users VALUES (1,'admin','admin@kafedra.test','Sayt administratori'),(2,'dilnoza','dilnoza@kafedra.test','Dilnoza Rahimova'),(3,'aziz','aziz@kafedra.test','Aziz Tursunov');
@@ -1077,7 +1077,7 @@ WHERE post_type = 'post' AND post_status = 'publish'
 ORDER BY post_date DESC;
   </script></div>
 
-  <div class="w-sql" data-title="2. Site settings from wp_options" data-desc="Output the values of the site name (<code>blogname</code>), tagline (<code>blogdescription</code>) and address (<code>siteurl</code>): columns — option_name, option_value.">
+  <div class="w-sql" data-title="2. Site settings from wp_options" data-desc="Display the values of the site name (<code>blogname</code>), tagline (<code>blogdescription</code>) and address (<code>siteurl</code>): columns option_name, option_value.">
   <script type="text/plain" class="baza">
 CREATE TABLE wp_options (option_id INTEGER PRIMARY KEY, option_name TEXT, option_value TEXT, autoload TEXT);
 INSERT INTO wp_options VALUES (1,'siteurl','http://localhost/kafedra','yes'),(2,'home','http://localhost/kafedra','yes'),(3,'blogname','Kompyuter injiniringi kafedrasi','yes'),(4,'blogdescription','Kelajak muhandislari','yes'),(5,'admin_email','admin@kafedra.test','yes'),(6,'posts_per_page','10','yes'),(7,'permalink_structure','/%postname%/','yes'),(8,'template','twentytwentyfive','yes'),(9,'active_plugins','a:1:{i:0;s:36:"contact-form-7/wp-contact-form-7.php";}','yes'),(10,'timezone_string','Asia/Tashkent','yes'),(11,'_transient_doing_cron','1767225600','no');
@@ -1093,7 +1093,7 @@ FROM wp_options
 WHERE option_name IN ('blogname', 'blogdescription', 'siteurl');
   </script></div>
 
-  <div class="w-sql" data-title="3. A post and its author (JOIN)" data-desc="For all entries of type <b>post</b> output the title (post_title), status (post_status) and the author's display name (display_name). Order by ID. Hint: <code>wp_posts.post_author = wp_users.ID</code>.">
+  <div class="w-sql" data-title="3. A post and its author (JOIN)" data-desc="For all records of type <b>post</b>, display the title (post_title), status (post_status) and the author’s display name (display_name). Sort by ID. Hint: <code>wp_posts.post_author = wp_users.ID</code>.">
   <script type="text/plain" class="baza">
 CREATE TABLE wp_users (ID INTEGER PRIMARY KEY, user_login TEXT, user_email TEXT, display_name TEXT);
 INSERT INTO wp_users VALUES (1,'admin','admin@kafedra.test','Sayt administratori'),(2,'dilnoza','dilnoza@kafedra.test','Dilnoza Rahimova'),(3,'aziz','aziz@kafedra.test','Aziz Tursunov');
@@ -1121,7 +1121,7 @@ WHERE p.post_type = 'post'
 ORDER BY p.ID;
   </script></div>
 
-  <div class="w-sql" data-title="4. Posts in the “Yangiliklar” category" data-desc="Output the titles of posts whose category (taxonomy = 'category') slug is <code>yangiliklar</code>, ordered by ID. This is the most popular “three-table” JOIN in WordPress: wp_posts → wp_term_relationships → wp_term_taxonomy → wp_terms.">
+  <div class="w-sql" data-title="4. Posts in the “News” category" data-desc="Display the titles of posts whose category (taxonomy = 'category') slug is <code>yangiliklar</code>, sorted by ID. This is the most famous “three-table” JOIN in WordPress: wp_posts → wp_term_relationships → wp_term_taxonomy → wp_terms.">
   <script type="text/plain" class="baza">
 CREATE TABLE wp_posts (ID INTEGER PRIMARY KEY, post_author INTEGER, post_date TEXT, post_title TEXT, post_name TEXT, post_status TEXT, post_type TEXT, post_parent INTEGER);
 INSERT INTO wp_posts VALUES
@@ -1154,12 +1154,12 @@ WHERE tt.taxonomy = 'category' AND t.slug = 'yangiliklar'
 ORDER BY p.ID;
   </script></div>
 
-  <div class="callout warn"><span class="ct">Important rule</span><p>These queries are for <b>understanding</b> the database. In a real project, instead of writing SQL directly to the WordPress database, the core functions are used: <code>get_posts()</code>, <code>WP_Query</code>, <code>get_option()</code>, <code>update_post_meta()</code>. They take caching, hooks and security into account. If you do need direct SQL — use it with <code>$wpdb-&gt;prepare()</code> (in Lecture 10). And before editing by hand in phpMyAdmin, always make a backup.</p></div>
+  <div class="callout warn"><span class="ct">Important rule</span><p>These queries are for <b>understanding</b> the database. In a real project, instead of writing SQL directly against the WordPress database, core functions are used: <code>get_posts()</code>, <code>WP_Query</code>, <code>get_option()</code>, <code>update_post_meta()</code>. They take caching, hooks and security into account. If direct SQL is needed, use <code>$wpdb-&gt;prepare()</code> (in Lecture 10). And before editing by hand in phpMyAdmin, be sure to make a backup.</p></div>
 </section>
 
-<section class="sec" data-toc="Content life cycle" data-sub="Topic 3.4">
-  <h2>Content life cycle (create, edit, review, publish)</h2>
-  <p class="lead-p">In a news portal an article does not go onto the site at once: a journalist writes it, an editor checks it, sometimes sends it back, then it is scheduled for an exact time. A CMS manages this process through <b>statuses</b> and <b>roles</b>.</p>
+<section class="sec" data-toc="The content life cycle" data-sub="Topic 3.4">
+  <h2>The content life cycle (creating, editing, reviewing, publishing)</h2>
+  <p class="lead-p">On a news portal an article does not go straight onto the site: a journalist writes it, an editor checks it, sometimes sends it back, and then it is scheduled for an exact time. A CMS manages this process through <b>statuses</b> and <b>roles</b>.</p>
 
   <figure class="fig">
     <svg viewBox="0 0 720 200" role="img" aria-label="States of the content life cycle">
@@ -1177,7 +1177,7 @@ ORDER BY p.ID;
         <line x1="450" y1="105" x2="488" y2="140" stroke="#3858E9" stroke-width="2" marker-end="url(#m03ar)"/>
         <line x1="545" y1="122" x2="545" y2="69" stroke="#0284C7" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#m03ar)"/><text x="575" y="100" fill="#0284C7" font-size="10.5">when the time comes</text>
         <line x1="600" y1="45" x2="640" y2="70" stroke="#DC2626" stroke-width="2" marker-end="url(#m03ar)"/>
-        <path d="M385 122 Q 300 185 220 122" fill="none" stroke="#D97706" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#m03ar)"/><text x="300" y="185" text-anchor="middle" fill="#B45309" font-size="11">send back (for fixes)</text>
+        <path d="M385 122 Q 300 185 220 122" fill="none" stroke="#D97706" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#m03ar)"/><text x="300" y="185" text-anchor="middle" fill="#B45309" font-size="11">send back (for corrections)</text>
       </g>
     </svg>
     <figcaption><b>Figure 3.3.</b> The content life cycle and the <code>post_status</code> values in WordPress</figcaption>
@@ -1187,16 +1187,16 @@ ORDER BY p.ID;
   <table><thead><tr><th>post_status</th><th>Meaning</th><th>Visible on the site?</th></tr></thead><tbody>
     <tr><td><code>auto-draft</code></td><td>An empty record created automatically when “Add New” is clicked</td><td>No</td></tr>
     <tr><td><code>draft</code></td><td>Draft — the author is working on it</td><td>No</td></tr>
-    <tr><td><code>pending</code></td><td>Pending review (editor approval)</td><td>No</td></tr>
-    <tr><td><code>future</code></td><td>Scheduled for a future date and time</td><td>When the time comes — yes</td></tr>
+    <tr><td><code>pending</code></td><td>Pending review (awaiting the editor’s approval)</td><td>No</td></tr>
+    <tr><td><code>future</code></td><td>Scheduled for a future date and time</td><td>Yes, when the time comes</td></tr>
     <tr><td><code>publish</code></td><td>Published</td><td>Yes, to everyone</td></tr>
-    <tr><td><code>private</code></td><td>Private — only for users with the appropriate rights</td><td>Only for logged-in users</td></tr>
-    <tr><td><code>trash</code></td><td>In the Trash (with the default settings it is deleted permanently after 30 days)</td><td>No</td></tr>
-    <tr><td><code>inherit</code></td><td>Revisions and media files — they “inherit” the status of the parent record</td><td>Depends on the parent record</td></tr>
+    <tr><td><code>private</code></td><td>Private — only for users with the appropriate rights</td><td>Only to logged-in users</td></tr>
+    <tr><td><code>trash</code></td><td>In the trash (by default deleted permanently after 30 days)</td><td>No</td></tr>
+    <tr><td><code>inherit</code></td><td>Revisions and media files “inherit” the status of the parent record</td><td>Depends on the parent record</td></tr>
   </tbody></table></div>
 
-  <h3>Simulator: the editorial workflow</h3>
-  <p>The department site has two staff members: <b>Aziz</b> — a Contributor, who writes but cannot publish; <b>Dilnoza</b> — an Editor, who can edit and publish any post. Switch the role and complete the three missions. Below, the row in the <code>wp_posts</code> table changes in real time.</p>
+  <h3>Simulator: editorial workflow</h3>
+  <p>The department website has two staff members: <b>Aziz</b> is a Contributor, who writes but cannot publish; <b>Dilnoza</b> is an Editor, who can edit and publish any post. Switch roles and complete three missions. Below, a row in the <code>wp_posts</code> table changes in real time.</p>
 
   <div class="card" id="m03-wf">
     <style>
@@ -1221,10 +1221,10 @@ ORDER BY p.ID;
     <div class="m03-roles"><button class="btn sm primary" type="button" data-r="c">Aziz — Contributor</button><button class="btn sm" type="button" data-r="e">Dilnoza — Editor</button><button class="btn sm" type="button" data-act="reset">Restart</button></div>
     <div class="m03-ed"><div class="bar"><span class="who"></span><span>Status: <span class="st"></span></span></div><div class="in">
       <input class="t" value="Talabalar konferensiyasi" aria-label="Title">
-      <textarea class="c" rows="3" aria-label="Text" style="margin-top:6px">A student scientific conference will be held at the department.</textarea>
+      <textarea class="c" rows="3" aria-label="Text" style="margin-top:6px">A student research conference will be held at the department.</textarea>
       <div class="m03-ac"></div></div></div>
     <div class="m03-row"></div>
-    <div class="m03-ms"><div data-m="1"><b>Mission 1.</b> Aziz saves a draft and submits it for review (a Contributor does not see the “Publish” button!).</div><div data-m="2"><b>Mission 2.</b> Dilnoza edits the text (a revision appears) and schedules the post for a future date.</div><div data-m="3"><b>Mission 3.</b> Move the post to the Trash, then restore it.</div></div>
+    <div class="m03-ms"><div data-m="1"><b>Mission 1.</b> Aziz should save a draft and submit it for review (a Contributor does not see the “Publish” button!).</div><div data-m="2"><b>Mission 2.</b> Dilnoza should edit the text (a revision appears) and schedule the post for a future date.</div><div data-m="3"><b>Mission 3.</b> Move the post to the trash, then restore it.</div></div>
     <div class="m03-log"></div>
   </div>
   <script>
@@ -1261,12 +1261,12 @@ ORDER BY p.ID;
       if(window.KG&&window.KG.setScore) window.KG.setScore('m03-wf',n,3,'Editorial workflow');
     }
     [].forEach.call(w.querySelectorAll('button[data-r]'),function(b){ b.addEventListener('click',function(){ role=b.dataset.r; L('Rol almashdi: '+(role==='c'?'Aziz (Contributor)':'Dilnoza (Editor)')); draw(); }); });
-    w.querySelector('[data-act=reset]').addEventListener('click',function(){ co.value='A student scientific conference will be held at the department.'; reset(); });
+    w.querySelector('[data-act=reset]').addEventListener('click',function(){ co.value='A student research conference will be held at the department.'; reset(); });
     reset();
   })();
   </script>
 
-  <div class="w-sql" data-title="5. Status statistics" data-desc="For entries of type <b>post</b> only, output how many entries there are in each status (post_status): columns <code>post_status</code> and <code>soni</code>, ordered alphabetically by status name.">
+  <div class="w-sql" data-title="5. Status statistics" data-desc="For records of type <b>post</b> only, display how many records there are in each status (post_status): columns <code>post_status</code> and <code>soni</code>, in alphabetical order of the status name.">
   <script type="text/plain" class="baza">
 CREATE TABLE wp_posts (ID INTEGER PRIMARY KEY, post_author INTEGER, post_date TEXT, post_title TEXT, post_status TEXT, post_type TEXT);
 INSERT INTO wp_posts VALUES
@@ -1293,7 +1293,7 @@ GROUP BY post_status
 ORDER BY post_status;
   </script></div>
 
-  <div class="w-sql" data-title="6. Publishing as an editor (UPDATE)" data-desc="“WordPress master-klassi” (ID = 3) is awaiting review. <b>Publish it</b>: change its status to <code>publish</code>. Do not touch other entries! (On a real site this is a single button in the admin panel — here we look at what it means in SQL.)" data-tekshir="SELECT ID, post_status FROM wp_posts ORDER BY ID">
+  <div class="w-sql" data-title="6. Publishing as an editor (UPDATE)" data-desc="The “WordPress master class” (ID = 3) is pending review. <b>Publish it</b>: change its status to <code>publish</code>. Do not touch other records! (On a real site this is one button in the admin panel — here we see what it means in SQL.)" data-tekshir="SELECT ID, post_status FROM wp_posts ORDER BY ID">
   <script type="text/plain" class="baza">
 CREATE TABLE wp_posts (ID INTEGER PRIMARY KEY, post_title TEXT, post_status TEXT, post_type TEXT);
 INSERT INTO wp_posts VALUES (1,'Xakatonda birinchi o‘rin','publish','post'),(2,'Yangi multimedia laboratoriyasi','publish','post'),(3,'WordPress master-klassi','pending','post'),(4,'Yozgi amaliyot e’loni','future','post'),(7,'Talabalar konferensiyasi','draft','post');
@@ -1313,12 +1313,12 @@ UPDATE wp_posts SET post_status = 'publish' WHERE ID = 3;
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
-    <tr><td>Editing the <code>wp-includes/</code> or <code>wp-admin/</code> files</td><td>On the next update the changes vanish, and the site may break</td><td>Add the feature with a hook through a plugin or a child theme</td></tr>
-    <tr><td>Saving only the database or only the files in a backup</td><td>On restore, images or content are lost</td><td>Database + <code>wp-content/</code> (and wp-config.php) — together</td></tr>
-    <tr><td>Moving the site to another address without updating <code>siteurl</code>/<code>home</code></td><td>The page redirects to the old address, and you cannot log in to the admin panel</td><td>A migration plugin or a proper “search-replace” tool (Lab work 19)</td></tr>
-    <tr><td>Editing by hand in phpMyAdmin without a backup</td><td>One wrong UPDATE — hundreds of records are broken</td><td>First export (backup), then change; if possible — through the admin panel</td></tr>
-    <tr><td>Forgetting <code>return</code> in a filter function</td><td>The post text disappears completely (a blank page)</td><td>A filter always returns the (changed) value</td></tr>
-    <tr><td>Making a Contributor an Administrator to give them publishing rights</td><td>Excess rights — a security risk</td><td>The Editor role or fine-tuning a capability (Lab work 11)</td></tr>
+    <tr><td>Editing files in <code>wp-includes/</code> or <code>wp-admin/</code></td><td>The changes are erased by the next update, and the site may break</td><td>Add the functionality through a hook, using a plugin or a child theme</td></tr>
+    <tr><td>Keeping only the database or only the files in a backup</td><td>On restore, images or content are lost</td><td>The database + <code>wp-content/</code> (and wp-config.php) — together</td></tr>
+    <tr><td>Moving the site to another address without updating <code>siteurl</code>/<code>home</code></td><td>Pages redirect to the old address, and you cannot get into the admin panel</td><td>A migration plugin or a proper search-and-replace tool (Lab work 19)</td></tr>
+    <tr><td>Changing data by hand in phpMyAdmin without a backup</td><td>One wrong UPDATE ruins hundreds of records</td><td>First export (back up), then change; if possible, do it through the admin panel</td></tr>
+    <tr><td>Forgetting <code>return</code> in a filter function</td><td>The post text disappears completely (blank page)</td><td>A filter always returns the (modified) value</td></tr>
+    <tr><td>Making a Contributor an Administrator to let them publish</td><td>Excess rights are a security risk</td><td>The Editor role or fine-tuning the capability (Lab work 11)</td></tr>
   </tbody></table></div>
 </section>
 
@@ -1327,9 +1327,9 @@ UPDATE wp_posts SET post_status = 'publish' WHERE ID = 3;
   <div class="minut"><h4>// REMEMBER IN 1 MINUTE</h4><ol>
     <li>Front-end — the public site / code in the browser; back-end — the admin panel / code on the server.</li>
     <li>Loading: index.php → wp-config.php → wp-settings.php (core, plugins, theme) → wp() → WP_Query → template → HTML.</li>
-    <li>The core is not touched; features — plugins, look — themes, and they connect to the core through <b>hooks</b>.</li>
-    <li>Action — does a job, filter — changes a value and returns it; a small priority runs first (default 10).</li>
-    <li><code>wp-content/</code> — your territory; 12 tables: posts, postmeta, users, usermeta, terms, term_taxonomy, term_relationships, termmeta, comments, commentmeta, options, links.</li>
+    <li>The core is left untouched; functionality comes from plugins, appearance from themes, and they connect to the core through <b>hooks</b>.</li>
+    <li>An action does some work; a filter changes a value and returns it; a smaller priority runs first (default 10).</li>
+    <li><code>wp-content/</code> is your territory; 12 tables: posts, postmeta, users, usermeta, terms, term_taxonomy, term_relationships, termmeta, comments, commentmeta, options, links.</li>
     <li>Life cycle: draft → pending → (revisions) → future / publish → trash.</li>
   </ol></div>
   <div class="hayot">
@@ -1344,7 +1344,7 @@ UPDATE wp_posts SET post_status = 'publish' WHERE ID = 3;
    {"s":"Theme files are located in the wp-content/themes/ folder.","a":true,"e":"Each theme is a separate folder."},
    {"s":"A post’s categories are stored in the wp_postmeta table.","a":false,"e":"Categories and tags — through wp_terms, wp_term_taxonomy and wp_term_relationships."}]
   </script></div>
-  <div class="w-match" data-title="Table and the data stored in it"><script type="application/json">
+  <div class="w-match" data-title="A table and the data stored in it"><script type="application/json">
   [["wp_options","Site title, URL, active plugins"],["wp_usermeta","User role and first/last name"],["wp_postmeta","Featured image ID, image alt text"],["wp_term_relationships","Which post is linked to which term"],["wp_posts","Post, page, media, revision records"]]
   </script></div>
 </section>
@@ -1368,26 +1368,26 @@ UPDATE wp_posts SET post_status = 'publish' WHERE ID = 3;
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>Explain the two meanings of “front-end” and “back-end” in a CMS.</summary><p>From the user’s point of view: the public site and the admin panel. From the developer’s point of view: code that runs in the browser (HTML/CSS/JS) and on the server (PHP/MySQL).</p></details>
-    <details class="qa"><summary>How is a WordPress page loaded? List the main stages.</summary><p>The web server passes the request to index.php → wp-blog-header.php → wp-load.php → wp-config.php → wp-settings.php (core, plugins, theme, init) → wp() URL parsing and WP_Query → template-loader picks a template → HTML to the browser.</p></details>
-    <details class="qa"><summary>What is the difference between core, plugin and theme?</summary><p>The core is the basic mechanisms and is not touched; a plugin adds functional features; a theme defines the look. Plugins and themes connect to the core through hooks and the API.</p></details>
-    <details class="qa"><summary>Explain the difference between action and filter hooks with an example.</summary><p>An action does a job when an event happens: <code>add_action('wp_head', …)</code> prints a meta tag. A filter takes a value, changes it and returns it: <code>add_filter('the_content', …)</code> adds a signature to the post text.</p></details>
-    <details class="qa"><summary>How does hook priority work?</summary><p>The third argument (default 10); a smaller number runs first; if equal — in the order they were added.</p></details>
+    <details class="qa"><summary>Explain the two meanings of the terms “front-end” and “back-end” in a CMS.</summary><p>From the user’s point of view: the public site and the admin panel. From the developer’s point of view: code that runs in the browser (HTML/CSS/JS) and on the server (PHP/MySQL).</p></details>
+    <details class="qa"><summary>How is a WordPress page loaded? List the main stages.</summary><p>The web server passes the request to index.php → wp-blog-header.php → wp-load.php → wp-config.php → wp-settings.php (core, plugins, theme, init) → wp() parses the URL and runs WP_Query → template-loader chooses a template → HTML goes to the browser.</p></details>
+    <details class="qa"><summary>What is the difference between the core, a plugin and a theme?</summary><p>The core provides the basic mechanisms and is not edited; a plugin adds functionality; a theme defines the appearance. Plugins and themes connect to the core through hooks and the API.</p></details>
+    <details class="qa"><summary>Explain the difference between action and filter hooks with an example.</summary><p>An action does work when an event happens: <code>add_action('wp_head', …)</code> outputs a meta tag. A filter takes a value, changes it and returns it: <code>add_filter('the_content', …)</code> adds a signature to the post text.</p></details>
+    <details class="qa"><summary>How does hook priority work?</summary><p>It is the third argument (default 10); a smaller number runs first; if equal, in the order they were added.</p></details>
     <details class="qa"><summary>Name the main folders and files in the WordPress file structure.</summary><p>wp-admin/ (admin), wp-includes/ (core), wp-content/ (themes, plugins, uploads), index.php, wp-config.php, .htaccess, wp-login.php, wp-settings.php.</p></details>
-    <details class="qa"><summary>Group the tables of the WordPress database into families.</summary><p>Content: posts, postmeta; users: users, usermeta; taxonomy: terms, term_taxonomy, term_relationships, termmeta; comments: comments, commentmeta; settings: options; deprecated: links.</p></details>
-    <details class="qa"><summary>Why are meta tables (postmeta, usermeta) needed?</summary><p>To store any extra data as “key — value” without changing the structure of the main table: custom fields, price, alt text, role.</p></details>
-    <details class="qa"><summary>Name the stages of the content life cycle and the matching post statuses.</summary><p>Create (auto-draft, draft) → edit (revisions) → review (pending) → publish (publish) or schedule (future), restricted publication (private) → archive/delete (trash).</p></details>
-    <details class="qa"><summary>Why are WordPress functions recommended instead of direct SQL to the database?</summary><p>Functions take caching, hooks, data sanitizing and security (protection from SQL injection) into account; the code keeps working even if the structure changes.</p></details>
+    <details class="qa"><summary>Name the tables of the WordPress database grouped into families.</summary><p>Content: posts, postmeta; users: users, usermeta; taxonomy: terms, term_taxonomy, term_relationships, termmeta; comments: comments, commentmeta; settings: options; obsolete: links.</p></details>
+    <details class="qa"><summary>Why are meta tables (postmeta, usermeta) needed?</summary><p>To store any additional data as “key — value” pairs without changing the structure of the main table: custom fields, price, alt text, role.</p></details>
+    <details class="qa"><summary>Name the stages of the content life cycle and the corresponding post statuses.</summary><p>Creation (auto-draft, draft) → editing (revisions) → review (pending) → publishing (publish) or scheduling (future), restricted publishing (private) → archiving/deletion (trash).</p></details>
+    <details class="qa"><summary>Why are WordPress functions recommended instead of direct SQL against the database?</summary><p>The functions take into account caching, hooks, data sanitisation and security (protection from SQL injection); the code keeps working even if the structure changes.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>Independent-study topic in the course program: <b>“Analyzing CMS architecture and main components (kernel, DB, API)”</b> (6 hours).</p>
+  <p>Independent study topic from the course syllabus: <b>“Analysis of CMS architecture and its main components (kernel, DB, API)”</b> (6 hours).</p>
   <ol class="num-list">
-    <li>For the CMS in your variant (or the WordPress part), draw an architecture diagram: core, extensions, templates, API, database and their connections.</li>
-    <li>Present the file structure as a table based on the official documentation: folder/file — purpose — can it be edited.</li>
-    <li>Draw an ER diagram for the main tables of the database (at least 6 tables, keys shown).</li>
+    <li>For the CMS in your variant (or a part of WordPress), draw an architecture diagram: core, extensions, templates, API, database and the links between them.</li>
+    <li>Based on official documentation, present the file structure as a table: folder/file — purpose — may it be edited.</li>
+    <li>Draw an ER diagram for the main database tables (at least 6 tables, with keys shown).</li>
     <li>Depict the content life cycle (statuses and permissions) as a state diagram.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
@@ -1395,9 +1395,9 @@ UPDATE wp_posts SET post_status = 'publish' WHERE ID = 3;
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>The architecture diagram is correct and complete (components and connections)</td><td>2</td></tr>
-    <tr><td>File structure table and ER diagram</td><td>1</td></tr>
-    <tr><td>Life cycle diagram and the effect of roles</td><td>1</td></tr>
+    <tr><td>The architecture diagram is correct and complete (components and links)</td><td>2</td></tr>
+    <tr><td>The file structure table and ER diagram</td><td>1</td></tr>
+    <tr><td>The life cycle diagram and the effect of roles</td><td>1</td></tr>
     <tr><td>Links to official documentation, conclusion</td><td>1</td></tr>
   </tbody></table></div>
 </section>
@@ -1407,12 +1407,12 @@ UPDATE wp_posts SET post_status = 'publish' WHERE ID = 3;
   <div class="takeaways">
     <div><b>Two meanings</b>Front/back-end: public site / admin panel and browser / server.</div>
     <div><b>Loading path</b>index.php → wp-config.php → core → plugins → theme → WP_Query → template → HTML.</div>
-    <div><b>Components</b>Core (foundation), plugins (features), theme (look), API, database.</div>
-    <div><b>Hooks</b>Action — does a job, filter — returns a value; a small priority runs first.</div>
+    <div><b>Components</b>Core (foundation), plugins (functionality), theme (appearance), API, database.</div>
+    <div><b>Hooks</b>Action does work, filter returns a value; smaller priority first.</div>
     <div><b>Files</b>wp-content is yours; wp-admin and wp-includes are the core and are not touched.</div>
     <div><b>Database</b>12 tables: content, users, taxonomy, comments, settings; meta — “key — value”.</div>
-    <div><b>Life cycle</b>draft → pending → future / publish → trash; revisions save every edit.</div>
-    <div><b>Roles</b>What someone can do determines the status transitions: a Contributor submits, an Editor publishes.</div>
+    <div><b>Life cycle</b>draft → pending → future / publish → trash; revisions keep every edit.</div>
+    <div><b>Roles</b>Who can do what defines the status transitions: a Contributor submits, an Editor publishes.</div>
   </div>
 </section>
 <section class="final" id="natija">

@@ -612,7 +612,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/cms-tizimlari/2_Laboratoriya_ishlari/11_Foydalanuvchi_rollari_va_ruxsatlarini_sozlash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/cms-tizimlari/en/2_Laboratoriya_ishlari/11_Foydalanuvchi_rollari_va_ruxsatlarini_sozlash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/cms-tizimlari/ru/2_Laboratoriya_ishlari/11_Foydalanuvchi_rollari_va_ruxsatlarini_sozlash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/cms-tizimlari/zh/2_Laboratoriya_ishlari/11_Foydalanuvchi_rollari_va_ruxsatlarini_sozlash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/cms-tizimlari/2_Laboratoriya_ishlari/11_Foydalanuvchi_rollari_va_ruxsatlarini_sozlash.html">
 </head>
 <body data-prog="cms">
-<script type="application/json" id="lesson-meta">{"id": "A11", "kind": "laboratoriya", "num": 11, "prog": "cms", "title": "Configuring user roles and permissions (creating a new role, changing capabilities)", "lead": "In the lecture you saw the theory of roles and capabilities. Today is “HR day”: for the “Andijon Yangiliklari” news portal you will give staff the right roles, create a new <b>SEO menejer</b> role, adapt the capabilities of the default roles to the editorial policy, and check the result through each staff member’s “eyes”. All in three ways: an admin-panel plugin (Members / User Role Editor), PHP code and WP-CLI commands.", "duration": "2 academic hours (80 minutes)", "goals": ["You can create test users with different roles on a local WordPress and check their admin panels", "You can create a new role and configure its capabilities with the Members or User Role Editor plugin", "you can manage roles through code with add_role(), get_role()->add_cap() / remove_cap() and WP-CLI (wp role, wp cap)", "You can check roles and user permissions in the database (wp_usermeta) with SQL", "You can calculate the final permission when several roles and individual capabilities are combined", "You can design a roles matrix for an organization based on the principle of least privilege"], "plan": ["Configuring user roles and permissions (creating a new role, changing capabilities)"], "file": "11_Foydalanuvchi_rollari_va_ruxsatlarini_sozlash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A11", "kind": "laboratoriya", "num": 11, "prog": "cms", "title": "Configuring user roles and permissions (creating a new role, changing capabilities)", "lead": "In the lecture you saw the theory of roles and capabilities. Today is “HR day”: for the “Andijon Yangiliklari” news portal you will give staff the right roles, create a new <b>SEO menejer</b> role, adapt the capabilities of the default roles to the editorial policy, and check the result through each staff member’s “eyes”. All in three ways: an admin-panel plugin (Members / User Role Editor), PHP code and WP-CLI commands.", "duration": "2 academic hours (80 minutes)", "goals": ["create test users with different roles in a local WordPress and check their admin panels", "create a new role with the Members or User Role Editor plugin and configure its capabilities", "manage roles through code with add_role(), get_role()->add_cap() / remove_cap() and WP-CLI (wp role, wp cap)", "check roles and user permissions in the database (wp_usermeta) with SQL", "calculate the final permissions when several roles and individual capabilities are added", "design a role matrix for an organisation based on the principle of least privilege"], "plan": ["Configuring user roles and permissions (creating a new role, changing capabilities)"], "file": "11_Foydalanuvchi_rollari_va_ruxsatlarini_sozlash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▦</span><span>CMS Systems</span></a>
@@ -639,12 +639,12 @@ code{color:var(--accent)}
     <span class="chip">:ik-kitob: <b>Lab work 11</b></span>
     <span class="chip">⏱ <b>2 academic hours (80 minutes)</b></span>
     <span class="chip">:ik-pazl: <b>Website builder</b> · simulators</span>
-    <span class="chip">⚡ To each their own key</span>
+    <span class="chip">⚡ A key of one's own for everyone</span>
   </div>
   <div class="num">11</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>You can create test users with different roles on a local WordPress and check their admin panels</li><li>You can create a new role and configure its capabilities with the Members or User Role Editor plugin</li><li>you can manage roles through code with add_role(), get_role()->add_cap() / remove_cap() and WP-CLI (wp role, wp cap)</li><li>You can check roles and user permissions in the database (wp_usermeta) with SQL</li><li>You can calculate the final permission when several roles and individual capabilities are combined</li><li>You can design a roles matrix for an organization based on the principle of least privilege</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Configuring user roles and permissions (creating a new role, changing capabilities)</li></ol></div></div><div class="pyto"><p>The lab rule: after every change, <b>check it</b>. Did you give a role? Log in as that user (in an incognito window or through the User Switching plugin) and see the menu with your own eyes. “It should have worked” is not a check.</p></div></section>
-<div class="hook"><b class="q">An SEO specialist must fix the titles of all articles but must not be able to delete anything. Which role?</b><p>An Author cannot edit other people’s articles. An Editor can edit them, but can also <b>delete</b> and publish any text. None of the five default roles fits exactly. The solution is <b>to create your own role</b>. Today you will do exactly that, step by step, just like in a real editorial office.</p></div>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>create test users with different roles in a local WordPress and check their admin panels</li><li>create a new role with the Members or User Role Editor plugin and configure its capabilities</li><li>manage roles through code with add_role(), get_role()->add_cap() / remove_cap() and WP-CLI (wp role, wp cap)</li><li>check roles and user permissions in the database (wp_usermeta) with SQL</li><li>calculate the final permissions when several roles and individual capabilities are added</li><li>design a role matrix for an organisation based on the principle of least privilege</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Configuring user roles and permissions (creating a new role, changing capabilities)</li></ol></div></div><div class="pyto"><p>Lab rule: <b>check</b> after every change. Assigned a role? Log in as that user (in an incognito window or with the User Switching plugin) and see the menu with your own eyes. “It should have worked” is not a check.</p></div></section>
+<div class="hook"><b class="q">An SEO specialist must fix the titles of all articles but must not be able to delete anything. Which role?</b><p>An Author cannot edit other people's articles. An Editor can, but can also <b>delete</b> them and publish any text. None of the five standard roles fits exactly. The solution is to <b>create your own role</b>. Today you will do exactly this, step by step, just as in a real newsroom.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
@@ -665,26 +665,26 @@ code{color:var(--accent)}
 <section class="sec" data-toc="Work procedure" data-sub="Lab">
   <h2>About this lab work</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Goal of the lab</h4><p style="margin:0">To build the skill of managing users and roles in WordPress, creating a new role and changing the capabilities of existing roles; to design and check an access-control system for an organization based on the principle of least privilege.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Equipment and software</h4><p style="margin:0">A computer; a local server — <b>LocalWP</b> or <b>XAMPP</b>; an installed WordPress (the site from Lab work 1); a browser and its incognito window; plugins: <b>Members</b> or <b>User Role Editor</b>, <b>User Switching</b>; optionally <b>WP-CLI</b> (“Open site shell” in LocalWP) and phpMyAdmin/Adminer.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Goal of the lab</h4><p style="margin:0">Develop the skill of managing users and roles in WordPress, creating a new role and changing the capabilities of existing roles; design and test an access control system for an organisation based on the principle of least privilege.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Equipment and software</h4><p style="margin:0">A computer; a local server — <b>LocalWP</b> or <b>XAMPP</b>; an installed WordPress (the site from Lab work 1); a browser and its incognito window; plugins: <b>Members</b> or <b>User Role Editor</b>, <b>User Switching</b>; optionally <b>WP-CLI</b> (“Open site shell” in LocalWP), phpMyAdmin/Adminer.</p></div>
   </div>
   <h3>Procedure</h3>
   <ol class="num-list">
-    <li>Read the theory refresher and create 5 test users (sample task 1).</li>
+    <li>Read the theory note and create 5 test users (sample task 1).</li>
     <li>Install the Members (or User Role Editor) plugin and create the <code>seo_manager</code> role (sample task 2).</li>
     <li>Repeat the same work with code and WP-CLI (sample task 3).</li>
-    <li>Do independent tasks 1–7 in the in-browser simulator, then make exactly the same changes on your own site.</li>
-    <li>Do the SQL and Python tasks (8–11).</li>
-    <li>Boss level — the meta-capabilities judge.</li>
+    <li>Complete independent tasks 1–7 in the browser simulator, then make the same changes on your own site.</li>
+    <li>Complete the SQL and Python tasks (8–11).</li>
+    <li>Boss level — the meta capability arbiter.</li>
     <li>Prepare the report in the format below and send it to the lesson post on Discord.</li>
   </ol>
   <h3>Report format</h3>
   <ul class="checklist">
     <li data-pts="1">Title: full name, group, lab work title and date</li>
     <li data-pts="1">A screenshot of the Users list (5 new users with their roles visible) and a screenshot of the admin menu for each role</li>
-    <li data-pts="1">The <code>seo_manager</code> role: a screenshot of the plugin window + the PHP code + the result of the WP-CLI commands (<code>wp cap list seo_manager</code>)</li>
-    <li data-pts="1">“Done” screenshots of the simulator and the SQL/Python tasks</li>
-    <li data-pts="1">The roles matrix (a table) and a conclusion: which employee gets which role and why (least privilege)</li>
+    <li data-pts="1">The <code>seo_manager</code> role: a screenshot of the plugin window + PHP code + the output of the WP-CLI commands (<code>wp cap list seo_manager</code>)</li>
+    <li data-pts="1">“Done” screenshots of the simulator and SQL/Python tasks</li>
+    <li data-pts="1">A role matrix (table) and a summary: which role for which employee and why (least privilege)</li>
   </ul>
 </section>
 
@@ -692,11 +692,11 @@ code{color:var(--accent)}
   <h2>Theory notes</h2>
   <div class="table-wrap"><div class="cap">Table 11.1. Three ways to manage roles</div>
   <table><thead><tr><th>Method</th><th>When it is convenient</th><th>Example</th></tr></thead><tbody>
-    <tr><td>An admin-panel plugin (Members, User Role Editor)</td><td>Fast and visual; for an administrator who is not a developer</td><td>Users → Roles → Add New Role</td></tr>
-    <tr><td>PHP code (a plugin)</td><td>Repeatable, versioned, portable to another site</td><td><code>add_role()</code> in the activation hook</td></tr>
-    <tr><td>WP-CLI</td><td>Quick on the server, in scripts, the same across many sites</td><td><code>wp role create seo_manager "SEO menejer" --clone=author</code></td></tr>
+    <tr><td>Admin panel plugin (Members, User Role Editor)</td><td>Fast, visual; for an administrator who is not a developer</td><td>Users → Roles → Add New Role</td></tr>
+    <tr><td>PHP code (plugin)</td><td>Repeatable, versionable, portable to another site</td><td><code>add_role()</code> in the activation hook</td></tr>
+    <tr><td>WP-CLI</td><td>Fast on the server, usable in scripts, identical across many sites</td><td><code>wp role create seo_manager "SEO menejer" --clone=author</code></td></tr>
   </tbody></table></div>
-  <div class="table-wrap"><div class="cap">Table 11.2. Main capabilities of the default roles (short)</div>
+  <div class="table-wrap"><div class="cap">Table 11.2. Main capabilities of the standard roles (brief)</div>
   <table><thead><tr><th>Capability</th><th>Subscriber</th><th>Contributor</th><th>Author</th><th>Editor</th><th>Administrator</th></tr></thead><tbody>
     <tr><td><code>read</code></td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
     <tr><td><code>edit_posts</code>, <code>delete_posts</code></td><td>—</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
@@ -714,26 +714,26 @@ code{color:var(--accent)}
 
 <section class="sec" data-toc="Roles and capabilities" data-sub="Topic 11.1">
   <h2>Configuring user roles and permissions (creating a new role, changing capabilities)</h2>
-  <p class="lead-p">Do the three sample tasks on your own computer. Tick “Done” after each step.</p>
+  <p class="lead-p">Complete the three sample tasks on your own computer. After each step, tick the “Done” mark.</p>
 
-  <h3>Sample task 1. Creating the editorial team</h3>
+  <h3>Sample task 1. Creating an editorial team</h3>
   <ol class="steps">
-    <li><div class="st-title">Start the site</div><p>In LocalWP turn the site on with <b>Start site</b> (in XAMPP, Start Apache and MySQL). Log in to the admin panel: <code>http://sizning-sayt.local/wp-admin</code> or <code>http://localhost/sayt/wp-admin</code>.</p></li>
-    <li><div class="st-title">Check the registration setting</div><p><b>Settings → General</b>: “New User Default Role” — <b>Subscriber</b>. If you don’t need “Anyone can register”, leave it unchecked.</p></li>
-    <li><div class="st-title">Add 5 users</div><p><b>Users → Add New User</b>: <code>malika</code> (Editor), <code>dilnoza</code> (Author), <code>bekzod</code> (Contributor), <code>sardor</code> (Author for now), <code>javohir</code> (Subscriber). Use practice addresses such as <code>malika@example.test</code> for the email; a local site does not send email (LocalWP catches emails in “Mailpit”).</p></li>
+    <li><div class="st-title">Start the site</div><p>In LocalWP, start the site with <b>Start site</b> (in XAMPP, Start Apache and MySQL). Log in to the admin panel: <code>http://sizning-sayt.local/wp-admin</code> or <code>http://localhost/sayt/wp-admin</code>.</p></li>
+    <li><div class="st-title">Check the registration setting</div><p><b>Settings → General</b>: “New User Default Role” — <b>Subscriber</b>. If “Anyone can register” is not needed, leave it unchecked.</p></li>
+    <li><div class="st-title">Add 5 users</div><p><b>Users → Add New User</b>: <code>malika</code> (Editor), <code>dilnoza</code> (Author), <code>bekzod</code> (Contributor), <code>sardor</code> (Author for now), <code>javohir</code> (Subscriber). Use training addresses such as <code>malika@example.test</code> as emails; a local site sends no mail (LocalWP holds the messages in “Mailpit”).</p></li>
     <li><div class="st-title">Check each role “with your own eyes”</div><p>Install the <b>User Switching</b> plugin: a <b>Switch To</b> link appears under each user in the Users list. Switch to each one, take a screenshot of the left menu, then return with “Switch back”. Alternative: log in as that user in an incognito window.</p></li>
   </ol>
 
-  <h3>Sample task 2. A new role with a plugin: “SEO menejer”</h3>
+  <h3>Sample task 2. A new role with a plugin: “SEO manager”</h3>
   <ol class="steps">
-    <li><div class="st-title">Install the plugin</div><p><b>Plugins → Add New Plugin</b>, search for “Members” (the MemberPress team) or “User Role Editor” → <b>Install Now</b> → <b>Activate</b>.</p></li>
-    <li><div class="st-title">The new role</div><p>Members: <b>Members → Add New Role</b> (in older versions Users → Add New Role). Role Name: <code>SEO menejer</code>, slug: <code>seo_manager</code>. User Role Editor: <b>Users → User Role Editor → Add Role</b>; from the “Make copy of” list you can choose <b>Author</b>.</p></li>
-    <li><div class="st-title">Set the capabilities</div><p>Allowed: <code>read</code>, <code>edit_posts</code>, <code>edit_others_posts</code>, <code>edit_published_posts</code>. Not allowed: <code>publish_posts</code>, all <code>delete_*</code>, <code>manage_options</code>. Save.</p></li>
-    <li><div class="st-title">Give the role to Sardor and check</div><p>Users → sardor → Role: <b>SEO menejer</b>. Log in as him and try editing Dilnoza’s published article (it should be possible), then try to delete it (the <b>Trash</b> link should not be visible at all).</p></li>
+    <li><div class="st-title">Install the plugin</div><p><b>Plugins → Add New Plugin</b>, search for “Members” (by the MemberPress team) or “User Role Editor” → <b>Install Now</b> → <b>Activate</b>.</p></li>
+    <li><div class="st-title">New role</div><p>Members: <b>Members → Add New Role</b> (Users → Add New Role in older versions). Role Name: <code>SEO menejer</code>, slug: <code>seo_manager</code>. User Role Editor: <b>Users → User Role Editor → Add Role</b>; you can choose <b>Author</b> from the “Make copy of” list.</p></li>
+    <li><div class="st-title">Set the capabilities</div><p>Allow: <code>read</code>, <code>edit_posts</code>, <code>edit_others_posts</code>, <code>edit_published_posts</code>. Do not allow: <code>publish_posts</code>, all <code>delete_*</code>, <code>manage_options</code>. Save.</p></li>
+    <li><div class="st-title">Give Sardor the role and check</div><p>Users → sardor → Role: <b>SEO menejer</b>. Log in as him and try editing Dilnoza's published article (allowed), then try deleting it (the <b>Trash</b> link should not appear at all).</p></li>
   </ol>
 
   <h3>Sample task 3. The same work — with code and WP-CLI</h3>
-  <p>What you do by hand in the admin panel does not move to another site. Code does. Create the file <code>wp-content/plugins/andijon-rollar/andijon-rollar.php</code>:</p>
+  <p>Work done by hand in the admin panel does not move to another site. Code does. Create the file <code>wp-content/plugins/andijon-rollar/andijon-rollar.php</code>:</p>
   <pre class="code"><span class="code-cap">andijon-rollar.php</span><span class="tc">&lt;?php
 /**
  * Plugin Name: Andijon Yangiliklari — rollar
@@ -760,8 +760,8 @@ code{color:var(--accent)}
     <span class="tb">get_role</span>( <span class="ts">'editor'</span> )-&gt;<span class="tb">remove_cap</span>( <span class="ts">'edit_theme_options'</span> );
     <span class="tb">get_role</span>( <span class="ts">'author'</span> )-&gt;<span class="tb">add_cap</span>( <span class="ts">'delete_published_posts'</span> );
 } );</pre>
-  <div class="callout warn"><span class="ct">Warning</span><p>When <code>remove_role()</code> is called, the users in that role are left <b>without a role</b> and cannot enter the admin panel. In a real project, move them to another role before deleting. On a local practice site, feel free to turn the plugin off and on and test that the code works.</p></div>
-  <p>Now the same result with <b>WP-CLI</b>. In LocalWP, right-click the site name → <b>Open site shell</b> (in XAMPP, WP-CLI is installed separately):</p>
+  <div class="callout warn"><span class="ct">Warning</span><p>When <code>remove_role()</code> is run, users with that role are left <b>without a role</b> and cannot access the admin panel. In a real project, move them to another role before deleting. On a local training site, feel free to deactivate and reactivate the plugin to test the code.</p></div>
+  <p>Now get the same result with <b>WP-CLI</b>. In LocalWP, right-click the site name → <b>Open site shell</b> (in XAMPP, WP-CLI is installed separately):</p>
   <div class="term"><pre>$ wp role list --fields=name,role
 $ wp role create seo_manager "SEO menejer"
 Success: Role with key 'seo_manager' created.
@@ -777,10 +777,10 @@ edit_posts
 edit_others_posts
 edit_published_posts
 $ wp user list --fields=user_login,roles</pre></div>
-  <div class="callout tip"><span class="ct">Tip</span><p>The <code>wp role reset author</code> command returns a default role to WordPress’s original capabilities — it rescues you if you “break” something while experimenting. <code>wp role reset --all</code> restores all the default roles.</p></div>
+  <div class="callout tip"><span class="ct">Tip</span><p>The <code>wp role reset author</code> command returns a standard role to WordPress's original capabilities — it rescues you if you “break” something while experimenting. <code>wp role reset --all</code> restores all standard roles.</p></div>
 
   <h3>Simulator: the “User Role Editor” workshop</h3>
-  <p>This in-browser simulator resembles the real plugin: on the left you pick a role and tick its capabilities, on the right you give roles to users, and below the <b>PHP and WP-CLI equivalent</b> of each action is written. Independent tasks 1–7 are checked automatically here. The starting state is deliberately “messy”: Malika is an administrator, Bekzod is a subscriber, Sardor is an author.</p>
+  <p>This browser simulator resembles the real plugin: on the left you choose a role and set its capabilities, on the right you assign roles to users, and below the <b>PHP and WP-CLI equivalent</b> of every action is written. Independent tasks 1–7 are checked automatically here. The initial state is deliberately “muddled”: Malika is an administrator, Bekzod a subscriber, Sardor an author.</p>
 
   <div class="card" id="a11-ure">
     <style>
@@ -829,7 +829,7 @@ $ wp user list --fields=user_login,roles</pre></div>
           <div class="a11-tr" style="font-family:var(--f-mono);font-size:.82rem;margin-top:4px"></div></div>
       </div>
     </div>
-    <div class="a11-log"><span class="c">// Action log: the PHP and WP-CLI equivalents appear here</span></div>
+    <div class="a11-log"><span class="c">// Action log: PHP and WP-CLI equivalents appear here</span></div>
     <div class="a11-mis"><b>:ik-maqsad: Independent tasks 1–7</b> <span class="a11-sc"></span><ol class="a11-ml" style="margin:4px 0 0"></ol>
       <button type="button" class="btn sm a11-reset" style="margin-top:6px">↺ Initial state</button></div>
   </div>
@@ -911,7 +911,7 @@ $ wp user list --fields=user_login,roles</pre></div>
   </script>
 
   <h3>Test cases: predict first, then check</h3>
-  <div class="w-trials" data-title="Predict the result in advance"><script type="application/json">
+  <div class="w-trials" data-title="Predict the result"><script type="application/json">
   [{"t":"Contributor + upload_files","task":"<p>In the simulator, add <code>upload_files</code> to the Contributor. Bekzod will now write an article and add images.</p>","predict":{"q":"Can Bekzod publish the article himself?","o":["Yes, uploading images also unlocks publishing","No — a “Submit for Review” button appears","He publishes only pages","The article is published automatically"],"a":1},"result":"No. The button is “Submit for Review”.","why":"Nashr uchun <code>publish_posts</code> kerak; <code>upload_files</code> faqat Media’ni ochadi.","more":"In the check widget: bekzod + publish_posts → false."},
    {"t":"edit_posts removed from the Author","task":"<p>Remove <code>edit_posts</code> from the Author role (then put it back!).</p>","predict":{"q":"Will Dilnoza see the “Posts” menu in the admin panel?","o":["Yes, she has publish_posts","No — the Posts menu is tied to edit_posts","She sees it, but it is empty","Only “Add New” remains"],"a":1},"result":"The Posts menu disappears.","why":"Menu items are tied to capabilities: Posts — <code>edit_posts</code>. Even if she has other capabilities, the entry point is closed.","more":"That is why, when building a role from scratch, don’t forget <code>read</code> and the main <code>edit_*</code>."},
    {"t":"add_role() qayta chaqirildi","task":"<p>Plagin kodida <code>seo_manager</code> ga <code>moderate_comments</code> qo‘shib, <code>add_role()</code> massiviga yozdingiz va sahifani yangiladingiz (plagin allaqachon faol).</p>","predict":{"q":"Will the SEO menejer get moderate_comments?","o":["Ha, darhol","Yo‘q — rol mavjud, add_role() uni o‘zgartirmaydi","Only for administrators","The site shows an error"],"a":1},"result":"Yo‘q.","why":"Faollashtirish hook’i qayta ishga tushmadi, ishga tushsa ham add_role() mavjud rolni yangilamaydi.","more":"Yechim: <code>get_role('seo_manager')-&gt;add_cap('moderate_comments')</code> yoki plaginni o‘chirib-yoqish (deactivation’da remove_role bo‘lsa)."},
@@ -921,9 +921,9 @@ $ wp user list --fields=user_login,roles</pre></div>
 
 <section class="sec" data-toc="Independent tasks" data-sub="Practice">
   <h2>Independent tasks</h2>
-  <p class="lead-p">Tasks 1–7 are checked automatically in the simulator above — do them, then repeat <b>exactly the same changes on your own site</b>. In 8–11 below you check with SQL how roles are stored in the database and write the logic for calculating permissions in Python.</p>
+  <p class="lead-p">Tasks 1–7 are checked automatically in the simulator above — complete them, then repeat <b>exactly the same changes on your own site</b>. Below are 8–11: you will check with SQL how roles are stored in the database and write the permission calculation logic in Python.</p>
 
-  <div class="w-sql" data-title="8. How many users are in each role?" data-desc="From the wp_capabilities rows in wp_usermeta, determine the role name with CASE (administrator, editor, author, contributor, subscriber, seo_manager; anything else — 'rolsiz' (write this Uzbek word exactly)), and group by role. Columns: rol, soni (keep these names exactly). Order: soni descending, then by rol.">
+  <div class="w-sql" data-title="8. How many users are in each role?" data-desc="Determine the role name with CASE from the wp_capabilities rows of wp_usermeta (administrator, editor, author, contributor, subscriber, seo_manager; anything else — 'rolsiz') and group by role. Columns: rol, soni. Order: by count descending, then by role.">
   <script type="text/plain" class="baza">
 CREATE TABLE wp_users (ID INTEGER PRIMARY KEY, user_login TEXT, user_email TEXT);
 INSERT INTO wp_users VALUES (1,'aziz','aziz@example.test'),(2,'malika','malika@example.test'),(3,'dilnoza','dilnoza@example.test'),(4,'bekzod','bekzod@example.test'),(5,'sardor','sardor@example.test'),(6,'javohir','javohir@example.test'),(7,'nodira','nodira@example.test'),(8,'umid','umid@example.test'),(9,'eski_stajyor','eski@example.test');
@@ -971,7 +971,7 @@ GROUP BY rol
 ORDER BY soni DESC, rol;
   </script></div>
 
-  <div class="w-sql" data-title="9. Find role-less and “orphan” accounts" data-desc="Find two kinds of problem accounts: (a) those whose wp_capabilities value is 'a:0:{}', (b) those with no wp_capabilities row at all. Output user_login in alphabetical order. Hint: LEFT JOIN … AND m.meta_key = 'wp_capabilities'.">
+  <div class="w-sql" data-title="9. Find accounts without a role and “orphaned” accounts" data-desc="Find two kinds of problem accounts: (a) those whose wp_capabilities value is 'a:0:{}', (b) those with no wp_capabilities row at all. Output user_login in alphabetical order. Hint: LEFT JOIN … AND m.meta_key = 'wp_capabilities'.">
   <script type="text/plain" class="baza">
 CREATE TABLE wp_users (ID INTEGER PRIMARY KEY, user_login TEXT, user_email TEXT);
 INSERT INTO wp_users VALUES (1,'aziz','aziz@example.test'),(2,'malika','malika@example.test'),(3,'dilnoza','dilnoza@example.test'),(4,'bekzod','bekzod@example.test'),(9,'eski_stajyor','eski@example.test'),(10,'test_user','test@example.test');
@@ -1024,9 +1024,9 @@ SET meta_value = '1'
 WHERE user_id = 4 AND meta_key = 'wp_user_level';
 SELECT * FROM wp_usermeta ORDER BY user_id, meta_key;
   </script></div>
-  <div class="callout warn"><span class="ct">The trap in the starting query</span><p>The <code>UPDATE</code> in the starting code has no <code>user_id</code> condition — it makes <b>everyone</b> a contributor, the administrator included! On a real site, with a mistake like this the administrator can no longer enter the admin panel. So: first see which rows will change with <code>SELECT … WHERE …</code>, take a backup, then run <code>UPDATE</code>. And if possible, use <code>wp user set-role</code>.</p></div>
+  <div class="callout warn"><span class="ct">The trap in the starting query</span><p>The <code>UPDATE</code> in the starting code has no <code>user_id</code> condition — it turns <b>everyone</b> into a contributor, including the administrator! On a real site such a mistake leaves the administrator unable to access the admin panel. So: first check with <code>SELECT … WHERE …</code> which rows will change, take a backup, then run <code>UPDATE</code>. And, if possible, use <code>wp user set-role</code>.</p></div>
 
-  <div class="w-py" id="py-1" data-title="11. Several roles + individual capabilities" data-stdin="author,seo_manager\n-edit_others_posts\nedit_others_posts" data-desc="Line 1: the user’s roles (separated by commas). Line 2: individual changes separated by spaces: +cap — grant, -cap — deny (may be empty). Line 3: the capability to check. First the roles’ capabilities are merged, then the individual changes are applied (a denial wins). Result: “ha” or “yo‘q” (yes or no — write these Uzbek words exactly).">
+  <div class="w-py" id="py-1" data-title="11. Several roles + individual capabilities" data-stdin="author,seo_manager\n-edit_others_posts\nedit_others_posts" data-desc="Line 1: the user's roles (separated by commas). Line 2: individual changes separated by spaces: +cap to add, -cap to forbid (may be empty). Line 3: the capability to check. First the capabilities of the roles are combined, then the individual changes are applied (a prohibition also takes precedence). Result: «ha» or «yo‘q».">
   <script type="text/plain" class="kod">
 AUTHOR = {"read", "upload_files", "edit_posts", "edit_published_posts", "publish_posts",
           "delete_posts", "delete_published_posts"}
@@ -1073,27 +1073,27 @@ print("ha" if cap in caps else "yo‘q")
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
-    <tr><td>Making a new role a “copy of Editor” and not removing the extras</td><td>The SEO menejer deletes articles and publishes pages</td><td>After copying, check every <code>delete_*</code> and <code>publish_*</code></td></tr>
-    <tr><td>Spaces or Cyrillic letters in the role slug</td><td>Hard to refer to in code and WP-CLI, errors</td><td><code>seo_manager</code> — lowercase Latin letters and <code>_</code></td></tr>
-    <tr><td>Editing the Administrator role</td><td>You “lock” yourself out of Settings or Users</td><td>Don’t touch the Administrator; if needed, <code>wp role reset administrator</code></td></tr>
-    <tr><td>Not moving users before deleting a role</td><td>Role-less accounts, staff who cannot log in</td><td>First move them to another role, then delete</td></tr>
-    <tr><td>Getting the length wrong when writing <code>wp_capabilities</code> by hand in the database (<code>s:10:"contributor"</code>)</td><td>The serialization breaks — the user appears with no role</td><td><code>s:11</code> — the string length must be exact; better to use WP-CLI or the admin panel</td></tr>
-    <tr><td>Using two role plugins (Members and User Role Editor) together</td><td>The settings get confused</td><td>Choose one of them</td></tr>
-    <tr><td>Submitting without checking</td><td>Unexpected problems such as “the menu doesn’t appear”</td><td>Test each role with User Switching or an incognito window</td></tr>
+    <tr><td>Making the new role a “copy of Editor” and not removing what is unnecessary</td><td>The SEO manager deletes articles and publishes pages</td><td>After copying, check every <code>delete_*</code> and <code>publish_*</code></td></tr>
+    <tr><td>Spaces or Cyrillic letters in the role slug</td><td>Hard to reference in code and WP-CLI, errors</td><td><code>seo_manager</code> — lowercase Latin letters and <code>_</code></td></tr>
+    <tr><td>Editing the administrator role</td><td>“Locking yourself out” of Settings or Users</td><td>Do not touch Administrator; if necessary, <code>wp role reset administrator</code></td></tr>
+    <tr><td>Not moving users before deleting a role</td><td>Accounts without a role, employees who cannot log in</td><td>Move them to another role first, then delete</td></tr>
+    <tr><td>Getting the length wrong when writing <code>wp_capabilities</code> by hand in the database (<code>s:10:"contributor"</code>)</td><td>Serialisation breaks — the user appears to have no role</td><td><code>s:11</code> — the string length must be exact; better use WP-CLI or the admin panel</td></tr>
+    <tr><td>Using two role plugins (Members and User Role Editor) together</td><td>Settings get mixed up</td><td>Choose one</td></tr>
+    <tr><td>Submitting without checking</td><td>Unexpected problems such as “the menu does not appear”</td><td>Test every role with User Switching or an incognito window</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Boss level" data-sub="Project">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>Boss level: the meta-capabilities judge</h3>
-    <p>You write yourself how WordPress resolves <code>current_user_can( 'edit_post', $id )</code>. Four words are given on one line: <b>rol</b> (role), <b>amal</b> (action: <code>edit_post</code>, <code>delete_post</code>, <code>publish_post</code>), <b>egasi</b> (owner: <code>o‘zi</code> means own, <code>boshqa</code> means someone else’s) and <b>holat</b> (status: <code>draft</code> or <code>publish</code>). <span class="xp">+80 XP</span></p>
+    <h3>Boss level: the meta capability arbiter</h3>
+    <p>You will write how WordPress resolves <code>current_user_can( 'edit_post', $id )</code>. Four words are entered on one line: <b>rol</b>, <b>amal</b> (<code>edit_post</code>, <code>delete_post</code>, <code>publish_post</code>), <b>egasi</b> (<code>o‘zi</code> or <code>boshqa</code>) and <b>holat</b> (<code>draft</code> or <code>publish</code>). <span class="xp">+80 XP</span></p>
     <ul>
-      <li><code>edit_post</code>/<code>delete_post</code>: needs <code>edit_posts</code> (or <code>delete_posts</code>); if it is someone else’s, also <code>*_others_posts</code>; if it is published, also <code>*_published_posts</code> (in this order).</li>
+      <li><code>edit_post</code>/<code>delete_post</code>: required — <code>edit_posts</code> (or <code>delete_posts</code>); if it is someone else's, plus <code>*_others_posts</code>; if it is published, plus <code>*_published_posts</code> (in this order).</li>
       <li><code>publish_post</code>: only <code>publish_posts</code>.</li>
-      <li>If everything is present — <code>ha</code>; if not — <code>yo‘q: </code> followed by the missing ones separated by commas (keep the order); for an unknown role — <code>rol topilmadi</code>. Write these outputs in Uzbek exactly.</li>
+      <li>If all are present — <code>ha</code>; if not — <code>yo‘q: </code> followed by the missing ones separated by commas (keep the order); unknown role — <code>rol topilmadi</code>.</li>
     </ul>
-    <div class="w-py" id="py-2" data-title="The meta-capabilities judge" data-stdin="seo_manager delete_post boshqa publish" data-rows="16">
+    <div class="w-py" id="py-2" data-title="Meta capability arbiter" data-stdin="seo_manager delete_post boshqa publish" data-rows="16">
     <script type="text/plain" class="kod">
 AUTHOR = {"read", "upload_files", "edit_posts", "edit_published_posts", "publish_posts",
           "delete_posts", "delete_published_posts"}
@@ -1162,21 +1162,21 @@ else:
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>In what ways can a new role be created in WordPress?</summary><p>With a plugin (Members, User Role Editor), with <code>add_role()</code> in PHP code (in the activation hook), and with <code>wp role create</code> in WP-CLI.</p></details>
-    <details class="qa"><summary>What is the advantage and the risk of cloning a role?</summary><p>The advantage is speed — most of the needed capabilities are ready. The risk is that extra capabilities (for example, delete_*) are copied too; they must be removed by hand.</p></details>
-    <details class="qa"><summary>Where is the result of add_cap() and remove_cap() stored, and when should they be called?</summary><p>In the database, in the <code>wp_user_roles</code> record of the <code>wp_options</code> table. Once — at activation/update; not on every page load.</p></details>
-    <details class="qa"><summary>Where and in what form is a user’s role stored in the database?</summary><p>In the <code>wp_usermeta</code> table, <code>meta_key = 'wp_capabilities'</code>, and the value is a PHP-serialized array: <code>a:1:{s:6:"editor";b:1;}</code>.</p></details>
-    <details class="qa"><summary>How do you check the admin panel of each role?</summary><p>With the User Switching plugin through “Switch To”, or by logging in as that user in an incognito window.</p></details>
-    <details class="qa"><summary>If a user has two roles, how are their capabilities determined?</summary><p>The roles’ capabilities are merged; then the capabilities given or denied to the user personally are applied on top.</p></details>
-    <details class="qa"><summary>Why is the <code>wp role reset</code> command needed?</summary><p>It returns a default role to WordPress’s original capabilities — to restore a role that was edited wrongly.</p></details>
-    <details class="qa"><summary>Which capabilities does the SEO menejer role need and which does it not? Justify your answer.</summary><p>Needed: <code>read</code>, <code>edit_posts</code>, <code>edit_others_posts</code>, <code>edit_published_posts</code> (fixing titles, descriptions, slugs). Not needed: <code>publish_posts</code>, <code>delete_*</code>, <code>manage_options</code>, plugins — they have nothing to do with the job, per the principle of least privilege.</p></details>
+    <details class="qa"><summary>What methods can be used to create a new role in WordPress?</summary><p>Through a plugin (Members, User Role Editor), in PHP code with <code>add_role()</code> (in the activation hook) and in WP-CLI with <code>wp role create</code>.</p></details>
+    <details class="qa"><summary>What is the advantage and the risk of cloning a role?</summary><p>The advantage is speed: most of the needed capabilities are ready. The risk is that surplus capabilities (e.g. delete_*) are copied too; they must be removed by hand.</p></details>
+    <details class="qa"><summary>Where is the result of add_cap() and remove_cap() stored, and when should they be called?</summary><p>In the database, in the <code>wp_user_roles</code> entry of the <code>wp_options</code> table. Once, on activation/update; not on every page load.</p></details>
+    <details class="qa"><summary>Where and in what form is a user's role stored in the database?</summary><p>In the <code>wp_usermeta</code> table, <code>meta_key = 'wp_capabilities'</code>; the value is a PHP-serialised array: <code>a:1:{s:6:"editor";b:1;}</code>.</p></details>
+    <details class="qa"><summary>How do you check the admin panel of each role?</summary><p>With “Switch To” from the User Switching plugin, or by logging in as that user in an incognito window.</p></details>
+    <details class="qa"><summary>If a user has two roles, how are their capabilities determined?</summary><p>The capabilities of the roles are combined; on top of that, capabilities individually granted to or denied from the user are applied.</p></details>
+    <details class="qa"><summary>What is the <code>wp role reset</code> command for?</summary><p>It returns a standard role to WordPress's original capabilities — to restore a wrongly edited role.</p></details>
+    <details class="qa"><summary>Which capabilities does the SEO manager role need and which does it not? Justify.</summary><p>Needed: <code>read</code>, <code>edit_posts</code>, <code>edit_others_posts</code>, <code>edit_published_posts</code> (to fix titles, descriptions, slugs). Not needed: <code>publish_posts</code>, <code>delete_*</code>, <code>manage_options</code>, plugins — unrelated to the job; the principle of least privilege.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>The independent study topic from the course syllabus: <b>“Studying a system for managing user roles and permissions”</b> (6 hours).</p>
-  <p>For the organization in your variant, set up <b>a complete roles system</b> on a local WordPress: a roles matrix (a table), at least 2 custom roles (as a PHP plugin, with activation/deactivation hooks), a test user for each role and screenshots of their admin menus, and a list of WP-CLI commands (<code>wp role list</code>, <code>wp cap list …</code>, <code>wp user list --fields=user_login,roles</code>).</p>
+  <p>Independent work topic in the course syllabus: <b>“Studying a system for managing user roles and permissions”</b> (6 hours).</p>
+  <p>For the organisation in your variant, set up a <b>complete role system</b> in a local WordPress: a role matrix (table), at least 2 custom roles (as a PHP plugin with activation/deactivation hooks), a test user for each role with screenshots of their admin menus, and a list of WP-CLI commands (<code>wp role list</code>, <code>wp cap list …</code>, <code>wp user list --fields=user_login,roles</code>).</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
   ["A news portal: the “SEO menejer” and “Photo correspondent” roles (only uploads media and writes their own drafts).",
    "A university faculty: the “Department editor” (edits pages, does not delete) and “Student council” (announcement drafts only) roles.",
@@ -1193,21 +1193,21 @@ else:
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>The roles matrix is complete and follows the principle of least privilege</td><td>1</td></tr>
-    <tr><td>The custom roles are created correctly in a PHP plugin (with activation/deactivation hooks)</td><td>2</td></tr>
-    <tr><td>Each role has been tested with a test user (screenshots)</td><td>1</td></tr>
-    <tr><td>The WP-CLI commands and their results are attached</td><td>1</td></tr>
+    <tr><td>The role matrix is complete and follows the principle of least privilege</td><td>1</td></tr>
+    <tr><td>Custom roles are correctly created in a PHP plugin (with activation/deactivation hooks)</td><td>2</td></tr>
+    <tr><td>Every role is tested with a test user (screenshots)</td><td>1</td></tr>
+    <tr><td>WP-CLI commands and their output are attached</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Summary" data-sub="Wrap-up">
   <h2>Summary</h2>
   <div class="takeaways">
-    <div><b>Three ways</b>A plugin (Members / User Role Editor), PHP code (add_role), WP-CLI (wp role, wp cap).</div>
-    <div><b>A new role</b>The slug — Latin letters and _, capabilities — the minimum sufficient set; after cloning, remove the extras.</div>
-    <div><b>Changing a capability</b>get_role()-&gt;add_cap() / remove_cap() — once, at activation.</div>
-    <div><b>In the database</b>wp_options.wp_user_roles and wp_usermeta.wp_capabilities (serialization, s:N length).</div>
-    <div><b>Merging</b>Several roles — the union of capabilities; an individual denial wins.</div>
+    <div><b>Three methods</b>Plugin (Members / User Role Editor), PHP code (add_role), WP-CLI (wp role, wp cap).</div>
+    <div><b>New role</b>Slug — Latin letters and _, capabilities — the smallest sufficient set; after cloning, remove the surplus.</div>
+    <div><b>Changing a capability</b>get_role()-&gt;add_cap() / remove_cap() — once, on activation.</div>
+    <div><b>In the database</b>wp_options.wp_user_roles and wp_usermeta.wp_capabilities (serialisation, s:N length).</div>
+    <div><b>Combining</b>Several roles — the union of capabilities; an individual prohibition takes precedence.</div>
     <div><b>Meta capabilities</b>edit_post → edit_posts + (others) + (published): depending on the owner and status.</div>
     <div><b>Checking</b>User Switching or incognito — see each role with your own eyes.</div>
     <div><b>Next step</b>In Lab work 12 — SSL, login protection and security plugins.</div>

@@ -612,7 +612,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/cms-tizimlari/1_Maruza_darslari/14_CMS_API_va_integratsiya.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/cms-tizimlari/en/1_Maruza_darslari/14_CMS_API_va_integratsiya.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/cms-tizimlari/ru/1_Maruza_darslari/14_CMS_API_va_integratsiya.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/cms-tizimlari/zh/1_Maruza_darslari/14_CMS_API_va_integratsiya.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/cms-tizimlari/1_Maruza_darslari/14_CMS_API_va_integratsiya.html">
 </head>
 <body data-prog="cms">
-<script type="application/json" id="lesson-meta">{"id": "M14", "kind": "maruza", "num": 14, "prog": "cms", "title": "CMS API and integration", "lead": "A news item on kun.uz appears on the website, in the mobile app and in the Telegram channel at the same time. Place an order on Uzum and an SMS arrives on your phone, Payme confirms the payment and the courier service gets a notification. All of this is linked by <b>APIs</b>, <b>integrations</b> and <b>webhooks</b>. In this lesson you will “interrogate” the WordPress REST API in a console simulator in the browser, compare it with GraphQL, design SMS and payment integrations and verify a webhook signature.", "duration": "2 academic hours (80 minutes)", "goals": ["explain API, REST, endpoint, HTTP methods and status codes using the WordPress REST API as an example", "build correct GET, POST and DELETE requests to the WordPress REST API and read the JSON and headers (X-WP-Total) in the response", "compare the REST and GraphQL approaches by data volume and number of requests", "design a scheme for integrating SMS, email, payment systems and social networks with a CMS", "you can explain how to store API keys safely (wp-config.php) and call an external service with wp_remote_post()", "tell the difference between a webhook and polling, and verify a webhook signature (HMAC)"], "plan": ["REST API, GraphQL", "Integrating third-party services (SMS, email, payment systems, social media)", "Webhooks"], "file": "14_CMS_API_va_integratsiya.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M14", "kind": "maruza", "num": 14, "prog": "cms", "title": "CMS APIs and integration", "lead": "A news item on kun.uz appears on the website, in the mobile app and in the Telegram channel at the same time. Place an order on Uzum and an SMS arrives on your phone, Payme confirms the payment and the courier service gets a notification. All of this is linked by <b>APIs</b>, <b>integrations</b> and <b>webhooks</b>. In this lesson you will “interrogate” the WordPress REST API in a console simulator in the browser, compare it with GraphQL, design SMS and payment integrations and verify a webhook signature.", "duration": "2 academic hours (80 minutes)", "goals": ["explain API, REST, endpoint, HTTP methods and status codes using the WordPress REST API as an example", "correctly compose GET, POST and DELETE requests to the WordPress REST API and read the JSON and headers (X-WP-Total) in the response", "compare the REST and GraphQL approaches in terms of data volume and number of requests", "design a scheme for integrating SMS, email, payment systems and social networks with a CMS", "explain how to store API keys safely (wp-config.php) and call an external service with wp_remote_post()", "tell a webhook apart from polling and verify a webhook signature (HMAC)"], "plan": ["REST API, GraphQL", "Integrating third-party services (SMS, email, payment systems, social media)", "Webhooks"], "file": "14_CMS_API_va_integratsiya.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▦</span><span>CMS Systems</span></a>
@@ -633,7 +633,7 @@ code{color:var(--accent)}
 <main>
 <header class="hero">
   <span class="kicker">Lecture · Content management systems</span>
-  <h1>CMS API and integration</h1>
+  <h1>CMS APIs and integration</h1>
   <p class="lead">A news item on kun.uz appears on the website, in the mobile app and in the Telegram channel at the same time. Place an order on Uzum and an SMS arrives on your phone, Payme confirms the payment and the courier service gets a notification. All of this is linked by <b>APIs</b>, <b>integrations</b> and <b>webhooks</b>. In this lesson you will “interrogate” the WordPress REST API in a console simulator in the browser, compare it with GraphQL, design SMS and payment integrations and verify a webhook signature.</p>
   <div class="meta">
     <span class="chip">:ik-kitob: <b>Lecture 14</b></span>
@@ -643,8 +643,8 @@ code{color:var(--accent)}
   </div>
   <div class="num">14</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>explain API, REST, endpoint, HTTP methods and status codes using the WordPress REST API as an example</li><li>build correct GET, POST and DELETE requests to the WordPress REST API and read the JSON and headers (X-WP-Total) in the response</li><li>compare the REST and GraphQL approaches by data volume and number of requests</li><li>design a scheme for integrating SMS, email, payment systems and social networks with a CMS</li><li>you can explain how to store API keys safely (wp-config.php) and call an external service with wp_remote_post()</li><li>tell the difference between a webhook and polling, and verify a webhook signature (HMAC)</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>REST API, GraphQL</li><li>Integrating third-party services (SMS, email, payment systems, social media)</li><li>Webhooks</li></ol></div></div><div class="pyto"><p>Today’s rule: <b>an API is a restaurant menu</b>. You do not walk into the kitchen — you order a dish from the menu (the endpoint) and the waiter (HTTP) brings it. Make mistakes freely in the simulators — 401 and 404 are very useful lessons too.</p></div></section>
-<div class="hook"><b class="q">How does one news item appear in three places at once?</b><p>The editor pressed “Publish” in WordPress. A second later the same article is on the site, in the iPhone app and in the Telegram channel. The app developer does not go into the WordPress database directly, and Telegram knows nothing about your site’s PHP code. They talk to each other through an <b>API</b>, in an agreed “language” — JSON and HTTP. Today we learn exactly this “language”.</p></div>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>explain API, REST, endpoint, HTTP methods and status codes using the WordPress REST API as an example</li><li>correctly compose GET, POST and DELETE requests to the WordPress REST API and read the JSON and headers (X-WP-Total) in the response</li><li>compare the REST and GraphQL approaches in terms of data volume and number of requests</li><li>design a scheme for integrating SMS, email, payment systems and social networks with a CMS</li><li>explain how to store API keys safely (wp-config.php) and call an external service with wp_remote_post()</li><li>tell a webhook apart from polling and verify a webhook signature (HMAC)</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>REST API, GraphQL</li><li>Integrating third-party services (SMS, email, payment systems, social media)</li><li>Webhooks</li></ol></div></div><div class="pyto"><p>Today's rule: <b>an API is a restaurant menu</b>. You do not go into the kitchen: you order a dish from the menu (an endpoint) and the waiter (HTTP) brings it. Make mistakes freely in the simulators: 401 and 404 are very useful lessons too.</p></div></section>
+<div class="hook"><b class="q">How does one news item appear in three places in an instant?</b><p>An editor pressed “Publish” in WordPress. A second later the same article is on the website, in the iPhone app and in the Telegram channel. The app developer does not access the WordPress database directly, and Telegram knows nothing about your site's PHP code. They talk to each other through an <b>API</b>, in an agreed “language”: JSON and HTTP. Today we will learn exactly this “language”.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
@@ -667,10 +667,10 @@ code{color:var(--accent)}
 
 <section class="sec" data-toc="REST API, GraphQL" data-sub="Topic 14.1">
   <h2>REST API, GraphQL</h2>
-  <p class="lead-p">A classic WordPress site returns an HTML page — a human reads it. An API returns data <b>that a program reads</b>. One content database starts serving several “consumers”: the site, a mobile app, a Telegram bot, even a smart TV.</p>
+  <p class="lead-p">A classic WordPress site returns an HTML page, which a person reads. An API returns data that <b>a program reads</b>. A single content base starts serving several “consumers”: a website, a mobile app, a Telegram bot, even a smart TV.</p>
 
   <figure class="fig">
-    <svg viewBox="0 0 680 230" role="img" aria-label="WordPress serves different clients through the REST API">
+    <svg viewBox="0 0 680 230" role="img" aria-label="The WordPress REST API serves various clients">
       <defs><marker id="m14ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3858E9"/></marker></defs>
       <g font-family="Inter, sans-serif" font-size="13">
         <rect x="14" y="70" width="150" height="90" rx="14" fill="#EEF2FF" stroke="#3858E9" stroke-width="2"/>
@@ -696,11 +696,11 @@ code{color:var(--accent)}
         <text x="315" y="185" text-anchor="middle" fill="#767C94" font-size="12">JSON response · HTTP request</text>
       </g>
     </svg>
-    <figcaption><b>Fig. 14.1.</b> One content database, many clients: the REST API acts as the “translator”</figcaption>
+    <figcaption><b>Figure 14.1.</b> One content base, many clients: the REST API acts as an “interpreter”</figcaption>
   </figure>
 
   <h3>REST: resource + method + status</h3>
-  <div class="callout def"><span class="ct">Definition</span><p><strong>REST API</strong> (Representational State Transfer) is an interface that names data as <b>resource</b>s (a post, a page, a user) with URLs, performs actions on them with HTTP <b>methods</b>, and returns the result with a <b>status code</b> and usually a JSON body.</p></div>
+  <div class="callout def"><span class="ct">Definition</span><p>A <strong>REST API</strong> (Representational State Transfer) is an interface that names data as <b>resources</b> (post, page, user) by URL, performs actions on them with HTTP <b>methods</b> and returns the result with a <b>status code</b> and usually a JSON body.</p></div>
   <div class="table-wrap"><div class="cap">Table 14.1. HTTP methods and CRUD operations</div>
   <table><thead><tr><th>Method</th><th>CRUD</th><th>WordPress example</th><th>Successful response</th></tr></thead><tbody>
     <tr><td><code>GET</code></td><td>Read</td><td><code>GET /wp-json/wp/v2/posts?per_page=5</code></td><td>200 OK</td></tr>
@@ -709,24 +709,24 @@ code{color:var(--accent)}
     <tr><td><code>DELETE</code></td><td>Delete</td><td><code>DELETE /wp-json/wp/v2/posts/38</code> (to the trash) or <code>?force=true</code></td><td>200 OK</td></tr>
   </tbody></table></div>
 
-  <h3>The WordPress REST API map</h3>
-  <p>In WordPress the REST API infrastructure was added to the core in version 4.4 and the content endpoints in version 4.7. So even without installing any plugin, the <code>/wp-json/</code> address works on every modern WordPress site. If “Plain” permalinks are chosen in the settings, the same address is called as <code>?rest_route=/wp/v2/posts</code>.</p>
+  <h3>Map of the WordPress REST API</h3>
+  <p>In WordPress the REST API infrastructure was added to the core in version 4.4, and the content endpoints in version 4.7. That is, on every modern WordPress site the <code>/wp-json/</code> address works without installing any plugin. If “plain” permalinks are selected in the settings, the same address is called as <code>?rest_route=/wp/v2/posts</code>.</p>
   <div class="table-wrap"><div class="cap">Table 14.2. The most used endpoints and parameters</div>
   <table><thead><tr><th>Endpoint / parameter</th><th>What it returns</th></tr></thead><tbody>
     <tr><td><code>/wp/v2/posts</code>, <code>/wp/v2/pages</code></td><td>List of posts / pages (10 by default, published ones only)</td></tr>
-    <tr><td><code>/wp/v2/posts/38</code></td><td>A single post with ID 38</td></tr>
+    <tr><td><code>/wp/v2/posts/38</code></td><td>The single post with ID 38</td></tr>
     <tr><td><code>/wp/v2/categories</code>, <code>/wp/v2/tags</code></td><td>Taxonomy terms (id, name, slug, count)</td></tr>
     <tr><td><code>/wp/v2/media</code>, <code>/wp/v2/users</code>, <code>/wp/v2/comments</code></td><td>Media files, authors, comments</td></tr>
-    <tr><td><code>?per_page=3&amp;page=2</code></td><td>Pagination: 3 per page, page 2 (per_page maximum 100)</td></tr>
+    <tr><td><code>?per_page=3&amp;page=2</code></td><td>Pagination: 3 per page, page 2 (per_page is at most 100)</td></tr>
     <tr><td><code>?search=stipendiya</code></td><td>Text search</td></tr>
     <tr><td><code>?categories=5</code></td><td>Filter by category ID (not by name!)</td></tr>
-    <tr><td><code>?_fields=id,title</code></td><td>Only the fields you need — the response gets lighter</td></tr>
-    <tr><td><code>?_embed</code></td><td>“Embeds” the author, image and terms into the response too</td></tr>
+    <tr><td><code>?_fields=id,title</code></td><td>Only the fields you need: the response gets lighter</td></tr>
+    <tr><td><code>?_embed</code></td><td>Also “embeds” the author, image and terms into the response</td></tr>
   </tbody></table></div>
-  <div class="callout info"><span class="ct">Headers are data too</span><p>When a list is requested, WordPress also returns the totals in the response <b>headers</b>: <code>X-WP-Total</code> (total records) and <code>X-WP-TotalPages</code> (total pages). You draw pagination buttons (“1 2 3 … Next”) from exactly these.</p></div>
+  <div class="callout info"><span class="ct">Headers are data too</span><p>When a list is requested, WordPress also returns the total count in the response <b>headers</b>: <code>X-WP-Total</code> (total records) and <code>X-WP-TotalPages</code> (total pages). You draw the pagination buttons (“1 2 3 … Next”) from exactly these.</p></div>
 
   <h3>Lab: REST API console</h3>
-  <p>Below is the API of an imaginary “Andijon yangiliklari” (Andijan news) site. As in real Postman or a browser console, choose a method, type the address and press “Send”. Complete 8 missions — each is checked automatically.</p>
+  <p>Below is the API of an imaginary “Andijan News” site. Just as in real Postman or the browser console, choose a method, type the address and press “Send”. Complete 8 missions; each is checked automatically.</p>
   <div class="card" id="m14-api">
     <style>
       #m14-api .m14-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -746,7 +746,7 @@ code{color:var(--accent)}
       #m14-api .m14-q button{font:.78rem var(--f-mono)}
       #m14-api label{font-size:.9rem;display:flex;gap:6px;align-items:center}
     </style>
-    <h4 style="margin-top:0">:ik-terminal: REST API console — andijon-news.test</h4>
+    <h4 style="margin-top:0">:ik-terminal: REST API console: andijon-news.test</h4>
     <div class="m14-bar">
       <select class="m14-m" aria-label="HTTP method"><option>GET</option><option>POST</option><option>DELETE</option></select>
       <span class="m14-pre">/wp-json/wp/v2/</span>
@@ -763,16 +763,16 @@ code{color:var(--accent)}
       <button class="btn sm" type="button" data-q="GET|posts?_fields=id,title">_fields</button>
       <button class="btn sm" type="button" data-q="GET|posts/999">posts/999</button>
     </div>
-    <div class="m14-out">Send a request — the response appears here.</div>
+    <div class="m14-out">Send a request and the response will appear here.</div>
     <ol class="m14-ms">
-      <li data-m="1">1. Get the last 3 news items</li>
+      <li data-m="1">1. Get the 3 latest news items</li>
       <li data-m="2">2. Search for the word “stipendiya”</li>
-      <li data-m="3">3. Only posts in the “Sport” category (find the ID first)</li>
+      <li data-m="3">3. Only the posts in the “Sport” category (find the ID first)</li>
       <li data-m="4">4. Get the post with ID 38</li>
       <li data-m="5">5. Request a post that does not exist and get a 404</li>
-      <li data-m="6">6. Try to create a post without authorization and get a 401</li>
-      <li data-m="7">7. Create a new post with authorization (201)</li>
-      <li data-m="8">8. Move some post to the trash (DELETE)</li>
+      <li data-m="6">6. Try to create a post without authorisation and get a 401</li>
+      <li data-m="7">7. Create a new post with authorisation (201)</li>
+      <li data-m="8">8. Move a post to the trash (DELETE)</li>
     </ol>
   </div>
   <script>
@@ -853,12 +853,12 @@ code{color:var(--accent)}
   })();
   </script>
 
-  <h3>Writing needs authorization</h3>
-  <p>Reading (GET) public content is open to everyone. Creating, editing and deleting require knowing who the user is. WordPress has three main ways:</p>
+  <h3>Writing requires authorisation</h3>
+  <p>Reading (GET) public content is allowed to everyone. Creating, editing and deleting require knowing who the user is. WordPress has three main methods:</p>
   <div class="grid c3">
-    <div class="feature"><div class="ic">1</div><h4>Cookie + nonce</h4><p>For JS code on the page of a user logged in to the admin panel. The <code>X-WP-Nonce</code> header is added to the request.</p></div>
-    <div class="feature"><div class="ic">2</div><h4>Application Passwords</h4><p>For an external program (a mobile app, a script). Created in <b>Users → Profile</b>, sent over HTTPS with Basic authorization.</p></div>
-    <div class="feature"><div class="ic">3</div><h4>JWT / OAuth</h4><p>Token methods added by plugins. Convenient for large projects and multi-client systems.</p></div>
+    <div class="feature"><div class="ic">1</div><h4>Cookie + nonce</h4><p>For the page's JS code for a user logged in to the admin panel. The <code>X-WP-Nonce</code> header is added to the request.</p></div>
+    <div class="feature"><div class="ic">2</div><h4>Application Passwords</h4><p>For an external program (mobile app, script). Created under <b>Users → Profile</b> and sent over HTTPS with Basic authorisation.</p></div>
+    <div class="feature"><div class="ic">3</div><h4>JWT / OAuth</h4><p>Token methods added by plugins. Convenient for large projects and systems with many clients.</p></div>
   </div>
   <pre class="code"><span class="code-cap">terminal: creating a post with curl</span>curl -X POST https://andijon-news.test/wp-json/wp/v2/posts \
   -u <span class="ts">"muharrir:abcd EFGH 1234 ijkl MNOP 5678"</span> \
@@ -867,7 +867,7 @@ code{color:var(--accent)}
 <span class="tc"># response: HTTP 201 Created + the JSON form of the new post</span></pre>
 
   <h3>Creating your own endpoint</h3>
-  <p>If the ready-made endpoints are not enough, you register your own route in the plugin or in the theme’s <code>functions.php</code> file. For example, for “today’s class schedule” on a faculty site:</p>
+  <p>If the ready-made endpoints are not enough, you register your own route in a plugin or in the theme's <code>functions.php</code> file. For example, for “today's class timetable” on a faculty site:</p>
   <pre class="code"><span class="code-cap">PHP: register_rest_route</span><span class="tb">add_action</span>( <span class="ts">'rest_api_init'</span>, <span class="tk">function</span> () {
     <span class="tb">register_rest_route</span>( <span class="ts">'adu/v1'</span>, <span class="ts">'/jadval/(?P&lt;guruh&gt;[a-z0-9-]+)'</span>, <span class="tb">array</span>(
         <span class="ts">'methods'</span>             =&gt; <span class="ts">'GET'</span>,
@@ -882,10 +882,10 @@ code{color:var(--accent)}
     <span class="tk">return</span> <span class="tb">rest_ensure_response</span>( $darslar );   <span class="tc">// avtomatik JSON + 200</span>
 }
 <span class="tc">// Natija: GET /wp-json/adu/v1/jadval/ki-21</span></pre>
-  <div class="callout warn"><span class="ct">Warning</span><p>Never leave out <code>permission_callback</code>: since WordPress 5.5 a missing one raises a warning, and for write routes it must be checked with <code>current_user_can()</code>.</p></div>
+  <div class="callout warn"><span class="ct">Warning</span><p>Never leave out <code>permission_callback</code>: since WordPress 5.5 its absence triggers a notice, and on write routes it must check with <code>current_user_can()</code>.</p></div>
 
   <h3>GraphQL: “I only need these fields”</h3>
-  <p>In REST every resource has its own URL and the server returns a <b>ready-made set</b>. Even if a mobile app needs only the title and the date, the response also carries the excerpt, link, categories and more (<b>over-fetching</b> — loading too much). If the author’s name is needed, you must send one more request or add <code>_embed</code> (<b>under-fetching</b> — a shortfall). With <b>GraphQL</b> the client itself “draws” the query. In WordPress it works through the <b>WPGraphQL</b> plugin at the <code>/graphql</code> address.</p>
+  <p>In REST every resource has its own URL, and the server returns a <b>ready-made set</b>. Even if a mobile app needs only the title and date, the response brings excerpt, link, categories and more (<b>over-fetching</b>, loading too much). If the author's name is needed, you must send one more request or add <code>_embed</code> (<b>under-fetching</b>, getting too little). With <b>GraphQL</b>, the client itself “draws” the query. In WordPress it works through the <b>WPGraphQL</b> plugin at <code>/graphql</code>.</p>
   <pre class="code"><span class="code-cap">GraphQL query (WPGraphQL)</span>{
   posts(first: <span class="tn">3</span>) {
     nodes {
@@ -895,7 +895,7 @@ code{color:var(--accent)}
     }
   }
 }</pre>
-  <p>In the comparer below, mark the fields the mobile app screen needs and compare how much data and how many requests REST and GraphQL require.</p>
+  <p>In the comparison tool below, tick the fields the mobile app screen needs and compare how much data and how many requests REST and GraphQL require.</p>
   <div class="card" id="m14-gql">
     <style>
       #m14-gql .m14g-f{display:flex;flex-wrap:wrap;gap:8px 16px;margin:6px 0 10px}
@@ -909,9 +909,9 @@ code{color:var(--accent)}
     </style>
     <h4 style="margin-top:0">:ik-tarozi: REST vs GraphQL comparer (3 posts)</h4>
     <div class="m14g-f">
-      <label><input type="checkbox" value="title" checked> title</label>
+      <label><input type="checkbox" value="title" checked> header</label>
       <label><input type="checkbox" value="date" checked> date</label>
-      <label><input type="checkbox" value="excerpt"> excerpt</label>
+      <label><input type="checkbox" value="excerpt"> short text</label>
       <label><input type="checkbox" value="author"> author name</label>
       <label><input type="checkbox" value="image"> featured image URL</label>
       <label><input type="checkbox" value="cats"> category names</label>
@@ -950,19 +950,19 @@ code{color:var(--accent)}
   })();
   </script>
 
-  <div class="table-wrap"><div class="cap">Table 14.3. REST and GraphQL — which one when?</div>
-  <table><thead><tr><th>Criterion</th><th>REST (in WP core)</th><th>GraphQL (WPGraphQL plugin)</th></tr></thead><tbody>
+  <div class="table-wrap"><div class="cap">Table 14.3. REST and GraphQL: which one when?</div>
+  <table><thead><tr><th>Criterion</th><th>REST (in the WP core)</th><th>GraphQL (WPGraphQL plugin)</th></tr></thead><tbody>
     <tr><td>Endpoints</td><td>Many: a separate URL for each resource</td><td>Usually one: <code>/graphql</code></td></tr>
-    <tr><td>Response content</td><td>The server decides (can be trimmed with <code>_fields</code>)</td><td>The client decides in the query</td></tr>
-    <tr><td>Related data</td><td>An extra request or <code>_embed</code></td><td>Nested in a single request</td></tr>
-    <tr><td>Caching</td><td>Easy: every URL is a separate cache key</td><td>More complex (usually a POST request)</td></tr>
+    <tr><td>Response contents</td><td>Defined by the server (can be trimmed with <code>_fields</code>)</td><td>Specified by the client in the query</td></tr>
+    <tr><td>Related data</td><td>An extra request or <code>_embed</code></td><td>Nested within a single query</td></tr>
+    <tr><td>Caching</td><td>Easy: each URL is a separate cache key</td><td>More complex (usually a POST request)</td></tr>
     <tr><td>When to choose it</td><td>Simple integration, partner services, a quick start</td><td>Headless sites (Next.js, Gatsby), complex screens, mobile apps</td></tr>
   </tbody></table></div>
-  <div class="callout note"><span class="ct">In Joomla and Drupal too</span><p>Since Joomla 4 the core has a <b>Web Services</b> API (<code>/api/index.php/v1/content/articles</code>, with an API token). The Drupal core has a <b>JSON:API</b> module (<code>/jsonapi/node/article</code>), and GraphQL is added through an extra module. So an API is a standard feature of a modern CMS.</p></div>
+  <div class="callout note"><span class="ct">In Joomla and Drupal too</span><p>From Joomla 4 the core includes a <b>Web Services</b> API (<code>/api/index.php/v1/content/articles</code>, with an API token). The Drupal core has a <b>JSON:API</b> module (<code>/jsonapi/node/article</code>), and GraphQL is added by an extra module. In other words, an API is a standard feature of a modern CMS.</p></div>
 
   <h3>Practice: showing an API response on a page</h3>
-  <p>Now we are on the side that <b>consumes</b> the API response. In the editor below, <code>wpFetch()</code> is a training copy of the real <code>fetch()</code> (it does not go online; it has ready JSON inside). Complete the <code>render()</code> function: for each post create an <code>&lt;article class="yangilik"&gt;</code> and put a title (<code>h3</code>) and a date (<code>time</code>) inside it.</p>
-  <div class="w-web" data-title="News feed (a REST API consumer)" data-height="300">
+  <p>Now we move to the side that <b>consumes</b> the API response. In the editor below, <code>wpFetch()</code> is a training copy of the real <code>fetch()</code> (it does not go online; ready-made JSON is inside). Complete the <code>render()</code> function: for each post create an <code>&lt;article class="yangilik"&gt;</code> and put the title (<code>h3</code>) and date (<code>time</code>) inside it.</p>
+  <div class="w-web" data-title="News feed (REST API consumer)" data-height="300">
   <script type="text/plain" class="html">
 <h2>Andijon yangiliklari</h2>
 <div id="lenta">Yuklanmoqda...</div>
@@ -1029,7 +1029,7 @@ wpFetch("/wp-json/wp/v2/posts?per_page=3")
   .then(javob => javob.json())
   .then(render);
   </script></div>
-  <div class="callout tip"><span class="ct">Tip</span><p><code>title.rendered</code> may contain HTML (for example, characters like <code>&amp;#8211;</code>). If you know it comes from a trusted source use <code>innerHTML</code>, if not use <code>textContent</code> — this is the simplest protection against XSS.</p></div>
+  <div class="callout tip"><span class="ct">Tip</span><p><code>title.rendered</code> may contain HTML (for example characters such as <code>&amp;#8211;</code>). Use <code>innerHTML</code> if you know it comes from a trusted source, and <code>textContent</code> if not: this is the simplest protection against XSS.</p></div>
 
   <div class="w-tf" data-title="Quick check: Topic 14.1"><script type="application/json">
   [{"s":"<code>GET /wp-json/wp/v2/posts</code> returns all posts (for example, 5000 of them) in one response by default.","a":false,"e":"Sukut bo‘yicha 10 ta qaytaradi; <code>per_page</code> ko‘pi bilan 100. Qolganlari <code>page</code> parametri bilan olinadi, jami soni <code>X-WP-Total</code> sarlavhasida."},
@@ -1041,17 +1041,17 @@ wpFetch("/wp-json/wp/v2/posts?per_page=3")
 
 <section class="sec" data-toc="Third-party services" data-sub="Topic 14.2">
   <h2>Integrating third-party services (SMS, email, payment systems, social media)</h2>
-  <p class="lead-p">No site lives alone. An online shop sends SMS, a university site emails applicants, a restaurant site accepts payment through Click, and a news site posts every article to a Telegram channel. All of this is <b>integration</b>.</p>
+  <p class="lead-p">No site lives alone. An online store sends SMS messages, a university site emails applicants, a restaurant site accepts payments via Click, and a news site publishes every article to a Telegram channel. All of this is <b>integration</b>.</p>
 
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-telefon: SMS</h4><p>Order status, a confirmation code (OTP), a reminder. In Uzbekistan there are SMS gateway providers such as Eskiz and Play Mobile: the site sends the text and number to their API, and the provider delivers it to the operators.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-xat: Email</h4><p>WordPress has the <code>wp_mail()</code> function (PHPMailer inside). So that emails do not land in spam, an SMTP plugin (for example, WP Mail SMTP) or a transactional service (SendGrid, Mailgun, Amazon SES) is connected.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-karta: Payment systems</h4><p>Payme, Click, Uzum (local), PayPal, Stripe (international). Usually connected through a ready plugin (a WooCommerce payment gateway). Card details are entered not on your site but <b>on the payment system’s page</b>.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-chat: Social media</h4><p>Open Graph meta tags (for a nice-looking link), automatic announcements to a channel (Telegram Bot API), “Share” buttons, embedding an Instagram feed on the site.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-telefon: SMS</h4><p>Order status, a confirmation code (OTP), reminders. In Uzbekistan there are SMS gateway providers such as Eskiz and Play Mobile: the site sends the text and number to their API, and the provider delivers it to the mobile operators.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-xat: Email</h4><p>WordPress has the <code>wp_mail()</code> function (PHPMailer inside). To keep emails out of spam, connect an SMTP plugin (for example WP Mail SMTP) or a transactional service (SendGrid, Mailgun, Amazon SES).</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-karta: Payment systems</h4><p>Payme, Click, Uzum (local), PayPal, Stripe (international). Usually connected through a ready-made plugin (a WooCommerce payment gateway). Card data is entered <b>on the payment system's page</b>, not on your site.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-chat: Social media</h4><p>Open Graph meta tags (so that links look good), automatic announcements to a channel (Telegram Bot API), “Share” buttons, embedding an Instagram feed on the site.</p></div>
   </div>
 
-  <h3>The general scheme of integration</h3>
-  <p>Almost any integration fits one mold: <b>event</b> → <b>hook</b> → <b>HTTP request to an external API</b> → <b>check the response and log</b>. WordPress uses the <code>wp_remote_get()</code> and <code>wp_remote_post()</code> functions for external requests (they pick the cURL or other transport on the server themselves).</p>
+  <h3>The general integration scheme</h3>
+  <p>Almost every integration fits one pattern: <b>event</b> → <b>hook</b> → <b>HTTP request to an external API</b> → <b>checking the response and logging</b>. In WordPress external requests are made with <code>wp_remote_get()</code> and <code>wp_remote_post()</code> (they choose cURL or another transport on the server themselves).</p>
   <pre class="code"><span class="code-cap">PHP: announcement to a Telegram channel when a new post is published</span><span class="tb">add_action</span>( <span class="ts">'transition_post_status'</span>, <span class="ts">'adu_telegramga_yubor'</span>, <span class="tn">10</span>, <span class="tn">3</span> );
 
 <span class="tk">function</span> <span class="tb">adu_telegramga_yubor</span>( $yangi, $eski, $post ) {
@@ -1070,17 +1070,17 @@ wpFetch("/wp-json/wp/v2/posts?per_page=3")
         <span class="tb">error_log</span>( <span class="ts">'Telegram xatosi: '</span> . <span class="tb">wp_json_encode</span>( $javob ) );
     }
 }</pre>
-  <div class="callout bad"><span class="ct">Keys do not belong in code!</span><p><code>ADU_TG_TOKEN</code> is a <b>constant</b>. It is kept in <code>wp-config.php</code> (a file that is not uploaded to Git) or in a server environment variable: <code>define( 'ADU_TG_TOKEN', '…' );</code>. Leaving a token, API key or SMS password in a theme file, in JS code or on GitHub is the most common and the most expensive mistake.</p></div>
+  <div class="callout bad"><span class="ct">No keys in the code!</span><p><code>ADU_TG_TOKEN</code> is a <b>constant</b>. It is kept in <code>wp-config.php</code> (a file that is not uploaded to Git) or in a server environment variable: <code>define( 'ADU_TG_TOKEN', '…' );</code>. Leaving a token, API key or SMS password in a theme file, in JS code or on GitHub is the most common and the most expensive mistake.</p></div>
 
   <h3>How does payment integration work?</h3>
-  <p>Payme, Click, PayPal or Stripe — the technical details differ, but the logic is the same. For example, in Payme’s merchant API the payment system sends JSON-RPC requests to a special address on your site (<code>CheckPerformTransaction</code>, <code>CreateTransaction</code>, <code>PerformTransaction</code> and others), while Click sends <code>Prepare</code> and <code>Complete</code> requests. Put the steps in the correct order:</p>
-  <div class="w-order" data-title="Online payment flow" data-desc="In a shop like Uzum, a customer is paying through Payme. Put the steps in the correct order."><script type="application/json">
+  <p>Payme, Click, PayPal or Stripe: the technical details differ, but the logic is the same. For example, in Payme's merchant API the payment system sends JSON-RPC requests (<code>CheckPerformTransaction</code>, <code>CreateTransaction</code>, <code>PerformTransaction</code> and others) to a special address on your site, while Click sends <code>Prepare</code> and <code>Complete</code> requests. Put the steps in the correct order:</p>
+  <div class="w-order" data-title="Online payment flow" data-desc="In a store similar to Uzum, a buyer is paying via Payme. Put the steps in the correct order."><script type="application/json">
   ["The customer clicks “Pay” in the cart and chooses Payme","The site saves the order as “awaiting payment” and redirects the customer to the payment system’s page","The customer enters the card details and SMS code on the payment system’s page (the site never sees the card number)","The payment system sends a server-to-server request to the site’s callback address","The site verifies the request’s authenticity (key/signature) and the amount, and moves the order to “paid”","A confirmation is sent to the customer by SMS and email"]
   </script></div>
 
   <h3>SMS: every character costs money</h3>
-  <p>SMS providers usually charge per <b>segment</b>. A message made up only of Latin letters, digits and ordinary symbols goes in <b>GSM-7</b> encoding: 160 characters fit in one SMS, and when a long message is split into parts, 153 characters per part. If the text contains even one character that is not in GSM-7 (for example the Uzbek <code>‘</code>, <code>№</code>, a Cyrillic letter), the whole message switches to <b>UCS-2</b> (Unicode) encoding: 70 characters, 67 per part. So writing “to'lov” instead of “to‘lov” can cut the SMS price in half!</p>
-  <div class="w-py" id="py-1" data-title="SMS segment calculator" data-desc="One line of text is entered. A simplified rule: if all characters are ASCII (ord(c) &lt; 128) — GSM-7 (160 / 153), otherwise — UCS-2 (70 / 67). Print it in the form “TUR: N belgi, K SMS” (TUR is the encoding, N the number of characters, K the number of SMS)." data-stdin="Buyurtmangiz yo‘lda">
+  <p>SMS providers usually charge per <b>segment</b>. A message consisting only of Latin letters, digits and ordinary symbols is sent in <b>GSM-7</b> encoding: one SMS holds 160 characters, and when a long message is split, each part holds 153. If the text contains even one character missing from GSM-7 (for example the Uzbek <code>‘</code>, <code>№</code> or a Cyrillic letter), the whole message switches to <b>UCS-2</b> (Unicode) encoding: 70 characters, 67 per part. So writing “to'lov” instead of “to‘lov” can halve the price of an SMS!</p>
+  <div class="w-py" id="py-1" data-title="SMS segment calculator" data-desc="One line of text is entered. A simplified rule: if all characters are ASCII (ord(c) &lt; 128) it is GSM-7 (160 / 153), otherwise UCS-2 (70 / 67). Print in the form “TUR: N belgi, K SMS”." data-stdin="Buyurtmangiz yo‘lda">
   <script type="text/plain" class="kod">
 matn = input()
 # 1) kodlash turini aniqlang (all() va ord() yordam beradi)
@@ -1102,18 +1102,18 @@ else:
 print(f"{tur}: {n} belgi, {sms} SMS")
   </script></div>
 
-  <div class="w-match" data-title="Task and integration tool"><script type="application/json">
+  <div class="w-match" data-title="The task and the integration tool"><script type="application/json">
   [["Sending an order confirmation to a phone","SMS gateway API (Eskiz, Play Mobile)"],["A welcome email to a registered user","wp_mail() + SMTP plagini"],["Accepting payment by card","Payme / Click / Stripe payment gateway"],["Automatically posting an article to a channel","Telegram Bot API (sendMessage)"],["An image and a title appearing when a link is shared","Open Graph meta tags"]]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Webhooks" data-sub="Topic 14.3">
   <h2>Webhooks</h2>
-  <p class="lead-p">Imagine calling the courier every 5 minutes to ask “has the order arrived?”. That is <b>polling</b> (asking repeatedly). Or the courier calls you as soon as the order arrives. That is a <b>webhook</b>. The second is faster and wastes nobody’s time.</p>
-  <div class="callout def"><span class="ct">Definition</span><p>A <strong>webhook</strong> is when, on some event in a system (an order was created, a payment went through, a post was published), that system sends an HTTP POST request with the event data (<b>payload</b>) to a URL given in advance. It is sometimes called a “reverse API” or an “HTTP callback”.</p></div>
+  <p class="lead-p">Imagine you call the courier every 5 minutes to ask “has the order arrived?” That is <b>polling</b>. Or the courier calls you as soon as the order arrives. That is a <b>webhook</b>. The second is faster and wastes nobody's time.</p>
+  <div class="callout def"><span class="ct">Definition</span><p>A <strong>webhook</strong> is an HTTP POST request that a system sends, with the event data (<b>payload</b>), to a URL given in advance when an event occurs in it (an order is created, a payment goes through, a post is published). It is sometimes called a “reverse API” or an “HTTP callback”.</p></div>
 
   <h3>Simulator: polling or webhook?</h3>
-  <p>Within one hour 5 orders came to the shop (the marks on the timeline). Will the warehouse system learn of them by polling or by webhook? Move the slider: the shorter the request interval, the smaller the delay, but the more useless requests there are.</p>
+  <p>Within one hour the store received 5 orders (the marks on the timeline). Will the warehouse system learn of them by polling or by webhook? Move the slider: a shorter request interval reduces the delay but increases the number of useless requests.</p>
   <div class="card" id="m14-wh">
     <style>
       #m14-wh .m14w-tl{position:relative;height:56px;background:var(--surface-2);border-radius:10px;margin:8px 0 4px;overflow:hidden}
@@ -1131,10 +1131,10 @@ print(f"{tur}: {n} belgi, {sms} SMS")
     <div>Request interval: <b class="m14w-v">10</b> minutes</div>
     <input type="range" min="1" max="30" value="10" aria-label="Polling interval">
     <div class="m14w-tl"></div>
-    <div class="m14w-ax"><span>0</span><span>15</span><span>30</span><span>45</span><span>60 min.</span></div>
+    <div class="m14w-ax"><span>0</span><span>15</span><span>30</span><span>45</span><span>60 min</span></div>
     <div class="m14w-g">
       <div class="m14w-k">Polling<br>requests: <b class="m14w-pr"></b> · useful: <b class="m14w-pu"></b><br>average delay: <b class="m14w-pd"></b></div>
-      <div class="m14w-k">Webhook<br>requests: <b>5</b> · useful: <b>5</b><br>average delay: <b>~0</b> min.</div>
+      <div class="m14w-k">Webhook<br>requests: <b>5</b> · useful: <b>5</b><br>average delay: <b>~0</b> min</div>
     </div>
     <p class="m14w-x" style="margin:10px 0 0"></p>
   </div>
@@ -1162,12 +1162,12 @@ print(f"{tur}: {n} belgi, {sms} SMS")
   </script>
 
   <h3>WooCommerce webhooks</h3>
-  <p>In WooCommerce a webhook is created in <b>WooCommerce → Settings → Advanced → Webhooks</b>: you specify a name, a status (active/paused), a <b>topic</b> (for example <code>order.created</code>, <code>order.updated</code>, <code>product.created</code>, <code>customer.created</code>), a <b>delivery URL</b> and a <b>secret</b>. On every delivery WooCommerce adds the following headers:</p>
+  <p>In WooCommerce a webhook is created under <b>WooCommerce → Settings → Advanced → Webhooks</b>: you give a name, status (active/paused), <b>topic</b> (for example <code>order.created</code>, <code>order.updated</code>, <code>product.created</code>, <code>customer.created</code>), <b>delivery URL</b> and <b>secret key</b>. With every delivery WooCommerce adds the following headers:</p>
   <div class="table-wrap"><div class="cap">Table 14.4. WooCommerce webhook headers</div>
   <table><thead><tr><th>Title</th><th>Meaning</th></tr></thead><tbody>
     <tr><td><code>X-WC-Webhook-Topic</code></td><td>The event topic, for example <code>order.created</code></td></tr>
     <tr><td><code>X-WC-Webhook-Resource</code> / <code>-Event</code></td><td>The resource (order) and the event (created)</td></tr>
-    <tr><td><code>X-WC-Webhook-Signature</code></td><td>The HMAC-SHA256 signature of the body computed with the secret key (base64)</td></tr>
+    <tr><td><code>X-WC-Webhook-Signature</code></td><td>HMAC-SHA256 signature of the body computed with the secret key (base64)</td></tr>
     <tr><td><code>X-WC-Webhook-Delivery-ID</code>, <code>X-WC-Webhook-Source</code></td><td>The delivery number and the source site address</td></tr>
   </tbody></table></div>
   <figure class="fig">
@@ -1188,13 +1188,13 @@ print(f"{tur}: {n} belgi, {sms} SMS")
         <rect x="544" y="18" width="126" height="44" rx="10" fill="#ECFDF5" stroke="#059669"/>
         <text x="607" y="45" text-anchor="middle" fill="#064E3B">match → accept</text>
         <rect x="544" y="80" width="126" height="44" rx="10" fill="#FEF2F2" stroke="#DC2626"/>
-        <text x="607" y="107" text-anchor="middle" fill="#7F1D1D">mismatch → reject</text>
+        <text x="607" y="107" text-anchor="middle" fill="#7F1D1D">no match → reject</text>
       </g>
     </svg>
-    <figcaption><b>Fig. 14.2.</b> The signature: an attacker who does not know the key cannot send a fake “paid” message</figcaption>
+    <figcaption><b>Figure 14.2.</b> The signature: an attacker who does not know the key cannot send a fake “paid” message</figcaption>
   </figure>
-  <p>The receiving side calculates the signature itself with the same key and compares it with the one that arrived. Now write this yourself. Python’s <code>hmac</code>, <code>hashlib</code> and <code>base64</code> modules give exactly the same result as <code>hash_hmac( 'sha256', $tana, $kalit, true )</code> + <code>base64_encode()</code> in WordPress/PHP.</p>
-  <div class="w-py" id="py-2" data-title="Verifying a webhook signature" data-desc="Three lines are entered: the secret key, the request body (JSON text) and the signature received. Calculate the signature with HMAC-SHA256 + base64. If it matches, print “Imzo to‘g‘ri”, otherwise print “Soxta so‘rov”. Use hmac.compare_digest() for the comparison." data-stdin="adu-sirli-kalit\n{&quot;id&quot;:1045,&quot;status&quot;:&quot;processing&quot;,&quot;total&quot;:&quot;250000&quot;}\n+FoFK576DDGlFV5djPT5idQfNGy2R/kdzBaIA7tkBKw=">
+  <p>The receiving side computes the signature itself with the same key and compares it with the one received. Now write this yourself. Python's <code>hmac</code>, <code>hashlib</code> and <code>base64</code> modules give exactly the same result as <code>hash_hmac( 'sha256', $tana, $kalit, true )</code> + <code>base64_encode()</code> in WordPress/PHP.</p>
+  <div class="w-py" id="py-2" data-title="Verifying a webhook signature" data-desc="Three lines are entered: the secret key, the request body (JSON text) and the received signature. Compute the signature with HMAC-SHA256 + base64. If it matches, print “Imzo to‘g‘ri”, otherwise “Soxta so‘rov”. Use hmac.compare_digest() for the comparison." data-stdin="adu-sirli-kalit\n{&quot;id&quot;:1045,&quot;status&quot;:&quot;processing&quot;,&quot;total&quot;:&quot;250000&quot;}\n+FoFK576DDGlFV5djPT5idQfNGy2R/kdzBaIA7tkBKw=">
   <script type="text/plain" class="kod">
 import hmac, hashlib, base64
 
@@ -1218,7 +1218,7 @@ else:
   </script></div>
 
   <h3>The WordPress side that receives a webhook</h3>
-  <p>WordPress can also receive webhooks — the <code>register_rest_route</code> you learned above is enough for this. For example, the address to which an SMS provider sends a “message delivered” report:</p>
+  <p>WordPress itself can also receive webhooks: the <code>register_rest_route</code> you learned above is enough for this. For example, the address to which an SMS provider sends a “message delivered” report:</p>
   <pre class="code"><span class="code-cap">PHP: webhook receiving endpoint</span><span class="tb">register_rest_route</span>( <span class="ts">'adu/v1'</span>, <span class="ts">'/sms-hisobot'</span>, <span class="tb">array</span>(
     <span class="ts">'methods'</span>             =&gt; <span class="ts">'POST'</span>,
     <span class="ts">'permission_callback'</span> =&gt; <span class="ts">'__return_true'</span>,          <span class="tc">// tekshiruv callback ichida</span>
@@ -1234,9 +1234,9 @@ else:
     },
 ) );</pre>
   <div class="grid c3">
-    <div class="feature"><div class="ic">1</div><h4>Respond quickly</h4><p>Return a 2xx to the webhook within a few seconds. Put heavy work (PDF, email) in a queue — otherwise the sender treats it as a timeout and sends it again.</p></div>
-    <div class="feature"><div class="ic">2</div><h4>Idempotency</h4><p>The same message may arrive twice. Store the Delivery ID or the transaction ID and do not process a repeat (so that “paid” does not happen twice).</p></div>
-    <div class="feature"><div class="ic">3</div><h4>HTTPS + signature only</h4><p>A webhook URL is on the open internet. Without a signature, a secret key and HTTPS it is a “door” for anyone.</p></div>
+    <div class="feature"><div class="ic">1</div><h4>Respond quickly</h4><p>Return a 2xx to a webhook within a few seconds. Put heavy work (PDF, email) in a queue, otherwise the sender assumes a timeout and sends it again.</p></div>
+    <div class="feature"><div class="ic">2</div><h4>Idempotency</h4><p>The same message may arrive twice. Save the Delivery ID or transaction ID and do not process a repeat (so there is no double “paid”).</p></div>
+    <div class="feature"><div class="ic">3</div><h4>HTTPS + signature only</h4><p>The webhook URL is on the open internet. Without a signature, a secret key and HTTPS it is a “door” for anyone.</p></div>
   </div>
 
   <div class="w-trials" data-title="Predict, then check"><script type="application/json">
@@ -1249,12 +1249,12 @@ else:
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
-    <tr><td>An API key / bot token in a theme file or in JS</td><td>It is stolen via GitHub or the browser, and SMS are sent from your account</td><td>A constant in <code>wp-config.php</code> or an environment variable; server side only</td></tr>
-    <tr><td>Sending an Application Password over HTTP (without SSL)</td><td>Basic authorization travels over the network in plain text</td><td>HTTPS only</td></tr>
+    <tr><td>An API key / bot token in a theme file or in JS</td><td>It gets stolen via GitHub or the browser, and SMS messages are sent from your account</td><td>A constant in <code>wp-config.php</code> or an environment variable; server side only</td></tr>
+    <tr><td>Sending an Application Password over HTTP (without SSL)</td><td>Basic authorisation travels across the network in plain text</td><td>HTTPS only</td></tr>
     <tr><td><code>?categories=Sport</code></td><td>The filter does not work</td><td>Get the ID first: <code>/wp/v2/categories?slug=sport</code></td></tr>
-    <tr><td>Not verifying the webhook signature</td><td>Anyone can send a fake “paid” message and get the product for free</td><td>HMAC signature + <code>hash_equals()</code></td></tr>
-    <tr><td>30 seconds of heavy work inside a webhook</td><td>Timeouts, repeated deliveries, duplicate orders</td><td>Return 200 quickly, put heavy work in a queue (WP-Cron, Action Scheduler)</td></tr>
-    <tr><td>Not checking the result of <code>wp_remote_post()</code></td><td>Nobody knows the SMS was not sent</td><td><code>is_wp_error()</code> + status code + log</td></tr>
+    <tr><td>Not verifying the webhook signature</td><td>Anyone can send a fake “paid” message and get the product free</td><td>HMAC signature + <code>hash_equals()</code></td></tr>
+    <tr><td>30 seconds of heavy work inside a webhook</td><td>Timeouts, repeated deliveries, duplicate orders</td><td>Return 200 quickly and queue the heavy work (WP-Cron, Action Scheduler)</td></tr>
+    <tr><td>Not checking the result of <code>wp_remote_post()</code></td><td>Nobody knows that the SMS was not sent</td><td><code>is_wp_error()</code> + status code + log</td></tr>
     <tr><td>No <code>permission_callback</code> in <code>register_rest_route</code></td><td>A warning; a write route may stay open to everyone</td><td>A check such as <code>current_user_can( 'edit_posts' )</code></td></tr>
   </tbody></table></div>
 </section>
@@ -1263,11 +1263,11 @@ else:
   <h2>Reinforcement</h2>
   <div class="minut"><h4>// REMEMBER IN 1 MINUTE</h4><ol>
     <li>REST = resource (URL) + method (GET/POST/DELETE) + status code + JSON. In WordPress: <code>/wp-json/wp/v2/…</code></li>
-    <li>A list has 10 by default, <code>per_page</code> ≤ 100; the total is in the <code>X-WP-Total</code> header.</li>
-    <li>Authorization for writing: cookie + nonce, Application Passwords (HTTPS!), JWT/OAuth.</li>
-    <li>GraphQL — a single endpoint, the client chooses the fields (WPGraphQL).</li>
+    <li>A list holds 10 items by default, <code>per_page</code> ≤ 100; the total count is in the <code>X-WP-Total</code> header.</li>
+    <li>Authorisation for writing: cookie + nonce, Application Passwords (HTTPS!), JWT/OAuth.</li>
+    <li>GraphQL: one endpoint, the client chooses the fields itself (WPGraphQL).</li>
     <li>Integration: event → hook → <code>wp_remote_post()</code> → response and log. Keys go in <code>wp-config.php</code>.</li>
-    <li>Webhook — a POST “comes by itself” when an event happens; a signature (HMAC) and idempotency are a must.</li>
+    <li>Webhook: a POST that “comes by itself” when an event occurs; a signature (HMAC) and idempotency are required.</li>
   </ol></div>
   <div class="hayot">
     <div><span class="e">:ik-telefon:</span><b>Mobile app</b>A news app gets the articles from the site through <code>/wp-json/wp/v2/posts</code> — the editor does not write in two places.</div>
@@ -1302,51 +1302,51 @@ else:
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>What is an API and why is it important for a CMS?</summary><p>The rules by which programs talk to each other. It is needed so that the site, a mobile app, a bot and partner systems can take CMS content from a single source.</p></details>
-    <details class="qa"><summary>State the main principles of the REST architecture.</summary><p>Resources are named with URLs, actions are performed with HTTP methods, the result comes back as a status code and a body (usually JSON), and each request is independent (stateless).</p></details>
-    <details class="qa"><summary>When did the WordPress REST API enter the core and at what address does it work?</summary><p>The infrastructure in 4.4, the content endpoints in 4.7. Address: <code>/wp-json/wp/v2/</code> (with plain permalinks <code>?rest_route=</code>).</p></details>
-    <details class="qa"><summary>What is the difference between the status codes 200, 201, 400, 401, 403 and 404?</summary><p>200 — success; 201 — created; 400 — bad request (a wrong parameter); 401 — not authorized; 403 — not enough permission; 404 — the resource or route was not found.</p></details>
-    <details class="qa"><summary>What are over-fetching and under-fetching? How does GraphQL solve them?</summary><p>Over-fetching — unnecessary fields come too; under-fetching — extra requests are needed for the data you need. In GraphQL the client specifies the fields and the related objects itself in a single request.</p></details>
-    <details class="qa"><summary>What authorization methods are there in the WordPress REST API?</summary><p>Cookie + <code>X-WP-Nonce</code> (JS inside the site), Application Passwords (external apps, Basic over HTTPS), JWT or OAuth through plugins.</p></details>
-    <details class="qa"><summary>How would you organize an automatic announcement to a Telegram channel?</summary><p>Detect a new publication in the <code>transition_post_status</code> hook, and send the chat_id and text to the Bot API’s <code>sendMessage</code> method with <code>wp_remote_post()</code>; the token is stored in <code>wp-config.php</code>.</p></details>
-    <details class="qa"><summary>Why does the site not store card details in online payment integration?</summary><p>Card details are entered on the payment system’s side; this is a requirement of security standards and it lowers risk. The site only receives the transaction result through a callback.</p></details>
-    <details class="qa"><summary>Compare webhooks and polling.</summary><p>Polling — the client asks from time to time: there is delay and there are useless requests. Webhook — the sender notifies as soon as the event happens: fast and economical, but the receiving URL must be open and protected.</p></details>
-    <details class="qa"><summary>Name 3 measures to make a webhook-receiving endpoint secure.</summary><p>HTTPS; verifying the HMAC signature with <code>hash_equals()</code>; idempotency (ignoring repeated IDs), plus a quick 2xx response and putting heavy work in a queue.</p></details>
+    <details class="qa"><summary>What is an API, and why is it important for a CMS?</summary><p>Rules for how programs communicate with each other. It is needed so that a website, mobile app, bot and partner systems can all get CMS content from one source.</p></details>
+    <details class="qa"><summary>Name the basic principles of REST architecture.</summary><p>Resources are named by URL, actions are performed with HTTP methods, the result is returned as a status code and a body (usually JSON), and every request is independent (stateless).</p></details>
+    <details class="qa"><summary>When did the WordPress REST API enter the core, and at what address does it work?</summary><p>The infrastructure in version 4.4, the content endpoints in 4.7. Address: <code>/wp-json/wp/v2/</code> (with plain permalinks, <code>?rest_route=</code>).</p></details>
+    <details class="qa"><summary>What is the difference between status codes 200, 201, 400, 401, 403 and 404?</summary><p>200: success; 201: created; 400: bad request (a wrong parameter); 401: not authorised; 403: insufficient permissions; 404: resource or route not found.</p></details>
+    <details class="qa"><summary>What are over-fetching and under-fetching? How does GraphQL solve them?</summary><p>Over-fetching is receiving unneeded fields as well; under-fetching is needing extra requests for the required data. In GraphQL the client specifies the fields and related objects itself in one query.</p></details>
+    <details class="qa"><summary>What authorisation methods are there in the WordPress REST API?</summary><p>Cookie + <code>X-WP-Nonce</code> (JS within the site), Application Passwords (external apps, Basic over HTTPS), JWT or OAuth via plugins.</p></details>
+    <details class="qa"><summary>How would you set up automatic announcements to a Telegram channel?</summary><p>In the <code>transition_post_status</code> hook, detect a new publication and use <code>wp_remote_post()</code> to send chat_id and text to the Bot API's <code>sendMessage</code> method; keep the token in <code>wp-config.php</code>.</p></details>
+    <details class="qa"><summary>Why does a site not store card data in online payment integration?</summary><p>Card data is entered on the payment system's side; security standards require this and it reduces risk. The site only receives the transaction result through a callback.</p></details>
+    <details class="qa"><summary>Compare webhooks and polling.</summary><p>Polling: the client asks from time to time, causing delay and useless requests. Webhook: the sender notifies as soon as the event happens, which is fast and economical, but the receiving URL must be open and protected.</p></details>
+    <details class="qa"><summary>Name 3 measures for securing an endpoint that receives webhooks.</summary><p>HTTPS; verifying the HMAC signature with <code>hash_equals()</code>; idempotency (ignoring repeated IDs), as well as a quick 2xx response and queuing heavy work.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>The independent study topic in the course program: <b>“Using the CMS REST API and GraphQL”</b> (6 hours). Work on a local WordPress (LocalWP or XAMPP) for your variant and do the following:</p>
+  <p>Independent study topic from the course syllabus: <b>“Using the CMS REST API and GraphQL”</b> (6 hours). Work on a local WordPress (LocalWP or XAMPP) according to your variant and do the following:</p>
   <ol class="num-list">
-    <li>Create at least 6 posts (with 2–3 categories) for the site of your variant and record the results of the requests <code>/wp-json/wp/v2/posts</code>, <code>?per_page=</code>, <code>?search=</code>, <code>?categories=</code>, <code>?_fields=</code> in the browser with screenshots.</li>
-    <li>With Postman, Insomnia or <code>curl</code> create one post (201) and delete it using an Application Password; add the request and response to the report.</li>
-    <li>Install the WPGraphQL plugin and get the same data with a GraphQL query; compare the REST and GraphQL response sizes.</li>
-    <li>Draw the “event → hook → API → response” scheme for the integration in your variant.</li>
+    <li>For the site in your variant, create at least 6 posts (in 2–3 categories) and record with screenshots the results of the <code>/wp-json/wp/v2/posts</code>, <code>?per_page=</code>, <code>?search=</code>, <code>?categories=</code> and <code>?_fields=</code> requests in the browser.</li>
+    <li>With Postman, Insomnia or <code>curl</code>, use an Application Password to create one post (201) and delete it; add the request and response to the report.</li>
+    <li>Install the WPGraphQL plugin and get the same data with a GraphQL query; compare the size of the REST and GraphQL responses.</li>
+    <li>Draw an “event → hook → API → response” scheme for the integration in your variant.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
   ["Yangiliklar sayti: «Sport» kategoriyasidagi oxirgi 5 ta postni oluvchi so‘rov; integratsiya — yangi postni Telegram kanalga e’lon qilish.","Fakultet sayti: o‘z endpoint’i /adu/v1/jadval/{guruh} sxemasi; integratsiya — talabaga dars o‘zgarishi haqida SMS.","Restoran sayti: «taomlar» uchun ?_fields=id,title,link so‘rovi; integratsiya — yangi buyurtma haqida email.","Sayohat agentligi: tur paketlarini qidirish (?search=) va sahifalash; integratsiya — Click orqali oldindan to‘lov sxemasi.","Onlayn kitob do‘koni: REST va GraphQL bilan kitob sarlavhasi + muallif ismini olish solishtiruvi; integratsiya — buyurtma SMS’i.","Avtosalon sayti: avtomobillar ro‘yxati, X-WP-Total asosida sahifalash; integratsiya — test-drayv so‘rovini CRM’ga webhook bilan yuborish.","Tibbiyot klinikasi: shifokorlar sahifalarini olish; integratsiya — qabul vaqti eslatmasi (SMS, GSM-7 da 160 belgidan oshmasin).","Sport zali: mashg‘ulot jadvali endpoint’i; integratsiya — yangi a’zoga xush kelibsiz emaili (wp_mail + SMTP).","Universitet kutubxonasi: yangi kelgan kitoblar (oxirgi 10 ta); integratsiya — Telegram botga e’lon.","Kafe-qahvaxona: menyu postlari (kategoriya bo‘yicha); integratsiya — Payme to‘lovidan keyin webhook bilan oshxona ekraniga buyurtma.","Ko‘chmas mulk agentligi: e’lonlarni qidirish; integratsiya — yangi e’lon haqida obunachilarga email.","IT-kurslar markazi: kurslar ro‘yxati GraphQL’da (nomi, narxi, o‘qituvchi); integratsiya — ro‘yxatdan o‘tganga SMS-tasdiq kodi."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>REST requests are built correctly, results (status, headers, JSON) come with screenshots</td><td>2</td></tr>
-    <tr><td>Creating/deleting with an Application Password is done, security rules are followed</td><td>1</td></tr>
-    <tr><td>The REST vs GraphQL comparison (volume, number of requests) is well founded</td><td>1</td></tr>
-    <tr><td>The integration scheme is complete (event, hook, API, error handling, key storage place)</td><td>1</td></tr>
+    <tr><td>REST requests are composed correctly, with the results (status, header, JSON) shown in screenshots</td><td>2</td></tr>
+    <tr><td>Creation/deletion with an Application Password is done and security rules are followed</td><td>1</td></tr>
+    <tr><td>The REST vs GraphQL comparison (size, number of requests) is justified</td><td>1</td></tr>
+    <tr><td>The integration scheme is complete (event, hook, API, error handling, where the key is stored)</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Summary" data-sub="Wrap-up">
   <h2>Summary</h2>
   <div class="takeaways">
-    <div><b>API</b>Gives CMS content to programs as JSON — one database, many clients.</div>
+    <div><b>API</b>Gives CMS content to programs as JSON: one database, many clients.</div>
     <div><b>REST</b>Resource URL + HTTP method + status code. In WordPress <code>/wp-json/wp/v2/</code>, in the core since version 4.7.</div>
-    <div><b>Parameters</b>per_page (≤100), page, search, categories (ID!), _fields, _embed; total — X-WP-Total.</div>
-    <div><b>Authorization</b>Required for writing: nonce, Application Passwords, JWT/OAuth — HTTPS only.</div>
-    <div><b>GraphQL</b>A single endpoint, the client chooses the fields; in WordPress the WPGraphQL plugin.</div>
+    <div><b>Parameters</b>per_page (≤100), page, search, categories (ID!), _fields, _embed; total in X-WP-Total.</div>
+    <div><b>Authorisation</b>Required for writing: nonce, Application Passwords, JWT/OAuth, over HTTPS only.</div>
+    <div><b>GraphQL</b>One endpoint, the client chooses the fields; in WordPress, the WPGraphQL plugin.</div>
     <div><b>Integration</b>Event → hook → wp_remote_post() → response/log. Keys in wp-config.php.</div>
-    <div><b>Payments and SMS</b>Card details are not on the site; SMS price depends on the segment (GSM-7 160, UCS-2 70).</div>
-    <div><b>Webhook</b>The event comes by itself with a POST; an HMAC signature, a quick 2xx response and idempotency are a must.</div>
+    <div><b>Payments and SMS</b>Card data does not stay on the site; the SMS price depends on segments (GSM-7 160, UCS-2 70).</div>
+    <div><b>Webhook</b>The event arrives by itself as a POST; an HMAC signature, a quick 2xx response and idempotency are required.</div>
   </div>
 </section>
 <section class="final" id="natija">

@@ -612,7 +612,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/cms-tizimlari/2_Laboratoriya_ishlari/10_Oddiy_vidjet_va_qisqa_kod_shortcode_plaginini_yozish_PHP.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/cms-tizimlari/en/2_Laboratoriya_ishlari/10_Oddiy_vidjet_va_qisqa_kod_shortcode_plaginini_yozish_PHP.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/cms-tizimlari/ru/2_Laboratoriya_ishlari/10_Oddiy_vidjet_va_qisqa_kod_shortcode_plaginini_yozish_PHP.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/cms-tizimlari/zh/2_Laboratoriya_ishlari/10_Oddiy_vidjet_va_qisqa_kod_shortcode_plaginini_yozish_PHP.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/cms-tizimlari/2_Laboratoriya_ishlari/10_Oddiy_vidjet_va_qisqa_kod_shortcode_plaginini_yozish_PHP.html">
 </head>
 <body data-prog="cms">
-<script type="application/json" id="lesson-meta">{"id": "A10", "kind": "laboratoriya", "num": 10, "prog": "cms", "title": "Writing a simple widget and shortcode plugin (PHP)", "lead": "In the last lesson you configured ready-made plugins. Today the roles switch: you are the plugin author. The department site needs two small features: a <code>[ki_elon]</code> <b>shortcode</b> that an editor can drop anywhere inside an article, and a “Useful links” <b>widget</b> for the sidebar. You will write both in a plugin made of a single PHP file, activate it in LocalWP, and test the logic until it is error-free in the in-browser code checker and the shortcode “playground”.", "duration": "2 academic hours (80 minutes)", "goals": ["You can create a plugin folder, its main file and a correct header", "you can write a shortcode with attributes and an enclosing shortcode using add_shortcode() and shortcode_atts()", "you can explain why a shortcode function must use return rather than echo", "you can create a widget by inheriting from the WP_Widget class with the widget(), form() and update() methods", "you can escape outgoing data with esc_html(), esc_attr() and esc_url() and clean incoming data with sanitize_*", "You can find and fix typical plugin errors (a fatal error, a wrong callback, a name collision)"], "plan": ["Writing a simple widget and shortcode plugin (PHP)"], "file": "10_Oddiy_vidjet_va_qisqa_kod_shortcode_plaginini_yozish_PHP.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A10", "kind": "laboratoriya", "num": 10, "prog": "cms", "title": "Writing a simple widget and shortcode plugin (PHP)", "lead": "In the last lesson you configured ready-made plugins. Today the roles switch: you are the plugin author. The department site needs two small features: a <code>[ki_elon]</code> <b>shortcode</b> that an editor can drop anywhere inside an article, and a “Useful links” <b>widget</b> for the sidebar. You will write both in a plugin made of a single PHP file, activate it in LocalWP, and test the logic until it is error-free in the in-browser code checker and the shortcode “playground”.", "duration": "2 academic hours (80 minutes)", "goals": ["create a plugin folder, its main file and a correct header", "write a shortcode with attributes and an enclosing shortcode using add_shortcode() and shortcode_atts()", "explain why a shortcode function must use return rather than echo", "create a widget by inheriting from the WP_Widget class with the widget(), form() and update() methods", "escape outgoing data with esc_html(), esc_attr() and esc_url() and clean incoming data with sanitize_*", "find and fix typical plugin errors (fatal error, wrong callback, name collision)"], "plan": ["Writing a simple widget and shortcode plugin (PHP)"], "file": "10_Oddiy_vidjet_va_qisqa_kod_shortcode_plaginini_yozish_PHP.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▦</span><span>CMS Systems</span></a>
@@ -643,14 +643,14 @@ code{color:var(--accent)}
   </div>
   <div class="num">10</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>You can create a plugin folder, its main file and a correct header</li><li>you can write a shortcode with attributes and an enclosing shortcode using add_shortcode() and shortcode_atts()</li><li>you can explain why a shortcode function must use return rather than echo</li><li>you can create a widget by inheriting from the WP_Widget class with the widget(), form() and update() methods</li><li>you can escape outgoing data with esc_html(), esc_attr() and esc_url() and clean incoming data with sanitize_*</li><li>You can find and fix typical plugin errors (a fatal error, a wrong callback, a name collision)</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Writing a simple widget and shortcode plugin (PHP)</li></ol></div></div><div class="pyto"><p>Three habits will save you from many problems when writing a plugin: a <b>unique prefix</b> (<code>ki_</code>), the <b>ABSPATH check</b> and <b>escaping output</b> (<code>esc_html</code>). The code-checker simulator looks at exactly these.</p></div></section>
-<div class="hook"><b class="q">How can an editor who knows no PHP drop a “smart” block into an article?</b><p>While writing a news item, the department editor types <code>[ki_elon tur="muhim"]Imtihon 20-dekabrda[/ki_elon]</code> in the middle of the text — and on the site a red-framed notice with an icon appears. If the design changes tomorrow, the developer edits one function — and the notices in hundreds of articles update at once. That is the power of a shortcode. Today you create this “magic tag” yourself.</p></div>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>create a plugin folder, its main file and a correct header</li><li>write a shortcode with attributes and an enclosing shortcode using add_shortcode() and shortcode_atts()</li><li>explain why a shortcode function must use return rather than echo</li><li>create a widget by inheriting from the WP_Widget class with the widget(), form() and update() methods</li><li>escape outgoing data with esc_html(), esc_attr() and esc_url() and clean incoming data with sanitize_*</li><li>find and fix typical plugin errors (fatal error, wrong callback, name collision)</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Writing a simple widget and shortcode plugin (PHP)</li></ol></div></div><div class="pyto"><p>Three habits in plugin writing will save you from many problems: a <b>unique prefix</b> (<code>ki_</code>), an <b>ABSPATH check</b> and <b>output escaping</b> (<code>esc_html</code>). The code checker simulator looks at exactly these.</p></div></section>
+<div class="hook"><b class="q">How can an editor who does not know PHP put a “smart” block inside an article?</b><p>While writing a news item, the department editor types <code>[ki_elon tur="muhim"]Imtihon 20-dekabrda[/ki_elon]</code> in the middle of the text — and on the site an announcement with a red frame and an icon appears. If the design changes tomorrow, a developer edits one function and the announcements in hundreds of articles update at once. That is the power of a shortcode. Today you will create this “magic tag” yourself.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Plugin header (header)","d":"A comment at the top of the main PHP file: <code>Plugin Name</code> (required), Description, Version, Author, License, Text Domain."},
+   {"t":"Plugin header","d":"A comment at the top of the main PHP file: <code>Plugin Name</code> (required), Description, Version, Author, License, Text Domain."},
    {"t":"add_shortcode()","d":"Qisqa kodni ro‘yxatga oladi: <code>add_shortcode( 'ki_elon', 'ki_elon_sc' )</code> — teg nomi va callback funksiya."},
    {"t":"shortcode_atts()","d":"Standart qiymatlarni foydalanuvchi atributlari bilan birlashtiradi va noma’lum atributlarni tashlaydi; uchinchi parametr — teg nomi (filtr uchun)."},
    {"t":"Enclosing shortcode","d":"<code>[ki_elon]matn[/ki_elon]</code> — ichidagi matn callback’ga <code>$content</code> parametri bo‘lib keladi."},
@@ -665,23 +665,23 @@ code{color:var(--accent)}
 <section class="sec" data-toc="Work procedure" data-sub="Lab">
   <h2>About this lab work</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Goal of the lab</h4><p style="margin:0">To write a WordPress plugin from scratch in PHP: a header, a security check, a shortcode with attributes and an enclosing shortcode, and a classic widget; to activate the plugin and place the shortcode in an article and the widget in the sidebar; and to check the code against security and WordPress coding habits.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Equipment and software</h4><p style="margin:0">WordPress on LocalWP (or XAMPP) with a theme that has a widget area (for example, Twenty Twenty-One); VS Code (with the PHP extension); a test site with <code>WP_DEBUG</code> turned on in <code>wp-config.php</code>; the code checker and the shortcode playground on this page.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Goal of the lab</h4><p style="margin:0">Write a WordPress plugin in PHP from scratch: header, security check, an enclosing shortcode with attributes, a classic widget; activate the plugin and place the shortcode in an article and the widget in the sidebar; check the code against security practices and WordPress coding conventions.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Equipment and software</h4><p style="margin:0">WordPress on LocalWP (or XAMPP), a theme with a widget area (for example, Twenty Twenty-One); VS Code (with a PHP extension); a test site with <code>WP_DEBUG</code> enabled in <code>wp-config.php</code>; the code checker and shortcode sandbox on this page.</p></div>
   </div>
   <h3>Procedure</h3>
   <ol class="steps">
-    <li><div class="st-title">Debug mode</div><p>In <code>wp-config.php</code> set <code>define( 'WP_DEBUG', true );</code> and <code>define( 'WP_DEBUG_LOG', true );</code> — errors are written to <code>wp-content/debug.log</code>. (On a local site only!)</p></li>
-    <li><div class="st-title">Simulators</div><p>Fix the broken plugin in the “Plugin code checker” and watch how shortcodes are executed in the “Shortcode playground”.</p></li>
-    <li><div class="st-title">A real plugin</div><p>Write, activate and test the <code>ki-vidjet</code> plugin following the sample task.</p></li>
-    <li><div class="st-title">Independent tasks and Boss level</div><p>Do the shortcode logic in a Python model (with automatic tests) and the result HTML in a live editor.</p></li>
-    <li><div class="st-title">Report</div><p>Prepare it in the format below and send it to the lesson post on Discord.</p></li>
+    <li><div class="st-title">Test mode</div><p>In <code>wp-config.php</code> set <code>define( 'WP_DEBUG', true );</code> and <code>define( 'WP_DEBUG_LOG', true );</code> — errors are written to <code>wp-content/debug.log</code>. (On a local site only!)</p></li>
+    <li><div class="st-title">Simulators</div><p>Fix a broken plugin in the “Plugin code checker” and watch how shortcodes are executed in the “Shortcode sandbox”.</p></li>
+    <li><div class="st-title">A real plugin</div><p>Following the sample task, write the <code>ki-vidjet</code> plugin, activate it and test it.</p></li>
+    <li><div class="st-title">Independent tasks and Boss level</div><p>Implement the shortcode logic in a Python model (with automatic tests) and the resulting HTML in the live editor.</p></li>
+    <li><div class="st-title">Report</div><p>Prepare it in the following form and send it to the lesson post on Discord.</p></li>
   </ol>
   <h3>Report format</h3>
   <ul class="checklist">
     <li data-pts="1">Title: full name, group, lab work title and date</li>
-    <li data-pts="1">The plugin’s full PHP code (with comments) and a screenshot of its active status in the Plugins list</li>
-    <li data-pts="1">An article that uses the shortcode: how it looks in the editor and on the site (the version with attributes and the enclosing version)</li>
-    <li data-pts="1">The widget: the settings form in the admin panel and the result in the sidebar</li>
+    <li data-pts="1">The full PHP code of the plugin (with comments) and a screenshot showing it active in the plugin list</li>
+    <li data-pts="1">An article using the shortcode: how it looks in the editor and on the site (with attributes and enclosing variant)</li>
+    <li data-pts="1">Widget: the settings form in the admin panel and the result in the sidebar</li>
     <li data-pts="1">Results of the code checker and tasks + a 3–5 sentence conclusion about echo/return and escaping</li>
   </ul>
 </section>
@@ -696,19 +696,19 @@ code{color:var(--accent)}
         <line x1="210" y1="65" x2="255" y2="65" stroke="#3858E9" stroke-width="2" marker-end="url(#a10ar)"/>
         <rect x="260" y="20" width="200" height="90" rx="12" fill="#FFF7ED" stroke="#EA580C"/><text x="360" y="45" text-anchor="middle" fill="#7C2D12">the_content filter</text><text x="360" y="67" text-anchor="middle" fill="#7C2D12">do_shortcode()</text><text x="360" y="89" text-anchor="middle" fill="#7C2D12">→ ki_elon_sc( $atts )</text>
         <line x1="460" y1="65" x2="505" y2="65" stroke="#3858E9" stroke-width="2" marker-end="url(#a10ar)"/>
-        <rect x="510" y="30" width="180" height="70" rx="12" fill="#DCFCE7" stroke="#059669"/><text x="600" y="55" text-anchor="middle" fill="#065F46">return '&lt;div …&gt;'</text><text x="600" y="78" text-anchor="middle" fill="#065F46">replaces the tag</text>
-        <text x="360" y="150" text-anchor="middle" fill="#B91C1C" font-family="Inter, sans-serif" font-size="13">If echo is used: the result is not inside the text — it is printed BEFORE the output of the_content</text>
+        <rect x="510" y="30" width="180" height="70" rx="12" fill="#DCFCE7" stroke="#059669"/><text x="600" y="55" text-anchor="middle" fill="#065F46">return '&lt;div …&gt;'</text><text x="600" y="78" text-anchor="middle" fill="#065F46">is inserted in place of the text</text>
+        <text x="360" y="150" text-anchor="middle" fill="#B91C1C" font-family="Inter, sans-serif" font-size="13">if echo is used: the result is printed not inside the text but BEFORE the output of the_content</text>
       </g>
     </svg>
-    <figcaption><b>Figure 10.1.</b> A shortcode is executed inside the <code>the_content</code> filter: the string returned by the callback replaces the tag</figcaption>
+    <figcaption><b>Figure 10.1.</b> A shortcode runs inside the <code>the_content</code> filter: the string returned by the callback replaces the tag</figcaption>
   </figure>
-  <div class="table-wrap"><div class="cap">Table 10.1. Escaping functions: which one for which place</div>
+  <div class="table-wrap"><div class="cap">Table 10.1. Escaping functions: which one goes where</div>
   <table><thead><tr><th>Context</th><th>Function</th><th>Example</th></tr></thead><tbody>
     <tr><td>Text between tags</td><td><code>esc_html()</code></td><td><code>&lt;b&gt;&lt;?php echo esc_html( $ism ); ?&gt;&lt;/b&gt;</code></td></tr>
-    <tr><td>An attribute value</td><td><code>esc_attr()</code></td><td><code>class="&lt;?php echo esc_attr( $tur ); ?&gt;"</code></td></tr>
-    <tr><td>A link address</td><td><code>esc_url()</code></td><td><code>href="&lt;?php echo esc_url( $url ); ?&gt;"</code></td></tr>
-    <tr><td>Allowed HTML (like an article)</td><td><code>wp_kses_post()</code></td><td>Text inside an enclosing shortcode</td></tr>
-    <tr><td>Before saving (input)</td><td><code>sanitize_text_field()</code>, <code>sanitize_textarea_field()</code>, <code>absint()</code></td><td>The widget’s <code>update()</code> method</td></tr>
+    <tr><td>Attribute value</td><td><code>esc_attr()</code></td><td><code>class="&lt;?php echo esc_attr( $tur ); ?&gt;"</code></td></tr>
+    <tr><td>Link address</td><td><code>esc_url()</code></td><td><code>href="&lt;?php echo esc_url( $url ); ?&gt;"</code></td></tr>
+    <tr><td>Permitted HTML (as in an article)</td><td><code>wp_kses_post()</code></td><td>Text inside an enclosing shortcode</td></tr>
+    <tr><td>Before saving (input)</td><td><code>sanitize_text_field()</code>, <code>sanitize_textarea_field()</code>, <code>absint()</code></td><td>The widget's <code>update()</code> method</td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
   [{"s":"A shortcode callback must <code>return</code> the result.","a":true,"e":"echo outputs the result in the wrong place — before the text."},
@@ -723,7 +723,7 @@ code{color:var(--accent)}
 
   <h3>Sample task: the ki-vidjet plugin</h3>
   <ol class="steps">
-    <li><div class="st-title">Folder and file</div><p>Create the <code>wp-content/plugins/ki-vidjet/</code> folder and the <code>ki-vidjet.php</code> file in it. It is a good habit for the file name to match the folder name.</p></li>
+    <li><div class="st-title">Folder and file</div><p>Create the <code>wp-content/plugins/ki-vidjet/</code> folder and in it the file <code>ki-vidjet.php</code>. Giving the file the same name as the folder is a good habit.</p></li>
     <li><div class="st-title">Header and security</div>
   <pre class="code"><span class="code-cap">ki-vidjet.php — part 1</span><span class="tk">&lt;?php</span>
 <span class="tc">/**
@@ -737,7 +737,7 @@ code{color:var(--accent)}
 <span class="tk">if</span> ( ! defined( <span class="ts">'ABSPATH'</span> ) ) {
     <span class="tk">exit</span>;   <span class="tc">// to‘g‘ridan-to‘g‘ri chaqirilsa — hech narsa qilmaymiz</span>
 }</pre></li>
-    <li><div class="st-title">A shortcode: with attributes and enclosing</div>
+    <li><div class="st-title">Shortcode: with attributes and enclosing</div>
   <pre class="code"><span class="code-cap">ki-vidjet.php — part 2</span><span class="tc">// [ki_elon matn="…" tur="info|ogoh|muhim"]  yoki  [ki_elon tur="muhim"]matn[/ki_elon]</span>
 <span class="tk">function</span> ki_elon_sc( $atts, $content = <span class="tk">null</span> ) {
     $a = shortcode_atts( <span class="tk">array</span>(
@@ -760,7 +760,7 @@ add_shortcode( <span class="ts">'ki_elon'</span>, <span class="ts">'ki_elon_sc'<
     wp_register_style( <span class="ts">'ki-vidjet'</span>, plugins_url( <span class="ts">'css/ki-vidjet.css'</span>, __FILE__ ), <span class="tk">array</span>(), <span class="ts">'1.0.0'</span> );
 }
 add_action( <span class="ts">'wp_enqueue_scripts'</span>, <span class="ts">'ki_vidjet_resurslar'</span> );</pre></li>
-    <li><div class="st-title">The widget: the WP_Widget class</div>
+    <li><div class="st-title">Widget: the WP_Widget class</div>
   <pre class="code"><span class="code-cap">ki-vidjet.php — part 3</span><span class="tk">class</span> KI_Havolalar_Widget <span class="tk">extends</span> WP_Widget {
 
     <span class="tk">public function</span> __construct() {
@@ -804,13 +804,13 @@ add_action( <span class="ts">'wp_enqueue_scripts'</span>, <span class="ts">'ki_v
     }
 }
 add_action( <span class="ts">'widgets_init'</span>, <span class="tk">function</span> () { register_widget( <span class="ts">'KI_Havolalar_Widget'</span> ); } );</pre></li>
-    <li><div class="st-title">Activate and test</div><p>In the <b>Plugins</b> list find «KI Vidjet va Qisqa kod» → Activate. In a new post, type <code>[ki_elon tur="muhim"]Imtihon 20-dekabrda[/ki_elon]</code> into a <b>Shortcode</b> block. <b>Appearance → Widgets</b>: in the block inserter search for «KI: Foydali havolalar» (a classic widget is added as a «Legacy Widget» block), and enter the links in the form <code>my.gov.uz|https://my.gov.uz</code>.</p></li>
+    <li><div class="st-title">Activating and testing</div><p>In the <b>Plugins</b> list, “KI Vidjet va Qisqa kod” → Activate. In a new post, type <code>[ki_elon tur="muhim"]Imtihon 20-dekabrda[/ki_elon]</code> into a <b>Shortcode</b> block. <b>Appearance → Widgets</b>: in the block inserter search for “KI: Foydali havolalar” (a classic widget is added as a “Legacy Widget” block) and enter the links as <code>my.gov.uz|https://my.gov.uz</code>.</p></li>
     <li><div class="st-title">Check debug.log</div><p>Open the pages and make sure there are no warnings (Notice/Warning) in <code>wp-content/debug.log</code>.</p></li>
   </ol>
-  <div class="callout info"><span class="ct">About the block era</span><p>In modern WordPress a lot is done with Gutenberg <b>blocks</b> (blocks are written in JavaScript/React). But shortcodes and classic widgets are still fully supported, are used in thousands of plugins and are quick to write in PHP — the best way to start learning plugin development.</p></div>
+  <div class="callout info"><span class="ct">About the block era</span><p>In modern WordPress much is done with Gutenberg <b>blocks</b> (blocks are written in JavaScript/React). But shortcodes and classic widgets are still fully supported, used in thousands of plugins and quick to write in PHP — the best start for learning plugin development.</p></div>
 
   <h3>Simulator 1: Plugin code checker</h3>
-  <p>Below is a deliberately broken version of a “Currency widget” plugin. The <b>Analyze</b> button checks the code against WordPress coding habits and shows the “activation” result. Fix it until all 8 checks are green.</p>
+  <p>Below is a deliberately broken version of the “Currency widget” plugin. The <b>Analyze</b> button checks the code against WordPress coding conventions and shows the result of “activation”. Fix it until all 8 checks are green.</p>
 
   <div class="card" id="a10-ln">
     <style>
@@ -834,7 +834,7 @@ add_action( <span class="ts">'widgets_init'</span>, <span class="tk">function</s
       <textarea spellcheck="false" aria-label="Plugin code"></textarea>
       <div class="a10-r">
         <div class="a10-bar"><button type="button" class="btn sm primary a10-run">Analyze</button><button type="button" class="btn sm a10-reset">Original code</button><span class="a10-sc">0 / 8</span></div>
-        <div class="a10-wp">The Plugins page: after the analysis the result appears here.</div>
+        <div class="a10-wp">Plugins page: the result appears here after analysis.</div>
         <ul class="a10-ck"></ul>
       </div>
     </div>
@@ -884,8 +884,8 @@ add_action( <span class="ts">'widgets_init'</span>, <span class="tk">function</s
   })();
   </script>
 
-  <h3>Simulator 2: Shortcode playground</h3>
-  <p>On the left is the article text (the editor), on the right is the result on the site. The registered shortcodes are: <code>[salom ism="…"]</code>, <code>[valyuta kod="USD|EUR" summa="…"]</code>, and the enclosing <code>[ki_elon tur="info|ogoh|muhim"]…[/ki_elon]</code>. The table below shows the <code>shortcode_atts()</code> result for each shortcode. Turn off the “do_shortcode( $content )” checkbox and watch what happens to a nested shortcode.</p>
+  <h3>Simulator 2: Shortcode sandbox</h3>
+  <p>On the left is the article text (editor), on the right the result on the site. Registered shortcodes: <code>[salom ism="…"]</code>, <code>[valyuta kod="USD|EUR" summa="…"]</code> and the enclosing <code>[ki_elon tur="info|ogoh|muhim"]…[/ki_elon]</code>. The table below shows the <code>shortcode_atts()</code> result for each shortcode. Uncheck “do_shortcode( $content )” and watch what happens to a nested shortcode.</p>
 
   <div class="card" id="a10-sc">
     <style>
@@ -908,7 +908,7 @@ add_action( <span class="ts">'widgets_init'</span>, <span class="tk">function</s
 [ki_elon]The library is open on Saturdays too.[/ki_elon]
 Today’s exchange rate: [valyuta summa="100"].
 [noma_lum_kod]</textarea>
-      <label style="display:flex;gap:6px;align-items:center;margin-top:6px;font-size:.9rem"><input type="checkbox" class="a10-ds" checked> the ki_elon callback calls <code>do_shortcode( $content )</code></label></div>
+      <label style="display:flex;gap:6px;align-items:center;margin-top:6px;font-size:.9rem"><input type="checkbox" class="a10-ds" checked> The ki_elon callback calls <code>do_shortcode( $content )</code></label></div>
       <div class="a10-out"></div>
     </div>
     <div class="table-wrap"><table><thead><tr><th>Tag</th><th>User attributes</th><th>After shortcode_atts()</th></tr></thead><tbody class="a10-tb"></tbody></table></div>
@@ -957,7 +957,7 @@ Today’s exchange rate: [valyuta summa="100"].
   </script>
 
   <h3>Test cases: predict first, then check</h3>
-  <div class="w-trials" data-title="Predict the result in advance"><script type="application/json">
+  <div class="w-trials" data-title="Predict the result"><script type="application/json">
   [{"t":"A shortcode that uses echo","task":"<p>Callback: <code>function ki_salom() { echo 'Salom!'; }</code>. Maqola: «Birinchi qator. [salom] Ikkinchi qator.»</p>","predict":{"q":"Where does “Salom!” appear on the site?","o":["Exactly where [salom] is","Before the article text (at the top)","Umuman chiqmaydi","Maqola oxirida"],"a":1},"result":"Matndan oldin","why":"Qisqa kodlar <code>the_content</code> filtri ichida bajariladi; echo natijani darhol chiqaradi, filtr esa matnni keyinroq chiqaradi.","more":"To‘g‘risi: <code>return 'Salom!';</code>. Murakkab HTML uchun <code>ob_start()</code> … <code>return ob_get_clean();</code> usuli ham bor."},
    {"t":"An error in the callback name","task":"<p><code>add_shortcode( 'valyuta', 'ki_valyutaa' );</code>, lekin funksiya <code>ki_valyuta()</code> deb e’lon qilingan.</p>","predict":{"q":"Nima bo‘ladi?","o":["Ishlaydi","When the shortcode is called, PHP shows a warning/error and there is no result","The site does not open at all","It works only in the admin panel"],"a":1},"result":"Qisqa kod ishlamaydi, debug.log’da callback topilmagani haqida xabar","why":"WordPress cannot call a function with the given name.","more":"Check 3 in Simulator 1 catches exactly this."},
    {"t":"Noma’lum atribut","task":"<p><code>shortcode_atts( array( 'tur' =&gt; 'info' ), $atts )</code>. Muharrir yozdi: <code>[ki_elon tur=\"ogoh\" rang=\"qizil\"]</code></p>","predict":{"q":"$a massivida nima bo‘ladi?","o":["tur=ogoh, rang=qizil","tur=ogoh","tur=info","Bo‘sh"],"a":1},"result":"<code>array( 'tur' =&gt; 'ogoh' )</code>","why":"shortcode_atts keeps only the keys in the defaults list.","more":"That is why attributes the plugin does not expect cannot “leak” into the code."},
@@ -967,13 +967,13 @@ Today’s exchange rate: [valyuta summa="100"].
 
 <section class="sec" data-toc="Independent tasks" data-sub="Practice">
   <h2>Independent tasks</h2>
-  <p class="lead-p">PHP does not run in the browser, so we write the shortcode mechanism as a <b>Python model</b> (exactly the logic of the WordPress functions) — tests check each solution automatically. The result HTML goes in a live editor.</p>
+  <p class="lead-p">PHP does not run in the browser, so we write the shortcode mechanism as a <b>Python model</b> (the very same logic as the WordPress functions) — tests check every solution automatically. The resulting HTML goes into the live editor.</p>
 
-  <div class="w-order" data-title="1. The order for writing and launching a plugin"><script type="application/json">
+  <div class="w-order" data-title="1. The order of writing and launching a plugin"><script type="application/json">
   ["<code>wp-content/plugins/ki-vidjet/</code> papkasi va <code>ki-vidjet.php</code> faylini yaratish","Write the Plugin Name header and the ABSPATH check","Qisqa kod funksiyasi (shortcode_atts, esc_html, return) va add_shortcode()","WP_Widget sinfi (widget, form, update) va widgets_init’da register_widget()","Activate it in the Plugins list","Maqolaga qisqa kod, yon panelga vidjet qo‘yib, debug.log’ni tekshirish"]
   </script></div>
 
-  <div class="w-py" id="py-1" data-title="2. The shortcode_atts() model" data-desc="Line 1 — the defaults as “key=value” (separated by spaces), line 2 — the user’s attributes (may be empty). Output the result as “key=value” separated by spaces, in the order of the defaults; unknown keys must be dropped." data-stdin="kod=USD summa=1\nsumma=100 rang=qizil">
+  <div class="w-py" id="py-1" data-title="2. A model of shortcode_atts()" data-desc="Line 1 holds the default values «kalit=qiymat» (separated by spaces), line 2 the user attributes (may be empty). Print the result as «kalit=qiymat» separated by spaces in the order of the defaults; discard unknown keys." data-stdin="kod=USD summa=1\nsumma=100 rang=qizil">
   <script type="text/plain" class="kod">
 standart = dict(q.split("=", 1) for q in input().split())
 foydalanuvchi = dict(q.split("=", 1) for q in input().split())
@@ -989,7 +989,7 @@ for k, v in standart.items():
 print(" ".join(natija))
   </script></div>
 
-  <div class="w-py" id="py-2" data-title="3. Parsing attributes (shortcode_parse_atts)" data-desc="One shortcode is given: [nom kalit=&quot;qiymat&quot; kalit='qiymat' kalit=qiymat]. On the first line output “teg: nom” (the word “teg” means “tag”; write it literally), then each attribute on its own line as “kalit=qiymat” (the key in lowercase, in the order given; “kalit” = key, “qiymat” = value)." data-stdin="[valyuta kod=&quot;EUR&quot; summa='50']">
+  <div class="w-py" id="py-2" data-title="3. Parsing attributes (shortcode_parse_atts)" data-desc="One shortcode is entered: [nom kalit=&quot;qiymat&quot; kalit='qiymat' kalit=qiymat]. On the first line print «teg: nom», then each attribute on a separate line as «kalit=qiymat» (the key in lower case, in the order entered)." data-stdin="[valyuta kod=&quot;EUR&quot; summa='50']">
   <script type="text/plain" class="kod">
 import re
 s = input().strip()
@@ -1008,7 +1008,7 @@ for m in re.finditer(r'([\w-]+)\s*=\s*(?:"([^"]*)"|\'([^\']*)\'|(\S+))', qolgan)
     print(kalit + "=" + qiymat)
   </script></div>
 
-  <div class="w-py" id="py-3" data-title="4. The do_shortcode() model: [salom]" data-desc="One line of text is given. Replace each [salom] or [salom ism=&quot;X&quot;] in it with «Salom, X!» (the default name is mehmon; write the output in Uzbek exactly as shown). Leave other bracketed tags unchanged." data-stdin="Xush kelibsiz! [salom ism=&quot;Aziz&quot;] Bugun [salom].">
+  <div class="w-py" id="py-3" data-title="4. A model of do_shortcode(): [salom]" data-desc="One line of text is entered. Replace every [salom] or [salom ism=&quot;X&quot;] in it with «Salom, X!» (the default name is mehmon). Leave other tags in square brackets unchanged." data-stdin="Xush kelibsiz! [salom ism=&quot;Aziz&quot;] Bugun [salom].">
   <script type="text/plain" class="kod">
 import re
 matn = input()
@@ -1025,7 +1025,7 @@ def salom(m):
 print(re.sub(r'\[salom(\s[^\]]*)?\]', salom, matn))
   </script></div>
 
-  <div class="w-py" id="py-4" data-title="5. The widget update(): the sanitize_text_field model" data-desc="A widget title is given. Simplified sanitizing: remove HTML tags (&lt;…&gt;), collapse consecutive spaces into one, and trim the spaces at the ends. If the result is empty — «Foydali havolalar» (the default title; keep the Uzbek text)." data-stdin="  Foydali   &lt;b&gt;havolalar&lt;/b&gt; ">
+  <div class="w-py" id="py-4" data-title="5. Widget update(): a model of sanitize_text_field" data-desc="A widget title is entered. Simplified cleaning: remove HTML tags (&lt;…&gt;), collapse consecutive spaces into one, trim spaces at the ends. If the result is empty, use «Foydali havolalar» (the default title)." data-stdin="  Foydali   &lt;b&gt;havolalar&lt;/b&gt; ">
   <script type="text/plain" class="kod">
 import re
 s = input()
@@ -1039,7 +1039,7 @@ s = re.sub(r"\s+", " ", s).strip()
 print(s if s else "Foydali havolalar")
   </script></div>
 
-  <div class="w-web" data-title="6. The widget result and the shortcode style" data-height="300" data-desc="The HTML is the widget wrapped by the theme’s before_widget/before_title, plus the [ki_elon] results. Write the CSS: .ki-elon — a 4px left border, padding 8px 12px; for the --muhim type the border is #d63638; the .ki-havolalar list has no bullets (list-style: none) and zero left padding; the widget title (.widget-title) is uppercase.">
+  <div class="w-web" data-title="6. Widget output and shortcode style" data-height="300" data-desc="HTML is a widget wrapped by the theme's before_widget/before_title plus [ki_elon] results. Write CSS: .ki-elon — a 4px left border, padding 8px 12px; for the --muhim type the border is #d63638; in the .ki-havolalar list no bullets (list-style: none) and zero left padding; the widget title (.widget-title) in capitals.">
   <script type="text/plain" class="html">
 <aside class="widget-area">
   <section id="ki_havolalar-2" class="widget widget_ki_havolalar">
@@ -1074,13 +1074,13 @@ body{font-family:system-ui;padding:10px}
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr></thead><tbody>
-    <tr><td>“The plugin could not be activated because it triggered a fatal error”</td><td>A syntax error (a semicolon, a bracket), a wrong <code>&lt;?php</code></td><td>debug.log and the line number; VS Code PHP checking</td></tr>
-    <tr><td>The plugin is not shown in the list</td><td>There is no Plugin Name in the header, or the file is two levels deep inside the folder</td><td>The main file should be in the root of the plugin folder, with a header</td></tr>
-    <tr><td>The shortcode result is at the top of the article</td><td>An <code>echo</code> in the callback</td><td><code>return</code> (or ob_start/ob_get_clean)</td></tr>
-    <tr><td>The raw text <code>[ki_elon]</code> on the page</td><td>The plugin is inactive, the tag name is wrong or the callback was not found</td><td>Activate it; check the names in add_shortcode</td></tr>
+    <tr><td>“Plugin could not be activated… fatal error”</td><td>Syntax error (semicolon, bracket), wrong <code>&lt;?php</code></td><td>debug.log and the line number; PHP checking in VS Code</td></tr>
+    <tr><td>The plugin does not appear in the list</td><td>No Plugin Name in the header, or the file is two levels deep below the folder</td><td>The main file goes in the root of the plugin folder, with a header</td></tr>
+    <tr><td>The shortcode result appears at the top of the article</td><td><code>echo</code> in the callback</td><td><code>return</code> (or ob_start/ob_get_clean)</td></tr>
+    <tr><td>Raw <code>[ki_elon]</code> text on the page</td><td>The plugin is inactive, the tag name is wrong or the callback is not found</td><td>Activate it; check the names in add_shortcode</td></tr>
     <tr><td>A nested shortcode does not work</td><td>The outer callback returns <code>$content</code> raw</td><td><code>do_shortcode( $content )</code></td></tr>
     <tr><td>Cannot redeclare valyuta()</td><td>A generic function name collided with another plugin</td><td>A unique prefix or a class/namespace</td></tr>
-    <tr><td>The widget settings are not saved</td><td><code>update()</code> does not return the new array, or the field name was written without <code>get_field_name()</code></td><td>Return the sanitized array from update(); set field names with get_field_name()</td></tr>
+    <tr><td>The widget setting is not saved</td><td><code>update()</code> does not return the new array, or the field name is written without <code>get_field_name()</code></td><td>Return the sanitized array from update(); set field names with get_field_name()</td></tr>
   </tbody></table></div>
 </section>
 
@@ -1088,8 +1088,8 @@ body{font-family:system-ui;padding:10px}
   <h2>Boss level</h2>
   <div class="boss">
     <h3>Boss level: a mini do_shortcode() engine</h3>
-    <p>Write a simplified version of WordPress’s shortcode engine. One line of text is given. The supported tags: <code>[valyuta kod="…" summa="…"]</code> — rates USD=12800, EUR=13900 (default kod=USD, summa=1), the result is «S KOD = N so‘m» (N is a whole number, the code in uppercase; for an unknown code — an empty string); the enclosing <code>[katta]…[/katta]</code> — converts the text inside to uppercase and also executes the shortcodes inside it (do_shortcode); <code>[salom ism="…"]</code> — «Salom, ISM!» (default: mehmon). Write the outputs in Uzbek exactly as quoted (S = amount, KOD = code, ISM = name). Unknown tags stay unchanged. <span class="xp">+50 XP</span></p>
-    <div class="w-py" id="py-5" data-title="Boss: a mini do_shortcode" data-rows="22" data-stdin="Kurs: [valyuta kod=&quot;eur&quot; summa=&quot;2&quot;]. [katta]diqqat, [salom ism=&quot;aziz&quot;][/katta] [foo]">
+    <p>Write a simplified version of the WordPress shortcode engine. One line of text is entered. Supported tags: <code>[valyuta kod="…" summa="…"]</code> — rates USD=12800, EUR=13900 (default kod=USD, summa=1), result «S KOD = N so‘m» (N is an integer, the code in capitals; an empty string for an unknown code); the enclosing <code>[katta]…[/katta]</code> — converts the inner text to upper case and also executes the shortcodes inside it (do_shortcode); <code>[salom ism="…"]</code> — «Salom, ISM!» (default: mehmon). Unknown tags stay unchanged. <span class="xp">+50 XP</span></p>
+    <div class="w-py" id="py-5" data-title="Boss: mini do_shortcode" data-rows="22" data-stdin="Kurs: [valyuta kod=&quot;eur&quot; summa=&quot;2&quot;]. [katta]diqqat, [salom ism=&quot;aziz&quot;][/katta] [foo]">
     <script type="text/plain" class="kod">
 import re
 matn = input()
@@ -1145,35 +1145,35 @@ print(do_shortcode(matn))
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>How is a minimal plugin built, and how does WordPress recognize it?</summary><p>A <code>wp-content/plugins/nom/nom.php</code> file with a header comment that contains <code>Plugin Name</code> at the top. WordPress scans the plugins folder and reads the header.</p></details>
-    <details class="qa"><summary>Why is the ABSPATH check needed?</summary><p>So that the code does not run when the file is called directly from the browser without WordPress.</p></details>
-    <details class="qa"><summary>What is the difference between a shortcode with attributes and an enclosing shortcode?</summary><p>With attributes: <code>[teg a="1"]</code> — the data is in <code>$atts</code>. Enclosing: <code>[teg]matn[/teg]</code> — the text inside arrives in the <code>$content</code> parameter.</p></details>
-    <details class="qa"><summary>How does shortcode_atts() work?</summary><p>It builds the result by the keys of the defaults array: if the user gave a value — that one, otherwise the default; unknown keys are dropped.</p></details>
-    <details class="qa"><summary>Name the methods of the WP_Widget class and their jobs.</summary><p><code>__construct()</code> — ID and name; <code>widget()</code> — output on the site; <code>form()</code> — the admin form; <code>update()</code> — cleaning before saving.</p></details>
-    <details class="qa"><summary>What is the difference between escaping and sanitizing?</summary><p>Sanitizing is cleaning incoming data before saving; escaping is making output safe for its context. Together they protect against XSS.</p></details>
-    <details class="qa"><summary>Why do functions get a unique prefix?</summary><p>All plugins and the theme share one global PHP namespace; the same name causes the “Cannot redeclare” fatal error.</p></details>
-    <details class="qa"><summary>How do you find a plugin error?</summary><p>On a test site you turn on WP_DEBUG and WP_DEBUG_LOG and read <code>wp-content/debug.log</code>; you look at the fatal error message during activation.</p></details>
+    <details class="qa"><summary>How is a minimal plugin structured and how does WordPress recognise it?</summary><p>A <code>wp-content/plugins/nom/nom.php</code> file with a header comment containing <code>Plugin Name</code> at the top. WordPress scans the plugins folder and reads the header.</p></details>
+    <details class="qa"><summary>What is the ABSPATH check for?</summary><p>So that the code does not run when the file is called directly from a browser without WordPress.</p></details>
+    <details class="qa"><summary>What is the difference between a shortcode with attributes and an enclosing one?</summary><p>With attributes: <code>[teg a="1"]</code> — the data is in <code>$atts</code>. Enclosing: <code>[teg]matn[/teg]</code> — the inner text arrives in the <code>$content</code> parameter.</p></details>
+    <details class="qa"><summary>How does shortcode_atts() work?</summary><p>It builds the result by the keys of the default array: the user's value if given, otherwise the default; unknown keys are discarded.</p></details>
+    <details class="qa"><summary>Name the methods of the WP_Widget class and their purposes.</summary><p><code>__construct()</code> — ID and name; <code>widget()</code> — output on the site; <code>form()</code> — admin form; <code>update()</code> — cleaning before saving.</p></details>
+    <details class="qa"><summary>What is the difference between escaping and sanitizing?</summary><p>Sanitizing is cleaning incoming data before saving; escaping is making it safe for the context before output. Together they protect against XSS.</p></details>
+    <details class="qa"><summary>Why are functions given a unique prefix?</summary><p>All plugins and the theme work in one global PHP namespace; identical names lead to a “Cannot redeclare” fatal error.</p></details>
+    <details class="qa"><summary>How do you diagnose a plugin error?</summary><p>On a test site, enable WP_DEBUG and WP_DEBUG_LOG and read <code>wp-content/debug.log</code>; look at the fatal error message during activation.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>The independent study topic from the course syllabus: <b>“Plugin development: hooks, filters, shortcodes”</b> (6 hours). According to your variant, write a shortcode and a widget in one plugin and use at least one extra hook (an action or a filter).</p>
+  <p>Independent work topic from the course syllabus: <b>“Plugin development: hooks, filters, shortcodes”</b> (6 hours). According to your variant, write a shortcode and a widget in one plugin and use at least one additional hook (action or filter).</p>
   <ol class="num-list">
-    <li>Plugin: a full header, ABSPATH, a unique prefix, comments.</li>
-    <li>Shortcode: at least 2 attributes (with defaults), escaped output; the enclosing form if your variant requires it.</li>
-    <li>Widget: widget(), form(), update() (with sanitize).</li>
-    <li>An extra hook: for example, CSS on <code>wp_enqueue_scripts</code>, or the <code>the_content</code> filter.</li>
-    <li>Report: code, screenshots of the editor and the site, a clean debug.log.</li>
+    <li>Plugin: full header, ABSPATH, unique prefix, comments.</li>
+    <li>Shortcode: at least 2 attributes (with default values), escaped output; an enclosing form if your variant specifies it.</li>
+    <li>Widget: widget(), form(), update() (with sanitizing).</li>
+    <li>An additional hook: for example, CSS in <code>wp_enqueue_scripts</code>, or a <code>the_content</code> filter.</li>
+    <li>Report: the code, screenshots of the editor and the site, a clean debug.log.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
   ["[valyuta kod summa] qisqa kodi + «Valyuta kurslari» vidjeti (USD, EUR, RUB jadvali).","[ish_vaqti kun] qisqa kodi + «Bugun ochiqmi?» vidjeti (hafta kuniga qarab).","[sanoq sana matn] — qolgan kunlar + «Yaqin imtihonlar» vidjeti (3 ta sana).","[tugma matn havola rang] qisqa kodi + «Tezkor havolalar» vidjeti.","[ki_elon tur]…[/ki_elon] yopiluvchi qisqa kodi + «So‘nggi e’lonlar» vidjeti (oxirgi 3 yozuv, WP_Query).","[ob_havo shahar harorat] (statik) + «Andijon ob-havosi» vidjeti.","[narx summa chegirma] — chegirmali narx + «Kun taklifi» vidjeti.","[telegram kanal matn] — kanal tugmasi + «Bizni kuzating» vidjeti (ijtimoiy havolalar).","[spoyler sarlavha]…[/spoyler] — ochiluvchi blok (details/summary) + «FAQ» vidjeti.","[iqtibos muallif]…[/iqtibos] + «Kun iqtibosi» vidjeti (tasodifiy iqtibos).","[jadval_qator kun vaqt fan] + «Bugungi dars jadvali» vidjeti.","[progress foiz rang] — progress chiziq + «Loyiha holati» vidjeti."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>The plugin activates, and the shortcode and widget work</td><td>2</td></tr>
+    <tr><td>The plugin activates; the shortcode and widget work</td><td>2</td></tr>
     <tr><td>shortcode_atts, return, escaping and sanitize are used correctly</td><td>1</td></tr>
-    <tr><td>A unique prefix, ABSPATH, an extra hook, comments</td><td>1</td></tr>
+    <tr><td>Unique prefix, ABSPATH, an additional hook, comments</td><td>1</td></tr>
     <tr><td>Report: screenshots and a clean debug.log</td><td>1</td></tr>
   </tbody></table></div>
 </section>
@@ -1187,7 +1187,7 @@ print(do_shortcode(matn))
     <div><b>Widget</b>WP_Widget: widget(), form(), update(); register_widget() on widgets_init.</div>
     <div><b>Security</b>sanitize_* on input, esc_* on output; a prefix prevents name collisions.</div>
     <div><b>Debug</b>WP_DEBUG + debug.log — every error with its line number.</div>
-    <div><b>Future</b>Shortcodes and widgets work in the block era too — the best start to plugin development.</div>
+    <div><b>The future</b>Even in the block era shortcodes and widgets work — the best start in plugin development.</div>
   </div>
 </section>
 <section class="final" id="natija">

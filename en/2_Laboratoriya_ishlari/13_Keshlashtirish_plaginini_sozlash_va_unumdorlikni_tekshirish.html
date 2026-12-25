@@ -612,7 +612,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/cms-tizimlari/2_Laboratoriya_ishlari/13_Keshlashtirish_plaginini_sozlash_va_unumdorlikni_tekshirish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/cms-tizimlari/en/2_Laboratoriya_ishlari/13_Keshlashtirish_plaginini_sozlash_va_unumdorlikni_tekshirish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/cms-tizimlari/ru/2_Laboratoriya_ishlari/13_Keshlashtirish_plaginini_sozlash_va_unumdorlikni_tekshirish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/cms-tizimlari/zh/2_Laboratoriya_ishlari/13_Keshlashtirish_plaginini_sozlash_va_unumdorlikni_tekshirish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/cms-tizimlari/2_Laboratoriya_ishlari/13_Keshlashtirish_plaginini_sozlash_va_unumdorlikni_tekshirish.html">
 </head>
 <body data-prog="cms">
-<script type="application/json" id="lesson-meta">{"id": "A13", "kind": "laboratoriya", "num": 13, "prog": "cms", "title": "Configuring a caching plugin (W3 Total Cache) and checking performance", "lead": "In the lecture you studied the theory of caching. Today you configure it by hand: you install the <b>W3 Total Cache</b> plugin and turn on page cache, minify and browser cache, prove that a page is really served from cache with the HTML comment and TTFB, see the “stale cache” problem with your own eyes and fix it, and do a “before/after” measurement with Lighthouse. First you practise in the in-browser wp-admin simulator, then you repeat the same steps on your own site in LocalWP.", "duration": "2 academic hours (80 minutes)", "goals": ["You can measure a site’s starting performance (TTFB, Lighthouse score, LCP, page size) under the right conditions", "You can install W3 Total Cache and configure page cache (Disk: Enhanced), minify and browser cache in General Settings", "You can check that a page is served from cache by the HTML comment, the headers and TTFB", "You can explain why requests from logged-in users, the cart and URLs with a query string are not cached, and configure the exceptions", "You can detect the stale-cache problem and solve it with Purge All Caches", "You can process measurement results in Python and justify the effect of optimization in percentages"], "plan": ["Configuring a caching plugin (W3 Total Cache) and checking performance"], "file": "13_Keshlashtirish_plaginini_sozlash_va_unumdorlikni_tekshirish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A13", "kind": "laboratoriya", "num": 13, "prog": "cms", "title": "Configuring a caching plugin (W3 Total Cache) and checking performance", "lead": "In the lecture you studied the theory of caching. Today you configure it by hand: you install the <b>W3 Total Cache</b> plugin and turn on page cache, minify and browser cache, prove that a page is really served from cache with the HTML comment and TTFB, see the “stale cache” problem with your own eyes and fix it, and do a “before/after” measurement with Lighthouse. First you practise in the in-browser wp-admin simulator, then you repeat the same steps on your own site in LocalWP.", "duration": "2 academic hours (80 minutes)", "goals": ["measure a site's baseline performance (TTFB, Lighthouse score, LCP, page weight) under the right conditions", "install W3 Total Cache and configure page cache (Disk: Enhanced), minify and browser cache in General Settings", "check that a page was served from cache using the HTML comment, headers and TTFB", "explain why requests from logged-in users, the cart and query strings are not cached, and set up exclusions", "detect a stale cache problem and fix it with Purge All Caches", "process measurement results in Python and justify the effect of optimisation in percentages"], "plan": ["Configuring a caching plugin (W3 Total Cache) and checking performance"], "file": "13_Keshlashtirish_plaginini_sozlash_va_unumdorlikni_tekshirish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▦</span><span>CMS Systems</span></a>
@@ -639,12 +639,12 @@ code{color:var(--accent)}
     <span class="chip">:ik-kitob: <b>Lab work 13</b></span>
     <span class="chip">⏱ <b>2 academic hours (80 minutes)</b></span>
     <span class="chip">:ik-pazl: <b>Website builder</b> · simulators</span>
-    <span class="chip">⚡ Measure → tune → prove</span>
+    <span class="chip">⚡ Measure → configure → prove</span>
   </div>
   <div class="num">13</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>You can measure a site’s starting performance (TTFB, Lighthouse score, LCP, page size) under the right conditions</li><li>You can install W3 Total Cache and configure page cache (Disk: Enhanced), minify and browser cache in General Settings</li><li>You can check that a page is served from cache by the HTML comment, the headers and TTFB</li><li>You can explain why requests from logged-in users, the cart and URLs with a query string are not cached, and configure the exceptions</li><li>You can detect the stale-cache problem and solve it with Purge All Caches</li><li>You can process measurement results in Python and justify the effect of optimization in percentages</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Configuring a caching plugin (W3 Total Cache) and checking performance</li></ol></div></div><div class="pyto"><p>The lab rule: <b>one measurement after every change</b>. If you turn everything on at once, you will never know which setting helped or which one broke the site. Write the results into the table in your notebook right away.</p></div></section>
-<div class="hook"><b class="q">The cache is on — did the site get faster, or does it just seem so?</b><p>A student installed W3 Total Cache, ticked every box and said, “the site flies!” The teacher asked: “How much faster? Which setting worked? Did you measure in the admin panel or as a guest?” No answer. It turned out that he measured while logged in — and the cache does not work for logged-in users at all. In today’s lab, <b>numbers</b> speak, not feelings.</p></div>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>measure a site's baseline performance (TTFB, Lighthouse score, LCP, page weight) under the right conditions</li><li>install W3 Total Cache and configure page cache (Disk: Enhanced), minify and browser cache in General Settings</li><li>check that a page was served from cache using the HTML comment, headers and TTFB</li><li>explain why requests from logged-in users, the cart and query strings are not cached, and set up exclusions</li><li>detect a stale cache problem and fix it with Purge All Caches</li><li>process measurement results in Python and justify the effect of optimisation in percentages</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Configuring a caching plugin (W3 Total Cache) and checking performance</li></ol></div></div><div class="pyto"><p>Lab rule: <b>one measurement after every change</b>. If you turn everything on at once, you will not know which setting helped or broke the site. Write the results into the table in your notebook right away.</p></div></section>
+<div class="hook"><b class="q">You enabled caching — did the site get faster, or does it just seem so?</b><p>A student installed W3 Total Cache, ticked every box and said “the site is flying!” The teacher asked: “How much faster? Which setting worked? Did you measure in the admin panel or as a guest?” No answer. It turned out he had measured while logged in — and the cache does not work for logged-in users at all. In today's lab it is <b>numbers</b>, not feelings, that speak.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
@@ -665,42 +665,42 @@ code{color:var(--accent)}
 <section class="sec" data-toc="Work procedure" data-sub="Lab">
   <h2>About this lab work</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Goal of the lab</h4><p>To build the skill of configuring page cache, minify and browser cache on a WordPress site with the W3 Total Cache plugin; checking that the cache works correctly and the exceptions; and measuring performance before and after optimization and justifying the result with numbers.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Equipment and software</h4><p>A computer; a WordPress site running on LocalWP (or XAMPP) (created in Lab works 1–3, with at least 10 articles/pages and images); the W3 Total Cache plugin (from the wordpress.org directory); Google Chrome and DevTools (Network, Lighthouse); <code>curl.exe</code> (available on Windows 10/11). The wp-admin simulator on this page.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Goal of the lab</h4><p>Develop the skill of configuring page cache, minify and browser cache on a WordPress site with the W3 Total Cache plugin; checking that the cache and exclusions work correctly; measuring performance before and after optimisation and justifying the result with numbers.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Equipment and software</h4><p>A computer; a WordPress site running on LocalWP (or XAMPP) (created in labs 1–3, with at least 10 articles/pages and images); the W3 Total Cache plugin (from the wordpress.org directory); Google Chrome and DevTools (Network, Lighthouse); <code>curl.exe</code> (included in Windows 10/11). The wp-admin simulator on this page.</p></div>
   </div>
   <h3>Procedure</h3>
   <ol class="num-list">
-    <li>Review the table of W3TC modules in the “Theory refresher”.</li>
-    <li>Complete the 8 missions in the simulator — this is the “dress rehearsal” for the real setup.</li>
-    <li>Take the starting measurement on your LocalWP site (TTFB × 3, Lighthouse Mobile × 1).</li>
-    <li>Do the steps of the sample task on your site, measuring after each module.</li>
-    <li>In the test cases, predict the result first, then check it on your site.</li>
-    <li>Do the independent tasks (Python calculations) and the Boss level, and prepare the report.</li>
+    <li>Look through the table of W3TC modules in the “Theory note”.</li>
+    <li>Complete 8 missions in the simulator — this is a “dress rehearsal” for the real setup.</li>
+    <li>Take the baseline measurement on your LocalWP site (TTFB × 3, Lighthouse Mobile × 1).</li>
+    <li>Carry out the steps of the sample task on your site, measuring after each module.</li>
+    <li>In the trial exercises, predict the result first, then check it on your site.</li>
+    <li>Complete the independent tasks (Python calculations) and the Boss level, and prepare a report.</li>
   </ol>
   <h3>Report format</h3>
   <ul class="checklist">
     <li data-pts="1">Title: the course, the lab work number and topic, full name, group</li>
-    <li data-pts="2">The starting measurement: TTFB (3 times and the average), a Lighthouse Mobile screenshot (Performance, LCP, TBT, CLS)</li>
-    <li data-pts="2">Screenshots of the W3TC settings: General Settings (Page Cache, Minify, Browser Cache) and the Page Cache exceptions</li>
-    <li data-pts="2">Proof that the cache works: the W3TC comment in the page source (the difference between a guest and an admin), DevTools Timing</li>
-    <li data-pts="1">The “stale cache” experiment: a CSS change, before and after the Purge</li>
-    <li data-pts="1">The final measurement and the “before/after” table, with improvement percentages</li>
-    <li data-pts="1">Conclusion: which module gave the biggest gain, which is not needed for the site, and why</li>
+    <li data-pts="2">Baseline measurement: TTFB (3 times and the average), a Lighthouse Mobile screenshot (Performance, LCP, TBT, CLS)</li>
+    <li data-pts="2">Screenshots of W3TC settings: General Settings (Page Cache, Minify, Browser Cache) and Page Cache exclusions</li>
+    <li data-pts="2">Proof that the cache works: the W3TC comment in the page source (the difference for guest and admin), DevTools Timing</li>
+    <li data-pts="1">The “stale cache” experiment: a CSS change, before and after Purge</li>
+    <li data-pts="1">The final measurement and a “before/after” table with improvement percentages</li>
+    <li data-pts="1">Summary: which module gave the biggest gain, which one is not necessary for the site and why</li>
   </ul>
 </section>
 
 <section class="sec" data-toc="Theory notes" data-sub="Review">
   <h2>Theory notes</h2>
   <div class="table-wrap"><div class="cap">Table 13.1. W3 Total Cache modules (the General Settings page)</div>
-  <table><thead><tr><th>Module</th><th>What it does</th><th>Recommended for LocalWP / ordinary hosting</th></tr></thead><tbody>
-    <tr><td><b>Page Cache</b></td><td>Stores ready-made HTML pages</td><td>Turn it on, method — <b>Disk: Enhanced</b></td></tr>
-    <tr><td><b>Minify</b></td><td>Shrinks and combines CSS/JS/HTML</td><td>Turn it on in Auto mode, then test the site</td></tr>
+  <table><thead><tr><th>Module</th><th>What it does</th><th>Recommendation for LocalWP / ordinary hosting</th></tr></thead><tbody>
+    <tr><td><b>Page Cache</b></td><td>Stores ready-made HTML pages</td><td>Enable, method <b>Disk: Enhanced</b></td></tr>
+    <tr><td><b>Minify</b></td><td>Minifies and combines CSS/JS/HTML</td><td>Enable in Auto mode, then test the site</td></tr>
     <tr><td><b>Database Cache</b></td><td>Stores the results of SQL queries</td><td>With the Disk method it is sometimes useless or slows things down — decide by measuring</td></tr>
-    <tr><td><b>Object Cache</b></td><td>Makes WordPress’s object cache persistent</td><td>Useful if you have Redis/Memcached; be careful with Disk</td></tr>
-    <tr><td><b>Browser Cache</b></td><td>Expires, Cache-Control, ETag, gzip/Brotli headers</td><td>Turn it on</td></tr>
-    <tr><td><b>CDN</b></td><td>Rewrites static file URLs to a CDN address</td><td>Not needed on localhost (a later stage)</td></tr>
+    <tr><td><b>Object Cache</b></td><td>Makes the WordPress object cache persistent</td><td>Useful with Redis/Memcached; be careful with Disk</td></tr>
+    <tr><td><b>Browser Cache</b></td><td>Expires, Cache-Control, ETag, gzip/Brotli headers</td><td>Enable</td></tr>
+    <tr><td><b>CDN</b></td><td>Rewrites static file URLs to the CDN address</td><td>Not needed on localhost (a later stage)</td></tr>
   </tbody></table></div>
-  <div class="callout warn"><span class="ct">Important</span><p>There should be only <b>one</b> page cache plugin on the site. If other cache plugins such as WP Super Cache, LiteSpeed Cache or WP Fastest Cache are active — deactivate them first. They try to take over the same <code>wp-content/advanced-cache.php</code> file.</p></div>
+  <div class="callout warn"><span class="ct">Important</span><p>A site must have only <b>one</b> page cache plugin. If other cache plugins such as WP Super Cache, LiteSpeed Cache or WP Fastest Cache are active, deactivate them first. They all try to take over the same <code>wp-content/advanced-cache.php</code> file.</p></div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
   [{"s":"To check that the cache works, it is enough to open the page while logged in as admin.","a":false,"e":"Logged-in users are excluded from the cache by default. Check as a guest in an incognito window or another browser."},
    {"s":"The Disk: Enhanced method can serve a cached page without starting PHP.","a":true,"e":".htaccess qoidalari so‘rovni to‘g‘ridan-to‘g‘ri <code>wp-content/cache/page_enhanced/</code> dagi HTML faylga yo‘naltiradi."},
@@ -711,10 +711,10 @@ code{color:var(--accent)}
 
 <section class="sec" data-toc="Configuring W3 Total Cache" data-sub="Topic 13.1">
   <h2>Configuring a caching plugin (W3 Total Cache) and checking performance</h2>
-  <p class="lead-p">First we learn to do the whole process without mistakes in the simulator, then we repeat exactly these steps on a real site. The menus in the simulator imitate the W3TC interface (the plugin interface is mostly in English).</p>
+  <p class="lead-p">First we learn to do the whole process without mistakes in the simulator, then repeat exactly the same steps on a real site. The simulator's menus resemble the W3TC interface (the plugin interface is mainly in English).</p>
 
-  <h3>Studio: the wp-admin + W3 Total Cache simulator</h3>
-  <p>Open the sections from the left menu. In the “Browser” panel below you open the site as a guest or as an admin, and the “DevTools” button runs a Lighthouse measurement. The missions are ticked off automatically on the right.</p>
+  <h3>Studio: wp-admin + W3 Total Cache simulator</h3>
+  <p>Open sections from the left menu. In the “Browser” panel below you open the site as a guest or an admin, and the “DevTools” button runs a Lighthouse measurement. Missions are ticked automatically on the right.</p>
   <div class="card" id="a13-wp">
     <style>
       #a13-wp{padding:12px}
@@ -778,7 +778,7 @@ code{color:var(--accent)}
             <button type="button" class="a13-open" style="background:var(--accent);color:#fff;border-color:var(--accent)">▶ Open</button>
             <button type="button" class="a13-lhb">DevTools → Lighthouse</button>
           </div>
-          <div class="a13-out"><div class="a13-page">Open the page…</div><div class="a13-src">Ctrl+U — the end of the page source and the response data appear here.</div></div>
+          <div class="a13-out"><div class="a13-page">Open a page…</div><div class="a13-src">Ctrl+U — the end of the page source and the response data appear here.</div></div>
           <div class="a13-lh"></div>
         </div>
       </div>
@@ -939,36 +939,36 @@ code{color:var(--accent)}
     draw();
   })();
   </script>
-  <div class="callout tip"><span class="ct">Lessons from the simulator</span><p>1) The first load is always slow (MISS) — the cache has to “warm up”. 2) Measuring as admin is wrong measuring. 3) URLs with a query string such as <code>?utm_source=…</code> are not cached by default — people who arrive from ad links may get a slow page. 4) The minify cache “hides” a CSS change — don’t forget to Purge.</p></div>
+  <div class="callout tip"><span class="ct">Lessons from the simulator</span><p>1) The first load is always slow (MISS) — the cache has to “warm up”. 2) Measuring as an admin means measuring wrongly. 3) Addresses with a query string such as <code>?utm_source=…</code> are not cached by default — visitors from advertising links may get a slow page. 4) The minify cache “hides” a CSS change — do not forget to Purge.</p></div>
 
   <h3>Sample task: configuring W3 Total Cache on a LocalWP site</h3>
   <ol class="steps">
-    <li><div class="st-title">The starting measurement</div><p>Open the site in Chrome’s <b>incognito</b> window (not logged in). <kbd>F12</kbd> → <b>Network</b>, with the “Disable cache” box <b>unchecked</b>. Refresh the page, click the first (document) row in the list → <b>Timing</b> → “Waiting for server response” — that is the TTFB. Measure 3 times and write the average. Then the <b>Lighthouse</b> tab → Mode: Navigation, Device: Mobile, Categories: Performance → “Analyze page load”. Save a screenshot of the result.</p></li>
-    <li><div class="st-title">TTFB in the terminal (optional, more accurate)</div><p>On Windows with <code>curl.exe</code> (in PowerShell <code>curl</code> is an alias of a different command, so write it with <code>.exe</code>):</p>
+    <li><div class="st-title">Baseline measurement</div><p>Open the site in a Chrome <b>incognito</b> window (not logged in). <kbd>F12</kbd> → <b>Network</b>, with “Disable cache” <b>unchecked</b>. Reload the page, click the first (document) row in the list → <b>Timing</b> → “Waiting for server response” — this is TTFB. Measure 3 times and write down the average. Then the <b>Lighthouse</b> tab → Mode: Navigation, Device: Mobile, Categories: Performance → “Analyze page load”. Save a screenshot of the result.</p></li>
+    <li><div class="st-title">TTFB in the terminal (optional, more precise)</div><p>On Windows use <code>curl.exe</code> (in PowerShell <code>curl</code> is an alias of another command, so write it with <code>.exe</code>):</p>
     <div class="term"><div class="tbar"><i></i><i></i><i></i><span>PowerShell — measuring TTFB</span></div><pre>PS C:\&gt; curl.exe -s -o NUL -w "TTFB: %{time_starttransfer} s\n" http://uzbekshop.local/
 TTFB: 0.812 s
 PS C:\&gt; curl.exe -s -o NUL -w "TTFB: %{time_starttransfer} s\n" http://uzbekshop.local/
 TTFB: 0.794 s</pre></div></li>
-    <li><div class="st-title">Deactivate the rival plugins</div><p><b>Plugins → Installed Plugins</b>: if there are other cache plugins — <b>Deactivate</b>. Check that an old <code>advanced-cache.php</code> has not been left in the <code>wp-content</code> folder.</p></li>
-    <li><div class="st-title">Install</div><p><b>Plugins → Add New Plugin</b> → search for “W3 Total Cache” → <b>Install Now</b> → <b>Activate</b>. A <b>Performance</b> section appears in the left menu. New versions may offer a “Setup Guide” wizard — it tries different cache methods and shows the times; it is useful to go through it, but we will also review the settings by hand.</p></li>
+    <li><div class="st-title">Turn off rival plugins</div><p><b>Plugins → Installed Plugins</b>: if there are other cache plugins, <b>Deactivate</b>. Check that no old <code>advanced-cache.php</code> is left in the <code>wp-content</code> folder.</p></li>
+    <li><div class="st-title">Install</div><p><b>Plugins → Add New</b> → search “W3 Total Cache” → <b>Install</b> → <b>Activate</b>. A <b>Performance</b> section appears in the left menu. Newer versions may offer a “Setup Guide” wizard — it tries different caching methods and shows the timings; it is worth going through, but we will also review the settings by hand.</p></li>
     <li><div class="st-title">Page Cache</div><p><b>Performance → General Settings → Page Cache</b>: tick <b>Enable</b>, set «Page Cache Method» to <b>Disk: Enhanced</b>. Click <b>Save all settings</b> below. The plugin adds <code>define('WP_CACHE', true);</code> to <code>wp-config.php</code> and writes rules into <code>.htaccess</code>. If the files are not writable, W3TC shows which lines you need to add manually.</p></li>
-    <li><div class="st-title">Prove that the cache works</div><p>Open the page twice in an incognito window. <kbd>Ctrl+U</kbd> (the page source) → at the very bottom the <code>Performance optimized by W3 Total Cache…</code> and <code>Page Caching using Disk: Enhanced</code> comment. In the admin window, in the source of the same page, a reason such as <code>(User is logged in)</code> appears in brackets. Measure the TTFB again.</p></li>
-    <li><div class="st-title">Exceptions</div><p><b>Performance → Page Cache</b>: check that “Don’t cache pages for logged in users” is turned on. If you have WooCommerce, in the “Never cache the following pages” list write <code>/cart/</code>, <code>/checkout/</code> and <code>/my-account/</code> each on a separate line (WooCommerce itself also forbids caching on these pages, but an explicit list is an extra guarantee).</p></li>
-    <li><div class="st-title">Minify and Browser Cache</div><p><b>General Settings</b>: Minify → Enable (Auto), Browser Cache → Enable → Save. Test the site thoroughly: the menu, the slider, the cart button, the forms. If something breaks — turn Minify off and find which file caused it in Manual mode. In DevTools look at <code>Cache-Control</code> and <code>Content-Encoding</code> in the CSS file headers.</p></li>
-    <li><div class="st-title">Database / Object Cache (an experiment)</div><p>Turn both on with the Disk method and measure TTFB on a page that is <b>not cached</b> (for example, as admin or on <code>/cart/</code>). If there is no improvement or it gets slower — turn them off and justify this in your report.</p></li>
-    <li><div class="st-title">The stale cache experiment</div><p>Change the button color in <code>style.css</code> in the child theme. Open the site in incognito — the color may not have changed. In the top bar <b>Performance → Purge All Caches</b> → open it again. Save the screenshots.</p></li>
-    <li><div class="st-title">The final measurement</div><p>Repeat the measurements from step 1 under exactly the same conditions and fill in the “before/after” table.</p></li>
+    <li><div class="st-title">Prove that the cache works</div><p>Open the page twice in an incognito window. <kbd>Ctrl+U</kbd> (page source) → at the very bottom the <code>Performance optimized by W3 Total Cache…</code> and <code>Page Caching using Disk: Enhanced</code> comment. In the source of the same page in the admin window you will see a reason in brackets such as <code>(User is logged in)</code>. Measure TTFB again.</p></li>
+    <li><div class="st-title">Exceptions</div><p><b>Performance → Page Cache</b>: check that “Don't cache pages for logged in users” is enabled. If you have WooCommerce, add <code>/cart/</code>, <code>/checkout/</code> and <code>/my-account/</code> to the “Never cache the following pages” list, each on its own line (WooCommerce itself also forbids caching these pages, but an explicit list is an extra guarantee).</p></li>
+    <li><div class="st-title">Minify and Browser Cache</div><p><b>General Settings</b>: Minify → Enable (Auto), Browser Cache → Enable → Save. Test the whole site: menu, slider, cart button, forms. If something breaks, turn Minify off and find the culprit file in Manual mode. In DevTools look at <code>Cache-Control</code> and <code>Content-Encoding</code> in the CSS file headers.</p></li>
+    <li><div class="st-title">Database / Object Cache (experiment)</div><p>Enable both with the Disk method and measure TTFB on an <b>uncached</b> page (for example, as an admin or <code>/cart/</code>). If there is no improvement or it gets slower, turn them off and justify this in the report.</p></li>
+    <li><div class="st-title">The stale cache experiment</div><p>Change the button colour in the child theme's <code>style.css</code>. Open the site in incognito — the colour may not have changed. In the top bar <b>Performance → Purge All Caches</b> → open it again. Save screenshots.</p></li>
+    <li><div class="st-title">Final measurement</div><p>Repeat the measurements of step 1 under exactly the same conditions and fill in the “before/after” table.</p></li>
   </ol>
-  <div class="table-wrap"><div class="cap">Table 13.2. A measurement table for the report (sample)</div>
-  <table><thead><tr><th>Indicator</th><th>Before</th><th>Page Cache</th><th>+ Minify + Browser Cache</th><th>Improvement</th></tr></thead><tbody>
+  <div class="table-wrap"><div class="cap">Table 13.2. Measurement table for the report (sample)</div>
+  <table><thead><tr><th>Characteristic</th><th>Before</th><th>Page Cache</th><th>+ Minify + Browser Cache</th><th>Improvement</th></tr></thead><tbody>
     <tr><td>TTFB (average, ms)</td><td>…</td><td>…</td><td>…</td><td>…%</td></tr>
     <tr><td>Lighthouse Performance</td><td>…</td><td>…</td><td>…</td><td>+… points</td></tr>
     <tr><td>LCP (s)</td><td>…</td><td>…</td><td>…</td><td>…%</td></tr>
-    <tr><td>Page size (MB) / requests</td><td>…</td><td>…</td><td>…</td><td>…</td></tr>
+    <tr><td>Page weight (MB) / requests</td><td>…</td><td>…</td><td>…</td><td>…</td></tr>
   </tbody></table></div>
 
-  <h3>Test cases: predict first, then check on your site</h3>
-  <div class="w-trials" data-title="Predict the result in advance"><script type="application/json">
+  <h3>Trial exercises: predict first, then check on your site</h3>
+  <div class="w-trials" data-title="Predict the result"><script type="application/json">
   [{"t":"The first and second load","task":"<p>Page Cache was just turned on and the cache is empty. Open the home page twice in a row in incognito and write down the TTFB.</p>","predict":{"q":"Which will be faster?","o":["Both the same","The first is slow, the second is much faster","The first is fast, the second is slow","Both are slow"],"a":1},"result":"1st time: hundreds of ms (MISS), 2nd time: tens of ms (HIT).","why":"Birinchi so‘rov sahifani yaratib, keshga yozadi; ikkinchisi tayyor fayldan beriladi.","more":"If Cache Preload (Page Cache → Cache Preload) is on, even the first visitor gets a fast page."},
    {"t":"Measuring as admin","task":"<p>Run Lighthouse in a window where you are logged in as admin.</p>","predict":{"q":"How is the result compared with a guest’s?","o":["Bir xil","Worse: the cache does not work, and the admin bar loads extra scripts","Better: admin is faster","Lighthouse cannot open the admin page"],"a":1},"result":"The Performance score is lower, the TTFB is higher.","why":"“Don’t cache pages for logged in users” and the admin panel resources.","more":"Measurements are compared only under guest conditions."},
    {"t":"UTM havolasi","task":"<p>Inkognitoda <code>/?utm_source=telegram</code> manzilini 2 marta oching, sahifa kodi oxiriga qarang.</p>","predict":{"q":"What happens on the second load?","o":["Keshdan beriladi","It is not cached: the comment gives a reason such as “Requested URI contains query”","Sahifa 404","Sayt ishlamaydi"],"a":1},"result":"It is built dynamically every time.","why":"By default URLs with a query string are not cached (the parameters might change the page content).","more":"W3TC’da reklama parametrlarini e’tiborsiz qoldirish uchun maxsus sozlamalar bor; ularni ehtiyotkorlik bilan ishlating."},
@@ -978,12 +978,12 @@ TTFB: 0.794 s</pre></div></li>
 
 <section class="sec" data-toc="Independent tasks" data-sub="Practice">
   <h2>Independent tasks</h2>
-  <p class="lead-p">6 tasks from easy to hard. Tasks 1–2 are in the simulator and on your site, tasks 3–6 are checked automatically in Python (write <code>input()</code> without a prompt text).</p>
+  <p class="lead-p">6 tasks ordered from easy to hard. Tasks 1–2 are done in the simulator and on your site, tasks 3–6 are checked automatically in Python (write <code>input()</code> without a prompt message).</p>
 
-  <div class="callout note"><span class="ct">Task 1 (simulator)</span><p>In the simulator above complete <b>all 8 missions</b>. Add a screenshot of the list in the right panel to the report.</p></div>
-  <div class="callout note"><span class="ct">Task 2 (a real site)</span><p>On your LocalWP site do steps 1–11 of the sample task and fill in Table 13.2. Add screenshots of the two variants of the W3TC comment in the page source, for a guest and for an admin.</p></div>
+  <div class="callout note"><span class="ct">Task 1 (simulator)</span><p>In the simulator above, complete <b>all 8 missions</b>. Add a screenshot of the list in the right panel to your report.</p></div>
+  <div class="callout note"><span class="ct">Task 2 (real site)</span><p>On your LocalWP site, carry out steps 1–11 of the sample task and fill in table 13.2. Add screenshots of the two variants of the W3TC comment in the page source — for guest and for admin.</p></div>
 
-  <div class="w-py" id="py-1" data-title="3. The average TTFB and the improvement" data-desc="Line 1 has 3 TTFB values without cache (ms, separated by spaces), line 2 has 3 TTFB values with cache. Output: «Oldin: X ms», «Keyin: Y ms», «Yaxshilanish: Z%» — X and Y rounded to a whole number (round), Z = (X−Y)/X×100, to one decimal place (compute it from the unrounded values of X and Y). Write the output labels in Uzbek exactly as quoted (Oldin = before, Keyin = after, Yaxshilanish = improvement)." data-stdin="812 794 830\n31 27 35">
+  <div class="w-py" id="py-1" data-title="3. Average TTFB and improvement" data-desc="Line 1: 3 TTFB values without cache (ms, separated by spaces), line 2: 3 TTFB values with cache. Print: «Oldin: X ms», «Keyin: Y ms», «Yaxshilanish: Z%» — X and Y rounded to integers (round), Z = (X−Y)/X×100 with one decimal place (calculate from the unrounded values of X and Y)." data-stdin="812 794 830\n31 27 35">
   <script type="text/plain" class="kod">
 oldin = list(map(int, input().split()))
 keyin = list(map(int, input().split()))
@@ -999,7 +999,7 @@ print(f"Keyin: {round(y)} ms")
 print(f"Yaxshilanish: {(x - y) / x * 100:.1f}%")
   </script></div>
 
-  <div class="w-py" id="py-2" data-title="4. The Cache Preload time" data-desc="W3TC Cache Preload settings: the number of pages N, the pages opened per interval P and the interval (seconds) T. How many intervals are needed for all pages to warm up (round up) and how long does it take? Output: «Intervallar: K» and «Vaqt: M daqiqa S soniya» (write these labels in Uzbek exactly: intervals / time: minutes seconds)." data-stdin="120\n10\n900">
+  <div class="w-py" id="py-2" data-title="4. Cache Preload time" data-desc="W3TC Cache Preload settings: number of pages N, pages opened per interval P and interval (seconds) T. How many intervals are needed to warm all pages (round up) and how long does it take? Print: «Intervallar: K» and «Vaqt: M daqiqa S soniya»." data-stdin="120\n10\n900">
   <script type="text/plain" class="kod">
 n = int(input())
 p = int(input())
@@ -1016,7 +1016,7 @@ print(f"Intervallar: {k}")
 print(f"Vaqt: {jami // 60} daqiqa {jami % 60} soniya")
   </script></div>
 
-  <div class="w-py" id="py-3" data-title="5. Analysing response headers" data-desc="Line 1 has N, then N headers in the form “Name: value” (the name is case-insensitive). If Cache-Control has max-age=NUMBER — «Kesh muddati: D kun» (NUMBER // 86400). If it is no-store — «Keshlanmaydi». If there is no Cache-Control — «Kesh siyosati yo‘q». On the next line: if Content-Encoding is gzip or br — «Siqilgan: ha», otherwise «Siqilgan: yo‘q». Write these outputs in Uzbek exactly as quoted (cache period D days / not cached / no cache policy / compressed: yes / no)." data-stdin="3\nContent-Type: text/css\ncache-control: public, max-age=31536000\nContent-Encoding: br">
+  <div class="w-py" id="py-3" data-title="5. Analysing response headers" data-desc="Line 1: N, then N headers in the form «Nomi: qiymat» (the name is case-insensitive). If Cache-Control has max-age=SON, print «Kesh muddati: D kun» (SON // 86400). If no-store, print «Keshlanmaydi». If there is no Cache-Control, print «Kesh siyosati yo‘q». On the next line: if Content-Encoding is gzip or br, «Siqilgan: ha», otherwise «Siqilgan: yo‘q»." data-stdin="3\nContent-Type: text/css\ncache-control: public, max-age=31536000\nContent-Encoding: br">
   <script type="text/plain" class="kod">
 n = int(input())
 sar = {}
@@ -1047,7 +1047,7 @@ else:
     print("Siqilgan: yo‘q")
   </script></div>
 
-  <div class="w-py" id="py-4" data-title="6. A table of Lighthouse results" data-desc="Line 1 has N — the number of measurements, then N lines of “name score” (for example, «Oldin 46»). Output the name of the stage with the highest score and the score difference: «Eng yaxshi: NOM (B)» and «O‘sish: +F ball» (F = best − the first measurement). If tied, the first one found is taken. Write the output labels in Uzbek exactly (Eng yaxshi = best, O‘sish = growth, ball = points)." data-stdin="3\nOldin 46\nPageCache 71\nHammasi 92">
+  <div class="w-py" id="py-4" data-title="6. A table of Lighthouse results" data-desc="Line 1: N — the number of measurements, then N lines of «nom ball» (for example, «Oldin 46»). Print the name of the stage with the highest score and the score difference: «Eng yaxshi: NOM (B)» and «O‘sish: +F ball» (F = best − first measurement). If tied, take the first occurrence." data-stdin="3\nOldin 46\nPageCache 71\nHammasi 92">
   <script type="text/plain" class="kod">
 n = int(input())
   </script>
@@ -1068,31 +1068,31 @@ print(f"O‘sish: +{ballar[i] - ballar[0]} ball")
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Symptom</th><th>Solution</th></tr></thead><tbody>
-    <tr><td>Measuring while logged in</td><td>“The cache doesn’t work”, TTFB did not change</td><td>An incognito window or another browser</td></tr>
-    <tr><td>“Disable cache” is checked in DevTools</td><td>The effect of browser cache is not visible</td><td>Uncheck it when measuring a repeat visit</td></tr>
-    <tr><td>Two cache plugins together</td><td>A W3TC warning, a white screen, old pages</td><td>Deactivate one, check <code>advanced-cache.php</code></td></tr>
-    <tr><td>JS errors after Minify</td><td>The slider/menu doesn’t work, red errors in the console</td><td>Turn Minify off and test; in Manual mode exclude the problem file</td></tr>
-    <tr><td>No permission to write to <code>.htaccess</code></td><td>Disk: Enhanced doesn’t work, a warning in the settings</td><td>Add the rules W3TC shows by hand or fix the permission</td></tr>
+    <tr><td>Measuring while logged in</td><td>“The cache does not work”, TTFB unchanged</td><td>An incognito window or another browser</td></tr>
+    <tr><td>“Disable cache” is on in DevTools</td><td>The browser cache effect is not visible</td><td>Untick the box when measuring a repeat visit</td></tr>
+    <tr><td>Two cache plugins at once</td><td>W3TC warning, white screen, old pages</td><td>Turn one off and check <code>advanced-cache.php</code></td></tr>
+    <tr><td>JS errors after Minify</td><td>Slider/menu not working, red errors in the console</td><td>Turn Minify off to test; exclude the problem file in Manual mode</td></tr>
+    <tr><td>No permission to write to <code>.htaccess</code></td><td>Disk: Enhanced does not work, a warning in the settings</td><td>Add the rules shown by W3TC by hand or fix the permissions</td></tr>
     <tr><td>Not purging</td><td>A CSS/image/price change is not visible</td><td>Performance → Purge All Caches</td></tr>
-    <tr><td>Deactivating the plugin without cleaning up the leftovers</td><td>The site shows an error or old cached pages remain</td><td>First turn off all modules in W3TC and save, then deactivate the plugin; check the <code>WP_CACHE</code> line and <code>wp-content/cache</code></td></tr>
+    <tr><td>Deleting the plugin without cleaning up leftovers</td><td>The site throws errors or old cached pages remain</td><td>First disable all modules in W3TC and save, then delete the plugin; check the <code>WP_CACHE</code> line and <code>wp-content/cache</code></td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Boss level" data-sub="Project">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>Boss level: the page cache decision engine</h3>
-    <p>A cache plugin makes the decision “can I serve this page from cache?” on every request. Write that logic. Input: line 1 has the HTTP method (<code>GET</code>, <code>POST</code>…), line 2 has the URL path, line 3 has the cookie names separated by commas (if there are no cookies, <code>-</code>). <span class="xp">+60 XP</span></p>
-    <p>The checks are done <b>in exactly this order</b>, and the answer is by the first one that matches (write the outputs in Uzbek exactly as shown):</p>
+    <h3>Boss level: the page cache decision mechanism</h3>
+    <p>On every request a cache plugin decides: “may I serve this page from cache?” Write that logic. Input: line 1 the HTTP method (<code>GET</code>, <code>POST</code>…), line 2 the URL path, line 3 cookie names separated by commas (<code>-</code> if there is no cookie). <span class="xp">+60 XP</span></p>
+    <p>Checks go <b>in exactly this order</b>; answer by the first one that matches:</p>
     <ol>
       <li>The method is not <code>GET</code> or <code>HEAD</code> → <code>KESHLANMAYDI: metod POST</code> (with the method name)</li>
-      <li>If the path starts with <code>/wp-admin</code> or contains <code>wp-login.php</code> → <code>NOT CACHED: admin or login</code></li>
+      <li>The path starts with <code>/wp-admin</code> or contains <code>wp-login.php</code> → <code>KESHLANMAYDI: admin yoki login</code></li>
       <li>The path starts with one of <code>/cart/</code>, <code>/checkout/</code>, <code>/my-account/</code> → <code>KESHLANMAYDI: istisno ro‘yxatida</code></li>
       <li>The path has <code>?</code> → <code>KESHLANMAYDI: query string</code></li>
       <li>One of the cookies starts with <code>wordpress_logged_in_</code> → <code>KESHLANMAYDI: foydalanuvchi login qilgan</code></li>
       <li>Otherwise → <code>KESHLANADI</code></li>
     </ol>
-    <div class="w-py" id="py-5" data-title="The cache decision" data-stdin="GET\n/telefonlar/\n-" data-rows="16">
+    <div class="w-py" id="py-5" data-title="Cache decision" data-stdin="GET\n/telefonlar/\n-" data-rows="16">
     <script type="text/plain" class="kod">
 metod = input().strip().upper()
 yol = input().strip()
@@ -1135,35 +1135,35 @@ else:
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>Under what conditions should a starting performance measurement be taken?</summary><p>In incognito (not logged in), with “Disable cache” unchecked in DevTools (for a repeat visit), the same network and device emulation, and the average of at least 3 measurements.</p></details>
-    <details class="qa"><summary>Which modules are on W3 Total Cache’s General Settings page?</summary><p>Page Cache, Minify, Database Cache, Object Cache, Browser Cache, CDN (and other additional sections).</p></details>
-    <details class="qa"><summary>What is the difference between Disk: Basic and Disk: Enhanced?</summary><p>In Basic, PHP reads the cached page; in Enhanced, the web server serves the static file through .htaccess rules without PHP — faster.</p></details>
-    <details class="qa"><summary>Which files does W3TC change when page cache is turned on?</summary><p><code>wp-config.php</code> (<code>WP_CACHE</code>), the <code>wp-content/advanced-cache.php</code> drop-in, and for Disk: Enhanced the <code>.htaccess</code> rules; the cache files are in <code>wp-content/cache/</code>.</p></details>
-    <details class="qa"><summary>Which requests are not cached, and why?</summary><p>POST, admin and login pages, logged-in users, cart/checkout/account, URLs with a query string — personal or changing content.</p></details>
-    <details class="qa"><summary>What do you check after Minify is turned on?</summary><p>The site’s look and the JS functions (menu, slider, cart, forms), errors in the console; if there is a problem, exclude the file in Manual mode.</p></details>
-    <details class="qa"><summary>Why is Cache Preload needed?</summary><p>So that the first visitors after the cache is cleared don’t get slow pages, the plugin opens the pages from the sitemap in advance and writes them to the cache.</p></details>
-    <details class="qa"><summary>How do you justify the result of an optimization?</summary><p>With “before/after” measurements under the same conditions: the average TTFB, the Lighthouse score, LCP, size and requests; the improvement percentage.</p></details>
+    <details class="qa"><summary>Under what conditions should the baseline performance measurement be made?</summary><p>Incognito (not logged in), “Disable cache” off in DevTools (for a repeat visit), the same network and device emulation, the average of at least 3 measurements.</p></details>
+    <details class="qa"><summary>Which modules are on the General Settings page of W3 Total Cache?</summary><p>Page Cache, Minify, Database Cache, Object Cache, Browser Cache, CDN (and other additional sections).</p></details>
+    <details class="qa"><summary>What is the difference between Disk: Basic and Disk: Enhanced?</summary><p>With Basic, PHP reads and serves the cached page; with Enhanced, the web server serves the static file via .htaccess rules without PHP — faster.</p></details>
+    <details class="qa"><summary>Which files does W3TC change when page cache is enabled?</summary><p><code>wp-config.php</code> (<code>WP_CACHE</code>), the <code>wp-content/advanced-cache.php</code> drop-in, <code>.htaccess</code> rules for Disk: Enhanced; cache files are in <code>wp-content/cache/</code>.</p></details>
+    <details class="qa"><summary>Which requests are not cached and why?</summary><p>POST, admin and login pages, logged-in users, cart/checkout/account, URLs with a query string — personal or changing content.</p></details>
+    <details class="qa"><summary>What is checked after enabling Minify?</summary><p>The site's appearance and JS features (menu, slider, cart, forms), console errors; if there is a problem, exclude the file in Manual mode.</p></details>
+    <details class="qa"><summary>What is Cache Preload for?</summary><p>So that the first visitors after a cache purge do not get a slow page, the plugin opens pages from the sitemap in advance and writes them to the cache.</p></details>
+    <details class="qa"><summary>How do you justify the result of optimisation?</summary><p>“Before/after” measurements under the same conditions: average TTFB, Lighthouse score, LCP, size and requests; the percentage of improvement.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>The independent study topic from the course syllabus: <b>“Caching and performance optimization strategies”</b> (6 hours). You will compare the experiment from the lab with another cache plugin.</p>
+  <p>Independent work topic from the course syllabus: <b>“Caching and performance optimisation strategies”</b> (6 hours). You will compare your lab experience with another cache plugin.</p>
   <ol class="num-list">
     <li>On a copy of your site (“Clone site” in LocalWP), install the cache plugin from your variant instead of W3TC.</li>
     <li>Take measurements for both plugins under the same conditions (TTFB × 3, Lighthouse Mobile).</li>
-    <li>Build a comparison table of ease of setup, features and results.</li>
-    <li>Answer the extra question in your variant and write a 1-page conclusion.</li>
+    <li>Make a comparison table of ease of setup, features and results.</li>
+    <li>Answer the extra question from your variant and write a 1-page conclusion.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
   ["WP Super Cache: compare the Simple and Expert modes.","WP Fastest Cache: page cache + minify; W3TC bilan TTFB farqi.","LiteSpeed Cache: which of its features work without a LiteSpeed server? (an analysis)","The Cache Enabler + Autoptimize pair vs W3TC.","W3TC: measure the TTFB difference between Disk: Basic and Disk: Enhanced 10 times and compare them statistically.","W3TC: the admin panel TTFB with Database Cache on and off.","W3TC: Minify Auto and Manual modes — the number of requests and the stability of the site.","W3TC: Cache Preload settings — the warm-up time of a 50-page site.","A WooCommerce shop: a scenario for testing the cart/checkout exceptions.","A multilingual site (Polylang): check that the cache works correctly for each language.","An image optimization plugin (EWWW or Smush) + W3TC: the overall effect on Lighthouse.","Object Cache with Redis (Docker or hosting) — if possible, try it and compare the result with Disk."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>Both variants were measured under the same conditions, with screenshots</td><td>2</td></tr>
+    <tr><td>Both variants are measured under the same conditions, with screenshots</td><td>2</td></tr>
     <tr><td>A comparison table (setup, features, result)</td><td>1</td></tr>
-    <tr><td>A reasoned answer to the question in the variant</td><td>1</td></tr>
-    <tr><td>A conclusion: which plugin is recommended for which site</td><td>1</td></tr>
+    <tr><td>A justified answer to the question from your variant</td><td>1</td></tr>
+    <tr><td>Summary: which plugin is recommended for which site</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
@@ -1171,12 +1171,12 @@ else:
   <h2>Summary</h2>
   <div class="takeaways">
     <div><b>Measurement conditions</b>Incognito, guest, the same device — otherwise the numbers lie.</div>
-    <div><b>One plugin</b>Deactivate the other cache plugins, then activate W3TC.</div>
-    <div><b>Page Cache</b>Disk: Enhanced — the biggest gain: TTFB from hundreds of ms to tens of ms.</div>
-    <div><b>Proof</b>The W3TC comment at the end of the page source and the TTFB; “(User is logged in)” for admin.</div>
-    <div><b>Exceptions</b>Logged-in users, cart, checkout, account, query string — not cached.</div>
-    <div><b>Minify + Browser Cache</b>Size and requests go down; test the site after every change.</div>
-    <div><b>Purge</b>If CSS or content changes — Purge All Caches.</div>
+    <div><b>One plugin</b>Deactivate other cache plugins, then activate W3TC.</div>
+    <div><b>Page Cache</b>Disk: Enhanced — the biggest gain: TTFB from hundreds of ms down to tens of ms.</div>
+    <div><b>Proof</b>The W3TC comment at the end of the page source and TTFB; for admin, “(User is logged in)”.</div>
+    <div><b>Exclusions</b>Logged-in users, cart, checkout, account and query strings are not cached.</div>
+    <div><b>Minify + Browser Cache</b>Size and request count drop; test the site after every change.</div>
+    <div><b>Purge</b>If CSS or content changes, run Purge All Caches.</div>
   </div>
 </section>
 <section class="final" id="natija">

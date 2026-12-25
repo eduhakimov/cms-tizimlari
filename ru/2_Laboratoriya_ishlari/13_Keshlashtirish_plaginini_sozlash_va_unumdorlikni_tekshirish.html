@@ -612,7 +612,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/cms-tizimlari/2_Laboratoriya_ishlari/13_Keshlashtirish_plaginini_sozlash_va_unumdorlikni_tekshirish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/cms-tizimlari/en/2_Laboratoriya_ishlari/13_Keshlashtirish_plaginini_sozlash_va_unumdorlikni_tekshirish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/cms-tizimlari/ru/2_Laboratoriya_ishlari/13_Keshlashtirish_plaginini_sozlash_va_unumdorlikni_tekshirish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/cms-tizimlari/zh/2_Laboratoriya_ishlari/13_Keshlashtirish_plaginini_sozlash_va_unumdorlikni_tekshirish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/cms-tizimlari/2_Laboratoriya_ishlari/13_Keshlashtirish_plaginini_sozlash_va_unumdorlikni_tekshirish.html">
 </head>
 <body data-prog="cms">
-<script type="application/json" id="lesson-meta">{"id": "A13", "kind": "laboratoriya", "num": 13, "prog": "cms", "title": "Настройка плагина кэширования (W3 Total Cache) и проверка производительности", "lead": "На лекции вы изучили теорию кеширования. Сегодня настроите его руками: установите плагин <b>W3 Total Cache</b>, включите page cache, minify и browser cache, докажете по HTML-комментарию и TTFB, что страница действительно отдаётся из кеша, своими глазами увидите и исправите проблему «устаревшего кеша» и сделаете замер «до/после» в Lighthouse. Сначала потренируетесь в браузерном симуляторе wp-admin, затем повторите те же шаги на своём сайте в LocalWP.", "duration": "2 академических часа (80 минут)", "goals": ["Вы сможете правильно измерить исходную производительность сайта (TTFB, оценка Lighthouse, LCP, размер страницы)", "Вы сможете установить W3 Total Cache и настроить в General Settings page cache (Disk: Enhanced), minify и browser cache", "Вы сможете проверить, что страница отдана из кеша, по HTML-комментарию, заголовкам и TTFB", "Вы сможете объяснить, почему не кешируются запросы вошедшего пользователя, корзины и URL с query string, и настроить исключения", "Вы сможете выявить проблему устаревшего кеша и решить её через Purge All Caches", "Вы сможете обработать результаты измерений в Python и обосновать эффект оптимизации в процентах"], "plan": ["Настройка плагина кэширования (W3 Total Cache) и проверка производительности"], "file": "13_Keshlashtirish_plaginini_sozlash_va_unumdorlikni_tekshirish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A13", "kind": "laboratoriya", "num": 13, "prog": "cms", "title": "Настройка плагина кэширования (W3 Total Cache) и проверка производительности", "lead": "На лекции вы изучили теорию кеширования. Сегодня настроите его руками: установите плагин <b>W3 Total Cache</b>, включите page cache, minify и browser cache, докажете по HTML-комментарию и TTFB, что страница действительно отдаётся из кеша, своими глазами увидите и исправите проблему «устаревшего кеша» и сделаете замер «до/после» в Lighthouse. Сначала потренируетесь в браузерном симуляторе wp-admin, затем повторите те же шаги на своём сайте в LocalWP.", "duration": "2 академических часа (80 минут)", "goals": ["измерять исходную производительность сайта (TTFB, балл Lighthouse, LCP, вес страницы) в правильных условиях", "устанавливать W3 Total Cache и настраивать в General Settings page cache (Disk: Enhanced), minify и browser cache", "проверять по HTML-комментарию, заголовкам и TTFB, что страница отдана из кэша", "объяснять, почему не кэшируются запросы вошедших пользователей, корзины и с query string, и настраивать исключения", "выявлять проблему устаревшего кэша и решать её с помощью Purge All Caches", "обрабатывать результаты измерений на Python и обосновывать эффект оптимизации в процентах"], "plan": ["Настройка плагина кэширования (W3 Total Cache) и проверка производительности"], "file": "13_Keshlashtirish_plaginini_sozlash_va_unumdorlikni_tekshirish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Содержание"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▦</span><span>Системы CMS</span></a>
@@ -639,12 +639,12 @@ code{color:var(--accent)}
     <span class="chip">:ik-kitob: <b>Лабораторная работа 13</b></span>
     <span class="chip">⏱ <b>2 академических часа (80 минут)</b></span>
     <span class="chip">:ik-pazl: <b>Конструктор сайтов</b> · симуляторы</span>
-    <span class="chip">⚡ Измерь → настрой → докажи</span>
+    <span class="chip">⚡ Измерьте → настройте → докажите</span>
   </div>
   <div class="num">13</div>
 </header>
-<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы…</h4><ul class="clean"><li>Вы сможете правильно измерить исходную производительность сайта (TTFB, оценка Lighthouse, LCP, размер страницы)</li><li>Вы сможете установить W3 Total Cache и настроить в General Settings page cache (Disk: Enhanced), minify и browser cache</li><li>Вы сможете проверить, что страница отдана из кеша, по HTML-комментарию, заголовкам и TTFB</li><li>Вы сможете объяснить, почему не кешируются запросы вошедшего пользователя, корзины и URL с query string, и настроить исключения</li><li>Вы сможете выявить проблему устаревшего кеша и решить её через Purge All Caches</li><li>Вы сможете обработать результаты измерений в Python и обосновать эффект оптимизации в процентах</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Настройка плагина кэширования (W3 Total Cache) и проверка производительности</li></ol></div></div><div class="pyto"><p>Правило лаборатории: <b>одно измерение после каждого изменения</b>. Если включить всё сразу, останется неизвестным, какая настройка помогла или сломала сайт. Сразу записывайте результаты в таблицу в тетради.</p></div></section>
-<div class="hook"><b class="q">Кеш включили — сайт ускорился или это только кажется?</b><p>Студент установил W3 Total Cache, поставил все флажки и сказал: «Сайт летает!» Преподаватель спросил: «Насколько ускорился? Какая настройка сработала? Ты измерял в админ-панели или как гость?» Ответа нет. Оказалось, он измерял, будучи вошедшим в систему, а кеш вошедшим пользователям вообще не работает. В сегодняшней лаборатории говорят не ощущения, а <b>цифры</b>.</p></div>
+<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы сможете…</h4><ul class="clean"><li>измерять исходную производительность сайта (TTFB, балл Lighthouse, LCP, вес страницы) в правильных условиях</li><li>устанавливать W3 Total Cache и настраивать в General Settings page cache (Disk: Enhanced), minify и browser cache</li><li>проверять по HTML-комментарию, заголовкам и TTFB, что страница отдана из кэша</li><li>объяснять, почему не кэшируются запросы вошедших пользователей, корзины и с query string, и настраивать исключения</li><li>выявлять проблему устаревшего кэша и решать её с помощью Purge All Caches</li><li>обрабатывать результаты измерений на Python и обосновывать эффект оптимизации в процентах</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Настройка плагина кэширования (W3 Total Cache) и проверка производительности</li></ol></div></div><div class="pyto"><p>Правило лабораторной: <b>после каждого изменения — одно измерение</b>. Если включить всё сразу, будет неизвестно, какая настройка помогла или сломала сайт. Сразу записывайте результаты в таблицу в тетради.</p></div></section>
+<div class="hook"><b class="q">Кэш включён — сайт стал быстрее или это только кажется?</b><p>Студент установил W3 Total Cache, поставил все галочки и сказал: «Сайт летает!» Преподаватель спросил: «Насколько быстрее? Какая настройка сработала? Ты измерял в панели администратора или как гость?» Ответа нет. Оказалось, он измерял, будучи залогиненным, — а кэш для вошедших пользователей вообще не работает. На сегодняшней лабораторной говорят не ощущения, а <b>цифры</b>.</p></div>
 
 <section class="sec" data-toc="Ключевые понятия" data-sub="Словарь">
   <h2>Ключевые понятия</h2>
@@ -662,19 +662,19 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Порядок работы" data-sub="Лаборатория">
+<section class="sec" data-toc="Порядок работы" data-sub="Лабораторная">
   <h2>О лабораторной работе</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Цель работы</h4><p>Сформировать навык настройки с помощью плагина W3 Total Cache кеша страниц, minify и кеша браузера на сайте WordPress; проверки правильной работы кеша и исключений; измерения производительности до и после оптимизации и обоснования результата цифрами.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Оборудование и программы</h4><p>Компьютер; сайт WordPress, работающий в LocalWP (или XAMPP) (созданный в лабораторных работах 1–3, не менее 10 статей/страниц и изображения); плагин W3 Total Cache (из каталога wordpress.org); Google Chrome и DevTools (Network, Lighthouse); <code>curl.exe</code> (есть в Windows 10/11). Симулятор wp-admin на этой странице.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Цель работы</h4><p>Сформировать навык настройки страничного кэша, minify и кэша браузера на сайте WordPress с помощью плагина W3 Total Cache; проверки правильности работы кэша и исключений; измерения производительности до и после оптимизации и обоснования результата цифрами.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Оборудование и программы</h4><p>Компьютер; работающий сайт WordPress в LocalWP (или XAMPP) (созданный в лабораторных 1–3, не менее 10 статей/страниц с изображениями); плагин W3 Total Cache (из каталога wordpress.org); Google Chrome и DevTools (Network, Lighthouse); <code>curl.exe</code> (есть в Windows 10/11). Симулятор wp-admin на этой странице.</p></div>
   </div>
   <h3>Порядок выполнения</h3>
   <ol class="num-list">
     <li>Просмотрите таблицу модулей W3TC в «Теоретической справке».</li>
     <li>Выполните 8 миссий в симуляторе — это «генеральная репетиция» настоящей настройки.</li>
     <li>Сделайте исходное измерение на своём сайте в LocalWP (TTFB × 3, Lighthouse Mobile × 1).</li>
-    <li>Выполните шаги образца задания на своём сайте, измеряя после каждого модуля.</li>
-    <li>В проверочных задачах сначала предскажите результат, затем проверьте на своём сайте.</li>
+    <li>Выполните шаги типового задания на своём сайте, измеряя после каждого модуля.</li>
+    <li>В пробных заданиях сначала предскажите результат, затем проверьте на своём сайте.</li>
     <li>Выполните самостоятельные задания (расчёты на Python) и Boss level, подготовьте отчёт.</li>
   </ol>
   <h3>Форма отчёта</h3>
@@ -682,8 +682,8 @@ code{color:var(--accent)}
     <li data-pts="1">Титульный лист: дисциплина, номер и тема лабораторной работы, Ф.И.О., группа</li>
     <li data-pts="2">Исходное измерение: TTFB (3 раза и среднее), скриншот Lighthouse Mobile (Performance, LCP, TBT, CLS)</li>
     <li data-pts="2">Скриншоты настроек W3TC: General Settings (Page Cache, Minify, Browser Cache) и исключения Page Cache</li>
-    <li data-pts="2">Доказательство работы кеша: комментарий W3TC в коде страницы (разница для гостя и администратора), DevTools Timing</li>
-    <li data-pts="1">Эксперимент с «устаревшим кешем»: изменение CSS, до и после Purge</li>
+    <li data-pts="2">Доказательство работы кэша: комментарий W3TC в коде страницы (различие для гостя и админа), DevTools Timing</li>
+    <li data-pts="1">Эксперимент «устаревший кэш»: изменение CSS, до и после Purge</li>
     <li data-pts="1">Итоговое измерение и таблица «до/после», проценты улучшения</li>
     <li data-pts="1">Вывод: какой модуль дал наибольший выигрыш, какой не обязателен для сайта и почему</li>
   </ul>
@@ -693,14 +693,14 @@ code{color:var(--accent)}
   <h2>Теоретическая справка</h2>
   <div class="table-wrap"><div class="cap">Таблица 13.1. Модули W3 Total Cache (страница General Settings)</div>
   <table><thead><tr><th>Модуль</th><th>Что делает</th><th>Рекомендация для LocalWP / обычного хостинга</th></tr></thead><tbody>
-    <tr><td><b>Page Cache</b></td><td>Хранит готовые HTML-страницы</td><td>Включить, способ — <b>Disk: Enhanced</b></td></tr>
+    <tr><td><b>Page Cache</b></td><td>Хранит готовые HTML-страницы</td><td>Включить, метод <b>Disk: Enhanced</b></td></tr>
     <tr><td><b>Minify</b></td><td>Уменьшает и объединяет CSS/JS/HTML</td><td>Включить в режиме Auto, затем проверить сайт</td></tr>
-    <tr><td><b>Database Cache</b></td><td>Хранит результаты SQL-запросов</td><td>На диске иногда бесполезен или замедляет — решайте по измерениям</td></tr>
-    <tr><td><b>Object Cache</b></td><td>Делает объектный кеш WordPress постоянным</td><td>Полезен при Redis/Memcached; на Disk будьте осторожны</td></tr>
+    <tr><td><b>Database Cache</b></td><td>Хранит результаты SQL-запросов</td><td>С методом Disk иногда бесполезен или замедляет — решайте по измерениям</td></tr>
+    <tr><td><b>Object Cache</b></td><td>Делает объектный кэш WordPress постоянным</td><td>Полезен при наличии Redis/Memcached; с Disk будьте осторожны</td></tr>
     <tr><td><b>Browser Cache</b></td><td>Заголовки Expires, Cache-Control, ETag, gzip/Brotli</td><td>Включить</td></tr>
     <tr><td><b>CDN</b></td><td>Переписывает URL статических файлов на адрес CDN</td><td>На localhost не нужен (следующий этап)</td></tr>
   </tbody></table></div>
-  <div class="callout warn"><span class="ct">Важно</span><p>На сайте должен быть только <b>один</b> плагин page cache. Если активны другие плагины кеширования — WP Super Cache, LiteSpeed Cache, WP Fastest Cache — сначала отключите их. Они пытаются занять один и тот же файл <code>wp-content/advanced-cache.php</code>.</p></div>
+  <div class="callout warn"><span class="ct">Важно</span><p>На сайте должен быть только <b>один</b> плагин страничного кэша. Если активны другие — WP Super Cache, LiteSpeed Cache, WP Fastest Cache, — сначала отключите их. Они пытаются занять один и тот же файл <code>wp-content/advanced-cache.php</code>.</p></div>
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
   [{"s":"Чтобы проверить работу кеша, достаточно открыть страницу, будучи вошедшим как администратор.","a":false,"e":"Вошедшие пользователи по умолчанию исключены из кеша. Проверяйте в окне инкогнито или в другом браузере как гость."},
    {"s":"Способ Disk: Enhanced может отдать кешированную страницу, не запуская PHP.","a":true,"e":".htaccess qoidalari so‘rovni to‘g‘ridan-to‘g‘ri <code>wp-content/cache/page_enhanced/</code> dagi HTML faylga yo‘naltiradi."},
@@ -711,10 +711,10 @@ code{color:var(--accent)}
 
 <section class="sec" data-toc="Настройка W3 Total Cache" data-sub="Тема 13.1">
   <h2>Настройка плагина кэширования (W3 Total Cache) и проверка производительности</h2>
-  <p class="lead-p">Сначала в симуляторе научимся безошибочно проходить весь процесс, затем повторим те же шаги на настоящем сайте. Меню в симуляторе сделаны похожими на интерфейс W3TC (интерфейс плагина в основном английский).</p>
+  <p class="lead-p">Сначала научимся выполнять весь процесс без ошибок в симуляторе, затем повторим те же шаги на настоящем сайте. Меню симулятора похожи на интерфейс W3TC (интерфейс плагина в основном на английском).</p>
 
-  <h3>Студия: wp-admin + симулятор W3 Total Cache</h3>
-  <p>Открывайте разделы в левом меню. На нижней панели «Браузер» вы открываете сайт как гость или администратор, а кнопка «DevTools» запускает измерение Lighthouse. Миссии справа отмечаются автоматически.</p>
+  <h3>Студия: симулятор wp-admin + W3 Total Cache</h3>
+  <p>Открывайте разделы из левого меню. В панели «Браузер» внизу открывайте сайт как гость или админ, а кнопка «DevTools» выполняет измерение Lighthouse. Миссии отмечаются справа автоматически.</p>
   <div class="card" id="a13-wp">
     <style>
       #a13-wp{padding:12px}
@@ -770,7 +770,7 @@ code{color:var(--accent)}
           <div class="a13-brt">
             <b style="font-size:.85rem">Браузер:</b>
             <button type="button" data-who="mehmon" class="on">Гость (инкогнито)</button>
-            <button type="button" data-who="admin">Админ (вошёл)</button>
+            <button type="button" data-who="admin">Админ (вход выполнен)</button>
             <span style="width:8px"></span>
             <button type="button" data-u="/" class="on">/</button>
             <button type="button" data-u="/cart/">/cart/</button>
@@ -778,7 +778,7 @@ code{color:var(--accent)}
             <button type="button" class="a13-open" style="background:var(--accent);color:#fff;border-color:var(--accent)">▶ Открыть</button>
             <button type="button" class="a13-lhb">DevTools → Lighthouse</button>
           </div>
-          <div class="a13-out"><div class="a13-page">Откройте страницу…</div><div class="a13-src">Ctrl+U — здесь видны конец кода страницы и данные ответа.</div></div>
+          <div class="a13-out"><div class="a13-page">Откройте страницу…</div><div class="a13-src">Ctrl+U — конец кода страницы и данные ответа отображаются здесь.</div></div>
           <div class="a13-lh"></div>
         </div>
       </div>
@@ -939,36 +939,36 @@ code{color:var(--accent)}
     draw();
   })();
   </script>
-  <div class="callout tip"><span class="ct">Уроки симулятора</span><p>1) Первое открытие всегда медленное (MISS) — кешу нужно «прогреться». 2) Измерение от имени администратора — неверное измерение. 3) URL с query string вроде <code>?utm_source=…</code> по умолчанию не кешируются — пришедшие по рекламным ссылкам могут получить медленную страницу. 4) Кеш minify «скрывает» изменение CSS — не забудьте Purge.</p></div>
+  <div class="callout tip"><span class="ct">Уроки симулятора</span><p>1) Первое открытие всегда медленное (MISS) — кэш должен «прогреться». 2) Измерять под админом — значит измерять неправильно. 3) Адреса с query string вроде <code>?utm_source=…</code> по умолчанию не кэшируются — пришедшие по рекламным ссылкам могут получать медленную страницу. 4) Кэш minify «прячет» изменение CSS — не забывайте про Purge.</p></div>
 
-  <h3>Образец задания: настройка W3 Total Cache на сайте в LocalWP</h3>
+  <h3>Типовое задание: настройка W3 Total Cache на сайте в LocalWP</h3>
   <ol class="steps">
-    <li><div class="st-title">Исходное измерение</div><p>Откройте сайт в окне <b>инкогнито</b> Chrome (без входа в систему). <kbd>F12</kbd> → <b>Network</b>, флажок «Disable cache» должен быть <b>снят</b>. Обновите страницу, нажмите первую строку списка (документ) → <b>Timing</b> → «Waiting for server response» — это TTFB. Измерьте 3 раза и запишите среднее. Затем вкладка <b>Lighthouse</b> → Mode: Navigation, Device: Mobile, Categories: Performance → «Analyze page load». Сохраните скриншот результата.</p></li>
-    <li><div class="st-title">TTFB в терминале (по желанию, точнее)</div><p>В Windows через <code>curl.exe</code> (в PowerShell <code>curl</code> — псевдоним другой команды, поэтому пишите с <code>.exe</code>):</p>
+    <li><div class="st-title">Исходное измерение</div><p>Откройте сайт в окне <b>инкогнито</b> Chrome (без входа). <kbd>F12</kbd> → <b>Network</b>, галочка «Disable cache» должна быть <b>снята</b>. Обновите страницу, нажмите первую (документ) строку в списке → <b>Timing</b> → «Waiting for server response» — это TTFB. Измерьте 3 раза и запишите среднее. Затем вкладка <b>Lighthouse</b> → Mode: Navigation, Device: Mobile, Categories: Performance → «Analyze page load». Сохраните скриншот результата.</p></li>
+    <li><div class="st-title">TTFB в терминале (по желанию, точнее)</div><p>В Windows используйте <code>curl.exe</code> (в PowerShell <code>curl</code> — псевдоним другой команды, поэтому пишите с <code>.exe</code>):</p>
     <div class="term"><div class="tbar"><i></i><i></i><i></i><span>PowerShell — измерение TTFB</span></div><pre>PS C:\&gt; curl.exe -s -o NUL -w "TTFB: %{time_starttransfer} s\n" http://uzbekshop.local/
 TTFB: 0.812 s
 PS C:\&gt; curl.exe -s -o NUL -w "TTFB: %{time_starttransfer} s\n" http://uzbekshop.local/
 TTFB: 0.794 s</pre></div></li>
-    <li><div class="st-title">Отключите конкурирующие плагины</div><p><b>Plugins → Installed Plugins</b>: если есть другие плагины кеширования — <b>Deactivate</b>. Проверьте, что в папке <code>wp-content</code> не остался старый <code>advanced-cache.php</code>.</p></li>
-    <li><div class="st-title">Установка</div><p><b>Plugins → Add New Plugin</b> → в поиске «W3 Total Cache» → <b>Install Now</b> → <b>Activate</b>. В левом меню появится раздел <b>Performance</b>. Новые версии могут предложить мастер «Setup Guide» — он пробует разные способы кеширования и показывает время; пройти его полезно, но мы рассмотрим настройки и вручную.</p></li>
+    <li><div class="st-title">Отключите плагины-конкуренты</div><p><b>Плагины → Установленные плагины</b>: если есть другие плагины кэша — <b>Деактивировать</b>. Проверьте, не остался ли в папке <code>wp-content</code> старый <code>advanced-cache.php</code>.</p></li>
+    <li><div class="st-title">Установка</div><p><b>Плагины → Добавить новый</b> → в поиске «W3 Total Cache» → <b>Установить</b> → <b>Активировать</b>. В левом меню появится раздел <b>Performance</b>. Новые версии могут предлагать мастер «Setup Guide» — он пробует разные способы кэширования и показывает время; пройти его полезно, но настройки мы просмотрим и вручную.</p></li>
     <li><div class="st-title">Page Cache</div><p><b>Performance → General Settings → Page Cache</b>: отметьте <b>Enable</b>, «Page Cache Method» — <b>Disk: Enhanced</b>. Внизу нажмите <b>Save all settings</b>. Плагин добавит <code>define('WP_CACHE', true);</code> в <code>wp-config.php</code> и запишет правила в <code>.htaccess</code>. Если нет прав на запись в файлы, W3TC покажет, какие строки нужно добавить вручную.</p></li>
-    <li><div class="st-title">Докажите, что кеш работает</div><p>В окне инкогнито откройте страницу 2 раза. <kbd>Ctrl+U</kbd> (код страницы) → в самом низу комментарий <code>Performance optimized by W3 Total Cache…</code> и <code>Page Caching using Disk: Enhanced</code>. В коде той же страницы в окне администратора в скобках будет видна причина вроде <code>(User is logged in)</code>. Снова измерьте TTFB.</p></li>
-    <li><div class="st-title">Исключения</div><p><b>Performance → Page Cache</b>: проверьте, что включено «Don’t cache pages for logged in users». Если есть WooCommerce, в список «Never cache the following pages» впишите <code>/cart/</code>, <code>/checkout/</code>, <code>/my-account/</code> — каждый с новой строки (WooCommerce и сам запрещает кеширование на этих страницах, но точный список — дополнительная гарантия).</p></li>
-    <li><div class="st-title">Minify и Browser Cache</div><p><b>General Settings</b>: Minify → Enable (Auto), Browser Cache → Enable → Save. Полностью проверьте сайт: меню, слайдер, кнопку корзины, формы. Если что-то сломалось — отключите Minify и в режиме Manual выясните, какой файл виноват. В DevTools посмотрите в заголовках CSS-файла <code>Cache-Control</code> и <code>Content-Encoding</code>.</p></li>
-    <li><div class="st-title">Database / Object Cache (эксперимент)</div><p>Включите оба способом Disk и измерьте TTFB на <b>некешируемой</b> странице (например, как администратор или <code>/cart/</code>). Если улучшения нет или стало медленнее — отключите и обоснуйте это в отчёте.</p></li>
-    <li><div class="st-title">Эксперимент с устаревшим кешем</div><p>Измените цвет кнопки в <code>style.css</code> child theme. Откройте сайт в инкогнито — цвет мог не измениться. На верхней панели <b>Performance → Purge All Caches</b> → откройте снова. Сохраните скриншоты.</p></li>
-    <li><div class="st-title">Итоговое измерение</div><p>Повторите измерения шага 1 в точно таких же условиях и заполните таблицу «до/после».</p></li>
+    <li><div class="st-title">Докажите, что кэш работает</div><p>Откройте страницу 2 раза в окне инкогнито. <kbd>Ctrl+U</kbd> (код страницы) → в самом низу комментарий <code>Performance optimized by W3 Total Cache…</code> и <code>Page Caching using Disk: Enhanced</code>. В коде той же страницы в окне админа в скобках видна причина, например <code>(User is logged in)</code>. Снова измерьте TTFB.</p></li>
+    <li><div class="st-title">Исключения</div><p><b>Performance → Page Cache</b>: проверьте, что включено «Don't cache pages for logged in users». При WooCommerce впишите в список «Never cache the following pages» <code>/cart/</code>, <code>/checkout/</code>, <code>/my-account/</code> — каждый на отдельной строке (WooCommerce и сам запрещает кэшировать эти страницы, но явный список — дополнительная гарантия).</p></li>
+    <li><div class="st-title">Minify и Browser Cache</div><p><b>General Settings</b>: Minify → Enable (Auto), Browser Cache → Enable → Save. Полностью проверьте сайт: меню, слайдер, кнопку корзины, формы. Если что-то сломалось — отключите Minify и в режиме Manual выясните, какой файл виноват. В DevTools посмотрите в заголовках CSS-файлов <code>Cache-Control</code> и <code>Content-Encoding</code>.</p></li>
+    <li><div class="st-title">Database / Object Cache (эксперимент)</div><p>Включите оба методом Disk и измерьте TTFB на <b>некэшируемой</b> странице (например, под админом или <code>/cart/</code>). Если улучшения нет или стало медленнее — отключите и обоснуйте это в отчёте.</p></li>
+    <li><div class="st-title">Эксперимент с устаревшим кэшем</div><p>Измените цвет кнопки в <code>style.css</code> дочерней темы. Откройте сайт в инкогнито — цвет, возможно, не изменился. На верхней панели <b>Performance → Purge All Caches</b> → откройте снова. Сохраните скриншоты.</p></li>
+    <li><div class="st-title">Итоговое измерение</div><p>Повторите измерения из шага 1 в точно таких же условиях и заполните таблицу «до/после».</p></li>
   </ol>
   <div class="table-wrap"><div class="cap">Таблица 13.2. Таблица измерений для отчёта (образец)</div>
   <table><thead><tr><th>Показатель</th><th>До</th><th>Page Cache</th><th>+ Minify + Browser Cache</th><th>Улучшение</th></tr></thead><tbody>
     <tr><td>TTFB (среднее, мс)</td><td>…</td><td>…</td><td>…</td><td>…%</td></tr>
     <tr><td>Lighthouse Performance</td><td>…</td><td>…</td><td>…</td><td>+… баллов</td></tr>
     <tr><td>LCP (с)</td><td>…</td><td>…</td><td>…</td><td>…%</td></tr>
-    <tr><td>Размер страницы (МБ) / запросы</td><td>…</td><td>…</td><td>…</td><td>…</td></tr>
+    <tr><td>Вес страницы (МБ) / запросы</td><td>…</td><td>…</td><td>…</td><td>…</td></tr>
   </tbody></table></div>
 
-  <h3>Проверочные задачи: сначала прогноз, потом проверка на вашем сайте</h3>
-  <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
+  <h3>Пробные задания: сначала прогноз, затем проверка на своём сайте</h3>
+  <div class="w-trials" data-title="Предскажите результат"><script type="application/json">
   [{"t":"Первое и второе открытие","task":"<p>Page Cache только что включён, кеш очищен. В инкогнито дважды подряд откройте главную страницу и запишите TTFB.</p>","predict":{"q":"Какое открытие быстрее?","o":["Оба одинаковы","Первое медленное, второе заметно быстрее","Первое быстрое, второе медленное","Оба медленные"],"a":1},"result":"1-й раз: сотни мс (MISS), 2-й раз: десятки мс (HIT).","why":"Birinchi so‘rov sahifani yaratib, keshga yozadi; ikkinchisi tayyor fayldan beriladi.","more":"Если включить Cache Preload (Page Cache → Cache Preload), даже первый посетитель получит быструю страницу."},
    {"t":"Измерение от имени администратора","task":"<p>Проведите Lighthouse в окне, где вы вошли как администратор.</p>","predict":{"q":"Каков результат по сравнению с гостевым?","o":["Bir xil","Хуже: кеш не работает, admin bar загружает дополнительные скрипты","Лучше: у админа быстрее","Lighthouse не может открыть страницу администратора"],"a":1},"result":"Оценка Performance ниже, TTFB выше.","why":"«Don’t cache pages for logged in users» и ресурсы админ-панели.","more":"Измерения сравниваются только в гостевых условиях."},
    {"t":"UTM havolasi","task":"<p>Inkognitoda <code>/?utm_source=telegram</code> manzilini 2 marta oching, sahifa kodi oxiriga qarang.</p>","predict":{"q":"Что будет при втором открытии?","o":["Keshdan beriladi","Не кешируется: в комментарии причина вроде «Requested URI contains query»","Sahifa 404","Sayt ishlamaydi"],"a":1},"result":"Каждый раз создаётся динамически.","why":"По умолчанию URL с query string не кешируются (параметры могут менять содержимое страницы).","more":"W3TC’da reklama parametrlarini e’tiborsiz qoldirish uchun maxsus sozlamalar bor; ularni ehtiyotkorlik bilan ishlating."},
@@ -978,12 +978,12 @@ TTFB: 0.794 s</pre></div></li>
 
 <section class="sec" data-toc="Самостоятельные задания" data-sub="Практика">
   <h2>Самостоятельные задания</h2>
-  <p class="lead-p">6 заданий от лёгких к трудным. Задания 1–2 — в симуляторе и на вашем сайте, задания 3–6 автоматически проверяются в Python (пишите <code>input()</code> без текста приглашения).</p>
+  <p class="lead-p">6 заданий от простого к сложному. Задания 1–2 — в симуляторе и на своём сайте, задания 3–6 проверяются автоматически на Python (пишите <code>input()</code> без текста приглашения).</p>
 
-  <div class="callout note"><span class="ct">Задание 1 (симулятор)</span><p>Выполните в симуляторе выше <b>все 8 миссий</b>. Добавьте в отчёт скриншот списка на правой панели.</p></div>
-  <div class="callout note"><span class="ct">Задание 2 (настоящий сайт)</span><p>На своём сайте в LocalWP выполните шаги 1–11 образца задания и заполните таблицу 13.2. Добавьте скриншоты двух вариантов комментария W3TC в коде страницы — для гостя и администратора.</p></div>
+  <div class="callout note"><span class="ct">Задание 1 (симулятор)</span><p>В симуляторе выше выполните <b>все 8 миссий</b>. Добавьте в отчёт скриншот списка из правой панели.</p></div>
+  <div class="callout note"><span class="ct">Задание 2 (настоящий сайт)</span><p>На своём сайте в LocalWP выполните шаги 1–11 типового задания и заполните таблицу 13.2. Добавьте скриншоты двух вариантов комментария W3TC в коде страницы — для гостя и для админа.</p></div>
 
-  <div class="w-py" id="py-1" data-title="3. Среднее TTFB и улучшение" data-desc="В 1-й строке 3 значения TTFB без кеша (мс, через пробел), во 2-й строке 3 значения TTFB с кешем. Выведите: «Oldin: X ms», «Keyin: Y ms», «Yaxshilanish: Z%» — X и Y округлены до целого (round), Z = (X−Y)/X×100, с точностью до одного знака (считайте по неокруглённым значениям X и Y). Подписи вывода пишите по-узбекски точно как в кавычках (Oldin = до, Keyin = после, Yaxshilanish = улучшение)." data-stdin="812 794 830\n31 27 35">
+  <div class="w-py" id="py-1" data-title="3. Средний TTFB и улучшение" data-desc="В 1-й строке 3 значения TTFB без кэша (мс, через пробел), во 2-й — 3 значения с кэшем. Выведите: «Oldin: X ms», «Keyin: Y ms», «Yaxshilanish: Z%» — X и Y округлены до целых (round), Z = (X−Y)/X×100 с одним знаком после запятой (считайте по неокруглённым значениям X и Y)." data-stdin="812 794 830\n31 27 35">
   <script type="text/plain" class="kod">
 oldin = list(map(int, input().split()))
 keyin = list(map(int, input().split()))
@@ -999,7 +999,7 @@ print(f"Keyin: {round(y)} ms")
 print(f"Yaxshilanish: {(x - y) / x * 100:.1f}%")
   </script></div>
 
-  <div class="w-py" id="py-2" data-title="4. Время Cache Preload" data-desc="Настройки W3TC Cache Preload: число страниц N, число страниц, открываемых за один интервал, P и интервал (секунды) T. Сколько интервалов нужно, чтобы прогреть все страницы (округлите вверх), и сколько это займёт времени? Выведите: «Intervallar: K» и «Vaqt: M daqiqa S soniya» (эти подписи пишите по-узбекски точно: интервалы / время: минуты секунды)." data-stdin="120\n10\n900">
+  <div class="w-py" id="py-2" data-title="4. Время Cache Preload" data-desc="Настройки Cache Preload в W3TC: число страниц N, число страниц, открываемых за один интервал, P и интервал (в секундах) T. Сколько интервалов нужно, чтобы прогреть все страницы (округлите вверх), и сколько это времени? Выведите: «Intervallar: K» и «Vaqt: M daqiqa S soniya»." data-stdin="120\n10\n900">
   <script type="text/plain" class="kod">
 n = int(input())
 p = int(input())
@@ -1016,7 +1016,7 @@ print(f"Intervallar: {k}")
 print(f"Vaqt: {jami // 60} daqiqa {jami % 60} soniya")
   </script></div>
 
-  <div class="w-py" id="py-3" data-title="5. Анализ заголовков ответа" data-desc="В 1-й строке N, затем N заголовков в виде «Имя: значение» (имя без учёта регистра). Если в Cache-Control есть max-age=ЧИСЛО — «Kesh muddati: D kun» (ЧИСЛО // 86400). Если no-store — «Keshlanmaydi». Если Cache-Control нет — «Kesh siyosati yo‘q». В следующей строке: если Content-Encoding равен gzip или br — «Siqilgan: ha», иначе «Siqilgan: yo‘q». Выводите эти тексты по-узбекски точно как в кавычках (срок кеша D дней / не кешируется / нет политики кеша / сжато: да / нет)." data-stdin="3\nContent-Type: text/css\ncache-control: public, max-age=31536000\nContent-Encoding: br">
+  <div class="w-py" id="py-3" data-title="5. Анализ заголовков ответа" data-desc="В 1-й строке N, затем N заголовков в виде «Nomi: qiymat» (имя без учёта регистра). Если в Cache-Control есть max-age=SON — «Kesh muddati: D kun» (SON // 86400). Если no-store — «Keshlanmaydi». Если Cache-Control отсутствует — «Kesh siyosati yo‘q». В следующей строке: если Content-Encoding равен gzip или br — «Siqilgan: ha», иначе «Siqilgan: yo‘q»." data-stdin="3\nContent-Type: text/css\ncache-control: public, max-age=31536000\nContent-Encoding: br">
   <script type="text/plain" class="kod">
 n = int(input())
 sar = {}
@@ -1047,7 +1047,7 @@ else:
     print("Siqilgan: yo‘q")
   </script></div>
 
-  <div class="w-py" id="py-4" data-title="6. Таблица результатов Lighthouse" data-desc="В 1-й строке N — число измерений, затем N строк «название балл» (например, «Oldin 46»). Выведите название этапа с наивысшим баллом и разницу баллов: «Eng yaxshi: NOM (B)» и «O‘sish: +F ball» (F = лучший − первое измерение). При равенстве берётся первый найденный. Подписи вывода пишите по-узбекски точно (Eng yaxshi = лучший, O‘sish = рост, ball = балл)." data-stdin="3\nOldin 46\nPageCache 71\nHammasi 92">
+  <div class="w-py" id="py-4" data-title="6. Таблица результатов Lighthouse" data-desc="В 1-й строке N — число измерений, затем N строк «nom ball» (например, «Oldin 46»). Выведите название этапа с наибольшим баллом и разницу баллов: «Eng yaxshi: NOM (B)» и «O‘sish: +F ball» (F = лучший − первое измерение). При равенстве берётся встретившийся первым." data-stdin="3\nOldin 46\nPageCache 71\nHammasi 92">
   <script type="text/plain" class="kod">
 n = int(input())
   </script>
@@ -1068,31 +1068,31 @@ print(f"O‘sish: +{ballar[i] - ballar[0]} ball")
 <section class="sec" data-toc="Частые ошибки" data-sub="Предупреждение">
   <h2>Частые ошибки</h2>
   <div class="table-wrap"><table><thead><tr><th>Ошибка</th><th>Признак</th><th>Решение</th></tr></thead><tbody>
-    <tr><td>Измерение в состоянии «вошёл в систему»</td><td>«Кеш не работает», TTFB не изменился</td><td>Окно инкогнито или другой браузер</td></tr>
-    <tr><td>В DevTools включён «Disable cache»</td><td>Не виден эффект browser cache</td><td>При измерении повторного посещения снимите флажок</td></tr>
-    <tr><td>Два плагина кеширования одновременно</td><td>Предупреждение W3TC, белый экран, старые страницы</td><td>Отключите один, проверьте <code>advanced-cache.php</code></td></tr>
-    <tr><td>JS-ошибки после Minify</td><td>Не работают слайдер/меню, красные ошибки в консоли</td><td>Отключите Minify и проверьте; в режиме Manual исключите проблемный файл</td></tr>
-    <tr><td>Нет прав на запись в <code>.htaccess</code></td><td>Disk: Enhanced не работает, предупреждение в настройках</td><td>Добавьте правила, показанные W3TC, вручную или исправьте права</td></tr>
-    <tr><td>Не делать Purge</td><td>Изменения CSS/изображений/цены не видны</td><td>Performance → Purge All Caches</td></tr>
-    <tr><td>Отключить плагин и не убрать остатки</td><td>Сайт выдаёт ошибку или остаются кешированные старые страницы</td><td>Сначала отключите все модули в W3TC и сохраните, затем отключите плагин; проверьте строку <code>WP_CACHE</code> и <code>wp-content/cache</code></td></tr>
+    <tr><td>Измерение под своим логином</td><td>«Кэш не работает», TTFB не изменился</td><td>Окно инкогнито или другой браузер</td></tr>
+    <tr><td>В DevTools включено «Disable cache»</td><td>Эффект кэша браузера не виден</td><td>При измерении повторного посещения снимите галочку</td></tr>
+    <tr><td>Два плагина кэша одновременно</td><td>Предупреждение W3TC, белый экран, старые страницы</td><td>Отключите один, проверьте <code>advanced-cache.php</code></td></tr>
+    <tr><td>Ошибки JS после Minify</td><td>Не работает слайдер/меню, красные ошибки в консоли</td><td>Отключите Minify и проверьте; в режиме Manual исключите проблемный файл</td></tr>
+    <tr><td>Нет прав на запись в <code>.htaccess</code></td><td>Disk: Enhanced не работает, в настройках предупреждение</td><td>Добавьте правила, указанные W3TC, вручную или исправьте права</td></tr>
+    <tr><td>Не выполнять Purge</td><td>Изменения CSS/картинки/цены не видны</td><td>Performance → Purge All Caches</td></tr>
+    <tr><td>Удалить плагин, не убрав остатки</td><td>Сайт выдаёт ошибки или остаются старые закэшированные страницы</td><td>Сначала отключите в W3TC все модули и сохраните, затем удалите плагин; проверьте строку <code>WP_CACHE</code> и <code>wp-content/cache</code></td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Boss level" data-sub="Проект">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>Boss level: механизм принятия решения page cache</h3>
-    <p>Плагин кеширования при каждом запросе принимает решение «можно ли отдать эту страницу из кеша?». Напишите эту логику. Ввод: в 1-й строке HTTP-метод (<code>GET</code>, <code>POST</code>…), во 2-й строке путь URL, в 3-й строке имена cookie через запятую (если cookie нет — <code>-</code>). <span class="xp">+60 XP</span></p>
-    <p>Проверки выполняются <b>строго в таком порядке</b>, ответ — по первому совпадению (выводите результаты по-узбекски точно как показано):</p>
+    <h3>Boss level: механизм принятия решения страничным кэшем</h3>
+    <p>Плагин кэша при каждом запросе решает: «можно ли отдать эту страницу из кэша?» Напишите эту логику. Ввод: в 1-й строке HTTP-метод (<code>GET</code>, <code>POST</code>…), во 2-й — путь URL, в 3-й — имена cookie через запятую (если cookie нет — <code>-</code>). <span class="xp">+60 XP</span></p>
+    <p>Проверки идут <b>именно в этом порядке</b>, ответ — по первому совпадению:</p>
     <ol>
       <li>Метод не <code>GET</code> и не <code>HEAD</code> → <code>KESHLANMAYDI: metod POST</code> (с названием метода)</li>
-      <li>Если путь начинается с <code>/wp-admin</code> или содержит <code>wp-login.php</code> → <code>НЕ КЕШИРУЕТСЯ: админка или вход</code></li>
+      <li>Путь начинается с <code>/wp-admin</code> или содержит <code>wp-login.php</code> → <code>KESHLANMAYDI: admin yoki login</code></li>
       <li>Путь начинается с одного из <code>/cart/</code>, <code>/checkout/</code>, <code>/my-account/</code> → <code>KESHLANMAYDI: istisno ro‘yxatida</code></li>
       <li>В пути есть <code>?</code> → <code>KESHLANMAYDI: query string</code></li>
       <li>Одна из cookie начинается с <code>wordpress_logged_in_</code> → <code>KESHLANMAYDI: foydalanuvchi login qilgan</code></li>
       <li>Иначе → <code>KESHLANADI</code></li>
     </ol>
-    <div class="w-py" id="py-5" data-title="Решение о кешировании" data-stdin="GET\n/telefonlar/\n-" data-rows="16">
+    <div class="w-py" id="py-5" data-title="Решение о кэшировании" data-stdin="GET\n/telefonlar/\n-" data-rows="16">
     <script type="text/plain" class="kod">
 metod = input().strip().upper()
 yol = input().strip()
@@ -1135,25 +1135,25 @@ else:
 <section class="sec" data-toc="Контрольные вопросы" data-sub="Вопросы и ответы">
   <h2>Контрольные вопросы</h2>
   <div class="qa-list">
-    <details class="qa"><summary>В каких условиях нужно проводить измерение исходной производительности?</summary><p>Инкогнито (без входа), в DevTools «Disable cache» снят (для повторного посещения), одинаковые сеть и эмуляция устройства, не менее 3 измерений и среднее.</p></details>
+    <details class="qa"><summary>В каких условиях следует проводить исходное измерение производительности?</summary><p>Инкогнито (без входа), в DevTools «Disable cache» выключен (для повторного посещения), одна и та же сеть и эмуляция устройства, среднее не менее 3 измерений.</p></details>
     <details class="qa"><summary>Какие модули есть на странице General Settings плагина W3 Total Cache?</summary><p>Page Cache, Minify, Database Cache, Object Cache, Browser Cache, CDN (и другие дополнительные разделы).</p></details>
-    <details class="qa"><summary>В чём разница между Disk: Basic и Disk: Enhanced?</summary><p>В Basic кешированную страницу читает PHP; в Enhanced веб-сервер по правилам .htaccess отдаёт статический файл без PHP — быстрее.</p></details>
-    <details class="qa"><summary>Какие файлы изменяет W3TC при включении page cache?</summary><p><code>wp-config.php</code> (<code>WP_CACHE</code>), drop-in <code>wp-content/advanced-cache.php</code>, для Disk: Enhanced — правила <code>.htaccess</code>; файлы кеша — в <code>wp-content/cache/</code>.</p></details>
-    <details class="qa"><summary>Какие запросы не кешируются и почему?</summary><p>POST, страницы админки и входа, вошедшие пользователи, корзина/checkout/кабинет, URL с query string — личное или изменяемое содержимое.</p></details>
-    <details class="qa"><summary>Что проверяется после включения Minify?</summary><p>Вид сайта и функции JS (меню, слайдер, корзина, формы), ошибки в консоли; при проблемах — исключение файла в режиме Manual.</p></details>
-    <details class="qa"><summary>Для чего нужен Cache Preload?</summary><p>Чтобы первые посетители после очистки кеша не получали медленную страницу, плагин заранее открывает страницы по sitemap и записывает их в кеш.</p></details>
-    <details class="qa"><summary>Как вы обосновываете результат оптимизации?</summary><p>Измерения «до/после» в одинаковых условиях: среднее TTFB, оценка Lighthouse, LCP, размер и запросы; процент улучшения.</p></details>
+    <details class="qa"><summary>В чём разница между Disk: Basic и Disk: Enhanced?</summary><p>В Basic закэшированную страницу читает и отдаёт PHP; в Enhanced веб-сервер по правилам .htaccess отдаёт статический файл без PHP — быстрее.</p></details>
+    <details class="qa"><summary>Какие файлы изменяет W3TC при включении page cache?</summary><p><code>wp-config.php</code> (<code>WP_CACHE</code>), drop-in <code>wp-content/advanced-cache.php</code>, правила <code>.htaccess</code> для Disk: Enhanced; файлы кэша — в <code>wp-content/cache/</code>.</p></details>
+    <details class="qa"><summary>Какие запросы не кэшируются и почему?</summary><p>POST, страницы админки и входа, вошедшие пользователи, корзина/checkout/кабинет, URL с query string — персональный или изменяющийся контент.</p></details>
+    <details class="qa"><summary>Что проверяют после включения Minify?</summary><p>Внешний вид сайта и JS-функции (меню, слайдер, корзина, формы), ошибки в консоли; при проблеме исключить файл в режиме Manual.</p></details>
+    <details class="qa"><summary>Зачем нужен Cache Preload?</summary><p>Чтобы после очистки кэша первые посетители не получали медленную страницу, плагин заранее открывает страницы по sitemap и записывает их в кэш.</p></details>
+    <details class="qa"><summary>Как вы обосновываете результат оптимизации?</summary><p>Измерениями «до/после» в одинаковых условиях: средний TTFB, балл Lighthouse, LCP, вес и число запросов; процент улучшения.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Самостоятельная работа" data-sub="Задание">
   <h2>Самостоятельная работа</h2>
-  <p>Тема самостоятельного обучения по программе дисциплины: <b>«Стратегии кеширования и оптимизации производительности»</b> (6 часов). Вы сравните лабораторный опыт с другим плагином кеширования.</p>
+  <p>Тема самостоятельной работы из программы дисциплины: <b>«Стратегии кэширования и оптимизации производительности»</b> (6 часов). Сравните опыт лабораторной с другим плагином кэша.</p>
   <ol class="num-list">
-    <li>В копии своего сайта (в LocalWP «Clone site») вместо W3TC установите плагин кеширования по своему варианту.</li>
-    <li>Проведите измерения для обоих плагинов в одинаковых условиях (TTFB × 3, Lighthouse Mobile).</li>
+    <li>На копии своего сайта («Clone site» в LocalWP) установите вместо W3TC плагин кэша из своего варианта.</li>
+    <li>Выполните измерения для обоих плагинов в одинаковых условиях (TTFB × 3, Lighthouse Mobile).</li>
     <li>Составьте таблицу сравнения удобства настройки, возможностей и результатов.</li>
-    <li>Ответьте на дополнительный вопрос варианта и напишите вывод на 1 страницу.</li>
+    <li>Ответьте на дополнительный вопрос из варианта и напишите вывод на 1 страницу.</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
   ["WP Super Cache: сравните режимы Simple и Expert.","WP Fastest Cache: page cache + minify; W3TC bilan TTFB farqi.","LiteSpeed Cache: какие функции работают без сервера LiteSpeed? (анализ)","Пара Cache Enabler + Autoptimize против W3TC.","W3TC: измерьте разницу TTFB между Disk: Basic и Disk: Enhanced 10 раз и сравните статистически.","W3TC: TTFB админ-панели при включённом и отключённом Database Cache.","W3TC: режимы Minify Auto и Manual — число запросов и стабильность сайта.","W3TC: настройки Cache Preload — время прогрева сайта из 50 страниц.","Магазин WooCommerce: сценарий проверки исключений корзины/checkout.","Многоязычный сайт (Polylang): проверьте, что кеш правильно работает для каждого языка.","Плагин оптимизации изображений (EWWW или Smush) + W3TC: общее влияние на Lighthouse.","Object Cache с Redis (Docker или хостинг) — по возможности испытайте и сравните результат с Disk."]
@@ -1162,7 +1162,7 @@ else:
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
     <tr><td>Оба варианта измерены в одинаковых условиях, есть скриншоты</td><td>2</td></tr>
     <tr><td>Таблица сравнения (настройка, возможности, результат)</td><td>1</td></tr>
-    <tr><td>Обоснованный ответ на вопрос варианта</td><td>1</td></tr>
+    <tr><td>Обоснованный ответ на вопрос из варианта</td><td>1</td></tr>
     <tr><td>Вывод: какой плагин рекомендуется для какого сайта</td><td>1</td></tr>
   </tbody></table></div>
 </section>
@@ -1170,13 +1170,13 @@ else:
 <section class="sec" data-toc="Итоги" data-sub="Завершение">
   <h2>Итоги</h2>
   <div class="takeaways">
-    <div><b>Условия измерения</b>Инкогнито, гость, одно устройство — иначе цифры лгут.</div>
-    <div><b>Один плагин</b>Отключите другие плагины кеширования, затем активируйте W3TC.</div>
-    <div><b>Page Cache</b>Disk: Enhanced — наибольший выигрыш: TTFB с сотен мс до десятков мс.</div>
-    <div><b>Доказательство</b>Комментарий W3TC в конце кода страницы и TTFB; для администратора «(User is logged in)».</div>
-    <div><b>Исключения</b>Вошедшие пользователи, корзина, checkout, кабинет, query string — не кешируются.</div>
-    <div><b>Minify + Browser Cache</b>Размер и число запросов уменьшаются; после каждого изменения проверяйте сайт.</div>
-    <div><b>Purge</b>Если изменился CSS или контент — Purge All Caches.</div>
+    <div><b>Условия измерения</b>Инкогнито, гость, одно и то же устройство — иначе цифры говорят неправду.</div>
+    <div><b>Один плагин</b>Отключите другие плагины кэша, затем активируйте W3TC.</div>
+    <div><b>Page Cache</b>Disk: Enhanced — самый большой выигрыш: TTFB с сотен мс до десятков мс.</div>
+    <div><b>Доказательство</b>Комментарий W3TC в конце кода страницы и TTFB; для админа «(User is logged in)».</div>
+    <div><b>Исключения</b>Вошедшие пользователи, корзина, checkout, кабинет, query string — не кэшируются.</div>
+    <div><b>Minify + Browser Cache</b>Уменьшаются вес и число запросов; после каждого изменения проверяйте сайт.</div>
+    <div><b>Purge</b>Изменился CSS или контент — Purge All Caches.</div>
   </div>
 </section>
 <section class="final" id="natija">

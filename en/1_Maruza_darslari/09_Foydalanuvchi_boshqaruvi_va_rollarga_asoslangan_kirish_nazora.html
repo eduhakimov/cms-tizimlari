@@ -612,7 +612,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/cms-tizimlari/1_Maruza_darslari/09_Foydalanuvchi_boshqaruvi_va_rollarga_asoslangan_kirish_nazora.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/cms-tizimlari/en/1_Maruza_darslari/09_Foydalanuvchi_boshqaruvi_va_rollarga_asoslangan_kirish_nazora.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/cms-tizimlari/ru/1_Maruza_darslari/09_Foydalanuvchi_boshqaruvi_va_rollarga_asoslangan_kirish_nazora.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/cms-tizimlari/zh/1_Maruza_darslari/09_Foydalanuvchi_boshqaruvi_va_rollarga_asoslangan_kirish_nazora.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/cms-tizimlari/1_Maruza_darslari/09_Foydalanuvchi_boshqaruvi_va_rollarga_asoslangan_kirish_nazora.html">
 </head>
 <body data-prog="cms">
-<script type="application/json" id="lesson-meta">{"id": "M09", "kind": "maruza", "num": 9, "prog": "cms", "title": "User management and role-based access control", "lead": "A news portal like Kun.uz employs dozens of journalists, editors, SEO specialists and developers. If all of them are made “administrators”, one day someone will accidentally delete a plugin or change the whole home page. In this lesson you will study WordPress’s system of <b>roles</b> and <b>capabilities</b>, its equivalents in Joomla and Drupal, and the concept of <b>IAM</b> used by large organisations. In an admin panel simulator you will see each role “through its own eyes”.", "duration": "2 academic hours (80 minutes)", "goals": ["You can explain the standard WordPress roles (Administrator, Editor, Author, Contributor, Subscriber) and how they differ", "You can choose the lowest sufficient role for an employee based on the task (the principle of least privilege)", "You can tell a role from a capability, and primitive capabilities from meta capabilities", "you can explain the purpose of the add_role(), add_cap(), remove_cap() and current_user_can() functions", "You can use SQL to check how roles and user rights are stored in the database (wp_options, wp_usermeta)", "You can explain the IAM concept (identification, authentication, authorization, audit), RBAC and SSO", "You can compare Joomla ACL and the Drupal permissions system with WordPress"], "plan": ["User roles (Administrator, Editor, Author, Subscriber)", "Managing permissions and capabilities", "IAM tushunchasi"], "file": "09_Foydalanuvchi_boshqaruvi_va_rollarga_asoslangan_kirish_nazora.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M09", "kind": "maruza", "num": 9, "prog": "cms", "title": "User management and role-based access control", "lead": "A news portal like Kun.uz employs dozens of journalists, editors, SEO specialists and developers. If all of them are made “administrators”, one day someone will accidentally delete a plugin or change the whole home page. In this lesson you will study WordPress’s system of <b>roles</b> and <b>capabilities</b>, its equivalents in Joomla and Drupal, and the concept of <b>IAM</b> used by large organisations. In an admin panel simulator you will see each role “through its own eyes”.", "duration": "2 academic hours (80 minutes)", "goals": ["explain WordPress's default roles (administrator, editor, author, contributor, subscriber) and how they differ", "choose the lowest role that is sufficient for an employee's tasks (the principle of least privilege)", "distinguish a role from a capability, and primitive capabilities from meta capabilities", "explain the purpose of the add_role(), add_cap(), remove_cap() and current_user_can() functions", "use SQL to check how roles and user rights are stored in the database (wp_options, wp_usermeta)", "explain the concept of IAM (identification, authentication, authorization, audit), RBAC and SSO", "compare Joomla ACL and Drupal's permission system with WordPress"], "plan": ["User roles (administrator, editor, author, subscriber)", "Managing permissions and capabilities", "IAM tushunchasi"], "file": "09_Foydalanuvchi_boshqaruvi_va_rollarga_asoslangan_kirish_nazora.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▦</span><span>CMS Systems</span></a>
@@ -638,17 +638,17 @@ code{color:var(--accent)}
   <div class="meta">
     <span class="chip">:ik-kitob: <b>Lecture 9</b></span>
     <span class="chip">⏱ <b>2 academic hours (80 minutes)</b></span>
-    <span class="chip">:ik-pazl: <b>Website builder</b> · simulators</span>
+    <span class="chip">:ik-pazl: <b>Site builder</b> · simulators</span>
     <span class="chip">⚡ To each their own key</span>
   </div>
   <div class="num">09</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>You can explain the standard WordPress roles (Administrator, Editor, Author, Contributor, Subscriber) and how they differ</li><li>You can choose the lowest sufficient role for an employee based on the task (the principle of least privilege)</li><li>You can tell a role from a capability, and primitive capabilities from meta capabilities</li><li>you can explain the purpose of the add_role(), add_cap(), remove_cap() and current_user_can() functions</li><li>You can use SQL to check how roles and user rights are stored in the database (wp_options, wp_usermeta)</li><li>You can explain the IAM concept (identification, authentication, authorization, audit), RBAC and SSO</li><li>You can compare Joomla ACL and the Drupal permissions system with WordPress</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>User roles (Administrator, Editor, Author, Subscriber)</li><li>Managing permissions and capabilities</li><li>The IAM concept</li></ol></div></div><div class="pyto"><p>The golden rule: <b>“as much as needed, no more”</b>. Before choosing a role for an employee, ask “Exactly what tasks will they do?”, then give the lowest role that can perform those tasks. Administrator is the bunch of keys — do not hand it to everyone.</p></div></section>
-<div class="hook"><b class="q">Why did the intern journalist “break” the home page?</b><p>Imagine a new intern arrives at a regional news site. In a rush, they were given administrator rights too. The next day they changed the theme to “make it prettier” and deactivated one plugin as “unneeded” — the site was down for half a day. The intern is not to blame, <b>the wrongly granted right is</b>. CMSs have a weapon against this: <b>roles</b> and <b>capabilities</b>. Today we learn to configure them.</p></div>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>explain WordPress's default roles (administrator, editor, author, contributor, subscriber) and how they differ</li><li>choose the lowest role that is sufficient for an employee's tasks (the principle of least privilege)</li><li>distinguish a role from a capability, and primitive capabilities from meta capabilities</li><li>explain the purpose of the add_role(), add_cap(), remove_cap() and current_user_can() functions</li><li>use SQL to check how roles and user rights are stored in the database (wp_options, wp_usermeta)</li><li>explain the concept of IAM (identification, authentication, authorization, audit), RBAC and SSO</li><li>compare Joomla ACL and Drupal's permission system with WordPress</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>User roles (administrator, editor, author, subscriber)</li><li>Managing permissions and capabilities</li><li>The concept of IAM</li></ol></div></div><div class="pyto"><p>The golden rule: <b>“as much as needed, no more”</b>. Before choosing a role for an employee, ask “Exactly which jobs will this person do?”, then give the lowest role that can do them. Administrator is the whole bunch of keys — do not hand it to everyone.</p></div></section>
+<div class="hook"><b class="q">Why did an intern journalist “break” the home page?</b><p>Imagine: a new intern joins a regional news site. In a rush, he too was given administrator rights. The next day he changed the theme “to make it prettier” and deleted a plugin he thought unnecessary — the site was down for half a day. The culprit is not the intern but the <b>wrongly granted rights</b>. CMSs have a weapon against this: <b>roles</b> and <b>capabilities</b>. Today we will learn to configure them.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
-  <p class="lead-p">First try to recall the meaning of the term yourself, then click the card to check.</p>
+  <p class="lead-p">First recall the meaning of the term yourself, then click the card to check.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
    {"t":"Foydalanuvchi (user)","d":"A person who enters the site with a login and password. In WordPress, stored in the <code>wp_users</code> table."},
@@ -665,58 +665,58 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Standard roles" data-sub="Topic 9.1">
-  <h2>User roles (Administrator, Editor, Author, Subscriber)</h2>
-  <p class="lead-p">Think of a Telegram group: there is an owner, admins (some can only delete messages, some can add members) and ordinary members. A CMS works the same way — each user works within their own <b>role</b>.</p>
+<section class="sec" data-toc="Default roles" data-sub="Topic 9.1">
+  <h2>User roles (administrator, editor, author, subscriber)</h2>
+  <p class="lead-p">Think of a Telegram group: there is an owner, admins (some can only delete messages, some can add members) and ordinary members. A CMS is the same — each user works within their <b>role</b>.</p>
 
-  <div class="callout def"><span class="ct">Definition</span><p>A <strong>user role</strong> is the name given to the set of actions (capabilities) a user can perform in a CMS. A role corresponds not to a person but to a <b>position</b>: “editor”, “author”. All employees with the same duties get the same role.</p></div>
+  <div class="callout def"><span class="ct">Definition</span><p>A <strong>user role</strong> is the name given to a set of actions (capabilities) a user can perform in a CMS. A role corresponds not to a person but to a <b>position</b>: “editor”, “author”. All employees with the same duties get the same role.</p></div>
 
-  <p>After WordPress is installed, it has <b>five standard roles</b> (in a multisite network a sixth is added, <b>Super Admin</b>). They are arranged like a “ladder”: each higher role has almost all the capabilities of the one below it and adds new ones.</p>
+  <p>After installation, WordPress has <b>five default roles</b> (in a multisite network a sixth, <b>Super Admin</b>, is added). They are arranged like a “ladder”: each higher role has almost all the capabilities of the one below and adds new ones.</p>
 
   <figure class="fig">
-    <svg viewBox="0 0 680 300" role="img" aria-label="The WordPress role ladder">
+    <svg viewBox="0 0 680 300" role="img" aria-label="The ladder of WordPress roles">
       <defs><linearGradient id="m09zg" x1="0" x2="1"><stop offset="0" stop-color="#3858E9" stop-opacity=".18"/><stop offset="1" stop-color="#3858E9" stop-opacity=".05"/></linearGradient></defs>
       <g font-family="Inter, sans-serif" font-size="13">
         <rect x="20" y="230" width="640" height="50" rx="10" fill="url(#m09zg)" stroke="#94A3B8"/>
-        <text x="36" y="252" font-weight="700" fill="#334155">Obunachi (Subscriber)</text><text x="36" y="270" fill="#64748B">reads, edits their profile — read</text>
+        <text x="36" y="252" font-weight="700" fill="#334155">Obunachi (Subscriber)</text><text x="36" y="270" fill="#64748B">reads, edits own profile — read</text>
         <rect x="80" y="178" width="580" height="50" rx="10" fill="url(#m09zg)" stroke="#60A5FA"/>
-        <text x="96" y="200" font-weight="700" fill="#1E3A8A">Ishtirokchi (Contributor)</text><text x="96" y="218" fill="#64748B">writes articles but cannot publish — edit_posts</text>
+        <text x="96" y="200" font-weight="700" fill="#1E3A8A">Ishtirokchi (Contributor)</text><text x="96" y="218" fill="#64748B">writes articles but cannot publish them — edit_posts</text>
         <rect x="140" y="126" width="520" height="50" rx="10" fill="url(#m09zg)" stroke="#3B82F6"/>
-        <text x="156" y="148" font-weight="700" fill="#1E3A8A">Author</text><text x="156" y="166" fill="#64748B">publishes their own articles, uploads images — publish_posts</text>
+        <text x="156" y="148" font-weight="700" fill="#1E3A8A">Author</text><text x="156" y="166" fill="#64748B">publishes own articles, uploads images — publish_posts</text>
         <rect x="200" y="74" width="460" height="50" rx="10" fill="url(#m09zg)" stroke="#3858E9"/>
-        <text x="216" y="96" font-weight="700" fill="#1E3A8A">Editor</text><text x="216" y="114" fill="#64748B">manages everyone’s content — edit_others_posts</text>
+        <text x="216" y="96" font-weight="700" fill="#1E3A8A">Editor</text><text x="216" y="114" fill="#64748B">manages everyone's content — edit_others_posts</text>
         <rect x="260" y="22" width="400" height="50" rx="10" fill="#3858E9" fill-opacity=".22" stroke="#1E40AF" stroke-width="2"/>
-        <text x="276" y="44" font-weight="700" fill="#1E3A8A">Administrator</text><text x="276" y="62" fill="#475569">the site owner: plugins, themes, settings — manage_options</text>
+        <text x="276" y="44" font-weight="700" fill="#1E3A8A">Administrator</text><text x="276" y="62" fill="#475569">site owner: plugins, themes, settings — manage_options</text>
         <path d="M30 210 L30 40" stroke="#EA580C" stroke-width="2" marker-end="url(#m09ar)"/>
         <defs><marker id="m09ar" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8z" fill="#EA580C"/></marker></defs>
-        <text x="40" y="120" fill="#EA580C" font-size="12" transform="rotate(-90 40 120)">capabilities grow</text>
+        <text x="40" y="120" fill="#EA580C" font-size="12" transform="rotate(-90 40 120)">capabilities increase</text>
       </g>
     </svg>
-    <figcaption><b>Fig. 9.1.</b> The five standard WordPress roles: each step includes the capabilities of the one below it</figcaption>
+    <figcaption><b>Figure 9.1.</b> WordPress's five default roles: each step includes the capabilities of the one below</figcaption>
   </figure>
 
-  <div class="table-wrap"><div class="cap">Table 9.1. Standard roles: who can do what?</div>
-  <table><thead><tr><th>Role</th><th>Main task</th><th>Key capabilities</th><th>Real-life example (news portal)</th></tr></thead><tbody>
-    <tr><td><b>Administrator</b></td><td>Manages the whole site</td><td><code>manage_options</code>, <code>install_plugins</code>, <code>activate_plugins</code>, <code>switch_themes</code>, <code>create_users</code>, <code>promote_users</code></td><td>The site owner or technical lead (1–2 people)</td></tr>
+  <div class="table-wrap"><div class="cap">Table 9.1. Default roles: who can do what?</div>
+  <table><thead><tr><th>Role</th><th>Main task</th><th>Key capabilities</th><th>Real-life example (a news portal)</th></tr></thead><tbody>
+    <tr><td><b>Administrator</b></td><td>Full control of the site</td><td><code>manage_options</code>, <code>install_plugins</code>, <code>activate_plugins</code>, <code>switch_themes</code>, <code>create_users</code>, <code>promote_users</code></td><td>The site owner or technical lead (1–2 people)</td></tr>
     <tr><td><b>Editor</b></td><td>Manages all content</td><td><code>edit_others_posts</code>, <code>publish_pages</code>, <code>moderate_comments</code>, <code>manage_categories</code>, <code>unfiltered_html</code></td><td>Editor-in-chief, section editor</td></tr>
-    <tr><td><b>Author</b></td><td>Writes and publishes their own articles</td><td><code>publish_posts</code>, <code>upload_files</code>, <code>edit_published_posts</code></td><td>An experienced journalist</td></tr>
-    <tr><td><b>Contributor</b></td><td>Writes articles, submits them for review</td><td><code>edit_posts</code>, <code>delete_posts</code> (only their own drafts)</td><td>An intern, a guest author</td></tr>
-    <tr><td><b>Subscriber</b></td><td>Reads, manages their profile</td><td><code>read</code></td><td>A registered reader</td></tr>
+    <tr><td><b>Author</b></td><td>Writes and publishes own articles</td><td><code>publish_posts</code>, <code>upload_files</code>, <code>edit_published_posts</code></td><td>An experienced journalist</td></tr>
+    <tr><td><b>Contributor</b></td><td>Writes articles and submits them for review</td><td><code>edit_posts</code>, <code>delete_posts</code> (own drafts only)</td><td>An intern, a guest author</td></tr>
+    <tr><td><b>Subscriber</b></td><td>Reads and manages own profile</td><td><code>read</code></td><td>A registered reader</td></tr>
   </tbody></table></div>
 
-  <div class="callout info"><span class="ct">Did you know?</span><p>A Contributor <b>cannot upload images</b> — they do not have the <code>upload_files</code> capability. That is why interns send the image for an article to an editor. An Author, on the other hand, can upload. This difference is often asked in exams.</p></div>
+  <div class="callout info"><span class="ct">Did you know?</span><p>A Contributor <b>cannot upload images</b> — they lack the <code>upload_files</code> capability. That is why interns send their images to an editor. An Author, however, can upload them. This difference is often asked in exams.</p></div>
 
   <h3>Where is a role assigned?</h3>
   <ol class="steps">
-    <li><div class="st-title">Users → Add New User</div><p>In the admin panel <b>Users → Add New User</b> (in the Uzbek interface it is “Foydalanuvchilar → Yangi qo‘shish”). You enter a login, email and password, and choose a role from the <b>Role</b> list.</p></li>
-    <li><div class="st-title">Changing the role of an existing user</div><p>In the <b>Users → All Users</b> list, tick the users, choose a new role from the “Change role to…” list at the top and press <b>Change</b> — for several users at once.</p></li>
-    <li><div class="st-title">The default role for new sign-ups</div><p><b>Settings → General</b>: “Anyone can register” and “New User Default Role”. Here <b>always leave Subscriber</b> — otherwise anyone on the internet can register themselves as an author.</p></li>
+    <li><div class="st-title">Users → Add New</div><p>In the admin panel, <b>Users → Add New User</b>. Enter the username, email and password and choose a role from the <b>Role</b> list.</p></li>
+    <li><div class="st-title">Changing an existing user's role</div><p>Select users in the <b>Users → All Users</b> list, choose a new role from the “Change role to…” list above and press <b>Change</b> — for several users at once.</p></li>
+    <li><div class="st-title">Default role for new registrations</div><p><b>Settings → General</b>: “Anyone can register” and “New User Default Role”. Here <b>always leave Subscriber</b> — otherwise anyone on the internet can register themselves as an author.</p></li>
   </ol>
 
-  <div class="callout warn"><span class="ct">A dangerous setting</span><p>Setting “New User Default Role” to <b>Administrator</b> means handing the site to the first person who comes along. This is one of the mistakes attackers check most often. If you do not need open registration, simply untick “Anyone can register”.</p></div>
+  <div class="callout warn"><span class="ct">A dangerous setting</span><p>Setting “New User Default Role” to <b>Administrator</b> means handing the site to the first person who comes along. This is one of the mistakes attackers check for most often. If open registration is not needed, untick “Anyone can register” altogether.</p></div>
 
   <h3>Simulator: “Who sees what?”</h3>
-  <p>Below is the admin panel of the <b>“Andijon Yangiliklari”</b> portal. The previous administrator left everyone with the <b>Administrator</b> role. Your task is to give each employee the <b>lowest sufficient</b> role for their duties. Select a user: on the right, the admin menu appears exactly <b>through their eyes</b>, and with the buttons below you can try out actions.</p>
+  <p>Below is the admin panel of the <b>“Andijon News”</b> portal. The previous administrator left everyone with the <b>Administrator</b> role. Your task is to give each employee the <b>lowest sufficient</b> role for their duties. Select a user: on the right the admin menu appears exactly <b>through their eyes</b>, and you can try out actions with the buttons below.</p>
 
   <div class="card" id="m09-sim">
     <style>
@@ -748,7 +748,7 @@ code{color:var(--accent)}
       #m09-sim .m09-mis li.todo:before{content:"○ ";color:var(--muted)}
       #m09-sim .m09-score{font:700 1rem var(--f-mono);color:var(--accent)}
     </style>
-    <div class="m09-top"><span>▦ Andijon Yangiliklari</span><span>›</span><span>Users</span><span style="margin-left:auto">View: <b class="m09-who">—</b></span></div>
+    <div class="m09-top"><span>▦ Andijon News</span><span>›</span><span>Users</span><span style="margin-left:auto">View: <b class="m09-who">—</b></span></div>
     <div class="m09-body">
       <div class="m09-users">
         <div class="table-wrap"><table><thead><tr><th>User</th><th>Duties</th><th>Role</th></tr></thead><tbody class="m09-tb"></tbody></table></div>
@@ -843,30 +843,30 @@ code{color:var(--accent)}
 
 <section class="sec" data-toc="Capabilities" data-sub="Topic 9.2">
   <h2>Managing permissions and capabilities</h2>
-  <p class="lead-p">A role is just a “label”. The real work happens at the level of <b>capabilities</b>. WordPress never asks “Is this user an editor?” — it asks “Does this user have <code>edit_others_posts</code>?”.</p>
+  <p class="lead-p">A role is merely a “label”. The real work happens at the level of <b>capabilities</b>. WordPress never asks “Is this user an editor?” — it asks “Does this user have <code>edit_others_posts</code>?”.</p>
 
-  <div class="callout def"><span class="ct">Definition</span><p>A <strong>capability</strong> is a named right that permits one specific action. A <b>role</b> is a set of capabilities. A user has one or more roles, and may also be given a separate capability.</p></div>
+  <div class="callout def"><span class="ct">Definition</span><p>A <strong>capability</strong> is a named right permitting one specific action. A <b>role</b> is a set of capabilities. A user has one or several roles and may also be granted individual capabilities.</p></div>
 
   <div class="grid c3">
     <div class="feature"><div class="ic">1</div><h4>User</h4><p>Malika (ID = 2). In the <code>wp_users</code> table.</p></div>
-    <div class="feature"><div class="ic">2</div><h4>Role</h4><p><code>editor</code>. Attached to the user through <code>wp_usermeta</code>.</p></div>
+    <div class="feature"><div class="ic">2</div><h4>Role</h4><p><code>editor</code>. Attached to the user via <code>wp_usermeta</code>.</p></div>
     <div class="feature"><div class="ic">3</div><h4>Capabilities</h4><p><code>edit_others_posts</code>, <code>publish_pages</code>… The list of roles is in <code>wp_options</code>.</p></div>
   </div>
 
   <h3>Primitive and meta capabilities</h3>
-  <p><b>Primitive</b> capabilities are given to a role directly: <code>edit_posts</code>, <code>edit_others_posts</code>, <code>edit_published_posts</code>. <b>Meta</b> capabilities, on the other hand, ask about a specific object: <code>edit_post</code> (singular!) — “can I edit exactly article 123?”. The answer depends on whose article it is and what its status is. The WordPress <code>map_meta_cap()</code> function “translates” a meta capability into the list of required primitives.</p>
+  <p><b>Primitive</b> capabilities are granted to a role directly: <code>edit_posts</code>, <code>edit_others_posts</code>, <code>edit_published_posts</code>. <b>Meta</b> capabilities ask about a specific object: <code>edit_post</code> (singular!) — “may I edit article 123 in particular?”. The answer depends on whose article it is and on its status. The WordPress function <code>map_meta_cap()</code> “translates” a meta capability into the list of required primitives.</p>
 
   <div class="table-wrap"><div class="cap">Table 9.2. How the <code>edit_post</code> meta capability is “translated”</div>
   <table><thead><tr><th>Situation</th><th>Required primitive capability(ies)</th></tr></thead><tbody>
-    <tr><td>Your own draft</td><td><code>edit_posts</code></td></tr>
-    <tr><td>Your own article, already published</td><td><code>edit_posts</code> + <code>edit_published_posts</code></td></tr>
-    <tr><td>Another author’s draft</td><td><code>edit_posts</code> + <code>edit_others_posts</code></td></tr>
-    <tr><td>Another author’s published article</td><td><code>edit_posts</code> + <code>edit_others_posts</code> + <code>edit_published_posts</code></td></tr>
-    <tr><td>Another author’s private article</td><td>the above + <code>edit_private_posts</code></td></tr>
+    <tr><td>Own draft</td><td><code>edit_posts</code></td></tr>
+    <tr><td>Own article, already published</td><td><code>edit_posts</code> + <code>edit_published_posts</code></td></tr>
+    <tr><td>Another author's draft</td><td><code>edit_posts</code> + <code>edit_others_posts</code></td></tr>
+    <tr><td>Another author's published article</td><td><code>edit_posts</code> + <code>edit_others_posts</code> + <code>edit_published_posts</code></td></tr>
+    <tr><td>Another author's private article</td><td>the above + <code>edit_private_posts</code></td></tr>
   </tbody></table></div>
 
   <h3>Lab: how does current_user_can() “think”?</h3>
-  <p>Choose a user, an action and an article. The widget shows the logic inside the WordPress core step by step: meta capability → primitives → looking up each one in the role → the final answer.</p>
+  <p>Select a user, an action and an article. The widget shows the logic in the WordPress core step by step: meta capability → primitives → looking for each in the role → the final answer.</p>
 
   <div class="card" id="m09-meta">
     <style>
@@ -882,8 +882,8 @@ code{color:var(--accent)}
     <h4 style="margin-top:0">:ik-kalit: map_meta_cap() visualizer</h4>
     <div class="m09m-g">
       <div><label>Current user</label><select class="m09m-u"><option value="contributor">Bekzod — Contributor</option><option value="author" selected>Dilnoza — Author</option><option value="editor">Malika — Editor</option><option value="subscriber">Javohir — Subscriber</option></select></div>
-      <div><label>Action (meta capability)</label><select class="m09m-a"><option value="edit_post">edit_post — edit</option><option value="delete_post">delete_post — delete</option><option value="publish_post">publish_post — publish</option></select></div>
-      <div><label>Article</label><select class="m09m-p"><option value="own-draft">Their own draft</option><option value="own-pub">Their own published article</option><option value="oth-draft">Someone else’s draft</option><option value="oth-pub" selected>Someone else’s published article</option></select></div>
+      <div><label>Action (meta capability)</label><select class="m09m-a"><option value="edit_post">edit_post — editing</option><option value="delete_post">delete_post — deleting</option><option value="publish_post">publish_post — publishing</option></select></div>
+      <div><label>Article</label><select class="m09m-p"><option value="own-draft">Own draft</option><option value="own-pub">Own published article</option><option value="oth-draft">Someone else's draft</option><option value="oth-pub" selected>Someone else's published article</option></select></div>
     </div>
     <div class="m09m-steps"></div>
     <div class="m09m-res"></div>
@@ -916,14 +916,14 @@ code{color:var(--accent)}
   </script>
 
   <h3>Managing capabilities with code</h3>
-  <p>The admin panel has no button for changing the standard roles — for this you use <b>code</b> (a plugin or the theme’s <code>functions.php</code> file) or a special plugin (<b>Members</b>, <b>User Role Editor</b>). The main functions:</p>
+  <p>There is no button in the admin panel for changing the default roles — this is done with <b>code</b> (a plugin or the theme's <code>functions.php</code> file) or a special plugin (<b>Members</b>, <b>User Role Editor</b>). The main functions:</p>
   <div class="table-wrap"><div class="cap">Table 9.3. The roles and capabilities API</div>
   <table><thead><tr><th>Function</th><th>Duties</th></tr></thead><tbody>
-    <tr><td><code>add_role( $slug, $nom, $caps )</code></td><td>Creates a new role (writes to the database)</td></tr>
-    <tr><td><code>remove_role( $slug )</code></td><td>Deletes a role</td></tr>
+    <tr><td><code>add_role( $slug, $nom, $caps )</code></td><td>Creates a new role (writes it to the database)</td></tr>
+    <tr><td><code>remove_role( $slug )</code></td><td>Removes a role</td></tr>
     <tr><td><code>get_role( $slug )</code></td><td>Returns the role object (<code>WP_Role</code>)</td></tr>
-    <tr><td><code>$role-&gt;add_cap( $cap )</code> / <code>remove_cap()</code></td><td>Adds / removes a capability for a role</td></tr>
-    <tr><td><code>$user-&gt;add_role()</code>, <code>set_role()</code>, <code>add_cap()</code></td><td>Changes the role or capability of a specific user</td></tr>
+    <tr><td><code>$role-&gt;add_cap( $cap )</code> / <code>remove_cap()</code></td><td>Adds / removes a capability of a role</td></tr>
+    <tr><td><code>$user-&gt;add_role()</code>, <code>set_role()</code>, <code>add_cap()</code></td><td>Changes a specific user's role or capability</td></tr>
     <tr><td><code>current_user_can( $cap, ...$args )</code></td><td>Checks the current user</td></tr>
     <tr><td><code>user_can( $user, $cap )</code></td><td>Checks any user</td></tr>
   </tbody></table></div>
@@ -956,13 +956,13 @@ code{color:var(--accent)}
     <span class="tc">// tahrirlash tugmasini ko‘rsatish</span>
 }</pre>
 
-  <div class="callout warn"><span class="ct">Attention</span><p>The result of <code>add_role()</code> and <code>add_cap()</code> is <b>written to the database</b> and stays even if the plugin is deleted. Calling them on every page load (on the <code>init</code> hook) means extra writes and confusion. The right place is <code>register_activation_hook</code>; for cleanup — <code>register_deactivation_hook</code> or <code>uninstall.php</code>.</p></div>
-  <div class="callout tip"><span class="ct">Tip</span><p>Checking a role name, as in <code>if ( current_user_can( 'editor' ) )</code>, is a bad habit: the WordPress documentation does not recommend it and the result is unreliable. Always check the <b>capability</b>: <code>current_user_can( 'edit_others_posts' )</code>.</p></div>
+  <div class="callout warn"><span class="ct">Attention</span><p>The result of <code>add_role()</code> and <code>add_cap()</code> is <b>written to the database</b> and remains even if the plugin is deactivated. Calling them on every page load (on the <code>init</code> hook) causes unnecessary writes and confusion. The right place is <code>register_activation_hook</code>; for cleanup, <code>register_deactivation_hook</code> or <code>uninstall.php</code>.</p></div>
+  <div class="callout tip"><span class="ct">Tip</span><p>Checking a role name, as in <code>if ( current_user_can( 'editor' ) )</code>, is a bad habit: the WordPress documentation advises against it and the result is unreliable. Always check a <b>capability</b>: <code>current_user_can( 'edit_others_posts' )</code>.</p></div>
 
   <h3>Where are roles in the database?</h3>
-  <p>Roles and their capabilities are stored as a PHP-serialized array in the <code>wp_user_roles</code> record of the <code>wp_options</code> table. Each user’s role sits in the <code>wp_usermeta</code> table in the row with <code>meta_key = 'wp_capabilities'</code> (<code>wp_</code> is the table prefix, which depends on <code>$table_prefix</code> in <code>wp-config.php</code>). For example, for an editor: <code>a:1:{s:6:"editor";b:1;}</code> — “an array with 1 element: the 6-character string editor → true”.</p>
+  <p>Roles and their capabilities are stored in the <code>wp_user_roles</code> entry of the <code>wp_options</code> table as a PHP-serialized array. Each user's role sits in the <code>wp_usermeta</code> table in the row <code>meta_key = 'wp_capabilities'</code> (<code>wp_</code> is the table prefix, which depends on <code>$table_prefix</code> in <code>wp-config.php</code>). For example, for an editor: <code>a:1:{s:6:"editor";b:1;}</code> — “an array with 1 element: the 6-character string editor → true”.</p>
 
-  <div class="w-sql" data-title="Find the portal’s editors" data-desc="Join the wp_users and wp_usermeta tables and list the login and email of the users whose role is editor, in alphabetical order by login.">
+  <div class="w-sql" data-title="Find the portal's editors" data-desc="Join the wp_users and wp_usermeta tables and output the username and email of users whose role is editor, in alphabetical order by username.">
   <script type="text/plain" class="baza">
 CREATE TABLE wp_users (ID INTEGER PRIMARY KEY, user_login TEXT, user_email TEXT, display_name TEXT, user_registered TEXT);
 CREATE TABLE wp_usermeta (umeta_id INTEGER PRIMARY KEY, user_id INTEGER, meta_key TEXT, meta_value TEXT);
@@ -999,11 +999,11 @@ WHERE m.meta_key = 'wp_capabilities'
 ORDER BY u.user_login;
   </script></div>
 
-  <div class="callout note"><span class="ct">Note</span><p>This SQL is only for <b>understanding</b>. On a real site, do not change roles in the database by hand: if the length in the serialized string (<code>s:6</code>) is wrong, WordPress cannot read the record. In PHP you use <code>get_users( [ 'role' =&gt; 'editor' ] )</code> instead.</p></div>
+  <div class="callout note"><span class="ct">Note</span><p>This SQL is for <b>understanding</b> only. On a real site, do not change roles by hand in the database: if the length in the serialized string (<code>s:6</code>) is wrong, WordPress cannot read the entry. In PHP use <code>get_users( [ 'role' =&gt; 'editor' ] )</code> instead.</p></div>
 
-  <h3>Modeling the logic in Python</h3>
-  <p>WordPress is written in PHP, but the role logic is simple: a dictionary (role → set of capabilities) and a check. Let us write it in Python.</p>
-  <div class="w-py" id="py-1" data-title="Mini current_user_can()" data-stdin="author\npublish_posts" data-desc="The role is entered on the first line and the capability on the second. If the role has that capability, print “ruxsat”; if not, print “rad”. If an unknown role is entered, print “rol topilmadi”.">
+  <h3>Let's model the logic in Python</h3>
+  <p>WordPress is written in PHP, but the logic of roles is simple: a dictionary (role → set of capabilities) and a check. Let's write it in Python.</p>
+  <div class="w-py" id="py-1" data-title="Mini current_user_can()" data-stdin="author\npublish_posts" data-desc="The first line is a role and the second a capability. If the role has that capability, print «ruxsat», otherwise «rad». If an unknown role is entered, print «rol topilmadi».">
   <script type="text/plain" class="kod">
 ROLLAR = {
     "subscriber":  {"read"},
@@ -1044,21 +1044,21 @@ else:
   </script></div>
 </section>
 
-<section class="sec" data-toc="The IAM concept" data-sub="Topic 9.3">
-  <h2>The IAM concept</h2>
-  <p class="lead-p">When you sign in to my.gov.uz, the Tax Office portal or the university’s HEMIS system, the system first determines <b>who</b> you are, then <b>verifies</b> it, then decides <b>what you are allowed to do</b>, and <b>records what you did</b>. The common name for these four stages is IAM.</p>
+<section class="sec" data-toc="The concept of IAM" data-sub="Topic 9.3">
+  <h2>The concept of IAM</h2>
+  <p class="lead-p">When you log in to my.gov.uz, the tax office cabinet or the university's HEMIS system, the system first determines <b>who</b> you are, then <b>verifies it</b>, then decides <b>what you are allowed to do</b>, and <b>records what you did</b>. These four stages are together called IAM.</p>
 
-  <div class="callout def"><span class="ct">Definition</span><p><strong>IAM (Identity and Access Management)</strong> is the set of policies, processes and technologies for creating, verifying, granting access rights to, changing, revoking and monitoring the actions of digital identities (accounts) in an organization.</p></div>
+  <div class="callout def"><span class="ct">Definition</span><p><strong>IAM (Identity and Access Management)</strong> is the set of policies, processes and technologies for creating and verifying digital identities (accounts) in an organization, granting, changing and revoking their access rights, and monitoring their actions.</p></div>
 
   <div class="grid c2">
-    <div class="feature"><div class="ic">1</div><h4>Identification</h4><p>“I am Malika.” Introducing yourself with a login, email, phone number or ID card.</p></div>
-    <div class="feature"><div class="ic">2</div><h4>Authentication</h4><p>“Prove it!” A password, an SMS/app code (2FA), a key (passkey), an EDS (electronic digital signature).</p></div>
+    <div class="feature"><div class="ic">1</div><h4>Identification</h4><p>“I am Malika.” Introducing yourself with a username, email, phone number or ID card.</p></div>
+    <div class="feature"><div class="ic">2</div><h4>Authentication</h4><p>“Prove it!” A password, an SMS/app code (2FA), a passkey, an e-signature (ERI, electronic digital signature).</p></div>
     <div class="feature"><div class="ic">3</div><h4>Authorization</h4><p>“What are you allowed to do?” Roles and capabilities: <code>current_user_can()</code>.</p></div>
-    <div class="feature"><div class="ic">4</div><h4>Audit (accounting)</h4><p>“Who did what, and when?” A log: sign-ins, deleted articles, role changes.</p></div>
+    <div class="feature"><div class="ic">4</div><h4>Audit (accounting)</h4><p>“Who did what, and when?” A log: logins, deleted articles, role changes.</p></div>
   </div>
 
-  <h3>Simulator: how does a sign-in request pass through the IAM stages?</h3>
-  <p>Change the parameters and press “Sign in”. Each stage turns green (passed) or red (stopped), and the audit log is written below — just like the “Activity Log” kept by security plugins.</p>
+  <h3>Simulator: how does a login request pass through the IAM stages?</h3>
+  <p>Change the parameters and press the “Log in” button. Each stage turns green (passed) or red (stopped), and an audit log is written below — just like the “Activity Log” kept by security plugins.</p>
 
   <div class="card" id="m09-iam">
     <style>
@@ -1075,18 +1075,18 @@ else:
     </style>
     <h4 style="margin-top:0">:ik-qalqon: The IAM pipeline</h4>
     <div class="m09i-f">
-      <div><label>Login</label><select class="m09i-l"><option value="malika">malika (exists)</option><option value="admin">admin (does not exist)</option></select></div>
+      <div><label>Username</label><select class="m09i-l"><option value="malika">malika (exists)</option><option value="admin">admin (does not exist)</option></select></div>
       <div><label>Password</label><select class="m09i-pw"><option value="1">correct</option><option value="0">incorrect</option></select></div>
-      <div><label>2FA code (from the app)</label><select class="m09i-2"><option value="1">correct, within 30 s</option><option value="0">expired code</option><option value="x">2FA is turned off</option></select></div>
-      <div><label>Requested action</label><select class="m09i-a"><option value="edit_others_posts">edit someone else’s article</option><option value="install_plugins">install a plugin</option><option value="moderate_comments">approve a comment</option></select></div>
+      <div><label>2FA code (from the app)</label><select class="m09i-2"><option value="1">correct, within 30 s</option><option value="0">expired code</option><option value="x">2FA disabled</option></select></div>
+      <div><label>Requested action</label><select class="m09i-a"><option value="edit_others_posts">edit someone else's article</option><option value="install_plugins">install a plugin</option><option value="moderate_comments">approve a comment</option></select></div>
     </div>
     <div class="m09i-p">
-      <div class="m09i-st" data-k="0"><b>1. Identification</b>is there such a login?</div>
+      <div class="m09i-st" data-k="0"><b>1. Identification</b>does the username exist?</div>
       <div class="m09i-st" data-k="1"><b>2. Authentication</b>password + 2FA</div>
-      <div class="m09i-st" data-k="2"><b>3. Authorization</b>is there the capability?</div>
+      <div class="m09i-st" data-k="2"><b>3. Authorization</b>is there a capability?</div>
       <div class="m09i-st" data-k="3"><b>4. Audit</b>write to the log</div>
     </div>
-    <div class="row"><button type="button" class="btn sm primary m09i-go">Sign in and perform the action</button> <span class="m09i-msg" style="font-weight:600"></span></div>
+    <div class="row"><button type="button" class="btn sm primary m09i-go">Log in and perform the action</button> <span class="m09i-msg" style="font-weight:600"></span></div>
     <div class="m09i-log" style="margin-top:8px">audit.log is empty</div>
   </div>
   <script>
@@ -1118,28 +1118,28 @@ else:
   })();
   </script>
 
-  <h3>The core principles of IAM</h3>
+  <h3>The main principles of IAM</h3>
   <div class="table-wrap"><div class="cap">Table 9.4. IAM principles and how they appear in a CMS</div>
-  <table><thead><tr><th>Principle</th><th>Meaning</th><th>In WordPress</th></tr></thead><tbody>
-    <tr><td>Least privilege</td><td>Only the rights the work requires</td><td>A journalist — Author, an intern — Contributor, a minimal number of administrators</td></tr>
-    <tr><td>Separation of duties</td><td>One person does not complete the whole process alone</td><td>A contributor writes → an editor reviews and publishes</td></tr>
-    <tr><td>Account life cycle (joiner – mover – leaver)</td><td>Joined → changed position → left</td><td>Granting a new role, changing the role; deleting or blocking the account of an employee who left, transferring their content to another author</td></tr>
+  <table><thead><tr><th>Principle</th><th>Contents</th><th>In WordPress</th></tr></thead><tbody>
+    <tr><td>Least privilege</td><td>Only the rights needed for the job</td><td>Journalist — Author, intern — Contributor, as few administrators as possible</td></tr>
+    <tr><td>Separation of duties</td><td>No one person completes the whole process alone</td><td>The contributor writes → the editor checks and publishes</td></tr>
+    <tr><td>Account life cycle (joiner – mover – leaver)</td><td>Joined → changed position → left</td><td>Assigning a new role, replacing a role; deleting or blocking the account of a departed employee and reassigning their content to another author</td></tr>
     <tr><td>Strong authentication</td><td>Password + a second factor</td><td>2FA plugins (Wordfence Login Security, WP 2FA, Two Factor)</td></tr>
     <tr><td>Audit</td><td>Every important action is recorded</td><td>Activity log plugins (for example, WP Activity Log, Simple History)</td></tr>
-    <tr><td>Centralized identity (SSO)</td><td>One account — many systems</td><td>Sign-in plugins using OAuth 2.0 / OpenID Connect / SAML with Google Workspace and Microsoft Entra ID</td></tr>
+    <tr><td>Centralized identity (SSO)</td><td>One account — many systems</td><td>Plugins for logging in via Google Workspace or Microsoft Entra ID using OAuth 2.0 / OpenID Connect / SAML</td></tr>
   </tbody></table></div>
 
   <h3>Access control models: ACL, RBAC, ABAC</h3>
   <div class="grid c3">
-    <div class="card"><h4 style="margin-top:0">ACL</h4><p style="margin:0">Access Control List — a list of “who may do what” on each <b>object</b>. File system permissions work this way. Hard to manage with many objects.</p></div>
-    <div class="card"><h4 style="margin-top:0">RBAC</h4><p style="margin:0">Rights are given to <b>roles</b>, and people are assigned to a role. WordPress and Drupal use this model. One “Author” role is enough for 100 journalists.</p></div>
-    <div class="card"><h4 style="margin-top:0">ABAC</h4><p style="margin:0">Attribute-Based — the decision depends on <b>attributes</b>: department, time, device, location. For example, “the Sport section editor edits only the sport rubric”. In WordPress it is built with plugins or the <code>map_meta_cap</code> filter.</p></div>
+    <div class="card"><h4 style="margin-top:0">ACL</h4><p style="margin:0">Access Control List — each <b>object</b> has a list of “who may do what”. File system permissions work this way. Hard to manage with many objects.</p></div>
+    <div class="card"><h4 style="margin-top:0">RBAC</h4><p style="margin:0">Rights are granted to <b>roles</b>, and people are assigned to roles. WordPress and Drupal use this model. A single “Author” role is enough for 100 journalists.</p></div>
+    <div class="card"><h4 style="margin-top:0">ABAC</h4><p style="margin:0">Attribute-Based — the decision depends on <b>attributes</b>: department, time, device, location. For example, “the sports section editor edits only the sports category”. In WordPress it is built with plugins or the <code>map_meta_cap</code> filter.</p></div>
   </div>
 
   <h3>IAM in cloud and government services</h3>
-  <p>Large organizations store users not separately inside every site but in a <b>centralized</b> system. Cloud platforms have their own IAM services: <b>AWS IAM</b> (users, groups, roles, JSON policies), <b>Microsoft Entra ID</b> (formerly Azure Active Directory), <b>Google Cloud IAM</b>. In Uzbekistan, the <b>OneID</b> identification system is used for single sign-in to government services — this is a real-life example of SSO: with one login you enter several government portals.</p>
+  <p>Large organizations keep users not separately inside each site but in a <b>centralized</b> system. Cloud platforms have their own IAM services: <b>AWS IAM</b> (users, groups, roles, JSON policies), <b>Microsoft Entra ID</b> (formerly Azure Active Directory), <b>Google Cloud IAM</b>. In Uzbekistan, the <b>OneID</b> identification system is used for single sign-on to government services — a real-life example of SSO: with one login you enter several government portals.</p>
   <div class="hayot">
-    <div><span class="e">:ik-bino:</span><b>University site</b>The head of a department is the editor of their department’s pages, a teacher is an author, a student is a subscriber.</div>
+    <div><span class="e">:ik-bino:</span><b>University website</b>The head of department is the editor of their department's pages, a lecturer is an author, a student is a subscriber.</div>
     <div><span class="e">:ik-savat:</span><b>Online store</b>The WooCommerce “Shop manager” role: manages orders and products but does not touch plugins.</div>
     <div><span class="e">:ik-globus:</span><b>OneID / SSO</b>Many services with one account: fewer passwords, and the access of a departed employee is revoked everywhere in one place.</div>
   </div>
@@ -1149,13 +1149,13 @@ else:
   <table><thead><tr><th></th><th>WordPress</th><th>Joomla</th><th>Drupal</th></tr></thead><tbody>
     <tr><td>Main unit</td><td>Rol (role)</td><td>User Group + Access Level</td><td>Rol (role)</td></tr>
     <tr><td>Default set</td><td>Administrator, Editor, Author, Contributor, Subscriber</td><td>Public, Guest, Registered, Author, Editor, Publisher, Manager, Administrator, Super Users</td><td>Anonymous user, Authenticated user, Administrator (+ Content editor in the standard profile)</td></tr>
-    <tr><td>Unit of rights</td><td>Capability: <code>publish_posts</code></td><td>Action: <code>core.create</code>, <code>core.edit</code>, <code>core.edit.own</code>, <code>core.edit.state</code>, <code>core.delete</code></td><td>Permission: “Create Article content”, “Administer content”</td></tr>
-    <tr><td>Inheritance</td><td>No (each role is an independent set)</td><td>Yes: a tree of groups, values Inherited / Allowed / Denied; <b>Denied</b> wins</td><td>No; a user can have several roles, and permissions are added together</td></tr>
+    <tr><td>Unit of permission</td><td>Capability: <code>publish_posts</code></td><td>Action: <code>core.create</code>, <code>core.edit</code>, <code>core.edit.own</code>, <code>core.edit.state</code>, <code>core.delete</code></td><td>Permission: “Create Article content”, “Administer content”</td></tr>
+    <tr><td>Inheritance</td><td>None (each role is an independent set)</td><td>Yes: a tree of groups, values Inherited / Allowed / Denied; <b>Denied</b> takes precedence</td><td>None; a user may have several roles, and permissions are added together</td></tr>
     <tr><td>Who sees the content</td><td>Status: public / private / password-protected</td><td>Viewing Access Level: Public, Registered, Special…</td><td>Node access, the “View published content” permission, modules</td></tr>
   </tbody></table></div>
-  <div class="callout info"><span class="ct">Summary</span><p>Joomla’s ACL system is the most fine-grained (permissions at the level of every article and category), but harder to learn. WordPress is the simplest, extended through plugins and code. Drupal is a table of roles and hundreds of permissions; it is valued on large corporate and government sites.</p></div>
+  <div class="callout info"><span class="ct">Summary</span><p>Joomla's ACL system is the most fine-grained (permissions at the level of each article and category) but harder to learn. WordPress is the simplest, extended through plugins and code. Drupal is a table of roles and hundreds of permissions; it is valued on large corporate and government sites.</p></div>
 
-  <div class="w-order" data-title="An employee leaves: the right order" data-desc="The journalist Dilnoza has left the editorial office. Put the steps in the right order from the IAM point of view."><script type="application/json">
+  <div class="w-order" data-title="An employee has left: the right procedure" data-desc="The journalist Dilnoza has left the editorial office. Put the steps in the right order from the IAM point of view."><script type="application/json">
   ["Plan the account as soon as the HR notice about the departure date arrives","End active sessions and change the password (or block the account)","Transfer their articles to another author (for example, “Editorial office”)","Delete the account or lower it to the lowest role","Record the actions taken in the audit log and review them"]
   </script></div>
 </section>
@@ -1163,24 +1163,24 @@ else:
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
-    <tr><td>Giving everyone Administrator “for convenience”</td><td>Accidental breakage, and if one password is stolen — the whole site is taken over</td><td>Least privilege: 1–2 administrators, the rest in roles that match their duties</td></tr>
-    <tr><td>The login name <code>admin</code></td><td>Brute-force attackers try this name first</td><td>An unguessable login, with a different display name</td></tr>
-    <tr><td>“New User Default Role” = Author or Administrator</td><td>A stranger registers and posts content or takes over the site</td><td>Subscriber; if open registration is not needed — turn it off</td></tr>
-    <tr><td>Calling <code>add_role()</code> on the <code>init</code> hook</td><td>Writing to the database on every page load, old capabilities not being updated</td><td>Once, inside <code>register_activation_hook</code></td></tr>
-    <tr><td><code>current_user_can('editor')</code> — checking a role name</td><td>Unreliable with custom roles and in future versions</td><td>Checking the capability: <code>current_user_can('edit_others_posts')</code></td></tr>
-    <tr><td>Forgetting the account of an employee who left</td><td>An “orphan” account — an open door for attacks</td><td>The leaver process: block, transfer content, delete</td></tr>
-    <tr><td>Giving a Contributor Author so they can upload images</td><td>They can now publish without the editor’s review</td><td>Add only <code>upload_files</code> to the Contributor role (with code or a plugin)</td></tr>
+    <tr><td>Giving everyone Administrator “for convenience”</td><td>Accidental damage, and if one password is stolen the whole site is taken over</td><td>Least privilege: 1–2 administrators, everyone else in a role that fits their duties</td></tr>
+    <tr><td>The username <code>admin</code></td><td>Brute force attackers try this name first</td><td>A username that cannot be guessed, with a different display name</td></tr>
+    <tr><td>“New User Default Role” = Author or Administrator</td><td>A stranger registers and posts content or takes over the site</td><td>Subscriber; if open registration is not needed, turn it off</td></tr>
+    <tr><td>Calling <code>add_role()</code> on the <code>init</code> hook</td><td>Writes to the database on every page load, and old capabilities may remain un-updated</td><td>Once, inside <code>register_activation_hook</code></td></tr>
+    <tr><td><code>current_user_can('editor')</code> — checking the role name</td><td>Unreliable with custom roles and in future versions</td><td>Check the capability: <code>current_user_can('edit_others_posts')</code></td></tr>
+    <tr><td>Forgetting the account of a departed employee</td><td>An “orphan” account is an open door for attacks</td><td>The leaver process: block, reassign the content, delete</td></tr>
+    <tr><td>Giving a contributor the Author role so they can upload images</td><td>Now they can publish without an editor's review</td><td>Add only <code>upload_files</code> to the Contributor role (with code or a plugin)</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="minut"><h4>// REMEMBER IN 1 MINUTE</h4><ol>
-    <li>5 standard roles: Administrator › Editor › Author › Contributor › Subscriber (+ Super Admin in Multisite).</li>
+    <li>5 default roles: Administrator › Editor › Author › Contributor › Subscriber (+ Super Admin in Multisite).</li>
     <li>A role is a set of capabilities; WordPress checks the <b>capability</b>: <code>current_user_can()</code>.</li>
     <li>Meta capability (<code>edit_post</code>) → <code>map_meta_cap()</code> → primitives (<code>edit_others_posts</code>…).</li>
-    <li>Roles — <code>wp_options.wp_user_roles</code>; a user’s role — <code>wp_usermeta.wp_capabilities</code>.</li>
-    <li>IAM = identification + authentication + authorization + audit; the principle — least privilege.</li>
+    <li>Roles are in <code>wp_options.wp_user_roles</code>; a user's role is in <code>wp_usermeta.wp_capabilities</code>.</li>
+    <li>IAM = identification + authentication + authorization + audit; the principle is least privilege.</li>
   </ol></div>
   <div class="hayot">
     <div><span class="e">:ik-telefon:</span><b>Telegram channel</b>The owner is the administrator, admins are editors, an admin who “only writes posts” is an author, and subscribers are subscribers.</div>
@@ -1215,27 +1215,27 @@ else:
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>List the standard WordPress roles and name the main task of each.</summary><p>Administrator — manages the whole site; Editor — manages all articles, pages, comments and categories; Author — writes, uploads images for and publishes their own articles; Contributor — writes articles but cannot publish; Subscriber — reads and edits their profile. In Multisite there is also the Super Admin.</p></details>
-    <details class="qa"><summary>What is the difference between a role and a capability?</summary><p>A capability is one specific permission (for example, <code>publish_posts</code>). A role is a name given to a set of capabilities. Code checks the capability, while the role is for grouping them.</p></details>
-    <details class="qa"><summary>What is a meta capability? Give an example.</summary><p>A capability tied to a specific object, for example <code>edit_post</code>, <code>delete_post</code>, <code>edit_user</code>. <code>map_meta_cap()</code> converts it into primitive capabilities depending on the object’s owner and status.</p></details>
-    <details class="qa"><summary>How is a new role created and why should it be done in the activation hook?</summary><p>With <code>add_role( 'slug', 'Nomi', [ 'cap' =&gt; true ] )</code>. Roles are written to the database (wp_options), so doing it once — when the plugin is activated — is enough.</p></details>
-    <details class="qa"><summary>Explain the principle of least privilege with a news portal example.</summary><p>An intern — Contributor, a journalist — Author, a section head — Editor, the technical lead — Administrator. Nobody has a right their work does not need, and the number of administrators is minimal.</p></details>
-    <details class="qa"><summary>What is the difference between identification, authentication and authorization?</summary><p>Identification — stating who you are (login); authentication — proving it (password, 2FA); authorization — determining what you are allowed to do (roles, capabilities).</p></details>
-    <details class="qa"><summary>Compare the RBAC, ACL and ABAC models.</summary><p>ACL — a list of permissions on every object; RBAC — rights go to the role, people go to the role; ABAC — the decision is made based on attributes (department, time, device).</p></details>
-    <details class="qa"><summary>What is the main difference between Joomla ACL and WordPress?</summary><p>Joomla has a tree of groups and inheritance, and permissions are given at the level of every component, category and article with Inherited / Allowed / Denied values; Denied wins. There are separate Access Levels for viewing.</p></details>
-    <details class="qa"><summary>How should the account of an employee who left be handled correctly?</summary><p>End the sessions and block access, transfer their content to another user (WordPress asks about this when deleting), then delete the account or lower it to the lowest role, and record the actions in the audit log.</p></details>
-    <details class="qa"><summary>What is SSO and how can OneID serve as an example?</summary><p>Single Sign-On — entering many systems with one account. With OneID, a citizen enters various government service portals with one login.</p></details>
+    <details class="qa"><summary>List WordPress's default roles and state the main task of each.</summary><p>Administrator — full control of the site; Editor — manages all posts, pages, comments and categories; Author — writes own articles, uploads images and publishes; Contributor — writes articles but cannot publish; Subscriber — reads and edits own profile. Multisite also has Super Admin.</p></details>
+    <details class="qa"><summary>What is the difference between a role and a capability?</summary><p>A capability is one specific permission (for example, <code>publish_posts</code>). A role is the name given to a set of capabilities. Code checks the capability, while a role serves to group them.</p></details>
+    <details class="qa"><summary>What is a meta capability? Give an example.</summary><p>A capability tied to a specific object, for example <code>edit_post</code>, <code>delete_post</code>, <code>edit_user</code>. <code>map_meta_cap()</code> turns it into primitive capabilities according to the object's owner and status.</p></details>
+    <details class="qa"><summary>How is a new role created, and why should this be done in the activation hook?</summary><p>With <code>add_role( 'slug', 'Nomi', [ 'cap' =&gt; true ] )</code>. Roles are written to the database (wp_options), so doing it once — when the plugin is activated — is enough.</p></details>
+    <details class="qa"><summary>Explain the principle of least privilege using a news portal as an example.</summary><p>Intern — Contributor, journalist — Author, section head — Editor, technical lead — Administrator. No one has a right their work does not require, and there are as few administrators as possible.</p></details>
+    <details class="qa"><summary>What is the difference between identification, authentication and authorization?</summary><p>Identification — saying who you are (username); authentication — proving it (password, 2FA); authorization — determining what is allowed (roles, capabilities).</p></details>
+    <details class="qa"><summary>Compare the RBAC, ACL and ABAC models.</summary><p>ACL — a list of permissions on each object; RBAC — rights go to roles, people to roles; ABAC — the decision is made by attributes (department, time, device).</p></details>
+    <details class="qa"><summary>What is the main difference between Joomla ACL and WordPress?</summary><p>Joomla has a tree of groups and inheritance; permissions are set at the level of each component, category and article with the values Inherited / Allowed / Denied; Denied takes precedence. There are separate Access Levels for viewing.</p></details>
+    <details class="qa"><summary>How should the account of an employee who has left be properly closed?</summary><p>End their sessions and block access, reassign their content to another user (WordPress asks about this on deletion), then delete the account or demote it to the lowest role, and record the actions in the audit log.</p></details>
+    <details class="qa"><summary>What is SSO and how can OneID serve as an example?</summary><p>Single Sign-On — logging in to many systems with one account. Through OneID a citizen enters various government service portals with a single login.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>The independent study topic in the course syllabus: <b>“Studying the system for managing user roles and permissions”</b> (6 hours).</p>
+  <p>Independent work topic in the course syllabus: <b>“Studying a system for managing user roles and permissions”</b> (6 hours).</p>
   <ol class="num-list">
-    <li>For the organization in your variant, build a <b>roles matrix</b>: employees in the rows (at least 6 positions), actions in the columns (at least 10), and in the cells the required capability and the chosen role.</li>
-    <li>Design at least one <b>custom role</b>: its name (slug), the list of capabilities and why exactly these capabilities are needed (based on least privilege).</li>
-    <li>On a local WordPress (LocalWP or XAMPP), create these roles and add one test user to each; take a screenshot of each one’s admin menu.</li>
-    <li>Briefly describe the equivalent setting in Joomla or Drupal (1 page).</li>
+    <li>Draw up a <b>role matrix</b> for the organization in your variant: employees in the rows (at least 6 positions), actions in the columns (at least 10), and the required capability and chosen role in the cells.</li>
+    <li>Design at least one <b>custom role</b>: its name (slug), list of capabilities and why exactly these capabilities are needed (based on least privilege).</li>
+    <li>Create these roles in local WordPress (LocalWP or XAMPP) and add one test user to each; take a screenshot of the admin menu of each.</li>
+    <li>Briefly describe the equivalent setup in Joomla or Drupal (1 page).</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
   ["A regional news portal: editor-in-chief, section editors (sport, economy), journalists, interns, a photo correspondent, an SEO specialist.",
@@ -1253,10 +1253,10 @@ else:
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>The roles matrix is complete and follows the principle of least privilege</td><td>2</td></tr>
+    <tr><td>The role matrix is complete and follows the principle of least privilege</td><td>2</td></tr>
     <tr><td>The custom role is designed correctly (capabilities are justified)</td><td>1</td></tr>
-    <tr><td>The roles are created on the local site and confirmed with screenshots</td><td>1</td></tr>
-    <tr><td>A comparative description with Joomla/Drupal and a conclusion on the IAM principles</td><td>1</td></tr>
+    <tr><td>The roles are created on the local site, confirmed with screenshots</td><td>1</td></tr>
+    <tr><td>A comparison with Joomla/Drupal and conclusions on IAM principles</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
@@ -1265,12 +1265,12 @@ else:
   <div class="takeaways">
     <div><b>5 roles</b>Administrator, Editor, Author, Contributor, Subscriber; Super Admin in Multisite.</div>
     <div><b>The capability is the basic unit</b>Code checks the capability, not the role: current_user_can().</div>
-    <div><b>Meta capabilities</b>edit_post → map_meta_cap() → primitives depending on the owner and status.</div>
-    <div><b>API</b>add_role, remove_role, get_role()-&gt;add_cap / remove_cap — on the activation hook.</div>
-    <div><b>In the database</b>wp_options.wp_user_roles — roles; wp_usermeta.wp_capabilities — the user’s role.</div>
-    <div><b>IAM</b>Identification → authentication → authorization → audit; the account life cycle.</div>
-    <div><b>Principles</b>Least privilege, separation of duties, 2FA, SSO, an audit log.</div>
-    <div><b>Joomla and Drupal</b>Joomla — a tree of groups and the priority of Denied; Drupal — a table of roles and permissions.</div>
+    <div><b>Meta capabilities</b>edit_post → map_meta_cap() → primitives according to owner and status.</div>
+    <div><b>API</b>add_role, remove_role, get_role()-&gt;add_cap / remove_cap — in the activation hook.</div>
+    <div><b>In the database</b>wp_options.wp_user_roles — roles; wp_usermeta.wp_capabilities — a user's role.</div>
+    <div><b>IAM</b>Identification → authentication → authorization → audit; account life cycle.</div>
+    <div><b>Principles</b>Least privilege, separation of duties, 2FA, SSO, audit log.</div>
+    <div><b>Joomla and Drupal</b>Joomla — a tree of groups and the precedence of Denied; Drupal — a table of roles and permissions.</div>
   </div>
 </section>
 <section class="final" id="natija">

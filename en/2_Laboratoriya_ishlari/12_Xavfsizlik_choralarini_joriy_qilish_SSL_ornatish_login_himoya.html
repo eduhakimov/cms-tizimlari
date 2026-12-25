@@ -612,7 +612,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/cms-tizimlari/2_Laboratoriya_ishlari/12_Xavfsizlik_choralarini_joriy_qilish_SSL_ornatish_login_himoya.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/cms-tizimlari/en/2_Laboratoriya_ishlari/12_Xavfsizlik_choralarini_joriy_qilish_SSL_ornatish_login_himoya.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/cms-tizimlari/ru/2_Laboratoriya_ishlari/12_Xavfsizlik_choralarini_joriy_qilish_SSL_ornatish_login_himoya.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/cms-tizimlari/zh/2_Laboratoriya_ishlari/12_Xavfsizlik_choralarini_joriy_qilish_SSL_ornatish_login_himoya.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/cms-tizimlari/2_Laboratoriya_ishlari/12_Xavfsizlik_choralarini_joriy_qilish_SSL_ornatish_login_himoya.html">
 </head>
 <body data-prog="cms">
-<script type="application/json" id="lesson-meta">{"id": "A12", "kind": "laboratoriya", "num": 12, "prog": "cms", "title": "Implementing security measures: installing SSL, login protection, security plugins", "lead": "In the lecture you saw how attacks work. Today you play the defender: you will move the training site «Andijon Yangiliklari» to <b>HTTPS</b>, protect the <b>login page</b> against brute force, enable <b>two-factor authentication</b> for administrators, configure a <b>security plugin</b>, scan the site, and harden <code>wp-config.php</code> and <code>.htaccess</code>. In the browser-based «Security audit» simulator you will check the effect of each measure by simulating attacks.", "duration": "2 academic hours (80 minutes)", "goals": ["You can install an SSL certificate on a local site (LocalWP or XAMPP) and move WordPress to HTTPS", "You can set up a 301 redirect from HTTP to HTTPS and fix mixed content", "You can protect the login page with Limit Login Attempts Reloaded and WP 2FA (or Wordfence Login Security)", "You can install a security plugin (Wordfence or Solid Security) and configure the firewall and scanner", "you can harden a site using wp-config.php and .htaccess", "You can evaluate the result of a security audit and justify it in a report"], "plan": ["Implementing security measures: installing SSL, login protection, security plugins"], "file": "12_Xavfsizlik_choralarini_joriy_qilish_SSL_ornatish_login_himoya.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A12", "kind": "laboratoriya", "num": 12, "prog": "cms", "title": "Implementing security measures: installing SSL, login protection, security plugins", "lead": "In the lecture you saw how attacks work. Today you play the defender: you will move the training site «Andijon Yangiliklari» to <b>HTTPS</b>, protect the <b>login page</b> against brute force, enable <b>two-factor authentication</b> for administrators, configure a <b>security plugin</b>, scan the site, and harden <code>wp-config.php</code> and <code>.htaccess</code>. In the browser-based «Security audit» simulator you will check the effect of each measure by simulating attacks.", "duration": "2 academic hours (80 minutes)", "goals": ["install an SSL certificate on a local site (LocalWP or XAMPP) and switch WordPress to HTTPS", "set up a 301 redirect from HTTP to HTTPS and fix mixed content", "protect the login page with Limit Login Attempts Reloaded and WP 2FA (or Wordfence Login Security)", "install a security plugin (Wordfence or Solid Security) and configure its firewall and scanner", "harden a site using wp-config.php and .htaccess", "evaluate the results of a security audit and justify them in a report"], "plan": ["Implementing security measures: installing SSL, login protection, security plugins"], "file": "12_Xavfsizlik_choralarini_joriy_qilish_SSL_ornatish_login_himoya.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▦</span><span>CMS Systems</span></a>
@@ -639,12 +639,12 @@ code{color:var(--accent)}
     <span class="chip">:ik-kitob: <b>Lab work 12</b></span>
     <span class="chip">⏱ <b>2 academic hours (80 minutes)</b></span>
     <span class="chip">:ik-pazl: <b>Website builder</b> · simulators</span>
-    <span class="chip">⚡ Strengthening the fortress</span>
+    <span class="chip">⚡ Let's fortify the castle</span>
   </div>
   <div class="num">12</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>You can install an SSL certificate on a local site (LocalWP or XAMPP) and move WordPress to HTTPS</li><li>You can set up a 301 redirect from HTTP to HTTPS and fix mixed content</li><li>You can protect the login page with Limit Login Attempts Reloaded and WP 2FA (or Wordfence Login Security)</li><li>You can install a security plugin (Wordfence or Solid Security) and configure the firewall and scanner</li><li>you can harden a site using wp-config.php and .htaccess</li><li>You can evaluate the result of a security audit and justify it in a report</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Implementing security measures: installing SSL, login protection, security plugins</li></ol></div></div><div class="pyto"><p>Two golden rules: 1) <b>take a backup before</b> every big change (or “Clone site” in LocalWP); 2) when configuring a security plugin, <b>don’t lock yourself out</b> — after testing the lockout, add your IP to the allowlist and save the 2FA backup codes.</p></div></section>
-<div class="hook"><b class="q">One lock, but how many doors?</b><p>If you make your front door iron but leave the window open, the thief comes in through the window. A site is the same: you set a strong password, but the plugin is old — the intruder gets in through the plugin; the plugins are new, but the site is on HTTP — the password is intercepted on the café Wi-Fi. Today we close all the “doors and windows” one by one and test each with an attack simulation.</p></div>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>install an SSL certificate on a local site (LocalWP or XAMPP) and switch WordPress to HTTPS</li><li>set up a 301 redirect from HTTP to HTTPS and fix mixed content</li><li>protect the login page with Limit Login Attempts Reloaded and WP 2FA (or Wordfence Login Security)</li><li>install a security plugin (Wordfence or Solid Security) and configure its firewall and scanner</li><li>harden a site using wp-config.php and .htaccess</li><li>evaluate the results of a security audit and justify them in a report</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Implementing security measures: installing SSL, login protection, security plugins</li></ol></div></div><div class="pyto"><p>Two golden rules: 1) take a <b>backup before</b> every major change (or use “Clone site” in LocalWP); 2) when configuring a security plugin, <b>do not lock yourself out</b> — once you have tested blocking, add your IP to the “allow list” and keep your 2FA backup codes.</p></div></section>
+<div class="hook"><b class="q">One lock, but how many doors?</b><p>If you fit an iron door to your house but leave a window open, a thief will come in through the window. A website is the same: you set a strong password, but a plugin is outdated — the attacker gets in through the plugin; the plugins are new, but the site is on HTTP — the password is intercepted on café Wi-Fi. Today we will close all the “doors and windows” one by one and test each with a simulated attack.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
@@ -665,26 +665,26 @@ code{color:var(--accent)}
 <section class="sec" data-toc="Work procedure" data-sub="Lab">
   <h2>About this lab work</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Goal of the lab</h4><p style="margin:0">To build the skill of putting the basic security measures into practice on a WordPress site — SSL/HTTPS, login protection (attempt limiting, 2FA), a security plugin, configuration hardening and a backup — and of checking how effective they are.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Equipment and software</h4><p style="margin:0">A computer; <b>LocalWP</b> (with its SSL “Trust” feature) or <b>XAMPP</b> (+ optionally <b>mkcert</b>); a practice WordPress site; plugins: <b>Limit Login Attempts Reloaded</b>, <b>WP 2FA</b>, <b>Wordfence Security</b> (or Solid Security), <b>Really Simple Security</b>, <b>UpdraftPlus</b>; an Authenticator app on a smartphone (Google or Microsoft); browser DevTools.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Goal of the lab</h4><p style="margin:0">Develop the skill of putting the main security measures into practice on a WordPress site — SSL/HTTPS, login protection (attempt limiting, 2FA), a security plugin, configuration hardening and backups — and checking how effective they are.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Equipment and software</h4><p style="margin:0">A computer; <b>LocalWP</b> (with the SSL “Trust” function) or <b>XAMPP</b> (+ optionally <b>mkcert</b>); a training WordPress site; plugins: <b>Limit Login Attempts Reloaded</b>, <b>WP 2FA</b>, <b>Wordfence Security</b> (or Solid Security), <b>Really Simple Security</b>, <b>UpdraftPlus</b>; an Authenticator app on a smartphone (Google or Microsoft); browser DevTools.</p></div>
   </div>
   <h3>Procedure</h3>
   <ol class="num-list">
-    <li>Take a backup of the site (LocalWP: Clone site or Export; XAMPP: the folder + a phpMyAdmin export).</li>
+    <li>Back up the site (LocalWP: Clone site or Export; XAMPP: the folder + a phpMyAdmin export).</li>
     <li>Sample task 1 — SSL and HTTPS (25 minutes).</li>
     <li>Sample task 2 — login protection and 2FA (20 minutes).</li>
-    <li>Sample task 3 — a security plugin, a scan, wp-config and .htaccess (20 minutes).</li>
-    <li>In the in-browser “Security audit” simulator do tasks 1–7, then tasks 8–12 (web, SQL, Python).</li>
+    <li>Sample task 3 — security plugin, scanner, wp-config and .htaccess (20 minutes).</li>
+    <li>Complete tasks 1–7 in the “Security audit” browser simulator, then tasks 8–12 (web, SQL, Python).</li>
     <li>Boss level — write the “Limit Login” logic.</li>
     <li>Prepare the report and send it to the lesson post on Discord.</li>
   </ol>
   <h3>Report format</h3>
   <ul class="checklist">
     <li data-pts="1">Title: full name, group, lab work title and date</li>
-    <li data-pts="1">HTTPS proof: the lock in the address bar, the certificate information window, the 301 redirect when an HTTP address is entered (DevTools → Network)</li>
-    <li data-pts="1">Login protection: a screenshot of the lockout message and a profile page with 2FA configured (without the QR code — don’t reveal the secret key!)</li>
-    <li data-pts="1">The result of the security plugin’s scan, and the lines added to <code>wp-config.php</code> and <code>.htaccess</code></li>
-    <li data-pts="1">The simulator’s final grade (A) and the “attacks” result; a conclusion about which measure blocked which attack</li>
+    <li data-pts="1">Proof of HTTPS: the padlock in the address bar, the certificate information window, a 301 redirect when an HTTP address is typed (DevTools → Network)</li>
+    <li data-pts="1">Login protection: a screenshot of the lockout message and the profile page with 2FA configured (without the QR code — do not reveal the secret key!)</li>
+    <li data-pts="1">The security plugin's scan results and the lines added to <code>wp-config.php</code> and <code>.htaccess</code></li>
+    <li data-pts="1">The simulator's final grade (A) and the result of the “attacks”; a summary of which measure blocked which attack</li>
   </ul>
 </section>
 
@@ -692,13 +692,13 @@ code{color:var(--accent)}
   <h2>Theory notes</h2>
   <div class="table-wrap"><div class="cap">Table 12.1. Threat → measure → tool</div>
   <table><thead><tr><th>Threat</th><th>Measure</th><th>Tool (today)</th></tr></thead><tbody>
-    <tr><td>Traffic sniffing (open Wi-Fi)</td><td>HTTPS, 301, FORCE_SSL_ADMIN</td><td>LocalWP SSL / mkcert, Really Simple Security</td></tr>
-    <tr><td>Brute force (wp-login.php, xmlrpc.php)</td><td>Limiting attempts, a login that is not <code>admin</code>, a strong password</td><td>Limit Login Attempts Reloaded or Wordfence</td></tr>
+    <tr><td>Eavesdropping on traffic (open Wi-Fi)</td><td>HTTPS, 301, FORCE_SSL_ADMIN</td><td>LocalWP SSL / mkcert, Really Simple Security</td></tr>
+    <tr><td>Brute force (wp-login.php, xmlrpc.php)</td><td>Limiting attempts, a login other than <code>admin</code>, a strong password</td><td>Limit Login Attempts Reloaded or Wordfence</td></tr>
     <tr><td>A stolen password</td><td>2FA</td><td>WP 2FA or Wordfence Login Security</td></tr>
-    <tr><td>A vulnerability in an old plugin</td><td>Updating, removing what you don’t need, a WAF</td><td>The Plugins page, the Wordfence firewall</td></tr>
-    <tr><td>A PHP shell through file upload</td><td>Forbidding PHP execution in uploads</td><td><code>.htaccess</code></td></tr>
-    <tr><td>Planting code through a compromised admin account</td><td>Turning off the file editor</td><td><code>DISALLOW_FILE_EDIT</code></td></tr>
-    <tr><td>Any successful attack</td><td>Fast recovery</td><td>UpdraftPlus — an external (cloud) backup</td></tr>
+    <tr><td>A vulnerability in an outdated plugin</td><td>Updating, removing what is not needed, a WAF</td><td>The Plugins page, the Wordfence firewall</td></tr>
+    <tr><td>A PHP shell via file upload</td><td>Forbidding PHP execution in uploads</td><td><code>.htaccess</code></td></tr>
+    <tr><td>Injecting code through a hacked admin account</td><td>Disabling the file editor</td><td><code>DISALLOW_FILE_EDIT</code></td></tr>
+    <tr><td>Any successful attack</td><td>Fast recovery</td><td>UpdraftPlus — an off-site (cloud) backup</td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
   [{"s":"You can try out HTTPS on a local site (localhost) too.","a":true,"e":"In LocalWP it is one button; in XAMPP — a self-signed certificate or mkcert."},
@@ -710,33 +710,33 @@ code{color:var(--accent)}
 
 <section class="sec" data-toc="Security measures" data-sub="Topic 12.1">
   <h2>Implementing security measures: installing SSL, login protection, security plugins</h2>
-  <p class="lead-p">Do the three sample tasks on your own computer. Each has steps, code and a way to check.</p>
+  <p class="lead-p">Complete the three sample tasks on your own computer. Each gives the steps, the code and how to check.</p>
 
   <h3>Sample task 1. SSL and HTTPS</h3>
   <div class="tabs">
     <div class="tab" data-label="LocalWP">
       <ol class="steps">
-        <li><div class="st-title">Trust the certificate</div><p>In LocalWP select the site → in the <b>Overview</b> section the <b>SSL</b> row → the <b>Trust</b> button. It may ask for the system password — the certificate is added to your computer’s store of trusted certificates.</p></li>
-        <li><div class="st-title">Open with HTTPS</div><p>Open the site address as <code>https://andijon-news.local</code>. If a lock icon appears, the certificate works.</p></li>
-        <li><div class="st-title">WordPress addresses</div><p><b>Settings → General</b>: WordPress Address and Site Address — <code>https://andijon-news.local</code>. After saving, it asks you to log in again — that is normal.</p></li>
+        <li><div class="st-title">Trusting the certificate</div><p>In LocalWP select the site → in the <b>Overview</b> section, the <b>SSL</b> row → the <b>Trust</b> button. The system password may be requested — the certificate is added to your computer's store of trusted certificates.</p></li>
+        <li><div class="st-title">Opening with HTTPS</div><p>Open the site address as <code>https://andijon-news.local</code>. If the padlock appears, the certificate is working.</p></li>
+        <li><div class="st-title">WordPress addresses</div><p><b>Settings → General</b>: WordPress Address and Site Address — <code>https://andijon-news.local</code>. After saving you will be asked to log in again — this is normal.</p></li>
       </ol>
     </div>
     <div class="tab" data-label="XAMPP">
       <ol class="steps">
-        <li><div class="st-title">The SSL module</div><p>In XAMPP’s Apache the SSL module and a self-signed certificate are usually ready (<code>xampp/apache/conf/extra/httpd-ssl.conf</code>). When you open <code>https://localhost/sayt</code>, the browser shows an “untrusted certificate” warning — for practice you can continue.</p></li>
-        <li><div class="st-title">A trusted local certificate (optional)</div><p>Install <b>mkcert</b>, then: <code>mkcert -install</code> and <code>mkcert localhost 127.0.0.1</code>. Point <code>SSLCertificateFile</code> and <code>SSLCertificateKeyFile</code> in <code>httpd-ssl.conf</code> to the resulting <code>.pem</code> files, and restart Apache.</p></li>
+        <li><div class="st-title">SSL module</div><p>In XAMPP's Apache the SSL module and a self-signed certificate are usually ready (<code>xampp/apache/conf/extra/httpd-ssl.conf</code>). If <code>https://localhost/sayt</code> opens, the browser warns of an “untrusted certificate” — for training purposes you may continue.</p></li>
+        <li><div class="st-title">A trusted local certificate (optional)</div><p>Install <b>mkcert</b>, then run <code>mkcert -install</code> and <code>mkcert localhost 127.0.0.1</code>. Point <code>SSLCertificateFile</code> and <code>SSLCertificateKeyFile</code> in <code>httpd-ssl.conf</code> to the resulting <code>.pem</code> files and restart Apache.</p></li>
         <li><div class="st-title">WordPress addresses</div><p>In Settings → General change the addresses to <code>https://localhost/sayt</code>.</p></li>
       </ol>
     </div>
     <div class="tab" data-label="Real hosting">
       <ol class="steps">
-        <li><div class="st-title">The certificate</div><p>cPanel: <b>SSL/TLS Status</b> → <b>Run AutoSSL</b> (or the “Let’s Encrypt” section of the hosting panel). On a VPS: <code>sudo certbot --apache -d andijon-news.uz -d www.andijon-news.uz</code> (for Nginx, <code>--nginx</code>).</p></li>
-        <li><div class="st-title">Automatic renewal</div><p>Certbot installs a timer itself; to check: <code>sudo certbot renew --dry-run</code>.</p></li>
-        <li><div class="st-title">The remaining steps</div><p>The addresses, the 301, mixed content and <code>FORCE_SSL_ADMIN</code> — as below.</p></li>
+        <li><div class="st-title">Certificate</div><p>cPanel: <b>SSL/TLS Status</b> → <b>Run AutoSSL</b> (or the “Let's Encrypt” section of the hosting panel). On a VPS: <code>sudo certbot --apache -d andijon-news.uz -d www.andijon-news.uz</code> (<code>--nginx</code> for Nginx).</p></li>
+        <li><div class="st-title">Automatic renewal</div><p>Certbot sets up a timer itself; to check: <code>sudo certbot renew --dry-run</code>.</p></li>
+        <li><div class="st-title">Remaining steps</div><p>Addresses, 301, mixed content and <code>FORCE_SSL_ADMIN</code> — as below.</p></li>
       </ol>
     </div>
   </div>
-  <p>Then redirect all HTTP requests to HTTPS and force the admin panel onto HTTPS:</p>
+  <p>Then redirect all HTTP requests to HTTPS and force HTTPS on the admin panel:</p>
   <div class="grid c2">
     <pre class="code"><span class="code-cap">.htaccess (ABOVE the WordPress block)</span>&lt;IfModule mod_rewrite.c&gt;
 RewriteEngine On
@@ -745,27 +745,27 @@ RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
 &lt;/IfModule&gt;</pre>
     <pre class="code"><span class="code-cap">wp-config.php (before «That's all, stop editing!»)</span><span class="tb">define</span>( <span class="ts">'FORCE_SSL_ADMIN'</span>, <span class="tk">true</span> );</pre>
   </div>
-  <p><b>Mixed content.</b> Images in old articles may still be written with <code>http://</code>. In browser DevTools → <b>Console</b> look for “Mixed Content” warnings. The fix: the <b>Really Simple Security</b> plugin or WP-CLI:</p>
+  <p><b>Mixed content.</b> Images in old articles may still be written with <code>http://</code>. Look for “Mixed Content” warnings in browser DevTools → <b>Console</b>. Fix: the <b>Really Simple Security</b> plugin or WP-CLI:</p>
   <div class="term"><pre>$ wp search-replace 'http://andijon-news.local' 'https://andijon-news.local' --all-tables --dry-run
 $ wp search-replace 'http://andijon-news.local' 'https://andijon-news.local' --all-tables</pre></div>
-  <div class="callout tip"><span class="ct">Why WP-CLI and not plain SQL?</span><p><code>wp search-replace</code> also updates serialized data (widget settings, plugin options) correctly — it recalculates the <code>s:N</code> lengths. SQL’s <code>REPLACE()</code> breaks them. <code>--dry-run</code> shows what would change first.</p></div>
+  <div class="callout tip"><span class="ct">Why WP-CLI and not plain SQL?</span><p><code>wp search-replace</code> updates serialised data (widget settings, plugin options) correctly too — it recalculates the <code>s:N</code> lengths. SQL's <code>REPLACE()</code> breaks them. <code>--dry-run</code> shows first what would change.</p></div>
 
   <h3>Sample task 2. Login protection and 2FA</h3>
   <ol class="steps">
-    <li><div class="st-title">Get rid of the <code>admin</code> login</div><p>If your login is <code>admin</code>: create a new administrator (for example, <code>aziz_boss</code>, with a strong password), log in as that user, and delete the old <code>admin</code> — when deleting, move the content to the new account with “Attribute all content to”.</p></li>
-    <li><div class="st-title">Limit Login Attempts Reloaded</div><p>Plugins → Add New → “Limit Login Attempts Reloaded” → Install → Activate. In its settings (Settings or its own menu) look at/change the allowed attempts and the lockout time; don’t add your own IP to the “Safelist” — you need to be able to test it.</p></li>
-    <li><div class="st-title">Test</div><p>In an incognito window, log in with a wrong password several times. Each attempt should show a “remaining attempts” message, and in the end a lockout message. Take a screenshot. To get out of the lockout: clear the lockout in the plugin settings or wait for the time to pass.</p></li>
+    <li><div class="st-title">Get rid of the <code>admin</code> login</div><p>If your login is <code>admin</code>: create a new administrator (for example, <code>aziz_boss</code>, with a strong password), log in with it and delete the old <code>admin</code> — when deleting, move the content to the new account with “Attribute all content to”.</p></li>
+    <li><div class="st-title">Limit Login Attempts Reloaded</div><p>Plugins → Add New → “Limit Login Attempts Reloaded” → Install → Activate. In the settings (Settings or its own menu) view/change the number of allowed attempts and the lockout time; do not add your IP to the “Safelist” — you need to test it.</p></li>
+    <li><div class="st-title">Test</div><p>In an incognito window try to log in with a wrong password several times. Each attempt should show a “remaining attempts” message and finally a lockout message. Take a screenshot. To get unblocked: clear the lockout in the plugin settings or wait for the time to pass.</p></li>
     <li><div class="st-title">WP 2FA</div><p>Install the “WP 2FA” plugin — a setup wizard opens. Method: <b>One-time code (TOTP)</b>. Scan the QR code with the Authenticator app on your phone, enter the 6-digit code, download the <b>backup codes</b> and keep them safe.</p></li>
-    <li><div class="st-title">Policy</div><p>In the WP 2FA settings make 2FA mandatory for the <b>Administrator and Editor</b> roles. Log out and log in again — after the password it should ask for the 2FA code.</p></li>
+    <li><div class="st-title">Policy</div><p>In the WP 2FA settings make 2FA mandatory for the <b>Administrator and Editor</b> roles. Log out and log in again — after the password the 2FA code should be requested.</p></li>
   </ol>
-  <div class="callout warn"><span class="ct">Don’t lock yourself out</span><p>If you do get locked out anyway (on a local site): LocalWP → “Open site shell” → <code>wp plugin deactivate limit-login-attempts-reloaded</code> or <code>wp plugin deactivate wp-2fa</code>. Or temporarily rename the plugin folder (<code>wp-content/plugins/</code>). That is why we started today’s work after a backup.</p></div>
+  <div class="callout warn"><span class="ct">Do not lock yourself out</span><p>If you do get blocked anyway (on a local site): LocalWP → “Open site shell” → <code>wp plugin deactivate limit-login-attempts-reloaded</code> or <code>wp plugin deactivate wp-2fa</code>. Or temporarily rename the plugin folder (<code>wp-content/plugins/</code>). That is why we started today's work after taking a backup.</p></div>
 
-  <h3>Sample task 3. A security plugin and hardening</h3>
+  <h3>Sample task 3. Security plugin and hardening</h3>
   <ol class="steps">
-    <li><div class="st-title">Wordfence (or Solid Security)</div><p>Install and activate it. On first run Wordfence asks for an email and a (free) license. In the <b>Firewall</b> section it offers “Optimize the Wordfence Firewall” (Extended Protection) — it changes the server configuration; you can try it on a local site.</p></li>
-    <li><div class="st-title">Scanner</div><p><b>Wordfence → Scan → Start New Scan</b>. Read the results: outdated plugins, changed core files, weak passwords. Write a note for each finding (for the report).</p></li>
-    <li><div class="st-title">Avoid conflicts</div><p>Wordfence also has brute-force protection. If both run together, turn off the login limiting in one of them or deactivate Limit Login — one job, one tool.</p></li>
-    <li><div class="st-title">wp-config.php and .htaccess</div><p>Add the lines below, and check the site after each one.</p></li>
+    <li><div class="st-title">Wordfence (or Solid Security)</div><p>Install and activate it. On first launch Wordfence asks for an email and a licence (free). In the <b>Firewall</b> section “Optimize the Wordfence Firewall” (Extended Protection) is offered — it changes the server configuration; you can try it on a local site.</p></li>
+    <li><div class="st-title">Scanner</div><p><b>Wordfence → Scan → Start New Scan</b>. Read the results: outdated plugins, modified core files, weak passwords. Write a comment on each finding (for the report).</p></li>
+    <li><div class="st-title">Avoid conflicts</div><p>Wordfence also has brute force protection. If both run together, turn off login limiting in one of them or deactivate Limit Login — one job, one tool.</p></li>
+    <li><div class="st-title">wp-config.php and .htaccess</div><p>Add the lines below and check the site after each one.</p></li>
   </ol>
   <div class="grid c2">
     <pre class="code"><span class="code-cap">wp-config.php</span><span class="tb">define</span>( <span class="ts">'DISALLOW_FILE_EDIT'</span>, <span class="tk">true</span> );
@@ -786,10 +786,10 @@ $ wp search-replace 'http://andijon-news.local' 'https://andijon-news.local' --a
   <pre class="code"><span class="code-cap">wp-content/uploads/.htaccess — do not let PHP run among uploaded files</span>&lt;FilesMatch "\.(php|phtml|php[0-9])$"&gt;
   Require all denied
 &lt;/FilesMatch&gt;</pre>
-  <div class="callout note"><span class="ct">Apache and Nginx</span><p><code>Require all denied</code> is Apache 2.4 syntax (XAMPP and most hostings). If you chose Nginx as the web server in LocalWP, <code>.htaccess</code> is not read — these rules are written in the Nginx configuration (in <code>location</code> blocks), or you choose Apache in the site settings.</p></div>
+  <div class="callout note"><span class="ct">Apache and Nginx</span><p><code>Require all denied</code> is Apache 2.4 syntax (XAMPP and many hosts). If Nginx is chosen as the web server in LocalWP, <code>.htaccess</code> is not read — these rules are written in the Nginx configuration (in <code>location</code> blocks), or Apache is chosen in the site settings.</p></div>
 
   <h3>Simulator: “Security audit”</h3>
-  <p>The in-browser practice site is the “twin” of your own site. The starting state is bad: HTTP, the <code>admin</code> login, an old plugin, debug on… Go through the sections and apply the measures, then the <b>“Start attacks”</b> button tests 8 typical attacks. Independent tasks 1–7 are checked automatically here.</p>
+  <p>The training site in the browser is a “twin” of your site. The initial state is bad: HTTP, the <code>admin</code> login, an old plugin, debug enabled… Go through the sections and apply the measures, then the <b>“Start attacks”</b> button tries 8 typical attacks. Independent tasks 1–7 are checked automatically here.</p>
 
   <div class="card" id="a12-audit">
     <style>
@@ -929,7 +929,7 @@ $ wp search-replace 'http://andijon-news.local' 'https://andijon-news.local' --a
   </script>
 
   <h3>Test cases: predict first, then check</h3>
-  <div class="w-trials" data-title="Predict the result in advance"><script type="application/json">
+  <div class="w-trials" data-title="Predict the result"><script type="application/json">
   [{"t":"HTTPS address without a certificate","task":"<p>In the simulator, without touching the Server/SSL section, change the addresses to <code>https://</code> in Settings.</p>","predict":{"q":"Nima bo‘ladi?","o":["The site starts working on HTTPS","The browser shows a certificate error — the site won’t open","WordPress creates a certificate itself","Nothing changes"],"a":1},"result":"A “Certificate error” in the address bar.","why":"Changing the address does not turn on encryption — a server certificate is needed. On a real site you would also be unable to enter the admin panel.","more":"Tiklash: <code>wp-config.php</code> ga vaqtincha <code>define('WP_HOME','http://…'); define('WP_SITEURL','http://…');</code> yoki <code>wp option update home 'http://…'</code>."},
    {"t":"Only 2FA, attempts not limited","task":"<p>Turn on WP 2FA and make 2FA mandatory, but turn off Limit Login, Wordfence and Solid. Start the attacks.</p>","predict":{"q":"«Bot: wp-login.php» hujumi natijasi?","o":["It gets through — the password is found and the bot logs in","It is blocked — even if the password is found, there is no 2FA code","The site goes down","The bot bypasses 2FA"],"a":1},"result":"To‘siladi.","why":"The password alone is not enough with 2FA. But bots still use up server resources — so limiting attempts is also needed (layered defence).","more":"Task 3 will not be completed anyway: it requires exactly login attempt limiting."},
    {"t":"Two “all-in-one” plugins","task":"<p>In the Plugins section, turn on Wordfence and Solid Security together.</p>","predict":{"q":"How does the score change?","o":["It rises — double the protection","It falls — a penalty for the conflict","O‘zgarmaydi","The site automatically gets an A"],"a":1},"result":"−15 points, and task 6 is not completed.","why":"Two firewalls and two login limiters get in each other’s way: slowness and wrong lockouts.","more":"Bittasini qoldiring; yengil qo‘shimcha (WP 2FA, UpdraftPlus) — ziddiyat emas."},
@@ -939,9 +939,9 @@ $ wp search-replace 'http://andijon-news.local' 'https://andijon-news.local' --a
 
 <section class="sec" data-toc="Independent tasks" data-sub="Practice">
   <h2>Independent tasks</h2>
-  <p class="lead-p">1–7 are in the simulator above (checked automatically), and then do the same on your own site. 8–12 are web, SQL and Python tasks, each tested with the “Check” button.</p>
+  <p class="lead-p">1–7 are in the simulator above (checked automatically), then do the same on your own site. 8–12 are web, SQL and Python tasks, each tested with the “Check” button.</p>
 
-  <div class="w-web" data-title="8. Fix the mixed content" data-height="260" data-desc="The page has moved to HTTPS, but old http:// links remain in the code. Change all src, href and action values to https:// (assume that third-party sites also support https). Make the form POST.">
+  <div class="w-web" data-title="8. Fix the mixed content" data-height="260" data-desc="The page has moved to HTTPS, but old http:// links remain in the code. Switch all src, href and action values to https:// (assume third-party sites support https too). Make the form use POST.">
   <script type="text/plain" class="html">
 <header>
   <img src="http://andijon-news.local/wp-content/uploads/logo.png" alt="Andijon Yangiliklari" width="140">
@@ -972,7 +972,7 @@ $ wp search-replace 'http://andijon-news.local' 'https://andijon-news.local' --a
 </form>
   </script></div>
 
-  <div class="w-web" data-title="9. A secure login form and a password strength meter" data-height="300" data-rows="12" data-desc="HTML: the form must be POST; the login field has autocomplete=&quot;username&quot; and is required; the password field is type=&quot;password&quot;, autocomplete=&quot;current-password&quot;, required. JS: when something is typed into #parol, write “kuchsiz” (weak), “o‘rtacha” (medium) or “kuchli” (strong) into #kuch (write these Uzbek words exactly). Score: length ≥ 12, an uppercase letter, a lowercase letter, a digit, a special character — 1 point each; 5 — strong, 3–4 — medium, 0–2 — weak.">
+  <div class="w-web" data-title="9. A secure login form and password strength meter" data-height="300" data-rows="12" data-desc="HTML: the form must be POST; the login field autocomplete=&quot;username&quot; and required; the password field type=&quot;password&quot;, autocomplete=&quot;current-password&quot;, required. JS: when typing in #parol, write «kuchsiz», «o‘rtacha» or «kuchli» into #kuch. Score: length ≥ 12, a capital letter, a lower-case letter, a digit, a special character — 1 point each; 5 — kuchli, 3–4 — o‘rtacha, 0–2 — kuchsiz.">
   <script type="text/plain" class="html">
 <form class="login" action="https://andijon-news.local/wp-login.php" method="get">
   <h3>Andijon Yangiliklari — kirish</h3>
@@ -1020,7 +1020,7 @@ p.addEventListener('input', function () {
 });
   </script></div>
 
-  <div class="w-sql" data-title="10. Change the “admin” login" data-tekshir="SELECT ID, user_login, user_nicename, display_name FROM wp_users ORDER BY ID" data-desc="The WordPress admin panel does not allow changing the login, so sometimes it is done in the database. Change the user_login and user_nicename values of the “admin” user to aziz_boss. display_name must not change, and don’t touch the other users.">
+  <div class="w-sql" data-title="10. Replace the “admin” login" data-tekshir="SELECT ID, user_login, user_nicename, display_name FROM wp_users ORDER BY ID" data-desc="WordPress does not allow changing the login in the admin panel, so this is sometimes done in the database. Change the user_login and user_nicename values of the “admin” user to aziz_boss. Leave display_name unchanged and do not touch other users.">
   <script type="text/plain" class="baza">
 CREATE TABLE wp_users (ID INTEGER PRIMARY KEY, user_login TEXT, user_nicename TEXT, user_email TEXT, display_name TEXT);
 INSERT INTO wp_users VALUES
@@ -1039,7 +1039,7 @@ WHERE user_login = 'admin';
 SELECT * FROM wp_users;
   </script></div>
 
-  <div class="w-sql" data-title="11. Move the addresses to HTTPS (carefully)" data-tekshir="SELECT (SELECT group_concat(option_name || '=' || option_value, ' | ') FROM wp_options WHERE option_name IN ('home','siteurl')), (SELECT COUNT(*) FROM wp_posts WHERE post_content LIKE '%http://andijon-news.local%'), (SELECT option_value FROM wp_options WHERE option_name = 'widget_text')" data-desc="In the home and siteurl options and in wp_posts.post_content, replace http://andijon-news.local with https://andijon-news.local (REPLACE). DO NOT touch the serialized widget_text option — only wp search-replace updates it correctly.">
+  <div class="w-sql" data-title="11. Switch the addresses to HTTPS (carefully)" data-tekshir="SELECT (SELECT group_concat(option_name || '=' || option_value, ' | ') FROM wp_options WHERE option_name IN ('home','siteurl')), (SELECT COUNT(*) FROM wp_posts WHERE post_content LIKE '%http://andijon-news.local%'), (SELECT option_value FROM wp_options WHERE option_name = 'widget_text')" data-desc="Replace http://andijon-news.local with https://andijon-news.local (REPLACE) in the home and siteurl options and in wp_posts.post_content. Do NOT touch the serialised widget_text option — only wp search-replace updates it correctly.">
   <script type="text/plain" class="baza">
 CREATE TABLE wp_options (option_id INTEGER PRIMARY KEY, option_name TEXT, option_value TEXT);
 INSERT INTO wp_options (option_name, option_value) VALUES
@@ -1064,9 +1064,9 @@ UPDATE wp_posts
 SET post_content = REPLACE(post_content, 'http://andijon-news.local', 'https://andijon-news.local');
 SELECT option_name, option_value FROM wp_options;
   </script></div>
-  <div class="callout warn"><span class="ct">Why shouldn’t you touch widget_text?</span><p>It contains <code>s:51:"…"</code> — the string length is written in it. <code>http</code> → <code>https</code> adds one character, so the length becomes 52, but 51 stays in the record — PHP cannot read the array and the widget disappears. On a real site, do this kind of replacement only with <code>wp search-replace</code> or Better Search Replace.</p></div>
+  <div class="callout warn"><span class="ct">Why must widget_text not be touched?</span><p>It contains <code>s:51:"…"</code> — the string length is recorded. <code>http</code> → <code>https</code> adds one character, the length becomes 52, but the record still says 51 — PHP cannot read the array and the widget disappears. On a real site do such replacements only with <code>wp search-replace</code> or Better Search Replace.</p></div>
 
-  <div class="w-py" id="py-1" data-title="12. A password policy checker" data-stdin="admin\nadmin123" data-desc="Line 1: the login, line 2: the new password. Requirements (check them in this order): at least 12 characters; an uppercase letter; a lowercase letter; a digit; a special character (not a letter/digit); the password must not contain the login (case-insensitive). If all are met — «Parol qabul qilindi» (password accepted); otherwise «Rad: » followed by the failed requirements separated by commas: «kamida 12 belgi», «katta harf yo‘q», «kichik harf yo‘q», «raqam yo‘q», «maxsus belgi yo‘q», «loginni o‘z ichiga oladi». Write these outputs in Uzbek exactly as quoted.">
+  <div class="w-py" id="py-1" data-title="12. Password policy checker" data-stdin="admin\nadmin123" data-desc="Line 1: the login, line 2: the new password. Requirements (check in this order): at least 12 characters; a capital letter; a lower-case letter; a digit; a special character (not a letter or digit); the password must not contain the login (case-insensitive). If all are met — «Parol qabul qilindi», otherwise «Rad: » and the violated requirements separated by commas: «kamida 12 belgi», «katta harf yo‘q», «kichik harf yo‘q», «raqam yo‘q», «maxsus belgi yo‘q», «loginni o‘z ichiga oladi».">
   <script type="text/plain" class="kod">
 login = input()
 p = input()
@@ -1097,14 +1097,14 @@ print("Parol qabul qilindi" if not xato else "Rad: " + ", ".join(xato))
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
-    <tr><td>Making the address https and not installing the certificate</td><td>The site and the admin panel do not open</td><td>First the certificate, then the addresses; if there is a problem, <code>wp option update home</code></td></tr>
-    <tr><td>Writing the 301 rule inside the <code># BEGIN WordPress</code> block</td><td>WordPress deletes the rule when it saves the permalinks</td><td><b>Above</b> the WordPress block, separately</td></tr>
-    <tr><td>http→https across the whole database with SQL <code>REPLACE()</code></td><td>Serialized options get broken</td><td><code>wp search-replace … --all-tables</code></td></tr>
-    <tr><td>Not saving the 2FA backup codes</td><td>If you lose your phone — you are locked out of your own site</td><td>Keep the codes in a password manager or on paper</td></tr>
-    <tr><td>Wordfence + Solid + Limit Login — all together</td><td>Conflicts, slowness, “locking yourself out”</td><td>One main plugin + lightweight add-ons (WP 2FA, UpdraftPlus)</td></tr>
-    <tr><td>“Fixing everything” without reading the scan results</td><td>Needed files may be deleted</td><td>Understand each finding and act after a backup</td></tr>
-    <tr><td>Closing xmlrpc.php on a site that uses Jetpack or the mobile app</td><td>They stop working</td><td>Check the need first; if needed, only restrict it</td></tr>
-    <tr><td>Keeping the backup on the same server as the site</td><td>It is lost together with the server</td><td>Remote (cloud) storage, and testing the restore</td></tr>
+    <tr><td>Changing the address to https without installing the certificate</td><td>The site and admin panel do not open</td><td>Certificate first, then the addresses; if there is a problem, <code>wp option update home</code></td></tr>
+    <tr><td>Writing the 301 rule inside the <code># BEGIN WordPress</code> block</td><td>WordPress erases the rule when permalinks are saved</td><td>Separately, <b>above</b> the WordPress block</td></tr>
+    <tr><td>http→https across the whole database with SQL <code>REPLACE()</code></td><td>Serialised options get broken</td><td><code>wp search-replace … --all-tables</code></td></tr>
+    <tr><td>Not saving the 2FA backup codes</td><td>If the phone is lost, you are locked out of your own site</td><td>Keep the codes in a password manager or on paper</td></tr>
+    <tr><td>Wordfence + Solid + Limit Login — all together</td><td>Conflicts, slowness, “locking yourself out”</td><td>One main plugin + light add-ons (WP 2FA, UpdraftPlus)</td></tr>
+    <tr><td>“Fixing everything” without reading the scan results</td><td>Needed files may get deleted</td><td>Understand each finding and act after taking a backup</td></tr>
+    <tr><td>Closing xmlrpc.php on a site where Jetpack or the mobile app is used</td><td>They will stop working</td><td>Check the need first; if it is needed, only restrict it</td></tr>
+    <tr><td>Keeping the backup on the same server as the site</td><td>It is lost together with the server</td><td>Store it remotely (cloud) and test restoring</td></tr>
   </tbody></table></div>
 </section>
 
@@ -1112,13 +1112,13 @@ print("Parol qabul qilindi" if not xato else "Rad: " + ", ".join(xato))
   <h2>Boss level</h2>
   <div class="boss">
     <h3>Boss level: your own “Limit Login” logic</h3>
-    <p>What is inside a login-protection plugin? Write a program that processes an event log. Line 1 has the number of events <code>n</code>, then on each line: <b>time</b> (minutes, a whole number, non-decreasing), <b>IP</b> and <b>result</b> (<code>1</code> — the password is correct, <code>0</code> — wrong). <span class="xp">+100 XP</span></p>
+    <p>What is inside a login protection plugin? Write a program that processes an event log. Line 1 holds the number of events <code>n</code>, then each line has: <b>vaqt</b> (minute, an integer, non-decreasing), <b>IP</b> and <b>natija</b> (<code>1</code> — correct password, <code>0</code> — wrong). <span class="xp">+100 XP</span></p>
     <ul>
-      <li>Each IP is counted separately. After <b>3 consecutive failed</b> attempts (that attempt is also printed as “XATO”), the IP is blocked <b>for 20 minutes</b>: until <code>t + 20</code> (not at that very moment) any attempt gets <code>BLOK</code> (even if the password is correct!).</li>
-      <li>When the block ends, the counter goes back to zero. A successful login (<code>OK</code>) also resets the counter to zero.</li>
-      <li>One line per event: <code>OK</code>, <code>XATO</code> or <code>BLOK</code> (write these words exactly).</li>
+      <li>Each IP is counted separately. On the <b>3rd wrong</b> attempt in a row (it is also printed as «XATO») the IP is blocked <b>for 20 minutes</b>: every attempt up to <code>t + 20</code> (not at that exact moment) gets <code>BLOK</code> (even if the password is correct!).</li>
+      <li>When the block ends, the counter resets to zero. A successful login (<code>OK</code>) also resets the counter.</li>
+      <li>One line per event: <code>OK</code>, <code>XATO</code> or <code>BLOK</code>.</li>
     </ul>
-    <div class="w-py" id="py-2" data-title="The Limit Login judge" data-stdin="6\n1 10.0.0.5 0\n2 10.0.0.5 0\n3 10.0.0.5 0\n4 10.0.0.5 1\n23 10.0.0.5 1\n24 10.0.0.9 0" data-rows="16">
+    <div class="w-py" id="py-2" data-title="Limit Login arbiter" data-stdin="6\n1 10.0.0.5 0\n2 10.0.0.5 0\n3 10.0.0.5 0\n4 10.0.0.5 1\n23 10.0.0.5 1\n24 10.0.0.9 0" data-rows="16">
     <script type="text/plain" class="kod">
 n = int(input())
 holat = {}   # ip -> [xatolar_soni, blok_tugash_vaqti]
@@ -1167,21 +1167,21 @@ for _ in range(n):
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>List, in order, the stages of moving a WordPress site to HTTPS.</summary><p>Backup → certificate (LocalWP Trust / mkcert / Let’s Encrypt) → https addresses in Settings → General → 301 in .htaccess → fix mixed content (wp search-replace or Really Simple Security) → FORCE_SSL_ADMIN → check (the lock, the DevTools Console).</p></details>
-    <details class="qa"><summary>What is mixed content and how do you detect it?</summary><p>Resources loaded over HTTP on an HTTPS page. Detected through the “Mixed Content” warnings in DevTools → Console or the state of the lock in the address bar.</p></details>
-    <details class="qa"><summary>Why is SQL REPLACE dangerous on serialized data?</summary><p>The string length (<code>s:N</code>) stays unchanged, PHP <code>unserialize()</code> fails and the setting is lost. <code>wp search-replace</code> recalculates the lengths.</p></details>
-    <details class="qa"><summary>How does the Limit Login Attempts plugin work?</summary><p>It counts failed attempts per IP; if the limit is passed, it blocks the IP for a set time; with repeated lockouts it may lengthen the time; a successful login or the end of the block clears the count.</p></details>
-    <details class="qa"><summary>Which security rules do you follow when setting up 2FA?</summary><p>Choose a TOTP app, never show the QR code to anyone, keep the backup codes safe, and make 2FA mandatory for high-privilege roles.</p></details>
-    <details class="qa"><summary>How do you avoid conflicts when choosing a security plugin?</summary><p>Choose one main plugin (Wordfence, Solid or Sucuri); remove other plugins that duplicate its jobs; add lightweight plugins only for needs that remain uncovered.</p></details>
-    <details class="qa"><summary>Which security lines did you add to wp-config.php and .htaccess, and why?</summary><p><code>DISALLOW_FILE_EDIT</code> (turn off the file editor), <code>WP_DEBUG false</code> (so information is not revealed), <code>FORCE_SSL_ADMIN</code>; in .htaccess the 301, <code>Options -Indexes</code>, closing access to wp-config.php and, if not needed, xmlrpc.php, and forbidding PHP in uploads.</p></details>
-    <details class="qa"><summary>What is the “3-2-1” rule in a backup strategy?</summary><p>3 copies, on 2 different media, 1 of them in another place (for example, in the cloud). The restore is also tested regularly.</p></details>
+    <details class="qa"><summary>List in order the stages of moving a WordPress site to HTTPS.</summary><p>Backup → certificate (LocalWP Trust / mkcert / Let's Encrypt) → https addresses in Settings → General → 301 in .htaccess → fixing mixed content (wp search-replace or Really Simple Security) → FORCE_SSL_ADMIN → verification (padlock, DevTools Console).</p></details>
+    <details class="qa"><summary>What is mixed content and how do you detect it?</summary><p>Resources loaded over HTTP on an HTTPS page. It is detected by “Mixed Content” warnings in DevTools → Console or by the state of the padlock in the address bar.</p></details>
+    <details class="qa"><summary>Why is SQL REPLACE dangerous for serialised data?</summary><p>The string length (<code>s:N</code>) stays unchanged, PHP <code>unserialize()</code> returns an error and the setting is lost. <code>wp search-replace</code> recalculates the lengths.</p></details>
+    <details class="qa"><summary>How does the Limit Login Attempts plugin work?</summary><p>It counts failed attempts for each IP; when the limit is exceeded it blocks the IP for a set time; it can extend the time on repeated blocks; a successful login or the end of the block clears the count.</p></details>
+    <details class="qa"><summary>Which security rules are followed when setting up 2FA?</summary><p>Choosing a TOTP app, showing the QR code to no one, keeping backup codes safely, making 2FA mandatory for high-privilege roles.</p></details>
+    <details class="qa"><summary>How are conflicts avoided when choosing a security plugin?</summary><p>One main plugin (Wordfence, Solid or Sucuri) is chosen; other plugins duplicating its tasks are removed; light plugins are added only for needs not covered.</p></details>
+    <details class="qa"><summary>Which security lines did you add to wp-config.php and .htaccess, and why?</summary><p><code>DISALLOW_FILE_EDIT</code> (disable the file editor), <code>WP_DEBUG false</code> (so information is not exposed), <code>FORCE_SSL_ADMIN</code>; in .htaccess — 301, <code>Options -Indexes</code>, blocking access to wp-config.php and, if not needed, xmlrpc.php, and forbidding PHP in uploads.</p></details>
+    <details class="qa"><summary>What is the “3-2-1” rule in a backup strategy?</summary><p>3 copies, on 2 different media, 1 of them elsewhere (for example, in the cloud). Restoring is also tested regularly.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>The independent study topic from the course syllabus: <b>“CMS security vulnerabilities and protection mechanisms (SQL injection, XSS)”</b> (6 hours).</p>
-  <p>For the site in your variant, prepare a <b>security policy document</b> (2–3 pages) and put it into effect on a local site: a list of threats (at least 8, including SQL injection and XSS), a measure and a tool for each, the chosen set of plugins (justified), the <code>wp-config.php</code>/<code>.htaccess</code> changes, a password and 2FA policy, and a backup plan. Attach the security plugin’s scanner report.</p>
+  <p>Independent study topic from the course syllabus: <b>“CMS security vulnerabilities and protection mechanisms (SQL injection, XSS)”</b> (6 hours).</p>
+  <p>Prepare a <b>security policy document</b> (2–3 pages) for the site in your variant and implement it on a local site: a list of threats (at least 8, including SQL injection and XSS), a measure and tool for each, a justified set of chosen plugins, <code>wp-config.php</code>/<code>.htaccess</code> changes, a password and 2FA policy, a backup plan. Attach the security plugin's scan report.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
   ["A news portal: many editors, open comments — XSS and brute force are the main threats.",
    "A university faculty site: many department editors — 2FA and least privilege.",
@@ -1198,24 +1198,24 @@ for _ in range(n):
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>The threat list is complete, and the mechanism of SQL injection and XSS is explained correctly</td><td>1</td></tr>
-    <tr><td>The measures are really in place on the local site (HTTPS, login protection, 2FA) — with screenshots</td><td>2</td></tr>
-    <tr><td>The set of plugins is justified, with no conflicts; the scanner report is analysed</td><td>1</td></tr>
-    <tr><td>The backup plan and the restore test are described</td><td>1</td></tr>
+    <tr><td>The threat list is complete; the mechanisms of SQL injection and XSS are explained correctly</td><td>1</td></tr>
+    <tr><td>The measures are really implemented on the local site (HTTPS, login protection, 2FA) — with screenshots</td><td>2</td></tr>
+    <tr><td>The plugin set is justified, with no conflicts; the scan report is analysed</td><td>1</td></tr>
+    <tr><td>The backup plan and a restore test are described</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Summary" data-sub="Wrap-up">
   <h2>Summary</h2>
   <div class="takeaways">
-    <div><b>The HTTPS order</b>Certificate → https addresses → 301 → mixed content → FORCE_SSL_ADMIN.</div>
-    <div><b>Local SSL</b>LocalWP “Trust”, XAMPP — self-signed or mkcert; on real hosting, Let’s Encrypt.</div>
-    <div><b>Login</b>Give up the admin login, limit attempts, a strong password policy.</div>
+    <div><b>HTTPS sequence</b>Certificate → https addresses → 301 → mixed content → FORCE_SSL_ADMIN.</div>
+    <div><b>Local SSL</b>LocalWP “Trust”, XAMPP — self-signed or mkcert; on real hosting, Let's Encrypt.</div>
+    <div><b>Login</b>Give up the admin login, limit attempts, enforce a strong password policy.</div>
     <div><b>2FA</b>A TOTP app, mandatory for administrators and editors; keep the backup codes.</div>
-    <div><b>Plugins</b>One main security plugin + lightweight add-ons; analyse the scan results.</div>
-    <div><b>Hardening</b>DISALLOW_FILE_EDIT, WP_DEBUG false, Options -Indexes, no PHP in uploads, xmlrpc — according to need.</div>
-    <div><b>Data</b>http→https — with wp search-replace; SQL REPLACE breaks serialization.</div>
-    <div><b>Backup</b>Off-site, automatic, with the restore tested — the last line of defence.</div>
+    <div><b>Plugins</b>One main security plugin + light add-ons; analyse the scan results.</div>
+    <div><b>Hardening</b>DISALLOW_FILE_EDIT, WP_DEBUG false, Options -Indexes, no PHP in uploads, xmlrpc as needed.</div>
+    <div><b>Data</b>http→https with wp search-replace; SQL REPLACE breaks serialisation.</div>
+    <div><b>Backup</b>Off-site, automatic, restore tested — the last line of defence.</div>
   </div>
 </section>
 <section class="final" id="natija">

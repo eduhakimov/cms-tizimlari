@@ -612,7 +612,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/cms-tizimlari/2_Laboratoriya_ishlari/15_CMS_REST_API_dan_foydalanib_malumotlarni_olish_va_tashqi_sayt.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/cms-tizimlari/en/2_Laboratoriya_ishlari/15_CMS_REST_API_dan_foydalanib_malumotlarni_olish_va_tashqi_sayt.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/cms-tizimlari/ru/2_Laboratoriya_ishlari/15_CMS_REST_API_dan_foydalanib_malumotlarni_olish_va_tashqi_sayt.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/cms-tizimlari/zh/2_Laboratoriya_ishlari/15_CMS_REST_API_dan_foydalanib_malumotlarni_olish_va_tashqi_sayt.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/cms-tizimlari/2_Laboratoriya_ishlari/15_CMS_REST_API_dan_foydalanib_malumotlarni_olish_va_tashqi_sayt.html">
 </head>
 <body data-prog="cms">
-<script type="application/json" id="lesson-meta">{"id": "A15", "kind": "laboratoriya", "num": 15, "prog": "cms", "title": "Получение данных через REST API CMS и отображение их на внешнем сайте", "lead": "На сайте университета вышла новость — она должна автоматически появиться и на сайте факультета, и на портале абитуриентов, и на экране библиотеки. В этой лабораторной работе вы получите данные через WordPress REST API и покажете их на <b>другом (внешнем) сайте</b>: соберём адрес запроса с параметрами, прочитаем JSON из ответа, обработаем постраничный вывод, рубрики, изображения и ошибки. Всё сначала в браузерном симуляторе и живых редакторах, потом на своём компьютере в LocalWP.", "duration": "2 академических часа (80 минут)", "goals": ["вы сможете составить адрес запроса WordPress REST API (per_page, page, categories, search, order, _embed, _fields) под нужную задачу", "вы сможете получить JSON-ответ с помощью fetch() и Promise и вывести его в DOM в виде списка и карточек", "вы сможете получить и показать главное изображение и имя автора через _embed, а названия категорий — отдельным запросом", "вы сможете сделать постраничную загрузку по заголовку X-WP-TotalPages и кнопку «Загрузить ещё»", "вы сможете обработать ошибки ответа (404, сетевая ошибка) и показать пользователю понятное сообщение", "вы сможете объяснить, как вывести внешние новости на другом сайте WordPress через шорткод с помощью wp_remote_get() и transient-кеша"], "plan": ["Получение данных через REST API CMS и отображение их на внешнем сайте"], "file": "15_CMS_REST_API_dan_foydalanib_malumotlarni_olish_va_tashqi_sayt.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A15", "kind": "laboratoriya", "num": 15, "prog": "cms", "title": "Получение данных через REST API CMS и отображение их на внешнем сайте", "lead": "На сайте университета вышла новость — она должна автоматически появиться и на сайте факультета, и на портале абитуриентов, и на экране библиотеки. В этой лабораторной работе вы получите данные через WordPress REST API и покажете их на <b>другом (внешнем) сайте</b>: соберём адрес запроса с параметрами, прочитаем JSON из ответа, обработаем постраничный вывод, рубрики, изображения и ошибки. Всё сначала в браузерном симуляторе и живых редакторах, потом на своём компьютере в LocalWP.", "duration": "2 академических часа (80 минут)", "goals": ["составлять URL запроса WordPress REST API (per_page, page, categories, search, order, _embed, _fields) под задачу", "получить JSON-ответ с помощью fetch() и Promise и вывести его в DOM в виде списка и карточек", "получать и показывать главное изображение и имя автора через _embed, а названия категорий — отдельным запросом", "делать пагинацию и кнопку «Загрузить ещё» на основе заголовка X-WP-TotalPages", "обрабатывать ошибки ответа (404, ошибка сети) и показывать пользователю понятное сообщение", "объяснить, как вывести внешние новости на другом сайте WordPress через шорткод с помощью wp_remote_get() и transient-кеша"], "plan": ["Получение данных через REST API CMS и отображение их на внешнем сайте"], "file": "15_CMS_REST_API_dan_foydalanib_malumotlarni_olish_va_tashqi_sayt.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Содержание"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▦</span><span>Системы CMS</span></a>
@@ -643,8 +643,8 @@ code{color:var(--accent)}
   </div>
   <div class="num">15</div>
 </header>
-<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы…</h4><ul class="clean"><li>вы сможете составить адрес запроса WordPress REST API (per_page, page, categories, search, order, _embed, _fields) под нужную задачу</li><li>вы сможете получить JSON-ответ с помощью fetch() и Promise и вывести его в DOM в виде списка и карточек</li><li>вы сможете получить и показать главное изображение и имя автора через _embed, а названия категорий — отдельным запросом</li><li>вы сможете сделать постраничную загрузку по заголовку X-WP-TotalPages и кнопку «Загрузить ещё»</li><li>вы сможете обработать ошибки ответа (404, сетевая ошибка) и показать пользователю понятное сообщение</li><li>вы сможете объяснить, как вывести внешние новости на другом сайте WordPress через шорткод с помощью wp_remote_get() и transient-кеша</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Получение данных через REST API CMS и отображение их на внешнем сайте</li></ol></div></div><div class="pyto"><p>Секрет лабораторной: сначала откройте адрес в браузере и <b>посмотрите глазами</b> на JSON. Когда знаете, где лежит каждое поле, JS-код пишется сам: <code>p.title.rendered</code>, <code>p._embedded['wp:featuredmedia'][0].source_url</code>.</p></div></section>
-<div class="hook"><b class="q">Зачем не копировать новость вручную на три сайта?</b><p>Сотрудник пресс-службы каждый день публикует одну и ту же новость на сайте университета, факультета и абитуриентов — трижды. Исправил дату в одном месте, а в двух других осталась старая. Решение простое: новость пишется в <b>одном</b> WordPress, а остальные сайты «читают» её через REST API. Сегодня мы сделаем именно такую внешнюю «витрину».</p></div>
+<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы сможете…</h4><ul class="clean"><li>составлять URL запроса WordPress REST API (per_page, page, categories, search, order, _embed, _fields) под задачу</li><li>получить JSON-ответ с помощью fetch() и Promise и вывести его в DOM в виде списка и карточек</li><li>получать и показывать главное изображение и имя автора через _embed, а названия категорий — отдельным запросом</li><li>делать пагинацию и кнопку «Загрузить ещё» на основе заголовка X-WP-TotalPages</li><li>обрабатывать ошибки ответа (404, ошибка сети) и показывать пользователю понятное сообщение</li><li>объяснить, как вывести внешние новости на другом сайте WordPress через шорткод с помощью wp_remote_get() и transient-кеша</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Получение данных через REST API CMS и отображение их на внешнем сайте</li></ol></div></div><div class="pyto"><p>Секрет лабораторной: сначала откройте адрес в браузере и посмотрите на JSON <b>глазами</b>. Зная, где какое поле лежит, JS-код пишется сам: <code>p.title.rendered</code>, <code>p._embedded['wp:featuredmedia'][0].source_url</code>.</p></div></section>
+<div class="hook"><b class="q">Почему не нужно переносить новость на три сайта вручную?</b><p>Сотрудник пресс-службы каждый день трижды размещает одну и ту же новость — на сайтах университета, факультета и для абитуриентов. Исправит дату в одном месте — в двух других останется старая. Решение простое: новость пишется в <b>одном</b> WordPress, а остальные сайты «читают» её через REST API. Сегодня сделаем именно такую внешнюю «витрину».</p></div>
 
 <section class="sec" data-toc="Ключевые понятия" data-sub="Словарь">
   <h2>Ключевые понятия</h2>
@@ -665,24 +665,24 @@ code{color:var(--accent)}
 <section class="sec" data-toc="О лабораторной работе" data-sub="Введение">
   <h2>О лабораторной работе</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Цель работы</h4><p>Сформировать навык получения контента (посты, категории, медиа, авторы) через WordPress REST API, разбора ответа и удобного вывода его (список, карточки, постраничная загрузка, поиск) на самостоятельной внешней веб-странице.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Цель работы</h4><p>Сформировать навык получения контента (записей, категорий, медиа, авторов) через WordPress REST API, разбора ответа и удобного отображения (список, карточки, пагинация, поиск) на самостоятельной внешней веб-странице.</p></div>
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Оборудование и программы</h4><p>Компьютер; <b>LocalWP</b> (или XAMPP + WordPress 6.x); современный браузер и его панель DevTools; <b>VS Code</b> + расширение «Live Server» (для внешнего сайта); по желанию — Postman или Insomnia. Для упражнений в браузере ничего устанавливать не нужно.</p></div>
   </div>
   <h3>Порядок выполнения</h3>
   <ol class="num-list">
-    <li>Прочитайте «Теоретическую справку» и выполните 6 миссий в симуляторе конструктора запросов.</li>
-    <li>Повторите образцовое задание на своём компьютере шаг за шагом: сайт LocalWP → JSON → внешняя страница.</li>
+    <li>Прочитайте «Теоретическую справку» и выполните 6 миссий в симуляторе-конструкторе запросов.</li>
+    <li>Шаг за шагом повторите типовое задание на своём компьютере: сайт в LocalWP → JSON → внешняя страница.</li>
     <li>В пробных заданиях сначала предскажите результат, затем проверьте.</li>
     <li>Выполните 7 самостоятельных заданий в живом редакторе и в каждом нажмите кнопку «Проверить».</li>
-    <li>Завершите «Виджет новостей университета» на Boss level, подключите его к своему сайту LocalWP и проверьте; подготовьте отчёт.</li>
+    <li>Завершите «Виджет новостей университета» из Boss level, подключите к своему сайту в LocalWP и проверьте; подготовьте отчёт.</li>
   </ol>
   <h3>Форма отчёта</h3>
   <ul class="checklist">
     <li data-pts="1">Титульный лист: дисциплина, номер и тема лабораторной работы, Ф.И.О., группа</li>
-    <li data-pts="2">Скриншоты ответов <code>/wp-json/wp/v2/posts</code> и <code>/categories</code> на вашем сайте LocalWP; таблица из 5 запросов с разными параметрами и их результатами</li>
+    <li data-pts="2">Скриншоты ответов <code>/wp-json/wp/v2/posts</code> и <code>/categories</code> вашего сайта в LocalWP; таблица из 5 запросов с разными параметрами и результатами</li>
     <li data-pts="2">DevTools → Network: запрос, код статуса, заголовки <code>X-WP-Total</code>, <code>X-WP-TotalPages</code> и <code>Access-Control-Allow-Origin</code></li>
-    <li data-pts="3">Код самостоятельных заданий и результаты «Проверки» (все требования зелёные)</li>
-    <li data-pts="2">Boss level: скриншот и код внешней страницы (Live Server), показывающей данные LocalWP</li>
+    <li data-pts="3">Код самостоятельных заданий и результаты «Проверить» (все требования зелёные)</li>
+    <li data-pts="2">Boss level: скриншот внешней страницы (Live Server), показывающей данные LocalWP, и её код</li>
   </ul>
 </section>
 
@@ -691,12 +691,12 @@ code{color:var(--accent)}
   <div class="table-wrap"><div class="cap">Таблица 15.1. Самые нужные запросы для внешнего сайта</div>
   <table><thead><tr><th>Назначение</th><th>Запрос</th></tr></thead><tbody>
     <tr><td>Последние 4 новости</td><td><code>/wp-json/wp/v2/posts?per_page=4</code></td></tr>
-    <tr><td>С изображением и автором</td><td><code>…/posts?_embed&amp;per_page=4</code></td></tr>
-    <tr><td>Только одна категория</td><td><code>…/posts?categories=2</code> (ID берите из <code>/categories</code>)</td></tr>
+    <tr><td>С картинкой и автором</td><td><code>…/posts?_embed&amp;per_page=4</code></td></tr>
+    <tr><td>Только одна категория</td><td><code>…/posts?categories=2</code> (ID возьмите из <code>/categories</code>)</td></tr>
     <tr><td>Поиск</td><td><code>…/posts?search=qabul</code></td></tr>
-    <tr><td>Сначала самые старые</td><td><code>…/posts?order=asc</code> (по умолчанию <code>orderby=date&amp;order=desc</code>)</td></tr>
+    <tr><td>С самой старой</td><td><code>…/posts?order=asc</code> (по умолчанию <code>orderby=date&amp;order=desc</code>)</td></tr>
     <tr><td>Постраничная загрузка</td><td><code>…/posts?per_page=2&amp;page=2</code> + заголовок <code>X-WP-TotalPages</code></td></tr>
-    <tr><td>Лёгкий ответ</td><td><code>…/posts?_fields=id,title,link</code></td></tr>
+    <tr><td>Облегчённый ответ</td><td><code>…/posts?_fields=id,title,link</code></td></tr>
   </tbody></table></div>
   <pre class="code"><span class="code-cap">JS: основной шаблон на внешнем сайте</span><span class="tk">const</span> API = <span class="ts">"http://universitet.local/wp-json/wp/v2"</span>;
 
@@ -711,7 +711,7 @@ code{color:var(--accent)}
   <div class="callout info"><span class="ct">О CORS</span><p>Поскольку внешний сайт находится на другом домене (например, <code>127.0.0.1:5500</code>), браузер проверяет правила CORS. WordPress REST API по умолчанию добавляет в ответ заголовок <code>Access-Control-Allow-Origin</code>, поэтому открытые GET-запросы обычно работают без проблем. Проблема иногда возникает из-за плагинов безопасности, настроек сервера или <b>смешанного контента</b> (внешний сайт на HTTPS, а WordPress на HTTP).</p></div>
 
   <h3>Симулятор: конструктор запросов</h3>
-  <p>Выберите параметры — адрес соберётся сам. Нажмите «Отправить» и понаблюдайте за заголовками ответа, JSON и видом на внешнем сайте. 6 миссий проверяются автоматически.</p>
+  <p>Выберите параметры — адрес соберётся сам. Нажмите «Отправить» и наблюдайте за заголовками ответа, JSON и тем, как это выглядит на внешнем сайте. 6 миссий проверяются автоматически.</p>
   <div class="card" id="a15-qb">
     <style>
       #a15-qb .a15-g{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
@@ -738,21 +738,21 @@ code{color:var(--accent)}
       <div><label>endpoint</label><select class="a15-ep"><option>posts</option><option>categories</option></select></div>
       <div><label>per_page (1–100)</label><input type="number" class="a15-pp" min="1" max="100" value="10"></div>
       <div><label>page</label><input type="number" class="a15-pg" min="1" value="1"></div>
-      <div><label>categories</label><select class="a15-cat"><option value="">— все —</option><option value="1">1 (Yangiliklar)</option><option value="2">2 (Объявления)</option><option value="3">3 (Tadbirlar)</option></select></div>
+      <div><label>categories</label><select class="a15-cat"><option value="">— все —</option><option value="1">1 (Новости)</option><option value="2">2 (Объявления)</option><option value="3">3 (Мероприятия)</option></select></div>
       <div><label>search</label><input type="text" class="a15-s" placeholder="например: qabul"></div>
-      <div><label>order</label><select class="a15-or"><option value="">desc</option><option value="asc">asc</option></select></div>
+      <div><label>order</label><select class="a15-or"><option value="">desc (по умолчанию)</option><option value="asc">asc</option></select></div>
       <div><label>_fields</label><input type="text" class="a15-f" placeholder="id,title,link"></div>
       <div><span class="a15-chk"><input type="checkbox" class="a15-em" id="a15-em"><label for="a15-em" style="display:inline;color:var(--text)">_embed</label></span></div>
     </div>
     <div class="a15-url"></div>
     <button class="btn sm primary a15-go" type="button">:ik-yuborish: Отправить</button>
-    <div class="a15-res"><pre class="a15-out">Ответ появится здесь.</pre><div class="a15-site"><h5>Вид на внешнем сайте</h5><div class="a15-cards" style="color:#64748B">—</div></div></div>
+    <div class="a15-res"><pre class="a15-out">Ответ появится здесь.</pre><div class="a15-site"><h5>Вид внешнего сайта</h5><div class="a15-cards" style="color:#64748B">—</div></div></div>
     <ol class="a15-ms">
-      <li data-m="1">1. Последние 4 поста</li>
-      <li data-m="2">2. Только категория «E’lonlar»</li>
-      <li data-m="3">3. С изображением и автором (_embed)</li>
-      <li data-m="4">4. Лёгкий ответ: только id, title, link</li>
-      <li data-m="5">5. Сортировка от самых старых</li>
+      <li data-m="1">1. 4 самых новых поста</li>
+      <li data-m="2">2. Только категория «Объявления»</li>
+      <li data-m="3">3. С картинкой и автором (_embed)</li>
+      <li data-m="4">4. Облегчённый ответ: только id, title, link</li>
+      <li data-m="5">5. Сортировка начиная с самых старых</li>
       <li data-m="6">6. По 2 на странице — получите 2-ю страницу</li>
     </ol>
   </div>
@@ -799,25 +799,25 @@ code{color:var(--accent)}
 
 <section class="sec" data-toc="REST API и внешний сайт" data-sub="Тема 15.1">
   <h2>Получение данных через REST API CMS и отображение их на внешнем сайте</h2>
-  <p class="lead-p">Образцовое задание выполним на своём компьютере: получим новости с сайта «universitet» в LocalWP и покажем их на отдельной странице, созданной в VS Code. После каждого шага ставьте отметку «Выполнено».</p>
+  <p class="lead-p">Выполняем типовое задание на своём компьютере: берём новости с сайта «universitet» в LocalWP и показываем их на отдельной странице, созданной в VS Code. После каждого шага отмечайте «Выполнено».</p>
 
-  <h3>Образцовое задание 1. Подготовка сайта-источника</h3>
+  <h3>Типовое задание 1. Подготовка сайта-источника</h3>
   <ol class="steps">
-    <li><div class="st-title">Создайте сайт в LocalWP</div><p>LocalWP → «+» → «Create a new site» → имя <code>universitet</code> → среда «Preferred» → логин/пароль администратора. Адрес сайта: <code>http://universitet.local</code>. (В XAMPP: <code>http://localhost/universitet</code>.)</p></li>
-    <li><div class="st-title">Настройте постоянные ссылки</div><p><b>Settings → Permalinks</b> → «Post name» → Save Changes. Тогда адрес API будет работать в виде <code>/wp-json/…</code>. При «Plain»-ссылках используется <code>/?rest_route=/wp/v2/posts</code>.</p></li>
-    <li><div class="st-title">Добавьте контент</div><p>3 категории (Yangiliklar, E’lonlar, Tadbirlar) и не менее 6 постов; у 4–5 из них задайте <b>главное изображение</b> (Featured image), один пост намеренно оставьте без изображения.</p></li>
-    <li><div class="st-title">Посмотрите JSON</div><p>Откройте в браузере <code>http://universitet.local/wp-json/wp/v2/posts</code>. Firefox красиво показывает JSON; в Chrome нажмите «Pretty-print». Найдите поля <code>id</code>, <code>date</code>, <code>title.rendered</code>, <code>link</code>, <code>categories</code>.</p></li>
+    <li><div class="st-title">Создайте сайт в LocalWP</div><p>LocalWP → «+» → «Create a new site» → имя <code>universitet</code> → окружение «Preferred» → логин/пароль администратора. Адрес сайта: <code>http://universitet.local</code>. (В XAMPP: <code>http://localhost/universitet</code>.)</p></li>
+    <li><div class="st-title">Настройте постоянные ссылки</div><p><b>Настройки → Постоянные ссылки</b> → «Название записи» (Post name) → Сохранить. Тогда адрес API работает в виде <code>/wp-json/…</code>. При «простых» ссылках используется <code>/?rest_route=/wp/v2/posts</code>.</p></li>
+    <li><div class="st-title">Добавьте контент</div><p>3 категории (Новости, Объявления, Мероприятия) и не менее 6 постов; 4–5 из них задайте <b>главное изображение</b> (Featured image), один намеренно оставьте без картинки.</p></li>
+    <li><div class="st-title">Посмотрите JSON</div><p>Откройте в браузере <code>http://universitet.local/wp-json/wp/v2/posts</code>. Firefox красиво отображает JSON; в Chrome поставьте галочку «Pretty-print». Найдите поля <code>id</code>, <code>date</code>, <code>title.rendered</code>, <code>link</code>, <code>categories</code>.</p></li>
     <li><div class="st-title">Запишите ID категорий</div><p><code>/wp-json/wp/v2/categories</code> — понадобится <code>id</code> каждой (фильтр работает по ID, а не по названию!).</p></li>
   </ol>
 
-  <h3>Образцовое задание 2. Внешняя страница</h3>
+  <h3>Типовое задание 2. Внешняя страница</h3>
   <ol class="steps">
-    <li><div class="st-title">Отдельная папка</div><p>На рабочем столе создайте папку <code>tashqi-sayt</code> с файлами <code>index.html</code> и <code>app.js</code>. Откройте её в VS Code и запустите через «Live Server» — адрес будет <code>http://127.0.0.1:5500</code>. Это <b>другой домен</b> по отношению к WordPress.</p></li>
+    <li><div class="st-title">Отдельная папка</div><p>На рабочем столе папка <code>tashqi-sayt</code>: <code>index.html</code> и <code>app.js</code>. Откройте в VS Code и запустите через «Live Server» — адрес будет <code>http://127.0.0.1:5500</code>. Это <b>другой домен</b> по отношению к WordPress.</p></li>
     <li><div class="st-title">HTML-каркас</div><p><code>&lt;h1&gt;Universitet yangiliklari&lt;/h1&gt;&lt;div id="lenta"&gt;Yuklanmoqda…&lt;/div&gt;&lt;script src="app.js"&gt;&lt;/script&gt;</code></p></li>
-    <li><div class="st-title">app.js</div><p>Напишите шаблон из теоретической справки, но вместо <code>console.log</code> создавайте карточки. В живом редакторе ниже — тот же код, отличие лишь в том, что вместо <code>fetch</code> используется учебный <code>wpFetch</code>.</p></li>
+    <li><div class="st-title">app.js</div><p>Напишите шаблон из теоретической справки и вместо <code>console.log</code> создавайте карточки. В живом редакторе ниже тот же код — разница лишь в том, что вместо <code>fetch</code> используется учебная <code>wpFetch</code>.</p></li>
     <li><div class="st-title">DevTools → Network</div><p>F12 → Network → обновите страницу → выберите запрос <code>posts?_embed…</code>. В разделе Headers найдите <code>X-WP-Total</code>, <code>X-WP-TotalPages</code>, <code>Access-Control-Allow-Origin</code> и сделайте скриншот.</p></li>
   </ol>
-  <div class="w-web" data-title="Образец: карточки (изображение, автор, дата)" data-height="380">
+  <div class="w-web" data-title="Образец: карточки (картинка, автор, дата)" data-height="380">
   <script type="text/plain" class="html">
 <h2>Universitet yangiliklari</h2>
 <div id="lenta">Yuklanmoqda...</div>
@@ -867,10 +867,10 @@ wpFetch("/wp-json/wp/v2/posts?_embed&per_page=4")
     });
   });
   </script></div>
-  <div class="callout tip"><span class="ct">Внимание</span><p>У поста без изображения ключа <code>_embedded["wp:featuredmedia"]</code> вообще нет. Поэтому сначала проверяем (<code>rasm ? … : …</code>), иначе <code>undefined[0]</code> — ошибка «Cannot read properties of undefined», и вся лента остановится.</p></div>
+  <div class="callout tip"><span class="ct">Внимание</span><p>У поста без картинки <code>_embedded["wp:featuredmedia"]</code> отсутствует вовсе. Поэтому сначала проверяем (<code>rasm ? … : …</code>), иначе <code>undefined[0]</code> даст ошибку «Cannot read properties of undefined» и вся лента остановится.</p></div>
 
-  <h3>Вывод на другом сайте WordPress (путь через PHP)</h3>
-  <p>Если «внешний сайт» тоже на WordPress (например, сайт факультета), вместо JS можно на стороне сервера использовать <code>wp_remote_get()</code> и поместить результат на любую страницу через шорткод. Чтобы не обращаться к сайту университета при каждом открытии страницы, ответ на 10 минут сохраняется в <b>transient</b>-кеше.</p>
+  <h3>Вывод на другом сайте WordPress (путь PHP)</h3>
+  <p>Если «внешний сайт» тоже на WordPress (например, сайт факультета), вместо JS можно использовать <code>wp_remote_get()</code> на стороне сервера и вставить результат на любую страницу шорткодом. Чтобы не обращаться к сайту университета при каждом открытии страницы, ответ хранится 10 минут в кэше <b>transient</b>.</p>
   <pre class="code"><span class="code-cap">PHP (плагин сайта факультета): [adu_yangiliklar soni="3"]</span><span class="tb">add_shortcode</span>( <span class="ts">'adu_yangiliklar'</span>, <span class="tk">function</span> ( $atts ) {
     $a     = <span class="tb">shortcode_atts</span>( <span class="tb">array</span>( <span class="ts">'soni'</span> =&gt; <span class="tn">3</span> ), $atts );
     $soni  = <span class="tb">min</span>( <span class="tn">20</span>, <span class="tb">absint</span>( $a[<span class="ts">'soni'</span>] ) );
@@ -893,7 +893,7 @@ wpFetch("/wp-json/wp/v2/posts?_embed&per_page=4")
 } );</pre>
 
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
-  <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
+  <div class="w-trials" data-title="Предскажите результат"><script type="application/json">
   [{"t":"_embed’siz rasm","task":"<p>В образце редактора удалите часть <code>_embed&amp;</code> из адреса.</p>","predict":{"q":"Nima bo‘ladi?","o":["Изображения всё равно появятся","Вместо карточек появится JS-ошибка","Пропадёт только автор","Страница пустая, без ошибки"],"a":1},"result":"«JS xato: Cannot read properties of undefined (reading 'wp:featuredmedia')»","why":"<code>_embed</code> bo‘lmasa javobda <code>_embedded</code> kaliti umuman yo‘q, demak <code>p._embedded[…]</code> — undefined’dan xossa o‘qish.","more":"Himoyalangan yozuv: <code>p._embedded?.author?.[0]?.name ?? \"Noma’lum\"</code> (optional chaining)."},
    {"t":"Фильтр по названию категории","task":"<p>Simulyatorda «search» bo‘sh, manzilni qo‘lda <code>posts?categories=E’lonlar</code> deb yozdingiz deb tasavvur qiling.</p>","predict":{"q":"Что вернёт настоящий WordPress?","o":["E’lonlar postlari","Ошибка 400: categories должен быть списком целых чисел","Barcha postlar","404"],"a":1},"result":"<code>400 rest_invalid_param</code>","why":"<code>categories</code> parametri faqat ID’lar ro‘yxatini qabul qiladi. Nom/slug bo‘yicha avval <code>/categories?slug=elonlar</code> dan ID olinadi.","more":"Такой двухэтапный запрос очень часто встречается на внешних сайтах."},
    {"t":"Sahifalar soni","task":"<p>Simulyatorda per_page = 4, boshqa filtrlar yo‘q. Jami 6 ta post.</p>","predict":{"q":"X-WP-TotalPages qancha?","o":["1","2","4","6"],"a":1},"result":"<code>X-WP-TotalPages: 2</code>","why":"6 / 4 = 1.5 → yuqoriga yaxlitlanadi: 2 sahifa (4 + 2).","more":"Кнопка «Загрузить ещё» скрывается, когда текущая страница достигает X-WP-TotalPages."},
@@ -903,9 +903,9 @@ wpFetch("/wp-json/wp/v2/posts?_embed&per_page=4")
 
 <section class="sec" data-toc="Самостоятельные задания" data-sub="Практика">
   <h2>Самостоятельные задания</h2>
-  <p class="lead-p">7 заданий от простого к сложному. В верхней части каждого редактора находится учебный API (<code>wpFetch</code>) — не меняйте его, пишите свой код ниже. Адрес запроса вы тоже составляете сами: проверка оценивает результат.</p>
+  <p class="lead-p">7 заданий от простого к сложному. В верхней части каждого редактора находится учебный API (<code>wpFetch</code>) — не меняйте его, пишите свой код ниже. Адрес запроса вы тоже составляете сами: проверка оценивает по результату.</p>
 
-  <div class="w-web" data-title="1. Список заголовков" data-height="220" data-desc="Получите 5 последних постов (per_page) и выведите заголовок каждого как li внутри ul#lenta.">
+  <div class="w-web" data-title="1. Список заголовков" data-height="220" data-desc="Получите 5 самых новых постов (per_page) и выведите заголовок каждого как li внутри ul#lenta.">
   <script type="text/plain" class="html">
 <h3>So‘nggi yangiliklar</h3>
 <ul id="lenta"></ul>
@@ -1045,7 +1045,7 @@ wpFetch("/wp-json/wp/v2/posts")
   });
   </script></div>
 
-  <div class="w-web" data-title="3. Названия категорий (два запроса)" data-height="230" data-desc="Получите посты и категории параллельно через Promise.all. Каждый li: «[Название категории] Заголовок», например «[E’lonlar] Qabul-2027: …».">
+  <div class="w-web" data-title="3. Названия категорий (два запроса)" data-height="230" data-desc="Получите посты и категории параллельно через Promise.all. Каждый li: «[Kategoriya nomi] Sarlavha», например «[E’lonlar] Qabul-2027: …».">
   <script type="text/plain" class="html">
 <ul id="lenta"></ul>
   </script>
@@ -1112,7 +1112,7 @@ Promise.all([
 });
   </script></div>
 
-  <div class="w-web" data-title="4. Карточки с изображением и запасное изображение" data-height="320" data-desc="Получите 3 самых новых поста через _embed. Каждый — article.karta; если есть изображение — img, если нет — div.rasmsiz; имя автора внутри span.muallif.">
+  <div class="w-web" data-title="4. Карточки с картинками и запасная картинка" data-height="320" data-desc="Получите 3 самых новых поста с _embed. Каждый: article.karta; если есть картинка — img, иначе div.rasmsiz; имя автора внутри span.muallif.">
   <script type="text/plain" class="html">
 <div id="lenta"></div>
   </script>
@@ -1185,7 +1185,7 @@ wpFetch("/wp-json/wp/v2/posts?_embed&per_page=3")
   });
   </script></div>
 
-  <div class="w-web" data-title="5. Кнопки постраничной загрузки" data-height="230" data-desc="По 2 поста на странице. Выведите первую страницу, прочитайте заголовок X-WP-TotalPages и создайте внутри #sahifalar столько button (с текстом 1, 2, 3). При нажатии кнопки загружается соответствующая страница.">
+  <div class="w-web" data-title="5. Кнопки пагинации" data-height="230" data-desc="По 2 поста на странице. Выведите первую страницу, прочитайте заголовок X-WP-TotalPages и создайте в #sahifalar столько же button (текст 1, 2, 3). При нажатии кнопки загружается соответствующая страница.">
   <script type="text/plain" class="html">
 <ul id="lenta"></ul>
 <div id="sahifalar"></div>
@@ -1277,7 +1277,7 @@ function yukla(sahifa) {
 yukla(1);
   </script></div>
 
-  <div class="w-web" data-title="6. Живой поиск" data-height="250" data-desc="Загрузите все посты один раз. При вводе в input#qidir скрывайте те li, в заголовке которых нет введённого текста (без учёта регистра) (li.hidden = true).">
+  <div class="w-web" data-title="6. Живой поиск" data-height="250" data-desc="Один раз загрузите все посты. Когда в input#qidir вводят текст, скрывайте li, в заголовке которых этого текста нет (без учёта регистра) (li.hidden = true).">
   <script type="text/plain" class="html">
 <input id="qidir" placeholder="Qidirish...">
 <ul id="lenta"></ul>
@@ -1357,7 +1357,7 @@ document.getElementById("qidir").addEventListener("input", e => {
 });
   </script></div>
 
-  <div class="w-web" data-title="7. Показ ошибки пользователю" data-height="200" data-desc="В коде endpoint намеренно указан с ошибкой (/yangiliklar). Проверьте javob.ok: если false, запишите в #xato «Yangiliklarni yuklab bo‘lmadi (404)» (код статуса возьмите из ответа). JS-ошибки быть не должно.">
+  <div class="w-web" data-title="7. Показ ошибки пользователю" data-height="200" data-desc="В коде endpoint намеренно написан с ошибкой (/yangiliklar). Проверьте javob.ok: если false, запишите в #xato «Yangiliklarni yuklab bo‘lmadi (404)» (код статуса берите из ответа). Ошибки JS быть не должно.">
   <script type="text/plain" class="html">
 <ul id="lenta"></ul>
 <p id="xato" style="color:#DC2626"></p>
@@ -1428,13 +1428,13 @@ wpFetch("/wp-json/wp/v2/yangiliklar")
 <section class="sec" data-toc="Частые ошибки" data-sub="Предупреждение">
   <h2>Частые ошибки</h2>
   <div class="table-wrap"><table><thead><tr><th>Ошибка</th><th>Признак</th><th>Решение</th></tr></thead><tbody>
-    <tr><td>Постоянные ссылки в режиме «Plain»</td><td><code>/wp-json/</code> даёт 404</td><td>Режим «Post name» или <code>?rest_route=/wp/v2/posts</code></td></tr>
-    <tr><td>Забыли <code>_embed</code></td><td><code>Cannot read properties of undefined</code></td><td>Добавьте <code>_embed</code> в адрес; проверяйте отсутствующее поле (<code>?.</code>)</td></tr>
-    <tr><td>Фильтр по названию категории</td><td>400 <code>rest_invalid_param</code></td><td>Сначала получите ID из <code>/categories</code></td></tr>
-    <tr><td><code>javob.ok</code> не проверяется</td><td>В объекте ответа 404 нет <code>forEach</code> → JS-ошибка</td><td><code>if (!javob.ok) throw …</code> + <code>.catch()</code></td></tr>
-    <tr><td>Внешний сайт на HTTPS, WordPress на HTTP</td><td>В консоли: «Mixed Content» заблокирован</td><td>Оба на одном протоколе; включите SSL в LocalWP</td></tr>
-    <tr><td>Вставка <code>title.rendered</code> из ненадёжного источника через innerHTML</td><td>Риск XSS</td><td>Если сайт не ваш — <code>textContent</code> или очистка</td></tr>
-    <tr><td>Запрос к внешнему API при каждом открытии страницы (PHP)</td><td>Медленная страница, нагрузка на сайт-источник</td><td>Кеш через <code>set_transient()</code></td></tr>
+    <tr><td>Постоянные ссылки в режиме «Простые»</td><td><code>/wp-json/</code> возвращает 404</td><td>Режим «Название записи» или <code>?rest_route=/wp/v2/posts</code></td></tr>
+    <tr><td>Забыт <code>_embed</code></td><td><code>Cannot read properties of undefined</code></td><td><code>_embed</code> в адресе; проверка отсутствующего поля (<code>?.</code>)</td></tr>
+    <tr><td>Фильтр по названию категории</td><td>400 <code>rest_invalid_param</code></td><td>Сначала ID из <code>/categories</code></td></tr>
+    <tr><td>Не проверяется <code>javob.ok</code></td><td>В объекте ответа 404 нет <code>forEach</code> → ошибка JS</td><td><code>if (!javob.ok) throw …</code> + <code>.catch()</code></td></tr>
+    <tr><td>Внешний сайт на HTTPS, WordPress на HTTP</td><td>В консоли заблокировано «Mixed Content»</td><td>Оба на одном протоколе; включить SSL в LocalWP</td></tr>
+    <tr><td>Вставлять <code>title.rendered</code> из ненадёжного источника через innerHTML</td><td>Риск XSS</td><td>Если сайт не ваш — <code>textContent</code> или очистка</td></tr>
+    <tr><td>Запрос к внешнему API при каждом открытии страницы (PHP)</td><td>Медленная страница, нагрузка на сайт-источник</td><td>Кэш через <code>set_transient()</code></td></tr>
   </tbody></table></div>
 </section>
 
@@ -1442,9 +1442,9 @@ wpFetch("/wp-json/wp/v2/yangiliklar")
   <h2>Boss level</h2>
   <div class="boss">
     <h3>Boss level: виджет «Новости университета»</h3>
-    <p>Сделайте полноценный виджет для портала абитуриентов. Требования: 4 поста (<code>_embed</code>) и категории загружаются параллельно; в каждом <code>article.karta</code> — изображение (или <code>.rasmsiz</code>), <code>span.kategoriya</code> (название), <code>time</code> (в формате «24.11.2026»), заголовок <code>h3</code>, короткий текст <code>p</code> без HTML-тегов и ссылка <code>a.batafsil</code> (<code>link</code>). Внизу <code>button#yana</code> — добавляет следующую страницу и скрывается на последней. <span class="xp">+60 XP</span></p>
+    <p>Сделайте полноценный виджет для портала абитуриентов. Требования: 4 поста (<code>_embed</code>) + категории загружаются параллельно; внутри каждой <code>article.karta</code> — картинка (или <code>.rasmsiz</code>), <code>span.kategoriya</code> (название), <code>time</code> (в формате «24.11.2026»), заголовок <code>h3</code>, краткий текст <code>p</code> без HTML-тегов и ссылка <code>a.batafsil</code> (<code>link</code>). Внизу <code>button#yana</code> — добавляет следующую страницу и скрывается на последней. <span class="xp">+60 XP</span></p>
     <p><b>Совет:</b> чтобы убрать теги из короткого текста, используйте временный элемент: <code>const t = document.createElement("div"); t.innerHTML = html; t.textContent</code>. Номер страницы храните в переменной.</p>
-    <div class="w-web" data-title="Виджет «Новости университета»" data-height="420">
+    <div class="w-web" data-title="Виджет новостей университета" data-height="420">
     <script type="text/plain" class="html">
 <h2>Universitet yangiliklari</h2>
 <div id="lenta"></div>
@@ -1563,7 +1563,7 @@ function yukla() {
 document.getElementById("yana").addEventListener("click", () => { sahifa++; yukla(); });
 yukla();
     </script></div>
-    <p style="margin-top:10px"><b>На вашем компьютере:</b> удалите блок <code>wpFetch</code>, замените <code>wpFetch("/wp-json/…")</code> на <code>fetch("http://universitet.local/wp-json/…")</code> и откройте в Live Server. Если появятся настоящие посты с вашего сайта LocalWP — босс побеждён.</p>
+    <p style="margin-top:10px"><b>На своём компьютере:</b> удалите блок <code>wpFetch</code>, замените <code>wpFetch("/wp-json/…")</code> на <code>fetch("http://universitet.local/wp-json/…")</code> и откройте в Live Server. Если появились настоящие посты с вашего сайта в LocalWP — босс побеждён.</p>
   </div>
 </section>
 
@@ -1581,33 +1581,33 @@ yukla();
 <section class="sec" data-toc="Контрольные вопросы" data-sub="Вопросы и ответы">
   <h2>Контрольные вопросы</h2>
   <div class="qa-list">
-    <details class="qa"><summary>Как внешний сайт получает данные WordPress?</summary><p>Отправляет HTTP-запросы к endpoint’ам REST API (например, <code>/wp-json/wp/v2/posts</code>) и читает JSON-ответ; напрямую к базе данных не подключается.</p></details>
+    <details class="qa"><summary>Как внешний сайт получает данные WordPress?</summary><p>Отправляет HTTP-запросы к эндпоинтам REST API (например, <code>/wp-json/wp/v2/posts</code>) и читает JSON-ответ; к базе данных напрямую не подключается.</p></details>
     <details class="qa"><summary>Что даёт параметр <code>_embed</code>?</summary><p>Возвращает связанные объекты — автора, главное изображение, термины таксономий — внутри <code>_embedded</code> в одном ответе.</p></details>
-    <details class="qa"><summary>Какие параметры и заголовки используются для постраничной загрузки?</summary><p>Параметры <code>per_page</code> и <code>page</code>; заголовки ответа <code>X-WP-Total</code> и <code>X-WP-TotalPages</code>.</p></details>
+    <details class="qa"><summary>Какие параметры и заголовки используются для пагинации?</summary><p>Параметры <code>per_page</code> и <code>page</code>; заголовки ответа <code>X-WP-Total</code> и <code>X-WP-TotalPages</code>.</p></details>
     <details class="qa"><summary>Что такое CORS и какая проблема может возникнуть с WordPress REST API?</summary><p>Разрешение браузера на запрос с другого домена. WordPress по умолчанию отдаёт заголовок CORS; проблема возникает из-за настроек сервера/плагина или смешанного контента (HTTPS и HTTP).</p></details>
-    <details class="qa"><summary>Как обрабатывать ошибки в <code>fetch</code>?</summary><p>Проверить <code>javob.ok</code> / <code>javob.status</code> и при ошибке выполнить <code>throw</code>; в конце цепочки в <code>.catch()</code> вывести пользователю понятное сообщение. Сетевая ошибка тоже попадает в <code>.catch()</code>.</p></details>
-    <details class="qa"><summary>Почему <code>title.rendered</code> нужно показывать осторожно?</summary><p>Он может содержать HTML (сущности и теги). Из надёжного источника выводится через <code>innerHTML</code>, иначе — после очистки или через <code>textContent</code> — защита от XSS.</p></details>
-    <details class="qa"><summary>Когда полезен Promise.all?</summary><p>Чтобы параллельно отправить несколько независимых запросов (посты и категории) и обработать их вместе, когда все будут готовы.</p></details>
-    <details class="qa"><summary>Каковы шаги вывода данных внешнего API на стороне PHP?</summary><p><code>wp_remote_get()</code> → проверка ошибки и статуса → <code>json_decode</code> → кеш через <code>set_transient</code> → безопасный вывод через <code>esc_url</code>/<code>esc_html</code> (обычно через шорткод).</p></details>
+    <details class="qa"><summary>Как вы обрабатываете ошибки в <code>fetch</code>?</summary><p>Проверяют <code>javob.ok</code> / <code>javob.status</code> и при ошибке делают <code>throw</code>; в конце цепочки в <code>.catch()</code> выводят пользователю понятное сообщение. Ошибка сети тоже попадает в <code>.catch()</code>.</p></details>
+    <details class="qa"><summary>Почему <code>title.rendered</code> нужно выводить осторожно?</summary><p>Там может быть HTML (сущности и теги). Из доверенного источника выводят через <code>innerHTML</code>, иначе — после очистки или через <code>textContent</code> — защита от XSS.</p></details>
+    <details class="qa"><summary>Когда полезен Promise.all?</summary><p>Чтобы отправить несколько независимых запросов (посты и категории) параллельно и обработать их вместе, когда все готовы.</p></details>
+    <details class="qa"><summary>Каковы шаги вывода данных внешнего API на стороне PHP?</summary><p><code>wp_remote_get()</code> → проверка ошибки и статуса → <code>json_decode</code> → кэш через <code>set_transient</code> → безопасный вывод с <code>esc_url</code>/<code>esc_html</code> (обычно через шорткод).</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Самостоятельная работа" data-sub="Задание">
   <h2>Самостоятельная работа</h2>
-  <p>Тема самостоятельного обучения по программе дисциплины: <b>«Headless CMS и архитектура JAMstack»</b> (6 часов). Сегодняшняя внешняя страница — небольшой образец headless-подхода: WordPress только отдаёт контент, а внешний вид рисует отдельная страница. По вашему варианту:</p>
+  <p>Тема самостоятельной работы из программы дисциплины: <b>«Headless CMS и архитектура JAMstack»</b> (6 часов). Сегодняшняя внешняя страница — маленький пример headless-подхода: WordPress только отдаёт контент, а внешний вид рисует отдельная страница. По вашему варианту:</p>
   <ol class="num-list">
-    <li>Подготовьте в LocalWP контент по варианту (не менее 8 постов, 3 категории, изображения).</li>
-    <li>Создайте отдельную страницу «JAMstack» (HTML + JS): список/карточки, фильтр по категориям, постраничная загрузка или поиск, показ ошибки.</li>
-    <li>Сравните headless и традиционный подход (тема WordPress) по 5 критериям: скорость, SEO, безопасность, сложность разработки, хостинг.</li>
+    <li>Подготовьте в LocalWP контент из варианта (не менее 8 постов, 3 категории, картинки).</li>
+    <li>Создайте отдельную страницу «JAMstack» (HTML + JS): список/карточки, фильтр по категориям, пагинация или поиск, показ ошибки.</li>
+    <li>Сравните headless и традиционный (тема WordPress) подходы по 5 критериям: скорость, SEO, безопасность, сложность разработки, хостинг.</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
   ["Портал абитуриентов: посты категории «E’lonlar», сортировка по дате, «Загрузить ещё».","Сайт факультета: фильтр по кафедрам (кнопки категорий), карточки для каждой.","Экран библиотеки: новые книги (изображение + автор), автообновление каждые 60 секунд.","Студенческая газета: поле поиска (поиск на сервере через параметр search).","Спортивный клуб: список мероприятий, разделение прошедших и предстоящих мероприятий по дате.","Restoran: menyu postlari (kategoriya = taom turi), narx custom field sifatida (meta ni REST’da ko‘rsatish g‘oyasi).","Турагентство: карточки туристических пакетов, запасное изображение для постов без изображения.","Центр IT-курсов: список курсов лёгким запросом с _fields, постраничная загрузка.","Городские новости: 5 последних новостей в виде «тикера» (бегущей строки).","Музыкальная школа: анонсы концертов, имя автора (преподавателя) через _embed.","Клиника: статьи врачей, название категории + короткий текст (без HTML-тегов).","Ko‘chmas mulk: e’lonlar ro‘yxati, order=asc/desc almashtirish tugmasi."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
-    <tr><td>REST-запросы составлены правильно, данные LocalWP выводятся на внешней странице</td><td>2</td></tr>
-    <tr><td>Дополнительная функция по варианту (фильтр, постраничная загрузка, поиск…) работает</td><td>1</td></tr>
-    <tr><td>Ошибки (404, пост без изображения, сеть) обработаны правильно</td><td>1</td></tr>
+    <tr><td>REST-запросы составлены верно, данные LocalWP выводятся на внешней странице</td><td>2</td></tr>
+    <tr><td>Дополнительная функция из варианта (фильтр, пагинация, поиск…) работает</td><td>1</td></tr>
+    <tr><td>Ошибки (404, пост без картинки, сеть) обработаны правильно</td><td>1</td></tr>
     <tr><td>Сравнение headless и традиционного подходов обосновано</td><td>1</td></tr>
   </tbody></table></div>
 </section>
@@ -1618,10 +1618,10 @@ yukla();
     <div><b>Один источник</b>Контент пишется в одном WordPress, внешние сайты получают его через REST API.</div>
     <div><b>Составление запроса</b>per_page, page, categories (ID), search, order, _fields, _embed.</div>
     <div><b>Ответ</b>Тело JSON + заголовки X-WP-Total, X-WP-TotalPages.</div>
-    <div><b>_embed</b>Изображение и автор в <code>_embedded</code>; проверяйте пост без изображения.</div>
+    <div><b>_embed</b>Картинка и автор — в <code>_embedded</code>; проверяйте пост без картинки.</div>
     <div><b>Параллельный запрос</b>Promise.all — посты и категории вместе.</div>
-    <div><b>Ошибки</b>javob.ok + throw + catch; понятное сообщение пользователю.</div>
-    <div><b>Путь через PHP</b>wp_remote_get + transient-кеш + esc_url/esc_html; вывод через шорткод.</div>
+    <div><b>Ошибки</b>javob.ok + throw + catch; понятное пользователю сообщение.</div>
+    <div><b>Путь PHP</b>wp_remote_get + кэш transient + esc_url/esc_html; вывод через шорткод.</div>
   </div>
 </section>
 <section class="final" id="natija">

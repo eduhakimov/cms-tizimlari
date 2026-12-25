@@ -612,7 +612,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/cms-tizimlari/2_Laboratoriya_ishlari/15_CMS_REST_API_dan_foydalanib_malumotlarni_olish_va_tashqi_sayt.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/cms-tizimlari/en/2_Laboratoriya_ishlari/15_CMS_REST_API_dan_foydalanib_malumotlarni_olish_va_tashqi_sayt.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/cms-tizimlari/ru/2_Laboratoriya_ishlari/15_CMS_REST_API_dan_foydalanib_malumotlarni_olish_va_tashqi_sayt.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/cms-tizimlari/zh/2_Laboratoriya_ishlari/15_CMS_REST_API_dan_foydalanib_malumotlarni_olish_va_tashqi_sayt.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/cms-tizimlari/2_Laboratoriya_ishlari/15_CMS_REST_API_dan_foydalanib_malumotlarni_olish_va_tashqi_sayt.html">
 </head>
 <body data-prog="cms">
-<script type="application/json" id="lesson-meta">{"id": "A15", "kind": "laboratoriya", "num": 15, "prog": "cms", "title": "使用 CMS REST API 获取数据并在外部网站上显示", "lead": "大学网站发布了一条新闻——它应当自动出现在学院网站、招生门户和图书馆屏幕上。在本实验课中，你将通过 WordPress REST API 获取数据并显示在<b>另一个（外部）网站</b>上：用参数构造请求地址，读取响应中的 JSON，处理分页、分类、图片和错误。先在浏览器模拟器和实时编辑器中练习，再在自己的电脑上用 LocalWP 完成。", "duration": "2 个学时（80 分钟）", "goals": ["您可以将WordPress REST API查询地址 （per_page， page， categories， search， order， _embed， _fields） 定制为特定任务", "能够用 fetch() 和 Promise 获取 JSON 响应，并在 DOM 中以列表和卡片形式显示", "_embed 可以显示主图片和作者名称，也可以通过单独的查询显示类别名称", "您可以根据 X-WP-TotalPages 的标题创建页面和重载", "处理响应错误 （404，网络错误） 并为用户提供可理解的消息", "能够解释如何在另一个 WordPress 网站上通过短代码、wp_remote_get() 和 transient 缓存显示外部新闻"], "plan": ["使用 CMS REST API 获取数据并在外部网站上显示"], "file": "15_CMS_REST_API_dan_foydalanib_malumotlarni_olish_va_tashqi_sayt.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A15", "kind": "laboratoriya", "num": 15, "prog": "cms", "title": "使用 CMS REST API 获取数据并在外部网站上显示", "lead": "大学网站发布了一条新闻——它应当自动出现在学院网站、招生门户和图书馆屏幕上。在本实验课中，你将通过 WordPress REST API 获取数据并显示在<b>另一个（外部）网站</b>上：用参数构造请求地址，读取响应中的 JSON，处理分页、分类、图片和错误。先在浏览器模拟器和实时编辑器中练习，再在自己的电脑上用 LocalWP 完成。", "duration": "2 个学时（80 分钟）", "goals": ["按任务要求构造 WordPress REST API 请求地址（per_page、page、categories、search、order、_embed、_fields）", "用 fetch() 和 Promise 获取 JSON 响应，并在 DOM 中以列表和卡片形式显示", "通过 _embed 获取并显示特色图片和作者名，通过单独请求获取分类名称", "根据 X-WP-TotalPages 响应头实现分页和“加载更多”按钮", "处理响应错误（404、网络错误），向用户显示易懂的提示", "解释如何在另一个 WordPress 网站上通过短代码、wp_remote_get() 和 transient 缓存显示外部新闻"], "plan": ["使用 CMS REST API 获取数据并在外部网站上显示"], "file": "15_CMS_REST_API_dan_foydalanib_malumotlarni_olish_va_tashqi_sayt.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▦</span><span>CMS 系统</span></a>
@@ -638,17 +638,17 @@ code{color:var(--accent)}
   <div class="meta">
     <span class="chip">:ik-kitob: <b>实验课 15</b></span>
     <span class="chip">⏱ <b>2 学时（80 分钟）</b></span>
-    <span class="chip">:ik-pazl: <b>网站搭建器</b> · 模拟器</span>
-    <span class="chip">⚡ 一个内容源，多个展示橱窗</span>
+    <span class="chip">:ik-pazl: <b>网站构建器</b> · 模拟器</span>
+    <span class="chip">⚡ 一个源头，多个展示窗</span>
   </div>
   <div class="num">15</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>您可以将WordPress REST API查询地址 （per_page， page， categories， search， order， _embed， _fields） 定制为特定任务</li><li>能够用 fetch() 和 Promise 获取 JSON 响应，并在 DOM 中以列表和卡片形式显示</li><li>_embed 可以显示主图片和作者名称，也可以通过单独的查询显示类别名称</li><li>您可以根据 X-WP-TotalPages 的标题创建页面和重载</li><li>处理响应错误 （404，网络错误） 并为用户提供可理解的消息</li><li>能够解释如何在另一个 WordPress 网站上通过短代码、wp_remote_get() 和 transient 缓存显示外部新闻</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>使用 CMS REST API 获取数据并在外部网站上显示</li></ol></div></div><div class="pyto"><p>实验室秘：首先在浏览器中打开一个地址，然后将其转换为 JSON <b>用眼睛</b> 如果您知道哪个字段在哪里，那么将会写出一个简单的代码： <code>p.title.rendered</code>, <code>p._embedded['wp:featuredmedia'][0].source_url</code>.</p></div></section>
-<div class="hook"><b class="q">为什么我们不需要手动将内容转载到三个网站？</b><p>每天，新闻记者会在大学的网站上发布三次相同的消息：校方和学生. 修改一项数据后，其他两项都将被取消. 解决方案很简单：更新 <b>一个</b> 它是用WordPress编写的，其他网站可以通过REST API阅读它. 这就是我们今天所做的外部窗口.</p></div>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>按任务要求构造 WordPress REST API 请求地址（per_page、page、categories、search、order、_embed、_fields）</li><li>用 fetch() 和 Promise 获取 JSON 响应，并在 DOM 中以列表和卡片形式显示</li><li>通过 _embed 获取并显示特色图片和作者名，通过单独请求获取分类名称</li><li>根据 X-WP-TotalPages 响应头实现分页和“加载更多”按钮</li><li>处理响应错误（404、网络错误），向用户显示易懂的提示</li><li>解释如何在另一个 WordPress 网站上通过短代码、wp_remote_get() 和 transient 缓存显示外部新闻</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>使用 CMS REST API 获取数据并在外部网站上显示</li></ol></div></div><div class="pyto"><p>实验秘诀：先在浏览器中打开地址，<b>亲眼看看</b> JSON。知道每个字段在哪里，JS 代码就水到渠成了：<code>p.title.rendered</code>、<code>p._embedded['wp:featuredmedia'][0].source_url</code>。</p></div></section>
+<div class="hook"><b class="q">为什么不必手动把一条新闻搬到三个网站上？</b><p>新闻办公室的工作人员每天要把同一条新闻发布三次：大学网站、学院网站和招生网站。在一处改了日期，另两处还是旧的。解决办法很简单：新闻只在<b>一个</b> WordPress 中撰写，其他网站通过 REST API“读取”。今天我们就来做这样一个外部“展示窗”。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8个术语"><script type="application/json">
+  <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
    {"t":"外部网站 （消费者）","d":"通过API从WordPress获取数据的其他网站或应用程序. 它不会直接访问WordPress数据库."},
    {"t":"fetch()","d":"Brauzerda HTTP so‘rov yuboruvchi JS funksiyasi. Promise qaytaradi: <code>fetch(url).then(r =&gt; r.json())</code>."},
@@ -665,38 +665,38 @@ code{color:var(--accent)}
 <section class="sec" data-toc="关于实验课" data-sub="导论">
   <h2>关于实验课</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: 实验目的</h4><p>通过WordPress REST API获取内容 （帖子，类别，媒体，作者），分析回复并将其显示在独立的外部网页中以方便的方式 （列表，地图，浏览器，搜索）.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: 设备与软件</h4><p>Kompyuter; <b>在 LocalWP</b> （或 XAMPP + WordPress 6.x）; 提供了现代浏览器及其 DevTools 面板; <b>在Code中</b> + Live Server扩展 （用于外部网站）;可选的邮政或失眠. 在浏览器中进行练习不需要安装任何东西.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: 实验目的</h4><p>培养通过 WordPress REST API 获取内容（文章、分类、媒体、作者）、解析响应，并在独立的外部网页上以便捷形式（列表、卡片、分页、搜索）展示的能力。</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: 设备与软件</h4><p>电脑；<b>LocalWP</b>（或 XAMPP + WordPress 6.x）；现代浏览器及其 DevTools 面板；<b>VS Code</b> + “Live Server”扩展（用于外部网站）；可选 Postman 或 Insomnia。浏览器中的练习无需安装任何东西。</p></div>
   </div>
   <h3>执行步骤</h3>
   <ol class="num-list">
-    <li>阅读"理论笔记"，然后在模拟器中执行六个任务.</li>
-    <li>在您的计算机上逐步重复示例任务：LocalWP站点 → JSON → 外部页面.</li>
+    <li>阅读“理论说明”，在请求构造模拟器中完成 6 个任务。</li>
+    <li>在自己的电脑上一步步重复示例任务：LocalWP 网站 → JSON → 外部页面。</li>
     <li>在测试工作中，先预测结果，然后验证.</li>
-    <li>在实时编辑器中执行 7 个独立任务，然后在每个任务中点击"查看".</li>
-    <li>完成主管级别的"大学新闻视频"，并将其连接到 LocalWP;生成报告.</li>
+    <li>在实时编辑器中完成 7 个自主任务，每个任务都点击“检查”按钮。</li>
+    <li>完成终极关卡中的“大学新闻小组件”，连接到你的 LocalWP 网站进行测试；撰写报告。</li>
   </ol>
   <h3>报告格式</h3>
   <ul class="checklist">
     <li data-pts="1">标题：科目，实验室工作号码和主题，个人资料，组</li>
-    <li data-pts="2">在您的 LocalWP 站点上 <code>/wp-json/wp/v2/posts</code> 和第 <code>/categories</code> 答案的屏幕图; 5个不同参数查询和结果表</li>
+    <li data-pts="2">你的 LocalWP 网站上 <code>/wp-json/wp/v2/posts</code> 和 <code>/categories</code> 响应的截图；5 个不同参数请求及其结果的表格</li>
     <li data-pts="2">DevTools → 网络：查询，状态码 <code>X-WP-Total</code>, <code>X-WP-TotalPages</code> 和第 <code>Access-Control-Allow-Origin</code> 标题：</li>
-    <li data-pts="3">独立任务代码和检查结果 （所有要求为绿色）</li>
-    <li data-pts="2">主页层： 屏幕截图和外部服务器LocalWP数据的代码</li>
+    <li data-pts="3">自主任务的代码和“检查”结果（所有要求均为绿色）</li>
+    <li data-pts="2">终极关卡：外部页面（Live Server）显示 LocalWP 数据的截图和代码</li>
   </ul>
 </section>
 
 <section class="sec" data-toc="理论提示" data-sub="复习">
   <h2>理论提示</h2>
-  <div class="table-wrap"><div class="cap">表 15.1 . 外部网站最需要的查询</div>
+  <div class="table-wrap"><div class="cap">表 15.1 外部网站最常用的请求</div>
   <table><thead><tr><th>任务</th><th>请求</th></tr></thead><tbody>
-    <tr><td>最新的4个新闻</td><td><code>/wp-json/wp/v2/posts?per_page=4</code></td></tr>
-    <tr><td>图片与作者</td><td><code>…/posts?_embed&amp;per_page=4</code></td></tr>
-    <tr><td>只有一个类别</td><td><code>…/posts?categories=2</code> （使用ID） <code>/categories</code> （请参阅）</td></tr>
+    <tr><td>最新 4 条新闻</td><td><code>/wp-json/wp/v2/posts?per_page=4</code></td></tr>
+    <tr><td>带图片和作者</td><td><code>…/posts?_embed&amp;per_page=4</code></td></tr>
+    <tr><td>仅一个分类</td><td><code>…/posts?categories=2</code>（ID 从 <code>/categories</code> 获取）</td></tr>
     <tr><td>搜索</td><td><code>…/posts?search=qabul</code></td></tr>
-    <tr><td>最早的</td><td><code>…/posts?order=asc</code> （按单位） <code>orderby=date&amp;order=desc</code>)</td></tr>
+    <tr><td>从最早的开始</td><td><code>…/posts?order=asc</code>（默认为 <code>orderby=date&amp;order=desc</code>）</td></tr>
     <tr><td>分页</td><td><code>…/posts?per_page=2&amp;page=2</code> + 标题 <code>X-WP-TotalPages</code></td></tr>
-    <tr><td>简单的答案</td><td><code>…/posts?_fields=id,title,link</code></td></tr>
+    <tr><td>精简响应</td><td><code>…/posts?_fields=id,title,link</code></td></tr>
   </tbody></table></div>
   <pre class="code"><span class="code-cap">JS：外部网站上的基本模板</span><span class="tk">const</span> API = <span class="ts">"http://universitet.local/wp-json/wp/v2"</span>;
 
@@ -708,10 +708,10 @@ code{color:var(--accent)}
   })
   .<span class="tb">then</span>(postlar =&gt; postlar.<span class="tb">forEach</span>(p =&gt; <span class="tb">console</span>.<span class="tb">log</span>(p.title.rendered)))
   .<span class="tb">catch</span>(xato =&gt; <span class="tb">console</span>.<span class="tb">error</span>(<span class="ts">"Yuklab bo‘lmadi:"</span>, xato.message));</pre>
-  <div class="callout info"><span class="ct">关于 CORS</span><p>外部网站可以从其他域名 （例如 <code>127.0.0.1:5500</code>） 的情况下，浏览器会检查 CORS 规则. WordPress REST API 可以默认地回复 <code>Access-Control-Allow-Origin</code> 添加标题，所以开放的GET请求通常可以正常运行. 有时问题可能是安全插件，服务器配置或 <b>混合内容</b> 现在，我们可以使用 HTTP 来设置一个主页.</p></div>
+  <div class="callout info"><span class="ct">关于 CORS</span><p>由于外部网站属于不同的域（例如 <code>127.0.0.1:5500</code>），浏览器会检查 CORS 规则。WordPress REST API 默认在响应中添加 <code>Access-Control-Allow-Origin</code> 头，因此公开的 GET 请求通常没有问题。有时问题出在安全插件、服务器配置或<b>混合内容</b>上（外部网站是 HTTPS，WordPress 是 HTTP）。</p></div>
 
-  <h3>模拟器： 查询构建器</h3>
-  <p>选择设置 地址会自动传送. 点击发送，然后观察回复标题，JSON和外部网站的外观. 6个任务将被自动检查.</p>
+  <h3>模拟器：请求构造器</h3>
+  <p>选择参数，地址会自动拼好。点击“发送”，观察响应头、JSON 以及在外部网站上的显示效果。6 个任务自动检查。</p>
   <div class="card" id="a15-qb">
     <style>
       #a15-qb .a15-g{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
@@ -736,24 +736,24 @@ code{color:var(--accent)}
     <h4 style="margin-top:0">:ik-asbob: REST 请求构建器 — universitet.local</h4>
     <div class="a15-g">
       <div><label>endpoint</label><select class="a15-ep"><option>posts</option><option>categories</option></select></div>
-      <div><label>每个页面 （1100）</label><input type="number" class="a15-pp" min="1" max="100" value="10"></div>
+      <div><label>per_page（1–100）</label><input type="number" class="a15-pp" min="1" max="100" value="10"></div>
       <div><label>page</label><input type="number" class="a15-pg" min="1" value="1"></div>
-      <div><label>categories</label><select class="a15-cat"><option value="">全部</option><option value="1">1 （更新）</option><option value="2">2 （公告）</option><option value="3">3 （措施）</option></select></div>
-      <div><label>search</label><input type="text" class="a15-s" placeholder="例如：接收"></div>
-      <div><label>order</label><select class="a15-or"><option value="">在 （小区）</option><option value="asc">asc</option></select></div>
-      <div><label>在 _ fields</label><input type="text" class="a15-f" placeholder="id，标题"></div>
+      <div><label>categories</label><select class="a15-cat"><option value="">全部</option><option value="1">1（新闻）</option><option value="2">2（公告）</option><option value="3">3（活动）</option></select></div>
+      <div><label>search</label><input type="text" class="a15-s" placeholder="例如：qabul"></div>
+      <div><label>order</label><select class="a15-or"><option value="">desc（默认）</option><option value="asc">asc</option></select></div>
+      <div><label>_fields</label><input type="text" class="a15-f" placeholder="id,title,link"></div>
       <div><span class="a15-chk"><input type="checkbox" class="a15-em" id="a15-em"><label for="a15-em" style="display:inline;color:var(--text)">_embed</label></span></div>
     </div>
     <div class="a15-url"></div>
     <button class="btn sm primary a15-go" type="button">:ik-yuborish: 发送</button>
-    <div class="a15-res"><pre class="a15-out">答案就在这里.</pre><div class="a15-site"><h5>外部网站外观</h5><div class="a15-cards" style="color:#64748B">—</div></div></div>
+    <div class="a15-res"><pre class="a15-out">响应显示在这里。</pre><div class="a15-site"><h5>外部网站效果</h5><div class="a15-cards" style="color:#64748B">—</div></div></div>
     <ol class="a15-ms">
-      <li data-m="1">1. 最新 4 个帖子</li>
-      <li data-m="2">2. 只有"广告"类别</li>
-      <li data-m="3">3 ， 图片与作者 （_embed）</li>
-      <li data-m="4">4. 简单的答案：只有id，title和link</li>
-      <li data-m="5">5 ， 从最早开始排序</li>
-      <li data-m="6">6. 在每一页上取 2 2</li>
+      <li data-m="1">1. 最新的 4 篇文章</li>
+      <li data-m="2">2. 仅“公告”分类</li>
+      <li data-m="3">3. 带图片和作者（_embed）</li>
+      <li data-m="4">4. 精简响应：仅 id、title、link</li>
+      <li data-m="5">5. 从最早的开始排序</li>
+      <li data-m="6">6. 每页 2 条，获取第 2 页</li>
     </ol>
   </div>
   <script>
@@ -797,27 +797,27 @@ code{color:var(--accent)}
   </script>
 </section>
 
-<section class="sec" data-toc="REST API 和外部站点" data-sub="主题 15.1">
+<section class="sec" data-toc="REST API 与外部网站" data-sub="主题 15.1">
   <h2>使用 CMS REST API 获取数据并在外部网站上显示</h2>
-  <p class="lead-p">我们将在您的计算机上执行一个典型任务：从LocalWP上的"大学"网站获取新闻，然后用VS Code创建单独的页面. 在每个步骤之后，请标记"预算".</p>
+  <p class="lead-p">在自己的电脑上完成示例任务：从 LocalWP 中的“universitet”网站获取新闻，显示在用 VS Code 创建的独立页面上。每完成一步就勾选“已完成”。</p>
 
-  <h3>样本任务1 ，准备源网站</h3>
+  <h3>示例任务 1：准备源网站</h3>
   <ol class="steps">
-    <li><div class="st-title">在 LocalWP 创建网站</div><p>当地WP → + → Create a new site → 名字 <code>universitet</code> → Preferred环境 → 管理员登录/密码.网站地址： <code>http://universitet.local</code>. （在HAMPP中： <code>http://localhost/universitet</code>.)</p></li>
-    <li><div class="st-title">设置常规链接</div><p><b>设置 → 常规链接</b> → 帖子名称 （Post name） → 保存. 这样就可以找到API地址 <code>/wp-json/…</code> 简单的链接 <code>/?rest_route=/wp/v2/posts</code> 它们是：</p></li>
-    <li><div class="st-title">添加内容</div><p>3个类别 （新闻，广告，活动） 和至少6个帖子; 45 <b>主图片</b> 现在，如果我们把一个特色图片放进去，那么我们就会有更多的选择了.</p></li>
-    <li><div class="st-title">查看 JSON</div><p>在浏览器中 <code>http://universitet.local/wp-json/wp/v2/posts</code> 在 Chrome 中，点击"pretty-print". <code>id</code>, <code>date</code>, <code>title.rendered</code>, <code>link</code>, <code>categories</code> 找到它们的平方.</p></li>
-    <li><div class="st-title">下载分类ID</div><p><code>/wp-json/wp/v2/categories</code> 每个 <code>id</code> 我们需要 si （根据 ID 而不是过器名称！）.</p></li>
+    <li><div class="st-title">在 LocalWP 中创建网站</div><p>LocalWP → “+” → “Create a new site” → 名称 <code>universitet</code> → “Preferred”环境 → 管理员用户名/密码。网站地址：<code>http://universitet.local</code>。（XAMPP 中为 <code>http://localhost/universitet</code>。）</p></li>
+    <li><div class="st-title">设置固定链接</div><p><b>设置 → 固定链接</b> → “文章名”（Post name）→ 保存。这样 API 地址以 <code>/wp-json/…</code> 形式工作。使用“朴素”链接时则用 <code>/?rest_route=/wp/v2/posts</code>。</p></li>
+    <li><div class="st-title">添加内容</div><p>3 个分类（新闻、公告、活动）和至少 6 篇文章；给其中 4–5 篇设置<b>特色图片</b>（Featured image），故意留一篇不带图片。</p></li>
+    <li><div class="st-title">查看 JSON</div><p>在浏览器中打开 <code>http://universitet.local/wp-json/wp/v2/posts</code>。Firefox 能美观地显示 JSON；Chrome 中请勾选“Pretty-print”。找到 <code>id</code>、<code>date</code>、<code>title.rendered</code>、<code>link</code>、<code>categories</code> 字段。</p></li>
+    <li><div class="st-title">记下分类 ID</div><p><code>/wp-json/wp/v2/categories</code>：需要每个分类的 <code>id</code>（按 ID 过滤，而不是按名称！）。</p></li>
   </ol>
 
-  <h3>模范任务 2 . 外页</h3>
+  <h3>示例任务 2：外部页面</h3>
   <ol class="steps">
-    <li><div class="st-title">单独的文件</div><p>在桌面上 <code>tashqi-sayt</code> 文件： <code>index.html</code> 和第 <code>app.js</code>在 VS Code 打开，使用 Live Server 运行 <code>http://127.0.0.1:5500</code> 这是一个来自WordPress的 <b>其他域名</b>.</p></li>
-    <li><div class="st-title">HTML 封面</div><p><code>&lt;h1&gt;Universitet yangiliklari&lt;/h1&gt;&lt;div id="lenta"&gt;Yuklanmoqda…&lt;/div&gt;&lt;script src="app.js"&gt;&lt;/script&gt;</code></p></li>
-    <li><div class="st-title">app.js</div><p>在理论记忆中写下一个模板. <code>console.log</code> 而是创建卡片.下面的实时编辑器中也包含相同的代码， 唯一不同的是 <code>fetch</code> 代替学习 <code>wpFetch</code> 已经使用了.</p></li>
-    <li><div class="st-title">DevTools → 网络</div><p>F12 → 网络 → 更新页面 → <code>posts?_embed…</code> 选择查询. 在标题部分 <code>X-WP-Total</code>, <code>X-WP-TotalPages</code>, <code>Access-Control-Allow-Origin</code> 找出一个字符串并取下屏幕截图.</p></li>
+    <li><div class="st-title">单独的文件夹</div><p>在桌面上建一个 <code>tashqi-sayt</code> 文件夹：包含 <code>index.html</code> 和 <code>app.js</code>。用 VS Code 打开，通过“Live Server”运行，地址为 <code>http://127.0.0.1:5500</code>。它与 WordPress 属于<b>不同的域</b>。</p></li>
+    <li><div class="st-title">HTML 框架</div><p><code>&lt;h1&gt;Universitet yangiliklari&lt;/h1&gt;&lt;div id="lenta"&gt;Yuklanmoqda…&lt;/div&gt;&lt;script src="app.js"&gt;&lt;/script&gt;</code></p></li>
+    <li><div class="st-title">app.js</div><p>写出理论说明中的模板，把 <code>console.log</code> 换成创建卡片。下方实时编辑器中是同样的代码，唯一区别是用教学版 <code>wpFetch</code> 代替了 <code>fetch</code>。</p></li>
+    <li><div class="st-title">DevTools → Network</div><p>F12 → Network → 刷新页面 → 选中 <code>posts?_embed…</code> 请求。在 Headers 部分找到 <code>X-WP-Total</code>、<code>X-WP-TotalPages</code>、<code>Access-Control-Allow-Origin</code> 并截图。</p></li>
   </ol>
-  <div class="w-web" data-title="图片样本：卡片 （照片，作者，日期）" data-height="380">
+  <div class="w-web" data-title="示例：卡片（图片、作者、日期）" data-height="380">
   <script type="text/plain" class="html">
 <h2>Universitet yangiliklari</h2>
 <div id="lenta">Yuklanmoqda...</div>
@@ -867,10 +867,10 @@ wpFetch("/wp-json/wp/v2/posts?_embed&per_page=4")
     });
   });
   </script></div>
-  <div class="callout tip"><span class="ct">注意</span><p>在非官方帖子中 <code>_embedded["wp:featuredmedia"]</code> 所以我们先检查一下.<code>rasm ? … : …</code>），否则可以 <code>undefined[0]</code> 无法读取未定义的属性错误导致整个磁带停机.</p></div>
+  <div class="callout tip"><span class="ct">注意</span><p>没有图片的文章根本没有 <code>_embedded["wp:featuredmedia"]</code>。所以要先检查（<code>rasm ? … : …</code>），否则 <code>undefined[0]</code> 会报“Cannot read properties of undefined”错误，整个信息流停止渲染。</p></div>
 
-  <h3>在另一个WordPress网站上显示 （PHP路径）</h3>
-  <p>如果"外站"也是WordPress （比如，学院的网站），它会在服务器端而不是JS <code>wp_remote_get()</code> 每次你打开一个页面，答案都会是10分钟的时间 - - 不用去大学网站. <b>暂时的</b> 在缓存中保存.</p>
+  <h3>在另一个 WordPress 网站上显示（PHP 方式）</h3>
+  <p>如果“外部网站”也是 WordPress（例如学院网站），可以不用 JS，而在服务器端使用 <code>wp_remote_get()</code>，再用短代码把结果放到任意页面。为避免每次打开页面都请求大学网站，响应会在 <b>transient</b> 缓存中保存 10 分钟。</p>
   <pre class="code"><span class="code-cap">PHP（院系网站插件）：[adu_yangiliklar soni="3"]</span><span class="tb">add_shortcode</span>( <span class="ts">'adu_yangiliklar'</span>, <span class="tk">function</span> ( $atts ) {
     $a     = <span class="tb">shortcode_atts</span>( <span class="tb">array</span>( <span class="ts">'soni'</span> =&gt; <span class="tn">3</span> ), $atts );
     $soni  = <span class="tb">min</span>( <span class="tn">20</span>, <span class="tb">absint</span>( $a[<span class="ts">'soni'</span>] ) );
@@ -893,9 +893,9 @@ wpFetch("/wp-json/wp/v2/posts?_embed&per_page=4")
 } );</pre>
 
   <h3>测试：先预测，再验证</h3>
-  <div class="w-trials" data-title="先说出结果"><script type="application/json">
+  <div class="w-trials" data-title="预测结果"><script type="application/json">
   [{"t":"_embed’siz rasm","task":"<p>在模板编辑器中的地址 <code>_embed&amp;</code> 删除一个字符.</p>","predict":{"q":"Nima bo‘ladi?","o":["图片仍然显示","JS 错误取代了地图","仅删除作者","没有错误的空页"],"a":1},"result":"«JS xato: Cannot read properties of undefined (reading 'wp:featuredmedia')»","why":"<code>_embed</code> bo‘lmasa javobda <code>_embedded</code> kaliti umuman yo‘q, demak <code>p._embedded[…]</code> — undefined’dan xossa o‘qish.","more":"Himoyalangan yozuv: <code>p._embedded?.author?.[0]?.name ?? \"Noma’lum\"</code> (optional chaining)."},
-   {"t":"过以类别名称","task":"<p>Simulyatorda «search» bo‘sh, manzilni qo‘lda <code>posts?categories=E’lonlar</code> deb yozdingiz deb tasavvur qiling.</p>","predict":{"q":"真正的 WordPress 返回的是什么？","o":["E’lonlar postlari","400错误： 类别必须是整数列表","Barcha postlar","404"],"a":1},"result":"<code>400 rest_invalid_param</code>","why":"<code>categories</code> parametri faqat ID’lar ro‘yxatini qabul qiladi. Nom/slug bo‘yicha avval <code>/categories?slug=elonlar</code> dan ID olinadi.","more":"这种双步查询在外部网站上很常见."},
+   {"t":"按分类名称过滤","task":"<p>Simulyatorda «search» bo‘sh, manzilni qo‘lda <code>posts?categories=E’lonlar</code> deb yozdingiz deb tasavvur qiling.</p>","predict":{"q":"真正的 WordPress 返回的是什么？","o":["E’lonlar postlari","400错误： 类别必须是整数列表","Barcha postlar","404"],"a":1},"result":"<code>400 rest_invalid_param</code>","why":"<code>categories</code> parametri faqat ID’lar ro‘yxatini qabul qiladi. Nom/slug bo‘yicha avval <code>/categories?slug=elonlar</code> dan ID olinadi.","more":"这种双步查询在外部网站上很常见."},
    {"t":"Sahifalar soni","task":"<p>Simulyatorda per_page = 4, boshqa filtrlar yo‘q. Jami 6 ta post.</p>","predict":{"q":"X-WP-TotalPages qancha?","o":["1","2","4","6"],"a":1},"result":"<code>X-WP-TotalPages: 2</code>","why":"6 / 4 = 1.5 → yuqoriga yaxlitlanadi: 2 sahifa (4 + 2).","more":"当当前页面进入 X-WP-TotalPages 时，将隐藏重载按."},
    {"t":"Sarlavhadagi belgi","task":"<p>在WordPress中创作者标题 <code>Qabul - 2027</code> （简单的缺点周围的空白）</p>","predict":{"q":"title.rendered ichida nima bo‘lishi mumkin?","o":["Aynan Qabul - 2027","Qabul &amp;#8211; 2027 (HTML belgi kodi)","Bo‘sh satr","错误"],"a":1},"result":"<code>Qabul &amp;#8211; 2027</code>","why":"这是一个WordPress <code>wptexturize</code> 它可以将字体 （如图标，副本） 转换为HTML实体. <code>rendered</code> HTML.","more":"如果是可靠的来源 <code>innerHTML</code> 否则，我们将对实体进行解码. <code>textContent</code> 使用它."}]
   </script></div>
@@ -903,9 +903,9 @@ wpFetch("/wp-json/wp/v2/posts?_embed&per_page=4")
 
 <section class="sec" data-toc="自主任务" data-sub="实践">
   <h2>自主任务</h2>
-  <p class="lead-p">7个任务，顺序是轻易→艰难.每个编辑器的顶部都有一个学习API （<code>wpFetch</code>） 请不要修改，只需将代码写下来.您也可以自行创建一个查询地址：根据检查结果进行评估.</p>
+  <p class="lead-p">7 个任务，由易到难。每个编辑器顶部是教学 API（<code>wpFetch</code>），不要修改它，把代码写在下面。请求地址也由你自己构造：检查按结果评判。</p>
 
-  <div class="w-web" data-title="1. 标题列表" data-height="220" data-desc="获取最新的5个帖子 （per_page） 并将每个帖子的标题作为一个大页.">
+  <div class="w-web" data-title="1. 标题列表" data-height="220" data-desc="获取最新的 5 篇文章（per_page），把每个标题作为 li 输出到 ul#lenta 中。">
   <script type="text/plain" class="html">
 <h3>So‘nggi yangiliklar</h3>
 <ul id="lenta"></ul>
@@ -968,7 +968,7 @@ wpFetch("/wp-json/wp/v2/posts?per_page=5")
   });
   </script></div>
 
-  <div class="w-web" data-title="2 ， 日期格式" data-height="220" data-desc="编写 function sana(iso)：«2026-11-24T09:00:00» → «24.11.2026»。每个 li：«24.11.2026 — Sarlavha»。应显示所有文章（默认情况）。">
+  <div class="w-web" data-title="2. 日期格式" data-height="220" data-desc="编写 function sana(iso)：«2026-11-24T09:00:00» → «24.11.2026»。每个 li：«24.11.2026 — Sarlavha»。应显示所有文章（默认情况）。">
   <script type="text/plain" class="html">
 <ul id="lenta"></ul>
   </script>
@@ -1045,7 +1045,7 @@ wpFetch("/wp-json/wp/v2/posts")
   });
   </script></div>
 
-  <div class="w-web" data-title="3. 类别名称 （两个查询）" data-height="230" data-desc="将帖子和类别与Promise.all进行并行处理. 每一个li： [类别名称]标题，例如 [广告]招聘-2027：....">
+  <div class="w-web" data-title="3. 分类名称（两个请求）" data-height="230" data-desc="用 Promise.all 并行获取文章和分类。每个 li 为 «[Kategoriya nomi] Sarlavha»，例如 «[E’lonlar] Qabul-2027: …»。">
   <script type="text/plain" class="html">
 <ul id="lenta"></ul>
   </script>
@@ -1112,7 +1112,7 @@ Promise.all([
 });
   </script></div>
 
-  <div class="w-web" data-title="4. 图像卡和备份照片" data-height="320" data-desc="带有 _embed 的最新 3 篇文章.每一个： article.map; 如果是图片，则 img 或 div.images; 作者名在 span.auteur 中.">
+  <div class="w-web" data-title="4. 图片卡片与备用图" data-height="320" data-desc="用 _embed 获取最新的 3 篇文章。每篇为一个 article.karta；有图片用 img，否则用 div.rasmsiz；作者名放在 span.muallif 中。">
   <script type="text/plain" class="html">
 <div id="lenta"></div>
   </script>
@@ -1185,7 +1185,7 @@ wpFetch("/wp-json/wp/v2/posts?_embed&per_page=3")
   });
   </script></div>
 
-  <div class="w-web" data-title="5 ， 页面按" data-height="230" data-desc="每页2个帖子. 打开第一个页面，阅读X-WP-TotalPages标题，然后在#pages中创建这么多按 （文本为1，2，3）. 点击按会加载该页面.">
+  <div class="w-web" data-title="5. 分页按钮" data-height="230" data-desc="每页 2 篇文章。显示第一页，读取 X-WP-TotalPages 响应头，在 #sahifalar 中创建相应数量的 button（文字为 1、2、3）。点击按钮时加载对应页面。">
   <script type="text/plain" class="html">
 <ul id="lenta"></ul>
 <div id="sahifalar"></div>
@@ -1277,7 +1277,7 @@ function yukla(sahifa) {
 yukla(1);
   </script></div>
 
-  <div class="w-web" data-title="6. 实时搜索" data-height="250" data-desc="一次加载所有帖子. 在 input#something 中 ，隐藏标题中没有该文本的li （无大小写） （li.hidden = true）.">
+  <div class="w-web" data-title="6. 实时搜索" data-height="250" data-desc="一次性加载全部文章。当在 input#qidir 中输入时，隐藏标题中不含该文本（不区分大小写）的 li（li.hidden = true）。">
   <script type="text/plain" class="html">
 <input id="qidir" placeholder="Qidirish...">
 <ul id="lenta"></ul>
@@ -1357,7 +1357,7 @@ document.getElementById("qidir").addEventListener("input", e => {
 });
   </script></div>
 
-  <div class="w-web" data-title="7 . 将错误显示给用户" data-height="200" data-desc="代码有故意的endpoint错误 （/更新）. 请检查reply.ok：如果是 false，请在#error中输入无法下载 （404） 更新 （取状态代码从回复中）.">
+  <div class="w-web" data-title="7. 向用户显示错误" data-height="200" data-desc="代码中的 endpoint 故意写错了（/yangiliklar）。检查 javob.ok：如果为 false，在 #xato 中写入 «Yangiliklarni yuklab bo‘lmadi (404)»（状态码取自响应）。不得出现 JS 错误。">
   <script type="text/plain" class="html">
 <ul id="lenta"></ul>
 <p id="xato" style="color:#DC2626"></p>
@@ -1427,24 +1427,24 @@ wpFetch("/wp-json/wp/v2/yangiliklar")
 
 <section class="sec" data-toc="常见错误" data-sub="注意">
   <h2>常见错误</h2>
-  <div class="table-wrap"><table><thead><tr><th>错误</th><th>标志</th><th>解决方案</th></tr></thead><tbody>
-    <tr><td>常规链接在普通模式下</td><td><code>/wp-json/</code> 返回一个404</td><td>记录名称模式或 <code>?rest_route=/wp/v2/posts</code></td></tr>
-    <tr><td><code>_embed</code> 被遗忘的</td><td><code>Cannot read properties of undefined</code></td><td>在地址上 <code>_embed</code>; 检查没有字段 （<code>?.</code>)</td></tr>
-    <tr><td>过以类别名称</td><td>400 <code>rest_invalid_param</code></td><td>在此之前 <code>/categories</code> 在 ID</td></tr>
-    <tr><td><code>javob.ok</code> 不可以检查</td><td>在 404 回复中的对象 <code>forEach</code> 不存在 → JS 错误</td><td><code>if (!javob.ok) throw …</code> + <code>.catch()</code></td></tr>
-    <tr><td>外部网站是HTTPS，WordPress是HTTP</td><td>在主机上禁用混合内容</td><td>两个都在同一个协议中; 在 LocalWP 上启用 SSL</td></tr>
-    <tr><td><code>title.rendered</code> 在不值得信赖的源中插入 innerHTML</td><td>国际卫生组织</td><td>如果您没有自己的网站 <code>textContent</code> 或清理</td></tr>
-    <tr><td>在每次页面打开时查询外部API （PHP）</td><td>缓慢页面，上传到源网站</td><td><code>set_transient()</code> 带有缓存</td></tr>
+  <div class="table-wrap"><table><thead><tr><th>错误</th><th>标志</th><th>解决办法</th></tr></thead><tbody>
+    <tr><td>固定链接为“朴素”模式</td><td><code>/wp-json/</code> 返回 404</td><td>用“文章名”模式或 <code>?rest_route=/wp/v2/posts</code></td></tr>
+    <tr><td>忘记加 <code>_embed</code></td><td><code>Cannot read properties of undefined</code></td><td>在地址中加 <code>_embed</code>；检查缺失字段（<code>?.</code>）</td></tr>
+    <tr><td>按分类名称过滤</td><td>400 <code>rest_invalid_param</code></td><td>先从 <code>/categories</code> 获取 ID</td></tr>
+    <tr><td>没有检查 <code>javob.ok</code></td><td>404 响应的对象没有 <code>forEach</code> → JS 错误</td><td><code>if (!javob.ok) throw …</code> + <code>.catch()</code></td></tr>
+    <tr><td>外部网站是 HTTPS，WordPress 是 HTTP</td><td>控制台提示“Mixed Content”被拦截</td><td>两端使用同一协议；在 LocalWP 中启用 SSL</td></tr>
+    <tr><td>用 innerHTML 插入来自不可信来源的 <code>title.rendered</code></td><td>XSS 风险</td><td>如果不是自己的网站，用 <code>textContent</code> 或先做净化</td></tr>
+    <tr><td>每次打开页面都请求外部 API（PHP）</td><td>页面缓慢，源网站负担加重</td><td>用 <code>set_transient()</code> 缓存</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Boss level" data-sub="项目">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>主人级别： 大学新闻</h3>
-    <p>创建一个完整的申请者门户网站.要求： 4个帖子 （<code>_embed</code>） + 类别并行加载;每个 <code>article.karta</code> 在里面的图片 （或 <code>.rasmsiz</code>), <code>span.kategoriya</code> （名称） 的 <code>time</code> （格式为24.11.2026）， <code>h3</code> 没有标题，没有HTML标签 <code>p</code> 简短的文字和 <code>a.batafsil</code> 标签 （<code>link</code>） 在下面 <code>button#yana</code> 添加下一个页面并隐藏在最后一页. <span class="xp">+ 60 XP 的时间</span></p>
+    <h3>终极关卡：“大学新闻”小组件</h3>
+    <p>为招生门户制作一个完整的小组件。要求：并行加载 4 篇文章（<code>_embed</code>）和分类；每个 <code>article.karta</code> 中包含图片（或 <code>.rasmsiz</code>）、<code>span.kategoriya</code>（分类名）、<code>time</code>（«24.11.2026» 格式）、<code>h3</code> 标题、不含 HTML 标签的 <code>p</code> 短文本和 <code>a.batafsil</code> 链接（<code>link</code>）。底部的 <code>button#yana</code> 追加下一页，到最后一页时隐藏。<span class="xp">+60 XP</span></p>
     <p><b>提示：</b>要去掉短文本中的标签，可使用临时元素：<code>const t = document.createElement("div"); t.innerHTML = html; t.textContent</code>。把页码保存在变量中。</p>
-    <div class="w-web" data-title="大学新闻视频" data-height="420">
+    <div class="w-web" data-title="大学新闻小组件" data-height="420">
     <script type="text/plain" class="html">
 <h2>Universitet yangiliklari</h2>
 <div id="lenta"></div>
@@ -1563,13 +1563,13 @@ function yukla() {
 document.getElementById("yana").addEventListener("click", () => { sahifa++; yukla(); });
 yukla();
     </script></div>
-    <p style="margin-top:10px"><b>在您的计算机上：</b> <code>wpFetch</code> 删除一个区块， <code>wpFetch("/wp-json/…")</code> 时间： <code>fetch("http://universitet.local/wp-json/…")</code> 切换为 LocalWP，然后在 Live Server 上打开. 如果您的 LocalWP 站点显示真实帖子，则老板被击败了.</p>
+    <p style="margin-top:10px"><b>在你的电脑上：</b>删除 <code>wpFetch</code> 代码块，把 <code>wpFetch("/wp-json/…")</code> 换成 <code>fetch("http://universitet.local/wp-json/…")</code>，在 Live Server 中打开。如果显示出 LocalWP 网站上的真实文章，终极挑战就通过了。</p>
   </div>
 </section>
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5个问题"><script type="application/json">
+  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"要获取帖子和主图像的URL，需要什么设置？","o":["<code>_embed</code>","<code>_fields=image</code>","<code>with=media</code>","<code>include=media</code>"],"a":0,"e":"Rasm <code>_embedded['wp:featuredmedia'][0].source_url</code> da keladi."},
    {"q":"per_page=4 va jami 10 ta post. X-WP-TotalPages = ?","o":["3","2","4","10"],"a":0,"e":"10/4 = 2.5 → 3."},
    {"q":"在外部站点上显示类别名称的正确方式？","o":["<code>/categories</code> dan id→nom lug‘atini olib, post.categories bo‘yicha topish","从帖子标题中提取","<code>?categories=nom</code> yozish","仅显示 ID"],"a":0,"e":"Ikkinchi so‘rov (yoki _embed’dagi <code>wp:term</code>)."},
@@ -1581,47 +1581,47 @@ yukla();
 <section class="sec" data-toc="复习题" data-sub="问答">
   <h2>复习题</h2>
   <div class="qa-list">
-    <details class="qa"><summary>外部网站如何获取WordPress数据？</summary><p>通过HTTP连接到REST API端点 （例如 <code>/wp-json/wp/v2/posts</code>） 发送请求并读取 JSON 响应;不会直接连接到数据库.</p></details>
-    <details class="qa"><summary><code>_embed</code> 这个参数是什么？</summary><p>相关的对象，如作者，主图片和分类学术语. <code>_embedded</code> 只有一个答案.</p></details>
-    <details class="qa"><summary>什么是页面的标题和设置？</summary><p><code>per_page</code> 和第 <code>page</code> 参数; 在答案中 <code>X-WP-Total</code> 和第 <code>X-WP-TotalPages</code> 标题的使用.</p></details>
-    <details class="qa"><summary>什么是CORS，以及它可能与WordPress的REST API有何问题？</summary><p>浏览器允许请求来自其他域. WordPress默认地提供 CORS标题;问题可能是由于服务器/插件设置或混合内容 （HTTPS 和 HTTP）.</p></details>
-    <details class="qa"><summary><code>fetch</code> 你如何回收这些错误？</summary><p><code>javob.ok</code> / <code>javob.status</code> 检查是否有错误 <code>throw</code>在链尾; <code>.catch()</code> 网络错误也可以被视为一个很简单的漏洞. <code>.catch()</code> ga tushadi.</p></details>
-    <details class="qa"><summary>为什么 <code>title.rendered</code> 如何谨慎地使用圣经？</summary><p>它可以是HTML （实体和标签）. 值得信赖的来源 <code>innerHTML</code>否则可以通过清理或 <code>textContent</code> 显示为  防护.</p></details>
-    <details class="qa"><summary>什么时候Promise.all是有用的？</summary><p>通过并行发送多个不相关的请求 （帖子和类别），以便在所有内容都准备好后一起处理.</p></details>
-    <details class="qa"><summary>在 PHP 端显示外部 API 数据的步骤是什么？</summary><p><code>wp_remote_get()</code> → 错误和状态检查 → <code>json_decode</code> → <code>set_transient</code> 带有缓存 → <code>esc_url</code>/<code>esc_html</code> 通过安全地发送 （通常是通过短码）.</p></details>
+    <details class="qa"><summary>外部网站如何获取 WordPress 数据？</summary><p>通过 HTTP 向 REST API 端点（例如 <code>/wp-json/wp/v2/posts</code>）发送请求并读取 JSON 响应；不直接连接数据库。</p></details>
+    <details class="qa"><summary><code>_embed</code> 参数有什么作用？</summary><p>在一个响应中通过 <code>_embedded</code> 返回作者、特色图片、分类法术语等关联对象。</p></details>
+    <details class="qa"><summary>分页使用哪些参数和响应头？</summary><p>参数 <code>per_page</code> 和 <code>page</code>；响应头 <code>X-WP-Total</code> 和 <code>X-WP-TotalPages</code>。</p></details>
+    <details class="qa"><summary>什么是 CORS？使用 WordPress REST API 时可能出现什么问题？</summary><p>CORS 是浏览器对跨域请求的许可机制。WordPress 默认返回 CORS 头；问题通常来自服务器/插件配置或混合内容（HTTPS 与 HTTP）。</p></details>
+    <details class="qa"><summary>如何处理 <code>fetch</code> 中的错误？</summary><p>检查 <code>javob.ok</code> / <code>javob.status</code>，出错时 <code>throw</code>；在链末尾的 <code>.catch()</code> 中向用户显示易懂的提示。网络错误也会进入 <code>.catch()</code>。</p></details>
+    <details class="qa"><summary>为什么显示 <code>title.rendered</code> 要谨慎？</summary><p>它可能包含 HTML（实体和标签）。可信来源可用 <code>innerHTML</code>，否则应净化后显示或用 <code>textContent</code>，以防 XSS。</p></details>
+    <details class="qa"><summary>什么时候适合用 Promise.all？</summary><p>当需要并行发送多个互不依赖的请求（文章和分类），并在全部就绪后一起处理时。</p></details>
+    <details class="qa"><summary>在 PHP 端显示外部 API 数据有哪些步骤？</summary><p><code>wp_remote_get()</code> → 检查错误和状态 → <code>json_decode</code> → 用 <code>set_transient</code> 缓存 → 用 <code>esc_url</code>/<code>esc_html</code> 安全输出（通常通过短代码）。</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="自主学习" data-sub="任务">
   <h2>自主学习</h2>
-  <p>科目课程中的独立教育主题： <b>无头CMS和JAMstack架构</b> （6小时）. 今天的页面是一个无头式方法的一个小例子：WordPress只提供内容，而外观则是单独的页面. 根据您的选择：</p>
+  <p>课程大纲中的自主学习课题：<b>“Headless CMS 与 JAMstack 架构”</b>（6 学时）。今天的外部页面就是 headless 方式的小示例：WordPress 只提供内容，界面由独立页面绘制。按你的方案：</p>
   <ol class="num-list">
-    <li>在LocalWP中创建可选内容 （至少8个帖子，3个类别，图片）.</li>
-    <li>创建一个单独的JAMstack页面 （HTML + JS）：列表/地图，类别过器， pagination 或搜索，显示错误.</li>
-    <li>在5个方面比较无头主题和传统的主题：速度，SEO，安全性，开发难度，托管.</li>
+    <li>在 LocalWP 中准备方案指定的内容（至少 8 篇文章、3 个分类和图片）。</li>
+    <li>创建一个独立的“JAMstack”页面（HTML + JS）：列表/卡片、分类过滤、分页或搜索、错误提示。</li>
+    <li>从 5 个方面比较 headless 与传统（WordPress 主题）方式：速度、SEO、安全性、开发难度、主机。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
   ["申请者门户：公告类别的帖子，按日期排序，新上传.","学院网站：按各个部门进行过 （类别按），每个部门的卡片.","图书馆屏幕：新出版的书 （图片+作者），每60秒自动更新.","学生报：搜索字段 （用搜索参数在服务器上进行搜索）.","体育俱乐部：活动列表，按日期分类过去和未来的活动.","Restoran: menyu postlari (kategoriya = taom turi), narx custom field sifatida (meta ni REST’da ko‘rsatish g‘oyasi).","旅行社：旅游套餐地图，没有照片的邮件备份.","计算机课程中心：简单的查询，页面化 _fields 的课程列表.","城市新闻：最近的5个标签.","音乐学院：公演广告，作者 （教师） 名字通过 _embed","诊所：医生文章，类别名称 + 简短文本 （没有HTML标签）.","Ko‘chmas mulk: e’lonlar ro‘yxati, order=asc/desc almashtirish tugmasi."]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
-    <tr><td>正确构建了REST查询，将LocalWP数据显示在外部页面</td><td>2</td></tr>
-    <tr><td>运行该选项中的附加功能 （过器，页面，搜索...）</td><td>1</td></tr>
-    <tr><td>错误 （404，没有图片的帖子，网络） 正确处理</td><td>1</td></tr>
-    <tr><td>基于Headless和传统方法的比较</td><td>1</td></tr>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
+    <tr><td>REST 请求构造正确，LocalWP 数据显示在外部页面上</td><td>2</td></tr>
+    <tr><td>方案指定的附加功能（过滤、分页、搜索等）可用</td><td>1</td></tr>
+    <tr><td>错误（404、无图文章、网络）处理得当</td><td>1</td></tr>
+    <tr><td>headless 与传统方式的比较有理有据</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="小结" data-sub="总结">
   <h2>小结</h2>
   <div class="takeaways">
-    <div><b>一个源</b>内容写在一个单独的 WordPress 中，外部网站通过 REST API 来获取.</div>
-    <div><b>创建一个查询</b>每个页面， 页面， 分类 （ID）， 搜索， 订单， _ 字段</div>
-    <div><b>答案是</b>JSON体 + X-WP-Total，X-WP-TotalPages的标题</div>
-    <div><b>在 _ emed</b>图片与作者 <code>_embedded</code> 查看没有图片的帖子.</div>
-    <div><b>平行查询</b>Promise.all 所有帖子和类别在一起</div>
-    <div><b>错误问题</b>reply.ok + throw + catch; 这是一个用户可以理解的消息 .</div>
-    <div><b>PHP 的路径</b>wp_remote_get + 暂时缓存 + esc_url/esc_html;通过短码进行输出</div>
+    <div><b>单一来源</b>内容在一个 WordPress 中撰写，外部网站通过 REST API 获取。</div>
+    <div><b>构造请求</b>per_page、page、categories（ID）、search、order、_fields、_embed。</div>
+    <div><b>响应</b>JSON 正文 + X-WP-Total、X-WP-TotalPages 响应头。</div>
+    <div><b>_embed</b>图片和作者在 <code>_embedded</code> 中；要检查无图文章。</div>
+    <div><b>并行请求</b>Promise.all：文章和分类一起获取。</div>
+    <div><b>错误处理</b>javob.ok + throw + catch；给用户易懂的提示。</div>
+    <div><b>PHP 方式</b>wp_remote_get + transient 缓存 + esc_url/esc_html；通过短代码输出。</div>
   </div>
 </section>
 <section class="final" id="natija">

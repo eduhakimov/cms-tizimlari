@@ -612,7 +612,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/cms-tizimlari/1_Maruza_darslari/14_CMS_API_va_integratsiya.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/cms-tizimlari/en/1_Maruza_darslari/14_CMS_API_va_integratsiya.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/cms-tizimlari/ru/1_Maruza_darslari/14_CMS_API_va_integratsiya.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/cms-tizimlari/zh/1_Maruza_darslari/14_CMS_API_va_integratsiya.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/cms-tizimlari/1_Maruza_darslari/14_CMS_API_va_integratsiya.html">
 </head>
 <body data-prog="cms">
-<script type="application/json" id="lesson-meta">{"id": "M14", "kind": "maruza", "num": 14, "prog": "cms", "title": "CMS API 与集成", "lead": "kun.uz上的一条新闻会同时出现在网站、手机应用和Telegram频道中。在Uzum下单——手机会收到短信，Payme确认付款，快递服务收到通知。把这一切连接起来的是<b>API</b>、<b>集成</b>和<b>webhook</b>。本课你将在浏览器控制台模拟器中“盘问”WordPress REST API，把它与GraphQL作比较，设计短信和支付集成，并验证webhook签名。", "duration": "2 个学时（80 分钟）", "goals": ["您可以在WordPress REST API示例中解释API，REST，endpoint，HTTP方法和状态代码", "通过对WordPress REST API进行正确的GET，POST和DELETE请求，您可以读取答复中的JSON和标题 （X-WP-Total）", "您可以根据数据量和查询数量对比REST和GraphQL方法", "您可以设计与CMS集成的短信，电子邮件，支付系统和社交网络", "能够说明如何安全保存API密钥（wp-config.php）以及用wp_remote_post()调用外部服务", "通过了解 webhook 和 polling 的区别，您可以检查 webhook 的 HMAC"], "plan": ["在 REST API，GraphQL", "整合第三方服务 （SMS，电子邮件，支付系统，社交媒体）", "Webhook"], "file": "14_CMS_API_va_integratsiya.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M14", "kind": "maruza", "num": 14, "prog": "cms", "title": "CMS API 与集成", "lead": "kun.uz上的一条新闻会同时出现在网站、手机应用和Telegram频道中。在Uzum下单——手机会收到短信，Payme确认付款，快递服务收到通知。把这一切连接起来的是<b>API</b>、<b>集成</b>和<b>webhook</b>。本课你将在浏览器控制台模拟器中“盘问”WordPress REST API，把它与GraphQL作比较，设计短信和支付集成，并验证webhook签名。", "duration": "2 个学时（80 分钟）", "goals": ["以 WordPress REST API 为例解释 API、REST、endpoint、HTTP 方法和状态码", "正确构造向 WordPress REST API 发送的 GET、POST 和 DELETE 请求，并读取响应中的 JSON 和响应头（X-WP-Total）", "从数据量和请求次数两方面比较 REST 与 GraphQL", "设计短信、邮件、支付系统和社交网络与 CMS 的集成方案", "说明如何安全保存API密钥（wp-config.php）以及用wp_remote_post()调用外部服务", "区分 webhook 与轮询（polling），并校验 webhook 签名（HMAC）"], "plan": ["REST API、GraphQL", "集成第三方服务（短信、邮件、支付系统、社交媒体）", "Webhook"], "file": "14_CMS_API_va_integratsiya.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▦</span><span>CMS 系统</span></a>
@@ -643,13 +643,13 @@ code{color:var(--accent)}
   </div>
   <div class="num">14</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>您可以在WordPress REST API示例中解释API，REST，endpoint，HTTP方法和状态代码</li><li>通过对WordPress REST API进行正确的GET，POST和DELETE请求，您可以读取答复中的JSON和标题 （X-WP-Total）</li><li>您可以根据数据量和查询数量对比REST和GraphQL方法</li><li>您可以设计与CMS集成的短信，电子邮件，支付系统和社交网络</li><li>能够说明如何安全保存API密钥（wp-config.php）以及用wp_remote_post()调用外部服务</li><li>通过了解 webhook 和 polling 的区别，您可以检查 webhook 的 HMAC</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>在 REST API，GraphQL</li><li>整合第三方服务 （SMS，电子邮件，支付系统，社交媒体）</li><li>Webhook</li></ol></div></div><div class="pyto"><p>今天的规则是： <b>API 是餐厅菜单</b>你不去厨房，点菜单 （endpoint），然后服务员会带来. 模拟器中很容易犯错误的401和404也是一个非常有用的教训.</p></div></section>
-<div class="hook"><b class="q">一个消息如何同时出现在三个地方？</b><p>编辑在WordPress上点击了"发布".一秒后，这篇文章就出现在网站，iPhone应用程序和Telegram频道中.该应用程序不能直接访问WordPress数据库，Telegram也无法理解您的PHP代码.它们相互交互. <b>API</b> 通过JSON和HTTP来进行交互，这就是我们今天要学习的语言.</p></div>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>以 WordPress REST API 为例解释 API、REST、endpoint、HTTP 方法和状态码</li><li>正确构造向 WordPress REST API 发送的 GET、POST 和 DELETE 请求，并读取响应中的 JSON 和响应头（X-WP-Total）</li><li>从数据量和请求次数两方面比较 REST 与 GraphQL</li><li>设计短信、邮件、支付系统和社交网络与 CMS 的集成方案</li><li>说明如何安全保存API密钥（wp-config.php）以及用wp_remote_post()调用外部服务</li><li>区分 webhook 与轮询（polling），并校验 webhook 签名（HMAC）</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>REST API、GraphQL</li><li>集成第三方服务（短信、邮件、支付系统、社交媒体）</li><li>Webhook</li></ol></div></div><div class="pyto"><p>今天的法则：<b>API 就是餐厅的菜单</b>。你不进后厨，只从菜单上点菜（endpoint），由服务员（HTTP）端上来。在模拟器里大胆出错——401 和 404 也是很有价值的一课。</p></div></section>
+<div class="hook"><b class="q">一条新闻怎么能瞬间同时出现在三个地方？</b><p>编辑在 WordPress 中点了“发布”按钮。一秒钟后，同一篇文章就出现在网站、iPhone 应用和 Telegram 频道里。应用开发者并不直接访问 WordPress 数据库，Telegram 也不了解你网站的 PHP 代码。它们通过 <b>API</b>、用约定好的“语言”——JSON 和 HTTP——彼此交流。今天我们就来学这门“语言”。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <p class="lead-p">首先，请记住这个词的意思，然后点击查看.</p>
-  <div class="w-flip" data-title="10个基本术语"><script type="application/json">
+  <p class="lead-p">先自己回想这个术语的含义，再点击卡片核对。</p>
+  <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
    {"t":"API (Application Programming Interface)","d":"应用程序的交互规则：它们发送什么请求，得到什么回复."},
    {"t":"REST","d":"这是一个由URL命名资源并通过HTTP方法 （GET， POST， PUT/PATCH， DELETE） 对其执行操作的架构方式."},
@@ -665,30 +665,30 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="在 REST API，GraphQL" data-sub="主题 14.1">
-  <h2>在 REST API，GraphQL</h2>
-  <p class="lead-p">经典的WordPress网站会返回一个可以被人类阅读的HTML页面. <b>应用程序正在读取</b> 一个内容库可以为多个用户提供服务：一个网站，一个手机应用程序，一台电报机器人甚至是智能电视.</p>
+<section class="sec" data-toc="REST API、GraphQL" data-sub="主题 14.1">
+  <h2>REST API、GraphQL</h2>
+  <p class="lead-p">传统的 WordPress 网站返回 HTML 页面——给人看。API 返回的则是<b>给程序读</b>的数据。同一个内容库开始服务于多个“消费者”：网站、手机应用、Telegram 机器人，甚至智能电视。</p>
 
   <figure class="fig">
-    <svg viewBox="0 0 680 230" role="img" aria-label="通过WordPress REST API为各种客户提供服务">
+    <svg viewBox="0 0 680 230" role="img" aria-label="WordPress 通过 REST API 服务各类客户端">
       <defs><marker id="m14ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3858E9"/></marker></defs>
       <g font-family="Inter, sans-serif" font-size="13">
         <rect x="14" y="70" width="150" height="90" rx="14" fill="#EEF2FF" stroke="#3858E9" stroke-width="2"/>
-        <text x="89" y="100" text-anchor="middle" font-weight="700" fill="#1E2A78">这是一个WordPress</text>
-        <text x="89" y="120" text-anchor="middle" fill="#424A66">在 PHP + MySQL 中</text>
-        <text x="89" y="140" text-anchor="middle" fill="#424A66">这里是 wp_posts，wp_terms...</text>
+        <text x="89" y="100" text-anchor="middle" font-weight="700" fill="#1E2A78">WordPress</text>
+        <text x="89" y="120" text-anchor="middle" fill="#424A66">PHP + MySQL</text>
+        <text x="89" y="140" text-anchor="middle" fill="#424A66">wp_posts、wp_terms…</text>
         <rect x="230" y="85" width="170" height="60" rx="12" fill="#3858E9"/>
-        <text x="315" y="111" text-anchor="middle" font-weight="700" fill="#fff">在 REST API 中</text>
-        <text x="315" y="130" text-anchor="middle" fill="#DCE3FF" font-family="JetBrains Mono, monospace" font-size="11">/wp-json/wp/v2/ 没有</text>
+        <text x="315" y="111" text-anchor="middle" font-weight="700" fill="#fff">REST API</text>
+        <text x="315" y="130" text-anchor="middle" fill="#DCE3FF" font-family="JetBrains Mono, monospace" font-size="11">/wp-json/wp/v2/</text>
         <line x1="164" y1="115" x2="226" y2="115" stroke="#3858E9" stroke-width="2" marker-end="url(#m14ar)"/>
         <rect x="480" y="14" width="186" height="46" rx="10" fill="#FFF7ED" stroke="#EA580C"/>
-        <text x="573" y="42" text-anchor="middle" fill="#7C2D12">移动应用 （iOS/安卓）</text>
+        <text x="573" y="42" text-anchor="middle" fill="#7C2D12">手机应用（iOS/Android）</text>
         <rect x="480" y="72" width="186" height="46" rx="10" fill="#ECFDF5" stroke="#059669"/>
-        <text x="573" y="100" text-anchor="middle" fill="#064E3B">React/Vue网站 （没有头）</text>
+        <text x="573" y="100" text-anchor="middle" fill="#064E3B">React/Vue 网站（headless）</text>
         <rect x="480" y="130" width="186" height="46" rx="10" fill="#EFF6FF" stroke="#2563EB"/>
         <text x="573" y="158" text-anchor="middle" fill="#1E3A8A">Telegram机器人</text>
         <rect x="480" y="188" width="186" height="34" rx="10" fill="#F5F3FF" stroke="#7C3AED"/>
-        <text x="573" y="210" text-anchor="middle" fill="#4C1D95">合作伙伴网站 / CRM</text>
+        <text x="573" y="210" text-anchor="middle" fill="#4C1D95">合作网站 / CRM</text>
         <path d="M400,105 C440,90 450,40 476,37" fill="none" stroke="#3858E9" stroke-width="1.6" marker-end="url(#m14ar)"/>
         <path d="M400,112 C440,105 450,95 476,95" fill="none" stroke="#3858E9" stroke-width="1.6" marker-end="url(#m14ar)"/>
         <path d="M400,120 C440,130 450,153 476,153" fill="none" stroke="#3858E9" stroke-width="1.6" marker-end="url(#m14ar)"/>
@@ -696,37 +696,37 @@ code{color:var(--accent)}
         <text x="315" y="185" text-anchor="middle" fill="#767C94" font-size="12">JSON 响应 · HTTP 请求</text>
       </g>
     </svg>
-    <figcaption><b>14.1 图</b> 一个内容库 多客户端： REST API 作为翻译</figcaption>
+    <figcaption><b>图 14.1</b> 一个内容库，多个客户端：REST API 充当“翻译”</figcaption>
   </figure>
 
-  <h3>REST： 资源 + 方法 + 状态</h3>
-  <div class="callout def"><span class="ct">定义</span><p><strong>在 REST API 中</strong> （代表性国家转移） <b>一个资源</b>通过URL命名页面 （帖子，页面，用户） 并对它们进行 HTTP <b>方法：</b> 规定的各项工作 ， <b>状态码</b> 这通常是 JSON 字体返回的接口.</p></div>
-  <div class="table-wrap"><div class="cap">表14.1 HTTP 方法和 CRUD 操作</div>
-  <table><thead><tr><th>方法</th><th>CRUD</th><th>这是一个WordPress示例</th><th>成功响应</th></tr></thead><tbody>
-    <tr><td><code>GET</code></td><td>阅读 （读取）</td><td><code>GET /wp-json/wp/v2/posts?per_page=5</code></td><td>200 OK</td></tr>
-    <tr><td><code>POST</code></td><td>创建一个</td><td><code>POST /wp-json/wp/v2/posts</code> + JSON 字体</td><td>201 Created</td></tr>
-    <tr><td><code>POST / PUT / PATCH</code></td><td>更新 （更新）</td><td><code>POST /wp-json/wp/v2/posts/38</code></td><td>200 OK</td></tr>
-    <tr><td><code>DELETE</code></td><td>删除</td><td><code>DELETE /wp-json/wp/v2/posts/38</code> （篮子） 或 <code>?force=true</code></td><td>200 OK</td></tr>
+  <h3>REST：资源 + 方法 + 状态码</h3>
+  <div class="callout def"><span class="ct">定义</span><p><strong>REST API</strong>（Representational State Transfer）是一种接口：用 URL 把数据命名为<b>资源</b>（文章、页面、用户），用 HTTP <b>方法</b>对它们进行操作，并以<b>状态码</b>和通常为 JSON 的响应体返回结果。</p></div>
+  <div class="table-wrap"><div class="cap">表 14.1 HTTP 方法与 CRUD 操作</div>
+  <table><thead><tr><th>方法</th><th>CRUD</th><th>WordPress 示例</th><th>成功响应</th></tr></thead><tbody>
+    <tr><td><code>GET</code></td><td>Read（读取）</td><td><code>GET /wp-json/wp/v2/posts?per_page=5</code></td><td>200 OK</td></tr>
+    <tr><td><code>POST</code></td><td>Create（创建）</td><td><code>POST /wp-json/wp/v2/posts</code> + JSON 字体</td><td>201 Created</td></tr>
+    <tr><td><code>POST / PUT / PATCH</code></td><td>Update（更新）</td><td><code>POST /wp-json/wp/v2/posts/38</code></td><td>200 OK</td></tr>
+    <tr><td><code>DELETE</code></td><td>Delete（删除）</td><td><code>DELETE /wp-json/wp/v2/posts/38</code> （篮子） 或 <code>?force=true</code></td><td>200 OK</td></tr>
   </tbody></table></div>
 
-  <h3>这是一个 WordPress REST API 地图</h3>
-  <p>在WordPress中，REST API基础架构在4.4版本中被整合到核心中，而内容端点则是在4.7版本中. 这意味着每个现代的WordPress网站都能安装插件而不用安装任何插件. <code>/wp-json/</code> 如果在设置中选择了"简单的连接"，那么这个地址也会被删除. <code>?rest_route=/wp/v2/posts</code> 现在，我们可以把它叫做"".</p>
-  <div class="table-wrap"><div class="cap">表 14.2 . 最常用的端点和参数</div>
-  <table><thead><tr><th>终点 / 参数</th><th>返回什么</th></tr></thead><tbody>
-    <tr><td><code>/wp/v2/posts</code>, <code>/wp/v2/pages</code></td><td>帖子/页面列表 （每小时10个，仅发布）</td></tr>
-    <tr><td><code>/wp/v2/posts/38</code></td><td>只有一个ID为38的帖子</td></tr>
-    <tr><td><code>/wp/v2/categories</code>, <code>/wp/v2/tags</code></td><td>分类学术语 （id，name，slug，count）</td></tr>
-    <tr><td><code>/wp/v2/media</code>, <code>/wp/v2/users</code>, <code>/wp/v2/comments</code></td><td>媒体文件，作者和注释</td></tr>
-    <tr><td><code>?per_page=3&amp;page=2</code></td><td>页面化：每页 3 张， 2 页 （最多 100 个 per_page）</td></tr>
-    <tr><td><code>?search=stipendiya</code></td><td>按文本进行搜索</td></tr>
-    <tr><td><code>?categories=5</code></td><td>过按类别ID （而不是名称！）</td></tr>
-    <tr><td><code>?_fields=id,title</code></td><td>只有需要填写的字段 ，答案变轻</td></tr>
-    <tr><td><code>?_embed</code></td><td>作者，图片和术语也会在答案上位</td></tr>
+  <h3>WordPress REST API 地图</h3>
+  <p>WordPress 在 4.4 版把 REST API 基础设施加入核心，内容类 endpoint 则在 4.7 版加入。也就是说，任何现代 WordPress 网站无需安装插件，<code>/wp-json/</code> 地址即可使用。如果设置中选择了“朴素”固定链接，同一地址则以 <code>?rest_route=/wp/v2/posts</code> 的形式调用。</p>
+  <div class="table-wrap"><div class="cap">表 14.2 最常用的 endpoint 与参数</div>
+  <table><thead><tr><th>Endpoint / 参数</th><th>返回值</th></tr></thead><tbody>
+    <tr><td><code>/wp/v2/posts</code>, <code>/wp/v2/pages</code></td><td>文章 / 页面列表（默认 10 条，仅已发布的）</td></tr>
+    <tr><td><code>/wp/v2/posts/38</code></td><td>ID 为 38 的单篇文章</td></tr>
+    <tr><td><code>/wp/v2/categories</code>, <code>/wp/v2/tags</code></td><td>分类法术语（id、name、slug、count）</td></tr>
+    <tr><td><code>/wp/v2/media</code>、<code>/wp/v2/users</code>、<code>/wp/v2/comments</code></td><td>媒体文件、作者、评论</td></tr>
+    <tr><td><code>?per_page=3&amp;page=2</code></td><td>分页：每页 3 条，第 2 页（per_page 最大为 100）</td></tr>
+    <tr><td><code>?search=stipendiya</code></td><td>按文本搜索</td></tr>
+    <tr><td><code>?categories=5</code></td><td>按分类 ID 筛选（不是按名称！）</td></tr>
+    <tr><td><code>?_fields=id,title</code></td><td>只返回所需字段——响应更轻量</td></tr>
+    <tr><td><code>?_embed</code></td><td>把作者、图片和术语也一并“嵌入”响应</td></tr>
   </tbody></table></div>
-  <div class="callout info"><span class="ct">标题也提供信息</span><p>在请求列表时的 WordPress 回复 <b>标题中</b> 也返回总数： <code>X-WP-Total</code> （共计记录） 和 <code>X-WP-TotalPages</code> 页面的数量. 这样你就可以在此基础上绘制翻页按 （1 2 3 ... 下一个）.</p></div>
+  <div class="callout info"><span class="ct">响应头也是数据</span><p>请求列表时，WordPress 会在响应<b>头</b>中返回总数：<code>X-WP-Total</code>（记录总数）和 <code>X-WP-TotalPages</code>（总页数）。分页按钮（“1 2 3 … 下一页”）正是根据它们绘制的。</p></div>
 
-  <h3>实验室： REST API 控制台</h3>
-  <p>下面是虚拟的"安迪翁新闻"网站API. 选择真实的邮政或浏览器控制台中的方法，输入地址并点击"发送". 执行8个任务，每一个都会自动验证.</p>
+  <h3>实验室：REST API 控制台</h3>
+  <p>下面是虚构网站“安集延新闻”的 API。像在真正的 Postman 或浏览器控制台中一样，选择方法、输入地址，然后点击“发送”。完成 8 个任务——每个都会自动检查。</p>
   <div class="card" id="m14-api">
     <style>
       #m14-api .m14-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -746,33 +746,33 @@ code{color:var(--accent)}
       #m14-api .m14-q button{font:.78rem var(--f-mono)}
       #m14-api label{font-size:.9rem;display:flex;gap:6px;align-items:center}
     </style>
-    <h4 style="margin-top:0">:ik-terminal: REST API控制台——andijon-news.test</h4>
+    <h4 style="margin-top:0">:ik-terminal: REST API 控制台——andijon-news.test</h4>
     <div class="m14-bar">
       <select class="m14-m" aria-label="HTTP 方法"><option>GET</option><option>POST</option><option>DELETE</option></select>
-      <span class="m14-pre">/wp-json/wp/v2/ 没有</span>
+      <span class="m14-pre">/wp-json/wp/v2/</span>
       <input type="text" class="m14-u" value="posts" aria-label="Endpoint">
       <button class="btn sm primary m14-go" type="button">:ik-yuborish: 发送</button>
     </div>
     <div class="m14-bar" style="margin-top:8px">
-      <label><input type="checkbox" class="m14-auth"> 授权： 基本 （应用程序密码）</label>
+      <label><input type="checkbox" class="m14-auth"> Authorization: Basic（Application Password）</label>
     </div>
-    <textarea class="m14-body" aria-label="So‘rov tanasi (JSON)" placeholder='这是一个 POST 的 JSON 字体，例如： {&quot;title&quot;：&quot;新邮件&quot;，&quot;content&quot;：&quot;文本&quot;}'></textarea>
+    <textarea class="m14-body" aria-label="请求体（JSON）" placeholder='POST 的 JSON 请求体，例如：{&quot;title&quot;:&quot;Yangi xabar&quot;,&quot;content&quot;:&quot;Matn&quot;}'></textarea>
     <div class="m14-q"><span class="m14-pre">快速：</span>
       <button class="btn sm" type="button" data-q="GET|posts?per_page=3">posts?per_page=3</button>
       <button class="btn sm" type="button" data-q="GET|categories">categories</button>
-      <button class="btn sm" type="button" data-q="GET|posts?_fields=id,title">在 _ fields</button>
-      <button class="btn sm" type="button" data-q="GET|posts/999">帖子/999</button>
+      <button class="btn sm" type="button" data-q="GET|posts?_fields=id,title">_fields</button>
+      <button class="btn sm" type="button" data-q="GET|posts/999">posts/999</button>
     </div>
-    <div class="m14-out">发送一个请求，答案就在这里.</div>
+    <div class="m14-out">发送请求后，响应会显示在这里。</div>
     <ol class="m14-ms">
-      <li data-m="1">1. 获取最新的3个新闻</li>
-      <li data-m="2">2. 搜索"奖学金"</li>
-      <li data-m="3">3. 只有在"体育"类别的帖子 （先找到ID）</li>
-      <li data-m="4">4. 获取ID为38的帖子</li>
-      <li data-m="5">5. 请求一个不存在的帖子，然后得到404</li>
-      <li data-m="6">6. 尝试创建未经授权的帖子，得到401.</li>
-      <li data-m="7">7 ， 创建新的帖子授权 （201）</li>
-      <li data-m="8">8. 将邮件移到收藏箱 （DELETE）</li>
+      <li data-m="1">1. 获取最新的 3 条新闻</li>
+      <li data-m="2">2. 按关键词“stipendiya”搜索</li>
+      <li data-m="3">3. 只获取“Sport”分类的文章（先查出 ID）</li>
+      <li data-m="4">4. 获取 ID 为 38 的文章</li>
+      <li data-m="5">5. 请求一篇不存在的文章，得到 404</li>
+      <li data-m="6">6. 尝试在未授权的情况下创建文章，得到 401</li>
+      <li data-m="7">7. 带授权创建一篇新文章（201）</li>
+      <li data-m="8">8. 将某篇文章移入回收站（DELETE）</li>
     </ol>
   </div>
   <script>
@@ -853,12 +853,12 @@ code{color:var(--accent)}
   })();
   </script>
 
-  <h3>需要写入权限</h3>
-  <p>任何人都可以阅读 （GET） 开放的内容. 而创建，编辑和删除则需要用户身份识别. 在WordPress中有三个主要方法：</p>
+  <h3>写操作需要授权</h3>
+  <p>读取（GET）公开内容人人可为。而创建、编辑和删除则需要知道用户是谁。WordPress 中主要有三种方式：</p>
   <div class="grid c3">
-    <div class="feature"><div class="ic">1</div><h4>Cookie + nonce （一个 cookie）</h4><p>用户登录页面的 JS 代码. 请求 <code>X-WP-Nonce</code> 添加一个标题.</p></div>
-    <div class="feature"><div class="ic">2</div><h4>应用程序密码</h4><p>用于外部应用程序 （移动应用，脚本）. <b>用户 → 个人资料</b> 通过HTTPS发送，使用基本授权.</p></div>
-    <div class="feature"><div class="ic">3</div><h4>JWT / OAuth 支持</h4><p>通过插件添加的代币方法. 在大型项目和多客户系统中可用.</p></div>
+    <div class="feature"><div class="ic">1</div><h4>Cookie + nonce</h4><p>用于已登录后台用户所在页面中的 JS 代码。请求中需添加 <code>X-WP-Nonce</code> 头。</p></div>
+    <div class="feature"><div class="ic">2</div><h4>Application Passwords</h4><p>用于外部程序（手机应用、脚本）。在<b>用户 → 个人资料</b>中创建，通过 HTTPS 以 Basic 认证方式发送。</p></div>
+    <div class="feature"><div class="ic">3</div><h4>JWT / OAuth</h4><p>通过插件添加的令牌方式。适用于大型项目和多客户端系统。</p></div>
   </div>
   <pre class="code"><span class="code-cap">终端：用 curl 创建文章</span>curl -X POST https://andijon-news.test/wp-json/wp/v2/posts \
   -u <span class="ts">"muharrir:abcd EFGH 1234 ijkl MNOP 5678"</span> \
@@ -866,8 +866,8 @@ code{color:var(--accent)}
   -d <span class="ts">'{"title":"Yangi xabar","content":"Matn","status":"draft"}'</span>
 <span class="tc"># javob: HTTP 201 Created + yangi postning JSON ko‘rinishi</span></pre>
 
-  <h3>创建自己的终端</h3>
-  <p>如果没有足够的终端，请使用 <code>functions.php</code> 在文件中，你会列出你的路线.例如，在教师网站上"，今天的课程时间表"是：</p>
+  <h3>创建自己的 endpoint</h3>
+  <p>现成的 endpoint 不够用时，可以在插件或主题的 <code>functions.php</code> 文件中注册自己的路由。例如，为学院网站做“今日课表”：</p>
   <pre class="code"><span class="code-cap">PHP: register_rest_route</span><span class="tb">add_action</span>( <span class="ts">'rest_api_init'</span>, <span class="tk">function</span> () {
     <span class="tb">register_rest_route</span>( <span class="ts">'adu/v1'</span>, <span class="ts">'/jadval/(?P&lt;guruh&gt;[a-z0-9-]+)'</span>, <span class="tb">array</span>(
         <span class="ts">'methods'</span>             =&gt; <span class="ts">'GET'</span>,
@@ -882,10 +882,10 @@ code{color:var(--accent)}
     <span class="tk">return</span> <span class="tb">rest_ensure_response</span>( $darslar );   <span class="tc">// avtomatik JSON + 200</span>
 }
 <span class="tc">// Natija: GET /wp-json/adu/v1/jadval/ki-21</span></pre>
-  <div class="callout warn"><span class="ct">注意</span><p><code>permission_callback</code> 永远不要丢弃：从WordPress 5.5开始，如果它不存在，它会发出警告. <code>current_user_can()</code> 根据第1条的规定</p></div>
+  <div class="callout warn"><span class="ct">注意</span><p>千万不要省略 <code>permission_callback</code>：从 WordPress 5.5 起缺少它会发出警告，而在写操作路由中它必须用 <code>current_user_can()</code> 进行检查。</p></div>
 
-  <h3>GraphQL： 我只需要这些字段</h3>
-  <p>在REST中 ，每个资源都有自己的URL，并且服务器 <b>已成套的集合</b>返回的内容是摘录，链接，类别等 （即使移动应用程序只需要标题和日期）<b>过搜索</b> 重载）. 如果需要作者名字，请发送另一个请求或 <code>_embed</code> 需要添加 （<b>检索下一个</b> 缺乏）. <b>这里是 GraphQL</b> 在WordPress中，它可以被视为一个简单的字符. <b>这里是 WPGraphQL</b> 通过插件 <code>/graphql</code> 这样一来，你就能找到一个.</p>
+  <h3>GraphQL：“我只要这几个字段”</h3>
+  <p>在 REST 中每个资源都有自己的 URL，服务器返回<b>固定的一套数据</b>。即使手机应用只需要标题和日期，响应中也会带上 excerpt、link、分类等内容（<b>over-fetching</b>，即过度获取）。如果还需要作者姓名，就得再发一个请求或加上 <code>_embed</code>（<b>under-fetching</b>，即获取不足）。而在 <b>GraphQL</b> 中，查询由客户端自己“勾画”。在 WordPress 中，它通过 <b>WPGraphQL</b> 插件在 <code>/graphql</code> 地址上工作。</p>
   <pre class="code"><span class="code-cap">GraphQL 查询（WPGraphQL）</span>{
   posts(first: <span class="tn">3</span>) {
     nodes {
@@ -895,7 +895,7 @@ code{color:var(--accent)}
     }
   }
 }</pre>
-  <p>在下面的比较器中，选择您需要移动应用程序屏幕的区块，并将 REST 与 GraphQL 要求的数据量和查询数进行比较.</p>
+  <p>在下面的对比工具中，勾选手机应用界面所需的字段，比较 REST 和 GraphQL 分别需要多少数据和多少次请求。</p>
   <div class="card" id="m14-gql">
     <style>
       #m14-gql .m14g-f{display:flex;flex-wrap:wrap;gap:8px 16px;margin:6px 0 10px}
@@ -909,16 +909,16 @@ code{color:var(--accent)}
     </style>
     <h4 style="margin-top:0">:ik-tarozi: REST与GraphQL对比器（3篇文章）</h4>
     <div class="m14g-f">
-      <label><input type="checkbox" value="title" checked> 标题</label>
+      <label><input type="checkbox" value="title" checked> 分区表头</label>
       <label><input type="checkbox" value="date" checked> 日期</label>
-      <label><input type="checkbox" value="excerpt"> 短文本</label>
-      <label><input type="checkbox" value="author"> 作者的姓名</label>
-      <label><input type="checkbox" value="image"> 主图片的网址</label>
+      <label><input type="checkbox" value="excerpt"> 摘要</label>
+      <label><input type="checkbox" value="author"> 作者姓名</label>
+      <label><input type="checkbox" value="image"> 特色图片 URL</label>
       <label><input type="checkbox" value="cats"> 分类名称</label>
     </div>
     <div class="m14g-g">
       <div><b>REST</b><div class="m14g-n m14g-rn"></div><div class="m14g-bar o m14g-rb"></div><pre class="m14g-rq"></pre></div>
-      <div><b>这里是 GraphQL</b><div class="m14g-n m14g-gn"></div><div class="m14g-bar m14g-gb"></div><pre class="m14g-gq"></pre></div>
+      <div><b>GraphQL</b><div class="m14g-n m14g-gn"></div><div class="m14g-bar m14g-gb"></div><pre class="m14g-gq"></pre></div>
     </div>
     <p class="m14g-x" style="margin:10px 0 0"></p>
   </div>
@@ -950,19 +950,19 @@ code{color:var(--accent)}
   })();
   </script>
 
-  <div class="table-wrap"><div class="cap">表14.3. 什么时候是REST和GraphQL？</div>
-  <table><thead><tr><th>标准</th><th>在WP内核中的REST</th><th>这是一个 GraphQL （WPGraphQL插件）</th></tr></thead><tbody>
-    <tr><td>终端点</td><td>多： 每个资源的单独URL</td><td>通常只有一种： <code>/graphql</code></td></tr>
-    <tr><td>答案内容</td><td>服务器设置 （<code>_fields</code> （可缩写为）</td><td>客户端在请求中指定</td></tr>
-    <tr><td>相关信息</td><td>更多的查询或 <code>_embed</code></td><td>一个查询中的消费量</td></tr>
-    <tr><td>缓存时间</td><td>简单： 每个URL都有一个缓存密钥</td><td>更复杂 （通常是 POST 请求）</td></tr>
-    <tr><td>何时选择</td><td>简单的整合，协同服务，快速启动</td><td>无头网站 （Next.js，Gatsby），复杂的屏幕，移动应用程序</td></tr>
+  <div class="table-wrap"><div class="cap">表 14.3 REST 与 GraphQL——何时用哪个？</div>
+  <table><thead><tr><th>评分标准</th><th>REST（WP 核心内置）</th><th>GraphQL（WPGraphQL 插件）</th></tr></thead><tbody>
+    <tr><td>Endpoint</td><td>多个：每个资源一个 URL</td><td>通常只有一个：<code>/graphql</code></td></tr>
+    <tr><td>响应内容</td><td>由服务器决定（可用 <code>_fields</code> 精简）</td><td>由客户端在查询中指定</td></tr>
+    <tr><td>关联数据</td><td>额外请求或 <code>_embed</code></td><td>一次查询中嵌套获取</td></tr>
+    <tr><td>缓存</td><td>简单：每个 URL 即一个缓存键</td><td>较复杂（通常是 POST 请求）</td></tr>
+    <tr><td>何时选择</td><td>简单集成、合作方服务、快速上手</td><td>Headless 网站（Next.js、Gatsby）、复杂界面、手机应用</td></tr>
   </tbody></table></div>
-  <div class="callout note"><span class="ct">在Joomla和Drupal中使用</span><p>在核心中使用Joomla 4 <b>网站服务</b> 有API （<code>/api/index.php/v1/content/articles</code>在Drupal核心中 <b>在 JSON： API 中</b> 已有模块 （<code>/jsonapi/node/article</code>），而 GraphQL 是通过一个附加模块来实现的. 也就是说，API 是现代CMS的标准功能.</p></div>
+  <div class="callout note"><span class="ct">Joomla 和 Drupal 中同样如此</span><p>从 Joomla 4 起，核心内置 <b>Web Services</b> API（<code>/api/index.php/v1/content/articles</code>，需 API 令牌）。Drupal 核心带有 <b>JSON:API</b> 模块（<code>/jsonapi/node/article</code>），GraphQL 则通过附加模块提供。可见，API 是现代 CMS 的标配功能。</p></div>
 
-  <h3>操作： 在页面上显示 API 回复</h3>
-  <p>现在 ，我们需要查看 <b>消费者</b> 现在，我们将站在美国的这一边. <code>wpFetch()</code> 是真实的 <code>fetch()</code> 这里是我们在线的 JSON 文件. <code>render()</code> 填写函数： 每个 post <code>&lt;article class="yangilik"&gt;</code> 创建一个标题 （<code>h3</code>） 和日期 （<code>time</code>） 时间.</p>
-  <div class="w-web" data-title="新闻带 （REST API 用户）" data-height="300">
+  <h3>实践：在页面上显示 API 响应</h3>
+  <p>现在我们站到 API 响应的<b>使用方</b>。下面编辑器中的 <code>wpFetch()</code> 是真实 <code>fetch()</code> 的教学版（不访问互联网，内置现成的 JSON）。请补全 <code>render()</code> 函数：为每篇文章创建 <code>&lt;article class="yangilik"&gt;</code>，并放入标题（<code>h3</code>）和日期（<code>time</code>）。</p>
+  <div class="w-web" data-title="新闻流（REST API 使用方）" data-height="300">
   <script type="text/plain" class="html">
 <h2>Andijon yangiliklari</h2>
 <div id="lenta">Yuklanmoqda...</div>
@@ -1029,7 +1029,7 @@ wpFetch("/wp-json/wp/v2/posts?per_page=3")
   .then(javob => javob.json())
   .then(render);
   </script></div>
-  <div class="callout tip"><span class="ct">提示</span><p><code>title.rendered</code> 可以在HTML中 （比如 <code>&amp;#8211;</code> 你知道它来自一个可信的来源 . <code>innerHTML</code>如果您不知道 <code>textContent</code> 这就是最简单的防护方法.</p></div>
+  <div class="callout tip"><span class="ct">提示</span><p><code>title.rendered</code> 中可能含有 HTML（例如 <code>&amp;#8211;</code> 之类的字符）。确知来源可信时用 <code>innerHTML</code>，否则用 <code>textContent</code>——这是防范 XSS 最简单的办法。</p></div>
 
   <div class="w-tf" data-title="快速检测：主题 14.1"><script type="application/json">
   [{"s":"<code>GET /wp-json/wp/v2/posts</code> 返回所有默认的帖子 （例如，5000条） 在一个答案中.","a":false,"e":"Sukut bo‘yicha 10 ta qaytaradi; <code>per_page</code> ko‘pi bilan 100. Qolganlari <code>page</code> parametri bilan olinadi, jami soni <code>X-WP-Total</code> sarlavhasida."},
@@ -1040,18 +1040,18 @@ wpFetch("/wp-json/wp/v2/posts?per_page=3")
 </section>
 
 <section class="sec" data-toc="第三方服务" data-sub="主题 14.2">
-  <h2>整合第三方服务 （SMS，电子邮件，支付系统，社交媒体）</h2>
-  <p class="lead-p">没有一个网站是独立存在的：在线商店发短信，大学网站给学生发电子邮件，餐厅网站通过Click接收付款，新闻网站将每一篇文章都发布到Telegram上. <b>整合</b>.</p>
+  <h2>集成第三方服务（短信、邮件、支付系统、社交媒体）</h2>
+  <p class="lead-p">没有哪个网站是孤立存在的。网店发送短信，大学网站给考生发邮件，餐厅网站通过 Click 收款，新闻网站把每篇文章推送到 Telegram 频道。这一切都是<b>集成</b>。</p>
 
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-telefon: 短信</h4><p>订单状态，验证码 （OTP），提醒. 在乌兹别克斯坦有SMS门户提供商如Eskiz和Play Mobile：网站将文本和数字发送到他们的API中，供应商将其传递给运营商.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-xat: 电子邮件</h4><p>在WordPress中 <code>wp_mail()</code> 它有一个功能 （内置PHPMailer）. 连接一个SMTP插件 （比如WP Mail SMTP） 或交易服务 （SendGrid，Mailgun，Amazon SES），以防止邮件垃圾发送.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-karta: 支付系统</h4><p>支付宝，Click，Use （本地），PayPal，Stripe （国际） 通常是通过WooCommerce支付道的插件进行连接. <b>在支付系统页面上</b> 时间为：</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-chat: 社交媒体</h4><p>Open Graph元标签 （让链接看起来很漂亮），自动发布频道 （Telegram Bot API），分享按，将Instagram录像带放到网站上.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-telefon: 短信</h4><p>订单状态、验证码（OTP）、提醒。在乌兹别克斯坦有 Eskiz、Play Mobile 等短信网关（gateway）服务商：网站把内容和号码发给它们的 API，由服务商送达运营商。</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-xat: 电子邮件</h4><p>WordPress 提供 <code>wp_mail()</code> 函数（内部使用 PHPMailer）。为避免邮件进垃圾箱，需接入 SMTP 插件（如 WP Mail SMTP）或事务性邮件服务（SendGrid、Mailgun、Amazon SES）。</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-karta: 支付系统</h4><p>Payme、Click、Uzum（本地），PayPal、Stripe（国际）。通常通过现成插件（WooCommerce 支付网关）接入。银行卡信息不在你的网站上输入，而是在<b>支付系统页面</b>上输入。</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-chat: 社交媒体</h4><p>Open Graph 元标签（让链接显示得好看）、向频道自动发布公告（Telegram Bot API）、“分享”按钮、在网站中嵌入 Instagram 动态。</p></div>
   </div>
 
-  <h3>整合总方案</h3>
-  <p>几乎所有的整合都符合一个模式： <b>事件发生</b> （事件） → <b>没有 hook</b> → <b>对外部 API 的 HTTP 请求</b> → <b>检查回复并记录</b>在WordPress中使用外部查询 <code>wp_remote_get()</code> 和第 <code>wp_remote_post()</code> 函数 （它们会自动选择服务器上的cURL或其他传输）.</p>
+  <h3>集成的通用模式</h3>
+  <p>几乎任何集成都套得进同一个模式：<b>事件</b>（event）→ <b>hook</b> → <b>向外部 API 发送 HTTP 请求</b> → <b>检查响应并记录日志</b>。WordPress 中用 <code>wp_remote_get()</code> 和 <code>wp_remote_post()</code> 函数发送外部请求（它们会自行选用服务器上的 cURL 或其他传输方式）。</p>
   <pre class="code"><span class="code-cap">PHP：发布新文章时向 Telegram 频道推送通知</span><span class="tb">add_action</span>( <span class="ts">'transition_post_status'</span>, <span class="ts">'adu_telegramga_yubor'</span>, <span class="tn">10</span>, <span class="tn">3</span> );
 
 <span class="tk">function</span> <span class="tb">adu_telegramga_yubor</span>( $yangi, $eski, $post ) {
@@ -1070,17 +1070,17 @@ wpFetch("/wp-json/wp/v2/posts?per_page=3")
         <span class="tb">error_log</span>( <span class="ts">'Telegram xatosi: '</span> . <span class="tb">wp_json_encode</span>( $javob ) );
     }
 }</pre>
-  <div class="callout bad"><span class="ct">密钥不在代码中！</span><p><code>ADU_TG_TOKEN</code>是一个<b>常量</b>。它保存在<code>wp-config.php</code>（不上传到Git的文件）或服务器环境变量中：<code>define( 'ADU_TG_TOKEN', '…' );</code>。把令牌、API密钥或短信密码留在主题文件、JS代码或GitHub上——是最常见、代价也最高的错误。</p></div>
+  <div class="callout bad"><span class="ct">密钥不能写在代码里！</span><p><code>ADU_TG_TOKEN</code>是一个<b>常量</b>。它保存在<code>wp-config.php</code>（不上传到Git的文件）或服务器环境变量中：<code>define( 'ADU_TG_TOKEN', '…' );</code>。把令牌、API密钥或短信密码留在主题文件、JS代码或GitHub上——是最常见、代价也最高的错误。</p></div>
 
-  <h3>付款整合是如何工作的？</h3>
-  <p>支付宝，Click，PayPal或Stripe的技术细节不同，但逻辑相同. 例如，在Payme的商业API中，支付系统将向您网站上的特定地址发送JSON-RPC请求 （<code>CheckPerformTransaction</code>, <code>CreateTransaction</code>, <code>PerformTransaction</code> 等），而Click <code>Prepare</code> 和第 <code>Complete</code> 接下来我们将在此处按正确的顺序进行：</p>
-  <div class="w-order" data-title="在线支付流程" data-desc="在一个类似于葡萄酒的商店里，顾客通过PayPal付款."><script type="application/json">
+  <h3>支付集成是如何工作的？</h3>
+  <p>Payme、Click、PayPal 或 Stripe——技术细节各异，但逻辑相同。例如，在 Payme 的 merchant API 中，支付系统向你网站的专用地址发送 JSON-RPC 请求（<code>CheckPerformTransaction</code>、<code>CreateTransaction</code>、<code>PerformTransaction</code> 等），而 Click 发送 <code>Prepare</code> 和 <code>Complete</code> 请求。请把步骤排成正确顺序：</p>
+  <div class="w-order" data-title="在线支付流程" data-desc="在一家类似 Uzum 的商店里，买家正在用 Payme 付款。请把步骤排成正确顺序。"><script type="application/json">
   ["在购物篮中，客户点击\"付款\"，然后选择\"支付\".","网站将订单存储在待付款状态，并引导购买者到支付系统页面","购买者在支付系统页面上输入卡的信息和SMS代码 （网站不会看到卡号）","付款系统将发送服务器请求到网站的回调地址","网站检查请求的真实性 （密钥/签名） 和金额，并将订单转换为\"已付款\"","通过SMS和电子邮件向客户发送确认"]
   </script></div>
 
-  <h3>短信：每个字符都付费</h3>
-  <p>短信提供商通常 <b>分段</b> 只有拉丁字母，数字和简单的符号可以传达信息. <b>GSM-7 没有</b> 一个短信可以容纳160个字符，一个长的短信分成153个字符. 文本中至少有一个字符是GSM-7没有的 （比如： <code>‘</code>, <code>№</code>整条消息都会出现. <b>在 UCS-2</b> 转换为70个字符，分别67个字符. 这意味着如果把"支付"写成"支付"，那么短信的费用就会降低一倍！</p>
-  <div class="w-py" id="py-1" data-title="在线分段计算器" data-desc="输入一行文本. 简化的规则是：所有符号都是ASCII （ord（c） &lt; 128） 则是 GSM-7 （160 / 153），否则是 UCS-2 （70 / 67）. TUR： N符号，以K SMS的形式输出." data-stdin="Buyurtmangiz yo‘lda">
+  <h3>短信：每个字符都要花钱</h3>
+  <p>短信服务商通常按<b>分段</b>收费。仅由拉丁字母、数字和常用符号组成的短信用 <b>GSM-7</b> 编码发送：一条短信可容纳 160 个字符，长短信拆分后每段 153 个字符。只要文本中出现一个 GSM-7 中没有的字符（例如乌兹别克语的 <code>‘</code>、<code>№</code>、基里尔字母），整条短信就改用 <b>UCS-2</b>（Unicode）编码：70 个字符，分段后每段 67 个。也就是说，把“to‘lov”写成“to'lov”，短信费用可能减半！</p>
+  <div class="w-py" id="py-1" data-title="短信分段计算器" data-desc="输入一行文本。简化规则：如果所有字符都是 ASCII（ord(c) &lt; 128），则为 GSM-7（160 / 153），否则为 UCS-2（70 / 67）。按“TUR: N belgi, K SMS”的格式输出。" data-stdin="Buyurtmangiz yo‘lda">
   <script type="text/plain" class="kod">
 matn = input()
 # 1) kodlash turini aniqlang (all() va ord() yordam beradi)
@@ -1102,18 +1102,18 @@ else:
 print(f"{tur}: {n} belgi, {sms} SMS")
   </script></div>
 
-  <div class="w-match" data-title="任务和整合工具"><script type="application/json">
+  <div class="w-match" data-title="任务与集成手段"><script type="application/json">
   [["将订单确认发送到电话","短信道 API （Eskiz，Play Mobile）"],["给注册用户的欢迎信","wp_mail() + SMTP plagini"],["接受卡支付","支付 / 点击 / Stripe 的支付网关"],["自动将文章发布到频道","电信机器人 API （sendMessage）"],["链接时显示图片和标题","Open Graph 的元标签"]]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Webhook" data-sub="主题 14.3">
   <h2>Webhook</h2>
-  <p class="lead-p">想象一下：你每5分钟打一个电话问快递员："订单到吗？" <b>投票活动</b> 运送者会在订单到达时打电话给你.这就是 <b>在线连接</b>.第二种方法更快，也没有浪费任何人的时间.</p>
-  <div class="callout def"><span class="ct">定义</span><p><strong>在线链接</strong> 当系统发生事件 （订单创建，付款通过，帖子发布） 时，该系统将事件数据 （<b>收益负载</b>） 发送一个HTTP POST请求.这有时被称为逆API或HTTP回调.</p></div>
+  <p class="lead-p">想象一下：你每 5 分钟给快递员打一次电话问“订单到了吗？”这就是<b>polling</b>（轮询）。或者订单一到，快递员主动打给你。这就是 <b>webhook</b>。后者更快，也不浪费任何人的时间。</p>
+  <div class="callout def"><span class="ct">定义</span><p><strong>Webhook</strong> 是指系统中发生某个事件（订单创建、支付成功、文章发布）时，该系统携带事件数据（<b>payload</b>）向事先给定的 URL 发送 HTTP POST 请求。有时也称它为“反向 API”或“HTTP callback”。</p></div>
 
-  <h3>模拟器：民意调查还是网络？</h3>
-  <p>在一个小时内，商店收到了5个订单 （时间表标记）. 仓库系统是否通过投票或webhook来识别它们？ 点击滑块：如果请求间隔缩短，则延迟会减少，但不必要的请求将增加.</p>
+  <h3>模拟器：polling 还是 webhook？</h3>
+  <p>一小时内商店收到 5 个订单（时间轴上的标记）。仓库系统是通过 polling 还是 webhook 得知它们？拖动滑块：请求间隔越短，延迟越小，但无用请求越多。</p>
   <div class="card" id="m14-wh">
     <style>
       #m14-wh .m14w-tl{position:relative;height:56px;background:var(--surface-2);border-radius:10px;margin:8px 0 4px;overflow:hidden}
@@ -1128,13 +1128,13 @@ print(f"{tur}: {n} belgi, {sms} SMS")
       #m14-wh .m14w-ax{display:flex;justify-content:space-between;font:.75rem var(--f-mono);color:var(--muted)}
     </style>
     <h4 style="margin-top:0">:ik-vaqt: 60分钟：订单（橙色）与轮询请求（圆点）</h4>
-    <div>查询间隔： <b class="m14w-v">10</b> 时间：</div>
-    <input type="range" min="1" max="30" value="10" aria-label="投票范围">
+    <div>请求间隔：<b class="m14w-v">10</b> 分钟</div>
+    <input type="range" min="1" max="30" value="10" aria-label="Polling 间隔">
     <div class="m14w-tl"></div>
-    <div class="m14w-ax"><span>0</span><span>15</span><span>30</span><span>45</span><span>60分钟时间.</span></div>
+    <div class="m14w-ax"><span>0</span><span>15</span><span>30</span><span>45</span><span>60 分</span></div>
     <div class="m14w-g">
-      <div class="m14w-k">投票活动<br>查询时间： <b class="m14w-pr"></b> · 有效： <b class="m14w-pu"></b><br>平均延迟： <b class="m14w-pd"></b></div>
-      <div class="m14w-k">在线链接<br>查询时间： <b>5</b> · 有效： <b>5</b><br>平均延迟： <b>~0</b> 这是一个很棒的时刻.</div>
+      <div class="m14w-k">Polling<br>请求数：<b class="m14w-pr"></b> · 有效：<b class="m14w-pu"></b><br>平均延迟：<b class="m14w-pd"></b></div>
+      <div class="m14w-k">Webhook<br>请求数：<b>5</b> · 有效：<b>5</b><br>平均延迟：<b>~0</b> 分钟</div>
     </div>
     <p class="m14w-x" style="margin:10px 0 0"></p>
   </div>
@@ -1161,40 +1161,40 @@ print(f"{tur}: {n} belgi, {sms} SMS")
   })();
   </script>
 
-  <h3>在WooCommerce上使用Webhook</h3>
-  <p>在WooCommerce中使用webhook <b>WooCommerce → 设置 → 扩展的 → Webhooks</b> 在：名称，状态 （活跃/暂停）， <b>主题</b> （主题，例如 <code>order.created</code>, <code>order.updated</code>, <code>product.created</code>, <code>customer.created</code>), <b>传递的URL</b> 和第 <b>一个私钥</b> （secret） 显示. WooCommerce 在每次交付时都会添加以下标题：</p>
-  <div class="table-wrap"><div class="cap">表14.4 . WooCommerce 网络连接标题</div>
+  <h3>WooCommerce 的 webhook</h3>
+  <p>在 WooCommerce 中，webhook 在 <b>WooCommerce → 设置 → 高级 → Webhooks</b> 中创建：填写名称、状态（启用/暂停）、<b>主题</b>（topic，例如 <code>order.created</code>、<code>order.updated</code>、<code>product.created</code>、<code>customer.created</code>）、<b>投递 URL</b> 和<b>密钥</b>（secret）。每次投递时，WooCommerce 会添加以下请求头：</p>
+  <div class="table-wrap"><div class="cap">表 14.4 WooCommerce webhook 请求头</div>
   <table><thead><tr><th>标题</th><th>含义</th></tr></thead><tbody>
     <tr><td><code>X-WC-Webhook-Topic</code></td><td>事件主题，例如 <code>order.created</code></td></tr>
-    <tr><td><code>X-WC-Webhook-Resource</code> / <code>-Event</code></td><td>资源 （order） 和事件 （created）</td></tr>
-    <tr><td><code>X-WC-Webhook-Signature</code></td><td>机器人使用密钥计算的HMAC-SHA256签名 （base64）</td></tr>
-    <tr><td><code>X-WC-Webhook-Delivery-ID</code>, <code>X-WC-Webhook-Source</code></td><td>交付号码和来源网站地址</td></tr>
+    <tr><td><code>X-WC-Webhook-Resource</code> / <code>-Event</code></td><td>资源（order）和事件（created）</td></tr>
+    <tr><td><code>X-WC-Webhook-Signature</code></td><td>用密钥对请求体计算出的 HMAC-SHA256 签名（base64）</td></tr>
+    <tr><td><code>X-WC-Webhook-Delivery-ID</code>, <code>X-WC-Webhook-Source</code></td><td>投递编号和来源网站地址</td></tr>
   </tbody></table></div>
   <figure class="fig">
-    <svg viewBox="0 0 680 150" role="img" aria-label="验证 Webhook 的签名图">
+    <svg viewBox="0 0 680 150" role="img" aria-label="webhook 签名校验示意">
       <defs><marker id="m14ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3858E9"/></marker></defs>
       <g font-family="Inter, sans-serif" font-size="12.5">
         <rect x="10" y="30" width="170" height="80" rx="12" fill="#EEF2FF" stroke="#3858E9"/>
-        <text x="95" y="58" text-anchor="middle" font-weight="700" fill="#1E2A78">在WooCommerce</text>
-        <text x="95" y="78" text-anchor="middle" fill="#424A66">签名 = HMAC （（关键，体）</text>
+        <text x="95" y="58" text-anchor="middle" font-weight="700" fill="#1E2A78">WooCommerce</text>
+        <text x="95" y="78" text-anchor="middle" fill="#424A66">签名 = HMAC(密钥, 请求体)</text>
         <text x="95" y="96" text-anchor="middle" fill="#424A66">base64</text>
         <line x1="180" y1="70" x2="300" y2="70" stroke="#3858E9" stroke-width="2" marker-end="url(#m14ar2)"/>
         <text x="240" y="60" text-anchor="middle" fill="#767C94">POST + 签名</text>
         <rect x="304" y="30" width="190" height="80" rx="12" fill="#FFF7ED" stroke="#EA580C"/>
-        <text x="399" y="58" text-anchor="middle" font-weight="700" fill="#7C2D12">存储库 / CRM系统</text>
+        <text x="399" y="58" text-anchor="middle" font-weight="700" fill="#7C2D12">仓库 / CRM 系统</text>
         <text x="399" y="78" text-anchor="middle" fill="#7C2D12">自行计算：</text>
-        <text x="399" y="96" text-anchor="middle" fill="#7C2D12">HMAC （（关键，体）</text>
+        <text x="399" y="96" text-anchor="middle" fill="#7C2D12">HMAC(密钥, 请求体)</text>
         <line x1="494" y1="70" x2="540" y2="70" stroke="#3858E9" stroke-width="2" marker-end="url(#m14ar2)"/>
         <rect x="544" y="18" width="126" height="44" rx="10" fill="#ECFDF5" stroke="#059669"/>
-        <text x="607" y="45" text-anchor="middle" fill="#064E3B">相应 → 接受</text>
+        <text x="607" y="45" text-anchor="middle" fill="#064E3B">一致 → 接受</text>
         <rect x="544" y="80" width="126" height="44" rx="10" fill="#FEF2F2" stroke="#DC2626"/>
-        <text x="607" y="107" text-anchor="middle" fill="#7F1D1D">不匹配 → 拒绝</text>
+        <text x="607" y="107" text-anchor="middle" fill="#7F1D1D">不一致 → 拒绝</text>
       </g>
     </svg>
-    <figcaption><b>14.2 图</b> 签名： 不知道密码的破坏者无法发送假消息</figcaption>
+    <figcaption><b>图 14.2</b> 签名：不知道密钥的攻击者无法发送伪造的“已支付”消息</figcaption>
   </figure>
-  <p>接收方会用相同的密钥计算出签名，并将其与发送签名进行比较. <code>hmac</code>, <code>hashlib</code> 和第 <code>base64</code> 在WordPress/PHP中的模块 <code>hash_hmac( 'sha256', $tana, $kalit, true )</code> + <code>base64_encode()</code> 结果完全相同.</p>
-  <div class="w-py" id="py-2" data-title="验证网络锁签名" data-desc="输入三个行：密钥，查询体 （JSON文本） 和来自的签名. 使用 HMAC-SHA256 + base64 来计算签名. 如果匹配，请将签名为正确，否则将错误查询. 用 hmac.compare_digest() 进行比较." data-stdin="adu-sirli-kalit\n{&quot;id&quot;:1045,&quot;status&quot;:&quot;processing&quot;,&quot;total&quot;:&quot;250000&quot;}\n+FoFK576DDGlFV5djPT5idQfNGy2R/kdzBaIA7tkBKw=">
+  <p>接收方用同一密钥自行计算签名，并与收到的签名比较。现在自己动手写。Python 的 <code>hmac</code>、<code>hashlib</code> 和 <code>base64</code> 模块给出的结果与 WordPress/PHP 中的 <code>hash_hmac( 'sha256', $tana, $kalit, true )</code> + <code>base64_encode()</code> 完全一致。</p>
+  <div class="w-py" id="py-2" data-title="校验 webhook 签名" data-desc="输入三行：密钥、请求体（JSON 文本）和收到的签名。用 HMAC-SHA256 + base64 计算签名。一致则输出“Imzo to‘g‘ri”，否则输出“Soxta so‘rov”。比较时使用 hmac.compare_digest()。" data-stdin="adu-sirli-kalit\n{&quot;id&quot;:1045,&quot;status&quot;:&quot;processing&quot;,&quot;total&quot;:&quot;250000&quot;}\n+FoFK576DDGlFV5djPT5idQfNGy2R/kdzBaIA7tkBKw=">
   <script type="text/plain" class="kod">
 import hmac, hashlib, base64
 
@@ -1217,8 +1217,8 @@ else:
     print("Soxta so‘rov")
   </script></div>
 
-  <h3>接收Webhook的WordPress端</h3>
-  <p>您可以使用WordPress接收webhook ，这就是我们在上面所做的. <code>register_rest_route</code> 例如，短信服务提供商可以在以下地址发送"消息传递了"：</p>
+  <h3>接收 webhook 的 WordPress 端</h3>
+  <p>WordPress 本身也能接收 webhook——用上面学过的 <code>register_rest_route</code> 就够了。例如，短信服务商发送“短信已送达”回执的地址：</p>
   <pre class="code"><span class="code-cap">PHP：接收 webhook 的端点</span><span class="tb">register_rest_route</span>( <span class="ts">'adu/v1'</span>, <span class="ts">'/sms-hisobot'</span>, <span class="tb">array</span>(
     <span class="ts">'methods'</span>             =&gt; <span class="ts">'POST'</span>,
     <span class="ts">'permission_callback'</span> =&gt; <span class="ts">'__return_true'</span>,          <span class="tc">// tekshiruv callback ichida</span>
@@ -1234,9 +1234,9 @@ else:
     },
 ) );</pre>
   <div class="grid c3">
-    <div class="feature"><div class="ic">1</div><h4>快速回复</h4><p>在几秒钟内返回2xx给Webhook. 排队重任务 （PDF，电子邮件） 否则发送者会将其转发为时限</p></div>
-    <div class="feature"><div class="ic">2</div><h4>幂等性</h4><p>同样的邮件可能会出现两次. 保存交付ID或交易ID，并且不要重复处理 （以免被"收回"两次）.</p></div>
-    <div class="feature"><div class="ic">3</div><h4>仅使用 HTTPS + 签名</h4><p>Webhook的网址是公开的，没有签名，密码和HTTPS，任何人都可以访问它.</p></div>
+    <div class="feature"><div class="ic">1</div><h4>快速响应</h4><p>应在几秒内向 webhook 返回 2xx。繁重的工作（PDF、邮件）放入队列，否则发送方会认为超时而重发。</p></div>
+    <div class="feature"><div class="ic">2</div><h4>幂等性</h4><p>同一条消息可能到达两次。保存 Delivery ID 或交易 ID，不要重复处理（避免出现两次“已支付”）。</p></div>
+    <div class="feature"><div class="ic">3</div><h4>只用 HTTPS + 签名</h4><p>webhook URL 暴露在公网上。没有签名、密钥和 HTTPS，它就是一扇对任何人敞开的“门”。</p></div>
   </div>
 
   <div class="w-trials" data-title="先预测，再检查"><script type="application/json">
@@ -1249,25 +1249,25 @@ else:
 <section class="sec" data-toc="常见错误" data-sub="注意">
   <h2>常见错误</h2>
   <div class="table-wrap"><table><thead><tr><th>错误</th><th>后果</th><th>正确答案</th></tr></thead><tbody>
-    <tr><td>API 密钥 / 机器人代码在主题文件或 JS 中</td><td>通过 GitHub 或浏览器窃取，从您的帐户发送短信</td><td><code>wp-config.php</code> 常数或环境变量;仅在服务器端</td></tr>
-    <tr><td>通过HTTP发送应用程序密码 （不使用SSL）</td><td>Basic 授权在网络上以开放文本形式</td><td>仅限 HTTPS</td></tr>
-    <tr><td><code>?categories=Sport</code></td><td>过器无法使用</td><td>首先获取一个ID： <code>/wp/v2/categories?slug=sport</code></td></tr>
-    <tr><td>不验证 Webhook 签名</td><td>每个人都可以发送一个虚假的"满了"，然后得到免费产品.</td><td>HMAC 签名 + <code>hash_equals()</code></td></tr>
-    <tr><td>在Webhook中 30 秒的重工作</td><td>截止时间，重复发送，副本订单</td><td>快速返回200，把最重要的工作排队 （WP-Cron，动作调度器）</td></tr>
-    <tr><td><code>wp_remote_post()</code> 不检查结果</td><td>没有人知道你发送了短信</td><td><code>is_wp_error()</code> + 状态码 + 日志</td></tr>
-    <tr><td><code>register_rest_route</code> 在 <code>permission_callback</code> 没有</td><td>警告： 记录路径可能是公开的</td><td><code>current_user_can( 'edit_posts' )</code> 这样的检查</td></tr>
+    <tr><td>把 API 密钥 / 机器人令牌写在主题文件或 JS 中</td><td>会经由 GitHub 或浏览器被盗，别人用你的账户发短信</td><td>放在 <code>wp-config.php</code> 的常量或环境变量中；仅限服务器端</td></tr>
+    <tr><td>通过 HTTP（无 SSL）发送 Application Password</td><td>Basic 认证信息以明文在网络中传输</td><td>只使用 HTTPS</td></tr>
+    <tr><td><code>?categories=Sport</code></td><td>筛选不起作用</td><td>先获取 ID：<code>/wp/v2/categories?slug=sport</code></td></tr>
+    <tr><td>不验证 Webhook 签名</td><td>任何人都能发送伪造的“已支付”消息，白拿商品</td><td>HMAC 签名 + <code>hash_equals()</code></td></tr>
+    <tr><td>在 webhook 内执行长达 30 秒的繁重任务</td><td>超时、重复投递、订单重复</td><td>快速返回 200，繁重任务放入队列（WP-Cron、Action Scheduler）</td></tr>
+    <tr><td>不检查 <code>wp_remote_post()</code> 的结果</td><td>短信没发出去也无人知晓</td><td><code>is_wp_error()</code> + 状态码 + 日志</td></tr>
+    <tr><td><code>register_rest_route</code> 中缺少 <code>permission_callback</code></td><td>会出现警告；写操作路由可能对所有人开放</td><td>加入类似 <code>current_user_can( 'edit_posts' )</code> 的检查</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="minut"><h4>// 1 分钟记住</h4><ol>
-    <li>REST = 资源 （URL） + 方法 （GET/POST/DELETE） + 状态代码 + JSON. 在WordPress中： <code>/wp-json/wp/v2/…</code></li>
-    <li>这份名单有10个， <code>per_page</code> ≤ 100; 总数为 <code>X-WP-Total</code> 在标题中.</li>
-    <li>编写权限：cookie + nonce，应用程序密码 （HTTPS！）， JWT/OAuth.</li>
-    <li>GraphQL 一个端点，自动选择客户端字段 （WPGraphQL）.</li>
-    <li>整合：事件 → hook → <code>wp_remote_post()</code> → 答案和日志. 密钥 <code>wp-config.php</code> 没有.</li>
-    <li>当Webhook 事件发生时，POST 便会出现;需要HMAC和idempotent.</li>
+    <li>REST = 资源（URL）+ 方法（GET/POST/DELETE）+ 状态码 + JSON。在 WordPress 中：<code>/wp-json/wp/v2/…</code></li>
+    <li>列表默认返回 10 条，<code>per_page</code> ≤ 100；总数在 <code>X-WP-Total</code> 响应头中。</li>
+    <li>写操作需授权：cookie + nonce、Application Passwords（须 HTTPS！）、JWT/OAuth。</li>
+    <li>GraphQL——单一 endpoint，字段由客户端自己选择（WPGraphQL）。</li>
+    <li>集成：事件 → hook → <code>wp_remote_post()</code> → 响应与日志。密钥放在 <code>wp-config.php</code> 中。</li>
+    <li>Webhook——事件发生时 POST“自动送上门”；必须有签名（HMAC）和幂等处理。</li>
   </ol></div>
   <div class="hayot">
     <div><span class="e">:ik-telefon:</span><b>手机应用</b>新闻应用通过<code>/wp-json/wp/v2/posts</code>获取网站上的文章——编辑不必在两处录入。</div>
@@ -1302,51 +1302,51 @@ else:
 <section class="sec" data-toc="复习题" data-sub="问答">
   <h2>复习题</h2>
   <div class="qa-list">
-    <details class="qa"><summary>什么是API，为什么它对CMS很重要？</summary><p>应用程序的交互规则.CMS是网站，移动应用程序，机器人和合作伙伴系统从一个来源获取内容的基础.</p></details>
-    <details class="qa"><summary>描述一下REST架构的基本原理.</summary><p>资源以URL命名，操作使用HTTP方法执行，结果返回状态码和 （通常是JSON） 体，每个请求都是独立的.</p></details>
-    <details class="qa"><summary>什么时候WordPress REST API进入核心，它在哪个位置工作？</summary><p>基础架构是4.4，内容端点是4.7. 地址： <code>/wp-json/wp/v2/</code> （在简单链接中） <code>?rest_route=</code>).</p></details>
-    <details class="qa"><summary>200，201，400，401，403，404 状态码的区别是什么？</summary><p>200 成功; 201 创建; 400 请求不正确 （设置错误）; 401 未授权; 403 权利不足; 404 没有找到资源或路由.</p></details>
-    <details class="qa"><summary>什么是过量检索和不足检索？GraphQL如何处理它们？</summary><p>过量检索 （Over-fetching） 可能包含一些不必要的字段，而低点检索 （Under-fetching） 可能是对所需数据进行额外的查询. 在 GraphQL 中，客户端可以在一个查询中自行确定字段和相关对象.</p></details>
-    <details class="qa"><summary>在WordPress REST API中，有哪些授权方式？</summary><p>Cookie + 在 <code>X-WP-Nonce</code> 应用程序密码 （外部应用，通过HTTPS使用BASIC），插件的JWT或OAuth.</p></details>
-    <details class="qa"><summary>您如何设置Telegram频道的自动公告？</summary><p><code>transition_post_status</code> 找出新出版物， <code>wp_remote_post()</code> 使用 Bot API 的 <code>sendMessage</code> 将chat_id和文本发送到方法; token <code>wp-config.php</code> 它们也会被保存.</p></details>
-    <details class="qa"><summary>为什么在线支付集成中，网站不会存储卡的信息？</summary><p>支付系统侧面输入卡片数据，从而降低了安全标准的要求和风险.网站只能通过回调接收交易结果.</p></details>
-    <details class="qa"><summary>比较Webhook和民意调查.</summary><p>投票是客户偶尔的请求：有延迟和不必要的请求. Webhook是一个发送者通知自己发生了事件：快速且经济，但接收URL必须开放并保护.</p></details>
-    <details class="qa"><summary>给出3个方法来保护接收Webhook的终端.</summary><p>这是一个 HTTPS; HMAC 签名 <code>hash_equals()</code> 检查 ID;忽略重复的 ID，以及快速 2xx 回应和排队.</p></details>
+    <details class="qa"><summary>什么是 API？它对 CMS 为什么重要？</summary><p>即程序之间交互的规则。它让网站、手机应用、机器人和合作系统能从同一来源获取 CMS 内容。</p></details>
+    <details class="qa"><summary>说出 REST 架构的基本原则。</summary><p>资源用 URL 命名，操作用 HTTP 方法完成，结果以状态码和响应体（通常为 JSON）返回，每个请求相互独立（无状态）。</p></details>
+    <details class="qa"><summary>WordPress REST API 是何时进入核心的？在什么地址上工作？</summary><p>基础设施在 4.4 版，内容类 endpoint 在 4.7 版。地址：<code>/wp-json/wp/v2/</code>（朴素链接时用 <code>?rest_route=</code>）。</p></details>
+    <details class="qa"><summary>状态码 200、201、400、401、403、404 有什么区别？</summary><p>200——成功；201——已创建；400——请求错误（参数有误）；401——未授权；403——权限不足；404——未找到资源或路由。</p></details>
+    <details class="qa"><summary>什么是 over-fetching 和 under-fetching？GraphQL 如何解决它们？</summary><p>over-fetching 是连不需要的字段也一并返回，under-fetching 是为拿到所需数据还得追加请求。在 GraphQL 中，客户端在一次查询中自行指定字段和关联对象。</p></details>
+    <details class="qa"><summary>WordPress REST API 有哪些授权方式？</summary><p>Cookie + <code>X-WP-Nonce</code>（站内 JS）、Application Passwords（外部应用，经 HTTPS 的 Basic 认证）、通过插件实现的 JWT 或 OAuth。</p></details>
+    <details class="qa"><summary>如何实现向 Telegram 频道自动发布公告？</summary><p>在 <code>transition_post_status</code> hook 中识别新发布的内容，用 <code>wp_remote_post()</code> 把 chat_id 和文本发给 Bot API 的 <code>sendMessage</code> 方法；令牌保存在 <code>wp-config.php</code> 中。</p></details>
+    <details class="qa"><summary>在线支付集成中，网站为什么不保存银行卡信息？</summary><p>银行卡信息在支付系统一侧输入；这是安全标准的要求，也能降低风险。网站只通过 callback 获得交易结果。</p></details>
+    <details class="qa"><summary>比较 webhook 与 polling。</summary><p>polling——客户端定期询问，存在延迟和无用请求。webhook——事件一发生，发送方主动通知：快且省，但接收 URL 必须对外开放并加以保护。</p></details>
+    <details class="qa"><summary>说出保护 webhook 接收端点的 3 项措施。</summary><p>HTTPS；用 <code>hash_equals()</code> 校验 HMAC 签名；幂等处理（忽略重复 ID），以及快速返回 2xx、繁重任务排队。</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="自主学习" data-sub="任务">
   <h2>自主学习</h2>
-  <p>科目课程中的独立教育主题： <b>使用CMS REST API和GraphQL</b> （6小时）. 在您选择的本地WordPress （LocalWP或XAMPP） 中运行并执行以下操作：</p>
+  <p>课程大纲中的自主学习课题：<b>“使用 CMS REST API 和 GraphQL”</b>（6 学时）。按你的题目在本地 WordPress（LocalWP 或 XAMPP）上操作，完成以下内容：</p>
   <ol class="num-list">
-    <li>创建至少6个帖子 （包含23个类别） 的网站 ，并在浏览器中显示 <code>/wp-json/wp/v2/posts</code>, <code>?per_page=</code>, <code>?search=</code>, <code>?categories=</code>, <code>?_fields=</code> 使用屏幕截图记录搜索结果.</li>
-    <li>邮政，失眠或 <code>curl</code> 使用Application Password创建一个帖子 （201） 并删除; 将请求和回复添加到报告中.</li>
-    <li>安装WPGraphQL插件，并通过GraphQL查询获取相同的数据;比较REST和GraphQL响应容量.</li>
-    <li>绘制一个事件 → hook → API → 响应的方案.</li>
+    <li>为所分题目中的网站创建至少 6 篇文章（分属 2–3 个分类），并在浏览器中用截图记录 <code>/wp-json/wp/v2/posts</code>、<code>?per_page=</code>、<code>?search=</code>、<code>?categories=</code>、<code>?_fields=</code> 这些请求的结果。</li>
+    <li>用 Postman、Insomnia 或 <code>curl</code>，通过 Application Password 创建一篇文章（201）再删除；把请求和响应写入报告。</li>
+    <li>安装 WPGraphQL 插件，用 GraphQL 查询获取同样的数据；比较 REST 与 GraphQL 的响应大小。</li>
+    <li>为所分题目中的集成画出“事件 → hook → API → 响应”示意图。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
   ["Yangiliklar sayti: «Sport» kategoriyasidagi oxirgi 5 ta postni oluvchi so‘rov; integratsiya — yangi postni Telegram kanalga e’lon qilish.","Fakultet sayti: o‘z endpoint’i /adu/v1/jadval/{guruh} sxemasi; integratsiya — talabaga dars o‘zgarishi haqida SMS.","Restoran sayti: «taomlar» uchun ?_fields=id,title,link so‘rovi; integratsiya — yangi buyurtma haqida email.","Sayohat agentligi: tur paketlarini qidirish (?search=) va sahifalash; integratsiya — Click orqali oldindan to‘lov sxemasi.","Onlayn kitob do‘koni: REST va GraphQL bilan kitob sarlavhasi + muallif ismini olish solishtiruvi; integratsiya — buyurtma SMS’i.","Avtosalon sayti: avtomobillar ro‘yxati, X-WP-Total asosida sahifalash; integratsiya — test-drayv so‘rovini CRM’ga webhook bilan yuborish.","Tibbiyot klinikasi: shifokorlar sahifalarini olish; integratsiya — qabul vaqti eslatmasi (SMS, GSM-7 da 160 belgidan oshmasin).","Sport zali: mashg‘ulot jadvali endpoint’i; integratsiya — yangi a’zoga xush kelibsiz emaili (wp_mail + SMTP).","Universitet kutubxonasi: yangi kelgan kitoblar (oxirgi 10 ta); integratsiya — Telegram botga e’lon.","Kafe-qahvaxona: menyu postlari (kategoriya bo‘yicha); integratsiya — Payme to‘lovidan keyin webhook bilan oshxona ekraniga buyurtma.","Ko‘chmas mulk agentligi: e’lonlarni qidirish; integratsiya — yangi e’lon haqida obunachilarga email.","IT-kurslar markazi: kurslar ro‘yxati GraphQL’da (nomi, narxi, o‘qituvchi); integratsiya — ro‘yxatdan o‘tganga SMS-tasdiq kodi."]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
-    <tr><td>REST 查询是正确构建的，结果 （状态，标题，JSON） 有截图</td><td>2</td></tr>
-    <tr><td>使用Application Password创建/删除已完成，并遵守安全规则</td><td>1</td></tr>
-    <tr><td>基于 REST 和 GraphQL 的比较 （量，查询数）</td><td>1</td></tr>
-    <tr><td>完整的集成图 （事件，子，API，错误处理，密钥存储）</td><td>1</td></tr>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
+    <tr><td>REST 请求构造正确，结果（状态码、响应头、JSON）附截图</td><td>2</td></tr>
+    <tr><td>已用 Application Password 完成创建/删除，并遵守了安全规则</td><td>1</td></tr>
+    <tr><td>REST 与 GraphQL 的对比（数据量、请求次数）论证充分</td><td>1</td></tr>
+    <tr><td>集成方案完整（事件、hook、API、错误处理、密钥存放位置）</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="小结" data-sub="总结">
   <h2>小结</h2>
   <div class="takeaways">
-    <div><b>API</b>CMS将内容以JSON形式传输给应用程序 - 一个数据库，多个客户端.</div>
-    <div><b>REST</b>资源URL + HTTP方法 + 状态码 . 在WordPress中 <code>/wp-json/wp/v2/</code>在核心中，从4.7版本.</div>
-    <div><b>设置：</b>每个页面 （≤100）， 页面，搜索，类别 （ID！）， _字段， _嵌入; 总 X-WP-Total.</div>
-    <div><b>授权时间</b>编写的前提是：nonce，应用程序密码，JWT/OAuth 只有HTTPS.</div>
-    <div><b>这里是 GraphQL</b>一个端点是客户端选择的字段;在WordPress中，一个WPgraphQL插件.</div>
-    <div><b>整合方式</b>事件 → hook → wp_remote_post() → 回复/日志. 这些密钥在wp-config.php中</div>
-    <div><b>付款和短信</b>卡的信息不在网站上; SMS 的价格取决于分段 （GSM-7 160， UCS-2 70）.</div>
-    <div><b>在线链接</b>事件自动带有 POST;需要 HMAC 的签名，快速 2xx 回应和 idempotent.</div>
+    <div><b>API</b>把 CMS 内容以 JSON 形式提供给程序——一个数据库，多个客户端。</div>
+    <div><b>REST</b>资源 URL + HTTP 方法 + 状态码。WordPress 中为 <code>/wp-json/wp/v2/</code>，4.7 版起内置于核心。</div>
+    <div><b>参数</b>per_page（≤100）、page、search、categories（用 ID！）、_fields、_embed；总数见 X-WP-Total。</div>
+    <div><b>授权</b>写操作必须授权：nonce、Application Passwords、JWT/OAuth——仅限 HTTPS。</div>
+    <div><b>GraphQL</b>单一 endpoint，字段由客户端选择；在 WordPress 中用 WPGraphQL 插件。</div>
+    <div><b>集成</b>事件 → hook → wp_remote_post() → 响应/日志。密钥放在 wp-config.php。</div>
+    <div><b>支付与短信</b>银行卡信息不在网站上；短信费用取决于分段数（GSM-7 为 160，UCS-2 为 70）。</div>
+    <div><b>Webhook</b>事件以 POST 方式自动送达；必须有 HMAC 签名、快速 2xx 响应和幂等处理。</div>
   </div>
 </section>
 <section class="final" id="natija">
