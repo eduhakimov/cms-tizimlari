@@ -612,7 +612,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/cms-tizimlari/1_Maruza_darslari/14_CMS_API_va_integratsiya.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/cms-tizimlari/en/1_Maruza_darslari/14_CMS_API_va_integratsiya.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/cms-tizimlari/ru/1_Maruza_darslari/14_CMS_API_va_integratsiya.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/cms-tizimlari/zh/1_Maruza_darslari/14_CMS_API_va_integratsiya.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/cms-tizimlari/1_Maruza_darslari/14_CMS_API_va_integratsiya.html">
 </head>
 <body data-prog="cms">
-<script type="application/json" id="lesson-meta">{"id": "M14", "kind": "maruza", "num": 14, "prog": "cms", "title": "CMS API 与集成", "lead": "kun.uz上的一条新闻会同时出现在网站、手机应用和Telegram频道中。在Uzum下单——手机会收到短信，Payme确认付款，快递服务收到通知。把这一切连接起来的是<b>API</b>、<b>集成</b>和<b>webhook</b>。本课你将在浏览器控制台模拟器中“盘问”WordPress REST API，把它与GraphQL作比较，设计短信和支付集成，并验证webhook签名。", "duration": "2 个学时（80 分钟）", "goals": ["以 WordPress REST API 为例解释 API、REST、endpoint、HTTP 方法和状态码", "正确构造向 WordPress REST API 发送的 GET、POST 和 DELETE 请求，并读取响应中的 JSON 和响应头（X-WP-Total）", "从数据量和请求次数两方面比较 REST 与 GraphQL", "设计短信、邮件、支付系统和社交网络与 CMS 的集成方案", "说明如何安全保存API密钥（wp-config.php）以及用wp_remote_post()调用外部服务", "区分 webhook 与轮询（polling），并校验 webhook 签名（HMAC）"], "plan": ["REST API、GraphQL", "集成第三方服务（短信、邮件、支付系统、社交媒体）", "Webhook"], "file": "14_CMS_API_va_integratsiya.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M14", "kind": "maruza", "num": 14, "prog": "cms", "title": "CMS API 与集成", "lead": "kun.uz上的一条新闻会同时出现在网站、手机应用和Telegram频道中。在Uzum下单——手机会收到短信，Payme确认付款，快递服务收到通知。把这一切连接起来的是<b>API</b>、<b>集成</b>和<b>webhook</b>。本课你将在浏览器控制台模拟器中“盘问”WordPress REST API，把它与GraphQL作比较，设计短信和支付集成，并验证webhook签名。", "duration": "2课时（80分钟）", "goals": ["以 WordPress REST API 为例解释 API、REST、endpoint、HTTP 方法和状态码", "正确构造向 WordPress REST API 发送的 GET、POST 和 DELETE 请求，并读取响应中的 JSON 和响应头（X-WP-Total）", "从数据量和请求次数两方面比较 REST 与 GraphQL", "设计短信、邮件、支付系统和社交网络与 CMS 的集成方案", "说明如何安全保存API密钥（wp-config.php）以及用wp_remote_post()调用外部服务", "区分 webhook 与轮询（polling），并校验 webhook 签名（HMAC）"], "plan": ["REST API、GraphQL", "集成第三方服务（短信、邮件、支付系统、社交媒体）", "Webhook"], "file": "14_CMS_API_va_integratsiya.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▦</span><span>CMS 系统</span></a>
@@ -651,16 +651,16 @@ code{color:var(--accent)}
   <p class="lead-p">先自己回想这个术语的含义，再点击卡片核对。</p>
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
-   {"t":"API (Application Programming Interface)","d":"应用程序的交互规则：它们发送什么请求，得到什么回复."},
-   {"t":"REST","d":"这是一个由URL命名资源并通过HTTP方法 （GET， POST， PUT/PATCH， DELETE） 对其执行操作的架构方式."},
-   {"t":"最终点 （endpoint）","d":"在 API 中的确切地址：例如， <code>/wp-json/wp/v2/posts</code> 帖子列表"},
-   {"t":"JSON","d":"Ma’lumotni <code>{\"kalit\": \"qiymat\"}</code> ko‘rinishida uzatuvchi matnli format. REST API javoblari odatda JSON’da bo‘ladi."},
-   {"t":"HTTP 状态码","d":"200成功，201创建，401未授权，404无法找到，500服务器错误."},
-   {"t":"GraphQL","d":"客户端在查询时会自定义哪些字段是需要的. 通常，一个终点 （<code>/graphql</code>） 的使用."},
-   {"t":"Application Password","d":"WordPress 5.6 dan boshlab yadroga qo‘shilgan, faqat API uchun beriladigan alohida parol. Uni istalgan vaqtda bekor qilish mumkin."},
-   {"t":"Integratsiya","d":"将CMS连接到外部服务 （SMS通道，电子邮件，支付系统，社交网络）."},
-   {"t":"Webhook","d":"当发生事件时，一个系统会自动发送HTTP POST到另一个系统的URL."},
-   {"t":"HMAC imzo","d":"从消息文本中计算密钥和控制值. 接收者检查信息是否已被修改，以及其来源是否真实."}
+   {"t":"应用程序编程接口（API，Application Programming Interface）","d":"程序之间通信的规则：如何发送请求以及返回什么响应。"},
+   {"t":"REST","d":"一种架构风格：用 URL 为资源命名，并通过 HTTP 方法（GET、POST、PUT/PATCH、DELETE）对其进行操作。"},
+   {"t":"Endpoint（端点）","d":"API 中的具体地址：例如 <code>/wp-json/wp/v2/posts</code> 是文章列表。"},
+   {"t":"JSON","d":"一种文本格式，以 <code>{\"kalit\": \"qiymat\"}</code> 的形式传输数据。REST API 的响应通常是 JSON。"},
+   {"t":"HTTP 状态码","d":"表示响应结果的三位数字：200 成功，201 已创建，401 未授权，404 未找到，500 服务器错误。"},
+   {"t":"GraphQL","d":"一种由客户端在请求中自行指定所需字段的查询语言。通常只使用一个端点（<code>/graphql</code>）。"},
+   {"t":"应用程序密码（Application Password）","d":"自 WordPress 5.6 起加入核心、仅供 API 使用的独立密码。可随时撤销。"},
+   {"t":"集成","d":"将 CMS 与外部服务（短信网关、电子邮件、支付系统、社交网络）对接。"},
+   {"t":"Webhook","d":"事件发生时，一个系统主动向另一个系统的 URL 发送 HTTP POST。原则是“别来问我，我会主动通知你”。"},
+   {"t":"HMAC 签名","d":"由密钥和消息内容计算出的校验值。接收方据此确认消息在传输中未被篡改且来自真实来源。"}
   ]
   </script></div>
 </section>
@@ -779,36 +779,36 @@ code{color:var(--accent)}
   (function(){
     var w=document.getElementById('m14-api'); if(!w) return;
     var q=function(s){return w.querySelector(s);};
-    var CATS=[{id:3,name:"Texnologiya",slug:"texnologiya",count:3},{id:4,name:"Ta’lim",slug:"talim",count:1},{id:5,name:"Sport",slug:"sport",count:1},{id:6,name:"Ob-havo",slug:"ob-havo",count:1}];
+    var CATS=[{id:3,name:"Texnologiya",slug:"texnologiya",count:3},{id:4,name:"教育",slug:"talim",count:1},{id:5,name:"体育",slug:"sport",count:1},{id:6,name:"Ob-havo",slug:"ob-havo",count:1}];
     var POSTS=[
-      {id:41,date:"2026-11-20T10:15:00",slug:"adu-xakaton",status:"publish",title:"阿联大学的学生赢得了哈卡通比赛",excerpt:"计算机工程系的学生们在移动应用程序中获得了第一名.",categories:[3],author:2},
-      {id:40,date:"2026-11-18T09:00:00",slug:"it-park-filial",status:"publish",title:"安地IT-park分公司扩大",excerpt:"新办公室将创造200多个就业位.",categories:[3],author:1},
-      {id:38,date:"2026-11-15T19:40:00",slug:"futbol-galaba",status:"publish",title:"足球：安迪俱乐部在主场取得胜利",excerpt:"决胜的球是在第89分钟进球.",categories:[5],author:3},
-      {id:37,date:"2026-11-12T08:30:00",slug:"stipendiya-kartaga",status:"publish",title:"奖学金已转移到卡片",excerpt:"学生可以在Payme和Click应用程序中查看奖学金.",categories:[4],author:1},
-      {id:35,date:"2026-11-08T14:00:00",slug:"wordpress-master-klass",status:"publish",title:"免费的WordPress大师课程",excerpt:"星期六，大学有一个开放式课.",categories:[3],author:2},
-      {id:33,date:"2026-11-05T07:10:00",slug:"ob-havo-yomgir",status:"publish",title:"天气：预计周末有雨",excerpt:"气温大约是812摄氏度.",categories:[6],author:3}
+      {id:41,date:"2026-11-20T10:15:00",slug:"adu-xakaton",status:"publish",title:"安集延国立大学学生在黑客马拉松中获胜",excerpt:"计算机工程专业的学生凭一款手机应用夺得第一名。",categories:[3],author:2},
+      {id:40,date:"2026-11-18T09:00:00",slug:"it-park-filial",status:"publish",title:"安集延的 IT 园区分部扩建",excerpt:"新办公区将创造 200 多个工作岗位。",categories:[3],author:1},
+      {id:38,date:"2026-11-15T19:40:00",slug:"futbol-galaba",status:"publish",title:"足球：安集延俱乐部主场取胜",excerpt:"制胜球在第 89 分钟打入。",categories:[5],author:3},
+      {id:37,date:"2026-11-12T08:30:00",slug:"stipendiya-kartaga",status:"publish",title:"奖学金已发放到银行卡",excerpt:"学生可以在 Payme 和 Click 应用中查询奖学金。",categories:[4],author:1},
+      {id:35,date:"2026-11-08T14:00:00",slug:"wordpress-master-klass",status:"publish",title:"WordPress 免费大师课",excerpt:"周六大学将举办一堂公开课。",categories:[3],author:2},
+      {id:33,date:"2026-11-05T07:10:00",slug:"ob-havo-yomgir",status:"publish",title:"天气：预计周末有雨",excerpt:"气温约为 8–12 度。",categories:[6],author:3}
     ];
     var nextId=42, done={};
     function full(p){return {id:p.id,date:p.date,slug:p.slug,status:p.status,link:"https://andijon-news.test/"+p.slug+"/",title:{rendered:p.title},excerpt:{rendered:"<p>"+p.excerpt+"</p>"},author:p.author,categories:p.categories,tags:[]};}
     function pick(o,f){ if(!f) return o; var r={}; f.split(',').forEach(function(k){k=k.trim(); if(k in o) r[k]=o[k];}); return r; }
     function err(st,code,msg){ return {st:st,body:{code:code,message:msg,data:{status:st}}}; }
-    function ms(n){ if(done[n]) return; done[n]=1; var li=w.querySelector('.m14-ms li[data-m="'+n+'"]'); if(li){li.className='ok'; li.textContent=':ik-ok: '+li.textContent;} var c=Object.keys(done).length; if(window.KG&&window.KG.setScore) window.KG.setScore('m14-api',c,8,'REST API 控制台任务'); if(c===8&&window.KG&&window.KG.toast) window.KG.toast(':ik-kubok: Barcha 8 missiya bajarildi!'); }
+    function ms(n){ if(done[n]) return; done[n]=1; var li=w.querySelector('.m14-ms li[data-m="'+n+'"]'); if(li){li.className='ok'; li.textContent=':ik-ok: '+li.textContent;} var c=Object.keys(done).length; if(window.KG&&window.KG.setScore) window.KG.setScore('m14-api',c,8,'REST API 控制台任务'); if(c===8&&window.KG&&window.KG.toast) window.KG.toast(':ik-kubok: 8 个任务全部完成！'); }
     function handle(m,url,auth,bodyTxt){
       var parts=url.replace(/^\/+/,'').split('?'), path=parts[0].replace(/\/+$/,''), qs={};
       (parts[1]||'').split('&').forEach(function(kv){ if(!kv) return; var a=kv.split('='); qs[decodeURIComponent(a[0])]=decodeURIComponent((a[1]||'').replace(/\+/g,' ')); });
       var seg=path.split('/');
       if(seg[0]==='categories' && seg.length===1 && m==='GET'){ return {st:200,h:{'X-WP-Total':CATS.length,'X-WP-TotalPages':1},body:CATS.map(function(c){return pick(c,qs._fields);})}; }
       if(seg[0]==='tags' && seg.length===1 && m==='GET'){ return {st:200,h:{'X-WP-Total':0,'X-WP-TotalPages':0},body:[]}; }
-      if(seg[0]!=='posts') return err(404,'rest_no_route','没有找到与URL和请求方法相匹配的路线.');
+      if(seg[0]!=='posts') return err(404,'rest_no_route','No route was found matching the URL and request method.');
       if(seg.length===1){
         if(m==='GET'){
           var list=POSTS.filter(function(p){return p.status==='publish';});
-          if(qs.search){ var s=qs.search.toLowerCase(); list=list.filter(function(p){return (p.title+' '+p.excerpt).toLowerCase().indexOf(s)>=0;}); }
+          if(qs.search){ var s=qs.search.toLowerCase(); list=list.filter(function(p){return (p.title+' '+p.excerpt+' '+p.slug).toLowerCase().indexOf(s)>=0;}); }
           if(qs.categories){ var ids=qs.categories.split(',').map(Number); list=list.filter(function(p){return p.categories.some(function(c){return ids.indexOf(c)>=0;});}); }
           var pp=qs.per_page?parseInt(qs.per_page,10):10, pg=qs.page?parseInt(qs.page,10):1;
           if(isNaN(pp)||pp<1||pp>100) return err(400,'rest_invalid_param','Invalid parameter(s): per_page');
           var total=list.length, pages=Math.ceil(total/pp)||0;
-          if(pg>1 && pg>pages) return err(400,'rest_post_invalid_page_number','请求的页面数量大于可用的页面数量.');
+          if(pg>1 && pg>pages) return err(400,'rest_post_invalid_page_number','The page number requested is larger than the number of pages available.');
           var out=list.slice((pg-1)*pp,pg*pp).map(function(p){return pick(full(p),qs._fields);});
           if(pp===3 && !qs.search && !qs.categories && pg===1) ms(1);
           if(qs.search && qs.search.toLowerCase().indexOf('stipendiya')>=0) ms(2);
@@ -816,26 +816,26 @@ code{color:var(--accent)}
           return {st:200,h:{'X-WP-Total':total,'X-WP-TotalPages':pages},body:out};
         }
         if(m==='POST'){
-          if(!auth){ ms(6); return err(401,'rest_cannot_create','抱歉，您不允许作为此用户创建帖子.'); }
-          var d; try{ d=bodyTxt.trim()?JSON.parse(bodyTxt):{}; }catch(e){ return err(400,'rest_invalid_json','没有错误的 JSON body.'); }
-          if(!d.title && !d.content) return err(400,'empty_content','内容，标题和摘录是空的.');
+          if(!auth){ ms(6); return err(401,'rest_cannot_create','Sorry, you are not allowed to create posts as this user.'); }
+          var d; try{ d=bodyTxt.trim()?JSON.parse(bodyTxt):{}; }catch(e){ return err(400,'rest_invalid_json','Invalid JSON body passed.'); }
+          if(!d.title && !d.content) return err(400,'empty_content','Content, title, and excerpt are empty.');
           var np={id:nextId++,date:"2026-11-28T12:00:00",slug:String(d.title||'post').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),status:d.status||'draft',title:String(d.title||''),excerpt:String(d.content||'').slice(0,80),categories:d.categories||[1],author:1};
           POSTS.unshift(np); ms(7); return {st:201,h:{'Location':'/wp-json/wp/v2/posts/'+np.id},body:full(np)};
         }
-        return err(404,'rest_no_route','没有找到与URL和请求方法相匹配的路线.');
+        return err(404,'rest_no_route','No route was found matching the URL and request method.');
       }
       var id=parseInt(seg[1],10), p=null; POSTS.forEach(function(x){ if(x.id===id) p=x; });
-      if(!p || (p.status==='trash' && m==='GET')){ if(m==='GET') ms(5); return err(404,'rest_post_invalid_id','不有效的帖子ID.'); }
+      if(!p || (p.status==='trash' && m==='GET')){ if(m==='GET') ms(5); return err(404,'rest_post_invalid_id','Invalid post ID.'); }
       if(m==='GET'){ if(id===38) ms(4); return {st:200,h:{},body:pick(full(p),qs._fields)}; }
       if(m==='DELETE'){
-        if(!auth) return err(401,'rest_cannot_delete','抱歉，您不允许删除此帖子.');
+        if(!auth) return err(401,'rest_cannot_delete','Sorry, you are not allowed to delete this post.');
         if(qs.force==='true'){ POSTS=POSTS.filter(function(x){return x.id!==id;}); ms(8); return {st:200,h:{},body:{deleted:true,previous:full(p)}}; }
-        if(p.status==='trash') return err(410,'rest_already_trashed','该帖子已经被删除.');
+        if(p.status==='trash') return err(410,'rest_already_trashed','The post has already been deleted.');
         p.status='trash'; ms(8); return {st:200,h:{},body:full(p)};
       }
       if(m==='POST'){
-        if(!auth) return err(401,'rest_cannot_edit','抱歉，您不允许编辑此帖子.');
-        var u; try{ u=bodyTxt.trim()?JSON.parse(bodyTxt):{}; }catch(e){ return err(400,'rest_invalid_json','没有错误的 JSON body.'); }
+        if(!auth) return err(401,'rest_cannot_edit','Sorry, you are not allowed to edit this post.');
+        var u; try{ u=bodyTxt.trim()?JSON.parse(bodyTxt):{}; }catch(e){ return err(400,'rest_invalid_json','Invalid JSON body passed.'); }
         if(u.title) p.title=String(u.title); if(u.status) p.status=String(u.status); return {st:200,h:{},body:full(p)};
       }
     }
@@ -926,8 +926,8 @@ code{color:var(--accent)}
   (function(){
     var w=document.getElementById('m14-gql'); if(!w) return;
     var q=function(s){return w.querySelector(s);};
-    var P=[{t:"阿联大学的学生赢得了哈卡通比赛",d:"2026-11-20",e:"计算机工程系的学生们在移动应用程序中获得了第一名.",a:"Dilnoza Karimova",i:"https://andijon-news.test/wp-content/uploads/2026/11/xakaton.jpg",c:"Texnologiya"},{t:"安地IT-park分公司扩大",d:"2026-11-18",e:"新办公室将创造200多个就业位.",a:"Sardor Aliyev",i:"https://andijon-news.test/wp-content/uploads/2026/11/it-park.jpg",c:"Texnologiya"},{t:"足球：安迪俱乐部在主场取得胜利",d:"2026-11-15",e:"决胜的球是在第89分钟进球.",a:"Jasur Qodirov",i:"https://andijon-news.test/wp-content/uploads/2026/11/futbol.jpg",c:"Sport"}];
-    function restObj(p,k){return {id:41-k,date:p.d+"T10:00:00",date_gmt:p.d+"T05:00:00",guid:{rendered:"https://andijon-news.test/?p="+(41-k)},modified:p.d+"T10:00:00",slug:"post-"+(41-k),status:"publish",type:"post",link:"https://andijon-news.test/post-"+(41-k)+"/",title:{rendered:p.t},content:{rendered:"<p>"+p.e+" 完整的文章在这里继续几段...</p>",protected:false},excerpt:{rendered:"<p>"+p.e+"</p>",protected:false},author:2,featured_media:120+k,comment_status:"open",ping_status:"open",sticky:false,template:"",format:"standard",meta:[],categories:[3],tags:[7,9]};}
+    var P=[{t:"安集延国立大学学生在黑客马拉松中获胜",d:"2026-11-20",e:"计算机工程专业的学生凭一款手机应用夺得第一名。",a:"Dilnoza Karimova",i:"https://andijon-news.test/wp-content/uploads/2026/11/xakaton.jpg",c:"Texnologiya"},{t:"安集延的 IT 园区分部扩建",d:"2026-11-18",e:"新办公区将创造 200 多个工作岗位。",a:"Sardor Aliyev",i:"https://andijon-news.test/wp-content/uploads/2026/11/it-park.jpg",c:"Texnologiya"},{t:"足球：安集延俱乐部主场取胜",d:"2026-11-15",e:"制胜球在第 89 分钟打入。",a:"Jasur Qodirov",i:"https://andijon-news.test/wp-content/uploads/2026/11/futbol.jpg",c:"体育"}];
+    function restObj(p,k){return {id:41-k,date:p.d+"T10:00:00",date_gmt:p.d+"T05:00:00",guid:{rendered:"https://andijon-news.test/?p="+(41-k)},modified:p.d+"T10:00:00",slug:"post-"+(41-k),status:"publish",type:"post",link:"https://andijon-news.test/post-"+(41-k)+"/",title:{rendered:p.t},content:{rendered:"<p>"+p.e+" 全文在此还有好几段……</p>",protected:false},excerpt:{rendered:"<p>"+p.e+"</p>",protected:false},author:2,featured_media:120+k,comment_status:"open",ping_status:"open",sticky:false,template:"",format:"standard",meta:[],categories:[3],tags:[7,9]};}
     function upd(){
       var f={}; w.querySelectorAll('input:checked').forEach(function(c){f[c.value]=1;});
       var restBody=JSON.stringify(P.map(restObj)), reqs=1, extra=[];
@@ -939,12 +939,12 @@ code{color:var(--accent)}
       var gq='{\n  posts(first: 3) {\n    nodes {\n'+lines.join('\n')+'\n    }\n  }\n}';
       var gres={data:{posts:{nodes:P.map(function(p){var o={}; if(f.title)o.title=p.t; if(f.date)o.date=p.d; if(f.excerpt)o.excerpt=p.e; if(f.author)o.author={node:{name:p.a}}; if(f.image)o.featuredImage={node:{sourceUrl:p.i}}; if(f.cats)o.categories={nodes:[{name:p.c}]}; return o;})}}};
       var gBytes=JSON.stringify(gres).length+gq.length;
-      q('.m14g-rn').textContent=reqs+' ta so‘rov · ~'+restBytes+' bayt';
-      q('.m14g-gn').textContent='1 ta so‘rov · ~'+gBytes+' bayt';
+      q('.m14g-rn').textContent=reqs+' 个请求 · ~'+restBytes+' 字节';
+      q('.m14g-gn').textContent='1 个请求 · ~'+gBytes+' 字节';
       var mx=Math.max(restBytes,gBytes); q('.m14g-rb').style.width=(restBytes/mx*100)+'%'; q('.m14g-gb').style.width=(gBytes/mx*100)+'%';
       q('.m14g-rq').textContent='GET /wp-json/wp/v2/posts?per_page=3\n'+extra.map(function(e){return 'GET /wp-json'+e;}).join('\n')+(extra.length?'\n':'')+'\n'+JSON.stringify(restObj(P[0],0),null,1).slice(0,700)+'\n…';
       q('.m14g-gq').textContent='POST /graphql\n'+gq+'\n\n'+JSON.stringify(gres,null,1).slice(0,600);
-      q('.m14g-x').innerHTML=Object.keys(f).length? ':ik-info: GraphQL bu holatda taxminan <b>'+Math.round(restBytes/gBytes)+' 其他类型</b> 传输的数据很少. 在REST中 ， <code>_embed</code> 和第 <code>_fields</code> ，但在GraphQL中这是很自然的.' : '请选择至少一个字段.';
+      q('.m14g-x').innerHTML=Object.keys(f).length? ':ik-info: 在这种情况下，GraphQL 大约 <b>'+Math.round(restBytes/gBytes)+' 倍</b>地减少了传输的数据量。在 REST 中也可以用 <code>_embed</code> 和 <code>_fields</code> 减少请求次数，而在 GraphQL 中这本来就是常态。' : '请至少勾选一个字段。';
     }
     w.querySelectorAll('input').forEach(function(c){c.addEventListener('change',upd);}); upd();
   })();
@@ -996,9 +996,9 @@ wpFetch("/wp-json/wp/v2/posts?per_page=3")
   .then(render);
   </script>
   <script type="application/json" class="talablar">[
-    {"sel":"#lenta article.yangilik","min":3,"nom":"3 ta article.yangilik yaratilgan"},
-    {"js":"var h=document.querySelector('.yangilik h3'); return !!h && h.textContent.indexOf('xakaton')>=0","nom":"Birinchi sarlavha — title.rendered dan olingan"},
-    {"js":"var t=document.querySelectorAll('.yangilik time'); return t.length>=3 && t[2].textContent.indexOf('2026-11-15')>=0","nom":"每个帖子都有一个日期 （时间），以 YYYY-MM-DD 形式"}
+    {"sel":"#lenta article.yangilik","min":3,"nom":"已创建 3 个 article.yangilik 元素"},
+    {"js":"var h=document.querySelector('.yangilik h3'); return !!h && h.textContent.indexOf('xakaton')>=0","nom":"第一个标题取自 title.rendered"},
+    {"js":"var t=document.querySelectorAll('.yangilik time'); return t.length>=3 && t[2].textContent.indexOf('2026-11-15')>=0","nom":"每篇文章都有 YYYY-MM-DD 格式的日期（time）"}
   ]</script>
   <script type="text/plain" class="yechim-js">
 function wpFetch(url) {
@@ -1032,10 +1032,10 @@ wpFetch("/wp-json/wp/v2/posts?per_page=3")
   <div class="callout tip"><span class="ct">提示</span><p><code>title.rendered</code> 中可能含有 HTML（例如 <code>&amp;#8211;</code> 之类的字符）。确知来源可信时用 <code>innerHTML</code>，否则用 <code>textContent</code>——这是防范 XSS 最简单的办法。</p></div>
 
   <div class="w-tf" data-title="快速检测：主题 14.1"><script type="application/json">
-  [{"s":"<code>GET /wp-json/wp/v2/posts</code> 返回所有默认的帖子 （例如，5000条） 在一个答案中.","a":false,"e":"Sukut bo‘yicha 10 ta qaytaradi; <code>per_page</code> ko‘pi bilan 100. Qolganlari <code>page</code> parametri bilan olinadi, jami soni <code>X-WP-Total</code> sarlavhasida."},
-   {"s":"通过REST API创建新帖子需要授权.","a":true,"e":"否则 ，请使用 <code>rest_cannot_create</code> 返回一个错误."},
-   {"s":"<code>?categories=Sport</code> yozilsa, Sport kategoriyasidagi postlar keladi.","a":false,"e":"Filtr kategoriya <b>ID</b>si bo‘yicha ishlaydi: avval <code>/wp/v2/categories</code> dan ID ni topasiz, keyin <code>?categories=5</code>."},
-   {"s":"在GraphQL中，客户端可以在查询过程中指定需要哪些字段.","a":true,"e":"这样一来，不需要传输多余的数据，并且可以在一个请求中获取相关信息."}]
+  [{"s":"默认情况下，<code>GET /wp-json/wp/v2/posts</code> 会在一个响应中返回全部文章（例如 5000 篇）。","a":false,"e":"默认返回 10 条；<code>per_page</code> 最大为 100。其余用 <code>page</code> 参数获取，总数在 <code>X-WP-Total</code> 响应头中。"},
+   {"s":"通过 REST API 创建新文章需要授权。","a":true,"e":"否则会返回 401 <code>rest_cannot_create</code> 错误。"},
+   {"s":"写成 <code>?categories=Sport</code> 就能得到 Sport 分类的文章。","a":false,"e":"该过滤器按分类 <b>ID</b> 工作：先从 <code>/wp/v2/categories</code> 查到 ID，再用 <code>?categories=5</code>。"},
+   {"s":"在 GraphQL 中，客户端在查询里自行指定需要哪些字段。","a":true,"e":"因此不会传输多余数据，关联数据也能在一次请求中取得。"}]
   </script></div>
 </section>
 
@@ -1075,7 +1075,7 @@ wpFetch("/wp-json/wp/v2/posts?per_page=3")
   <h3>支付集成是如何工作的？</h3>
   <p>Payme、Click、PayPal 或 Stripe——技术细节各异，但逻辑相同。例如，在 Payme 的 merchant API 中，支付系统向你网站的专用地址发送 JSON-RPC 请求（<code>CheckPerformTransaction</code>、<code>CreateTransaction</code>、<code>PerformTransaction</code> 等），而 Click 发送 <code>Prepare</code> 和 <code>Complete</code> 请求。请把步骤排成正确顺序：</p>
   <div class="w-order" data-title="在线支付流程" data-desc="在一家类似 Uzum 的商店里，买家正在用 Payme 付款。请把步骤排成正确顺序。"><script type="application/json">
-  ["在购物篮中，客户点击\"付款\"，然后选择\"支付\".","网站将订单存储在待付款状态，并引导购买者到支付系统页面","购买者在支付系统页面上输入卡的信息和SMS代码 （网站不会看到卡号）","付款系统将发送服务器请求到网站的回调地址","网站检查请求的真实性 （密钥/签名） 和金额，并将订单转换为\"已付款\"","通过SMS和电子邮件向客户发送确认"]
+  ["买家在购物车中点击“支付”并选择 Payme","网站以“待支付”状态保存订单，并把买家跳转到支付系统页面","买家在支付系统页面输入卡信息和短信验证码（网站看不到卡号）","支付系统向网站的回调地址发送服务器到服务器请求","网站核对请求的真实性（密钥/签名）和金额，然后将订单改为“已支付”","向买家发送短信和电子邮件确认"]
   </script></div>
 
   <h3>短信：每个字符都要花钱</h3>
@@ -1087,7 +1087,7 @@ matn = input()
 # 2) belgilar sonini sanang
 # 3) SMS sonini hisoblang: bitta sig‘sa 1, aks holda bo‘lak hajmiga bo‘lib, yuqoriga yaxlitlang
   </script>
-  <script type="application/json" class="testlar">[{"in":"Buyurtmangiz qabul qilindi. Rahmat!","out":"GSM-7: 35 belgi, 1 SMS","nom":"qisqa lotin matn"},{"in":"Buyurtmangiz yo‘lda","out":"UCS-2: 19 belgi, 1 SMS","nom":"‘ belgisi bor"},{"in":"Hurmatli mijoz! Buyurtmangiz qabul qilindi va to'lov tasdiqlandi. Kuryer bugun soat 18:00 gacha yetkazadi. Savollar bo'lsa, qo'ng'iroq qiling: +998 74 223 00 00. Rahmat!","out":"GSM-7: 169 belgi, 2 SMS","nom":"160 dan uzun (GSM-7)"},{"in":"Hurmatli mijoz! Buyurtmangiz qabul qilindi va to‘lov tasdiqlandi. Kuryer bugun soat 18:00 gacha yetkazadi.","out":"UCS-2: 106 belgi, 2 SMS","nom":"70 dan uzun (UCS-2)"},{"in":"Kod: 4821","out":"GSM-7: 9 belgi, 1 SMS","nom":"OTP kod"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Buyurtmangiz qabul qilindi. Rahmat!","out":"GSM-7: 35 belgi, 1 SMS","nom":"短的拉丁字母文本"},{"in":"Buyurtmangiz yo‘lda","out":"UCS-2: 19 belgi, 1 SMS","nom":"含有 ‘ 字符"},{"in":"Hurmatli mijoz! Buyurtmangiz qabul qilindi va to'lov tasdiqlandi. Kuryer bugun soat 18:00 gacha yetkazadi. Savollar bo'lsa, qo'ng'iroq qiling: +998 74 223 00 00. Rahmat!","out":"GSM-7: 169 belgi, 2 SMS","nom":"超过 160（GSM-7）"},{"in":"Hurmatli mijoz! Buyurtmangiz qabul qilindi va to‘lov tasdiqlandi. Kuryer bugun soat 18:00 gacha yetkazadi.","out":"UCS-2: 106 belgi, 2 SMS","nom":"超过 70（UCS-2）"},{"in":"Kod: 4821","out":"GSM-7: 9 belgi, 1 SMS","nom":"OTP 验证码"}]</script>
   <script type="text/plain" class="yechim">
 matn = input()
 if all(ord(c) < 128 for c in matn):
@@ -1103,7 +1103,7 @@ print(f"{tur}: {n} belgi, {sms} SMS")
   </script></div>
 
   <div class="w-match" data-title="任务与集成手段"><script type="application/json">
-  [["将订单确认发送到电话","短信道 API （Eskiz，Play Mobile）"],["给注册用户的欢迎信","wp_mail() + SMTP plagini"],["接受卡支付","支付 / 点击 / Stripe 的支付网关"],["自动将文章发布到频道","电信机器人 API （sendMessage）"],["链接时显示图片和标题","Open Graph 的元标签"]]
+  [["向手机发送订单确认","短信网关 API（Eskiz、Play Mobile）"],["给新注册用户发欢迎信","wp_mail() + SMTP 插件"],["接收银行卡支付","Payme / Click / Stripe 支付网关"],["将文章自动发布到频道","Telegram Bot API（sendMessage）"],["分享链接时显示图片和标题","Open Graph meta 标签"]]
   </script></div>
 </section>
 
@@ -1144,7 +1144,7 @@ print(f"{tur}: {n} belgi, {sms} SMS")
     var O=[7,19,22,41,53], sl=w.querySelector('input'), tl=w.querySelector('.m14w-tl');
     function upd(){
       var k=parseInt(sl.value,10), html='', polls=[], useful=0, delay=0;
-      O.forEach(function(t){ html+='<div class="m14w-o" style="left:'+(t/60*100)+'%" title="buyurtma '+t+'-daqiqada"></div>'; });
+      O.forEach(function(t){ html+='<div class="m14w-o" style="left:'+(t/60*100)+'%" title="buyurtma '+t+'分钟"></div>'; });
       for(var t=k;t<=60;t+=k) polls.push(t);
       var last=0;
       polls.forEach(function(p){ var nw=O.filter(function(o){return o>last && o<=p;}); if(nw.length){useful++; nw.forEach(function(o){delay+=p-o;});} html+='<div class="m14w-p'+(nw.length?' hit':'')+'" style="left:'+(p/60*100)+'%"></div>'; last=p; });
@@ -1155,7 +1155,7 @@ print(f"{tur}: {n} belgi, {sms} SMS")
       w.querySelector('.m14w-pr').textContent=polls.length;
       w.querySelector('.m14w-pu').textContent=useful;
       w.querySelector('.m14w-pd').textContent=(delay/O.length).toFixed(1)+' daq.';
-      w.querySelector('.m14w-x').innerHTML=':ik-info: '+(polls.length-useful)+' 每个请求都返回空 （没有新订单）. 24 小时， 100 个客户端系统计算 '+((polls.length-useful)*24*100)+' 答案是"有没有？"'+(missed.length?' 在此间 ，直到最后一小时 '+missed.length+' 没有任何订单！':'');
+      w.querySelector('.m14w-x').innerHTML=':ik-info: '+(polls.length-useful)+' 次请求“空手而归”（没有新订单）。按每天 24 小时、100 个客户端系统计算，服务器会白白响应 '+((polls.length-useful)*24*100)+' 次请求。'+(missed.length?' 而在此期间，直到这一小时结束，尚未被查看的订单还有 '+missed.length+' 个！':'');
     }
     sl.addEventListener('input',upd); upd();
   })();
@@ -1203,7 +1203,7 @@ tana = input()
 kelgan = input()
 # hisoblangan = base64.b64encode(hmac.new(?, ?, hashlib.sha256).digest()).decode()
   </script>
-  <script type="application/json" class="testlar">[{"in":"adu-sirli-kalit\n{\"id\":1045,\"status\":\"processing\",\"total\":\"250000\"}\n+FoFK576DDGlFV5djPT5idQfNGy2R/kdzBaIA7tkBKw=","out":"Imzo to‘g‘ri","nom":"haqiqiy so‘rov"},{"in":"adu-sirli-kalit\n{\"id\":1045,\"status\":\"completed\",\"total\":\"250000\"}\n+FoFK576DDGlFV5djPT5idQfNGy2R/kdzBaIA7tkBKw=","out":"Soxta so‘rov","nom":"tana yo‘lda o‘zgartirilgan"},{"in":"boshqa-kalit\n{\"id\":7,\"status\":\"processing\"}\nE46MJLixBopQbnnIaRwdCgjCNiVhag/G2zLHHFzWgXs=","out":"Imzo to‘g‘ri","nom":"boshqa kalit"},{"in":"notogri-kalit\n{\"id\":7,\"status\":\"processing\"}\nE46MJLixBopQbnnIaRwdCgjCNiVhag/G2zLHHFzWgXs=","out":"Soxta so‘rov","nom":"kalit noto‘g‘ri"}]</script>
+  <script type="application/json" class="testlar">[{"in":"adu-sirli-kalit\n{\"id\":1045,\"status\":\"processing\",\"total\":\"250000\"}\n+FoFK576DDGlFV5djPT5idQfNGy2R/kdzBaIA7tkBKw=","out":"Imzo to‘g‘ri","nom":"真实请求"},{"in":"adu-sirli-kalit\n{\"id\":1045,\"status\":\"completed\",\"total\":\"250000\"}\n+FoFK576DDGlFV5djPT5idQfNGy2R/kdzBaIA7tkBKw=","out":"Soxta so‘rov","nom":"请求体在传输中被篡改"},{"in":"boshqa-kalit\n{\"id\":7,\"status\":\"processing\"}\nE46MJLixBopQbnnIaRwdCgjCNiVhag/G2zLHHFzWgXs=","out":"Imzo to‘g‘ri","nom":"另一个密钥"},{"in":"notogri-kalit\n{\"id\":7,\"status\":\"processing\"}\nE46MJLixBopQbnnIaRwdCgjCNiVhag/G2zLHHFzWgXs=","out":"Soxta so‘rov","nom":"密钥错误"}]</script>
   <script type="text/plain" class="yechim">
 import hmac, hashlib, base64
 
@@ -1240,9 +1240,9 @@ else:
   </div>
 
   <div class="w-trials" data-title="先预测，再检查"><script type="application/json">
-  [{"t":"Kalitsiz POST","task":"<p>在上方的 REST API 控制台中 ，删除\"授权符号 \" <code>POST posts</code> 让我们来吧.</p>","predict":{"q":"返回的状态码是什么？","o":["200","401","404","500"],"a":1},"result":"<code>401</code> · <code>rest_cannot_create</code>","why":"资源存在 （不是404），服务器活跃 （不是500）. 问题是，您的身份未知，也就是说没有授权.","more":"403表示您的身份已知，但未被授权 （例如订阅者想要创建帖子）."},
-   {"t":"大的 per_page","task":"<p>Konsolda <code>GET posts?per_page=500</code> yuboring.</p>","predict":{"q":"Nima bo‘ladi?","o":["500 个帖子","所有的6个帖子","400 错误： 不准 per_page","网站将会被关闭"],"a":2},"result":"<code>400</code> · <code>rest_invalid_param</code>","why":"这是一个WordPress <code>per_page</code> 这样可以保护服务器免受超载.","more":"Ko‘p ma’lumot kerak bo‘lsa — <code>page=1,2,3…</code> bilan sahifalab oling, jami sahifalar soni <code>X-WP-TotalPages</code> da."},
-   {"t":"删除两次","task":"<p>经过授权 <code>DELETE posts/33</code> 接下来是第二次.</p>","predict":{"q":"第二个答案是什么？","o":["200 — yana o‘chirildi","410 — allaqachon savatda","404","201"],"a":1},"result":"<code>410</code> · <code>rest_already_trashed</code>","why":"Birinchi DELETE postni savatga (trash) o‘tkazdi. Butunlay o‘chirish uchun <code>?force=true</code> kerak.","more":"在 GET 开放查询中，右边的帖子无法显示."}]
+  [{"t":"不带密钥的 POST","task":"<p>在上面的 REST API 控制台中取消勾选“Authorization”，然后发送 <code>POST posts</code>。</p>","predict":{"q":"会返回哪个状态码？","o":["200","401","404","500"],"a":1},"result":"<code>401</code> · <code>rest_cannot_create</code>","why":"资源存在（不是 404），服务器也正常（不是 500）。问题在于不知道你是谁，即没有授权。","more":"而 403 表示“知道你是谁，但你没有权限”（例如订阅者想创建文章）。"},
+   {"t":"过大的 per_page","task":"<p>在控制台发送 <code>GET posts?per_page=500</code>。</p>","predict":{"q":"会发生什么？","o":["返回 500 篇文章","返回全部 6 篇文章","400 错误：per_page 无效","网站卡死"],"a":2},"result":"<code>400</code> · <code>rest_invalid_param</code>","why":"WordPress 只接受 1–100 范围内的 <code>per_page</code>。这可以保护服务器免于过载。","more":"如果需要大量数据，用 <code>page=1,2,3…</code> 分页获取；总页数在 <code>X-WP-TotalPages</code> 中。"},
+   {"t":"两次 DELETE","task":"<p>在带授权的情况下，连续发送两次 <code>DELETE posts/33</code>。</p>","predict":{"q":"第二次的响应是什么？","o":["200，再次删除","410——已在回收站中","404","201"],"a":1},"result":"<code>410</code> · <code>rest_already_trashed</code>","why":"第一次 DELETE 把文章移到了回收站（trash）。要彻底删除需加 <code>?force=true</code>。","more":"回收站中的文章在公开 GET 请求中不可见，模拟器返回 404。"}]
   </script></div>
 </section>
 
@@ -1275,27 +1275,27 @@ else:
     <div><span class="e">:ik-bino:</span><b>大学网站</b>课程表通过自定义endpoint提供给Telegram机器人：<code>/wp-json/adu/v1/jadval/ki-21</code>。</div>
   </div>
   <div class="w-tf" data-title="对还是错？"><script type="application/json">
-  [{"s":"在Webhook中，接收系统会自动请求数据.","a":false,"e":"这是一种投票. 在Webhook中，发送者会在事件发生时自动发送POST."},
-   {"s":"201 Created状态码表示新资源已成功创建.","a":true,"e":"例如， <code>POST /wp/v2/posts</code> 现在，我们"},
-   {"s":"尽管文本中只有一个'符号，但SMS会转换为UCS-2编码，使得每段文字的容量减少1个.","a":true,"e":"在GSM-7有160，在UCS-2有70个符号."},
-   {"s":"在付款系统的整合中，客户的信用卡号码会被存储在WordPress数据库中.","a":false,"e":"Karta ma’lumotlari to‘lov tizimi tomonida kiritiladi va saqlanadi; sayt faqat tranzaksiya natijasini oladi."},
-   {"s":"<code>wp_remote_post()</code> — WordPress’da tashqi API’ga POST so‘rov yuborish uchun tavsiya etilgan funksiya.","a":true,"e":"他会选择自己的交通工具. <code>WP_Error</code> 或返回一个响应阵列."}]
+  [{"s":"使用 webhook 时，接收系统会自己定期去请求数据。","a":false,"e":"那是轮询（polling）。使用 webhook 时，事件一发生，发送方就主动发送 POST。"},
+   {"s":"201 Created 状态码表示新资源已成功创建。","a":true,"e":"例如在 <code>POST /wp/v2/posts</code> 之后。"},
+   {"s":"文本中只要有一个“‘”字符，短信就会改用 UCS-2 编码，每个分段能容纳的字符就变少。","a":true,"e":"GSM-7 为 160 个字符，UCS-2 为 70 个字符。"},
+   {"s":"在支付系统集成中，买家的卡号保存在 WordPress 数据库里。","a":false,"e":"卡信息在支付系统一侧输入和保存；网站只接收交易结果。"},
+   {"s":"<code>wp_remote_post()</code> 是 WordPress 中向外部 API 发送 POST 请求的推荐函数。","a":true,"e":"它自行选择传输方式，返回 <code>WP_Error</code> 或响应数组。"}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="总测验" data-sub="考核">
   <h2>总测验</h2>
   <div class="w-quiz" data-title="讲座 14 结业测试"><script type="application/json">
-  [{"q":"在WordPress REST API中，文章列表的默认地址是什么？","o":["<code>/wp-json/wp/v2/posts</code>","<code>/wp-admin/posts.php</code>","<code>/api/posts.json</code>","<code>/wp-content/posts</code>"],"a":0,"e":"名称空间 <code>wp/v2</code>， 资源 <code>posts</code>."},
-   {"q":"返回答案的结果是列表中的记录总数？","o":["<code>X-WP-Total</code> sarlavhasida","在 JSON 的第一个元素中","URL’da","Hech qayerda"],"a":0,"e":"<code>X-WP-Total</code> 和第 <code>X-WP-TotalPages</code> 标题的使用."},
-   {"q":"没有授权 <code>POST /wp/v2/posts</code> 他们会怎么回答呢？","o":["401","201","404","302"],"a":0,"e":"<code>rest_cannot_create</code> 没有指定用户."},
-   {"q":"核心本身是最方便的方法让外部移动应用程序在WordPress中发布帖子吗？","o":["应用程序密码 （使用HTTPS）","将管理员密码写入应用程序代码","wp-config.php ni ilovaga berish","FTP orqali"],"a":0,"e":"WordPress 5.6 dan yadroda; har bir ilovaga alohida va bekor qilinadigan parol."},
-   {"q":"什么是GraphQL与REST的主要区别？","o":["客户自定义查询中所需的字段","仅返回 XML","HTTP ishlatmaydi","仅支持 GET 方法"],"a":0,"e":"一个终点，一个特定的字段，连接数据."},
-   {"q":"在WordPress中，要向外部SMS API发送请求使用哪个函数？","o":["<code>wp_remote_post()</code>","<code>wp_mail()</code>","<code>add_shortcode()</code>","<code>get_option()</code>"],"a":0,"e":"用于HTTP请求 <code>wp_remote_get/post</code>."},
-   {"q":"存储 API 密钥的最佳位置是？","o":["<code>wp-config.php</code> dagi konstanta yoki muhit o‘zgaruvchisi","Mavzuning <code>header.php</code> fayli","Sahifadagi JavaScript","Post matni"],"a":0,"e":"只有在服务器上，没有版本控制."},
-   {"q":"Webhook nima?","o":["当事件发生时 ，系统是否会自动发送HTTP POST到指定URL","每 5 分钟请求一个 API","清除页面缓存","Plagin turi"],"a":0,"e":"我们会告诉你."},
-   {"q":"通过什么标题验证WooCommerce webhook的真实性？","o":["<code>X-WC-Webhook-Signature</code>","<code>X-WP-Total</code>","<code>Content-Length</code>","<code>X-WP-Nonce</code>"],"a":0,"e":"基于64的HMAC-SHA256签名与机体密钥."},
-   {"q":"如果相同的webhook出现了两次，你会怎么办？","o":["通过交付/交易ID检测重复，然后不处理","每次重建一个订单","删除并恢复页面","永久关闭 Webhook"],"a":0,"e":"这就是无权威性：同一个消息不能两次改变结果."}]
+  [{"q":"WordPress REST API 中文章列表的标准地址是什么？","o":["<code>/wp-json/wp/v2/posts</code>","<code>/wp-admin/posts.php</code>","<code>/api/posts.json</code>","<code>/wp-content/posts</code>"],"a":0,"e":"命名空间 <code>wp/v2</code>，资源 <code>posts</code>。"},
+   {"q":"列表的记录总数在响应的什么位置返回？","o":["在 <code>X-WP-Total</code> 响应头中","在 JSON 的第一个元素中","URL 中","任何地方都不"],"a":0,"e":"在 <code>X-WP-Total</code> 和 <code>X-WP-TotalPages</code> 响应头中。"},
+   {"q":"未授权时 <code>POST /wp/v2/posts</code> 会如何响应？","o":["401","201","404","302"],"a":0,"e":"<code>rest_cannot_create</code>：无法识别用户身份。"},
+   {"q":"外部手机应用要向 WordPress 发布文章，核心自带的最便捷方式是什么？","o":["Application Passwords（经由 HTTPS）","把管理员密码写进应用代码","把 wp-config.php 交给应用","通过 FTP"],"a":0,"e":"自 WordPress 5.6 起内置于核心；每个应用使用独立且可撤销的密码。"},
+   {"q":"GraphQL 与 REST 的主要区别是什么？","o":["客户端在查询中自行指定所需字段","只返回 XML","不使用 HTTP","只支持 GET 方法"],"a":0,"e":"单一端点、精确字段、嵌套的关联数据。"},
+   {"q":"在 WordPress 中向外部短信 API 发送请求使用哪个函数？","o":["<code>wp_remote_post()</code>","<code>wp_mail()</code>","<code>add_shortcode()</code>","<code>get_option()</code>"],"a":0,"e":"发送 HTTP 请求使用 <code>wp_remote_get/post</code>。"},
+   {"q":"保存 API 密钥最合适的位置是哪里？","o":["<code>wp-config.php</code> 中的常量或环境变量","主题的 <code>header.php</code> 文件","页面中的 JavaScript","文章正文"],"a":0,"e":"只放在服务器上，且放在不纳入版本控制的位置。"},
+   {"q":"什么是 webhook？","o":["事件发生时，系统主动向指定 URL 发送 HTTP POST","每 5 分钟请求一次 API","清除页面缓存","插件类型"],"a":0,"e":"即“我们会主动通知你”的原则。"},
+   {"q":"通过哪个请求头验证 WooCommerce webhook 的真实性？","o":["<code>X-WC-Webhook-Signature</code>","<code>X-WP-Total</code>","<code>Content-Length</code>","<code>X-WP-Nonce</code>"],"a":0,"e":"用密钥对请求体做 HMAC-SHA256 签名，以 base64 表示。"},
+   {"q":"如果同一个 webhook 到达两次，应该怎么办？","o":["按投递/交易 ID 识别重复并且不再处理","每次都重新创建订单","把网站关掉再打开","彻底删除该 webhook"],"a":0,"e":"这就是幂等性：同一条消息不应让结果改变两次。"}]
   </script></div>
 </section>
 
@@ -1325,7 +1325,7 @@ else:
     <li>为所分题目中的集成画出“事件 → hook → API → 响应”示意图。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["Yangiliklar sayti: «Sport» kategoriyasidagi oxirgi 5 ta postni oluvchi so‘rov; integratsiya — yangi postni Telegram kanalga e’lon qilish.","Fakultet sayti: o‘z endpoint’i /adu/v1/jadval/{guruh} sxemasi; integratsiya — talabaga dars o‘zgarishi haqida SMS.","Restoran sayti: «taomlar» uchun ?_fields=id,title,link so‘rovi; integratsiya — yangi buyurtma haqida email.","Sayohat agentligi: tur paketlarini qidirish (?search=) va sahifalash; integratsiya — Click orqali oldindan to‘lov sxemasi.","Onlayn kitob do‘koni: REST va GraphQL bilan kitob sarlavhasi + muallif ismini olish solishtiruvi; integratsiya — buyurtma SMS’i.","Avtosalon sayti: avtomobillar ro‘yxati, X-WP-Total asosida sahifalash; integratsiya — test-drayv so‘rovini CRM’ga webhook bilan yuborish.","Tibbiyot klinikasi: shifokorlar sahifalarini olish; integratsiya — qabul vaqti eslatmasi (SMS, GSM-7 da 160 belgidan oshmasin).","Sport zali: mashg‘ulot jadvali endpoint’i; integratsiya — yangi a’zoga xush kelibsiz emaili (wp_mail + SMTP).","Universitet kutubxonasi: yangi kelgan kitoblar (oxirgi 10 ta); integratsiya — Telegram botga e’lon.","Kafe-qahvaxona: menyu postlari (kategoriya bo‘yicha); integratsiya — Payme to‘lovidan keyin webhook bilan oshxona ekraniga buyurtma.","Ko‘chmas mulk agentligi: e’lonlarni qidirish; integratsiya — yangi e’lon haqida obunachilarga email.","IT-kurslar markazi: kurslar ro‘yxati GraphQL’da (nomi, narxi, o‘qituvchi); integratsiya — ro‘yxatdan o‘tganga SMS-tasdiq kodi."]
+  ["新闻网站：获取“体育”分类最新 5 篇文章的请求；集成：将新文章发布到 Telegram 频道。","院系网站：自定义端点 /adu/v1/jadval/{guruh} 的结构设计；集成：课程变动时向学生发短信。","餐厅网站：针对“菜品”的 ?_fields=id,title,link 请求；集成：新订单邮件通知。","旅行社：搜索旅游套餐（?search=）与分页；集成：通过 Click 预付款的流程设计。","网上书店：比较用 REST 和 GraphQL 获取书名 + 作者名；集成：订单短信。","汽车经销商网站：车辆列表、基于 X-WP-Total 的分页；集成：通过 webhook 将试驾申请发送到 CRM。","医疗诊所：获取医生页面；集成：就诊时间提醒（短信，GSM-7 编码下不超过 160 个字符）。","健身房：训练时间表端点；集成：给新会员发送欢迎邮件（wp_mail + SMTP）。","大学图书馆：新到图书（最近 10 本）；集成：向 Telegram 机器人发布通知。","咖啡馆：菜单文章（按分类）；集成：Payme 付款后通过 webhook 将订单发到后厨屏幕。","房地产中介：搜索房源；集成：新房源发布时给订阅者发邮件。","IT 培训中心：用 GraphQL 获取课程列表（名称、价格、教师）；集成：给注册者发送短信验证码。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1523,7 +1523,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1537,7 +1537,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1546,7 +1546,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1669,7 +1669,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

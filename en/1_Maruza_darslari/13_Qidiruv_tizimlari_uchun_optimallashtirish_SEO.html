@@ -651,16 +651,16 @@ code{color:var(--accent)}
   <p class="lead-p">First try to recall the meaning of the term yourself, then click the card to check.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
-   {"t":"SEO (Search Engine Optimization)","d":"Optimizing a site technically, in content and in links so that it appears higher and more correctly in search engines (Google, Yandex, Bing)."},
+   {"t":"SEO (Search Engine Optimization)","d":"Optimizing a site technically and in terms of content and links so that it appears higher and correctly in search engines (Google, Yandex, Bing)."},
    {"t":"SERP","d":"Search Engine Results Page. Each result block on it is called a “snippet”."},
-   {"t":"Indekslash (indexing)","d":"A search engine reads (crawls) a page and adds it to its database. A page that is not in the index does not appear in search."},
-   {"t":"Meta teglar","d":"Information about the page inside &lt;head&gt;: <code>&lt;title&gt;</code>, <code>meta description</code>, <code>meta robots</code>, Open Graph and others."},
-   {"t":"Keyphrase (focus keyphrase)","d":"The main word or phrase that users type into search and that the page must answer: “Andijon oshi”, “iPhone 15 price”."},
+   {"t":"Indexing","d":"When a search engine reads (crawls) a page and adds it to its database. A page that is not indexed does not appear in search."},
+   {"t":"Meta tags","d":"Information about the page inside &lt;head&gt;: <code>&lt;title&gt;</code>, <code>meta description</code>, <code>meta robots</code>, Open Graph and others."},
+   {"t":"Focus keyphrase","d":"The main word or phrase a user types into search and the page should answer: “Andijan pilaf”, “iPhone 15 price”."},
    {"t":"Slug","d":"The part of the URL that identifies the page: <code>/menyu/andijon-oshi/</code>. Short, lowercase, with hyphens."},
-   {"t":"Sitemap","d":"Saytdagi indekslanishi kerak bo‘lgan sahifalar ro‘yxati (XML). WordPress’da: <code>/wp-sitemap.xml</code>, Yoast’da: <code>/sitemap_index.xml</code>."},
-   {"t":"robots.txt","d":"A file in the site root that tells a search robot which sections it must not crawl."},
-   {"t":"Canonical","d":"<code>&lt;link rel=\"canonical\"&gt;</code> — bir xil kontentli bir nechta URL’dan qaysi biri «asosiy» ekanini bildiradi (dublikatga qarshi)."},
-   {"t":"Schema / JSON-LD","d":"schema.org lug‘ati asosidagi strukturalangan ma’lumot: «bu — mahsulot, narxi 12 mln so‘m, reytingi 4,8». Boyitilgan natijalar (rich results) uchun."}
+   {"t":"Sitemap","d":"A list (XML) of the site’s pages that should be indexed. In WordPress: <code>/wp-sitemap.xml</code>, with Yoast: <code>/sitemap_index.xml</code>."},
+   {"t":"robots.txt","d":"A file in the site root that tells search robots which sections they must not crawl."},
+   {"t":"Canonical","d":"<code>&lt;link rel=\"canonical\"&gt;</code> indicates which of several URLs with the same content is the “main” one (against duplicates)."},
+   {"t":"Schema / JSON-LD","d":"Structured data based on the schema.org vocabulary: “this is a product, price 12 million soums, rating 4.8”. Used for rich results."}
   ]
   </script></div>
 </section>
@@ -769,22 +769,22 @@ code{color:var(--accent)}
     function upd(){
       var kp=q('.m13-kp').value.trim(), t=q('.m13-t').value, s=q('.m13-s').value, d=q('.m13-d').value, mob=q('.m13-mob').checked;
       var tl=t.length, dl=d.length, tlim=mob?70:60, dlim=mob?120:158;
-      meter(q('.m13-tm'),tl,30,60,75); q('.m13-th').textContent=tl+' belgi (tavsiya: 30–60)';
-      meter(q('.m13-dm'),dl,120,158,190); q('.m13-dh').textContent=dl+' belgi (tavsiya: 120–158)';
+      meter(q('.m13-tm'),tl,30,60,75); q('.m13-th').textContent=tl+' characters (recommended: 30–60)';
+      meter(q('.m13-dm'),dl,120,158,190); q('.m13-dh').textContent=dl+' characters (recommended: 120–158)';
       var tt=tl>tlim?t.slice(0,tlim-1).replace(/\s+\S*$/,'')+' …':t, dd=dl>dlim?d.slice(0,dlim-1).replace(/\s+\S*$/,'')+' …':d;
-      q('.m13-pt').innerHTML=bold(tt||'(sarlavha yo‘q)',kp);
-      q('.m13-pd').innerHTML=dd?bold(dd,kp):'<i style="color:#9aa0a6">No description — Google will take a random piece of the page…</i>';
+      q('.m13-pt').innerHTML=bold(tt||'(no title)',kp);
+      q('.m13-pd').innerHTML=dd?bold(dd,kp):'<i style="color:#9aa0a6">No description: Google takes a random fragment of the page…</i>';
       q('.m13-u').textContent='https://oshmarkazi.uz › '+(s.replace(/^\/+|\/+$/g,'').split('/').join(' › ')||'');
       q('.m13-p').classList.toggle('mob',mob);
       var n=norm(kp), ok=[
-        [tl>=30&&tl<=60,'Title length is within the norm'],
+        [tl>=30&&tl<=60,'Title length is within range'],
         [n&&norm(t).indexOf(n)>=0,'The title contains the keyphrase'],
         [n&&norm(t).indexOf(n)>=0&&norm(t).indexOf(n)<20,'The keyphrase is near the start of the title'],
-        [dl>=120&&dl<=158,'Description length is within the norm'],
+        [dl>=120&&dl<=158,'Description length is within range'],
         [n&&norm(d).indexOf(n)>=0,'The description contains the keyphrase'],
         [/^([a-z0-9]+(-[a-z0-9]+)*\/)*[a-z0-9]+(-[a-z0-9]+)*\/?$/.test(s.replace(/^\//,''))&&n&&s.indexOf(n.replace(/\s+/g,'-'))>=0,'Slug: lowercase Latin letters, hyphens and the keyphrase']
       ], g=0;
-      q('.m13-ck').innerHTML=ok.map(function(x){ if(x[0]) g++; return '<div style="color:'+(x[0]?'var(--ok)':'var(--bad)')+'">'+(x[0]?'✓ ':'✗ ')+x[1]+'</div>'; }).join('')+(g===ok.length?'<div style="margin-top:6px;font-weight:700;color:var(--ok)">Great snippet! Now you can copy it to a real site.</div>':'');
+      q('.m13-ck').innerHTML=ok.map(function(x){ if(x[0]) g++; return '<div style="color:'+(x[0]?'var(--ok)':'var(--bad)')+'">'+(x[0]?'✓ ':'✗ ')+x[1]+'</div>'; }).join('')+(g===ok.length?'<div style="margin-top:6px;font-weight:700;color:var(--ok)">Great snippet! Now you can move it to a real site.</div>':'');
     }
     w.querySelectorAll('input,textarea').forEach(function(e){ e.addEventListener('input',upd); e.addEventListener('change',upd); });
     upd();
@@ -817,7 +817,7 @@ sozlar = len(matn.split())
 # uchrash soni: matn.count(ibora)
 
   </script>
-  <script type="application/json" class="testlar">[{"in":"andijon oshi\nAndijon oshi devzira guruchdan damlanadi va andijon oshi mehmonlarga issiq tortiladi","out":"Zichlik: 18.2%\nSpam xavfi","nom":"2 marta, 11 so‘z"},{"in":"osh\nbugun restoranimizda yangi menyu taqdim etildi","out":"Zichlik: 0.0%\nKam","nom":"umuman yo‘q"},{"in":"plov\nplov va salat buyurtma qiling mazali ovqat tez yetkaziladi har kuni ertalabdan kechgacha ishlaymiz mehmonlarni kutamiz yangi taomlar ko‘p chegirmalar bor uyga yetkazish bepul qo‘ng‘iroq qiling hozir buyurtma bering sifat kafolatlangan bizda eng yaxshi oshpazlar ishlaydi telefon raqamimiz saytda ko‘rsatilgan manzilimiz shahar markazida joylashgan avtoturargoh mavjud","out":"Zichlik: 2.2%\nMe’yorida","nom":"1 marta, 45 so‘z"}]</script>
+  <script type="application/json" class="testlar">[{"in":"andijon oshi\nAndijon oshi devzira guruchdan damlanadi va andijon oshi mehmonlarga issiq tortiladi","out":"Zichlik: 18.2%\nSpam xavfi","nom":"2 times, 11 words"},{"in":"osh\nbugun restoranimizda yangi menyu taqdim etildi","out":"Zichlik: 0.0%\nKam","nom":"not there at all"},{"in":"plov\nplov va salat buyurtma qiling mazali ovqat tez yetkaziladi har kuni ertalabdan kechgacha ishlaymiz mehmonlarni kutamiz yangi taomlar ko‘p chegirmalar bor uyga yetkazish bepul qo‘ng‘iroq qiling hozir buyurtma bering sifat kafolatlangan bizda eng yaxshi oshpazlar ishlaydi telefon raqamimiz saytda ko‘rsatilgan manzilimiz shahar markazida joylashgan avtoturargoh mavjud","out":"Zichlik: 2.2%\nMe’yorida","nom":"1 time, 45 words"}]</script>
   <script type="text/plain" class="yechim">
 ibora = input().lower()
 matn = input().lower()
@@ -885,12 +885,12 @@ print('</urlset>')
   </script>
   <script type="application/json" class="talablar">[
     {"js":"var t=document.title; return t.length>=30 && t.length<=60","nom":"title length is 30–60 characters"},
-    {"js":"return /oshi/i.test(document.title)","nom":"the keyword “oshi” is in the title"},
+    {"js":"return /oshi/i.test(document.title)","nom":"title contains the keyword “oshi”"},
     {"js":"var m=document.querySelector('meta[name=description]'); return !!m && m.content.length>=120 && m.content.length<=160","nom":"meta description is 120–160 characters"},
     {"js":"var m=document.querySelector('meta[name=robots]'); return !!m && /index/.test(m.content) && !/noindex/.test(m.content) && /follow/.test(m.content)","nom":"meta robots: index, follow"},
-    {"js":"var l=document.querySelector('link[rel=canonical]'); return !!l && /^https:\\/\\//.test(l.getAttribute('href'))","nom":"canonical — a full URL starting with https://"},
-    {"sel":"meta[property='og:title']","nom":"og:title bor"},
-    {"js":"var m=document.querySelector('meta[property=\"og:image\"]'); return !!m && /^https:\\/\\/.+\\.(jpg|jpeg|png|webp)$/i.test(m.content)","nom":"og:image — rasmga to‘liq https havola"}
+    {"js":"var l=document.querySelector('link[rel=canonical]'); return !!l && /^https:\\/\\//.test(l.getAttribute('href'))","nom":"canonical is a full URL starting with https://"},
+    {"sel":"meta[property='og:title']","nom":"og:title is present"},
+    {"js":"var m=document.querySelector('meta[property=\"og:image\"]'); return !!m && /^https:\\/\\/.+\\.(jpg|jpeg|png|webp)$/i.test(m.content)","nom":"og:image is a full https link to an image"}
   ]</script>
   <script type="text/plain" class="yechim">
 <title>Andijon oshi — narxi va menyu | Osh Markazi</title>
@@ -989,24 +989,24 @@ print('</urlset>')
       var slugKp=kp.replace(/'/g,'').replace(/ /g,'-');
       var R=[];
       function add(c,t){R.push([c,t]);}
-      add(!kp?'rd':kw<=4?'gr':'or', !kp?'No keyphrase entered.':'Keyphrase length: '+kw+' so‘z'+(kw<=4?' — yaxshi.':' — too long, shorten it.'));
-      add(nti.indexOf(kp)===0&&kp?'gr':(kp&&nti.indexOf(kp)>0?'or':'rd'), nti.indexOf(kp)===0&&kp?'The SEO title starts with the keyphrase.':(kp&&nti.indexOf(kp)>0?'The keyphrase is in the title, but put it closer to the start.':'The SEO title does not contain the keyphrase.'));
-      add(tl>=30&&tl<=60?'gr':(tl>0&&tl<=70?'or':'rd'), 'SEO title length: '+tl+' belgi (tavsiya 30–60).');
-      add(ml>=120&&ml<=156?'gr':(ml>0?'or':'rd'), ml?'Meta description length: '+ml+' belgi (tavsiya 120–156).':'No meta description — Google will pick random text itself.');
+      add(!kp?'rd':kw<=4?'gr':'or', !kp?'No keyphrase entered.':'Keyphrase length: '+kw+' words'+(kw<=4?' — good.':' is too long; shorten it.'));
+      add(nti.indexOf(kp)===0&&kp?'gr':(kp&&nti.indexOf(kp)>0?'or':'rd'), nti.indexOf(kp)===0&&kp?'The SEO title starts with the keyphrase.':(kp&&nti.indexOf(kp)>0?'The keyphrase is in the title, but move it closer to the start.':'The SEO title does not contain the keyphrase.'));
+      add(tl>=30&&tl<=60?'gr':(tl>0&&tl<=70?'or':'rd'), 'SEO title length: '+tl+' characters (recommended 30–60).');
+      add(ml>=120&&ml<=156?'gr':(ml>0?'or':'rd'), ml?'Meta description length: '+ml+' characters (recommended 120–156).':'No meta description written: Google will pick random text itself.');
       add(kp&&norm(md).indexOf(kp)>=0?'gr':'rd', kp&&norm(md).indexOf(kp)>=0?'The meta description contains the keyphrase.':'The meta description does not contain the keyphrase.');
       add(slugKp&&sl.toLowerCase().indexOf(slugKp)>=0?'gr':'rd', slugKp&&sl.toLowerCase().indexOf(slugKp)>=0?'The slug contains the keyphrase.':'The slug does not contain the keyphrase (for example: '+slugKp+').');
-      add(kp&&first.indexOf(kp)>=0?'gr':'rd', kp&&first.indexOf(kp)>=0?'The introduction paragraph contains the keyphrase.':'The introduction (first) paragraph does not contain the keyphrase — let the reader and the robot see the topic right away.');
-      add(dens>=0.5&&dens<=3?'gr':(dens>3?'rd':'or'), 'Keyphrase density: '+dens.toFixed(1)+'% ('+occ+' marta)'+(dens>3?' — spam xavfi!':dens<0.5?' — low, add it naturally 1–2 more times.':' — me’yorida.'));
-      add(words>=300?'gr':(words>=200?'or':'rd'), 'Matn uzunligi: '+words+' words (at least 300 recommended).');
-      add(hs.some(function(h){return kp&&h.indexOf(kp)>=0;})?'gr':'or', hs.some(function(h){return kp&&h.indexOf(kp)>=0;})?'One of the subheadings contains the keyphrase.':'None of the &lt;h2&gt;/&lt;h3&gt; contains the keyphrase.');
-      add(links.some(function(h){return /^\/|oshmarkazi\.uz/.test(h);})?'gr':'rd', links.some(function(h){return /^\/|oshmarkazi\.uz/.test(h);})?'There is an internal link.':'No internal link — link to another page of your site (for example, /menyu/).');
-      add(links.some(function(h){return /^https?:\/\//.test(h)&&!/oshmarkazi\.uz/.test(h);})?'gr':'or', links.some(function(h){return /^https?:\/\//.test(h)&&!/oshmarkazi\.uz/.test(h);})?'There is an external link.':'No external link — a link to a trusted source is useful.');
-      add(imgs.length&&imgs.some(function(a){return kp&&a.indexOf(kp)>=0;})?'gr':(imgs.length?'or':'rd'), imgs.length?(imgs.some(function(a){return kp&&a.indexOf(kp)>=0;})?'The image alt text contains the keyphrase.':'There is an image, but the alt is empty or lacks the keyphrase.'):'There is no image in the text.');
+      add(kp&&first.indexOf(kp)>=0?'gr':'rd', kp&&first.indexOf(kp)>=0?'The introductory paragraph contains the keyphrase.':'The introductory (first) paragraph lacks the keyphrase; the reader and the robot should see the topic at once.');
+      add(dens>=0.5&&dens<=3?'gr':(dens>3?'rd':'or'), 'Keyphrase density: '+dens.toFixed(1)+'% ('+occ+' times)'+(dens>3?' — spam risk!':dens<0.5?' is low; add it naturally 1–2 more times.':' is within range.'));
+      add(words>=300?'gr':(words>=200?'or':'rd'), 'Text length: '+words+' words (at least 300 recommended).');
+      add(hs.some(function(h){return kp&&h.indexOf(kp)>=0;})?'gr':'or', hs.some(function(h){return kp&&h.indexOf(kp)>=0;})?'One of the subheadings contains the keyphrase.':'No &lt;h2&gt;/&lt;h3&gt; contains the keyphrase.');
+      add(links.some(function(h){return /^\/|oshmarkazi\.uz/.test(h);})?'gr':'rd', links.some(function(h){return /^\/|oshmarkazi\.uz/.test(h);})?'There is an internal link.':'No internal link: link to another page of your site (for example, /menyu/).');
+      add(links.some(function(h){return /^https?:\/\//.test(h)&&!/oshmarkazi\.uz/.test(h);})?'gr':'or', links.some(function(h){return /^https?:\/\//.test(h)&&!/oshmarkazi\.uz/.test(h);})?'There is an external link.':'No external link: linking to a trustworthy source is useful.');
+      add(imgs.length&&imgs.some(function(a){return kp&&a.indexOf(kp)>=0;})?'gr':(imgs.length?'or':'rd'), imgs.length?(imgs.some(function(a){return kp&&a.indexOf(kp)>=0;})?'The image alt text contains the keyphrase.':'There is an image, but its alt is empty or lacks the keyphrase.'):'There is no image in the text.');
       var g=R.filter(function(r){return r[0]==='gr';}).length, rd=R.filter(function(r){return r[0]==='rd';}).length;
       q('.m13-res').innerHTML=R.sort(function(a,b){var o={rd:0,or:1,gr:2};return o[a[0]]-o[b[0]];}).map(function(r){return '<div><span class="m13-dot '+r[0]+'" style="margin-top:4px"></span><span>'+r[1]+'</span></div>';}).join('');
       var big=q('.m13-big'); big.className='m13-dot m13-big '+(g>=12?'gr':rd<=2?'or':'rd');
-      q('.m13-sc').textContent=g+' / '+R.length+' yashil';
-      if(g===R.length&&!done){ done=true; q('.m13-res').insertAdjacentHTML('afterbegin','<div style="color:var(--ok);font-weight:700">✓ Mission accomplished: all 13 checks are green! Now think about readability too.</div>'); }
+      q('.m13-sc').textContent=g+' / '+R.length+' green';
+      if(g===R.length&&!done){ done=true; q('.m13-res').insertAdjacentHTML('afterbegin','<div style="color:var(--ok);font-weight:700">✓ Mission complete: all 13 checks are green! Now think about readability too.</div>'); }
     }
     w.querySelectorAll('input,textarea').forEach(function(e){ e.addEventListener('input',an); });
     an();
@@ -1025,7 +1025,7 @@ print('</urlset>')
 } );</pre>
 
   <div class="w-match" data-title="Task → where to configure it"><script type="application/json">
-  [["Title template for all posts","Yoast → Settings → Content types"],["Description and slug of a single page","The Yoast panel in the editor (snippet)"],["Completely blocking site indexing","Settings → Reading"],["Pretty URL structure /%postname%/","Settings → Permalinks"],["robots.txt faylini tahrirlash","Yoast → Tools → File editor"],["Submitting the sitemap to Google","Google Search Console → Sitemaps"]]
+  [["Title template for all articles","Yoast → Settings → Content types"],["Description and slug of a single page","Yoast panel in the editor (snippet)"],["Completely forbid indexing of the site","Settings → Reading"],["Pretty URL structure /%postname%/","Settings → Permalinks"],["Editing the robots.txt file","Yoast → Tools → File editor"],["Submit the sitemap to Google","Google Search Console → Sitemaps"]]
   </script></div>
 </section>
 
@@ -1087,9 +1087,9 @@ print('</urlset>')
   (function(){
     var w=document.getElementById('m13-schema'); if(!w) return;
     var T={
-      Product:{f:[['name','Nomi','Samsung Galaxy A55 128 GB',1],['image','Rasm URL','https://uzbekshop.uz/uploads/a55.webp',0],['price','Narx (UZS)','4800000',1],['availability','Availability (InStock/OutOfStock)','InStock',0],['rating','Reyting (1–5)','4.7',0],['count','Baholar soni','128',0]]},
-      Restaurant:{f:[['name','Nomi','Andijon Osh Markazi',1],['street','Ko‘cha','Bobur shoh ko‘chasi',1],['city','Shahar','Andijon',1],['telephone','Telefon','+998 74 000-00-00',0],['hours','Ish vaqti','Mo-Su 11:00-21:00',0],['cuisine','Oshxona','O‘zbek milliy taomlari',0]]},
-      Article:{f:[['headline','Sarlavha','Andijon oshi qanday damlanadi: 7 qadam',1],['author','Muallif','Dilnoza Karimova',0],['date','Nashr sanasi','2026-11-20',0],['image','Rasm URL','https://oshmarkazi.uz/uploads/osh.webp',0]]}
+      Product:{f:[['name','Title','Samsung Galaxy A55 128 GB',1],['image','Image URL','https://uzbekshop.uz/uploads/a55.webp',0],['price','Price (UZS)','4800000',1],['availability','Availability (InStock/OutOfStock)','InStock',0],['rating','Rating (1–5)','4.7',0],['count','Number of ratings','128',0]]},
+      Restaurant:{f:[['name','Title','Andijon Osh Markazi',1],['street','Street','Bobur Shoh Street',1],['city','Urban','Andijan',1],['telephone','Phone','+998 74 000-00-00',0],['hours','Opening hours','Mo-Su 11:00-21:00',0],['cuisine','Oshxona','Uzbek national dishes',0]]},
+      Article:{f:[['headline','Title','How Andijan pilaf is cooked: 7 steps',1],['author','Author','Dilnoza Karimova',0],['date','Publication date','2026-11-20',0],['image','Image URL','https://oshmarkazi.uz/uploads/osh.webp',0]]}
     }, cur='Product', V={};
     var tp=w.querySelector('.m13-tp');
     Object.keys(T).forEach(function(k){ var b=document.createElement('button'); b.type='button'; b.textContent=k; b.dataset.k=k; b.onclick=function(){cur=k; form();}; tp.appendChild(b); });
@@ -1103,25 +1103,25 @@ print('</urlset>')
     function gen(){
       var o={'@context':'https://schema.org','@type':cur}, err=[], rr='';
       if(cur==='Product'){
-        if(v('name')) o.name=v('name'); else err.push('name — majburiy');
+        if(v('name')) o.name=v('name'); else err.push('name — required');
         if(v('image')) o.image=v('image');
         if(v('price')){ o.offers={'@type':'Offer',price:v('price'),priceCurrency:'UZS',availability:'https://schema.org/'+(v('availability')||'InStock')}; }
         if(v('rating')&&v('count')) o.aggregateRating={'@type':'AggregateRating',ratingValue:v('rating'),reviewCount:v('count')};
         if(!o.offers&&!o.aggregateRating) err.push('at least one of offers or aggregateRating is required');
-        if(v('rating')&&(isNaN(+v('rating'))||+v('rating')<1||+v('rating')>5)) err.push('the rating must be a number between 1 and 5');
-        if(v('price')&&isNaN(+v('price'))) err.push('price — digits only (no spaces, no currency)');
+        if(v('rating')&&(isNaN(+v('rating'))||+v('rating')<1||+v('rating')>5)) err.push('the rating must be a number from 1 to 5');
+        if(v('price')&&isNaN(+v('price'))) err.push('the price must be digits only (no spaces, no currency)');
         var r=+v('rating')||0, st=''; for(var i=1;i<=5;i++) st+='<svg width="13" height="13" viewBox="0 0 24 24" style="vertical-align:-2px"><path d="M12 2l3 6.9 7.5.7-5.7 5 1.7 7.4L12 18l-6.5 4 1.7-7.4-5.7-5 7.5-.7z" fill="'+(i<=Math.round(r)?'#e7711b':'#dadce0')+'"/></svg>';
-        rr='<div class="t">'+(o.name||'—')+' — Uzbekshop</div><div style="color:#4d5156">uzbekshop.uz › telefonlar</div>'+(o.aggregateRating?'<div><span class="st">'+st+'</span> Reyting: '+r+' · '+v('count')+' ta sharh</div>':'')+(o.offers?'<div>'+Number(v('price')).toLocaleString('ru-RU')+' so‘m · '+(v('availability')==='OutOfStock'?'Sotuvda yo‘q':'Sotuvda bor')+'</div>':'');
+        rr='<div class="t">'+(o.name||'—')+' — Uzbekshop</div><div style="color:#4d5156">uzbekshop.uz › telefonlar</div>'+(o.aggregateRating?'<div><span class="st">'+st+'</span> Rating: '+r+' · '+v('count')+' reviews</div>':'')+(o.offers?'<div>'+Number(v('price')).toLocaleString('ru-RU')+' soum · '+(v('availability')==='OutOfStock'?'Out of stock':'In stock')+'</div>':'');
       } else if(cur==='Restaurant'){
-        if(v('name')) o.name=v('name'); else err.push('name — majburiy');
+        if(v('name')) o.name=v('name'); else err.push('name — required');
         if(v('cuisine')) o.servesCuisine=v('cuisine');
         if(v('telephone')) o.telephone=v('telephone');
         if(v('street')||v('city')) o.address={'@type':'PostalAddress',streetAddress:v('street'),addressLocality:v('city'),addressCountry:'UZ'};
-        if(!v('street')||!v('city')) err.push('address (street and city) — required');
+        if(!v('street')||!v('city')) err.push('address (street and city) is required');
         if(v('hours')) o.openingHours=v('hours');
-        rr='<div class="t">'+(o.name||'—')+'</div><div>Restoran · '+(v('cuisine')||'')+'</div><div style="color:#4d5156">'+[v('street'),v('city')].filter(Boolean).join(', ')+'</div><div>'+(v('hours')?'Ish vaqti: '+v('hours'):'')+' '+(v('telephone')?'· '+v('telephone'):'')+'</div>';
+        rr='<div class="t">'+(o.name||'—')+'</div><div>Restaurant · '+(v('cuisine')||'')+'</div><div style="color:#4d5156">'+[v('street'),v('city')].filter(Boolean).join(', ')+'</div><div>'+(v('hours')?'Working hours: '+v('hours'):'')+' '+(v('telephone')?'· '+v('telephone'):'')+'</div>';
       } else {
-        if(v('headline')) o.headline=v('headline'); else err.push('headline — recommended');
+        if(v('headline')) o.headline=v('headline'); else err.push('headline is recommended');
         if(v('image')) o.image=[v('image')];
         if(v('date')) o.datePublished=v('date');
         if(v('author')) o.author={'@type':'Person',name:v('author')};
@@ -1129,8 +1129,8 @@ print('</urlset>')
         rr='<div style="display:flex;gap:10px"><div style="width:70px;height:70px;border-radius:8px;background:linear-gradient(135deg,#EA580C,#3858E9);flex:none"></div><div><div class="t">'+(o.headline||'—')+'</div><div style="color:#4d5156">oshmarkazi.uz · '+(v('date')||'')+(v('author')?' · '+v('author'):'')+'</div></div></div>';
       }
       w.querySelector('.m13-out').textContent='<script type="application/ld+json">\n'+JSON.stringify(o,null,2)+'\n<\/script>';
-      w.querySelector('.m13-rr').innerHTML='<div style="font-size:11px;color:#70757a;margin-bottom:4px">Approximate appearance (Google does not guarantee it will show it)</div>'+rr;
-      w.querySelector('.m13-v').innerHTML=err.length?err.map(function(e){return '<div style="color:var(--bad)">✗ '+e+'</div>';}).join(''):'<div style="color:var(--ok)">✓ Required properties are complete. On a real site, check with the Rich Results Test.</div>';
+      w.querySelector('.m13-rr').innerHTML='<div style="font-size:11px;color:#70757a;margin-bottom:4px">Approximate preview (Google does not guarantee it will show it)</div>'+rr;
+      w.querySelector('.m13-v').innerHTML=err.length?err.map(function(e){return '<div style="color:var(--bad)">✗ '+e+'</div>';}).join(''):'<div style="color:var(--ok)">✓ All required properties are present. Check on a real site with the Rich Results Test.</div>';
     }
     form();
   })();
@@ -1172,9 +1172,9 @@ document.head.appendChild(s);
   </script>
   <script type="application/json" class="talablar">[
     {"js":"var s=document.querySelector('script[type=\"application/ld+json\"]'); if(!s) return false; var o=JSON.parse(s.textContent); return o['@context']==='https://schema.org' && o['@type']==='Product'","nom":"@context and @type: Product"},
-    {"js":"var o=JSON.parse(document.querySelector('script[type=\"application/ld+json\"]').textContent); return typeof o.name==='string' && o.name.length>3","nom":"name to‘ldirilgan"},
-    {"js":"var o=JSON.parse(document.querySelector('script[type=\"application/ld+json\"]').textContent); var im=Array.isArray(o.image)?o.image[0]:o.image; return /^https:\\/\\//.test(im||'')","nom":"image — an https URL"},
-    {"js":"var o=JSON.parse(document.querySelector('script[type=\"application/ld+json\"]').textContent).offers; return !!o && o['@type']==='Offer' && !isNaN(Number(o.price)) && Number(o.price)>0 && o.priceCurrency==='UZS'","nom":"offers: Offer, price (a number), priceCurrency UZS"},
+    {"js":"var o=JSON.parse(document.querySelector('script[type=\"application/ld+json\"]').textContent); return typeof o.name==='string' && o.name.length>3","nom":"name is filled in"},
+    {"js":"var o=JSON.parse(document.querySelector('script[type=\"application/ld+json\"]').textContent); var im=Array.isArray(o.image)?o.image[0]:o.image; return /^https:\\/\\//.test(im||'')","nom":"image is an https URL"},
+    {"js":"var o=JSON.parse(document.querySelector('script[type=\"application/ld+json\"]').textContent).offers; return !!o && o['@type']==='Offer' && !isNaN(Number(o.price)) && Number(o.price)>0 && o.priceCurrency==='UZS'","nom":"offers: Offer, price (number), priceCurrency UZS"},
     {"js":"var o=JSON.parse(document.querySelector('script[type=\"application/ld+json\"]').textContent).offers; return !!o && o.availability==='https://schema.org/InStock'","nom":"availability: https://schema.org/InStock"},
     {"js":"var r=JSON.parse(document.querySelector('script[type=\"application/ld+json\"]').textContent).aggregateRating; return !!r && Number(r.ratingValue)>=1 && Number(r.ratingValue)<=5 && Number(r.reviewCount)>0","nom":"aggregateRating: ratingValue 1–5, reviewCount"}
   ]</script>
@@ -1204,9 +1204,9 @@ document.head.appendChild(s);
   </script></div>
 
   <div class="w-trials" data-title="Predict, then check"><script type="application/json">
-  [{"t":"Price with text","task":"<p>Offer ichida <code>\"price\": \"4 800 000 so‘m\"</code> yozildi.</p>","predict":{"q":"What does the Rich Results Test say?","o":["Hammasi to‘g‘ri","the price value has the wrong format — error/warning","Reyting yo‘qoladi","The page drops out of the index"],"a":1},"result":"A message of the <b>Invalid price</b> type.","why":"price — a number only (a decimal point for fractions), and the currency goes separately in <code>priceCurrency</code> (ISO 4217: UZS, USD).","more":"To‘g‘risi: <code>\"price\": \"4800000\", \"priceCurrency\": \"UZS\"</code>."},
-   {"t":"Ko‘rinmas reyting","task":"<p>There are no reviews on the page, but <code>ratingValue: 5</code>, <code>reviewCount: 999</code> was written into the JSON-LD.</p>","predict":{"q":"How is this judged?","o":["An SEO trick — great","A violation of Google’s rules: schema must match the content visible on the page, and there is a risk of a penalty (manual action)","Nobody will notice","A problem only for Bing"],"a":1},"result":"It is judged as spam.","why":"Structured data must reflect the real content that users see.","more":"For fake ratings Google may switch off rich results or take manual action."},
-   {"t":"Two SEO plugins","task":"<p>Both Yoast and Rank Math are active on the site.</p>","predict":{"q":"What happens in the page code?","o":["Schema is twice as strong","Two different titles/canonicals and duplicate schema blocks — confusion","Nothing changes","Sayt tezlashadi"],"a":1},"result":"Duplicate and conflicting tags.","why":"Both plugins output their tags to <code>wp_head</code>.","more":"Keep one SEO plugin and import the data from the other."}]
+  [{"t":"Price written as text","task":"<p>Inside Offer it says <code>\"price\": \"4 800 000 so‘m\"</code>.</p>","predict":{"q":"What will the Rich Results Test say?","o":["Everything is correct","The price value is in the wrong format: error or warning","The rating disappears","The page drops out of the index"],"a":1},"result":"A message such as <b>Invalid price</b>.","why":"price is a number only (with a decimal point), and the currency goes separately in <code>priceCurrency</code> (ISO 4217: UZS, USD).","more":"Correct: <code>\"price\": \"4800000\", \"priceCurrency\": \"UZS\"</code>."},
+   {"t":"Invisible rating","task":"<p>There are no reviews at all on the page, but the JSON-LD says <code>ratingValue: 5</code>, <code>reviewCount: 999</code>.</p>","predict":{"q":"How will this be judged?","o":["A great SEO trick","A violation of Google’s rules: schema must match the content visible on the page; there is a risk of a penalty (manual action)","Nobody will notice","A problem only for Bing"],"a":1},"result":"It is treated as spam.","why":"Structured data must reflect the real content that the user sees.","more":"For fake ratings Google may switch off rich results or take manual action."},
+   {"t":"Two SEO plugins","task":"<p>Both Yoast and Rank Math are active on the site.</p>","predict":{"q":"What happens in the page code?","o":["The schema becomes twice as strong","Two different title/canonical tags and duplicated schema blocks: confusion","Nothing changes","The site gets faster"],"a":1},"result":"Duplicate and conflicting tags.","why":"Both plugins output their own tags into <code>wp_head</code>.","more":"Keep one SEO plugin and import the data from the other."}]
   </script></div>
 </section>
 
@@ -1240,26 +1240,26 @@ document.head.appendChild(s);
   </div>
   <div class="w-tf" data-title="True or false?"><script type="application/json">
   [{"s":"The meta description has a strong direct effect on ranking.","a":false,"e":"It has no direct effect, but through the snippet it affects the number of clicks (CTR)."},
-   {"s":"WordPress 5.5 dan boshlab yadro o‘zi sayt xaritasini yaratadi.","a":true,"e":"Manzil: <code>/wp-sitemap.xml</code>."},
-   {"s":"robots.txt dagi Disallow sahifani indeksdan albatta olib tashlaydi.","a":false,"e":"Disallow only blocks crawling. To remove from the index, use <code>noindex</code>."},
-   {"s":"JSON-LD is the structured data format that Google recommends.","a":true,"e":"Microdata and RDFa are also supported, but JSON-LD is recommended."},
-   {"s":"If all dots in Yoast are green, the page will definitely rank first.","a":false,"e":"The analysis is a recommendation. Ranking is affected by content quality, links, speed and many other factors."}]
+   {"s":"Starting with WordPress 5.5, the core creates a sitemap itself.","a":true,"e":"Address: <code>/wp-sitemap.xml</code>."},
+   {"s":"Disallow in robots.txt is sure to remove a page from the index.","a":false,"e":"Disallow only forbids crawling. To remove a page from the index, use <code>noindex</code>."},
+   {"s":"JSON-LD is the structured data format Google recommends.","a":true,"e":"Microdata and RDFa are also supported, but JSON-LD is recommended."},
+   {"s":"If all the dots in Yoast are green, the page is sure to rank first.","a":false,"e":"The analysis is only advice. Ranking depends on content quality, links, speed and many other factors."}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 13"><script type="application/json">
-  [{"q":"What is the correct order in which a search engine works?","o":["Crawl → Index → Rank","Index → Crawl → Rank","Rank → Index → Crawl","Crawl → Rank → Index"],"a":0,"e":"It first crawls, then writes to the database, then ranks."},
+  [{"q":"What is the correct order of a search engine’s work?","o":["Crawl → Index → Rank","Index → Crawl → Rank","Rank → Index → Crawl","Crawl → Rank → Index"],"a":0,"e":"First it crawls, then writes to the database, then ranks."},
    {"q":"Which meta tag does Google ignore in ranking?","o":["meta keywords","title","meta robots","canonical"],"a":0,"e":"meta keywords is ignored because it was abused."},
-   {"q":"Which tag shows the main one among duplicate URLs?","o":["&lt;link rel=\"canonical\"&gt;","&lt;meta name=\"robots\" content=\"noindex\"&gt;","&lt;meta charset&gt;","&lt;link rel=\"stylesheet\"&gt;"],"a":0,"e":"canonical — “the original address of this page is this one”."},
-   {"q":"What is the default sitemap address of WordPress core?","o":["/wp-sitemap.xml","/sitemap.html","/wp-admin/sitemap","/robots.xml"],"a":0,"e":"5.5-versiyadan beri."},
-   {"q":"What is the correct way to remove a page from the index?","o":["Leave the page open and set meta robots noindex","robots.txt da Disallow","Rename the page","Sitemap’dan o‘chirish"],"a":0,"e":"The page must be open so that the robot can read noindex."},
-   {"q":"What is the “Focus keyphrase” in Yoast?","o":["The main search phrase the page is optimized for","Sayt paroli","Sahifa slugi","Kategoriya nomi"],"a":0,"e":"The analysis is done for this phrase."},
-   {"q":"What happens if Yoast and Rank Math work together on one site?","o":["Duplicate title, canonical and schema are output","SEO improves twofold","The site speeds up automatically","Nothing happens"],"a":0,"e":"Only one SEO plugin is recommended."},
+   {"q":"Which tag points to the main one among duplicate URLs?","o":["&lt;link rel=\"canonical\"&gt;","&lt;meta name=\"robots\" content=\"noindex\"&gt;","&lt;meta charset&gt;","&lt;link rel=\"stylesheet\"&gt;"],"a":0,"e":"canonical says “here is the original address of this page”."},
+   {"q":"What is the address of the standard sitemap of the WordPress core?","o":["/wp-sitemap.xml","/sitemap.html","/wp-admin/sitemap","/robots.xml"],"a":0,"e":"Since version 5.5."},
+   {"q":"What is the correct way to remove a page from the index?","o":["Leave the page accessible and add meta robots noindex","robots.txt da Disallow","Rename the page","Delete it from the sitemap"],"a":0,"e":"The page must be accessible so that the robot can read noindex."},
+   {"q":"What is the “Focus keyphrase” in Yoast?","o":["The main search phrase the page is optimized for","Site password","Page slug","Category name"],"a":0,"e":"The analysis is based on this phrase."},
+   {"q":"What if Yoast and Rank Math run together on one site?","o":["Duplicate title, canonical and schema are output","SEO improves twofold","The site speeds up automatically","Nothing happens"],"a":0,"e":"Only one SEO plugin is recommended."},
    {"q":"Which schema type shows a product’s price and rating in search?","o":["Product (Offer, AggregateRating)","Article","BreadcrumbList","Person"],"a":0,"e":"Product + offers + aggregateRating."},
-   {"q":"How is JSON-LD placed on a page?","o":["&lt;script type=\"application/ld+json\"&gt; ichida","&lt;meta name=\"schema\"&gt; ichida","CSS faylida","robots.txt da"],"a":0,"e":"A separate script block; the browser does not execute it."},
-   {"q":"What is the advantage of a long-tail keyword?","o":["Low competition, clear user intent","The highest number of searches","Fits any page","Google values it twice as much"],"a":0,"e":"For example, “andijon oshi yetkazib berish narxi”."}]
+   {"q":"How is JSON-LD placed on a page?","o":["Inside &lt;script type=\"application/ld+json\"&gt;","Inside &lt;meta name=\"schema\"&gt;","In a CSS file","robots.txt da"],"a":0,"e":"As a separate script block that the browser does not execute."},
+   {"q":"What is the advantage of a long-tail keyword?","o":["Little competition and a clear user intent","The highest number of searches","It suits any page","Google rates it twice as high"],"a":0,"e":"For example, “Andijan pilaf delivery price”."}]
   </script></div>
 </section>
 
@@ -1290,7 +1290,7 @@ document.head.appendChild(s);
     <li>Report: a keyword table, “before/after” snippets, and screenshots of the sitemap and schema checks.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["A restaurant of national dishes in Andijan — Restaurant schema, local keywords.","An electronics shop (WooCommerce) — Product schema, the phrases “narxi” (price) and “sotib olish” (buy).","A university faculty site — EducationalOrganization schema, NewsArticle for news.","A news portal — NewsArticle, BreadcrumbList, an indexing policy for category archives.","A dental clinic — Dentist (LocalBusiness) schema, service pages.","A travel agency — tour package pages, Product/Offer or TouristTrip, phrases like “Samarqandga tur” (tour to Samarkand).","A driving school — LocalBusiness, course prices, phrases like “haydovchilik guvohnomasi Andijon” (driving license Andijan).","A bookshop — Book and Product schema, author pages.","A conference site — Event schema (date, place, tickets).","A fitness club — ExerciseGym schema, a class schedule page.","A personal blog (programming) — Article schema, Person (author), internal link structure.","A hotel — Hotel schema, room pages, multilingual keywords (uz/ru/en)."]
+  ["A national cuisine restaurant in Andijan: Restaurant schema, local keywords.","Electronics shop (WooCommerce): Product schema, “price” and “buy” phrases.","University faculty site: EducationalOrganization schema, NewsArticle for news.","News portal: NewsArticle, BreadcrumbList, an indexing policy for category archives.","Dental clinic: Dentist (LocalBusiness) schema, service pages.","Travel agency: tour package pages, Product/Offer or TouristTrip, “tour to Samarkand” phrases.","Driving school: LocalBusiness, course prices, “driving licence Andijan” phrases.","Bookshop: Book and Product schema, author pages.","Conference site: Event schema (date, venue, tickets).","Fitness club: ExerciseGym schema, a training timetable page.","Personal blog (programming): Article schema, Person (author), internal link structure.","Hotel: Hotel schema, room pages, multilingual keywords (uz/ru/en)."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1511,7 +1511,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1634,7 +1634,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

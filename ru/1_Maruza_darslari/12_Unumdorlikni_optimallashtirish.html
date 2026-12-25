@@ -612,7 +612,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/cms-tizimlari/1_Maruza_darslari/12_Unumdorlikni_optimallashtirish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/cms-tizimlari/en/1_Maruza_darslari/12_Unumdorlikni_optimallashtirish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/cms-tizimlari/ru/1_Maruza_darslari/12_Unumdorlikni_optimallashtirish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/cms-tizimlari/zh/1_Maruza_darslari/12_Unumdorlikni_optimallashtirish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/cms-tizimlari/1_Maruza_darslari/12_Unumdorlikni_optimallashtirish.html">
 </head>
 <body data-prog="cms">
-<script type="application/json" id="lesson-meta">{"id": "M12", "kind": "maruza", "num": 12, "prog": "cms", "title": "Оптимизация производительности", "lead": "Интернет-магазин дал рекламу в день акции — посетители хлынули потоком, а сайт открывается 8 секунд, и покупатели бросают корзину. Слабый сервер? Чаще всего нет: сайт каждому посетителю заново «печёт» одну и ту же страницу, отправляет картинки по 3 МБ без сжатия и отвечает покупателю в Ташкенте из Франкфурта. На этом занятии вы в симуляторах, измеряя каждый шаг, изучите три опоры ускорения сайта на WordPress — <b>кеширование</b>, <b>облегчение загрузки</b> и <b>CDN</b>.", "duration": "2 академических часа (80 минут)", "goals": ["объяснять, как «собирается» страница WordPress (PHP + MySQL + тема) и от чего зависит TTFB", "различать page cache, object cache (Redis/Memcached, transient) и browser cache и определять, когда какой из них нужен", "применять оптимизацию изображений (WebP/AVIF, размеры, srcset, lazy loading), а также минификацию CSS/JS, сжатие (gzip/Brotli) и defer", "читать показатели Core Web Vitals (LCP, INP, CLS) и рассчитывать вес страницы", "объяснять принцип работы CDN (origin, edge/PoP, HIT/MISS) и выбирать способы подключения его к сайту WordPress", "рассчитывать cache hit ratio и задержку в Python и обосновывать результаты оптимизации цифрами"], "plan": ["Стратегии кеширования (page cache, object cache, browser cache)", "Оптимизация времени загрузки (image optimization, minify)", "CDN integratsiyasi"], "file": "12_Unumdorlikni_optimallashtirish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M12", "kind": "maruza", "num": 12, "prog": "cms", "title": "Оптимизация производительности", "lead": "Интернет-магазин дал рекламу в день акции — посетители хлынули потоком, а сайт открывается 8 секунд, и покупатели бросают корзину. Слабый сервер? Чаще всего нет: сайт каждому посетителю заново «печёт» одну и ту же страницу, отправляет картинки по 3 МБ без сжатия и отвечает покупателю в Ташкенте из Франкфурта. На этом занятии вы в симуляторах, измеряя каждый шаг, изучите три опоры ускорения сайта на WordPress — <b>кеширование</b>, <b>облегчение загрузки</b> и <b>CDN</b>.", "duration": "2 академических часа (80 минут)", "goals": ["объяснять, как «собирается» страница WordPress (PHP + MySQL + тема) и от чего зависит TTFB", "различать page cache, object cache (Redis/Memcached, transient) и browser cache и определять, когда какой из них нужен", "применять оптимизацию изображений (WebP/AVIF, размеры, srcset, lazy loading), а также минификацию CSS/JS, сжатие (gzip/Brotli) и defer", "читать показатели Core Web Vitals (LCP, INP, CLS) и рассчитывать вес страницы", "объяснять принцип работы CDN (origin, edge/PoP, HIT/MISS) и выбирать способы подключения его к сайту WordPress", "рассчитывать cache hit ratio и задержку в Python и обосновывать результаты оптимизации цифрами"], "plan": ["Стратегии кеширования (page cache, object cache, browser cache)", "Оптимизация времени загрузки (image optimization, minify)", "Интеграция CDN"], "file": "12_Unumdorlikni_optimallashtirish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Содержание"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▦</span><span>Системы CMS</span></a>
@@ -651,16 +651,16 @@ code{color:var(--accent)}
   <p class="lead-p">Сначала попробуйте сами вспомнить значение термина, а затем нажмите на карточку и проверьте себя.</p>
   <div class="w-flip" data-title="10 основных терминов"><script type="application/json">
   [
-   {"t":"Kesh (cache)","d":"Копия результатов вычисления или загрузки в быстродоступном месте. Результат не будет пересчитан при следующем запросе."},
-   {"t":"TTFB (время до первого байта)","d":"Время, прошедшее с момента отправки запроса до прибытия первого байта от сервера. Слонные PHP и большие SQL-запросы увеличивают TTFB."},
-   {"t":"Кэширование страниц","d":"Вы можете сохранить готовую HTML-страницу в файле или памяти и передавать ее следующим посетителям без PHP и MySQL."},
-   {"t":"Кэш объекта","d":"SQL so‘rovlar natijalari va PHP obyektlarini xotirada (Redis, Memcached) saqlash. WordPress’da <code>wp_cache_get()</code> / <code>wp_cache_set()</code>."},
-   {"t":"Кэш браузера","d":"Сохранить CSS, JS, изображения и шрифты в браузере пользователя. Сервер <code>Cache-Control</code>, <code>Expires</code> в редакции и подпунктах \"а\" - \"б\"."},
-   {"t":"Hit / Miss","d":"HIT — so‘ralgan narsa keshda topildi (tez). MISS — keshda yo‘q, asl manbadan olinadi (sekin). Hit ratio = HIT / jami so‘rovlar."},
-   {"t":"Minify (kichraytirish)","d":"Уменьшить размер файла, удалив пробелы, комментарии и лишние символы из кода CSS, JS, HTML. Функциональность кода не изменится."},
-   {"t":"Ослабленная загрузка","d":"Ekranda ko‘rinmayotgan rasm va iframe’larni foydalanuvchi ularga yaqinlashgandagina yuklash: <code>loading=\"lazy\"</code>."},
-   {"t":"CDN (Content Delivery Network)","d":"Сеть, которая хранит копии статических файлов на серверах в разных точках мира (edge/PoP) и предоставляет их максимально близко к пользователю."},
-   {"t":"Core Web Vitals","d":"Показатели пользовательского опыта Google: LCP (загрузка основного контента), INP (скорость ответа), CLS (страница sakrashi)."}
+   {"t":"Кеш (cache)","d":"Копия однажды вычисленного или загруженного результата, сохранённая в быстром доступе. При следующем запросе результат не вычисляется заново."},
+   {"t":"TTFB (Time To First Byte)","d":"Время от отправки запроса до получения первого байта от сервера. Медленный PHP и множество SQL-запросов увеличивают TTFB."},
+   {"t":"Page cache (кеш страниц)","d":"Готовая HTML-страница сохраняется в файле или памяти и отдаётся следующим посетителям без PHP и MySQL. Именно это даёт самый большой выигрыш."},
+   {"t":"Object cache (кеш объектов)","d":"Хранение результатов SQL-запросов и PHP-объектов в памяти (Redis, Memcached). В WordPress: <code>wp_cache_get()</code> / <code>wp_cache_set()</code>."},
+   {"t":"Browser cache (кеш браузера)","d":"Хранение CSS, JS, изображений и шрифтов в браузере пользователя. Сервер управляет этим через заголовки <code>Cache-Control</code> и <code>Expires</code>."},
+   {"t":"Попадание / промах (Hit / Miss)","d":"HIT — запрошенное найдено в кеше (быстро). MISS — в кеше нет, берётся из исходного источника (медленно). Hit ratio = HIT / все запросы."},
+   {"t":"Minify (минификация)","d":"Удаление из кода CSS, JS и HTML пробелов, комментариев и лишних символов для уменьшения размера файла. Работа кода не меняется."},
+   {"t":"Lazy loading (отложенная загрузка)","d":"Изображения и iframe вне экрана загружаются, только когда пользователь приближается к ним: <code>loading=\"lazy\"</code>."},
+   {"t":"Сеть доставки контента (CDN, Content Delivery Network)","d":"Сеть, которая хранит копии статических файлов на серверах (edge/PoP) по всему миру и отдаёт их пользователю с ближайшего."},
+   {"t":"Core Web Vitals","d":"Показатели пользовательского опыта Google: LCP (загрузка основного контента), INP (скорость отклика), CLS (смещение макета — «прыжки» страницы)."}
   ]
   </script></div>
 </section>
@@ -782,7 +782,7 @@ code{color:var(--accent)}
       var kb=60+(ret&&bc.checked?0:1180);
       S.sum+=ttfb; S.tr+=kb;
       var tr=document.createElement('tr');
-      tr.innerHTML='<td>'+S.n+'</td><td>'+(ret?'qaytgan':'yangi')+'</td><td class="'+(page==='HIT'?'hit':page==='MISS'?'miss':'')+'">'+page+'</td><td class="'+(obj==='HIT'?'hit':obj==='MISS'?'miss':'')+'">'+obj+'</td><td>'+nq+'</td><td>'+ttfb+' ms</td><td>'+kb+' KB'+(ret&&bc.checked?' (304/kesh)':'')+'</td>';
+      tr.innerHTML='<td>'+S.n+'</td><td>'+(ret?'qaytgan':'yangi')+'</td><td class="'+(page==='HIT'?'hit':page==='MISS'?'miss':'')+'">'+page+'</td><td class="'+(obj==='HIT'?'hit':obj==='MISS'?'miss':'')+'">'+obj+'</td><td>'+nq+'</td><td>'+ttfb+' ms</td><td>'+kb+' KB'+(ret&&bc.checked?' (304/кеш)':'')+'</td>';
       tb.appendChild(tr); q('.m12-log').scrollTop=1e6;
       var tot=Math.max(ttfb,1), bar=q('.m12-bar');
       bar.innerHTML='<span style="width:'+(net*100/tot)+'%;background:#64748B">tarmoq</span><span style="width:'+(php*100/tot)+'%;background:#3858E9">PHP</span><span style="width:'+(sql*100/tot)+'%;background:#DC2626">SQL×'+nq+'</span><span style="width:'+(tpl*100/tot)+'%;background:#EA580C">mavzu</span>';
@@ -794,7 +794,7 @@ code{color:var(--accent)}
     }
     q('.m12-one').onclick=function(){ req(false); };
     q('.m12-many').onclick=function(){ var start=S.n, sum0=S.sum; for(var i=0;i<20;i++) req(true); if((S.sum-sum0)/20<150) mark(1); };
-    q('.m12-purge').onclick=function(){ S.pageWarm=false; S.afterPurge=true; var tr=document.createElement('tr'); tr.innerHTML='<td colspan="7" style="color:var(--warn)">Изменение цены продукта: очистка кеша страницы . Соответствующие ключи в кэше объекта также обновляются</td>'; tb.appendChild(tr); };
+    q('.m12-purge').onclick=function(){ S.pageWarm=false; S.afterPurge=true; var tr=document.createElement('tr'); tr.innerHTML='<td colspan="7" style="color:var(--warn)">— Цена товара изменилась: кеш страниц очищен (purge). Соответствующие ключи object cache тоже обновляются —</td>'; tb.appendChild(tr); };
     q('.m12-reset').onclick=reset;
     [pc,oc,bc].forEach(function(c){ c.onchange=function(){ if(!pc.checked) S.pageWarm=false; if(!oc.checked) S.objWarm=false; }; });
     reset();
@@ -869,7 +869,7 @@ for _ in range(n):
 
 # natijani chiqaring
   </script>
-  <script type="application/json" class="testlar">[{"in":"5\nHIT\nMISS\nHIT\nHIT\nHIT","out":"Hit ratio: 80.0%\nYaxshi","nom":"4/5 = 80%"},{"in":"4\nMISS\nMISS\nHIT\nMISS","out":"Hit ratio: 25.0%\nKeshni sozlang","nom":"1/4"},{"in":"3\nhit\nHit\nmiss","out":"Hit ratio: 66.7%\nKeshni sozlang","nom":"kichik harflar"},{"in":"2\nHIT\nHIT","out":"Hit ratio: 100.0%\nYaxshi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"5\nHIT\nMISS\nHIT\nHIT\nHIT","out":"Hit ratio: 80.0%\nYaxshi","nom":"4/5 = 80%"},{"in":"4\nMISS\nMISS\nHIT\nMISS","out":"Hit ratio: 25.0%\nKeshni sozlang","nom":"1/4"},{"in":"3\nhit\nHit\nmiss","out":"Hit ratio: 66.7%\nKeshni sozlang","nom":"строчные буквы"},{"in":"2\nHIT\nHIT","out":"Hit ratio: 100.0%\nYaxshi"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 hit = 0
@@ -886,10 +886,10 @@ else:
   </script></div>
 
   <div class="w-tf" data-title="Быстрая проверка: тема 12.1"><script type="application/json">
-  [{"s":"Администратор, который вошел на сайт с включенным кэшем страницы, обычно также видит страницу в кэше.","a":false,"e":"Входящие пользователи (с панелью админа, кнопками редактирования) обычно удаляются из кеша в противном случае панель админа может оставаться видимой для посетителей."},
-   {"s":"Склад данных в памяти, используемый для кеширования объектов Redis и Memcached .","a":true,"e":"Ular kalit-qiymat juftliklarini operativ xotirada saqlaydi va WordPress’ga <code>object-cache.php</code> drop-in orqali ulanadi."},
-   {"s":"Трансиенты работают только на сервере с установленным Redis.","a":false,"e":"Транзиенты без кеша персистентного объекта <code>wp_options</code> API тот же самый."},
-   {"s":"<code>style.css?ver=1.4.3</code> — brauzer keshini «aldab», yangi faylni yuklatishning usuli.","a":true,"e":"URL изменился , и браузер будет считать его новым ресурсом (потеря кэша)."}]
+  [{"s":"На сайте с включённым page cache вошедший администратор обычно тоже видит страницу из кеша.","a":false,"e":"Вошедших пользователей (с админ-панелью и кнопками редактирования) обычно исключают из кеша — иначе админ-панель могут увидеть гости."},
+   {"s":"Redis и Memcached — хранилища данных в памяти, используемые для object cache.","a":true,"e":"Они хранят пары «ключ-значение» в оперативной памяти и подключаются к WordPress через drop-in <code>object-cache.php</code>."},
+   {"s":"Transients работают только на сервере с установленным Redis.","a":false,"e":"Без постоянного object cache transients записываются в таблицу <code>wp_options</code>. API тот же."},
+   {"s":"<code>style.css?ver=1.4.3</code> — способ «обмануть» кеш браузера и заставить его загрузить новый файл.","a":true,"e":"Поскольку URL изменился, браузер считает это новым ресурсом (cache busting)."}]
   </script></div>
 </section>
 
@@ -1008,7 +1008,7 @@ else:
       var nk=w.querySelector('.m12-net').value, c=calc(nk), max=0;
       c.list.forEach(function(x){ if(x.kb>max) max=x.kb; });
       w.querySelector('.m12-wf').innerHTML=c.list.map(function(x){
-        var lab=x.skip?'o‘chirildi':x.lazy?'lazy':x.kb+' KB';
+        var lab=x.skip?'удалено':x.lazy?'lazy':x.kb+' KB';
         return '<div class="m12-r'+(x.skip||x.lazy?' off':'')+'"><span class="nm">'+x.r.n+(x.blk&&!x.skip?' •':'')+'</span><span>'+lab+'</span><span><span class="b" style="display:block;width:'+Math.max(1,x.kb*100/max)+'%;background:'+col[x.r.t]+'"></span></span></div>';
       }).join('');
       w.querySelector('.m12-kb').textContent=c.tot>=1024?(c.tot/1024).toFixed(2)+' MB':c.tot+' KB';
@@ -1019,7 +1019,7 @@ else:
       var l4=calc('4g').lcp, l3=calc('3g').lcp;
       if(l4<=2.5) ok4=true; if(l3<=4) ok3=true;
       var m=w.querySelector('.m12-msg');
-      m.innerHTML=(ok4?'✓':'○')+' LCP при 4G ≤ 2,5 с (текущий '+l4.toFixed(2)+' s) &nbsp; '+(ok3?'✓':'○')+' LCP ≤ 4 с на медленном 3G (теперь '+l3.toFixed(2)+' s)'+(ok4&&ok3?'<br><b>Запишите в своей тетради, какой метод дал наибольшие результаты.</b>':'<br><small>• файл , блокирующий рендер с символом (страница не будет раскрашиваться до загрузки).</small>');
+      m.innerHTML=(ok4?'✓':'○')+' LCP ≤ 2,5 с в 4G (сейчас '+l4.toFixed(2)+' s) &nbsp; '+(ok3?'✓':'○')+' LCP ≤ 4 с в медленной сети 3G (сейчас '+l3.toFixed(2)+' s)'+(ok4&&ok3?'<br><b>Отлично! Запишите в тетрадь, какой способ дал самый большой выигрыш.</b>':'<br><small>Знак • означает файл, блокирующий рендеринг (пока он не загрузится, страница не отрисуется).</small>');
     }
     w.querySelectorAll('input,select').forEach(function(e){ e.addEventListener('change',draw); });
     draw();
@@ -1047,7 +1047,7 @@ css = input()
 
 print(css)
   </script>
-  <script type="application/json" class="testlar">[{"in":"/* karta */ .card { padding : 16px ; color : red ; }","out":".card{padding:16px;color:red}","nom":"izoh + bo‘sh joylar"},{"in":"h1 , h2 { margin : 0 }","out":"h1,h2{margin:0}","nom":"vergul"},{"in":"a{color:blue;}   /* havola */   p { line-height : 1.6 ; }","out":"a{color:blue}p{line-height:1.6}","nom":"ikki qoida"},{"in":".btn   {   font-family :  Inter ,  sans-serif ; }","out":".btn{font-family:Inter,sans-serif}","nom":"ketma-ket bo‘sh joylar"}]</script>
+  <script type="application/json" class="testlar">[{"in":"/* karta */ .card { padding : 16px ; color : red ; }","out":".card{padding:16px;color:red}","nom":"комментарий + пробелы"},{"in":"h1 , h2 { margin : 0 }","out":"h1,h2{margin:0}","nom":"запятая"},{"in":"a{color:blue;}   /* havola */   p { line-height : 1.6 ; }","out":"a{color:blue}p{line-height:1.6}","nom":"два правила"},{"in":".btn   {   font-family :  Inter ,  sans-serif ; }","out":".btn{font-family:Inter,sans-serif}","nom":"пробелы подряд"}]</script>
   <script type="text/plain" class="yechim">
 import re
 css = input()
@@ -1067,7 +1067,7 @@ print(css.strip())
   </tbody></table></div>
 
   <div class="w-match" data-title="Проблема → решение"><script type="application/json">
-  [["Банер-герой 2,4 МБ JPEG","Переместить в WebP / AVIF и изменить размер"],["30 изображений продуктов внизу страницы загружаются немедленно","loading=\"lazy\""],["Сдвинуть текст вниз при загрузке изображения (CLS)","&lt;img&gt; присвоить width и height"],["&lt;head&gt; 5 файлов JS в серии &amp; quot; % 1 &amp; quot; остановят выделение страниц","defer atributi"],["style.css izohlar va bo‘sh joylarga to‘la","Minify"],["Сервер отправляет HTML без сжатия","gzip или Brotli"]]
+  [["Hero-баннер, JPEG 2,4 МБ","Перевести в WebP/AVIF нужного размера"],["30 изображений товаров внизу страницы загружаются сразу","loading=\"lazy\""],["При загрузке изображения текст «прыгает» вниз (CLS)","Задать &lt;img&gt; атрибуты width и height"],["5 JS-файлов в &lt;head&gt; блокируют отрисовку страницы","атрибут defer"],["style.css полон комментариев и пробелов","Minify"],["Сервер отдаёт HTML без сжатия","gzip или Brotli"]]
   </script></div>
 </section>
 
@@ -1107,8 +1107,8 @@ print(css.strip())
   <script>
   (function(){
     var w=document.getElementById('m12-cdn'); if(!w) return;
-    var C={nyu:{n:'Nyu-York',x:60,y:150,o:95,e:6,pop:'nyc'},fra:{n:'Frankfurt',x:250,y:110,o:4,e:3,pop:'fra'},mos:{n:'Moskva',x:350,y:80,o:45,e:5,pop:'mow'},tas:{n:'Toshkent',x:500,y:150,o:105,e:8,pop:'tas'},and:{n:'Andijon',x:575,y:135,o:115,e:14,pop:'tas'},sam:{n:'Samarqand',x:465,y:175,o:110,e:12,pop:'tas'}};
-    var P={nyc:{x:80,y:185,n:'PoP NY'},fra:{x:250,y:150,n:'PoP Frankfurt'},mow:{x:370,y:120,n:'PoP Moskva'},tas:{x:520,y:195,n:'Ближайший PoP (пример)'}};
+    var C={nyu:{n:'Нью-Йорк',x:60,y:150,o:95,e:6,pop:'nyc'},fra:{n:'Frankfurt',x:250,y:110,o:4,e:3,pop:'fra'},mos:{n:'Москва',x:350,y:80,o:45,e:5,pop:'mow'},tas:{n:'Ташкент',x:500,y:150,o:105,e:8,pop:'tas'},and:{n:'Андижан',x:575,y:135,o:115,e:14,pop:'tas'},sam:{n:'Самарканд',x:465,y:175,o:110,e:12,pop:'tas'}};
+    var P={nyc:{x:80,y:185,n:'PoP NY'},fra:{x:250,y:150,n:'PoP Frankfurt'},mow:{x:370,y:120,n:'PoP Москва'},tas:{x:520,y:195,n:'Ближний PoP (пример)'}};
     var O={x:230,y:60};
     var cur='and';
     var nodes=w.querySelector('.m12-nodes'), lines=w.querySelector('.m12-lines');
@@ -1124,13 +1124,13 @@ print(css.strip())
       if(!on){
         var t=c.o*trips+150;
         ln='<line class="m12-ln" x1="'+c.x+'" y1="'+c.y+'" x2="'+O.x+'" y2="'+O.y+'" stroke="#DC2626" stroke-width="3"/>';
-        out=c.n+' → Origin (CDN yo‘q)\nRTT ≈ '+c.o+' ms × '+trips+' marta (DNS, TCP, TLS, HTML, CSS, rasm…)\n+ server ishlovi ≈ 150 ms\nTaxminiy yuklanish: '+t+' ms';
+        out=c.n+' → Origin (без CDN)\nRTT ≈ '+c.o+' ms × '+trips+' раз (DNS, TCP, TLS, HTML, CSS, картинки…)\n+ обработка на сервере ≈ 150 мс\nПримерное время загрузки: '+t+' ms';
       } else {
         var p=P[c.pop], eo=Math.max(4,c.o-c.e);
         var hitT=c.e*trips+20, missT=c.e*trips+eo*2+150, t=Math.round(h*hitT+(1-h)*missT);
         ln='<line class="m12-ln" x1="'+c.x+'" y1="'+c.y+'" x2="'+p.x+'" y2="'+p.y+'" stroke="#059669" stroke-width="3"/>';
         if(h<1) ln+='<line class="m12-ln" x1="'+p.x+'" y1="'+p.y+'" x2="'+O.x+'" y2="'+O.y+'" stroke="#EA580C" stroke-width="1.5" opacity="'+(0.3+0.7*(1-h))+'"/>';
-        out=c.n+' → '+p.n+' (CDN)\nHIT: RTT ≈ '+c.e+' ms × '+trips+' + 20 ms = '+hitT+' ms\nMISS: edge origin’ga boradi = '+missT+' ms\nHit ratio '+Math.round(h*100)+'% bo‘lganda o‘rtacha ≈ '+t+' ms\nCDN’siz: '+(c.o*trips+150)+' ms → tejash ≈ '+Math.max(0,Math.round(100-t*100/(c.o*trips+150)))+'%';
+        out=c.n+' → '+p.n+' (CDN)\nHIT: RTT ≈ '+c.e+' ms × '+trips+' + 20 ms = '+hitT+' мс\nMISS: edge обращается к origin = '+missT+' ms\nHit ratio '+Math.round(h*100)+'% hit ratio в среднем ≈ '+t+' мс\nБез CDN: '+(c.o*trips+150)+' мс → экономия ≈ '+Math.max(0,Math.round(100-t*100/(c.o*trips+150)))+'%';
       }
       lines.innerHTML=ln; w.querySelector('.m12-out').textContent=out;
     };
@@ -1163,9 +1163,9 @@ print(css.strip())
   </tbody></table></div>
 
   <div class="w-trials" data-title="Сделайте прогноз, затем проверьте"><script type="application/json">
-  [{"t":"CDN и новый логотип","task":"<p>Siz <code>logo.png</code> faylini xuddi shu nom bilan yangisiga almashtirdingiz. CDN’da fayl 30 kunlik <code>max-age</code> bilan keshlangan.</p>","predict":{"q":"Что же увидели посетители?","o":["Немедленно создать новый логотип","Старый логотип будет удален до истечения срока действия кэша или его очистки","Логотип не показан","Только в Франкфурте"],"a":1},"result":"Большинство <b>старый</b> Он видит логотип.","why":"Edge serverlar va brauzerlar faylni muddati tugaguncha qayta so‘ramaydi. Yechim: fayl nomini/versiyasini o‘zgartirish (<code>logo-v2.png</code>, <code>?ver=2</code>) yoki CDN panelidan purge.","more":"Поэтому наиболее правильная пара для статических файлов - это длинный кэш + версия ."},
-   {"t":"Сайт HTTPS, HTTP CDN","task":"<p>Sayt <code>https://</code> da, CDN manzili esa <code>http://cdn.uzbekshop.uz</code> deb kiritildi.</p>","predict":{"q":"Что делает браузер?","o":["Hammasi ishlaydi","Блокировка изображений и CSS (mixed content)","Sayt tezlashadi","CDN автоматически переходит на HTTPS"],"a":1},"result":"На консоли <b>Смешанный контент</b> ошибки, CSS/JS не загружается.","why":"Небезопасные ресурсы внутри безопасной страницы будут заблокированы в современных браузерах или автоматически переведены на HTTPS и выдадут ошибку.","more":"Всегда указывать адрес CDN <code>https://</code> Введите вкладку"},
-   {"t":"Пользователь , вошедший в систему","task":"<p>В DNS-прокси CDN правило Cache Everything применяется ко всему сайту, без исключений.</p>","predict":{"q":"Какая есть опасность?","o":["Hech qanday","Страница администратора или другого пользователя может быть вырезана и показана посторонним","Sayt sekinlashadi","SEO yaxshilanadi"],"a":1},"result":"Личные страницы могут быть пересечены.","why":"Keshlash qoidalariga albatta istisnolar qo‘shiladi: <code>/wp-admin/*</code>, <code>/wp-login.php</code>, savat, checkout va login cookie’lari bor so‘rovlar.","more":"Многие CDN предлагают готовые правила или официальные плагины для WordPress."}]
+  [{"t":"CDN и новый логотип","task":"<p>Вы заменили файл <code>logo.png</code> новым с тем же именем. В CDN файл закеширован с <code>max-age</code> на 30 дней.</p>","predict":{"q":"Что увидят посетители?","o":["Сразу новый логотип","Старый логотип, пока кеш не истечёт или не очистят","Логотип вообще не отобразится","Новый увидят только во Франкфурте"],"a":1},"result":"Большинство увидит <b>старый</b> логотип.","why":"Edge-серверы и браузеры не запрашивают файл повторно, пока не истечёт срок. Решение: сменить имя или версию файла (<code>logo-v2.png</code>, <code>?ver=2</code>) либо сделать purge в панели CDN.","more":"Поэтому долгий кеш статических файлов плюс параметр версии — идеальная пара."},
+   {"t":"Сайт на HTTPS, CDN на HTTP","task":"<p>Сайт работает по <code>https://</code>, а адрес CDN указали как <code>http://cdn.uzbekshop.uz</code>.</p>","predict":{"q":"Что сделает браузер?","o":["Всё работает","Картинки и CSS блокируются (mixed content)","Сайт станет быстрее","CDN сам перейдёт на HTTPS"],"a":1},"result":"В консоли ошибки <b>Mixed Content</b>, CSS/JS не загружаются.","why":"Современные браузеры блокируют небезопасные ресурсы на защищённой странице или автоматически переводят их на HTTPS и выдают ошибку.","more":"Всегда указывайте адрес CDN с <code>https://</code>."},
+   {"t":"Вошедший пользователь","task":"<p>В CDN с DNS-прокси правило «Cache Everything» применили ко всему сайту без исключений.</p>","predict":{"q":"Какая есть опасность?","o":["Никакой","Админ-панель или чужая страница могут попасть в кеш и стать видны посторонним","Сайт станет медленнее","Улучшается SEO"],"a":1},"result":"Риск кеширования личных страниц.","why":"В правила кеширования обязательно добавляют исключения: <code>/wp-admin/*</code>, <code>/wp-login.php</code>, корзину, checkout и запросы с cookie входа.","more":"Многие CDN предлагают готовые правила или официальный плагин для WordPress."}]
   </script></div>
 </section>
 
@@ -1198,27 +1198,27 @@ print(css.strip())
     <div><span class="e">:ik-telefon:</span><b>Мобильный пользователь</b>3G в метро — каждый мегабайт превращается в секунды. WebP и lazy loading помогают именно ему.</div>
   </div>
   <div class="w-tf" data-title="Верно или неверно?"><script type="application/json">
-  [{"s":"CDN нужен только для видео.","a":false,"e":"CDN предоставляет изображения, CSS, JS, шрифты и даже HTML-страницы."},
-   {"s":"<code>defer</code> уменьшает размер файла JS.","a":false,"e":"Hajm o‘zgarmaydi; fayl parallel yuklanadi va HTML tahlilidan keyin bajariladi — sahifa tezroq chiziladi."},
-   {"s":"Кэширование страниц резко снижает TTFB.","a":true,"e":"PHP и SQL пропускаются, готовый HTML предоставляется сразу."},
-   {"s":"Применение width и height улучшает показатели CLS.","a":true,"e":"Браузер заблаговременно выделяет место, контент не прыгает."},
-   {"s":"Даже CDN с частотой попадания 20% всегда значительно ускоряет работу сайта.","a":false,"e":"MISS’larda so‘rov edge → origin yo‘lini bosadi; past hit ratio’da foyda kam, ba’zan zarar."}]
+  [{"s":"CDN нужен только для видео.","a":false,"e":"CDN доставляет картинки, CSS, JS, шрифты и даже HTML-страницы."},
+   {"s":"Атрибут <code>defer</code> уменьшает размер JS-файла.","a":false,"e":"Размер не меняется: файл загружается параллельно и выполняется после разбора HTML — страница отрисовывается быстрее."},
+   {"s":"Page cache резко снижает TTFB.","a":true,"e":"Этапы PHP и SQL пропускаются, готовый HTML отдаётся сразу."},
+   {"s":"Указание width и height у изображений улучшает показатель CLS.","a":true,"e":"Браузер заранее резервирует место, и контент не прыгает."},
+   {"s":"Даже CDN с hit ratio 20% всегда заметно ускоряет сайт.","a":false,"e":"При MISS запрос идёт по пути edge → origin; при низком hit ratio пользы мало, а иногда есть вред."}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Итоговый тест" data-sub="Контроль">
   <h2>Итоговый тест</h2>
   <div class="w-quiz" data-title="Итоговый тест по лекции 12"><script type="application/json">
-  [{"q":"Какой тип кэша сохраняет готовую страницу HTML?","o":["Page cache","Object cache","Browser cache","Opcode cache"],"a":0,"e":"Кэширование страницы сохраняет всю страницу и обходит PHP и SQL."},
-   {"q":"Что обычно используется для постоянного кэша объекта в WordPress?","o":["Redis или Memcached","wp-config.php","CDN",".htaccess"],"a":0,"e":"Xotiradagi kalit-qiymat omborlari <code>object-cache.php</code> drop-in orqali ulanadi."},
-   {"q":"<code>set_transient( 'kalit', $qiymat, HOUR_IN_SECONDS )</code> nimani bildiradi?","o":["Снижение стоимости на 1 час","Удалить значение через 1 час и никогда не сохранять","Запускать cron каждые несколько часов","Блокировать страницу на 1 час"],"a":0,"e":"Трансиент временная кэш-запись."},
-   {"q":"Какую страницу сохранить в кэше page ХОЧЕТСЯ?","o":["Часы WooCommerce (/cart/)","Страница \" О нас \"","Blog maqolasi","Kategoriya arxivi"],"a":0,"e":"Корзина персонализирована для каждого пользователя."},
-   {"q":"Заголовок, который говорит о том, что файл будет храниться в cache браузера на 1 год?","o":["Cache-Control: public, max-age=31536000","Cache-Control: no-store","Content-Encoding: gzip","X-Cache: MISS"],"a":0,"e":"max-age soniyalarda: 365 × 24 × 3600 = 31 536 000."},
-   {"q":"Хороший предел LCP?","o":["2,5 секунды и менее","0,1","200 ms","10 soniya"],"a":0,"e":"0,1 CLS, 200 мс предел INP."},
-   {"q":"Что делать с основным баннером на первом экране?","o":["loading=\"lazy\" qo‘yish","Перейти в WebP","Вставить width/height","srcset qo‘shish"],"a":0,"e":"Ленивая загрузка замедляет элемент LCP."},
-   {"q":"Что изменится в результате Minify?","o":["Уменьшение размера файла, неизменная производительность","Код превращается в алгоритм с более быстрым исполнением","Rasmlar siqiladi","Fayl shifrlanadi"],"a":0,"e":"Комментарии и пробелы будут удалены."},
-   {"q":"Что такое сервер Edge в CDN?","o":["Ближайший к пользователю сервер кеша","Оригинальный сервер сайта","DNS serveri","Сервер базы данных"],"a":0,"e":"Asl server — origin; edge/PoP — tarqatilgan kesh tugunlari."},
-   {"q":"<code>style.css?ver=2.1</code> dagi versiya parametri nima uchun?","o":["Обход кэша браузера / CDN при обновлении файла (cache busting)","Уменьшить CSS","Faylni himoyalash","SEO uchun"],"a":0,"e":"Если URL изменится, кэш воспримет его как новый ресурс."}]
+  [{"q":"Какой вид кеша хранит готовую HTML-страницу?","o":["Page cache","Object cache","Browser cache","Opcode cache"],"a":0,"e":"Page cache сохраняет всю страницу и обходит PHP и SQL."},
+   {"q":"Что чаще всего используют для постоянного object cache в WordPress?","o":["Redis или Memcached","wp-config.php","CDN",".htaccess"],"a":0,"e":"Хранилища «ключ-значение» в памяти подключаются через drop-in <code>object-cache.php</code>."},
+   {"q":"Что означает <code>set_transient( 'kalit', $qiymat, HOUR_IN_SECONDS )</code>?","o":["Закешировать значение на 1 час","Удалить значение через 1 час и никогда не сохранять","Запускать cron каждый час","Заблокировать страницу на 1 час"],"a":0,"e":"Transient — запись в кеше с ограниченным сроком."},
+   {"q":"Какую страницу ОПАСНО помещать в page cache?","o":["Корзина WooCommerce (/cart/)","Страница «О нас»","Статья блога","Архив рубрики"],"a":0,"e":"Корзина у каждого пользователя своя."},
+   {"q":"Какой заголовок указывает браузеру хранить файл в кеше 1 год?","o":["Cache-Control: public, max-age=31536000","Cache-Control: no-store","Content-Encoding: gzip","X-Cache: MISS"],"a":0,"e":"max-age в секундах: 365 × 24 × 3600 = 31 536 000."},
+   {"q":"Каков «хороший» порог для LCP?","o":["2,5 секунды и меньше","0,1","200 ms","10 секунд"],"a":0,"e":"0,1 — порог CLS, 200 мс — порог INP."},
+   {"q":"Чего не следует делать с главным баннером на первом экране?","o":["Добавлять loading=\"lazy\"","Переводить в WebP","Задавать width/height","Добавлять srcset"],"a":0,"e":"Lazy loading задерживает LCP-элемент."},
+   {"q":"Что меняется в результате минификации?","o":["Размер файла уменьшается, работа не меняется","Код превращается в более быстрый алгоритм","Сжимаются изображения","Файл шифруется"],"a":0,"e":"Удаляются комментарии и пробелы."},
+   {"q":"Что такое «edge-сервер» в CDN?","o":["Кеш-сервер, расположенный близко к пользователю","Исходный сервер сайта","DNS-сервер","Сервер базы данных"],"a":0,"e":"Исходный сервер — origin; edge/PoP — распределённые узлы кеша."},
+   {"q":"Для чего нужен параметр версии в <code>style.css?ver=2.1</code>?","o":["Чтобы обойти кеш браузера/CDN при обновлении файла (cache busting)","Для минификации CSS","Защита файла","Для SEO"],"a":0,"e":"Если URL меняется, кеш считает это новым ресурсом."}]
   </script></div>
 </section>
 
@@ -1249,7 +1249,7 @@ print(css.strip())
     <li>Таблица «до / после» и вывод на 1 странице: какой приём дал наибольший выигрыш и почему.</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Интернет-магазин одежды (WooCommerce): 20 продуктов, каталог с большими изображениями, исключения для корзины и расчета.","Новостной портал: 30 статей в день, блок \"Самые читаемые\" на главной странице (с трансиентом).","Сайт факультета университета: новости, список преподавателей, PDF-файлы, страница с расписанием занятий.","Сайт ресторана: галерея меню (более 40 фотографий), форма бронирования стола (не отменять).","Туристическое агентство: турпакеты, большие фоновые изображения и видео, клиенты в Ташкенте и Москве (анализ CDN).","Портфолио фотографа: высококачественные изображения, опыт работы с WebP/AVIF и lazy loading.","Платформа онлайн-курсов: многие студенты, вошедшие в систему обосновывают необходимость кэша объекта (Redis).","Сайт автосалона: карточки автомобилей, 360° снимки, кредитный калькулятор (JS defer).","Медицинская клиника: страницы врачей, онлайн-форма очередей, мобильные пользователи - 80%.","Книжный магазин: 500+ продуктов, страница поиска (проблема на выборе), архив категорий.","Спортивный клуб: расписание тренировок (часто обновляется стратегия purge), галерея.","Персональный блог: Найдите 3 тяжелых плагина (слайдер, кнопки социальных сетей, формы) который замедляет вас."]
+  ["Интернет-магазин одежды (WooCommerce): 20 товаров, каталог с крупными фото, исключения для корзины и checkout.","Новостной портал: 30 статей в день, блок «самое читаемое» на главной (с transient).","Сайт факультета университета: новости, список преподавателей, PDF-файлы, страница расписания занятий.","Сайт ресторана: галерея меню (40+ фото), форма бронирования столика (не должна кешироваться).","Туристическое агентство: турпакеты, большие фоновые изображения и видео, клиенты в Ташкенте и Москве (анализ CDN).","Портфолио фотографа: качественные снимки, эксперимент с WebP/AVIF и lazy loading.","Платформа онлайн-курсов: много авторизованных студентов — обоснуйте необходимость object cache (Redis).","Сайт автосалона: карточки автомобилей, 360°-фото, кредитный калькулятор (JS defer).","Медицинская клиника: страницы врачей, форма онлайн-записи, 80% мобильных пользователей.","Книжный магазин: 500+ товаров, страница поиска (проблема кеширования), архивы категорий.","Спортклуб: расписание тренировок (часто обновляется — стратегия purge), галерея.","Личный блог: 3 тяжёлых плагина (слайдер, кнопки соцсетей, форма) — найдите, какой из них тормозит."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1470,7 +1470,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1593,7 +1593,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

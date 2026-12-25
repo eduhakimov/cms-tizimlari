@@ -650,14 +650,14 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"Contact Form 7","d":"Один из самых популярных бесплатных плагинов форм для WordPress. Форма строится из текстового шаблона и <b>тегов формы</b>, на страницу вставляется шорткодом."},
+   {"t":"Contact Form 7","d":"Один из самых популярных бесплатных плагинов форм для WordPress. Форма составляется из текстового шаблона и <b>тегов формы</b> и вставляется на страницу шорткодом."},
    {"t":"Тег формы (form-tag)","d":"Описание поля в квадратных скобках: <code>[email* your-email]</code> — обязательное поле email. <code>*</code> — признак обязательности."},
-   {"t":"Mail-teg (mail-tag)","d":"Подстановка в шаблоне письма: вместо <code>[your-name]</code> ставится имя, введённое пользователем."},
-   {"t":"Шорткод (shortcode)","d":"Plagin beradigan teg: <code>[contact-form-7 id=\"…\" title=\"Aloqa\"]</code>. Sahifaga «Qisqa kod» bloki bilan qo‘yiladi."},
-   {"t":"SMTP","d":"Xat yuborish protokoli. Hostingda PHP <code>mail()</code> ishonchsiz bo‘lsa, WP Mail SMTP kabi plagin orqali haqiqiy pochta serveri ulanadi."},
-   {"t":"Acceptance (rozilik)","d":"Флажок «Я согласен на обработку моих персональных данных». Пока он не отмечен, форма не отправляется."},
-   {"t":"Слайдер (slider, carousel)","d":"Блок, поочерёдно показывающий несколько изображений или баннеров. Настройки: эффект, задержка, стрелки, точки, пауза."},
-   {"t":"Alt matn","d":"Текстовое описание изображения (атрибут <code>alt</code>): для программ экранного чтения и поисковых систем. В слайдах это тоже обязательная привычка."}
+   {"t":"Почтовый тег (mail-tag)","d":"Заполнитель в шаблоне письма: вместо <code>[your-name]</code> подставляется имя, введённое пользователем."},
+   {"t":"Шорткод (shortcode)","d":"Тег, который выдаёт плагин: <code>[contact-form-7 id=\"…\" title=\"Aloqa\"]</code>. На страницу вставляется блоком «Шорткод»."},
+   {"t":"SMTP","d":"Протокол отправки писем. Если PHP <code>mail()</code> на хостинге работает ненадёжно, через плагин вроде WP Mail SMTP подключают настоящий почтовый сервер."},
+   {"t":"Acceptance (согласие)","d":"Флажок «Я согласен на обработку моих персональных данных». Пока он не отмечен, форма не отправляется."},
+   {"t":"Слайдер (карусель)","d":"Блок, по очереди показывающий несколько изображений или баннеров. Настройки: эффект, задержка, стрелки, точки, пауза."},
+   {"t":"Альт-текст","d":"Текстовое описание изображения (атрибут <code>alt</code>) для программ экранного доступа и поисковых систем. Обязательная привычка и для слайдов."}
   ]
   </script></div>
 </section>
@@ -698,10 +698,10 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="callout info"><span class="ct">Как отправляются письма из формы?</span><p>WordPress отправляет письма функцией <code>wp_mail()</code>, а она по умолчанию опирается на PHP-функцию <code>mail()</code>. На локальном компьютере почтового сервера нет, поэтому LocalWP перенаправляет письма в собственный перехватчик почты. На настоящем хостинге для надёжной доставки рекомендуется подключить SMTP (Gmail, Yandex, корпоративную почту или сервис транзакционных писем).</p></div>
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
-  [{"s":"После установки Contact Form 7 форма автоматически добавляется на страницу.","a":false,"e":"Форму вы размещаете сами — через шорткод или блок."},
-   {"s":"<code>[text* your-name]</code> dagi yulduzcha maydonni majburiy qiladi.","a":true,"e":"Если оставить пустым, появится сообщение «Поле обязательно для заполнения»."},
-   {"s":"На локальном сервере форма обязательно доставит письмо на почту в интернете.","a":false,"e":"Mahalliy kompyuterda pochta serveri yo‘q; LocalWP xatlarni ushlab, o‘zida ko‘rsatadi."},
-   {"s":"Alt-текст нужно писать и для изображений слайдера.","a":true,"e":"Для экранных чтецов и SEO."}]
+  [{"s":"После установки Contact Form 7 форма добавляется на страницу автоматически.","a":false,"e":"Форму вы вставляете сами — шорткодом или блоком."},
+   {"s":"Звёздочка в <code>[text* your-name]</code> делает поле обязательным.","a":true,"e":"Если оставить поле пустым, появится сообщение «Поле обязательно для заполнения»."},
+   {"s":"На локальном сервере форма обязательно доставляет письмо на почту в интернете.","a":false,"e":"На локальном компьютере нет почтового сервера; LocalWP перехватывает письма и показывает их у себя."},
+   {"s":"Изображениям слайдера тоже нужен alt-текст.","a":true,"e":"Для программ экранного доступа и SEO."}]
   </script></div>
 </section>
 
@@ -805,7 +805,7 @@ Mehmonlar: <span class="tk">[mehmon]</span>
   (function(){
     var W=document.getElementById('a09-cf'); if(!W) return;
     var $=function(s){return W.querySelector(s);};
-    var DEF='<label> Ismingiz\n    [text* your-name autocomplete:name] </label>\n\n<label> Email\n    [email* your-email autocomplete:email] </label>\n\n<label> Mavzu\n    [text* your-subject] </label>\n\n<label> Xabaringiz (ixtiyoriy)\n    [textarea your-message] </label>\n\n[submit "Yuborish"]';
+    var DEF='<label> Ваше имя\n    [text* your-name autocomplete:name] </label>\n\n<label> Email\n    [email* your-email autocomplete:email] </label>\n\n<label> Тема\n    [text* your-subject] </label>\n\n<label> Ваше сообщение (необязательно)\n    [textarea your-message] </label>\n\n[submit "Отправить"]';
     var cfg={tpl:DEF,to:'[_site_admin_email]',su:'[_site_title] "[your-subject]"',bo:'From: [your-name] [your-email]\nSubject: [your-subject]\n\nMessage Body:\n[your-message]'};
     var fields=[], sent=false, sentOk=false;
     $('.a09-tpl').value=cfg.tpl; $('#a09-to').value=cfg.to; $('#a09-su').value=cfg.su; $('#a09-bo').value=cfg.bo;
@@ -819,7 +819,7 @@ Mehmonlar: <span class="tk">[mehmon]</span>
         var req=st==='*', ops=q(o), ph=/\bplaceholder\b/.test(o)&&ops.length?ops[0]:''; fields.push({t:t,n:n,req:req,ops:ops});
         var tip='<span class="tip" data-for="'+n+'"></span>';
         if(t==='textarea') return '<textarea name="'+n+'" placeholder="'+esc(ph)+'"></textarea>'+tip;
-        if(t==='select') return '<select name="'+n+'">'+(/include_blank/.test(o)?'<option value="">—Tanlang—</option>':'')+ops.map(function(v){return '<option>'+esc(v)+'</option>';}).join('')+'</select>'+tip;
+        if(t==='select') return '<select name="'+n+'">'+(/include_blank/.test(o)?'<option value="">—Выберите—</option>':'')+ops.map(function(v){return '<option>'+esc(v)+'</option>';}).join('')+'</select>'+tip;
         if(t==='checkbox'||t==='radio') return ops.map(function(v){return '<label style="display:inline;margin-right:10px"><input type="'+t+'" name="'+n+'" value="'+esc(v)+'"> '+esc(v)+'</label>';}).join('')+tip;
         return '<input type="'+t+'" name="'+n+'" placeholder="'+esc(ph)+'">'+tip;
       });
@@ -830,18 +830,18 @@ Mehmonlar: <span class="tk">[mehmon]</span>
       if(f.t==='acceptance') return form.querySelector('[name="'+f.n+'"]').checked?'1':'';
       if(f.t==='checkbox'||f.t==='radio') return [].slice.call(form.querySelectorAll('[name="'+f.n+'"]:checked')).map(function(e){return e.value;}).join(', ');
       var e=form.querySelector('[name="'+f.n+'"]'); return e?e.value.trim():''; }
-    function mailTags(s,vals){ return s.replace(/\[([\w-]+)\]/g,function(m,n){ if(n==='_site_title') return 'Bahor oshxonasi'; if(n==='_site_admin_email') return 'admin@bahor.uz'; if(vals.hasOwnProperty(n)) return vals[n]; return m+' <-- noma’lum mail-teg!'; }); }
+    function mailTags(s,vals){ return s.replace(/\[([\w-]+)\]/g,function(m,n){ if(n==='_site_title') return 'Кухня ресторана «Бахор»'; if(n==='_site_admin_email') return 'admin@bahor.uz'; if(vals.hasOwnProperty(n)) return vals[n]; return m+' <-- неизвестный mail-тег!'; }); }
     $('.a09-form').addEventListener('submit',function(e){
       e.preventDefault(); var form=$('.a09-form'), err=0, vals={};
       form.querySelectorAll('.tip').forEach(function(t){t.textContent='';}); form.querySelectorAll('.bad').forEach(function(x){x.classList.remove('bad');});
       fields.forEach(function(f){ var v=val(f), msg=''; vals[f.n]=v;
-        if(f.t==='acceptance'&&!v) msg='Перед отправкой согласитесь с условиями.';
+        if(f.t==='acceptance'&&!v) msg='Перед отправкой подтвердите согласие с условиями.';
         else if(f.req&&!v) msg='Поле обязательно для заполнения.';
-        else if(v&&f.t==='email'&&!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(v)) msg='Адрес email указан неверно.';
-        else if(v&&f.t==='tel'&&!/^[+0-9\s()-]{7,}$/.test(v)) msg='Номер телефона указан неверно.';
+        else if(v&&f.t==='email'&&!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(v)) msg='Неверный адрес email.';
+        else if(v&&f.t==='tel'&&!/^[+0-9\s()-]{7,}$/.test(v)) msg='Неверный номер телефона.';
         if(msg){ err++; var t=form.querySelector('.tip[data-for="'+f.n+'"]'); if(t) t.textContent=msg; var el=form.querySelector('[name="'+f.n+'"]'); if(el) el.classList.add('bad'); } });
       var r=$('.a09-resp');
-      if(err){ r.className='a09-resp err'; r.textContent='В одном или нескольких полях есть ошибки. Проверьте и попробуйте ещё раз.'; return; }
+      if(err){ r.className='a09-resp err'; r.textContent='В одном или нескольких полях есть ошибка. Проверьте и попробуйте ещё раз.'; return; }
       r.className='a09-resp ok'; r.textContent='Спасибо! Ваше сообщение отправлено.';
       $('.a09-out').textContent='To: '+mailTags(cfg.to,vals)+'\nFrom: Bahor oshxonasi <wordpress@bahor.uz>\nSubject: '+mailTags(cfg.su,vals)+'\n\n'+mailTags(cfg.bo,vals);
       sent=true; sentOk=allCfg(); check();
@@ -852,8 +852,8 @@ Mehmonlar: <span class="tk">[mehmon]</span>
       {t:'Добавьте обязательное поле телефона: <code>[tel* telefon]</code>.',f:function(){return has(/\[tel\*\s+telefon\b/);}},
       {t:'Список выбора филиала: <code>[select filial "Andijon" "Asaka" "Xonobod"]</code> (не менее 3 вариантов).',f:function(){var m=cfg.tpl.match(/\[select\*?\s+filial\b([^\]]*)\]/);return !!m&&q(m[1]).length>=3;}},
       {t:'Флажок согласия: <code>[acceptance rozilik] … [/acceptance]</code>.',f:function(){return has(/\[acceptance\s+rozilik[^\]]*\][\s\S]*?\[\/acceptance\]/);}},
-      {t:'Mail yorlig‘i: To — <b>buyurtma@bahor.uz</b>, Subject’da <code>[your-name]</code>, Message body’da <code>[telefon]</code> va <code>[filial]</code>.',f:function(){return cfg.to.trim()==='buyurtma@bahor.uz'&&/\[your-name\]/.test(cfg.su)&&/\[telefon\]/.test(cfg.bo)&&/\[filial\]/.test(cfg.bo);}},
-      {t:'Сохраните и <b>успешно отправьте</b> форму как клиент — в письме все mail-теги должны замениться значениями.',f:function(){return sentOk&&$('.a09-out').textContent.indexOf('noma’lum')<0;}}
+      {t:'Вкладка Mail: To — <b>buyurtma@bahor.uz</b>, в Subject — <code>[your-name]</code>, в Message body — <code>[telefon]</code> и <code>[filial]</code>.',f:function(){return cfg.to.trim()==='buyurtma@bahor.uz'&&/\[your-name\]/.test(cfg.su)&&/\[telefon\]/.test(cfg.bo)&&/\[filial\]/.test(cfg.bo);}},
+      {t:'Сохраните и <b>успешно отправьте</b> форму от имени клиента — все mail-теги в письме должны замениться значениями.',f:function(){return sentOk&&$('.a09-out').textContent.indexOf('<--')<0;}}
     ];
     var done=M.map(function(){return false;});
     function check(){ var ms=$('.a09-ms'); ms.innerHTML=''; M.forEach(function(m,i){ if(!done[i]&&m.f()) done[i]=true; var e=document.createElement('div'); e.className='a09-m'+(done[i]?' ok':''); e.innerHTML=(done[i]?':ik-ok: ':':ik-maqsad: ')+(i+1)+'. '+m.t; ms.appendChild(e); }); }
@@ -925,7 +925,7 @@ Mehmonlar: <span class="tk">[mehmon]</span>
       {t:'Новое осеннее меню',c:'linear-gradient(135deg,#F59E0B,#B45309)',alt:''},
       {t:'Семейный ужин — скидка 15%',c:'linear-gradient(135deg,#EC4899,#7C3AED)',alt:''},
       {t:'Зал для свадеб и банкетов',c:'linear-gradient(135deg,#10B981,#065F46)',alt:''},
-      {t:'Доставка — по всему Андижану',c:'linear-gradient(135deg,#3B82F6,#1E3A8A)',alt:''}
+      {t:'Доставка по Андижану',c:'linear-gradient(135deg,#3B82F6,#1E3A8A)',alt:''}
     ];
     var idx=0, timer=null, hover=false, saved=false;
     function opt(){ return {auto:$('.a09-auto').checked,eff:$('.a09-eff').value,del:+$('.a09-del').value,arr:$('.a09-arrows').checked,dots:$('.a09-dotsc').checked,pause:$('.a09-pause').checked}; }
@@ -944,33 +944,33 @@ Mehmonlar: <span class="tk">[mehmon]</span>
       st.innerHTML=S.map(function(s,i){ var tr=o.eff==='fade'?'opacity:'+(i===idx?1:0):'transform:translateX('+((i-idx)*100)+'%)'; return '<div class="a09-slide" role="img" aria-label="'+s.alt.replace(/"/g,'&quot;')+'" style="background:'+s.c+';'+tr+'">'+s.t+'</div>'; }).join('')+
         (o.arr?'<button type="button" class="a09-arr" style="left:8px" data-go="-1" aria-label="oldingi">◀</button><button type="button" class="a09-arr" style="right:8px" data-go="1" aria-label="keyingi">▶</button>':'')+
         (o.dots?'<div class="a09-dots">'+S.map(function(_,i){return '<span class="'+(i===idx?'on':'')+'" data-i="'+i+'"></span>';}).join('')+'</div>':'');
-      $('.a09-info').textContent='Slayd '+(idx+1)+' / '+S.length+(o.auto?' · avto: '+(o.del/1000)+' s':' · qo‘lda')+(hover&&o.pause?' · PAUZA':'');
+      $('.a09-info').textContent='Слайд '+(idx+1)+' / '+S.length+(o.auto?' · авто: '+(o.del/1000)+' s':' · вручную')+(hover&&o.pause?' · ПАУЗА':'');
       clearInterval(timer); if(o.auto) timer=setInterval(function(){ if(hover&&opt().pause) return; idx=(idx+1)%S.length; render(); }, o.del);
     }
     $('.a09-stage').addEventListener('click',function(e){ var g=e.target.closest('[data-go]'), d=e.target.closest('[data-i]'); if(g){ idx=(idx+(+g.dataset.go)+S.length)%S.length; render(); } else if(d){ idx=+d.dataset.i; render(); } });
-    $('.a09-stage').addEventListener('mouseenter',function(){ hover=true; $('.a09-info').textContent+=opt().pause?' · PAUZA':''; });
+    $('.a09-stage').addEventListener('mouseenter',function(){ hover=true; $('.a09-info').textContent+=opt().pause?' · ПАУЗА':''; });
     $('.a09-stage').addEventListener('mouseleave',function(){ hover=false; });
     W.querySelectorAll('.a09-set input,.a09-set select').forEach(function(e){ e.addEventListener('input',function(){ saved=false; render(); check(); }); e.addEventListener('change',function(){ saved=false; render(); check(); }); });
     var M=[
-      {t:'Напишите осмысленный <b>alt-текст</b> для каждого слайда (не менее 10 символов).',f:function(){return S.every(function(s){return s.alt.trim().length>=10;});}},
+      {t:'Напишите для каждого слайда содержательный <b>alt-текст</b> (не менее 10 знаков).',f:function(){return S.every(function(s){return s.alt.trim().length>=10;});}},
       {t:'Самое важное сообщение — слайд <b>«Доставка»</b> — должно стоять первым.',f:function(){return /Yetkazib/.test(S[0].t);}},
-      {t:'Автоматическая прокрутка включена, задержка <b>не менее 5000 мс</b>, <b>пауза</b> при наведении мыши включена.',f:function(){var o=opt();return o.auto&&o.del>=5000&&o.pause;}},
-      {t:'Пользователь должен управлять сам: <b>стрелки</b> и <b>точки</b> включены, эффект — <b>fade</b>.',f:function(){var o=opt();return o.arr&&o.dots&&o.eff==='fade';}},
-      {t:'Когда все условия выполнены, нажмите <b>Сохранить</b> и получите шорткод.',f:function(){return saved;}}
+      {t:'Автопрокрутка включена, задержка <b>не менее 5000 мс</b>, включена <b>пауза</b> при наведении мыши.',f:function(){var o=opt();return o.auto&&o.del>=5000&&o.pause;}},
+      {t:'Пользователь должен управлять сам: включены <b>стрелки</b> и <b>точки</b>, эффект — <b>fade</b>.',f:function(){var o=opt();return o.arr&&o.dots&&o.eff==='fade';}},
+      {t:'Когда все условия выполнены, <b>сохраните</b> и получите шорткод.',f:function(){return saved;}}
     ];
     var done=M.map(function(){return false;});
     function check(){ var ms=$('.a09-ms'); ms.innerHTML=''; M.forEach(function(m,i){ if(!done[i]&&m.f()) done[i]=true; var e=document.createElement('div'); e.className='a09-m'+(done[i]?' ok':''); e.innerHTML=(done[i]?':ik-ok: ':':ik-maqsad: ')+(i+1)+'. '+m.t; ms.appendChild(e); }); }
-    $('.a09-save2').onclick=function(){ var ok=M[0].f()&&M[1].f()&&M[2].f()&&M[3].f(); saved=ok; $('.a09-code').textContent=ok?'Saqlandi. Qisqa kod: [metaslider id="42"]':'Сохранено, но условия 1–4 ещё не выполнены полностью.'; check(); };
+    $('.a09-save2').onclick=function(){ var ok=M[0].f()&&M[1].f()&&M[2].f()&&M[3].f(); saved=ok; $('.a09-code').textContent=ok?'Сохранено. Шорткод: [metaslider id="42"]':'Сохранено, но условия 1–4 пока выполнены не полностью.'; check(); };
     list(); render(); check();
   })();
   </script>
 
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Предскажите результат"><script type="application/json">
-  [{"t":"Имя mail-тега не совпадает","task":"<p>В форме <code>[tel* telefon]</code>, а в Mail body — <code>Telefon: [phone]</code>.</p>","predict":{"q":"Что окажется в письме вместо телефона?","o":["Kiritilgan raqam","Текст «[phone]» без изменений или пустое место","Forma yuborilmaydi","Sayt buziladi"],"a":1},"result":"Номер не появится — mail-тег не соответствует ни одному полю","why":"Имя mail-тега должно совпадать с именем тега формы буква в букву: <code>[telefon]</code>.","more":"При сохранении Contact Form 7 показывает предупреждения об ошибках конфигурации — не игнорируйте их."},
-   {"t":"Rozilik belgilanmagan","task":"<p>В форме есть <code>[acceptance rozilik]…[/acceptance]</code>. Пользователь заполнил все поля, но флажок не поставил.</p>","predict":{"q":"Nima bo‘ladi?","o":["Xat yuboriladi","Форма не отправится, будет запрошено согласие","Отправится только имя","Sahifa yangilanadi"],"a":1},"result":"Yuborilmaydi","why":"Пока поле acceptance не отмечено, отправка блокируется.","more":"Это добросовестная практика при работе с персональными данными и соответствует требованиям законодательства."},
-   {"t":"Письмо на локальном сайте","task":"<p>XAMPP’dagi sayt formasi «Xabaringiz yuborildi» demadi, xato xabari chiqdi; SMTP plagini o‘rnatilmagan.</p>","predict":{"q":"Ehtimoliy sabab?","o":["Ошибка в тегах формы","Отправка почты на локальном сервере не настроена","Internet sekin","Mavzu eskirgan"],"a":1},"result":"Возможности отправлять почту нет","why":"PHP <code>mail()</code> uchun serverda pochta agenti kerak. LocalWP xatlarni o‘zi ushlaydi, XAMPP’da esa SMTP sozlash kerak.","more":"Плагин WP Mail SMTP и функция тестового письма быстро выявляют проблему."},
-   {"t":"Задержка слайдера 1,5 секунды","task":"<p>В слайдах текст из 12–15 слов, задержка 1500 мс, пауза отключена.</p>","predict":{"q":"Каков пользовательский опыт?","o":["Ideal","Не успевает прочитать текст и даже нажать","Sayt tezlashadi","SEO yaxshilanadi"],"a":1},"result":"O‘qib ulgurilmaydi","why":"Kechikish matn hajmiga yarasha bo‘lishi kerak; odatda bir necha soniya va hover’da pauza.","more":"Сравните с 5000 мс и паузой в симуляторе."}]
+  [{"t":"Имя mail-тега не совпадает","task":"<p>В форме — <code>[tel* telefon]</code>, а в Mail body — <code>Telefon: [phone]</code>.</p>","predict":{"q":"Что окажется в письме на месте телефона?","o":["Введённый номер","Текст «[phone]» без изменений или пустое место","Форма не отправляется","Сайт сломается"],"a":1},"result":"Номер не появится: mail-тег не соответствует ни одному полю","why":"Имя mail-тега должно буква в букву совпадать с именем тега формы: <code>[telefon]</code>.","more":"При сохранении Contact Form 7 показывает предупреждения об ошибках конфигурации — не игнорируйте их."},
+   {"t":"Согласие не отмечено","task":"<p>В форме есть <code>[acceptance rozilik]…[/acceptance]</code>. Пользователь заполнил все поля, но не поставил флажок.</p>","predict":{"q":"Что произойдёт?","o":["Письмо отправится","Форма не отправится, будет запрошено согласие","Отправится только имя","Страница перезагрузится"],"a":1},"result":"Не отправляется","why":"Пока поле acceptance не отмечено, отправка блокируется.","more":"Такая практика отвечает требованиям честности и законодательства при работе с персональными данными."},
+   {"t":"Письмо на локальном сайте","task":"<p>Форма сайта на XAMPP не сообщила «Ваше сообщение отправлено», а выдала ошибку; SMTP-плагин не установлен.</p>","predict":{"q":"Вероятная причина?","o":["Ошибка в тегах формы","На локальном сервере не настроена отправка почты","Медленный интернет","Тема устарела"],"a":1},"result":"Отправлять почту невозможно","why":"Для PHP <code>mail()</code> на сервере нужен почтовый агент. LocalWP сам перехватывает письма, а в XAMPP нужно настроить SMTP.","more":"Плагин WP Mail SMTP и его функция тестового письма помогают быстро найти проблему."},
+   {"t":"Задержка слайдера 1,5 секунды","task":"<p>На слайдах текст из 12–15 слов, задержка 1500 мс, пауза отключена.</p>","predict":{"q":"Каким будет пользовательский опыт?","o":["Ideal","Не успеть ни прочитать текст, ни нажать","Сайт станет быстрее","Улучшается SEO"],"a":1},"result":"Прочитать не успевают","why":"Задержка должна соответствовать объёму текста: обычно несколько секунд и пауза при наведении.","more":"Сравните в симуляторе с вариантом 5000 мс и паузой."}]
   </script></div>
 </section>
 
@@ -979,11 +979,11 @@ Mehmonlar: <span class="tk">[mehmon]</span>
   <p class="lead-p">7 заданий — от простого к сложному. В веб-заданиях кнопка «Проверить» измеряет результат автоматически; задания на Python моделируют логику плагина.</p>
 
   <div class="w-order" data-title="1. Порядок ввода контактной формы в работу"><script type="application/json">
-  ["Найти в каталоге Contact Form 7, проверить автора и дату обновления","Установка и активация","Contact → Add New: написать поля на вкладке Form","Настроить To, From, Subject и mail-теги на вкладке Mail","Сохранить и вставить шорткод на страницу «Aloqa»","Проверить форму без входа в систему и просмотреть письмо в Mailpit"]
+  ["Найти Contact Form 7 в каталоге и проверить автора и дату обновления","Установка и активация","Контакты → Добавить новую: описать поля на вкладке Form","Настроить на вкладке Mail поля To, From, Subject и mail-теги","Сохранить и вставить шорткод на страницу «Контакты»","Выйдя из системы, протестировать форму и проверить письмо в Mailpit"]
   </script></div>
 
   <div class="w-match" data-title="2. Тег формы и полученный HTML"><script type="application/json">
-  [["<code>[email* your-email]</code>","Majburiy &lt;input type=\"email\"&gt;"],["<code>[tel telefon]</code>","Ixtiyoriy &lt;input type=\"tel\"&gt;"],["<code>[textarea xabar]</code>","Многострочный &lt;textarea&gt;"],["<code>[select filial \"Andijon\" \"Asaka\"]</code>","&lt;select&gt; с 2 вариантами"],["<code>[acceptance rozilik]…[/acceptance]</code>","Rozilik checkbox’i"],["<code>[submit \"Yuborish\"]</code>","Yuborish tugmasi"]]
+  [["<code>[email* your-email]</code>","Обязательное &lt;input type=\"email\"&gt;"],["<code>[tel telefon]</code>","Необязательное &lt;input type=\"tel\"&gt;"],["<code>[textarea xabar]</code>","Многострочное поле &lt;textarea&gt;"],["<code>[select filial \"Andijon\" \"Asaka\"]</code>","&lt;select&gt; с 2 вариантами"],["<code>[acceptance rozilik]…[/acceptance]</code>","Чекбокс согласия"],["<code>[submit \"Yuborish\"]</code>","Кнопка отправки"]]
   </script></div>
 
   <div class="w-py" id="py-1" data-title="3. Разберите тег формы" data-desc="Вводится один тег формы CF7 (например, [email* your-email]). Выведите в виде «tur: email, nom: your-email, majburiy: ha». Если в теге есть варианты в кавычках, добавьте в конце «, variantlar: N»." data-stdin="[email* your-email]">
@@ -993,7 +993,7 @@ ichki = teg[1:-1]          # kvadrat qavslarsiz
 qismlar = ichki.split()
 # qismlar[0] — tur (yulduzcha bo‘lishi mumkin), qismlar[1] — nom
   </script>
-  <script type="application/json" class="testlar">[{"in":"[email* your-email]","out":"tur: email, nom: your-email, majburiy: ha"},{"in":"[tel telefon]","out":"tur: tel, nom: telefon, majburiy: yo‘q"},{"in":"[select* filial \"Andijon\" \"Asaka\" \"Xonobod\"]","out":"tur: select, nom: filial, majburiy: ha, variantlar: 3"},{"in":"[text your-name autocomplete:name]","out":"tur: text, nom: your-name, majburiy: yo‘q","nom":"qo‘shimcha parametr"}]</script>
+  <script type="application/json" class="testlar">[{"in":"[email* your-email]","out":"tur: email, nom: your-email, majburiy: ha"},{"in":"[tel telefon]","out":"tur: tel, nom: telefon, majburiy: yo‘q"},{"in":"[select* filial \"Andijon\" \"Asaka\" \"Xonobod\"]","out":"tur: select, nom: filial, majburiy: ha, variantlar: 3"},{"in":"[text your-name autocomplete:name]","out":"tur: text, nom: your-name, majburiy: yo‘q","nom":"дополнительный параметр"}]</script>
   <script type="text/plain" class="yechim">
 teg = input().strip()
 ichki = teg[1:-1]
@@ -1020,7 +1020,7 @@ shablon = input()
 # shablondagi [..] teglarni almashtiring
 print(shablon)
   </script>
-  <script type="application/json" class="testlar">[{"in":"2\nyour-name=Aziz\ntelefon=+998901234567\nYangi band: [your-name], tel: [telefon] ([_site_title])","out":"Yangi band: Aziz, tel: +998901234567 (Bahor oshxonasi)"},{"in":"1\nfilial=Asaka\nFilial: [filial], mehmon: [mehmon]","out":"Filial: Asaka, mehmon: [mehmon]","nom":"noma’lum teg qoladi"},{"in":"0\n[_site_title] saytidan xabar","out":"Bahor oshxonasi saytidan xabar"},{"in":"1\nism=Malika\n[ism]-[ism]","out":"Malika-Malika","nom":"bir teg ikki marta"}]</script>
+  <script type="application/json" class="testlar">[{"in":"2\nyour-name=Aziz\ntelefon=+998901234567\nYangi band: [your-name], tel: [telefon] ([_site_title])","out":"Yangi band: Aziz, tel: +998901234567 (Bahor oshxonasi)"},{"in":"1\nfilial=Asaka\nFilial: [filial], mehmon: [mehmon]","out":"Filial: Asaka, mehmon: [mehmon]","nom":"неизвестный тег остаётся"},{"in":"0\n[_site_title] saytidan xabar","out":"Bahor oshxonasi saytidan xabar"},{"in":"1\nism=Malika\n[ism]-[ism]","out":"Malika-Malika","nom":"один тег дважды"}]</script>
   <script type="text/plain" class="yechim">
 import re
 k = int(input())
@@ -1052,7 +1052,7 @@ body{font-family:system-ui;padding:10px;background:#fffaf3}
 .wpcf7{max-width:360px}
 /* shu yerga yozing */
   </script>
-  <script type="application/json" class="talablar">[{"js":"var i=document.querySelector('.wpcf7-text'),f=document.querySelector('.wpcf7-form');return Math.abs(i.getBoundingClientRect().width-f.getBoundingClientRect().width)<2;","nom":"Текстовое поле по ширине формы"},{"js":"var s=getComputedStyle(document.querySelector('.wpcf7-tel'));return s.paddingTop==='10px'&&s.borderTopLeftRadius==='8px';","nom":"padding 10px, border-radius 8px"},{"js":"var s=getComputedStyle(document.querySelector('.wpcf7-submit'));return s.backgroundColor==='rgb(111, 78, 55)'&&s.color==='rgb(255, 255, 255)';","nom":"Кнопка: фон #6F4E37, белый текст"},{"js":"var t=[...document.styleSheets].map(function(x){return [...x.cssRules].map(function(r){return r.cssText;}).join('\\n');}).join('\\n');return /:focus[^{]*\\{[^}]*(111, 78, 55|6f4e37)/i.test(t);","nom":":focus holatida #6F4E37 chegara"}]</script>
+  <script type="application/json" class="talablar">[{"js":"var i=document.querySelector('.wpcf7-text'),f=document.querySelector('.wpcf7-form');return Math.abs(i.getBoundingClientRect().width-f.getBoundingClientRect().width)<2;","nom":"Текстовое поле по ширине формы"},{"js":"var s=getComputedStyle(document.querySelector('.wpcf7-tel'));return s.paddingTop==='10px'&&s.borderTopLeftRadius==='8px';","nom":"padding 10px, border-radius 8px"},{"js":"var s=getComputedStyle(document.querySelector('.wpcf7-submit'));return s.backgroundColor==='rgb(111, 78, 55)'&&s.color==='rgb(255, 255, 255)';","nom":"Кнопка: фон #6F4E37, белый текст"},{"js":"var t=[...document.styleSheets].map(function(x){return [...x.cssRules].map(function(r){return r.cssText;}).join('\\n');}).join('\\n');return /:focus[^{]*\\{[^}]*(111, 78, 55|6f4e37)/i.test(t);","nom":"Рамка #6F4E37 в состоянии :focus"}]</script>
   <script type="text/plain" class="yechim-css">
 body{font-family:system-ui;padding:10px;background:#fffaf3}
 .wpcf7{max-width:360px}
@@ -1078,7 +1078,7 @@ document.getElementById("b").onclick = () => {
   document.getElementById("natija").textContent = telTekshir(document.getElementById("tel").value) ? "To'g'ri" : "Xato";
 };
   </script>
-  <script type="application/json" class="talablar">[{"js":"return window.telTekshir('+998 90 123-45-67')===true&&window.telTekshir('+998901234567')===true;","nom":"Правильные номера принимаются"},{"js":"return window.telTekshir('901234567')===false&&window.telTekshir('+99890123456')===false;","nom":"+998 siz yoki 8 raqamli — rad"},{"js":"return window.telTekshir('+998 90 123 45 678')===false&&window.telTekshir('+998 9a 123 45 67')===false;","nom":"Лишняя цифра или буква — отклоняется"}]</script>
+  <script type="application/json" class="talablar">[{"js":"return window.telTekshir('+998 90 123-45-67')===true&&window.telTekshir('+998901234567')===true;","nom":"Правильные номера принимаются"},{"js":"return window.telTekshir('901234567')===false&&window.telTekshir('+99890123456')===false;","nom":"Без +998 или из 8 цифр — отклоняется"},{"js":"return window.telTekshir('+998 90 123 45 678')===false&&window.telTekshir('+998 9a 123 45 67')===false;","nom":"Лишняя цифра или буква — отклоняется"}]</script>
   <script type="text/plain" class="yechim-js">
 function telTekshir(s) {
   const t = String(s).replace(/[\s-]/g, "");
@@ -1114,7 +1114,7 @@ const slides = document.querySelectorAll(".slide");
 let i = 0;
 // show(n), next/prev tugmalari va dots ni yozing
   </script>
-  <script type="application/json" class="talablar">[{"js":"return document.querySelectorAll('.dots span').length===3&&document.querySelectorAll('.dots span.on').length===1;","nom":"3 точки, одна из них .on"},{"js":"var n=document.querySelector('.next');n.click();var a=document.querySelectorAll('.slide.active');var ok=a.length===1&&a[0].textContent==='15% chegirma'&&document.querySelectorAll('.dots span')[1].classList.contains('on');document.querySelector('.prev').click();return ok;","nom":".next keyingi slaydga o‘tkazadi va nuqtani yangilaydi"},{"js":"document.querySelector('.prev').click();var a=document.querySelector('.slide.active');var ok=a&&a.textContent==='Yetkazib berish';document.querySelector('.next').click();return ok;","nom":"Из первого .prev — к последнему (по кругу)"}]</script>
+  <script type="application/json" class="talablar">[{"js":"return document.querySelectorAll('.dots span').length===3&&document.querySelectorAll('.dots span.on').length===1;","nom":"3 точки, одна из них .on"},{"js":"var n=document.querySelector('.next');n.click();var a=document.querySelectorAll('.slide.active');var ok=a.length===1&&a[0].textContent==='15% chegirma'&&document.querySelectorAll('.dots span')[1].classList.contains('on');document.querySelector('.prev').click();return ok;","nom":".next переключает на следующий слайд и обновляет точку"},{"js":"document.querySelector('.prev').click();var a=document.querySelector('.slide.active');var ok=a&&a.textContent==='Yetkazib berish';document.querySelector('.next').click();return ok;","nom":".prev с первого слайда — на последний (по кругу)"}]</script>
   <script type="text/plain" class="yechim-js">
 const slides = document.querySelectorAll(".slide");
 const dots = document.querySelector(".dots");
@@ -1174,7 +1174,7 @@ form.addEventListener("submit", (e) => {
   // tekshiruvlarni yozing
 });
     </script>
-    <script type="application/json" class="talablar">[{"js":"var f=document.querySelector('.wpcf7-form');f.ism.value='';f.telefon.value='+998901234567';f.mehmon.value='4';f.rozilik.checked=true;f.dispatchEvent(new Event('submit',{cancelable:true}));return /xato bor/.test(document.querySelector('.wpcf7-response-output').textContent)&&f.ism.classList.contains('wpcf7-not-valid');","nom":"Пустое имя — ошибка и .wpcf7-not-valid"},{"js":"var f=document.querySelector('.wpcf7-form');f.ism.value='Aziz';f.telefon.value='90 123 45 67';f.mehmon.value='4';f.rozilik.checked=true;f.dispatchEvent(new Event('submit',{cancelable:true}));return /xato bor/.test(document.querySelector('.wpcf7-response-output').textContent)&&f.telefon.classList.contains('wpcf7-not-valid');","nom":"Неверный телефон отклоняется"},{"js":"var f=document.querySelector('.wpcf7-form');f.ism.value='Aziz';f.telefon.value='+998901234567';f.mehmon.value='25';f.rozilik.checked=true;f.dispatchEvent(new Event('submit',{cancelable:true}));return /xato bor/.test(document.querySelector('.wpcf7-response-output').textContent);","nom":"25 гостей — за пределами допустимого"},{"js":"var f=document.querySelector('.wpcf7-form');f.ism.value='Aziz';f.telefon.value='+998901234567';f.mehmon.value='4';f.rozilik.checked=false;f.dispatchEvent(new Event('submit',{cancelable:true}));return /xato bor/.test(document.querySelector('.wpcf7-response-output').textContent);","nom":"Согласие не отмечено — не отправляется"},{"js":"var f=document.querySelector('.wpcf7-form');f.ism.value='Malika';f.telefon.value='+998 93 555-12-34';f.mehmon.value='6';f.rozilik.checked=true;f.dispatchEvent(new Event('submit',{cancelable:true}));return document.querySelector('.wpcf7-response-output').textContent.trim()==='Rahmat, Malika! Band qilish so‘rovingiz qabul qilindi.'&&document.querySelectorAll('.wpcf7-not-valid').length===0;","nom":"Верные данные — сообщение с благодарностью, классы ошибок очищены"},{"js":"return document.getElementById('xat').textContent.trim()==='Yangi band: Malika, +998935551234, 6 kishi';","nom":"Письмо: «Yangi band: Malika, +998935551234, 6 kishi»"}]</script>
+    <script type="application/json" class="talablar">[{"js":"var f=document.querySelector('.wpcf7-form');f.ism.value='';f.telefon.value='+998901234567';f.mehmon.value='4';f.rozilik.checked=true;f.dispatchEvent(new Event('submit',{cancelable:true}));return /xato bor/.test(document.querySelector('.wpcf7-response-output').textContent)&&f.ism.classList.contains('wpcf7-not-valid');","nom":"Пустое имя — ошибка и .wpcf7-not-valid"},{"js":"var f=document.querySelector('.wpcf7-form');f.ism.value='Aziz';f.telefon.value='90 123 45 67';f.mehmon.value='4';f.rozilik.checked=true;f.dispatchEvent(new Event('submit',{cancelable:true}));return /xato bor/.test(document.querySelector('.wpcf7-response-output').textContent)&&f.telefon.classList.contains('wpcf7-not-valid');","nom":"Неверный телефон отклоняется"},{"js":"var f=document.querySelector('.wpcf7-form');f.ism.value='Aziz';f.telefon.value='+998901234567';f.mehmon.value='25';f.rozilik.checked=true;f.dispatchEvent(new Event('submit',{cancelable:true}));return /xato bor/.test(document.querySelector('.wpcf7-response-output').textContent);","nom":"25 гостей — вне допустимого диапазона"},{"js":"var f=document.querySelector('.wpcf7-form');f.ism.value='Aziz';f.telefon.value='+998901234567';f.mehmon.value='4';f.rozilik.checked=false;f.dispatchEvent(new Event('submit',{cancelable:true}));return /xato bor/.test(document.querySelector('.wpcf7-response-output').textContent);","nom":"Согласие не отмечено — не отправляется"},{"js":"var f=document.querySelector('.wpcf7-form');f.ism.value='Malika';f.telefon.value='+998 93 555-12-34';f.mehmon.value='6';f.rozilik.checked=true;f.dispatchEvent(new Event('submit',{cancelable:true}));return document.querySelector('.wpcf7-response-output').textContent.trim()==='Rahmat, Malika! Band qilish so‘rovingiz qabul qilindi.'&&document.querySelectorAll('.wpcf7-not-valid').length===0;","nom":"Верные данные — сообщение с благодарностью, классы ошибок сняты"},{"js":"return document.getElementById('xat').textContent.trim()==='Yangi band: Malika, +998935551234, 6 kishi';","nom":"Письмо: «Yangi band: Malika, +998935551234, 6 kishi»"}]</script>
     <script type="text/plain" class="yechim-js">
 const form = document.querySelector(".wpcf7-form");
 form.addEventListener("submit", (e) => {
@@ -1200,11 +1200,11 @@ form.addEventListener("submit", (e) => {
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"Как разместить форму Contact Form 7 на странице?","o":["Шорткод через блок «Шорткод» (или блоком плагина)","Появляется автоматически при активации плагина","functions.php ga yozib","Mavzuni almashtirib"],"a":0,"e":"[contact-form-7 id=\"…\" title=\"…\"]."},
-   {"q":"<code>[text* your-name]</code> dagi <code>*</code> nimani bildiradi?","o":["Maydon majburiy","Maydon yashirin","Faqat raqam","Ko‘p qatorli"],"a":0,"e":"Если отправить пустым, появится сообщение об ошибке."},
-   {"q":"Какой mail-тег нужно написать, чтобы вывести в Mail body телефон пользователя, если тег формы <code>[tel* telefon]</code>?","o":["[telefon]","[tel]","[tel* telefon]","{telefon}"],"a":0,"e":"Mail-тег — это имя поля в квадратных скобках."},
-   {"q":"Что рекомендуется писать в поле From?","o":["Адрес на домене сайта, а email пользователя — в Reply-To","Всегда email пользователя","Gmail manzili","Bo‘sh qoldirish"],"a":0,"e":"Иначе письмо могут посчитать спамом."},
-   {"q":"Какая настройка слайдера удобна для пользователя?","o":["Задержка в несколько секунд, пауза при наведении, стрелки и точки, alt-тексты","Задержка 1 секунда, без управления","10 больших несжатых изображений","Только автоматически, без паузы"],"a":0,"e":"Пользователь должен успеть прочитать и управлять."}]
+  [{"q":"Как вставить форму Contact Form 7 на страницу?","o":["Шорткодом через блок «Шорткод» (или блоком плагина)","Появляется автоматически при активации плагина","Записав в functions.php","Сменив тему"],"a":0,"e":"[contact-form-7 id=\"…\" title=\"…\"]."},
+   {"q":"Что означает <code>*</code> в <code>[text* your-name]</code>?","o":["Поле обязательное","Поле скрытое","Только число","Многострочное"],"a":0,"e":"Если отправить пустым, появится сообщение об ошибке."},
+   {"q":"Если тег формы — <code>[tel* telefon]</code>, какой mail-тег нужно написать в Mail body, чтобы вывести телефон пользователя?","o":["[telefon]","[tel]","[tel* telefon]","{telefon}"],"a":0,"e":"Mail-тег — это имя поля в квадратных скобках."},
+   {"q":"Что рекомендуется указывать в поле From?","o":["Адрес на домене сайта, а email пользователя — в Reply-To","Всегда email пользователя","Адрес Gmail","Оставить пустым"],"a":0,"e":"Иначе письмо могут счесть спамом."},
+   {"q":"Какая настройка слайдера удобна для пользователя?","o":["Задержка в несколько секунд, пауза при наведении, стрелки и точки, alt-тексты","Задержка 1 секунда, без управления","10 больших несжатых изображений","Только автопрокрутка, без паузы"],"a":0,"e":"Пользователь должен успевать читать и управлять."}]
   </script></div>
 </section>
 
@@ -1232,7 +1232,7 @@ form.addEventListener("submit", (e) => {
     <li>Отчёт: настройки, код, письмо в Mailpit и скриншоты страницы.</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Restoran: stol band qilish formasi (sana, vaqt, mehmonlar) + aksiyalar slayderi; plagin: yuborishlarni log’ga yozish.","Fakultet qabul bo‘limi: abituriyent savollari formasi (yo‘nalish select) + yangiliklar slayderi; [ish_vaqti] qisqa kodi.","Sayohat agentligi: tur buyurtma formasi (yo‘nalish, odamlar soni) + manzillar slayderi; mail-teglar bilan Reply-To.","Avtoservis: ta’mirga yozilish formasi (avto rusumi, sana) + xizmatlar slayderi; [telefon] qisqa kodi.","IT-kurslar: kursga yozilish formasi (kurs checkbox’lari) + kurslar slayderi; yuborishdan keyin log.","Kutubxona: kitob buyurtma formasi + yangi kitoblar slayderi; [kutubxona_manzili] qisqa kodi.","Спортзал: запись на пробную тренировку (radio: утро/вечер) + слайдер тренеров.","Tibbiyot markazi: qabulga yozilish (shifokor select) + xizmatlar slayderi; acceptance majburiy.","Мебельный магазин: форма заказа (поле загрузки файла) + слайдер товаров.","Студенческое общежитие: форма обращения (номер комнаты) + слайдер объявлений.","To‘yxona: banket band qilish (sana, mehmonlar) + zallar slayderi; mehmon 50–300 oralig‘ida.","Ремонт компьютеров: форма описания проблемы (textarea, телефон) + слайдер примеров работ."]
+  ["Ресторан: форма бронирования стола (дата, время, гости) + слайдер акций; плагин: запись отправок в лог.","Приёмная комиссия факультета: форма вопросов абитуриентов (select направления) + слайдер новостей; шорткод [ish_vaqti].","Турагентство: форма заказа тура (направление, число людей) + слайдер направлений; Reply-To с mail-тегами.","Автосервис: форма записи на ремонт (модель авто, дата) + слайдер услуг; шорткод [telefon].","IT-курсы: форма записи на курс (чекбоксы курсов) + слайдер курсов; лог после отправки.","Библиотека: форма заказа книги + слайдер новых книг; шорткод [kutubxona_manzili].","Спортзал: запись на пробную тренировку (radio: утро/вечер) + слайдер тренеров.","Медцентр: запись на приём (select врача) + слайдер услуг; acceptance обязательно.","Мебельный магазин: форма заказа (поле загрузки файла) + слайдер товаров.","Студенческое общежитие: форма обращения (номер комнаты) + слайдер объявлений.","Банкетный зал: бронирование банкета (дата, гости) + слайдер залов; гостей от 50 до 300.","Ремонт компьютеров: форма описания проблемы (textarea, телефон) + слайдер примеров работ."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1452,7 +1452,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1464,7 +1464,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Запомните горячие клавиши');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>Все горячие клавиши</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Действие</th><th>Клавиша</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>Все горячие клавиши</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Действие</th><th>Клавиша</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' или ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1575,7 +1575,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

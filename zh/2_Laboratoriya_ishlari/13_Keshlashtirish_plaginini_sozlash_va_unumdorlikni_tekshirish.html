@@ -612,7 +612,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/cms-tizimlari/2_Laboratoriya_ishlari/13_Keshlashtirish_plaginini_sozlash_va_unumdorlikni_tekshirish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/cms-tizimlari/en/2_Laboratoriya_ishlari/13_Keshlashtirish_plaginini_sozlash_va_unumdorlikni_tekshirish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/cms-tizimlari/ru/2_Laboratoriya_ishlari/13_Keshlashtirish_plaginini_sozlash_va_unumdorlikni_tekshirish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/cms-tizimlari/zh/2_Laboratoriya_ishlari/13_Keshlashtirish_plaginini_sozlash_va_unumdorlikni_tekshirish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/cms-tizimlari/2_Laboratoriya_ishlari/13_Keshlashtirish_plaginini_sozlash_va_unumdorlikni_tekshirish.html">
 </head>
 <body data-prog="cms">
-<script type="application/json" id="lesson-meta">{"id": "A13", "kind": "laboratoriya", "num": 13, "prog": "cms", "title": "配置缓存插件（W3 Total Cache）并检查性能", "lead": "在讲座中你学习了缓存理论。今天动手配置：安装 <b>W3 Total Cache</b> 插件，启用 page cache、minify 和 browser cache，通过 HTML 注释和 TTFB 证明页面确实来自缓存，亲眼观察并解决“缓存过期”问题，再用 Lighthouse 做“前/后”对比测量。先在浏览器的 wp-admin 模拟器中练习，然后在你的 LocalWP 网站上重复同样的步骤。", "duration": "2 个学时（80 分钟）", "goals": ["在正确条件下测量网站的初始性能（TTFB、Lighthouse 得分、LCP、页面大小）", "安装 W3 Total Cache，并在 General Settings 中配置 page cache（Disk: Enhanced）、minify 和 browser cache", "通过 HTML 注释、响应头和 TTFB 检查页面是否来自缓存", "解释已登录用户、购物车和带 query string 的请求为什么不缓存，并设置排除项", "发现缓存过期问题，并用 Purge All Caches 解决", "用 Python 处理测量结果，并用百分比论证优化效果"], "plan": ["配置缓存插件（W3 Total Cache）并检查性能"], "file": "13_Keshlashtirish_plaginini_sozlash_va_unumdorlikni_tekshirish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A13", "kind": "laboratoriya", "num": 13, "prog": "cms", "title": "配置缓存插件（W3 Total Cache）并检查性能", "lead": "在讲座中你学习了缓存理论。今天动手配置：安装 <b>W3 Total Cache</b> 插件，启用 page cache、minify 和 browser cache，通过 HTML 注释和 TTFB 证明页面确实来自缓存，亲眼观察并解决“缓存过期”问题，再用 Lighthouse 做“前/后”对比测量。先在浏览器的 wp-admin 模拟器中练习，然后在你的 LocalWP 网站上重复同样的步骤。", "duration": "2课时（80分钟）", "goals": ["在正确条件下测量网站的初始性能（TTFB、Lighthouse 得分、LCP、页面大小）", "安装 W3 Total Cache，并在 General Settings 中配置 page cache（Disk: Enhanced）、minify 和 browser cache", "通过 HTML 注释、响应头和 TTFB 检查页面是否来自缓存", "解释已登录用户、购物车和带 query string 的请求为什么不缓存，并设置排除项", "发现缓存过期问题，并用 Purge All Caches 解决", "用 Python 处理测量结果，并用百分比论证优化效果"], "plan": ["配置缓存插件（W3 Total Cache）并检查性能"], "file": "13_Keshlashtirish_plaginini_sozlash_va_unumdorlikni_tekshirish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▦</span><span>CMS 系统</span></a>
@@ -650,14 +650,14 @@ code{color:var(--accent)}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"W3 总缓存 （W3TC）","d":"这是一个很常见的免费WordPress性能插件，它可以在一个地方整合页面，数据库，对象，浏览器缓存，minify和CDN. 在管理菜单中选择\"性能\"."},
-   {"t":"Disk: Enhanced","d":"W3TC 页面缓存方式：已备份的 HTML 文件被保存到磁盘上，并且通过 .htaccess 规则将它们提供给 Apache 在不启动 PHP 的情况下. 这是普通托管中最快的文件模式."},
-   {"t":"Disk: Basic","d":"截取的页面在磁盘上，但每次请求都会启动PHP来读取文件. 比Enhanced慢一些，但是不依赖于.htaccess."},
-   {"t":"Minify (W3TC)","d":"这是一个缩小和整合CSS，JS和HTML的模块. 在自动模式中自动查找文件. 结果将存储在一个单独的迷你缓冲区."},
-   {"t":"清除 （空缓存）","d":"清除缓存. 在 W3TC 中：在管理面板中 Performance → Purge All Cache 或单独清除每个模块的缓存."},
-   {"t":"Cache preload","d":"预热缓存：该插件自动打开网站地图页面，以便首次访问者可以快速浏览."},
-   {"t":"Lighthouse","d":"Chrome DevTools 内置的审计工具：性能评分 （0100），LCP，TBT，CLS 和推. Localhost 还可以测量网站."},
-   {"t":"TTFB","d":"时间到第一个字节 服务器接收第一个响应字节的时间. DevTools → Network → Document → Timing → Waiting for server response"}
+   {"t":"W3 Total Cache（W3TC）","d":"WordPress 常用的免费性能插件：page、database、object、browser cache、minify 和 CDN 集成集于一体。后台菜单中有“Performance”部分。"},
+   {"t":"Disk: Enhanced","d":"W3TC 的页面缓存方式：把生成好的 HTML 文件存到磁盘，Apache 按 .htaccess 规则直接返回而不启动 PHP。普通主机上最快的文件缓存方式。"},
+   {"t":"Disk: Basic","d":"缓存页面在磁盘上，但每次请求都会启动 PHP 读取文件。比 Enhanced 慢，但不依赖 .htaccess。"},
+   {"t":"Minify (W3TC)","d":"压缩并合并 CSS、JS 和 HTML 的模块。Auto 模式下自动查找文件。结果保存在单独的 minify 缓存中。"},
+   {"t":"Purge（清空缓存）","d":"清除缓存。在 W3TC 中：后台的“Performance → Purge All Caches”，或按模块单独清除。"},
+   {"t":"缓存预加载（Cache preload）","d":"预先“预热”缓存：插件按站点地图自动访问页面，让第一位访客也能快速打开页面。"},
+   {"t":"Lighthouse","d":"Chrome DevTools 内置的审计工具：Performance 得分（0–100）、LCP、TBT、CLS 及改进建议。也能测量 localhost 网站。"},
+   {"t":"TTFB","d":"Time To First Byte——服务器首个响应字节到达前的时间。DevTools → Network → 文档 → Timing → “Waiting for server response”。"}
   ]
   </script></div>
 </section>
@@ -702,10 +702,10 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="callout warn"><span class="ct">重要</span><p>一个网站只能有<b>一个</b>页面缓存插件。如果启用了 WP Super Cache、LiteSpeed Cache、WP Fastest Cache 等其他缓存插件，请先停用。它们都会试图占用同一个 <code>wp-content/advanced-cache.php</code> 文件。</p></div>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
-  [{"s":"您只需要登录作为管理员，然后打开页面以检查缓存是否运行.","a":false,"e":"每个登录的人都会被隐私地从缓存中删除. 请使用隐藏窗口或其他浏览器作为客户验证."},
-   {"s":"磁盘：增强模式可以在不运行 PHP 的情况下提供截取页面.","a":true,"e":".htaccess qoidalari so‘rovni to‘g‘ridan-to‘g‘ri <code>wp-content/cache/page_enhanced/</code> dagi HTML faylga yo‘naltiradi."},
-   {"s":"启动Minify后，你不需要检查网站它只会删除空白.","a":false,"e":"组合可能会改变脚本的顺序，破坏滑块或菜单. 请始终检查."},
-   {"s":"Lighthouse 也可以测量本地主机上的网站.","a":true,"e":"它可以在 DevTools 中的 Lighthouse 浏览器中运行，而 PageSpeed Insights 只能测量网上访问的网站."}]
+  [{"s":"要检查缓存是否生效，以管理员身份登录后打开页面即可。","a":false,"e":"默认情况下已登录用户不使用缓存。请在无痕窗口或其他浏览器中以访客身份检查。"},
+   {"s":"Disk: Enhanced 方式可以不启动 PHP 就返回缓存页面。","a":true,"e":".htaccess 规则把请求直接指向 <code>wp-content/cache/page_enhanced/</code> 中的 HTML 文件。"},
+   {"s":"启用 minify 后无需检查网站——它只是删除空格。","a":false,"e":"合并（combine）可能改变脚本顺序，导致轮播图或菜单失效。务必检查。"},
+   {"s":"Lighthouse 也能测量 localhost 上的网站。","a":true,"e":"DevTools 中的 Lighthouse 在浏览器内运行。而 PageSpeed Insights 只能测量互联网上公开的网站。"}]
   </script></div>
 </section>
 
@@ -796,51 +796,51 @@ code{color:var(--accent)}
       who:'mehmon',url:'/',warm:{},css:'blue',cssServed:'blue',sawStale:false,ms:{},notice:null,best:0};
     var form=JSON.parse(JSON.stringify(S.cfg)), pform=JSON.parse(JSON.stringify(S.pcs));
     var MS=[
-      ['m1','关闭WP超级缓存，启用W3总缓存'],
-      ['m2','页面缓存：启用，磁盘：增强，保存'],
-      ['m3','启用 Minify 和浏览器缓存并保存'],
-      ['m4','作为客人，/收费 （TTFB） &lt; 100 英里）'],
-      ['m5','没有为管理员切割页面'],
-      ['m6','/cart/, /checkout/, /my-account/ istisnoga qo‘shildi va /cart/ keshlanmagani tekshirildi'],
-      ['m7','查看过时的CSS → 清除 → 新颜色'],
-      ['m8','灯塔 （客户端） Performance ≥ 90']
+      ['m1','已停用 WP Super Cache、启用 W3 Total Cache'],
+      ['m2','Page Cache：已启用、Disk: Enhanced、已保存'],
+      ['m3','Minify 和 Browser Cache 已启用并保存'],
+      ['m4','以访客身份访问时“/”由缓存返回（TTFB &lt; 100 ms）'],
+      ['m5','已确认管理员看到的页面不走缓存'],
+      ['m6','已将 /cart/、/checkout/、/my-account/ 加入排除项，并确认 /cart/ 未被缓存'],
+      ['m7','看到过期的 CSS → Purge → 新颜色出现'],
+      ['m8','Lighthouse（访客）Performance ≥ 90']
     ];
     function done(k){ if(S.ms[k]) return; S.ms[k]=true; drawMs(); }
-    function drawMs(){ $('.a13-ms').innerHTML='<b>Missiyalar ('+Object.keys(S.ms).length+'/8)</b>'+MS.map(function(m){ return '<div class="'+(S.ms[m[0]]?'ok':'')+'">'+(S.ms[m[0]]?'✓ ':'○ ')+m[1]+'</div>'; }).join('')+(Object.keys(S.ms).length===8?'<div class="ok" style="border:0">所有任务完成了！现在在LocalWP上重复这个过程.</div>':''); }
+    function drawMs(){ $('.a13-ms').innerHTML='<b>任务（'+Object.keys(S.ms).length+'/8)</b>'+MS.map(function(m){ return '<div class="'+(S.ms[m[0]]?'ok':'')+'">'+(S.ms[m[0]]?'✓ ':'○ ')+m[1]+'</div>'; }).join('')+(Object.keys(S.ms).length===8?'<div class="ok" style="border:0">所有任务已完成！现在请在 LocalWP 中重做一遍。</div>':''); }
     var w3=function(){return S.pl.w3tc;}, conflict=function(){return S.pl.w3tc&&S.pl.wpsc;};
     function side(){
-      var it=[['dash','Boshqaruv paneli'],['plugins','Plaginlar'],['theme','Mavzu muharriri']];
+      var it=[['dash','仪表盘'],['plugins','Plaginlar'],['theme','主题编辑器']];
       if(w3()){ it.push(['perf','Performance']); it.push(['perf','General Settings','sub']); it.push(['pagecache','Page Cache','sub']); }
       $('.a13-side').innerHTML=it.map(function(x){ return '<button type="button" data-v="'+x[0]+'" class="'+(x[2]||'')+(S.view===x[0]&&(x[2]||x[0]!=='perf')?' on':'')+'">'+x[1]+'</button>'; }).join('');
-      $('.a13-pbar').innerHTML=w3()?'<button type="button" class="a13-purge">性能  清除所有缓存</button>':'';
+      $('.a13-pbar').innerHTML=w3()?'<button type="button" class="a13-purge">Performance ▾ Purge All Caches</button>':'';
     }
     function notice(){ if(!S.notice) return ''; var n='<div class="a13-n '+(S.notice[0]||'')+'">'+S.notice[1]+'</div>'; return n; }
     function main(){
       var m=$('.a13-main'), h='';
-      if(conflict()) h+='<div class="a13-n er"><b>W3 Total Cache:</b> boshqa kesh plagini (WP Super Cache) faol. advanced-cache.php fayli unga tegishli — Page Cache ishlamaydi. Avval WP Super Cache’ni o‘chiring.</div>';
+      if(conflict()) h+='<div class="a13-n er"><b>W3 Total Cache：</b>另一个缓存插件（WP Super Cache）处于启用状态。advanced-cache.php 文件属于它——Page Cache 无法工作。请先停用 WP Super Cache。</div>';
       if(S.view==='dash'){
-        h+='<h3>Boshqaruv paneli</h3><div class="a13-box"><h4>Xush kelibsiz!</h4>Sayt: <b>uzbekshop.local</b> (LocalWP). Bugungi vazifa: keshni sozlash. Boshlash uchun <b>Plaginlar</b> bo‘limini oching.</div>';
+        h+='<h3>仪表盘</h3><div class="a13-box"><h4>欢迎！</h4>网站：<b>uzbekshop.local</b>（LocalWP）。今天的任务：配置缓存。首先打开<b>插件</b>部分。</div>';
       } else if(S.view==='plugins'){
-        var P=[['wpsc','WP Super Cache','旧的缓存插件 （安装了前一个学生）.'],['w3tc','W3 Total Cache','搜索引擎 （SEO） &amp; 性能优化：page，minify，浏览器缓存和CDN.'],['ewww','EWWW Image Optimizer','将图像压缩到WebP']];
-        h+='<h3>Plaginlar</h3>'+notice()+'<table class="pl">'+P.map(function(p){ var a=S.pl[p[0]]; return '<tr class="'+(a?'act':'')+'"><td style="width:42%"><b>'+p[1]+'</b><br>'+(a?'<a data-pl="'+p[0]+'" data-do="off">O‘chirish</a>':'<a data-pl="'+p[0]+'" data-do="on">Faollashtirish</a>')+'</td><td>'+p[2]+'</td></tr>'; }).join('')+'</table>';
+        var P=[['wpsc','WP Super Cache','旧的缓存插件（上一位学生安装的）。'],['w3tc','W3 Total Cache','Search Engine (SEO) &amp; Performance optimization: page, minify, browser cache, CDN.'],['ewww','EWWW Image Optimizer','压缩图片并转换为 WebP。']];
+        h+='<h3>插件</h3>'+notice()+'<table class="pl">'+P.map(function(p){ var a=S.pl[p[0]]; return '<tr class="'+(a?'act':'')+'"><td style="width:42%"><b>'+p[1]+'</b><br>'+(a?'<a data-pl="'+p[0]+'" data-do="off">停用</a>':'<a data-pl="'+p[0]+'" data-do="on">启用</a>')+'</td><td>'+p[2]+'</td></tr>'; }).join('')+'</table>';
       } else if(S.view==='theme'){
-        h+='<h3>Mavzu fayllari muharriri — style.css</h3>'+notice()+'<div class="a13-box"><h4>«Savatga» tugmasi rangi</h4><div class="a13-row"><code>.btn-cart{ background: </code><select class="a13-col">'+Object.keys(COL).map(function(c){return '<option value="'+c+'"'+(c===S.css?' selected':'')+'>'+COL[c]+'</option>';}).join('')+'</select><code>; }</code></div><div class="a13-row"><button type="button" class="wpb a13-savecss">Faylni yangilash</button></div><small>Eslatma: haqiqiy saytda mavzu fayllarini child theme’da o‘zgartiring.</small></div>';
+        h+='<h3>主题文件编辑器 — style.css</h3>'+notice()+'<div class="a13-box"><h4>«Savatga» tugmasi rangi</h4><div class="a13-row"><code>.btn-cart{ background: </code><select class="a13-col">'+Object.keys(COL).map(function(c){return '<option value="'+c+'"'+(c===S.css?' selected':'')+'>'+COL[c]+'</option>';}).join('')+'</select><code>; }</code></div><div class="a13-row"><button type="button" class="wpb a13-savecss">更新文件</button></div><small>注意：在真实网站上应在子主题中修改主题文件。</small></div>';
       } else if(S.view==='perf'){
-        h+='<h3>性能 › 一般设置</h3>'+notice();
+        h+='<h3>Performance › General Settings</h3>'+notice();
         function sel(k,opts){ return '<select data-f="'+k+'">'+opts.map(function(o){ return '<option value="'+o[0]+'"'+(o[2]?' disabled':'')+(form[k]===o[0]?' selected':'')+'>'+o[1]+'</option>'; }).join('')+'</select>'; }
         function cb(k,t){ return '<label><input type="checkbox" data-f="'+k+'"'+(form[k]?' checked':'')+'> '+t+'</label>'; }
-        h+='<div class="a13-box"><h4>Page Cache</h4><div class="a13-row">'+cb('pc','Enable')+' 页面缓存方法： '+sel('pcm',[['basic','Disk: Basic'],['enhanced','Disk: Enhanced'],['memcached','Memcached （没有）',1],['redis','复制 （不存在）',1]])+'</div></div>';
+        h+='<div class="a13-box"><h4>Page Cache</h4><div class="a13-row">'+cb('pc','Enable')+' Page Cache Method: '+sel('pcm',[['basic','Disk: Basic'],['enhanced','Disk: Enhanced'],['memcached','Memcached（不可用）',1],['redis','Redis（不可用）',1]])+'</div></div>';
         h+='<div class="a13-box"><h4>Minify</h4><div class="a13-row">'+cb('min','Enable')+' Minify mode: <label><input type="radio" name="a13mm" value="auto"'+(form.mmode==='auto'?' checked':'')+'> Auto</label><label><input type="radio" name="a13mm" value="manual"'+(form.mmode==='manual'?' checked':'')+'> Manual</label></div></div>';
-        h+='<div class="a13-box"><h4>Database Cache</h4><div class="a13-row">'+cb('db','Enable')+' Method: '+sel('dbm',[['disk','Disk'],['redis','复制 （不存在）',1]])+'</div></div>';
-        h+='<div class="a13-box"><h4>Object Cache</h4><div class="a13-row">'+cb('oc','Enable')+' Method: '+sel('ocm',[['disk','Disk'],['redis','复制 （不存在）',1]])+'</div></div>';
-        h+='<div class="a13-box"><h4>Browser Cache</h4><div class="a13-row">'+cb('bc','Enable')+' <small>过期，缓存控制，ETag，gzip</small></div></div>';
-        h+='<div class="a13-box"><h4>CDN</h4><div class="a13-row">'+cb('cdn','Enable')+' <small>CDN Type：  （在localhost上不需要）</small></div></div>';
-        h+='<button type="button" class="wpb a13-save">保存所有设置</button>';
+        h+='<div class="a13-box"><h4>Database Cache</h4><div class="a13-row">'+cb('db','Enable')+' Method: '+sel('dbm',[['disk','磁盘'],['redis','Redis（不可用）',1]])+'</div></div>';
+        h+='<div class="a13-box"><h4>Object Cache</h4><div class="a13-row">'+cb('oc','Enable')+' Method: '+sel('ocm',[['disk','磁盘'],['redis','Redis（不可用）',1]])+'</div></div>';
+        h+='<div class="a13-box"><h4>Browser Cache</h4><div class="a13-row">'+cb('bc','Enable')+' <small>Expires, Cache-Control, ETag, gzip</small></div></div>';
+        h+='<div class="a13-box"><h4>CDN</h4><div class="a13-row">'+cb('cdn','Enable')+' <small>CDN Type: —（localhost 上不需要）</small></div></div>';
+        h+='<button type="button" class="wpb a13-save">Save all settings</button>';
       } else if(S.view==='pagecache'){
-        h+='<h3>性能 › 页面缓存</h3>'+notice();
+        h+='<h3>Performance › Page Cache</h3>'+notice();
         function c2(k,t){ return '<div><label><input type="checkbox" data-p="'+k+'"'+(pform[k]?' checked':'')+'> '+t+'</label></div>'; }
-        h+='<div class="a13-box"><h4>General</h4>'+c2('front','前页缓存')+c2('feeds','缓存源：网站，类别，标签，评论')+c2('ssl','缓存的 SSL （HTTPS） 请求')+c2('qs','查询字符串变量的缓存URI')+c2('e404','缓存中的 404 （未找到） 页面')+c2('nologged','登录用户的页面不要缓存')+'</div>';
-        h+='<div class="a13-box"><h4>高级  从不缓存以下页面</h4><textarea class="a13-never" rows="4" style="width:100%" placeholder="har qatorda bitta yo‘l, masalan: /cart/">'+pform.never.replace(/</g,'&lt;')+'</textarea></div><button type="button" class="wpb a13-psave">保存设置 &amp; 清除缓存</button>';
+        h+='<div class="a13-box"><h4>General</h4>'+c2('front','Cache front page')+c2('feeds','Cache feeds: site, categories, tags, comments')+c2('ssl','Cache SSL (HTTPS) requests')+c2('qs','Cache URIs with query string variables')+c2('e404','Cache 404 (not found) pages')+c2('nologged','Don’t cache pages for logged in users')+'</div>';
+        h+='<div class="a13-box"><h4>Advanced — Never cache the following pages</h4><textarea class="a13-never" rows="4" style="width:100%" placeholder="har qatorda bitta yo‘l, masalan: /cart/">'+pform.never.replace(/</g,'&lt;')+'</textarea></div><button type="button" class="wpb a13-psave">Save Settings &amp; Purge Caches</button>';
       }
       m.innerHTML=h; S.notice=null;
     }
@@ -850,7 +850,7 @@ code{color:var(--accent)}
       if(t.dataset.v){ S.view=t.dataset.v; draw(); return; }
       if(t.dataset.pl){
         var k=t.dataset.pl; S.pl[k]=t.dataset.do==='on';
-        S.notice=['',(S.pl[k]?'Plagin faollashtirildi.':'Plagin o‘chirildi.')+(k==='w3tc'&&S.pl[k]?' 在管理器菜单中出现了"性能"部分.':'')];
+        S.notice=['',(S.pl[k]?'插件已启用。':'插件已停用。')+(k==='w3tc'&&S.pl[k]?' 后台菜单中出现了“Performance”部分。':'')];
         if(k==='wpsc'&&!S.pl[k]) S.warm={};
         if(!S.pl.wpsc&&S.pl.w3tc) done('m1');
         draw(); return;
@@ -859,8 +859,8 @@ code{color:var(--accent)}
         W.querySelectorAll('[data-f]').forEach(function(i){ form[i.dataset.f]=i.type==='checkbox'?i.checked:i.value; });
         var r=W.querySelector('input[name=a13mm]:checked'); if(r) form.mmode=r.value;
         var minOn=!S.cfg.min&&form.min; S.cfg=JSON.parse(JSON.stringify(form)); if(minOn) S.cssServed=S.css;
-        var warn=(S.cfg.db||S.cfg.oc)?' <b>备注：</b> 在磁盘模式中启用数据库/对象缓存 请检查，在普通托管上有时会变慢.':'';
-        S.notice=[warn?'wa':'','插件配置成功更新. 建议使用"清除所有缓存".'+warn];
+        var warn=(S.cfg.db||S.cfg.oc)?' <b>注意：</b>你以 Disk 方式启用了 Database/Object Cache——请实测，在普通主机上这有时反而变慢。':'';
+        S.notice=[warn?'wa':'','Plugin configuration successfully updated. 建议执行“Purge All Caches”以刷新缓存。'+warn];
         if(S.cfg.pc&&S.cfg.pcm==='enhanced') done('m2');
         if(S.cfg.min&&S.cfg.bc) done('m3');
         draw(); return;
@@ -868,11 +868,11 @@ code{color:var(--accent)}
       if(t.classList.contains('a13-psave')){
         W.querySelectorAll('[data-p]').forEach(function(i){ pform[i.dataset.p]=i.checked; });
         pform.never=$('.a13-never').value; S.pcs=JSON.parse(JSON.stringify(pform)); S.warm={};
-        S.notice=[S.pcs.nologged?'':'er',S.pcs.nologged?'已保存您的设置，并清除了页面缓存.':'警告：登录用户的页面也会被截取！这通常是危险的.'];
+        S.notice=[S.pcs.nologged?'':'er',S.pcs.nologged?'设置已保存，page cache 已清除。':'注意：已登录用户的页面也会被缓存！这通常很危险。'];
         draw(); return;
       }
-      if(t.classList.contains('a13-purge')){ S.warm={}; S.cssServed=S.css; S.notice=['','所有缓存已成功清除. （更新了Page，Minify，Database，Object，Browser的缓存版本）']; draw(); return; }
-      if(t.classList.contains('a13-savecss')){ S.css=$('.a13-col').value; if(!(w3()&&!conflict()&&S.cfg.min)) S.cssServed=S.css; S.notice=['','文件已成功编辑.']; draw(); return; }
+      if(t.classList.contains('a13-purge')){ S.warm={}; S.cssServed=S.css; S.notice=['','All caches successfully emptied.（Page、Minify、Database、Object、Browser cache 版本已更新）']; draw(); return; }
+      if(t.classList.contains('a13-savecss')){ S.css=$('.a13-col').value; if(!(w3()&&!conflict()&&S.cfg.min)) S.cssServed=S.css; S.notice=['','文件编辑成功。']; draw(); return; }
       if(t.dataset.who){ S.who=t.dataset.who; W.querySelectorAll('[data-who]').forEach(function(b){b.classList.toggle('on',b===t);}); return; }
       if(t.dataset.u){ S.url=t.dataset.u; W.querySelectorAll('[data-u]').forEach(function(b){b.classList.toggle('on',b===t);}); return; }
       if(t.classList.contains('a13-open')){ openPage(); return; }
@@ -881,9 +881,9 @@ code{color:var(--accent)}
     function pcActive(){ return w3()&&!conflict()&&S.cfg.pc; }
     function reject(){
       var u=S.url, nev=S.pcs.never.split(/\n/).map(function(x){return x.trim();}).filter(Boolean);
-      if(S.who==='admin'&&S.pcs.nologged) return '用户已登录';
-      for(var i=0;i<nev.length;i++){ if(u.indexOf(nev[i])===0) return '请求的URI被拒绝'; }
-      if(u.indexOf('?')>=0&&!S.pcs.qs) return '请求的URI包含查询';
+      if(S.who==='admin'&&S.pcs.nologged) return 'User is logged in';
+      for(var i=0;i<nev.length;i++){ if(u.indexOf(nev[i])===0) return 'Requested URI is rejected'; }
+      if(u.indexOf('?')>=0&&!S.pcs.qs) return 'Requested URI contains query';
       return null;
     }
     function openPage(){
@@ -899,23 +899,23 @@ code{color:var(--accent)}
       var served=(w3()&&!conflict()&&S.cfg.min)?S.cssServed:S.css;
       var stale=served!==S.css;
       var cart=u.indexOf('/cart/')===0;
-      $('.a13-page').innerHTML='<div style="font-weight:700;font-size:15px;margin-bottom:6px">Uzbekshop'+(S.who==='admin'?' <span style="font-size:11px;background:#1d2327;color:#fff;padding:2px 6px;border-radius:4px">admin bar</span>':'')+'</div>'+(cart?'<div>产品数量： 2件</div>':'<div>三星Galaxy A55  4 800 000 苏姆</div>')+'<button type="button" style="margin-top:8px;border:0;border-radius:6px;padding:6px 12px;color:#fff;background:'+COL[served]+'">Savatga</button><div style="margin-top:8px;font-size:12px;color:#646970">TTFB: <b>'+ttfb+' ms</b> '+(hit?'(keshdan, PHP ishlamadi)':'(PHP + MySQL)')+'</div>'+(stale?'<div style="margin-top:6px;font-size:12px;color:#d63638">Tugma rangi eski! style.css yangilangan, lekin minify keshi eski faylni bermoqda.</div>':'');
+      $('.a13-page').innerHTML='<div style="font-weight:700;font-size:15px;margin-bottom:6px">Uzbekshop'+(S.who==='admin'?' <span style="font-size:11px;background:#1d2327;color:#fff;padding:2px 6px;border-radius:4px">admin bar</span>':'')+'</div>'+(cart?'<div>你的购物车：2 件商品</div>':'<div>Samsung Galaxy A55 — 4 800 000 苏姆</div>')+'<button type="button" style="margin-top:8px;border:0;border-radius:6px;padding:6px 12px;color:#fff;background:'+COL[served]+'">加入购物车</button><div style="margin-top:8px;font-size:12px;color:#646970">TTFB: <b>'+ttfb+' ms</b> '+(hit?'（来自缓存，PHP 未运行）':'(PHP + MySQL)')+'</div>'+(stale?'<div style="margin-top:6px;font-size:12px;color:#d63638">按钮颜色还是旧的！style.css 已更新，但 minify 缓存仍在返回旧文件。</div>':'');
       var src='&lt;/footer&gt;\n&lt;/body&gt;\n&lt;/html&gt;\n';
       if(w3()&&!conflict()){
         var lines=['Performance optimized by W3 Total Cache. Learn more: https://www.boldgrid.com/w3-total-cache/',''];
-        if(S.cfg.pc) lines.push('使用页面缓存 '+meth+(rj?' ('+rj+')':''));
-        if(S.cfg.min) lines.push('使用磁盘缩小');
-        if(S.cfg.db) lines.push('使用磁盘缓存数据库');
-        if(S.cfg.oc) lines.push('使用磁盘的对象缓存');
-        lines.push('','Served from: uzbekshop.local @ 2026-11-28 10:15:'+(10+Math.floor(Math.random()*49))+' 由 W3 总缓存创建');
+        if(S.cfg.pc) lines.push('Page Caching using '+meth+(rj?' ('+rj+')':''));
+        if(S.cfg.min) lines.push('Minified using Disk');
+        if(S.cfg.db) lines.push('Database Caching using Disk');
+        if(S.cfg.oc) lines.push('Object Caching using Disk');
+        lines.push('','Served from: uzbekshop.local @ 2026-11-28 10:15:'+(10+Math.floor(Math.random()*49))+' by W3 Total Cache');
         src+='&lt;!--\n'+lines.join('\n')+'\n--&gt;\n';
       } else if(S.pl.wpsc&&!S.pl.w3tc){ src+='&lt;!-- Dynamic page generated in 0.780 seconds. --&gt;\n'; }
-      src+='\n— Javob sarlavhalari (style.css) —\n'+(w3()&&!conflict()&&S.cfg.bc?'Cache-Control: max-age=31536000, public\nContent-Encoding: gzip\nETag: "8f2c-'+S.cssServed+'"':'(Cache-Control/Expires yo‘q)');
-      if(S.who==='admin'&&pcActive()&&!rj) src+='\n\n!!! Admin sahifasi keshdan berildi — mehmonlar admin panel elementlarini ko‘rishi mumkin!';
+      src+='\n— 响应头 (style.css) —\n'+(w3()&&!conflict()&&S.cfg.bc?'Cache-Control: max-age=31536000, public\nContent-Encoding: gzip\nETag: "8f2c-'+S.cssServed+'"':'（没有 Cache-Control/Expires）');
+      if(S.who==='admin'&&pcActive()&&!rj) src+='\n\n!!! 管理员页面来自缓存——访客可能看到后台界面元素！';
       $('.a13-src').innerHTML=src;
       if(hit&&S.who==='mehmon'&&u==='/'&&S.cfg.pcm==='enhanced'&&ttfb<100) done('m4');
-      if(S.who==='admin'&&rj==='用户已登录') done('m5');
-      var nv=S.pcs.never; if(cart&&rj==='请求的URI被拒绝'&&/\/cart\//.test(nv)&&/\/checkout\//.test(nv)&&/\/my-account\//.test(nv)) done('m6');
+      if(S.who==='admin'&&rj==='User is logged in') done('m5');
+      var nv=S.pcs.never; if(cart&&rj==='Requested URI is rejected'&&/\/cart\//.test(nv)&&/\/checkout\//.test(nv)&&/\/my-account\//.test(nv)) done('m6');
       if(stale) S.sawStale=true;
       if(!stale&&S.sawStale) done('m7');
     }
@@ -928,12 +928,12 @@ code{color:var(--accent)}
       var sc=Math.max(5,Math.min(100,Math.round(100-(lcp-1.5)*10-ttfb/50)));
       var col=sc>=90?'#0cce6b':sc>=50?'#ffa400':'#ff4e42';
       var tips=[];
-      if(!pc) tips.push(S.who==='admin'?'您是管理员进行测量缓存无法工作. 请使用客户端模式进行测试':'减少初始服务器响应时间 （TTFB） '+ttfb+' ms） 启动页面缓存');
-      if(!(on&&S.cfg.min)) tips.push('启动 Minify CSS / Minify JavaScript  Minify 的模块');
-      if(!(on&&S.cfg.bc)) tips.push('服务静态资产具有高效缓存政策 浏览器缓存.');
-      if(!S.pl.ewww) tips.push('Serve images in next-gen formats; Properly size images — rasm optimallashtirish plagini (masalan, EWWW).');
+      if(!pc) tips.push(S.who==='admin'?'你正以管理员身份测量——缓存不生效。请在访客模式下测量。':'Reduce initial server response time (TTFB '+ttfb+' ms）——请启用 page cache。');
+      if(!(on&&S.cfg.min)) tips.push('Minify CSS / Minify JavaScript——请启用 Minify 模块。');
+      if(!(on&&S.cfg.bc)) tips.push('Serve static assets with an efficient cache policy——Browser Cache。');
+      if(!S.pl.ewww) tips.push('Serve images in next-gen formats; Properly size images——图片优化插件（如 EWWW）。');
       var lh=$('.a13-lh'); lh.style.display='block';
-      lh.innerHTML='<div class="row" style="gap:14px"><span class="a13-gauge" style="border-color:'+col+';color:'+col+'">'+sc+'</span><div style="font:13px/1.6 var(--f-mono)">Lighthouse · Mobile · '+(S.who==='admin'?'admin':'mehmon')+'<br>TTFB: '+ttfb+' ms · LCP: '+lcp.toFixed(1)+' s<br>Hajm: '+size.toFixed(1)+' MB · So‘rovlar: '+req+'</div></div>'+(tips.length?'<ul style="margin:8px 0 0;font-size:.88rem">'+tips.map(function(t){return '<li>'+t+'</li>';}).join('')+'</ul>':'<div style="margin-top:8px;color:var(--ok);font-weight:600">主要建议已经得到执行.</div>');
+      lh.innerHTML='<div class="row" style="gap:14px"><span class="a13-gauge" style="border-color:'+col+';color:'+col+'">'+sc+'</span><div style="font:13px/1.6 var(--f-mono)">Lighthouse · Mobile · '+(S.who==='admin'?'admin':'mehmon')+'<br>TTFB: '+ttfb+' ms · LCP: '+lcp.toFixed(1)+' 秒<br>大小： '+size.toFixed(1)+' MB · 请求数： '+req+'</div></div>'+(tips.length?'<ul style="margin:8px 0 0;font-size:.88rem">'+tips.map(function(t){return '<li>'+t+'</li>';}).join('')+'</ul>':'<div style="margin-top:8px;color:var(--ok);font-weight:600">主要建议均已落实。</div>');
       if(sc>=90&&S.who==='mehmon') done('m8');
     }
     draw();
@@ -969,10 +969,10 @@ TTFB: 0.794 s</pre></div></li>
 
   <h3>试验任务：先预测，再在自己的网站上验证</h3>
   <div class="w-trials" data-title="预测结果"><script type="application/json">
-  [{"t":"第一个和第二个打开","task":"<p>页面缓存刚启动并清除了缓存. 在隐藏状态下连续打开主页两次，输入 TTFB.</p>","predict":{"q":"哪一个更快？","o":["两者相同","一个是缓慢的，另一个更快.","一个是快速的，另一个是缓慢的.","它们都很慢"],"a":1},"result":"第一次： 数百秒 （MISS）， 第二次： 几十秒 （HIT）.","why":"Birinchi so‘rov sahifani yaratib, keshga yozadi; ikkinchisi tayyor fayldan beriladi.","more":"如果启用缓存预加载 （Page Cache → Cache Preload），第一个访问者也会得到快速的页面."},
-   {"t":"与管理员进行校对","task":"<p>在作为管理员登录的窗口中移动Lighthouse.</p>","predict":{"q":"结果与客人的情况有什么关系？","o":["Bir xil","更糟糕的是：缓存无法工作，管理员会加载更多脚本","更好：管理员更快","无法打开Lighthouse管理页面"],"a":1},"result":"性能得分低，TTFB高.","why":"Donʼt cache pages for logged in users 和管理员板的资源.","more":"只有在客人的情况下才能进行测量对比."},
-   {"t":"UTM havolasi","task":"<p>Inkognitoda <code>/?utm_source=telegram</code> manzilini 2 marta oching, sahifa kodi oxiriga qarang.</p>","predict":{"q":"第二次复活会发生什么？","o":["Keshdan beriladi","不能查看： 原因如在注释中： Requested URI contains query","Sahifa 404","Sayt ishlamaydi"],"a":1},"result":"每次都会产生一个动态.","why":"不能切割有静态查询字符串的网址 （设置可能会改变页面内容）.","more":"W3TC’da reklama parametrlarini e’tiborsiz qoldirish uchun maxsus sozlamalar bor; ularni ehtiyotkorlik bilan ishlating."},
-   {"t":"已更改的CSS，没有颜色变化","task":"<p>Minify yoqilgan. <code>style.css</code> da rangni o‘zgartirib, inkognitoda saytni oching.</p>","predict":{"q":"Nima ko‘rinadi?","o":["Yangi rang","通常是旧颜色的  minify 和浏览器缓存返回旧文件","页面保持空白","完全删除CSS"],"a":1},"result":"旧颜色 （Purge之后的新）.","why":"Minify 缓存中的合并文件没有更新.","more":"清除所有缓存清除 minify 的缓存，并更新文件版本."}]
+  [{"t":"第一次与第二次打开","task":"<p>Page Cache 刚刚启用且缓存已清除。在无痕窗口中连续打开首页 2 次，记下 TTFB。</p>","predict":{"q":"哪一次会更快？","o":["两者相同","第一次慢，第二次快得多","第一次快，第二次慢","两次都慢"],"a":1},"result":"第 1 次：数百毫秒（MISS），第 2 次：数十毫秒（HIT）。","why":"第一次请求生成页面并写入缓存；第二次直接由现成文件返回。","more":"启用 Cache Preload（Page Cache → Cache Preload）后，第一位访客也能快速打开页面。"},
+   {"t":"以管理员身份测量","task":"<p>在以管理员身份登录的窗口中运行 Lighthouse。</p>","predict":{"q":"结果与访客相比如何？","o":["两者相同","更差：缓存不生效，且管理工具栏加载额外脚本","更好：管理员更快","Lighthouse 打不开管理员页面"],"a":1},"result":"Performance 得分更低，TTFB 偏高。","why":"原因是“Don’t cache pages for logged in users”以及后台资源。","more":"只有在访客条件下测得的结果才可比较。"},
+   {"t":"UTM 链接","task":"<p>在无痕模式下打开 <code>/?utm_source=telegram</code> 两次，查看页面代码末尾。</p>","predict":{"q":"第二次打开时会怎样？","o":["由缓存返回","不缓存：注释中给出“Requested URI contains query”之类的原因","404 页面","网站无法运行"],"a":1},"result":"每次都动态生成。","why":"默认情况下带查询字符串的 URL 不缓存（参数可能改变页面内容）。","more":"W3TC 有忽略广告参数的专门设置；请谨慎使用。"},
+   {"t":"CSS 改了，颜色没变","task":"<p>Minify 已启用。在 <code>style.css</code> 中修改颜色，然后在无痕窗口中打开网站。</p>","predict":{"q":"能看到什么？","o":["新颜色","往往还是旧颜色——minify 和浏览器缓存返回旧文件","页面一片空白","CSS 完全丢失"],"a":1},"result":"旧颜色（Purge 之后是新颜色）。","why":"minify 缓存中的合并文件没有更新。","more":"Purge All Caches 会清除 minify 缓存并更新文件版本。"}]
   </script></div>
 </section>
 
@@ -988,7 +988,7 @@ TTFB: 0.794 s</pre></div></li>
 oldin = list(map(int, input().split()))
 keyin = list(map(int, input().split()))
   </script>
-  <script type="application/json" class="testlar">[{"in":"812 794 830\n31 27 35","out":"Oldin: 812 ms\nKeyin: 31 ms\nYaxshilanish: 96.2%"},{"in":"400 420 410\n200 210 190","out":"Oldin: 410 ms\nKeyin: 200 ms\nYaxshilanish: 51.2%"},{"in":"100 100 100\n100 100 100","out":"Oldin: 100 ms\nKeyin: 100 ms\nYaxshilanish: 0.0%","nom":"o‘zgarish yo‘q"}]</script>
+  <script type="application/json" class="testlar">[{"in":"812 794 830\n31 27 35","out":"Oldin: 812 ms\nKeyin: 31 ms\nYaxshilanish: 96.2%"},{"in":"400 420 410\n200 210 190","out":"Oldin: 410 ms\nKeyin: 200 ms\nYaxshilanish: 51.2%"},{"in":"100 100 100\n100 100 100","out":"Oldin: 100 ms\nKeyin: 100 ms\nYaxshilanish: 0.0%","nom":"没有变化"}]</script>
   <script type="text/plain" class="yechim">
 oldin = list(map(int, input().split()))
 keyin = list(map(int, input().split()))
@@ -1005,7 +1005,7 @@ n = int(input())
 p = int(input())
 t = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"120\n10\n900","out":"Intervallar: 12\nVaqt: 180 daqiqa 0 soniya"},{"in":"45\n10\n60","out":"Intervallar: 5\nVaqt: 5 daqiqa 0 soniya","nom":"yuqoriga yaxlitlash"},{"in":"7\n3\n50","out":"Intervallar: 3\nVaqt: 2 daqiqa 30 soniya"},{"in":"10\n10\n30","out":"Intervallar: 1\nVaqt: 0 daqiqa 30 soniya"}]</script>
+  <script type="application/json" class="testlar">[{"in":"120\n10\n900","out":"Intervallar: 12\nVaqt: 180 daqiqa 0 soniya"},{"in":"45\n10\n60","out":"Intervallar: 5\nVaqt: 5 daqiqa 0 soniya","nom":"向上取整"},{"in":"7\n3\n50","out":"Intervallar: 3\nVaqt: 2 daqiqa 30 soniya"},{"in":"10\n10\n30","out":"Intervallar: 1\nVaqt: 0 daqiqa 30 soniya"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 p = int(input())
@@ -1024,7 +1024,7 @@ for _ in range(n):
     nom, qiymat = input().split(":", 1)
     sar[nom.strip().lower()] = qiymat.strip()
   </script>
-  <script type="application/json" class="testlar">[{"in":"3\nContent-Type: text/css\ncache-control: public, max-age=31536000\nContent-Encoding: br","out":"Kesh muddati: 365 kun\nSiqilgan: ha"},{"in":"2\nCache-Control: no-store, no-cache\nContent-Type: text/html","out":"Keshlanmaydi\nSiqilgan: yo‘q"},{"in":"1\nContent-Encoding: gzip","out":"Kesh siyosati yo‘q\nSiqilgan: ha"},{"in":"2\nCACHE-CONTROL: max-age=604800\ncontent-encoding: identity","out":"Kesh muddati: 7 kun\nSiqilgan: yo‘q","nom":"katta harflar"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3\nContent-Type: text/css\ncache-control: public, max-age=31536000\nContent-Encoding: br","out":"Kesh muddati: 365 kun\nSiqilgan: ha"},{"in":"2\nCache-Control: no-store, no-cache\nContent-Type: text/html","out":"Keshlanmaydi\nSiqilgan: yo‘q"},{"in":"1\nContent-Encoding: gzip","out":"Kesh siyosati yo‘q\nSiqilgan: ha"},{"in":"2\nCACHE-CONTROL: max-age=604800\ncontent-encoding: identity","out":"Kesh muddati: 7 kun\nSiqilgan: yo‘q","nom":"大写字母"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 sar = {}
@@ -1051,7 +1051,7 @@ else:
   <script type="text/plain" class="kod">
 n = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"3\nOldin 46\nPageCache 71\nHammasi 92","out":"Eng yaxshi: Hammasi (92)\nO‘sish: +46 ball"},{"in":"4\nOldin 60\nMinify 58\nPageCache 85\nDBCache 85","out":"Eng yaxshi: PageCache (85)\nO‘sish: +25 ball","nom":"teng ballar"},{"in":"2\nOldin 90\nMinify 88","out":"Eng yaxshi: Oldin (90)\nO‘sish: +0 ball","nom":"yaxshilanmadi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3\nOldin 46\nPageCache 71\nHammasi 92","out":"Eng yaxshi: Hammasi (92)\nO‘sish: +46 ball"},{"in":"4\nOldin 60\nMinify 58\nPageCache 85\nDBCache 85","out":"Eng yaxshi: PageCache (85)\nO‘sish: +25 ball","nom":"分数相同"},{"in":"2\nOldin 90\nMinify 88","out":"Eng yaxshi: Oldin (90)\nO‘sish: +0 ball","nom":"yaxshilanmadi"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 nomlar, ballar = [], []
@@ -1090,7 +1090,7 @@ print(f"O‘sish: +{ballar[i] - ballar[0]} ball")
       <li>路径以 <code>/cart/</code>、<code>/checkout/</code>、<code>/my-account/</code> 之一开头 → <code>KESHLANMAYDI: istisno ro‘yxatida</code></li>
       <li>在路上 <code>?</code> 如果是 → <code>KESHLANMAYDI: query string</code></li>
       <li>某个 cookie 以 <code>wordpress_logged_in_</code> 开头 → <code>KESHLANMAYDI: foydalanuvchi login qilgan</code></li>
-      <li>没有 → <code>KESHLANADI</code></li>
+      <li>否则 → <code>KESHLANADI</code></li>
     </ol>
     <div class="w-py" id="py-5" data-title="缓存决策" data-stdin="GET\n/telefonlar/\n-" data-rows="16">
     <script type="text/plain" class="kod">
@@ -1099,7 +1099,7 @@ yol = input().strip()
 cookie = input().strip()
 # qaror mantiqini yozing
     </script>
-    <script type="application/json" class="testlar">[{"in":"GET\n/telefonlar/\n-","out":"KESHLANADI"},{"in":"POST\n/aloqa/\n-","out":"KESHLANMAYDI: metod POST"},{"in":"get\n/wp-admin/edit.php\nwordpress_logged_in_abc","out":"KESHLANMAYDI: admin yoki login","nom":"admin (tartib!)"},{"in":"GET\n/wp-login.php?action=lostpassword\n-","out":"KESHLANMAYDI: admin yoki login"},{"in":"GET\n/cart/\nwoocommerce_items_in_cart","out":"KESHLANMAYDI: istisno ro‘yxatida"},{"in":"GET\n/?utm_source=telegram\n-","out":"KESHLANMAYDI: query string"},{"in":"GET\n/blog/\nwp-settings-1,wordpress_logged_in_9f2","out":"KESHLANMAYDI: foydalanuvchi login qilgan"},{"in":"HEAD\n/\n_ga","out":"KESHLANADI","nom":"HEAD va begona cookie"},{"in":"PUT\n/\n-","out":"KESHLANMAYDI: metod PUT"}]</script>
+    <script type="application/json" class="testlar">[{"in":"GET\n/telefonlar/\n-","out":"KESHLANADI"},{"in":"POST\n/aloqa/\n-","out":"KESHLANMAYDI: metod POST"},{"in":"get\n/wp-admin/edit.php\nwordpress_logged_in_abc","out":"KESHLANMAYDI: admin yoki login","nom":"admin（注意顺序！）"},{"in":"GET\n/wp-login.php?action=lostpassword\n-","out":"KESHLANMAYDI: admin yoki login"},{"in":"GET\n/cart/\nwoocommerce_items_in_cart","out":"KESHLANMAYDI: istisno ro‘yxatida"},{"in":"GET\n/?utm_source=telegram\n-","out":"KESHLANMAYDI: query string"},{"in":"GET\n/blog/\nwp-settings-1,wordpress_logged_in_9f2","out":"KESHLANMAYDI: foydalanuvchi login qilgan"},{"in":"HEAD\n/\n_ga","out":"KESHLANADI","nom":"HEAD 请求与无关的 cookie"},{"in":"PUT\n/\n-","out":"KESHLANMAYDI: metod PUT"}]</script>
     <script type="text/plain" class="yechim">
 metod = input().strip().upper()
 yol = input().strip()
@@ -1124,11 +1124,11 @@ else:
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"在普通的Apache主机上缓存W3TC页面的推方法？","o":["Disk: Enhanced","Disk: Basic","Memcached （即使没有服务器）","CDN"],"a":0,"e":".htaccess orqali statik HTML PHP’siz beriladi."},
-   {"q":"如何快速检查页面是否已被缓存？","o":["隐藏页代码后面的 W3TC 注释和 TTFB","在管理面板中是否有\"性能\"菜单","Plagin faolligi","Sahifa sarlavhasi"],"a":0,"e":"在注释中显示了\"Page Caching using Disk： Enhanced\"，以及拒绝的原因 （如果有的话）."},
-   {"q":"管理员页面代码中的\"用户登录了\"是什么意思？","o":["无法使用登录用户的缓存","发生错误","缓存已经满了","Admin bloklandi"],"a":0,"e":"设置了登录用户的缓存页面."},
-   {"q":"style.css o‘zgartirildi, lekin saytda eski ko‘rinish. Birinchi qadam?","o":["Performance → Purge All Caches","删除并重新安装插件","Mavzuni almashtirish","恢复数据库"],"a":0,"e":"Minify 和浏览器的缓存将会更新."},
-   {"q":"在磁盘模式中启用数据库/对象缓存是正确的吗？","o":["不总是有好处  是量度决定的","始终加快浏览速度的10倍","替换页面缓存","仅适用于CDN"],"a":0,"e":"Disk I/O sekin bo‘lsa, foyda o‘rniga zarar bo‘lishi mumkin; Redis/Memcached afzal."}]
+  [{"q":"在普通 Apache 主机上，W3TC 页面缓存推荐哪种方式？","o":["Disk: Enhanced","Disk: Basic","Memcached（即使没有该服务器）","CDN"],"a":0,"e":"通过 .htaccess 直接提供静态 HTML，不经过 PHP。"},
+   {"q":"如何快速确认页面来自缓存？","o":["在无痕窗口中查看页面源码末尾的 W3TC 注释和 TTFB","后台是否有“Performance”菜单","插件启用状态","页面标题"],"a":0,"e":"注释中会显示“Page Caching using Disk: Enhanced”以及拒绝缓存的原因（如有）。"},
+   {"q":"管理员页面源码中的“(User is logged in)”表示什么？","o":["对已登录用户未使用缓存","发生了错误","缓存已满","Admin bloklandi"],"a":0,"e":"“Don’t cache pages for logged in users”设置生效了。"},
+   {"q":"style.css 已修改，但网站仍是旧样式。第一步该做什么？","o":["Performance → Purge All Caches","删除插件后重新安装","更换主题","恢复数据库"],"a":0,"e":"minify 缓存和浏览器缓存会随之更新。"},
+   {"q":"关于以 Disk 方式启用 Database/Object Cache，哪种看法正确？","o":["并非总有益处——应以实测为准","总能让网站快 10 倍","可以取代 Page Cache","只能配合 CDN 使用"],"a":0,"e":"如果磁盘 I/O 较慢，可能适得其反；更推荐 Redis/Memcached。"}]
   </script></div>
 </section>
 
@@ -1156,7 +1156,7 @@ else:
     <li>回答方案中的附加问题，并写一页总结。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["WP 超级缓存：比较简单和专家模式","WP Fastest Cache: page cache + minify; W3TC bilan TTFB farqi.","没有LiteSpeed服务器，有哪些功能可以缓存？ （分析）","缓存启用 + 自动优化对应 W3TC.","测量和统计W3TC：Disk：Basic与Disk：Enhanced之间的TTFB差异10倍.","当数据库缓存开启或关闭时的管理板 TTFB.","W3TC： 缩小自动和手动模式请求数量和站点稳定性.","W3TC：缓存预加载设置  50页的网站加热时间.","WooCommerce 商店：查看购物车/结账例外情况.","多语言站点 （Polylang）：检查每个语言的缓存是否正常工作.","图像优化插件 （EWWW或Smush） + W3TC：对Lighthouse的整体影响","尝试使用 Redis 和 Object Cache （Docker 或托管） ，如果可能的话，请将结果与磁盘进行比较."]
+  ["WP Super Cache：比较 Simple 与 Expert 两种模式。","WP Fastest Cache：页面缓存 + minify；与 W3TC 的 TTFB 差异。","LiteSpeed Cache：没有 LiteSpeed 服务器时哪些功能可用？（分析）","Cache Enabler + Autoptimize 组合与 W3TC 对比。","W3TC：对 Disk: Basic 与 Disk: Enhanced 的 TTFB 差异测量 10 次，并做统计比较。","W3TC：启用与停用 Database Cache 时后台的 TTFB。","W3TC：Minify 的 Auto 与 Manual 模式——请求数量和网站稳定性。","W3TC：Cache Preload 设置——预热 50 个页面网站所需时间。","WooCommerce 商店：检查购物车/结算排除项的测试场景。","多语言网站（Polylang）：检查每种语言的缓存是否正常。","图片优化插件（EWWW 或 Smush）+ W3TC：对 Lighthouse 的综合影响。","使用 Redis 的 Object Cache（Docker 或主机）——如有条件请试用，并与 Disk 结果对比。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1353,7 +1353,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1367,7 +1367,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1376,7 +1376,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1499,7 +1499,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

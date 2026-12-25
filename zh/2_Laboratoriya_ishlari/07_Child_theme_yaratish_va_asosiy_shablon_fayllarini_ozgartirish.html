@@ -612,7 +612,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/cms-tizimlari/2_Laboratoriya_ishlari/07_Child_theme_yaratish_va_asosiy_shablon_fayllarini_ozgartirish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/cms-tizimlari/en/2_Laboratoriya_ishlari/07_Child_theme_yaratish_va_asosiy_shablon_fayllarini_ozgartirish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/cms-tizimlari/ru/2_Laboratoriya_ishlari/07_Child_theme_yaratish_va_asosiy_shablon_fayllarini_ozgartirish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/cms-tizimlari/zh/2_Laboratoriya_ishlari/07_Child_theme_yaratish_va_asosiy_shablon_fayllarini_ozgartirish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/cms-tizimlari/2_Laboratoriya_ishlari/07_Child_theme_yaratish_va_asosiy_shablon_fayllarini_ozgartirish.html">
 </head>
 <body data-prog="cms">
-<script type="application/json" id="lesson-meta">{"id": "A07", "kind": "laboratoriya", "num": 7, "prog": "cms", "title": "创建子主题（Child theme）并修改主要模板文件", "lead": "客户喜欢现成的主题，但希望 footer 中的 «Proudly powered by WordPress» 换成教研室名称，标题使用大学的颜色。如果直接修改主题文件，第一次更新就会全部丢失。今天你将掌握专业做法：创建 <b>child theme</b>（子主题），加载它的样式，并安全地替换主要模板文件——先在浏览器模拟器中练习，再在自己电脑的 LocalWP 或 XAMPP 上完成。", "duration": "2 个学时（80 分钟）", "goals": ["正确创建child theme文件夹、style.css文件头（含Template字段）和functions.php", "用wp_enqueue_style()在父主题样式之后加载子主题样式", "说明WordPress先在子主题、再在父主题中查找模板文件，并能安全地替换footer.php等文件", "利用 CSS 层叠和选择器权重“覆盖”父主题的样式", "发现并修复child theme的典型错误（Template写错、Cannot redeclare、style.css未加载）"], "plan": ["创建子主题（Child theme）并修改主要模板文件"], "file": "07_Child_theme_yaratish_va_asosiy_shablon_fayllarini_ozgartirish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A07", "kind": "laboratoriya", "num": 7, "prog": "cms", "title": "创建子主题（Child theme）并修改主要模板文件", "lead": "客户喜欢现成的主题，但希望 footer 中的 «Proudly powered by WordPress» 换成教研室名称，标题使用大学的颜色。如果直接修改主题文件，第一次更新就会全部丢失。今天你将掌握专业做法：创建 <b>child theme</b>（子主题），加载它的样式，并安全地替换主要模板文件——先在浏览器模拟器中练习，再在自己电脑的 LocalWP 或 XAMPP 上完成。", "duration": "2课时（80分钟）", "goals": ["正确创建child theme文件夹、style.css文件头（含Template字段）和functions.php", "用wp_enqueue_style()在父主题样式之后加载子主题样式", "说明WordPress先在子主题、再在父主题中查找模板文件，并能安全地替换footer.php等文件", "利用 CSS 层叠和选择器权重“覆盖”父主题的样式", "发现并修复child theme的典型错误（Template写错、Cannot redeclare、style.css未加载）"], "plan": ["创建子主题（Child theme）并修改主要模板文件"], "file": "07_Child_theme_yaratish_va_asosiy_shablon_fayllarini_ozgartirish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▦</span><span>CMS 系统</span></a>
@@ -650,14 +650,14 @@ code{color:var(--accent)}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"父主题","d":"基本上，所有的模式和风格都在这里. <code>twentytwentyone</code>."},
-   {"t":"儿童主题","d":"从父主题继承的子主题：只保留已修改的文件. 当父主题更新时，将保存更改."},
-   {"t":"Template: maydoni","d":"Child’ning <code>style.css</code> sarlavhasidagi qator: ota mavzu <b>papkasining nomi</b>. Noto‘g‘ri bo‘lsa — mavzu «buzilgan»."},
-   {"t":"get_stylesheet_uri()","d":"<b>Faol</b> mavzuning (child bo‘lsa — child’ning) <code>style.css</code> manzili."},
-   {"t":"get_template_directory()","d":"Doim <b>ota</b> mavzu papkasi yo‘li. Child uchun mos funksiya — <code>get_stylesheet_directory()</code>."},
-   {"t":"覆盖模板","d":"Ota mavzudagi faylni (masalan, <code>footer.php</code>) child papkasiga nusxalab o‘zgartirish: WordPress avval child’dagini oladi."},
-   {"t":"Pluggable funksiya","d":"Ota mavzuda <code>if ( ! function_exists( 'nom' ) )</code> bilan o‘ralgan funksiya — child uni o‘z versiyasi bilan almashtira oladi."},
-   {"t":"选择力 （特异性）","d":"确定哪个CSS规则是赢家的重量： id &gt; 一级 &gt; 标记. 等于下一个写入"}
+   {"t":"父主题（parent theme）","d":"主要的完整主题：所有模板和样式都在这里。例如 <code>twentytwentyone</code>。"},
+   {"t":"子主题（child theme）","d":"继承父主题的小型主题：只保存改动过的文件。父主题更新时，改动仍会保留。"},
+   {"t":"Template: 字段","d":"子主题 <code>style.css</code> 文件头中的一行：父主题的<b>文件夹名</b>。写错的话，主题就“损坏”了。"},
+   {"t":"get_stylesheet_uri()","d":"<b>当前启用</b>主题（如果是子主题，就是子主题）的 <code>style.css</code> 地址。"},
+   {"t":"get_template_directory()","d":"始终是<b>父</b>主题文件夹的路径。子主题应使用的对应函数是 <code>get_stylesheet_directory()</code>。"},
+   {"t":"覆盖模板（override）","d":"把父主题的文件（例如 <code>footer.php</code>）复制到子主题文件夹后修改：WordPress 优先使用子主题中的文件。"},
+   {"t":"可插拔 (pluggable) 函数","d":"父主题中用 <code>if ( ! function_exists( 'nom' ) )</code> 包裹的函数，子主题可以用自己的版本替换它。"},
+   {"t":"选择器优先级（specificity）","d":"决定哪条 CSS 规则胜出的“权重”：id &gt; 类 &gt; 标签。权重相同时，后写的胜出。"}
   ]
   </script></div>
 </section>
@@ -713,10 +713,10 @@ code{color:var(--accent)}
     <figcaption><b>图 7.1</b> 对每个模板名称，先检查子主题文件夹，再检查父主题文件夹</figcaption>
   </figure>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
-  [{"s":"Child theme’ning functions.php fayli ota mavzuning functions.php sini butunlay almashtiradi.","a":false,"e":"两个人都会被带上去，首先是孩子，然后是父亲."},
-   {"s":"Child’da <code>footer.php</code> bo‘lsa, ota mavzudagi <code>footer.php</code> ishlatilmaydi.","a":true,"e":"模板文件的 child 列"},
-   {"s":"Child theme uchun <code>index.php</code> majburiy.","a":false,"e":"Child uchun yagona majburiy fayl — <code>style.css</code> (Template maydoni bilan). index.php ota’dan olinadi."},
-   {"s":"<code>get_template_directory_uri()</code> child faol bo‘lsa ham ota mavzu manzilini qaytaradi.","a":true,"e":"模板 父， 样式表 子."}]
+  [{"s":"子主题的 functions.php 文件会完全替换父主题的 functions.php。","a":false,"e":"两者都会加载：先加载子主题的，再加载父主题的。"},
+   {"s":"如果子主题中有 <code>footer.php</code>，就不会使用父主题的 <code>footer.php</code>。","a":true,"e":"对模板文件而言，子主题优先。"},
+   {"s":"子主题必须有 <code>index.php</code>。","a":false,"e":"子主题唯一必需的文件是 <code>style.css</code>（含 Template 字段）。index.php 从父主题获取。"},
+   {"s":"即使子主题处于启用状态，<code>get_template_directory_uri()</code> 返回的仍是父主题地址。","a":true,"e":"“template”指父主题，“stylesheet”指当前启用的主题（子主题）。"}]
   </script></div>
 </section>
 
@@ -784,7 +784,7 @@ code{color:var(--accent)}
     function css(s){ var i=s.indexOf('*/'); return i>=0?s.slice(i+2):s; }
     function footerText(src){
       var m=src.match(/class="site-info">([\s\S]*?)<\/div>/); if(!m) return {t:'',wf:/wp_footer\s*\(\s*\)/.test(src)};
-      var inner=m[1]; var t=/Proudly powered/.test(inner)?'骄傲地由WordPress提供':inner.replace(/<\?php[\s\S]*?\?>/g,'').replace(/<[^>]+>/g,'').trim();
+      var inner=m[1]; var t=/Proudly powered/.test(inner)?'Proudly powered by WordPress.':inner.replace(/<\?php[\s\S]*?\?>/g,'').replace(/<[^>]+>/g,'').trim();
       return {t:t,wf:/wp_footer\s*\(\s*\)/.test(src)};
     }
     function render(){
@@ -792,48 +792,48 @@ code{color:var(--accent)}
       var pcss=css(P['style.css']), ccss=(useChild&&enq())?css(C['style.css']):'';
       var fsrc=(useChild&&C['footer.php']!=null)?C['footer.php']:P['footer.php'], ft=footerText(fsrc);
       ifr.srcdoc='<!doctype html><html><head><meta charset="utf-8"><style>*{box-sizing:border-box}body{margin:0;font-family:Georgia,serif}.site-header{display:flex;justify-content:space-between;align-items:center}.site-title{margin:0;font-size:22px}.site-title a{text-decoration:none}nav a{margin-left:12px;color:inherit}main{padding:6px 22px 14px}article h2{margin:6px 0}.site-footer{padding:12px 22px;border-top:2px solid rgba(0,0,0,.1);font:13px sans-serif}'+pcss+'</style><style>'+ccss+'</style></head><body>'+
-        '<header class="site-header"><p class="site-title"><a href="#">学院新闻</a></p><nav><a href="#">主页</a><a href="#">联系人</a></nav></header>'+
-        '<main><article><h2>在学院举行IT活动</h2><p>在48小时的比赛中，共有12支球队参加了比赛.</p></article></main>'+
-        '<footer class="site-footer"><div class="site-info">'+(ft.t||'&nbsp;').replace(/</g,'&lt;')+'</div></footer>'+(ft.wf?'':'<div style="background:#fcf0f1;color:#b32d2e;font:12px sans-serif;padding:6px 22px">Diqqat: wp_footer() chaqirilmagan — plagin skriptlari va admin panel yuklanmaydi!</div>')+'</body></html>';
+        '<header class="site-header"><p class="site-title"><a href="#">院系新闻</a></p><nav><a href="#">首页</a><a href="#">联系我们</a></nav></header>'+
+        '<main><article><h2>学院举办了 IT 黑客马拉松</h2><p>12 支队伍参加了为期 48 小时的比赛。优胜者获得了参加春季创业大赛的资格。</p></article></main>'+
+        '<footer class="site-footer"><div class="site-info">'+(ft.t||'&nbsp;').replace(/</g,'&lt;')+'</div></footer>'+(ft.wf?'':'<div style="background:#fcf0f1;color:#b32d2e;font:12px sans-serif;padding:6px 22px">注意：没有调用 wp_footer()，插件脚本和管理工具栏将不会加载！</div>')+'</body></html>';
     }
     function drawThemes(){
       var st=childOk(), h=C['style.css']?hdr(C['style.css']):{};
-      var s='<div class="a07-card'+(active==='parent'?' act':'')+'"><div class="sh"></div><div class="nm"><span>Twenty Twenty-One</span>'+(active==='parent'?'<small>Faol</small>':'<button type="button" class="a07-b" data-act="p">Faollashtirish</button>')+'</div></div>';
-      if(st==='ok') s+='<div class="a07-card child'+(active==='child'?' act':'')+'"><div class="sh"></div><div class="nm"><span>'+h.name.replace(/</g,'&lt;')+'</span>'+(active==='child'?'<small>Faol</small>':'<button type="button" class="a07-b" data-act="c">Faollashtirish</button>')+'</div></div>';
-      else if(st==='tpl') s+='<div class="a07-broken"><b>Buzilgan mavzular:</b> «'+(h.name||dir)+'没有主题. 模板值为： <code>'+(h.tpl||'(yo‘q)')+'</code>. Papka nomi aynan <code>twentytwentyone</code> bo‘lishi kerak.</div>';
-      else if(st==='nom') s+='<div class="a07-broken"><b>Buzilgan mavzular:</b> '+dir+' — style.css da <code>Theme Name</code> yo‘q.</div>';
-      else if(dir) s+='<div class="a07-broken"><b>Buzilgan mavzular:</b> '+dir+' — style.css fayli yo‘q.</div>';
-      if(active==='child'&&st==='ok'&&!enq()) s+='<div class="a07-warn">Child theme faol, lekin uning <b>style.css</b> i sahifaga ulanmagan: functions.php da <code>wp_enqueue_scripts</code> hook’ida <code>wp_enqueue_style( …, get_stylesheet_uri() … )</code> yo‘q.</div>';
+      var s='<div class="a07-card'+(active==='parent'?' act':'')+'"><div class="sh"></div><div class="nm"><span>Twenty Twenty-One</span>'+(active==='parent'?'<small>已启用</small>':'<button type="button" class="a07-b" data-act="p">启用</button>')+'</div></div>';
+      if(st==='ok') s+='<div class="a07-card child'+(active==='child'?' act':'')+'"><div class="sh"></div><div class="nm"><span>'+h.name.replace(/</g,'&lt;')+'</span>'+(active==='child'?'<small>已启用</small>':'<button type="button" class="a07-b" data-act="c">启用</button>')+'</div></div>';
+      else if(st==='tpl') s+='<div class="a07-broken"><b>损坏的主题：</b> «'+(h.name||dir)+'»：找不到父主题。Template 的值：<code>'+(h.tpl||'（无）')+'</code>。文件夹名必须正好是 <code>twentytwentyone</code>。</div>';
+      else if(st==='nom') s+='<div class="a07-broken"><b>损坏的主题：</b> '+dir+' ：style.css 中没有 <code>Theme Name</code>。</div>';
+      else if(dir) s+='<div class="a07-broken"><b>损坏的主题：</b> '+dir+' ：没有 style.css 文件。</div>';
+      if(active==='child'&&st==='ok'&&!enq()) s+='<div class="a07-warn">子主题已启用，但它的 <b>style.css</b> 没有接入页面：functions.php 的 <code>wp_enqueue_scripts</code> 钩子中没有 <code>wp_enqueue_style( …, get_stylesheet_uri() … )</code>。</div>';
       th.innerHTML='<div style="flex:1 1 100%;font-weight:600">外观 → 主题</div>'+s;
     }
     function drawTree(){
-      var s='<div class="d">在 wp-content/themes</div><div class="d">&nbsp;十九个月 <small>（底层）</small></div>';
+      var s='<div class="d">wp-content/themes/</div><div class="d">&nbsp;twentytwentyone/ <small>（父主题）</small></div>';
       Object.keys(P).forEach(function(f){ s+='<div class="f'+(cur&&cur.p&&cur.f===f?' sel':'')+'" data-p="'+f+'">'+f+'</div>'; });
-      if(!dir) s+='<div class="d" style="margin-top:10px">查尔德文件名称：</div><input class="a07-dir" placeholder="masalan, twentytwentyone-child"><button type="button" data-act="mk">创建一个文件</button>';
+      if(!dir) s+='<div class="d" style="margin-top:10px">子主题文件夹名：</div><input class="a07-dir" placeholder="masalan, twentytwentyone-child"><button type="button" data-act="mk">创建文件夹</button>';
       else {
         s+='<div class="d">&nbsp;'+dir+'/ <small>(child)</small></div>';
         Object.keys(C).forEach(function(f){ s+='<div class="f'+(cur&&!cur.p&&cur.f===f?' sel':'')+'" data-c="'+f+'">'+f+'</div>'; });
-        ['style.css','functions.php','footer.php'].forEach(function(f){ if(C[f]==null) s+='<button type="button" class="sec2" data-new="'+f+'">+ '+f+(f==='footer.php'?' (ota’dan nusxa)':'')+'</button> '; });
+        ['style.css','functions.php','footer.php'].forEach(function(f){ if(C[f]==null) s+='<button type="button" class="sec2" data-new="'+f+'">+ '+f+(f==='footer.php'?' （从父主题复制）':'')+'</button> '; });
       }
       tree.innerHTML=s;
     }
     var M=[
-      {t:'创建一个Child文件：名称由小写字母，数字和-组成，与父主题名不同 （传统名称： <code>twentytwentyone-child</code>).',f:function(){return !!dir;}},
-      {t:'<code>style.css</code> sarlavhasini yozing (Theme Name + Template) — child «Mavzular» ro‘yxatida buzilmagan holda paydo bo‘lsin.',f:function(){return childOk()==='ok';}},
-      {t:'在 Child 主题中 <b>激活此功能</b>.',f:function(){return active==='child'&&childOk()==='ok';}},
-      {t:'functions.php da child uslubini ulang va style.css da sarlavha (<code>.site-header</code>) fonini <b>#3858E9</b>, sayt nomi havolasini oq qiling.',f:function(){try{var d=ifr.contentDocument;return getComputedStyle(d.querySelector('.site-header')).backgroundColor==='rgb(56, 88, 233)'&&getComputedStyle(d.querySelector('.site-title a')).color==='rgb(255, 255, 255)';}catch(e){return false;}}},
-      {t:'<code>footer.php</code> ni child’ga nusxalab, «Proudly powered…» o‘rniga <b>© 2026 ADU Kompyuter injiniringi kafedrasi</b> yozing (wp_footer() qolsin!).',f:function(){try{var d=ifr.contentDocument;var t=d.querySelector('.site-info').textContent;return active==='child'&&/ADU/.test(t)&&/2026/.test(t)&&!/Proudly/.test(t)&&/wp_footer\s*\(\s*\)/.test(C['footer.php']||'');}catch(e){return false;}}}
+      {t:'创建子主题文件夹：名称由小写字母、数字和“-”组成，且不同于父主题名（惯用名称：<code>twentytwentyone-child</code>）。',f:function(){return !!dir;}},
+      {t:'编写 <code>style.css</code> 文件头（Theme Name + Template），使子主题正常（未损坏）地出现在“主题”列表中。',f:function(){return childOk()==='ok';}},
+      {t:'<b>启用</b>子主题。',f:function(){return active==='child'&&childOk()==='ok';}},
+      {t:'在 functions.php 中引入子主题样式，并在 style.css 中把页眉（<code>.site-header</code>）背景设为 <b>#3858E9</b>，站点名称链接设为白色。',f:function(){try{var d=ifr.contentDocument;return getComputedStyle(d.querySelector('.site-header')).backgroundColor==='rgb(56, 88, 233)'&&getComputedStyle(d.querySelector('.site-title a')).color==='rgb(255, 255, 255)';}catch(e){return false;}}},
+      {t:'把 <code>footer.php</code> 复制到子主题，用 <b>© 2026 ADU Kompyuter injiniringi kafedrasi</b> 替换“Proudly powered…”（保留 wp_footer()！）。',f:function(){try{var d=ifr.contentDocument;var t=d.querySelector('.site-info').textContent;return active==='child'&&/ADU/.test(t)&&/2026/.test(t)&&!/Proudly/.test(t)&&/wp_footer\s*\(\s*\)/.test(C['footer.php']||'');}catch(e){return false;}}}
     ];
     var done=M.map(function(){return false;});
     function check(){ var ms=W.querySelector('.a07-ms'); ms.innerHTML=''; M.forEach(function(m,i){ if(!done[i]&&m.f()) done[i]=true; var e=document.createElement('div'); e.className='a07-m'+(done[i]?' ok':''); e.innerHTML=(done[i]?':ik-ok: ':':ik-maqsad: ')+(i+1)+'. '+m.t; ms.appendChild(e); }); var e2=document.createElement('div'); e2.className='a07-m'; e2.innerHTML='已完成：<b>'+done.filter(Boolean).length+' / 5</b>'; ms.appendChild(e2); }
     function all(){ drawTree(); drawThemes(); render(); }
     ifr.addEventListener('load',check);
-    function open(f,par){ cur={f:f,p:par}; W.querySelector('.a07-cur').textContent=(par?'twentytwentyone/':dir+'/')+f+(par?'  (faqat o‘qish)':''); ta.readOnly=par; ta.value=par?P[f]:C[f]; drawTree(); }
+    function open(f,par){ cur={f:f,p:par}; W.querySelector('.a07-cur').textContent=(par?'twentytwentyone/':dir+'/')+f+(par?'  （只读）':''); ta.readOnly=par; ta.value=par?P[f]:C[f]; drawTree(); }
     tree.addEventListener('click',function(e){
       var t=e.target.closest('[data-p],[data-c],[data-act],[data-new]'); if(!t) return;
       if(t.dataset.p) open(t.dataset.p,true);
       else if(t.dataset.c) open(t.dataset.c,false);
-      else if(t.dataset.act==='mk'){ var v=tree.querySelector('.a07-dir').value.trim(); if(!/^[a-z0-9-]+$/.test(v)||v==='twentytwentyone'){ alert('Papka nomi: faqat kichik lotin harflari, raqamlar va «-»; ota mavzu nomi bilan bir xil bo‘lmasin.'); return; } dir=v; all(); }
+      else if(t.dataset.act==='mk'){ var v=tree.querySelector('.a07-dir').value.trim(); if(!/^[a-z0-9-]+$/.test(v)||v==='twentytwentyone'){ alert('文件夹名称：只能使用小写拉丁字母、数字和“-”；不能与父主题名相同。'); return; } dir=v; all(); }
       else if(t.dataset.new){ var f=t.dataset.new; C[f]= f==='style.css' ? '/*\nTheme Name: \nTemplate: \n*/\n' : (f==='functions.php' ? '<?php\n' : P['footer.php']); open(f,false); all(); }
     });
     W.querySelector('.a07-save').onclick=function(){ if(!cur||cur.p){ return; } C[cur.f]=ta.value; saved++; all(); };
@@ -883,10 +883,10 @@ add_action( <span class="ts">'wp_enqueue_scripts'</span>, <span class="ts">'ki_c
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
-  [{"t":"在模板值中使用漂亮的名称","task":"<p>Child <code>style.css</code> ida: <code>Template: Twenty Twenty-One</code></p>","predict":{"q":"主题窗口会发生什么？","o":["Child 运行正常","已关闭主题列表中：没有找到主题","父主题会消失","页面变成白屏"],"a":1},"result":"已关闭的主题 没有找到主题","why":"模板的主题 <b>文件名称</b> (<code>twentytwentyone</code>），而不是主题名称.","more":"在模拟器中试用： 请将错误的值输入到模板."},
-   {"t":"同名函数","task":"<p>Child <code>functions.php</code> da <code>function kafe_sozla() {}</code> yozildi. Ota mavzuda ham xuddi shu nomli funksiya <code>function_exists</code> tekshiruvisiz e’lon qilingan.</p>","predict":{"q":"Nima bo‘ladi?","o":["子函数取代父函数","父母功能可以，子功能可以忽略","Fatal error: Cannot redeclare","Hech narsa"],"a":2},"result":"<b>Fatal error: Cannot redeclare kafe_sozla()</b>","why":"Child’ning functions.php avval yuklanadi; ota fayli o‘sha nomni qayta e’lon qilganda PHP xato beradi.","more":"Faqat ota mavzuda <code>if ( ! function_exists( … ) )</code> bilan o‘ralgan (pluggable) funksiyalarni child’da qayta yozish mumkin. Boshqa hollarda o‘z prefiksingiz bilan yangi funksiya va hook ishlating."},
-   {"t":"Ulanmagan style.css","task":"<p>Twenty Twenty-One child’ida <code>style.css</code> ga <code>body{background:#fff}</code> yozildi, lekin <code>functions.php</code> yo‘q.</p>","predict":{"q":"页面的背景是否会改变？","o":["Ha, darhol","Yo‘q — child style.css sahifaga ulanmagan","仅在管理员窗口中","仅在移动设备上"],"a":1},"result":"Fon o‘zgarmaydi","why":"Twenty Twenty-One ota uslubini ulaydi, child’nikini emas. Child uslubi <code>wp_enqueue_style()</code> bilan ulanishi kerak.","more":"Tekshirish: F12 → Network → «css» filtri — child style.css ro‘yxatda yo‘q."},
-   {"t":"Footer’dan wp_footer() o‘chirildi","task":"<p>Child <code>footer.php</code> soddalashtirilib, <code>&lt;?php wp_footer(); ?&gt;</code> qatori o‘chirildi.</p>","predict":{"q":"Nima buziladi?","o":["Hech narsa","删除脚文本","无法加载管理器和插件子脚本","删除数据库"],"a":2},"result":"管理面板 （admin bar） 消失，许多插件无法工作","why":"可连接到脚本的 JS 文件 <code>wp_footer</code> 它们会通过子被释放出来.","more":"Shablonni almashtirganda <code>wp_head()</code>, <code>wp_body_open()</code>, <code>wp_footer()</code> chaqiruvlarini albatta saqlang."}]
+  [{"t":"Template 值中填了显示名称","task":"<p>Child <code>style.css</code> ida: <code>Template: Twenty Twenty-One</code></p>","predict":{"q":"主题页面中会出现什么情况？","o":["子主题照常工作","在“损坏的主题”列表中：找不到父主题","父主题会被删除","网站出现白屏"],"a":1},"result":"“损坏的主题”：找不到父主题","why":"Template 是父主题的<b>文件夹名</b>（<code>twentytwentyone</code>），而不是 Theme Name。","more":"在模拟器中自己试试：在 Template 中写一个错误的值并保存。"},
+   {"t":"同名函数","task":"<p>子主题的 <code>functions.php</code> 中写了 <code>function kafe_sozla() {}</code>。父主题中也声明了同名函数，且没有做 <code>function_exists</code> 检查。</p>","predict":{"q":"会发生什么？","o":["子主题函数替换父主题函数","父主题函数生效，子主题的被忽略","Fatal error: Cannot redeclare","什么都没有"],"a":2},"result":"<b>Fatal error: Cannot redeclare kafe_sozla()</b>","why":"子主题的 functions.php 先加载；当父主题文件再次声明同名函数时，PHP 会报错。","more":"只有父主题中用 <code>if ( ! function_exists( … ) )</code> 包裹的（可插拔）函数才能在子主题中重写。其他情况请用带自己前缀的新函数和钩子。"},
+   {"t":"style.css 未加载","task":"<p>在 Twenty Twenty-One 的子主题中，<code>style.css</code> 写了 <code>body{background:#fff}</code>，但没有 <code>functions.php</code>。</p>","predict":{"q":"网站背景会改变吗？","o":["是的，立即","不会，子主题 style.css 没有接入页面","只在管理后台","只在移动设备上"],"a":1},"result":"背景不会改变","why":"Twenty Twenty-One 引入的是父主题样式，而不是子主题样式。子主题样式必须用 <code>wp_enqueue_style()</code> 引入。","more":"检查方法：F12 → Network → 用“css”过滤，列表中没有子主题的 style.css。"},
+   {"t":"页脚中删掉了 wp_footer()","task":"<p>子主题的 <code>footer.php</code> 被简化，删掉了 <code>&lt;?php wp_footer(); ?&gt;</code> 这一行。</p>","predict":{"q":"哪里会出问题？","o":["什么都没有","页脚文字消失","管理工具栏和插件的页脚脚本不会加载","数据库被删除"],"a":2},"result":"管理工具栏消失，许多插件无法工作","why":"挂载到页脚的 JS 文件是通过 <code>wp_footer</code> 钩子输出的。","more":"替换模板时，务必保留 <code>wp_head()</code>、<code>wp_body_open()</code>、<code>wp_footer()</code> 调用。"}]
   </script></div>
 </section>
 
@@ -895,7 +895,7 @@ add_action( <span class="ts">'wp_enqueue_scripts'</span>, <span class="ts">'ki_c
   <p class="lead-p">共 7 个任务，从易到难。Web 任务中，“父主题样式”位于 CSS 选项卡的上部——不要删除它，子主题规则写在<b>下面</b>（就像子主题的 style.css 在父样式之后加载一样）。每个任务都用“检查”按钮测量结果。</p>
 
   <div class="w-order" data-title="1. 创建子主题的顺序" data-desc="请将步骤按正确顺序排列。"><script type="application/json">
-  ["安装一个主题 （twentytwentyone）","<code>wp-content/themes/twentytwentyone-child</code> 创建一个新文件","<code>style.css</code> ga Theme Name va Template yozish","<code>functions.php</code> da child uslubini wp_enqueue_style bilan ulash","在主题中激活外观 → 框","Kerakli shablonni (footer.php) ota’dan nusxalab o‘zgartirish"]
+  ["安装父主题（twentytwentyone）","<code>wp-content/themes/twentytwentyone-child</code> 创建一个新文件","在 <code>style.css</code> 中写入 Theme Name 和 Template","在 <code>functions.php</code> 中用 wp_enqueue_style 引入子主题样式","在“外观 → 主题”中启用子主题","从父主题复制所需模板（footer.php）并修改"]
   </script></div>
 
   <div class="w-web" data-title="2. 子主题样式：颜色与字体" data-height="220">
@@ -916,7 +916,7 @@ main{padding:0 20px}
    2) .site-header foni: #3858E9
    3) .entry-title shrifti: 22px va sans-serif */
   </script>
-  <script type="application/json" class="talablar">[{"js":"return getComputedStyle(document.body).backgroundColor==='rgb(255, 255, 255)';","nom":"页面背景为白色"},{"js":"return getComputedStyle(document.querySelector('.site-header')).backgroundColor==='rgb(56, 88, 233)';","nom":"Sarlavha foni #3858E9"},{"js":"var s=getComputedStyle(document.querySelector('.entry-title'));return s.fontSize==='22px'&&/sans-serif/.test(s.fontFamily)&&!/Georgia/.test(s.fontFamily);","nom":"标题为 22px，无字体"},{"js":"var t=[...document.styleSheets].map(function(x){return [...x.cssRules].map(function(r){return r.cssText;}).join('\\n');}).join('\\n');return /#d1e4dd|209, 228, 221/.test(t);","nom":"没有删除父格式 （只能重写）"}]</script>
+  <script type="application/json" class="talablar">[{"js":"return getComputedStyle(document.body).backgroundColor==='rgb(255, 255, 255)';","nom":"页面背景为白色"},{"js":"return getComputedStyle(document.querySelector('.site-header')).backgroundColor==='rgb(56, 88, 233)';","nom":"标题背景 #3858E9"},{"js":"var s=getComputedStyle(document.querySelector('.entry-title'));return s.fontSize==='22px'&&/sans-serif/.test(s.fontFamily)&&!/Georgia/.test(s.fontFamily);","nom":"标题 22px、sans-serif"},{"js":"var t=[...document.styleSheets].map(function(x){return [...x.cssRules].map(function(r){return r.cssText;}).join('\\n');}).join('\\n');return /#d1e4dd|209, 228, 221/.test(t);","nom":"父主题样式未删除（只是被覆盖）"}]</script>
   <script type="text/plain" class="yechim-css">
 /* ===== OTA MAVZU (twentytwentyone/style.css) - o'zgartirmang ===== */
 body{background:#d1e4dd;color:#28303d;font-family:Georgia,serif;margin:0}
@@ -943,7 +943,7 @@ body{background:#ffffff}
 /* ===== CHILD: havola oq bo'lsin (!important ishlatmang) ===== */
 .site-title a{color:#fff}
   </script>
-  <script type="application/json" class="talablar">[{"js":"return getComputedStyle(document.querySelector('.site-title a')).color==='rgb(255, 255, 255)';","nom":"链接是白色的"},{"js":"var t=[...document.styleSheets].map(function(x){return [...x.cssRules].map(function(r){return r.cssText;}).join('\\n');}).join('\\n');return t.indexOf('!important')<0;","nom":"!important ishlatilmagan"}]</script>
+  <script type="application/json" class="talablar">[{"js":"return getComputedStyle(document.querySelector('.site-title a')).color==='rgb(255, 255, 255)';","nom":"链接为白色"},{"js":"var t=[...document.styleSheets].map(function(x){return [...x.cssRules].map(function(r){return r.cssText;}).join('\\n');}).join('\\n');return t.indexOf('!important')<0;","nom":"未使用 !important"}]</script>
   <script type="text/plain" class="yechim-css">
 /* ===== OTA MAVZU ===== */
 .site-header{background:#6F4E37;padding:16px 20px;font-family:Georgia,serif}
@@ -965,7 +965,7 @@ body{background:#ffffff}
 .site-footer{background:#1d2327;color:#dcdcde;padding:14px 20px;font-family:system-ui}
 .site-footer a{color:#72aee6}
   </script>
-  <script type="application/json" class="talablar">[{"js":"var t=document.querySelector('.site-info').textContent;return /ADU/.test(t)&&/2026/.test(t)&&/kafedra/i.test(t);","nom":"© 2026 ADU ... 已有该系文本"},{"js":"return document.querySelector('.site-info').textContent.indexOf('Proudly')<0;","nom":"已删除的Proudly powered"},{"js":"var a=document.querySelector('.site-info a[href^=\"tel:\"]');return !!a&&/^tel:\\+998\\d{9}$/.test(a.getAttribute('href'));","nom":"链接形式： tel：+998XXXXXXX"}]</script>
+  <script type="application/json" class="talablar">[{"js":"var t=document.querySelector('.site-info').textContent;return /ADU/.test(t)&&/2026/.test(t)&&/kafedra/i.test(t);","nom":"有“© 2026 ADU … kafedrasi”文字"},{"js":"return document.querySelector('.site-info').textContent.indexOf('Proudly')<0;","nom":"已删除“Proudly powered”"},{"js":"var a=document.querySelector('.site-info a[href^=\"tel:\"]');return !!a&&/^tel:\\+998\\d{9}$/.test(a.getAttribute('href'));","nom":"tel:+998XXXXXXXXX 形式的链接"}]</script>
   <script type="text/plain" class="yechim-html">
 <footer id="colophon" class="site-footer">
   <div class="site-info">
@@ -982,7 +982,7 @@ parent = input().split()
 ierarxiya = input().split()
 # har bir nomzod uchun: avval child, keyin parent
   </script>
-  <script type="application/json" class="testlar">[{"in":"style.css functions.php footer.php\nindex.php single.php footer.php\nsingle.php singular.php index.php","out":"parent/single.php","nom":"child’da single yo‘q"},{"in":"style.css single.php\nindex.php single.php\nsingle.php singular.php index.php","out":"child/single.php","nom":"child ustun"},{"in":"style.css index.php\nindex.php single.php\nsingle.php singular.php index.php","out":"parent/single.php","nom":"tuzoq: child index.php ota single.php ni yengmaydi"},{"in":"-\nindex.php\n404.php index.php","out":"parent/index.php","nom":"404 yo‘q"},{"in":"style.css 404.php\nindex.php\n404.php index.php","out":"child/404.php","nom":"child 404"}]</script>
+  <script type="application/json" class="testlar">[{"in":"style.css functions.php footer.php\nindex.php single.php footer.php\nsingle.php singular.php index.php","out":"parent/single.php","nom":"子主题中没有 single"},{"in":"style.css single.php\nindex.php single.php\nsingle.php singular.php index.php","out":"child/single.php","nom":"子主题优先"},{"in":"style.css index.php\nindex.php single.php\nsingle.php singular.php index.php","out":"parent/single.php","nom":"陷阱：子主题的 index.php 胜不过父主题的 single.php"},{"in":"-\nindex.php\n404.php index.php","out":"parent/index.php","nom":"没有 404"},{"in":"style.css 404.php\nindex.php\n404.php index.php","out":"child/404.php","nom":"child 404"}]</script>
   <script type="text/plain" class="yechim">
 child = input().split()
 parent = input().split()
@@ -1005,7 +1005,7 @@ for i in range(n):
     qator = input().strip().lstrip("*").strip()
     # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\n/*\nTheme Name: KI Child\nTemplate: twentytwentyone\n*/","out":"Child theme: KI Child → twentytwentyone"},{"in":"3\n/*\nTheme Name: Fakultet\n*/","out":"Oddiy mavzu: Fakultet"},{"in":"3\n/*\n * Template: astra\n */","out":"Xato: Theme Name yo‘q"},{"in":"5\n/*\n * Theme Name:   Kofe Child  \n * Description: test\n * Template:astra\n */","out":"Child theme: Kofe Child → astra","nom":"bo‘sh joylar va yulduzchalar"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\n/*\nTheme Name: KI Child\nTemplate: twentytwentyone\n*/","out":"Child theme: KI Child → twentytwentyone"},{"in":"3\n/*\nTheme Name: Fakultet\n*/","out":"Oddiy mavzu: Fakultet"},{"in":"3\n/*\n * Template: astra\n */","out":"Xato: Theme Name yo‘q"},{"in":"5\n/*\n * Theme Name:   Kofe Child  \n * Description: test\n * Template:astra\n */","out":"Child theme: Kofe Child → astra","nom":"空格和星号"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 nom = None
@@ -1044,7 +1044,7 @@ document.querySelector(".entry-content").textContent = "hakaton ".repeat(450).tr
 // VAZIFA: so'zlarni sanang, Math.ceil(sozlar / 200) daqiqa,
 // .reading-time ga "O'qish vaqti: 3 daqiqa" ko'rinishida yozing
   </script>
-  <script type="application/json" class="talablar">[{"js":"return document.querySelector('.reading-time').textContent.trim().replace(/[‘’ʻ`]/g,\"'\")===\"O'qish vaqti: 3 daqiqa\";","nom":"450个字 → 阅读时间： 3 分钟"},{"js":"var c=document.querySelector('.entry-content').textContent.trim();return c.split(/\\s+/).length===450;","nom":"文章文本未经修改"}]</script>
+  <script type="application/json" class="talablar">[{"js":"return document.querySelector('.reading-time').textContent.trim().replace(/[‘’ʻ`]/g,\"'\")===\"O'qish vaqti: 3 daqiqa\";","nom":"450 个单词 → “O‘qish vaqti: 3 daqiqa”"},{"js":"var c=document.querySelector('.entry-content').textContent.trim();return c.split(/\\s+/).length===450;","nom":"文章正文未被改动"}]</script>
   <script type="text/plain" class="yechim-js">
 document.querySelector(".entry-content").textContent = "hakaton ".repeat(450).trim();
 const matn = document.querySelector(".entry-content").textContent.trim();
@@ -1103,7 +1103,7 @@ main{flex:1}
 document.querySelector(".entry-content").textContent = "ochiq eshiklar ".repeat(310).trim();
 // o'qish vaqtini hisoblang
     </script>
-    <script type="application/json" class="talablar">[{"js":"return getComputedStyle(document.querySelector('#masthead')).backgroundColor==='rgb(56, 88, 233)';","nom":"Sarlavha foni #3858E9"},{"js":"return getComputedStyle(document.querySelector('#masthead .site-title a')).color==='rgb(255, 255, 255)';","nom":"页面名称： 白色"},{"js":"var a=document.querySelectorAll('.primary-navigation a');return a.length===3&&getComputedStyle(a[0]).textTransform==='uppercase';","nom":"菜单链接大写"},{"js":"var t=document.querySelector('.site-info').textContent;return /2026/.test(t)&&/ADU/.test(t)&&t.indexOf('Proudly')<0;","nom":"Footer: © 2026 ADU"},{"js":"for(var i=0;i<document.styleSheets.length;i++){var r=document.styleSheets[i].cssRules;for(var j=0;j<r.length;j++){if(r[j].media&&/max-width:\\s*600px/.test(r[j].media.mediaText)&&/widget-area/.test(r[j].cssText)&&/display:\\s*none/.test(r[j].cssText))return true;}}return false;","nom":"隐藏 . widget-area 在 @ media （最大宽度： 600px）"},{"js":"return document.querySelector('.reading-time').textContent.indexOf('4')>=0;","nom":"620个字 → 4分钟"}]</script>
+    <script type="application/json" class="talablar">[{"js":"return getComputedStyle(document.querySelector('#masthead')).backgroundColor==='rgb(56, 88, 233)';","nom":"标题背景 #3858E9"},{"js":"return getComputedStyle(document.querySelector('#masthead .site-title a')).color==='rgb(255, 255, 255)';","nom":"站点名称为白色"},{"js":"var a=document.querySelectorAll('.primary-navigation a');return a.length===3&&getComputedStyle(a[0]).textTransform==='uppercase';","nom":"菜单链接为大写字母"},{"js":"var t=document.querySelector('.site-info').textContent;return /2026/.test(t)&&/ADU/.test(t)&&t.indexOf('Proudly')<0;","nom":"Footer: © 2026 ADU"},{"js":"for(var i=0;i<document.styleSheets.length;i++){var r=document.styleSheets[i].cssRules;for(var j=0;j<r.length;j++){if(r[j].media&&/max-width:\\s*600px/.test(r[j].media.mediaText)&&/widget-area/.test(r[j].cssText)&&/display:\\s*none/.test(r[j].cssText))return true;}}return false;","nom":"在 @media (max-width: 600px) 下隐藏 .widget-area"},{"js":"return document.querySelector('.reading-time').textContent.indexOf('4')>=0;","nom":"620 个单词 → 显示 4 分钟"}]</script>
     <script type="text/plain" class="yechim-html">
 <header id="masthead" class="site-header">
   <p class="site-title"><a href="#">Fakultet</a></p>
@@ -1144,11 +1144,11 @@ document.querySelector(".reading-time").textContent = "O'qish vaqti: " + Math.ce
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"什么是子主题的唯一强制文件？","o":["style.css (Template maydoni bilan)","functions.php","index.php","screenshot.png"],"a":0,"e":"所有其他的文件都从主题中获取."},
-   {"q":"主题文件 <code>astra</code>Astra. 这是正确的字符吗？","o":["<code>Template: astra</code>","<code>Template: Astra</code>","<code>Theme Name: astra</code>","<code>Parent: astra</code>"],"a":0,"e":"模板文件名称，逐字"},
-   {"q":"Child va ota mavzularning functions.php fayllari qaysi tartibda yuklanadi?","o":["首先是孩子，然后是父亲","首先是父亲，然后是孩子","Faqat child","Faqat ota"],"a":0,"e":"因此，child可以预先声明可插入的函数."},
-   {"q":"在CHAILD中显示图像的正确路径函数？","o":["get_stylesheet_directory_uri()","get_template_directory_uri()","home_url()","plugins_url()"],"a":0,"e":"stylesheet — faol (child) mavzu; template — ota."},
-   {"q":"Child’da faqat <code>index.php</code> bor, ota’da <code>single.php</code> bor. Bitta yozuv ochilganda nima ishlaydi?","o":["Ota mavzuning single.php","Child’ning index.php","404 sahifa","Ikkalasi"],"a":0,"e":"Har bir nomzod nomi uchun avval child, keyin ota tekshiriladi: single.php ota’da topiladi, index.php gacha navbat kelmaydi."}]
+  [{"q":"子主题唯一必需的文件是哪个？","o":["style.css（含 Template 字段）","functions.php","index.php","screenshot.png"],"a":0,"e":"其他文件都从父主题获取。"},
+   {"q":"父主题文件夹为 <code>astra</code>，名称为“Astra”。子主题中应怎样写才正确？","o":["<code>Template: astra</code>","<code>Template: Astra</code>","<code>Theme Name: astra</code>","<code>Parent: astra</code>"],"a":0,"e":"Template 填文件夹名，须逐字一致。"},
+   {"q":"子主题和父主题的 functions.php 按什么顺序加载？","o":["先子主题，后父主题","先父主题，后子主题","只加载子主题","只加载父主题"],"a":0,"e":"因此子主题可以抢先声明可插拔函数。"},
+   {"q":"要输出子主题中的图片，哪个函数给出正确路径？","o":["get_stylesheet_directory_uri()","get_template_directory_uri()","home_url()","plugins_url()"],"a":0,"e":"stylesheet 是当前启用的（子）主题；template 是父主题。"},
+   {"q":"子主题只有 <code>index.php</code>，父主题有 <code>single.php</code>。打开单篇文章时运行哪个？","o":["父主题的 single.php","子主题的 index.php","404 页面","两者"],"a":0,"e":"每个候选文件名都先查子主题、再查父主题：single.php 在父主题中找到了，因此轮不到 index.php。"}]
   </script></div>
 </section>
 
@@ -1176,7 +1176,7 @@ document.querySelector(".reading-time").textContent = "O'qish vaqti: " + Math.ce
     <li>更新（或重新安装）父主题，证明修改得以保留。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["Twenty Twenty-One → footer.php: kafedra manzili va telefon; JS: «tepaga qaytish» tugmasi.","Twenty Twenty-One → single.php (yoki content-single): muallif bloki; JS: o‘qish vaqti.","Astra → footer: ijtimoiy tarmoq havolalari; CSS: brend rangi; JS: mobil menyu animatsiyasi.","Twenty Twenty-One → header.php: e’lon chizig‘i (top bar); JS: uni yopish tugmasi.","GeneratePress → 404 sahifa: hazil matn va qidiruv; JS: tasodifiy maslahat ko‘rsatish.","Twenty Twenty-One → archive.php: kartalar to‘ri (grid); JS: «ko‘proq yuklash» tugmasi (statik).","Twenty Twenty-Four (blokli) → theme.json da ranglar palitrasi; parts/footer.html almashtirish.","Twenty Twenty-One → page.php: chop etish (print) tugmasi; CSS: @media print uslubi.","Astra → single: ulashish tugmalari (Telegram, Facebook); JS: havolani nusxalash.","Twenty Twenty-One → footer.php: ish vaqti jadvali; JS: hozir ochiq/yopiq holatini ko‘rsatish.","Twenty Twenty-Four (blokli) → templates/single.html: sana va kategoriya bloklari tartibini o‘zgartirish.","Twenty Twenty-One → search.php: natijalar soni; JS: qidiruv so‘zini natijalarda ajratib ko‘rsatish."]
+  ["Twenty Twenty-One → footer.php：教研室地址和电话；JS：“返回顶部”按钮。","Twenty Twenty-One → single.php（或 content-single）：作者信息块；JS：阅读时间。","Astra → footer：社交媒体链接；CSS：品牌色；JS：移动端菜单动画。","Twenty Twenty-One → header.php：公告条（top bar）；JS：关闭按钮。","GeneratePress → 404 页面：幽默文案和搜索框；JS：显示随机提示。","Twenty Twenty-One → archive.php：卡片网格（grid）；JS：“加载更多”按钮（静态）。","Twenty Twenty-Four（区块主题）→ 在 theme.json 中设置调色板；替换 parts/footer.html。","Twenty Twenty-One → page.php：打印（print）按钮；CSS：@media print 样式。","Astra → single：分享按钮（Telegram、Facebook）；JS：复制链接。","Twenty Twenty-One → footer.php：营业时间表；JS：显示当前营业/休息状态。","Twenty Twenty-Four（区块主题）→ templates/single.html：调整日期和分类区块的顺序。","Twenty Twenty-One → search.php：结果数量；JS：在结果中高亮搜索词。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1373,7 +1373,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1387,7 +1387,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1396,7 +1396,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1519,7 +1519,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

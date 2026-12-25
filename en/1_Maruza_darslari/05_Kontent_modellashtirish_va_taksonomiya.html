@@ -651,15 +651,15 @@ code{color:var(--accent)}
   <p class="lead-p">First try to recall the meaning of the term yourself, then click the card to check.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
-   {"t":"Content model","d":"A description of the site’s content types, their fields and their relationships. The “blueprint” of the site."},
+   {"t":"Content model","d":"A description of a site's content types, their fields and relationships. The site's “blueprint”."},
    {"t":"Content type (post type)","d":"A group of records with the same structure. In WordPress: post, page, attachment and the custom types you create."},
-   {"t":"Post (entry, article)","d":"Content sorted by date, included in RSS, with categories and tags: news, a blog article."},
-   {"t":"Page","d":"Permanent content that does not depend on time: “About us”, “Contact”. Hierarchical — it has parent and child pages."},
-   {"t":"Attachment (media)","d":"Media kutubxonadagi har bir fayl (rasm, PDF, video) — bu ham wp_posts jadvalidagi yozuv, post_type = attachment."},
-   {"t":"Custom post type (CPT)","d":"Custom post type — register_post_type() bilan yaratiladigan yangi tur: taom, kurs, tadbir, mahsulot, xodim."},
-   {"t":"Custom field","d":"Extra data attached to a record (price, calories). In WordPress it is stored as “key–value” in the wp_postmeta table."},
-   {"t":"Taksonomiya (taxonomy)","d":"A system for grouping content: category, post_tag or one you create yourself (for example, taom_turi)."},
-   {"t":"Termin (term)","d":"A specific group inside a taxonomy: “Sport” is a term in the category taxonomy, “osh” is a term in post_tag."},
+   {"t":"Post (entry, article)","d":"Content sorted by date, included in RSS, with categories and tags: news, blog article."},
+   {"t":"Page","d":"Permanent content not tied to time: “About us”, “Contacts”. Hierarchical: has parent and child pages."},
+   {"t":"Attachment (media)","d":"Every file in the media library (image, PDF, video) is also a record in the wp_posts table, with post_type = attachment."},
+   {"t":"Custom post type (CPT)","d":"Custom post type: a new type created with register_post_type(): dish, course, event, product, employee."},
+   {"t":"Custom field","d":"Extra data attached to a record (price, calories). WordPress stores it as key–value pairs in the wp_postmeta table."},
+   {"t":"Taxonomy","d":"A system for grouping content: category, post_tag or your own (for example, taom_turi)."},
+   {"t":"Term","d":"A specific group within a taxonomy: “Sport” is a term of the category taxonomy, “osh” a term of post_tag."},
    {"t":"Slug","d":"The “clean” URL version of a name: “O‘zbek oshi” → <code>ozbek-oshi</code>. Only lowercase Latin letters, digits and hyphens."}
   ]
   </script></div>
@@ -704,18 +704,18 @@ code{color:var(--accent)}
   <script>
   (function(){
     var w=document.getElementById('m05-model'); if(!w) return;
-    var opts=['— tanlang —','Post','Page','Media (attachment)','CPT: taom','CPT: filial','CPT: xodim'];
+    var opts=['— choose —','Post','Page','Media (attachment)','CPT: dish','CPT: filial','CPT: employee'];
     var items=[
-      ['“About us” — the restaurant’s history',2,'Permanent information that does not depend on time — a page.'],
-      ['“A special menu for Ramadan has been announced” — news of March 1',1,'The date and author matter and it appears in the feed — a post.'],
-      ['Andijon osh: description, price 45 000 soum, calories, image',4,'It has price and calorie fields, and the menu has dozens of such dishes — the “taom” CPT.'],
-      ['osh.jpg — taom rasmi',3,'An uploaded file — an attachment in the media library.'],
-      ['The branch on Bobur Shoh street: address, phone, working hours, map',5,'Every branch has the same fields — the “filial” CPT.'],
-      ['Chef Akmal aka: position, experience, photo',6,'A list of staff — a repeating structure, the “xodim” CPT.'],
-      ['Maxfiylik siyosati',2,'Permanent legal text — a page.'],
-      ['menyu.pdf — yuklab olinadigan menyu',3,'A PDF is also a media file — an attachment.'],
-      ['“5 secrets of cooking osh at home” — a blog article',1,'A blog article — a post, in the “Recipes” category.'],
-      ['Mastava: description, price, calories',4,'Another dish — the same “taom” CPT.']
+      ['“About us”: the restaurant\'s history',2,'Permanent information not tied to time: a page.'],
+      ['“A special menu for Ramadan announced”: news of 1 March',1,'Date and author matter and it appears in the feed: a post.'],
+      ['Andijan plov: description, price 45 000 soum, calories, image',4,'It has price and calorie fields, and the menu holds dozens of such dishes: the CPT “dish”.'],
+      ['osh.jpg — a picture of the dish',3,'An uploaded file is an attachment in the media library.'],
+      ['The branch on Bobur Shoh Street: address, phone, opening hours, map',5,'Every branch has the same fields: the CPT “branch”.'],
+      ['Chef Akmal aka: position, experience, photo',6,'A list of employees is a repeating structure: the CPT “employee”.'],
+      ['Privacy policy',2,'Permanent legal text: a page.'],
+      ['menyu.pdf — a downloadable menu',3,'A PDF is also a media file: an attachment.'],
+      ['“5 secrets of cooking plov at home”: a blog article',1,'A blog article is a post in the “Recipes” category.'],
+      ['Mastava: description, price, calories',4,'Another dish: the same CPT “dish”.']
     ];
     var list=w.querySelector('.m05-list');
     function draw(){
@@ -723,7 +723,7 @@ code{color:var(--accent)}
       items.forEach(function(it,i){
         var d=document.createElement('div'); d.className='m05-it';
         var s=document.createElement('span'); s.textContent=(i+1)+'. '+it[0]; d.appendChild(s);
-        var sel=document.createElement('select'); sel.setAttribute('aria-label','Kontent turi');
+        var sel=document.createElement('select'); sel.setAttribute('aria-label','Content type');
         opts.forEach(function(o,k){ var op=document.createElement('option'); op.value=k; op.textContent=o; sel.appendChild(op); });
         d.appendChild(sel); var sm=document.createElement('small'); d.appendChild(sm); list.appendChild(d);
       });
@@ -734,9 +734,9 @@ code{color:var(--accent)}
       items.forEach(function(it,i){
         var v=+rows[i].querySelector('select').value, good=v===it[1];
         rows[i].className='m05-it '+(good?'ok':'no'); if(good) ok++;
-        rows[i].querySelector('small').textContent=v===0?'Hali tanlanmadi.':(good?'✓ '+it[2]:'✗ Think again. Hint:'+(it[1]>=4?'something repeatable with its own fields.':it[1]===3?'bu fayl.':it[1]===1?'sanasi muhim.':'doimiy ma’lumot.'));
+        rows[i].querySelector('small').textContent=v===0?'Not chosen yet.':(good?'✓ '+it[2]:'✗ Think again. Hint: '+(it[1]>=4?'a repeating thing with its own fields.':it[1]===3?'this file.':it[1]===1?'its date matters.':'permanent information.'));
       });
-      w.querySelector('.m05-sum').innerHTML=(ok===items.length?':ik-kubok: ':'')+'Natija: '+ok+' / '+items.length+(ok===items.length?' — you are a content architect!':'');
+      w.querySelector('.m05-sum').innerHTML=(ok===items.length?':ik-kubok: ':'')+'Natija: '+ok+' / '+items.length+(ok===items.length?' : you are a content architect!':'');
     });
     w.querySelector('.m05-rst').addEventListener('click',draw);
     draw();
@@ -802,10 +802,10 @@ ORDER BY post_title;
   </script></div>
 
   <div class="w-tf" data-title="Quick check: topic 5.1"><script type="application/json">
-  [{"s":"In WordPress both a page and a post are stored in the same <code>wp_posts</code> table.","a":true,"e":"They are told apart by the <code>post_type</code> column."},
-   {"s":"Categories and tags are attached to pages by default.","a":false,"e":"By default categories and tags are only for posts. Pages are organized by hierarchy (parent/child)."},
-   {"s":"An image uploaded to the media library is written to <code>wp_posts</code> as an attachment.","a":true,"e":"The file is on disk (uploads), and its description is in wp_posts and wp_postmeta."},
-   {"s":"Even if the restaurant’s “Contact” details are updated every week, they should be made a post.","a":false,"e":"Updating does not turn it into news. A permanent address and contact — a page."}]
+  [{"s":"In WordPress both pages and posts are stored in one <code>wp_posts</code> table.","a":true,"e":"They are told apart by the <code>post_type</code> column."},
+   {"s":"By default, pages are assigned categories and tags.","a":false,"e":"By default, categories and tags are only for posts. Pages are organised by hierarchy (parent/child)."},
+   {"s":"An image uploaded to the media library is written into <code>wp_posts</code> as an attachment.","a":true,"e":"The file is on disk (uploads), and its description is in wp_posts and wp_postmeta."},
+   {"s":"Even if the restaurant's contact details change every week, they should be made a post.","a":false,"e":"Updating does not turn it into news. A permanent address and contacts are a page."}]
   </script></div>
 </section>
 
@@ -898,28 +898,28 @@ ORDER BY post_title;
     function q(s){ return w.querySelector(s); }
     function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/'/g,"\\'"); }
     function upd(){
-      var key=q('.m05-key').value.trim(), pl=q('.m05-pl').value.trim()||'Elementlar', sg=q('.m05-sg').value.trim()||'Element', sl=q('.m05-sl').value.trim()||key, ic=q('.m05-ic').value;
+      var key=q('.m05-key').value.trim(), pl=q('.m05-pl').value.trim()||'Items', sg=q('.m05-sg').value.trim()||'Element', sl=q('.m05-sl').value.trim()||key, ic=q('.m05-ic').value;
       var pub=q('.m05-pub').checked, arc=q('.m05-arc').checked, rest=q('.m05-rest').checked, hie=q('.m05-hie').checked;
       var sup=[].filter.call(w.querySelectorAll('.m05-sup input'),function(c){return c.checked;}).map(function(c){return "'"+c.value+"'";});
       var err=[];
       if(!key) err.push('The key cannot be empty.');
       else {
-        if(key.length>20) err.push('Kalit '+key.length+' characters — it must be no more than 20.');
-        if(!/^[a-z0-9_-]+$/.test(key)) err.push('The key may contain only lowercase Latin letters, digits, “-” and “_” (no spaces, capital letters or the letter “o‘”).');
-        if(RES.indexOf(key)>=0) err.push('«'+key+'» — a name reserved by WordPress.');
+        if(key.length>20) err.push('Key '+key.length+' characters: it must not exceed 20.');
+        if(!/^[a-z0-9_-]+$/.test(key)) err.push('The key may contain only lowercase Latin letters, digits, “-” and “_” (no spaces, capitals or the letter o‘).');
+        if(RES.indexOf(key)>=0) err.push('«'+key+'» is a name reserved by WordPress.');
       }
-      if(!/^[a-z0-9-]*$/.test(sl)) err.push('The URL part may contain only lowercase Latin letters, digits and hyphens.');
-      if(hie && sup.indexOf("'page-attributes'")<0) err.push('Hint: in a hierarchical type, add page-attributes to supports to choose a parent record.');
-      if(!pub) err.push('Diqqat: public = false — tur saytda ham, admin menyuda ham ko‘rinmaydi.');
+      if(!/^[a-z0-9-]*$/.test(sl)) err.push('The URL slug may contain only lowercase Latin letters, digits and hyphens.');
+      if(hie && sup.indexOf("'page-attributes'")<0) err.push('Hint: in a hierarchical type, add page-attributes to supports to choose a parent entry.');
+      if(!pub) err.push('Note: with public = false the type is shown neither on the site nor in the admin menu.');
       q('.m05-err').innerHTML=err.map(function(e){return '✗ '+e;}).join('<br>');
       var fn=(key||'cpt').replace(/-/g,'_');
       var c="&lt;?php\nadd_action( 'init', 'af_register_"+fn+"' );\n\nfunction af_register_"+fn+"() {\n    register_post_type( '"+esc(key)+"', array(\n        'labels'       =&gt; array(\n            'name'          =&gt; '"+esc(pl)+"',\n            'singular_name' =&gt; '"+esc(sg)+"',\n        ),\n        'public'       =&gt; "+pub+",\n        'has_archive'  =&gt; "+arc+",\n        'show_in_rest' =&gt; "+rest+",\n        'hierarchical' =&gt; "+hie+",\n        'menu_icon'    =&gt; '"+ic+"',\n        'supports'     =&gt; array( "+sup.join(', ')+" ),\n        'rewrite'      =&gt; array( 'slug' =&gt; '"+esc(sl)+"' ),\n    ) );\n}";
       q('.m05-code').innerHTML=c;
-      q('.m05-mi').textContent=pub?pl:'(menyuda yo‘q)'; q('.m05-mi').style.opacity=pub?1:.45;
+      q('.m05-mi').textContent=pub?pl:'(not in the menu)'; q('.m05-mi').style.opacity=pub?1:.45;
       q('.m05-ttl').textContent=pl;
-      q('.m05-url').textContent=arc?'/'+sl+'/':'yo‘q (has_archive = false) → 404';
+      q('.m05-url').textContent=arc?'/'+sl+'/':'none (has_archive = false) → 404';
       q('.m05-url2').textContent=hie?'/'+sl+'/ota-yozuv/bola-yozuv/':'/'+sl+'/andijon-oshi/';
-      q('.m05-ed').textContent='Muharrir: '+(rest?'Gutenberg (block editor)':'klassik muharrir')+' · Maydonlar: '+(sup.length?sup.join(', ').replace(/'/g,''):'(hech narsa)');
+      q('.m05-ed').textContent='Editor: '+(rest?'Gutenberg (block editor)':'classic editor')+' · Fields: '+(sup.length?sup.join(', ').replace(/'/g,''):'(nothing)');
     }
     [].forEach.call(w.querySelectorAll('input,select'),function(e){ e.addEventListener('input',upd); e.addEventListener('change',upd); });
     upd();
@@ -972,9 +972,9 @@ ORDER BY CAST(m.meta_value AS INTEGER);
   <div class="callout tip"><span class="ct">Why CAST?</span><p>The <code>meta_value</code> column is of a text type. As text, <code>'9000' &gt; '35000'</code> — because the first characters are compared ('9' &gt; '3'). That is why WordPress’s <code>WP_Query</code> also asks for the <code>'type' =&gt; 'NUMERIC'</code> parameter in a numeric meta query. Don’t lose your navvot halva!</p></div>
 
   <div class="w-trials" data-title="Predict: CPT pitfalls"><script type="application/json">
-  [{"t":"Permalinks yangilanmadi","task":"<p>Dasturchi <code>register_post_type('taom', …)</code> kodini qo‘shdi, «Andijon oshi»ni nashr qildi va <code>/menyu/andijon-oshi/</code> manzilini ochdi. Settings → Permalinks sahifasiga kirmadi.</p>","predict":{"q":"Nima ko‘rinadi?","o":["Taom sahifasi","404 — sahifa topilmadi","Home","PHP xatosi"],"a":1},"result":"Ko‘pincha 404.","why":"WordPress’s URL rules (rewrite rules) are cached. The rules for the new type work after they are regenerated — the easiest way: “Save Changes” on the Permalinks page.","more":"Plaginlarda buni faollashtirish hook’ida bir marta <code>flush_rewrite_rules()</code> chaqirib qilish mumkin (har sahifa yuklanganda emas!)."},
-   {"t":"show_in_rest was forgotten","task":"<p>The CPT was registered without the <code>show_in_rest</code> parameter. The editor clicked the “Add New Taom” button.</p>","predict":{"q":"Which editor opens?","o":["The Gutenberg block editor","Klassik muharrir","Nothing opens","Elementor"],"a":1},"result":"The classic (TinyMCE) editor.","why":"The block editor works through the REST API. Since show_in_rest is false by default, WordPress shows the classic editor and the type is not visible in the REST API either."},
-   {"t":"Mavzu o‘zgardi","task":"<p>CPT kodi mavzuning <code>functions.php</code> fayliga yozilgan edi. Sayt egasi boshqa mavzuga o‘tdi.</p>","predict":{"q":"What happens to the 60 dishes?","o":["O‘chib ketadi","They stay in the database, but become invisible in admin and on the site","Postlarga aylanadi","They move to the new theme automatically"],"a":1},"result":"The records are in wp_posts, but WordPress does not show them because the type is not registered.","why":"The content model must be independent of design. That is why it is recommended to register CPTs and taxonomies not in the theme but in a separate plugin (or an mu-plugin)."}]
+  [{"t":"Permalinks were not refreshed","task":"<p>A developer added the <code>register_post_type('taom', …)</code> code, published “Andijan plov” and opened <code>/menyu/andijon-oshi/</code>. They did not visit Settings → Permalinks.</p>","predict":{"q":"What is visible?","o":["Dish page","404, page not found","Home","PHP error"],"a":1},"result":"Usually 404.","why":"WordPress URL rules (rewrite rules) are cached. A new type's rules work after they are regenerated; the easiest way is “Save Changes” on the Permalinks page.","more":"In plugins this can be done by calling <code>flush_rewrite_rules()</code> once in the activation hook (not on every page load!)."},
+   {"t":"show_in_rest was forgotten","task":"<p>A CPT was registered without the <code>show_in_rest</code> parameter. The editor clicked “Add New Taom”.</p>","predict":{"q":"Which editor opens?","o":["The Gutenberg block editor","Classic editor","Nothing opens","Elementor"],"a":1},"result":"The classic (TinyMCE) editor.","why":"The block editor works through the REST API. Since show_in_rest is false by default, WordPress shows the classic editor, and the type is not visible in the REST API either."},
+   {"t":"The theme was changed","task":"<p>The CPT code was written in the theme's <code>functions.php</code> file. The site owner switched to another theme.</p>","predict":{"q":"What happens to the 60 dishes?","o":["They are deleted","They stay in the database but disappear from the admin and the site","They turn into posts","They move to the new theme automatically"],"a":1},"result":"The records are still in wp_posts, but WordPress does not show them because the type is not registered.","why":"The content model should be independent of design. So it is advisable to register CPTs and taxonomies in a separate plugin (or mu-plugin), not in the theme."}]
   </script></div>
 </section>
 
@@ -1063,7 +1063,7 @@ import re
 nom = input()
 # shu yerdan davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"O‘zbekiston yangiliklari","out":"ozbekiston-yangiliklari","nom":"o‘ tutug‘i"},{"in":"Toshkent — 2026!","out":"toshkent-2026","nom":"tire va undov"},{"in":"   Ramazon   menyusi  ","out":"ramazon-menyusi","nom":"ortiqcha bo‘sh joylar"},{"in":"G‘alaba kuni: 9-may","out":"galaba-kuni-9-may","nom":"g‘ va ikki nuqta"},{"in":"Sport / Futbol & Superliga","out":"sport-futbol-superliga","nom":"maxsus belgilar"}]</script>
+  <script type="application/json" class="testlar">[{"in":"O‘zbekiston yangiliklari","out":"ozbekiston-yangiliklari","nom":"o‘ tutug‘i"},{"in":"Toshkent — 2026!","out":"toshkent-2026","nom":"dash and exclamation mark"},{"in":"   Ramazon   menyusi  ","out":"ramazon-menyusi","nom":"extra spaces"},{"in":"G‘alaba kuni: 9-may","out":"galaba-kuni-9-may","nom":"g‘ and a colon"},{"in":"Sport / Futbol & Superliga","out":"sport-futbol-superliga","nom":"special characters"}]</script>
   <script type="text/plain" class="yechim">
 import re
 nom = input()
@@ -1075,7 +1075,7 @@ print(s.strip("-"))
   </script></div>
 
   <div class="w-match" data-title="Category or tag?"><script type="application/json">
-  [["The menu of the site’s main sections","Kategoriya"],["Keywords such as “Champions League”, “Payme”, “Navro‘z”","Teg"],["A parent–child structure: Sport → Football","Kategoriya (ierarxik)"],["A free list written with commas","Teg (tekis)"],["A default is assigned if none is chosen","Kategoriya («Turkumlanmagan»)"]]
+  [["Menu of the site's main sections","Category"],["Keywords such as “Champions League”, “Payme”, “Navruz”","Tag"],["Parent–child structure: Sport → Football","Category (hierarchical)"],["A free list typed with commas","Tag (flat)"],["A default value is assigned if none is chosen","Category (“Uncategorized”)"]]
   </script></div>
 
   <h3>Creating your own taxonomy</h3>
@@ -1162,29 +1162,29 @@ print(s.strip("-"))
     function say(t,r){ q('.m05-msg').textContent=t; q('.m05-msg').className='m05-msg'+(r?' r':''); }
     function draw(){
       var ps=q('.m05-par'); ps.innerHTML='';
-      var o=document.createElement('option'); o.value=0; o.textContent='— ota yo‘q —'; ps.appendChild(o);
+      var o=document.createElement('option'); o.value=0; o.textContent='— no parent —'; ps.appendChild(o);
       (function walk(p,l){ kids(p).forEach(function(t){ var op=document.createElement('option'); op.value=t.id; op.textContent=new Array(l+1).join('— ')+t.name; ps.appendChild(op); walk(t.id,l+1); }); })(0,0);
       var tr=q('.m05-tree'); tr.innerHTML='';
       (function walk(p,l){ kids(p).forEach(function(t){ var d=document.createElement('div'); d.style.paddingLeft=(l*18)+'px'; var s=document.createElement('span'); s.className='t'+(t.id===sel?' sel':''); s.textContent=(l?'└ ':'')+t.name; s.addEventListener('click',function(){ sel=t.id; info(t); draw(); }); d.appendChild(s); var sm=document.createElement('small'); sm.textContent='  '+t.slug; d.appendChild(sm); tr.appendChild(d); walk(t.id,l+1); }); })(0,0);
-      q('.m05-tags').innerHTML=''; tags.forEach(function(t){ var s=document.createElement('span'); s.textContent=t.name; s.style.cursor='pointer'; s.addEventListener('click',function(){ q('.m05-info').innerHTML='Teg: <b>'+t.name+'</b><br>URL: <code>/tag/'+t.slug+'/</code><br>Breadcrumb: Bosh sahifa › '+t.name+' <br><small>A tag has no parent — the URL is always one level.</small>'; }); q('.m05-tags').appendChild(s); });
+      q('.m05-tags').innerHTML=''; tags.forEach(function(t){ var s=document.createElement('span'); s.textContent=t.name; s.style.cursor='pointer'; s.addEventListener('click',function(){ q('.m05-info').innerHTML='Teg: <b>'+t.name+'</b><br>URL: <code>/tag/'+t.slug+'/</code><br>Breadcrumb: Bosh sahifa › '+t.name+' <br><small>A tag has no parent, so its URL is always one level.</small>'; }); q('.m05-tags').appendChild(s); });
       var cb=q('.m05-cbx'); cb.innerHTML='';
       (function walk(p,l){ kids(p).forEach(function(t){ var d=document.createElement('label'); d.style.display='block'; d.style.paddingLeft=(l*16)+'px'; var c=document.createElement('input'); c.type='checkbox'; d.appendChild(c); d.appendChild(document.createTextNode(' '+t.name)); cb.appendChild(d); walk(t.id,l+1); }); })(0,0);
-      q('.m05-tg2').textContent=tags.length?'Ko‘p ishlatilganlar: '+tags.map(function(t){return t.name;}).join(', '):'No tags yet';
+      q('.m05-tg2').textContent=tags.length?'Most used: '+tags.map(function(t){return t.name;}).join(', '):'No tags yet';
       check();
     }
-    function info(t){ var p=path(t); q('.m05-info').innerHTML='Rubrika: <b>'+t.name+'</b> (daraja '+p.length+')<br>URL: <code>/category/'+p.map(function(x){return x.slug;}).join('/')+'/</code><br>Breadcrumb: Bosh sahifa › '+p.map(function(x){return x.name;}).join(' › '); }
+    function info(t){ var p=path(t); q('.m05-info').innerHTML='Category: <b>'+t.name+'</b> (level '+p.length+')<br>URL: <code>/category/'+p.map(function(x){return x.slug;}).join('/')+'/</code><br>Breadcrumb: Bosh sahifa › '+p.map(function(x){return x.name;}).join(' › '); }
     function check(){
       var sport=terms.filter(function(t){return t.slug==='sport';})[0];
       var m={1:kids(0).length>=3, 2:!!(sport&&terms.some(function(t){return t.slug==='futbol'&&t.parent===sport.id;})), 3:terms.some(function(t){return depth(t)>=3;}), 4:tags.length>=4};
       var all=true;
       Object.keys(m).forEach(function(k){ var li=q('li[data-m="'+k+'"]'); li.className=m[k]?'ok':''; li.textContent=li.textContent.replace(/^✓ /,''); if(m[k]) li.textContent='✓ '+li.textContent; else all=false; });
-      if(all) say('All missions complete! Now both a section and tags are ready for a new article.');
+      if(all) say('All missions completed! Now both a category tree and tags are ready for a new article.');
     }
     q('.m05-add').addEventListener('click',function(){
-      var nm=q('.m05-nm').value.trim(), par=+q('.m05-par').value; if(!nm) return say('✗ Nom kiriting.',1);
-      var sl=slug(nm); if(!sl) return say('✗ A slug could not be made from the name — use Latin letters.',1);
-      if(terms.some(function(t){return t.slug===sl;})) return say('✗ «'+sl+'» slug is taken. WordPress does not allow the same slug within one taxonomy.',1);
-      terms.push({id:nid++,name:nm,slug:sl,parent:par}); q('.m05-nm').value=''; say('✓ «'+nm+'» qo‘shildi (slug: '+sl+').'); draw();
+      var nm=q('.m05-nm').value.trim(), par=+q('.m05-par').value; if(!nm) return say('✗ Enter a name.',1);
+      var sl=slug(nm); if(!sl) return say('✗ Could not make a slug from the name: use Latin letters.',1);
+      if(terms.some(function(t){return t.slug===sl;})) return say('✗ «'+sl+'» slug is taken. WordPress does not allow identical slugs within one taxonomy.',1);
+      terms.push({id:nid++,name:nm,slug:sl,parent:par}); q('.m05-nm').value=''; say('✓ «'+nm+'» added (slug: '+sl+').'); draw();
     });
     q('.m05-tadd').addEventListener('click',function(){
       q('.m05-tg').value.split(',').forEach(function(x){ x=x.trim(); var sl=slug(x); if(sl&&!tags.some(function(t){return t.slug===sl;})) tags.push({name:x,slug:sl}); });
@@ -1207,7 +1207,7 @@ for _ in range(n):
 t = int(input())
 # t dan boshlab otasiga qarab yuring
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\n1 Sport 0\n2 Futbol 1\n3 Superliga 2\n4 Jamiyat 0\n3","out":"Sport > Futbol > Superliga","nom":"3 daraja"},{"in":"4\n1 Sport 0\n2 Futbol 1\n3 Superliga 2\n4 Jamiyat 0\n4","out":"Jamiyat","nom":"ildiz termin"},{"in":"5\n10 Fakultetlar 0\n20 AT 10\n30 KI 20\n40 Multimedia 30\n50 Iqtisod 10\n40","out":"Fakultetlar > AT > KI > Multimedia","nom":"4 daraja"},{"in":"3\n7 Retseptlar 0\n8 Suyuq 7\n9 Quyuq 7\n9","out":"Retseptlar > Quyuq","nom":"aka-uka terminlar"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\n1 Sport 0\n2 Futbol 1\n3 Superliga 2\n4 Jamiyat 0\n3","out":"Sport > Futbol > Superliga","nom":"3 levels"},{"in":"4\n1 Sport 0\n2 Futbol 1\n3 Superliga 2\n4 Jamiyat 0\n4","out":"Jamiyat","nom":"root term"},{"in":"5\n10 Fakultetlar 0\n20 AT 10\n30 KI 20\n40 Multimedia 30\n50 Iqtisod 10\n40","out":"Fakultetlar > AT > KI > Multimedia","nom":"4 levels"},{"in":"3\n7 Retseptlar 0\n8 Suyuq 7\n9 Quyuq 7\n9","out":"Retseptlar > Quyuq","nom":"sibling terms"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 nomi = {}
@@ -1280,27 +1280,27 @@ ORDER BY t.name;
     <div><span class="e">:ik-xarita:</span><b>Travel agency</b>Tour — CPT (price, duration); Region: Uzbekistan → Samarkand — hierarchical; “family”, “extreme” — tags.</div>
   </div>
   <div class="w-tf" data-title="True or false?"><script type="application/json">
-  [{"s":"One taxonomy can be attached to several content types.","a":true,"e":"register_taxonomy() ning ikkinchi argumenti — turlar massivi: array('filial','tadbir')."},
+  [{"s":"One taxonomy can be attached to several content types.","a":true,"e":"The second argument of register_taxonomy() is an array of types: array('filial','tadbir')."},
    {"s":"Tags are a hierarchical taxonomy.","a":false,"e":"post_tag is a flat (non-hierarchical) taxonomy."},
-   {"s":"wp_term_taxonomy.parent ustunida ota terminning term_id raqami saqlanadi.","a":true,"e":"0 — no parent (top level)."},
-   {"s":"To create a custom post type you must modify the WordPress core files.","a":false,"e":"Yadroga tegilmaydi: plagin yoki mavzu kodida register_post_type() chaqiriladi (yoki CPT UI plagini ishlatiladi)."},
-   {"s":"A post belongs to at least one category.","a":true,"e":"If none is chosen, it goes to the default category (“Uncategorized”)."}]
+   {"s":"The wp_term_taxonomy.parent column stores the term_id of the parent term.","a":true,"e":"0 means no parent (top level)."},
+   {"s":"To create a custom content type you must change WordPress core files.","a":false,"e":"The core is not touched: register_post_type() is called in plugin or theme code (or the CPT UI plugin is used)."},
+   {"s":"A post belongs to at least one category.","a":true,"e":"If none is chosen, it falls into the default category (“Uncategorized”)."}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test on Lecture 5"><script type="application/json">
-  [{"q":"In which table are a page, an article and media stored in WordPress?","o":["wp_posts","wp_pages","wp_content","wp_options"],"a":0,"e":"All in wp_posts, told apart by post_type."},
-   {"q":"The most suitable content type for “About us”?","o":["page","post","attachment","nav_menu_item"],"a":0,"e":"Permanent content that does not depend on time — a page."},
-   {"q":"The post_type value of an image uploaded to the media library?","o":["attachment","media","image","upload"],"a":0,"e":"Every file is a record of the attachment type."},
-   {"q":"In which case is it right to create a custom post type (CPT)?","o":["Content with its own fields that repeats many times (a menu of dishes)","One “Contact” page","For each news item","For the site logo"],"a":0,"e":"A CPT is for a large amount of content with the same structure."},
-   {"q":"register_post_type() da Gutenberg muharririni yoqadigan parametr?","o":["show_in_rest","has_archive","public","supports"],"a":0,"e":"The block editor works through the REST API."},
-   {"q":"If the pages of a newly added CPT give 404, what is done first?","o":["“Save Changes” in Settings → Permalinks","Reinstall WordPress","Bazani tozalash","Mavzuni o‘chirish"],"a":0,"e":"The URL rules must be regenerated (flush rewrite rules)."},
-   {"q":"In which table are custom fields (price, calories) stored?","o":["wp_postmeta","wp_terms","wp_options","wp_usermeta"],"a":0,"e":"wp_postmeta — post_id, meta_key, meta_value."},
-   {"q":"In which table is the attachment of a term to a post recorded?","o":["wp_term_relationships","wp_terms","wp_term_taxonomy","wp_postmeta"],"a":0,"e":"The pair object_id and term_taxonomy_id."},
-   {"q":"Which taxonomy is non-hierarchical?","o":["post_tag","category","Fakultet → Kafedra","Viloyat → Tuman"],"a":0,"e":"Tags — a flat list."},
-   {"q":"What slug does WordPress make from the name “O‘quv kurslari”?","o":["oquv-kurslari","o‘quv-kurslari","O-quv_kurslari","oquv kurslari"],"a":0,"e":"Lowercase, the apostrophe is removed, a space — a hyphen."}]
+  [{"q":"In which table does WordPress store pages, posts and media?","o":["wp_posts","wp_pages","wp_content","wp_options"],"a":0,"e":"All in wp_posts, distinguished by post_type."},
+   {"q":"The best content type for “About us”?","o":["page","post","attachment","nav_menu_item"],"a":0,"e":"Permanent content not tied to time: a page."},
+   {"q":"The post_type value of an image uploaded to the media library?","o":["attachment","media","image","upload"],"a":0,"e":"Every file is a record of type attachment."},
+   {"q":"In which case is it right to create a custom post type (CPT)?","o":["Repeating content with its own fields (a menu of dishes)","A single “Contacts” page","For every news item","For the site logo"],"a":0,"e":"A CPT is for numerous items with the same structure."},
+   {"q":"Which register_post_type() parameter enables the Gutenberg editor?","o":["show_in_rest","has_archive","public","supports"],"a":0,"e":"The block editor works through the REST API."},
+   {"q":"If the pages of a newly added CPT return 404, what do you do first?","o":["“Save Changes” in Settings → Permalinks","Reinstall WordPress","Cleaning the database","Delete the theme"],"a":0,"e":"The URL rules must be regenerated (flush rewrite rules)."},
+   {"q":"In which table are custom fields (price, calories) stored?","o":["wp_postmeta","wp_terms","wp_options","wp_usermeta"],"a":0,"e":"wp_postmeta: post_id, meta_key, meta_value."},
+   {"q":"Where is the assignment of a term to a post recorded?","o":["wp_term_relationships","wp_terms","wp_term_taxonomy","wp_postmeta"],"a":0,"e":"A pair of object_id and term_taxonomy_id."},
+   {"q":"Which taxonomy is non-hierarchical?","o":["post_tag","category","Faculty → Department","Region → District"],"a":0,"e":"Tags are a flat list."},
+   {"q":"What slug does WordPress make from the name “O‘quv kurslari”?","o":["oquv-kurslari","o‘quv-kurslari","O-quv_kurslari","oquv kurslari"],"a":0,"e":"Lowercase, the apostrophe mark is removed, a space becomes a hyphen."}]
   </script></div>
 </section>
 
@@ -1331,7 +1331,7 @@ ORDER BY t.name;
     <li>A model diagram (draw.io or by hand): the relationships between types, fields and taxonomies.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Universitet fakulteti sayti: o‘qituvchilar, fanlar, tadbirlar; fakultet → kafedra.","Milliy taomlar restorani: taomlar, filiallar, aksiyalar; taom turlari daraxti.","Yangiliklar portali: maqolalar, mualliflar, videolar; rubrikalar daraxti va teglar.","Turistik agentlik: turlar, mehmonxonalar, sharhlar; hudud (davlat → shahar).","IT o‘quv markazi: kurslar, mentorlar, guruhlar; yo‘nalish → daraja.","Ko‘chmas mulk agentligi: e’lonlar (narx, maydon, xonalar), agentlar; tuman → mahalla.","Kitob do‘koni: kitoblar, mualliflar, nashriyotlar; janrlar daraxti.","Avtosalon: avtomobillar (yil, yurgani, narx), brendlar; kuzov turi.","Sport klubi: mashg‘ulotlar jadvali, trenerlar, musobaqalar; sport turi → yosh guruhi.","Shifoxona: shifokorlar, bo‘limlar, xizmatlar narxi; ixtisoslik daraxti.","Kino-afisha: filmlar, seanslar, kinoteatrlar; janrlar va yosh cheklovi.","Kafedra ilmiy jurnali: maqolalar, mualliflar, sonlar (nashr soni); ilmiy yo‘nalish daraxti va kalit so‘zlar."]
+  ["University faculty site: teachers, subjects, events; faculty → department.","National cuisine restaurant: dishes, branches, promotions; a tree of dish types.","News portal: articles, authors, videos; a tree of sections and tags.","Travel agency: tours, hotels, reviews; region (country → city).","IT training centre: courses, mentors, groups; track → level.","Real estate agency: listings (price, area, rooms), agents; district → mahalla.","Bookshop: books, authors, publishers; a genre tree.","Car dealership: cars (year, mileage, price), brands; body type.","Sports club: training timetable, coaches, competitions; sport → age group.","Hospital: doctors, departments, service prices; a tree of specialties.","Cinema listings: films, showtimes, cinemas; genres and age rating.","Department research journal: articles, authors, issues (issue number); a tree of research fields and keywords."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1552,7 +1552,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1675,7 +1675,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

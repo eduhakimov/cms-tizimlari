@@ -650,16 +650,16 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="10 основных терминов"><script type="application/json">
   [
-   {"t":"Front-end","d":"1) публичная часть сайта, которую видит посетитель. 2) в техническом смысле работающая в браузере: HTML, CSS, JavaScript."},
-   {"t":"Back-end","d":"1) Административная панель CMS (back-office, в WordPress <code>/wp-admin</code>2) Технически часть, которая работает на сервере: PHP, база данных."},
-   {"t":"Ядро (core, ядро)","d":"Основной код CMS: пользователи, контент, URL-адреса, взаимодействие с базой данных, API."},
-   {"t":"Plagin / modul","d":"Пакет кода , который добавляет новые возможности без касания ядра. в WordPress <code>wp-content/plugins/</code> в папке."},
-   {"t":"Mavzu / shablon","d":"Набор файлов (PHP шаблоны, CSS, JS, изображения), которые определяют внешний вид сайта. <code>wp-content/themes/</code> в папке."},
-   {"t":"Hook (ilgak)","d":"Это точка соединения в коде ядра. Плагины и темы привязывают к нему свою функцию. Есть два типа: action и filter."},
-   {"t":"Action и filter","d":"Action совершает действие при возникновении события (<code>add_action</code>Фильтр получает, изменяет и возвращает информацию (<code>add_filter</code>)."},
-   {"t":"wp-config.php","d":"Файл основных настроек WordPress: имя базы данных, пользователь, пароль, хост, префикс таблицы, ключи безопасности."},
-   {"t":"Metama’lumot (meta)","d":"Дополнительные качество ценность данные к основной записи: количество просмотров поста, субтитры изображения. <code>wp_postmeta</code>, <code>wp_usermeta</code> в таблицах."},
-   {"t":"Состояние поста (post_status)","d":"Стадия в жизненном цикле контента: <code>draft</code>, <code>pending</code>, <code>future</code>, <code>publish</code>, <code>private</code>, <code>trash</code>."}
+   {"t":"Фронтенд (Front-end)","d":"1) Публичная часть сайта, которую видит посетитель. 2) В техническом смысле — часть, работающая в браузере: HTML, CSS, JavaScript."},
+   {"t":"Back-end","d":"1) Админ-панель CMS (back-office, в WordPress — <code>/wp-admin</code>). 2) В техническом смысле — часть, работающая на сервере: PHP, база данных."},
+   {"t":"Ядро (core, kernel)","d":"Основной код CMS: пользователи, контент, URL, работа с базой, API. Никогда не меняйте его вручную — при обновлении изменения пропадут."},
+   {"t":"Плагин / модуль","d":"Пакет кода, добавляющий новую возможность без изменения ядра. В WordPress — в папке <code>wp-content/plugins/</code>."},
+   {"t":"Тема / шаблон","d":"Набор файлов, определяющий внешний вид сайта (PHP-шаблоны, CSS, JS, изображения). В папке <code>wp-content/themes/</code>."},
+   {"t":"Хук (hook)","d":"«Точка подключения» в коде ядра. Плагины и темы вешают на неё свои функции. Бывает двух видов: action и filter."},
+   {"t":"Action и filter","d":"Action выполняет работу при наступлении события (<code>add_action</code>). Filter получает данные, изменяет и возвращает их (<code>add_filter</code>)."},
+   {"t":"wp-config.php","d":"Основной файл настроек WordPress: имя базы, пользователь, пароль, хост, префикс таблиц, ключи безопасности."},
+   {"t":"Метаданные (meta)","d":"Дополнительные данные «ключ — значение» к основной записи: число просмотров поста, alt-текст картинки. В таблицах <code>wp_postmeta</code>, <code>wp_usermeta</code>."},
+   {"t":"Статус записи (post_status)","d":"Этап жизненного цикла контента: <code>draft</code>, <code>pending</code>, <code>future</code>, <code>publish</code>, <code>private</code>, <code>trash</code>."}
   ]
   </script></div>
 </section>
@@ -703,27 +703,27 @@ code{color:var(--accent)}
   (function(){
     var w=document.getElementById('m03-rq'); if(!w) return;
     var F=[
-      ['b','Браузер <code>GET /yangiliklar/xakaton/</code> отправляет запрос.','Avval DNS orqali domen IP manzili topiladi, so‘ng HTTP(S) so‘rov serverga ketadi.'],
-      ['s','Veb-server (Apache yoki Nginx) bunday fayl yo‘qligini ko‘radi va so‘rovni <code>index.php</code> ga yo‘naltiradi.','Вы можете сделать это в Apache <code>.htaccess</code> красивый URL именно поэтому он работает.'],
-      ['c','<code>index.php</code> → <code>wp-blog-header.php</code> → <code>wp-load.php</code> → <code>wp-config.php</code>.','wp-config.php dan baza nomi, foydalanuvchi, parol, xost va jadval prefiksi o‘qiladi; bazaga ulanish o‘rnatiladi.'],
-      ['d','<code>wp-settings.php</code> yadro funksiyalarini yuklaydi va <code>wp_options</code> jadvalidan avtomatik yuklanadigan sozlamalarni oladi.','Например: название сайта, URL-адрес, список активных плагинов (<code>active_plugins</code>), активная тема.'],
-      ['p','Загрузка активных плагинов, затем <code>plugins_loaded</code> Именно так мы и поступили.','Каждый плагин настраивает свои функции на крючки: добавить метатег в начале страницы, добавить кнопку в конце контента...'],
-      ['t','Mavzuning <code>functions.php</code> fayli yuklanadi; <code>after_setup_theme</code>, keyin <code>init</code> action’lari ishlaydi.','Здесь вы можете зарегистрировать меню, размеры изображений и другие типы контента.'],
-      ['c','<code>wp()</code> URL’ni tahlil qiladi: «/yangiliklar/xakaton/» — bu <b>post</b>, nomi (slug) <code>xakaton</code>.','Правила перезаписи преобразуют URL в переменные запроса.'],
-      ['d','Asosiy so‘rov (<code>WP_Query</code>) bazaga SQL yuboradi: <code>SELECT … FROM wp_posts WHERE post_name = \'xakaton\' AND post_type = \'post\' …</code>','При необходимости также получаются автор (wp_users), категория (wp_terms...), метаданные (wp_postmeta).'],
-      ['t','<code>template-loader.php</code> shablon ierarxiyasi bo‘yicha fayl tanlaydi: <code>single-post.php</code> → <code>single.php</code> → <code>singular.php</code> → <code>index.php</code>.','В блочных темах в том же порядке <code>templates/*.html</code> ищут шаблоны.'],
-      ['t','Сохранить шаблон HTML: <code>wp_head</code>, заголовок, <code>the_content</code> текст, прошедший через фильтр <code>wp_footer</code>.','Именно через эти крючки плагины добавляют свой элемент (мета-тег, скрипт, кнопку) на страницу.'],
-      ['b','Tayyor HTML brauzerga yuboriladi; brauzer CSS, JS va rasmlarni yuklab, sahifani chizadi.','С этого момента работа переходит в "технический фронт-энд": анимации, формы, JS.']
+      ['b','Браузер отправляет запрос <code>GET /yangiliklar/xakaton/</code>.','Сначала через DNS находится IP-адрес домена, затем HTTP(S)-запрос уходит на сервер.'],
+      ['s','Веб-сервер (Apache или Nginx) видит, что такого файла нет, и направляет запрос в <code>index.php</code>.','В Apache это делают правила перезаписи (rewrite) в <code>.htaccess</code> — благодаря им работают «красивые URL».'],
+      ['c','<code>index.php</code> → <code>wp-blog-header.php</code> → <code>wp-load.php</code> → <code>wp-config.php</code>.','Из wp-config.php читаются имя базы, пользователь, пароль, хост и префикс таблиц; устанавливается соединение с базой.'],
+      ['d','<code>wp-settings.php</code> загружает функции ядра и берёт из таблицы <code>wp_options</code> автоматически загружаемые настройки.','Например: название сайта, URL, список активных плагинов (<code>active_plugins</code>), активная тема.'],
+      ['p','Загружаются активные плагины, затем срабатывает action <code>plugins_loaded</code>.','Каждый плагин вешает свои функции на хуки: «добавить мета-тег в начало страницы», «добавить кнопку в конец контента»…'],
+      ['t','Загружается файл <code>functions.php</code> темы; срабатывают action <code>after_setup_theme</code>, затем <code>init</code>.','Здесь регистрируются меню, размеры изображений и пользовательские типы контента.'],
+      ['c','<code>wp()</code> разбирает URL: «/yangiliklar/xakaton/» — это <b>post</b> с именем (slug) <code>xakaton</code>.','Правила перезаписи (rewrite rules) превращают URL в переменные запроса.'],
+      ['d','Основной запрос (<code>WP_Query</code>) отправляет в базу SQL: <code>SELECT … FROM wp_posts WHERE post_name = \'xakaton\' AND post_type = \'post\' …</code>','При необходимости берутся также автор (wp_users), категория (wp_terms…) и метаданные (wp_postmeta).'],
+      ['t','<code>template-loader.php</code> выбирает файл по иерархии шаблонов: <code>single-post.php</code> → <code>single.php</code> → <code>singular.php</code> → <code>index.php</code>.','В блочных темах в том же порядке ищутся шаблоны <code>templates/*.html</code>.'],
+      ['t','Шаблон собирает HTML: <code>wp_head</code>, заголовок, текст, прошедший фильтр <code>the_content</code>, <code>wp_footer</code>.','Именно через эти хуки плагины добавляют на страницу свои части (мета-тег, скрипт, кнопку).'],
+      ['b','Готовый HTML отправляется в браузер; браузер загружает CSS, JS и картинки и отрисовывает страницу.','С этого момента работа идёт на «техническом фронтенде»: анимации, формы, JS.']
     ];
     var A=[
-      ['b','Браузер <code>GET /wp-admin/</code> отправляет запрос и одновременно отсылает входный cookie.','Cookie электронное разрешение, выданное при предыдущем входе.'],
-      ['s','Veb-server <code>wp-admin/index.php</code> faylini ishga tushiradi.','Панель администрирования также содержит набор файлов PHP: <code>wp-admin/</code> в папке.'],
-      ['c','<code>wp-load.php</code> → <code>wp-config.php</code> → <code>wp-settings.php</code>: yadro, plaginlar va mavzu xuddi ommaviy sahifadagidek yuklanadi.','Только теперь с включенным режимом admin, для админа будут работать специальные крючки (<code>admin_init</code>, <code>admin_menu</code>).'],
-      ['d','Проверяется куки: есть ли пользователь в базе данных, действительна ли сессия? <code>wp_users</code>, <code>wp_usermeta</code>.','Cookie yo‘q yoki eskirgan bo‘lsa — <code>wp-login.php</code> sahifasiga yo‘naltiriladi.'],
-      ['c','Определяются роли и возможности пользователя: например, <code>edit_posts</code>, <code>manage_options</code>.','Автор не видит меню Поправки <code>manage_options</code> У меня нет возможности.'],
-      ['p','Плагины добавляют свои разделы в меню администратора (<code>admin_menu</code> action’i).','Например, SEO-плагин создает свой пункт в левом меню.'],
-      ['d','Получить информацию о виджетах панели управления: количество постов, последние комментарии, состояние сайта.','Виджет просмотра <code>wp_posts</code> считает записи в таблице.'],
-      ['b','Администраторская панель отправляется в HTML, CSS и JS браузер.','Тема не влияет на внешний вид админ-панели это дизайн ядра.']
+      ['b','Браузер отправляет запрос <code>GET /wp-admin/</code> и вместе с ним cookie входа.','Cookie — «электронный пропуск», выданный при прошлом входе.'],
+      ['s','Веб-сервер запускает файл <code>wp-admin/index.php</code>.','Админ-панель — тоже набор PHP-файлов в папке <code>wp-admin/</code>.'],
+      ['c','<code>wp-load.php</code> → <code>wp-config.php</code> → <code>wp-settings.php</code>: ядро, плагины и тема загружаются так же, как для публичной страницы.','Только теперь включается режим «admin», работают специальные хуки админки (<code>admin_init</code>, <code>admin_menu</code>).'],
+      ['d','Проверяется cookie: есть ли пользователь в базе, настоящая ли сессия? <code>wp_users</code>, <code>wp_usermeta</code>.','Если cookie нет или он устарел, происходит перенаправление на <code>wp-login.php</code>.'],
+      ['c','Определяются роль и возможности (capabilities) пользователя: например, <code>edit_posts</code>, <code>manage_options</code>.','Автор вообще не видит меню «Настройки» — у него нет права <code>manage_options</code>.'],
+      ['p','Плагины добавляют в меню админки свои разделы (action <code>admin_menu</code>).','Например, SEO-плагин добавляет свой пункт в левое меню.'],
+      ['d','Собираются данные для виджетов консоли: число записей, последние комментарии, здоровье сайта.','Виджет «На виду» подсчитывает записи в таблице <code>wp_posts</code>.'],
+      ['b','HTML, CSS и JS админ-панели отправляются в браузер.','Тема не влияет на вид админ-панели — это собственный дизайн ядра.']
     ];
     var mode='f', i=0, seen={f:0,a:0};
     var st=w.querySelector('.m03-st'), pg=w.querySelector('.m03-pg i'), dn=w.querySelector('.m03-done');
@@ -731,12 +731,12 @@ code{color:var(--accent)}
     function draw(){
       var s=L()[i];
       [].forEach.call(w.querySelectorAll('.m03-ly div'),function(d){ d.classList.toggle('on',d.dataset.l===s[0]); });
-      st.innerHTML='<div class="n">'+(i+1)+' / '+L().length+'-qadam</div><p style="margin:.3em 0">'+s[1]+'</p><p style="margin:0;color:var(--text-2);font-size:.92rem">'+s[2]+'</p>';
+      st.innerHTML='<div class="n">'+(i+1)+' / '+L().length+'-й шаг</div><p style="margin:.3em 0">'+s[1]+'</p><p style="margin:0;color:var(--text-2);font-size:.92rem">'+s[2]+'</p>';
       pg.style.width=((i+1)/L().length*100)+'%';
       if(i===L().length-1) seen[mode]=1;
-      dn.textContent=(seen.f?'✓ Ommaviy  ':'')+(seen.a?'✓ Admin':'');
+      dn.textContent=(seen.f?'✓ Публично  ':'')+(seen.a?'✓ Admin':'');
       [].forEach.call(w.querySelectorAll('button[data-m]'),function(b){ b.classList.toggle('primary',b.dataset.m===mode); });
-      if(window.KG&&window.KG.setScore) window.KG.setScore('m03-rq',seen.f+seen.a,2,'So‘rovning sayohati');
+      if(window.KG&&window.KG.setScore) window.KG.setScore('m03-rq',seen.f+seen.a,2,'Путешествие запроса');
     }
     w.querySelector('[data-act=next]').addEventListener('click',function(){ if(i<L().length-1){i++;draw();} });
     w.querySelector('[data-act=prev]').addEventListener('click',function(){ if(i>0){i--;draw();} });
@@ -746,10 +746,10 @@ code{color:var(--accent)}
   </script>
 
   <div class="w-tf" data-title="Быстрая проверка: тема 3.1"><script type="application/json">
-  [{"s":"back-end для пользователя - это панель админа WordPress (/wp-admin).","a":true,"e":"Back-office закрытый блок управления контентом."},
-   {"s":"Для красивых URL-адресов (/news/hackaton/) на сервере должна быть папка с таким именем.","a":false,"e":"Bunday papka yo‘q: rewrite qoidalari so‘rovni index.php ga yo‘naltiradi, CMS esa URL’ni o‘zi tahlil qiladi."},
-   {"s":"Har bir sahifa so‘rovida wp-config.php o‘qiladi.","a":true,"e":"В этом файле содержится информация о подключении."},
-   {"s":"Тема также определяет внешний вид панели админа .","a":false,"e":"Mavzu faqat ommaviy sayt ko‘rinishi uchun; admin panel — yadroning o‘z interfeysi."}]
+  [{"s":"Для пользователя «back-end» — это админ-панель WordPress (/wp-admin).","a":true,"e":"Back-office — закрытая часть, где управляют контентом."},
+   {"s":"Для «красивых» URL (/yangiliklar/xakaton/) на сервере обязательно должна быть папка с таким именем.","a":false,"e":"Такой папки нет: правила rewrite направляют запрос в index.php, а CMS сама разбирает URL."},
+   {"s":"При каждом запросе страницы читается wp-config.php.","a":true,"e":"Данные подключения к базе находятся именно в этом файле."},
+   {"s":"Тема определяет и внешний вид админ-панели.","a":false,"e":"Тема задаёт только вид публичного сайта; админ-панель — собственный интерфейс ядра."}]
   </script></div>
 </section>
 
@@ -833,27 +833,27 @@ code{color:var(--accent)}
     function ms(){ var t=620; if(on('slider')) t+=480; if(on('form')) t+=90; if(on('seo')) t+=60; if(th==='th2') t+=120; if(on('cache')) t=Math.round(t*0.35); return t; }
     function draw(){
       site.className='m03-site '+th;
-      bd.innerHTML=(on('slider')?'<div class="sl">Слайдер: акции на сегодня</div>':'')+'<b>Kun taomi:</b> Andijon palovi — 45 000 so‘m.<br>Ish vaqti: 10:00 – 23:00.'+(on('form')?'<div class="fm"><b>Bog‘lanish</b><input placeholder="Ismingiz" aria-label="Ism"><input placeholder="Telefon" aria-label="Telefon"></div>':'');
-      var head='&lt;head&gt;\n  &lt;title&gt;Bog‘ishamol restorani&lt;/title&gt;\n';
-      if(on('seo')) head+='  &lt;meta name="description" content="Andijondagi milliy taomlar restorani"&gt;  &lt;!-- Yoast SEO --&gt;\n  &lt;link rel="canonical" href="https://bogishamol.uz/"&gt;\n';
+      bd.innerHTML=(on('slider')?'<div class="sl">Слайдер: акции дня</div>':'')+'<b>Блюдо дня:</b> андижанский плов — 45 000 сум.<br>Время работы: 10:00 – 23:00.'+(on('form')?'<div class="fm"><b>Контакты</b><input placeholder="Ismingiz" aria-label="Ism"><input placeholder="Telefon" aria-label="Telefon"></div>':'');
+      var head='&lt;head&gt;\n  &lt;title&gt;Ресторан «Bog‘ishamol»&lt;/title&gt;\n';
+      if(on('seo')) head+='  &lt;meta name="description" content="Ресторан национальной кухни в Андижане"&gt;  &lt;!-- Yoast SEO --&gt;\n  &lt;link rel="canonical" href="https://bogishamol.uz/"&gt;\n';
       if(on('slider')) head+='  &lt;script src="…/smart-slider/slider.min.js"&gt;&lt;/script&gt;\n';
       if(on('form')) head+='  &lt;link rel="stylesheet" href="…/contact-form-7/styles.css"&gt;\n';
-      src.innerHTML=head+'&lt;/head&gt;'+(on('cache')?'\n&lt;!-- W3 Total Cache: sahifa keshdan berildi --&gt;':'');
+      src.innerHTML=head+'&lt;/head&gt;'+(on('cache')?'\n&lt;!-- W3 Total Cache: страница отдана из кеша --&gt;':'');
       var t=ms(), n=['form','seo','slider','cache'].filter(on).length;
-      met.innerHTML='<span>Faol plaginlar: '+n+'</span><span>Yuklanish: ~'+t+' ms</span><span>Mavzu: '+(th==='th1'?'Klassik':'Яркая')+'</span>';
+      met.innerHTML='<span>Активные плагины: '+n+'</span><span>Загрузка: ~'+t+' мс</span><span>Тема: '+(th==='th1'?'Klassik':'Яркая')+'</span>';
       [].forEach.call(w.querySelectorAll('button[data-t]'),function(b){ b.classList.toggle('primary',b.dataset.t===th); });
     }
     [].forEach.call(w.querySelectorAll('input[data-p]'),function(c){ c.addEventListener('change',draw); });
     [].forEach.call(w.querySelectorAll('button[data-t]'),function(b){ b.addEventListener('click',function(){ th=b.dataset.t; draw(); }); });
     w.querySelector('[data-act=check]').addEventListener('click',function(){
       var e=[];
-      if(th!=='th2') e.push('тема должна быть Яркой');
-      if(!on('form')) e.push('контактная форма отсутствует');
-      if(!on('seo')) e.push('Не включен плагин SEO');
-      if(on('slider')) e.push('Слайдер не нужен он нагружает страницу');
-      if(ms()>=1000) e.push('страница открывается медленнее , чем за 1 секунду (включить кеш)');
-      if(!e.length){ msg.innerHTML=':ik-tabrik: Mijoz mamnun! E’tibor bering: biz <b>yadroga bir marta ham tegmadik</b> — hamma narsa plagin va mavzu orqali.'; if(window.KG&&window.KG.setScore) window.KG.setScore('m03-kit',1,1,'Sayt konstruktori'); }
-      else msg.innerHTML=':ik-ogoh: Hali emas: '+e.join('; ')+'.';
+      if(th!=='th2') e.push('тема должна быть «Яркая»');
+      if(!on('form')) e.push('нет контактной формы');
+      if(!on('seo')) e.push('SEO-плагин не включён');
+      if(on('slider')) e.push('слайдер не нужен — он утяжеляет страницу');
+      if(ms()>=1000) e.push('страница открывается медленнее 1 секунды (включите кеш)');
+      if(!e.length){ msg.innerHTML=':ik-tabrik: Клиент доволен! Заметьте: мы <b>ни разу не трогали ядро</b> — всё сделано плагинами и темой.'; if(window.KG&&window.KG.setScore) window.KG.setScore('m03-kit',1,1,'Конструктор сайтов'); }
+      else msg.innerHTML=':ik-ogoh: Ещё не готово: '+e.join('; ')+'.';
     });
     draw();
   })();
@@ -897,22 +897,22 @@ code{color:var(--accent)}
   <script>
   (function(){
     var w=document.getElementById('m03-hk'); if(!w) return;
-    var F=[{n:'reklama_qosh',pl:'Reklama plagini',p:20,f:function(s){return '[Reklama] '+s;}},
-           {n:'ulashish_tugmasi',pl:'Плагин для социальных сетей',p:5,f:function(s){return s+' | Ulashish: Telegram';}},
-           {n:'imzo_qosh',pl:'Kafedra plagini',p:10,f:function(s){return s+' | — Kafedra matbuot xizmati';}}];
-    var fs=w.querySelector('.m03-fs'), ch=w.querySelector('.m03-chain'), out=w.querySelector('.m03-out'), msg=w.querySelector('.m03-msg'), BASE='Студенты выиграли в хакатоне.';
-    var TARGET='[Reklama] '+BASE+' | Ulashish: Telegram | — Kafedra matbuot xizmati';
+    var F=[{n:'reklama_qosh',pl:'Рекламный плагин',p:20,f:function(s){return '[Reklama] '+s;}},
+           {n:'ulashish_tugmasi',pl:'Плагин соцсетей',p:5,f:function(s){return s+' | Поделиться: Telegram';}},
+           {n:'imzo_qosh',pl:'Плагин кафедры',p:10,f:function(s){return s+' | — Пресс-служба кафедры';}}];
+    var fs=w.querySelector('.m03-fs'), ch=w.querySelector('.m03-chain'), out=w.querySelector('.m03-out'), msg=w.querySelector('.m03-msg'), BASE='Студенты победили в хакатоне.';
+    var TARGET='[Reklama] '+BASE+' | Поделиться: Telegram | — Пресс-служба кафедры';
     F.forEach(function(f,i){ var r=document.createElement('div'); r.className='m03-f';
-      r.innerHTML='<b>'+(i+1)+'</b><span>'+f.pl+'<br><code>add_filter(\'the_content\', \''+f.n+'\', <b class="pv">'+f.p+'</b>)</code></span><input type="number" min="1" max="99" value="'+f.p+'" aria-label="ustuvorlik">';
+      r.innerHTML='<b>'+(i+1)+'</b><span>'+f.pl+'<br><code>add_filter(\'the_content\', \''+f.n+'\', <b class="pv">'+f.p+'</b>)</code></span><input type="number" min="1" max="99" value="'+f.p+'" aria-label="приоритет">';
       var inp=r.querySelector('input'); inp.addEventListener('input',function(){ f.p=parseInt(inp.value,10)||10; r.querySelector('.pv').textContent=f.p; run(); }); fs.appendChild(r); });
     function run(){
       var ord=F.map(function(f,i){return {f:f,i:i};}).sort(function(a,b){ return a.f.p-b.f.p||a.i-b.i; });
       var s=BASE, log='$matn = "'+BASE+'"\n';
       ord.forEach(function(o){ s=o.f.f(s); log+='→ ['+o.f.p+'] '+o.f.n+'()  =>  "'+s+'"\n'; });
       ch.textContent=log; out.textContent=s;
-      var ok=s===TARGET; msg.innerHTML=ok?':ik-tabrik: Aynan namunadagidek! Kichik ustuvorlik — avval ishlaydi.':'Пока не совпадает с образцом. <b>части первой</b> и какой <b>последнее</b> Подумайте о том, что должно работать.';
+      var ok=s===TARGET; msg.innerHTML=ok?':ik-tabrik: Точно как в образце! Меньший приоритет срабатывает раньше.':'Пока не совпадает с образцом. Подумайте, какой фильтр должен сработать <b>первым</b>, а какой <b>последним</b>.';
       msg.style.color=ok?'var(--ok)':'var(--text-2)';
-      if(ok&&window.KG&&window.KG.setScore) window.KG.setScore('m03-hk',1,1,'Filtr zanjiri');
+      if(ok&&window.KG&&window.KG.setScore) window.KG.setScore('m03-hk',1,1,'Цепочка фильтров');
     }
     run();
   })();
@@ -965,34 +965,34 @@ code{color:var(--accent)}
   (function(){
     var w=document.getElementById('m03-ft'); if(!w) return;
     var T=[
-      ['kafedra/','0','d','Sayt ildizi (masalan, XAMPP’da <code>C:\\xampp\\htdocs\\kafedra\\</code>).','e'],
-      ['wp-admin/','1','d','Файлы панели администрирования (панель управления, редактор сообщений, страницы настроек).','n'],
-      ['wp-includes/','1','d','Библиотеки ядра: WP_Query, система подключения, форматирование, REST API и т. д. двигатель сайта.','n'],
-      ['wp-content/','1','d','<b>Ваши</b> Темы, плагины, загруженные файлы. Не допускается при обновлении необходимо иметь резервную копию.','y'],
-      ['themes/','2','d','O‘rnatilgan mavzular. Har biri alohida papka: style.css, functions.php, shablonlar.','y'],
-      ['twentytwentyfive/','3','d','Standart blokli mavzulardan biri. To‘g‘ridan-to‘g‘ri tahrirlamang — yangilanishda o‘zgarishlar yo‘qoladi; buning uchun child theme yaratiladi (7-laboratoriya ishi).','e'],
-      ['plugins/','2','d','Установленные плагины. Каждый плагин отдельная папка.','y'],
-      ['contact-form-7/','3','d','Папка плагина контактной формы .','e'],
-      ['uploads/','2','d','Media kutubxonaga yuklangan fayllar: <code>uploads/2026/03/xakaton.jpg</code> — yil/oy bo‘yicha. Har rasmning bir nechta o‘lchamdagi nusxalari ham shu yerda.','y'],
-      ['mu-plugins/','2','d','Must-use плагины: загружаются автоматически, не могут быть удалены из панели админа.','e'],
-      ['index.php','1','f','Barcha ommaviy so‘rovlarning kirish nuqtasi. Ichida bir necha qator: <code>wp-blog-header.php</code> ni chaqiradi.','n'],
-      ['wp-config.php','1','f','Baza ulanishi (DB_NAME, DB_USER, DB_PASSWORD, DB_HOST), jadval prefiksi, xavfsizlik kalitlari, WP_DEBUG. O‘rnatishda yaratiladi; tahrirlash mumkin, lekin juda ehtiyotkorlik bilan va zaxira bilan.','e'],
-      ['.htaccess','1','f','Настройки Apache: Правила переписывания для красивых URL.','e'],
-      ['wp-login.php','1','f','Входная страница. Это место, которое атакующие обычно используют для взлома паролей.','n'],
-      ['wp-settings.php','1','f','Файл, который загружает ядро, плагины и тему последовательно.','n'],
-      ['xmlrpc.php','1','f','Старый интерфейс дистанционного управления (XML-RPC). Часто отключается для безопасности, если он не используется.','n']
+      ['kafedra/','0','d','Корень сайта (например, в XAMPP это <code>C:\\xampp\\htdocs\\kafedra\\</code>).','e'],
+      ['wp-admin/','1','d','Файлы админ-панели (консоль, редактор записей, страницы настроек). Часть ядра.','n'],
+      ['wp-includes/','1','d','Библиотеки ядра: WP_Query, система хуков, форматирование, REST API и другое. «Двигатель» сайта.','n'],
+      ['wp-content/','1','d','<b>Ваша</b> территория: темы, плагины, загруженные файлы. При обновлении не затрагивается — обязательно должна быть в резервной копии.','y'],
+      ['themes/','2','d','Установленные темы. Каждая — отдельная папка: style.css, functions.php, шаблоны.','y'],
+      ['twentytwentyfive/','3','d','Одна из стандартных блочных тем. Не редактируйте напрямую — при обновлении изменения пропадут; для этого создают дочернюю тему (лабораторная работа 7).','e'],
+      ['plugins/','2','d','Установленные плагины. Каждый плагин — отдельная папка.','y'],
+      ['contact-form-7/','3','d','Папка плагина контактной формы.','e'],
+      ['uploads/','2','d','Файлы, загруженные в медиатеку: <code>uploads/2026/03/xakaton.jpg</code> — по годам и месяцам. Здесь же копии каждой картинки в разных размерах.','y'],
+      ['mu-plugins/','2','d','«Must-use» плагины: загружаются автоматически, отключить из админ-панели нельзя. Необязательная папка.','e'],
+      ['index.php','1','f','Точка входа всех публичных запросов. Внутри несколько строк: вызывает <code>wp-blog-header.php</code>.','n'],
+      ['wp-config.php','1','f','Подключение к базе (DB_NAME, DB_USER, DB_PASSWORD, DB_HOST), префикс таблиц, ключи безопасности, WP_DEBUG. Создаётся при установке; редактировать можно, но очень осторожно и с резервной копией.','e'],
+      ['.htaccess','1','f','Настройки Apache: правила rewrite для «красивых URL». Обновляется настройкой постоянных ссылок.','e'],
+      ['wp-login.php','1','f','Страница входа. Злоумышленники часто целятся именно в этот адрес для подбора пароля (brute force).','n'],
+      ['wp-settings.php','1','f','Файл, последовательно загружающий ядро, плагины и тему.','n'],
+      ['xmlrpc.php','1','f','Старый интерфейс удалённого управления (XML-RPC). Если не используется, его часто отключают ради безопасности.','n']
     ];
-    var TAG={y:'Ваш регион можно редактировать',n:'Yadro — tegmang!',e:'Ehtiyotkorlik bilan'};
-    var Q=[['Студент загрузил фотографию своего аккаунта.','uploads/'],['В каком файле хранится пароль базы данных?','wp-config.php'],['Какой файл предоставляет красивые URL для Apache?','.htaccess'],['В какую папку установить новый плагин?','plugins/'],['Какая папка ядра содержит класс WP_Query ?','wp-includes/']];
+    var TAG={y:'Ваша территория — можно редактировать',n:'Ядро — не трогайте!',e:'С осторожностью'};
+    var Q=[['Студент загрузил фото с хакатона. Куда попадёт файл?','uploads/'],['В каком файле хранится пароль базы?','wp-config.php'],['Какой файл обеспечивает «красивые URL» в Apache?','.htaccess'],['В какую папку устанавливается новый плагин?','plugins/'],['В какой папке ядра находится класс WP_Query?','wp-includes/']];
     var tree=w.querySelector('.m03-tree'), info=w.querySelector('.m03-info'), qb=w.querySelector('.m03-q'), qi=0, sc=0;
     T.forEach(function(t,i){ var d=document.createElement('div'); d.style.paddingLeft=(6+16*(+t[1]))+'px';
       d.innerHTML=(t[2]==='d'?'<span class="d">▸ '+t[0]+'</span>':'  '+t[0]);
       d.addEventListener('click',function(){ [].forEach.call(tree.children,function(x){x.classList.remove('on');}); d.classList.add('on');
         info.innerHTML='<b style="font-family:var(--f-mono)">'+t[0]+'</b><p style="margin:.3em 0">'+t[3]+'</p><span class="tag '+t[4]+'">'+TAG[t[4]]+'</span>';
-        if(qi<Q.length){ if(t[0]===Q[qi][1]){ sc++; qi++; ask(':ik-ok: To‘g‘ri! '); } else ask(':ik-xato: Bu emas, yana urinib ko‘ring. '); } });
+        if(qi<Q.length){ if(t[0]===Q[qi][1]){ sc++; qi++; ask(':ik-ok: Верно! '); } else ask(':ik-xato: Не то, попробуйте ещё раз. '); } });
       tree.appendChild(d); });
-    function ask(p){ if(qi>=Q.length){ qb.innerHTML=(p||'')+'<b>Kvest yakunlandi: '+sc+' / '+Q.length+'</b>'; if(window.KG&&window.KG.setScore) window.KG.setScore('m03-ft',sc,Q.length,'Файловая карта'); return; }
-      qb.innerHTML=(p||'')+'<b>Kvest '+(qi+1)+'/'+Q.length+':</b> '+Q[qi][0]+' <i>(daraxtdan bosing)</i>'; }
+    function ask(p){ if(qi>=Q.length){ qb.innerHTML=(p||'')+'<b>Квест пройден: '+sc+' / '+Q.length+'</b>'; if(window.KG&&window.KG.setScore) window.KG.setScore('m03-ft',sc,Q.length,'Квест по карте файлов'); return; }
+      qb.innerHTML=(p||'')+'<b>Квест '+(qi+1)+'/'+Q.length+':</b> '+Q[qi][0]+' <i>(нажмите в дереве)</i>'; }
     ask('');
   })();
   </script>
@@ -1000,7 +1000,7 @@ code{color:var(--accent)}
   <h3>База данных: 12 основных таблиц</h3>
   <p>При установке обычного (односайтового) WordPress в базе создаётся <b>12 таблиц</b>. Их имена начинаются с префикса <code>wp_</code> (префикс можно изменить при установке). Изучать таблицы удобно, разделив их на «семейства»:</p>
   <div class="table-wrap"><div class="cap">Таблица 3.4. Основные таблицы базы WordPress</div>
-  <table><thead><tr><th>Семейство</th><th>Таблица</th><th>Что хранится</th></tr></thead><tbody>
+  <table><thead><tr><th>Семейство</th><th>Расписание</th><th>Что хранится</th></tr></thead><tbody>
     <tr><td rowspan="2">Контент</td><td><code>wp_posts</code></td><td>Посты, страницы, медиа (attachment), ревизии, пункты меню, пользовательские типы — различаются столбцом <code>post_type</code></td></tr>
     <tr><td><code>wp_postmeta</code></td><td>Дополнительные пары «ключ — значение» для постов: миниатюра (<code>_thumbnail_id</code>), alt-текст изображения, произвольные поля</td></tr>
     <tr><td rowspan="2">Пользователи</td><td><code>wp_users</code></td><td>Логин, хешированный пароль, email, отображаемое имя</td></tr>
@@ -1232,35 +1232,35 @@ ORDER BY p.ID;
     var w=document.getElementById('m03-wf'); if(!w) return;
     var role, P, M, log;
     var ac=w.querySelector('.m03-ac'), ti=w.querySelector('.t'), co=w.querySelector('.c');
-    function reset(){ role='c'; P={status:'draft',rev:0,author:'aziz',date:'2026-04-21 11:00:00',prev:'draft',lastText:co.value}; M={1:0,2:0,3:0,sub:0,edit:0,trash:0}; log=[]; L('Азиз нажал Новое добавление → auto-draft, затем был сохранен черновик: draft'); draw(); }
+    function reset(){ role='c'; P={status:'draft',rev:0,author:'aziz',date:'2026-04-21 11:00:00',prev:'draft',lastText:co.value}; M={1:0,2:0,3:0,sub:0,edit:0,trash:0}; log=[]; L('Азиз нажал «Добавить новую» → auto-draft, затем черновик сохранён: draft'); draw(); }
     function L(s){ log.unshift(s); }
     function A(n,f){ var b=document.createElement('button'); b.type='button'; b.className='btn sm'+(/Nashr|Yuborish|Rejalash/.test(n)?' primary':''); b.textContent=n; b.addEventListener('click',function(){ f(); draw(); }); ac.appendChild(b); }
-    function rev(){ if(co.value!==P.lastText||ti.value){ if(co.value!==P.lastText){ P.rev++; P.lastText=co.value; L('Yangi revisiya saqlandi (wp_posts, post_type = revision). Jami: '+P.rev); return true; } } return false; }
+    function rev(){ if(co.value!==P.lastText||ti.value){ if(co.value!==P.lastText){ P.rev++; P.lastText=co.value; L('Сохранена новая ревизия (wp_posts, post_type = revision). Всего: '+P.rev); return true; } } return false; }
     function draw(){
       ac.innerHTML='';
-      w.querySelector('.who').textContent=role==='c'?'Азиз Турсунов · Contributor (Соавтор)':'Дилнозе Рахимовой · Editor (Редактор)';
+      w.querySelector('.who').textContent=role==='c'?'Азиз Турсунов · Contributor (Участник)':'Дильноза Рахимова · Editor (Редактор)';
       w.querySelector('.st').textContent=P.status;
       var s=P.status;
-      if(s==='trash'){ A('Savatdan tiklash',function(){ P.status='draft'; if(M.trash) M[3]=1; L('Восстановлено → draft (WordPress возвращает отреставрированный пост из корзины в черновик)'); }); }
+      if(s==='trash'){ A('Восстановить из корзины',function(){ P.status='draft'; if(M.trash) M[3]=1; L('Восстановлено → draft (WordPress возвращает восстановленную из корзины запись в статус черновика)'); }); }
       else if(role==='c'){
-        if(s==='draft'){ A('Qoralamani saqlash',function(){ rev(); L('Сохранить черновик: draft'); }); A('Отправить на просмотр',function(){ rev(); P.status='pending'; M.sub=1; M[1]=1; L('Нажмите " Отправить на просмотр " → pending'); }); }
-        else if(s==='pending'){ A('Matnni yangilash',function(){ rev(); L('Обновление ожидаемого сообщения (состояние неизменное)'); }); }
-        else { ac.innerHTML='<span style="font-size:.85rem;color:#50575e">Пользователь не может редактировать опубликованный или запланированный пост (<code>edit_published_posts</code> не имеют возможности).</span>'; }
-        if(s==='draft') A('Savatga tashlash',function(){ P.prev=P.status; P.status='trash'; M.trash=1; L('Азиз выбросил свою каракулу в корзину → trash'); });
+        if(s==='draft'){ A('Сохранение черновика',function(){ rev(); L('Азиз сохранил черновик: draft'); }); A('Отправить на утверждение',function(){ rev(); P.status='pending'; M.sub=1; M[1]=1; L('Азиз нажал «Отправить на утверждение» → pending'); }); }
+        else if(s==='pending'){ A('Обновление текста',function(){ rev(); L('Азиз обновил запись на утверждении (статус не изменился)'); }); }
+        else { ac.innerHTML='<span style="font-size:.85rem;color:#50575e">Contributor не может редактировать опубликованную или запланированную запись (нет права <code>edit_published_posts</code>).</span>'; }
+        if(s==='draft') A('Перемещение в корзину',function(){ P.prev=P.status; P.status='trash'; M.trash=1; L('Азиз переместил свой черновик в корзину → trash'); });
       } else {
-        A('Yangilash (saqlash)',function(){ if(rev()) M.edit=1; L('Нажато на кнопку сохранения'); });
-        if(s!=='publish') A('Nashr qilish',function(){ if(rev()) M.edit=1; P.status='publish'; L('Опубликовал Dilnoza → publish'); });
-        if(s!=='future') A('Rejalashtirish: 2026-06-15 09:00',function(){ if(rev()) M.edit=1; P.status='future'; P.date='2026-06-15 09:00:00'; if(M.sub&&M.edit) M[2]=1; L('Запланировано → future ('+P.date+')'+(M.edit?'':' но текст не отредактирован, нет ревизий!')); });
-        if(s==='pending') A('Qoralamaga qaytarish',function(){ P.status='draft'; L('Вернуть диалог для исправления → draft'); });
-        A('Savatga tashlash',function(){ P.prev=P.status; P.status='trash'; M.trash=1; L('Выбросил в корзину → trash'); });
+        A('Обновление (сохранение)',function(){ if(rev()) M.edit=1; L('Дильноза нажала кнопку сохранения'); });
+        if(s!=='publish') A('Опубликовать',function(){ if(rev()) M.edit=1; P.status='publish'; L('Дильноза опубликовала → publish'); });
+        if(s!=='future') A('Запланировать: 2026-06-15 09:00',function(){ if(rev()) M.edit=1; P.status='future'; P.date='2026-06-15 09:00:00'; if(M.sub&&M.edit) M[2]=1; L('Дильноза запланировала → future ('+P.date+')'+(M.edit?'':' — но текст не редактировался, ревизии нет!')); });
+        if(s==='pending') A('Вернуть в черновики',function(){ P.status='draft'; L('Дильноза вернула на доработку → draft'); });
+        A('Перемещение в корзину',function(){ P.prev=P.status; P.status='trash'; M.trash=1; L('Дильноза переместила в корзину → trash'); });
       }
-      w.querySelector('.m03-row').innerHTML='<table><tr><th>ID</th><th>post_author</th><th>post_title</th><th>post_status</th><th>post_date</th><th>редакции</th></tr><tr><td>7</td><td>3 (любимый)</td><td>'+ti.value.replace(/</g,'&lt;')+'</td><td><b>'+P.status+'</b></td><td>'+P.date+'</td><td>'+P.rev+'</td></tr></table>';
+      w.querySelector('.m03-row').innerHTML='<table><tr><th>ID</th><th>post_author</th><th>post_title</th><th>post_status</th><th>post_date</th><th>ревизии</th></tr><tr><td>7</td><td>3 (aziz)</td><td>'+ti.value.replace(/</g,'&lt;')+'</td><td><b>'+P.status+'</b></td><td>'+P.date+'</td><td>'+P.rev+'</td></tr></table>';
       w.querySelector('.m03-log').innerHTML=log.map(function(x){return '• '+x;}).join('<br>');
       [].forEach.call(w.querySelectorAll('button[data-r]'),function(b){ b.classList.toggle('primary',b.dataset.r===role); });
       var n=0; ['1','2','3'].forEach(function(k){ var d=w.querySelector('.m03-ms [data-m="'+k+'"]'); d.classList.toggle('ok',!!M[k]); if(M[k]) n++; });
-      if(window.KG&&window.KG.setScore) window.KG.setScore('m03-wf',n,3,'Эффективность редактирования');
+      if(window.KG&&window.KG.setScore) window.KG.setScore('m03-wf',n,3,'Рабочий процесс редакции');
     }
-    [].forEach.call(w.querySelectorAll('button[data-r]'),function(b){ b.addEventListener('click',function(){ role=b.dataset.r; L('Rol almashdi: '+(role==='c'?'Aziz (Contributor)':'Dilnoza (Editor)')); draw(); }); });
+    [].forEach.call(w.querySelectorAll('button[data-r]'),function(b){ b.addEventListener('click',function(){ role=b.dataset.r; L('Роль сменилась: '+(role==='c'?'Aziz (Contributor)':'Dilnoza (Editor)')); draw(); }); });
     w.querySelector('[data-act=reset]').addEventListener('click',function(){ co.value='На кафедре состоится студенческая научная конференция.'; reset(); });
     reset();
   })();
@@ -1306,7 +1306,7 @@ UPDATE wp_posts SET post_status = 'publish' WHERE ID = 3;
   </script></div>
 
   <div class="w-order" data-title="Расставьте этапы жизненного цикла по порядку" data-desc="Путь статьи, написанной Contributor, до появления на сайте."><script type="application/json">
-  ["Добавить новое Создание авто-драфта","Автор записывает текст и сохраняет черновик draft","Отправка на просмотр pending","Редактирование редактором новая версия","Редактор выбирает дату future","WordPress опубликует его в назначенное время publish"]
+  ["«Добавить новую» — создаётся auto-draft","Автор пишет текст и сохраняет черновик — draft","«Отправить на утверждение» — pending","Редактор правит — новая ревизия","Редактор назначает дату — future","В назначенное время WordPress публикует — publish"]
   </script></div>
 </section>
 
@@ -1338,30 +1338,30 @@ UPDATE wp_posts SET post_status = 'publish' WHERE ID = 3;
     <div><span class="e">:ik-sozlama:</span><b>Разработчик плагинов</b>Подключается не к коду ядра, а к хукам <code>the_content</code>, <code>wp_head</code>, <code>init</code>.</div>
   </div>
   <div class="w-tf" data-title="Верно или неверно?"><script type="application/json">
-  [{"s":"Записи о медиафайлах также сохраняются в таблице wp_posts .","a":true,"e":"post_type = 'attachment'; faylning o‘zi esa wp-content/uploads da."},
-   {"s":"Если приоритетом фильтра является 5, то он будет работать после фильтра с приоритетом 20.","a":false,"e":"Малое число впереди: 5 → 10 → 20."},
-   {"s":"Вкладчики могут публиковать свои сообщения напрямую.","a":false,"e":"Только Представить для просмотра pending."},
-   {"s":"Файлы тем будут размещаться в папке wp-content/themes/.","a":true,"e":"Каждая тема отдельная папка."},
-   {"s":"Категории постов хранятся в метатаблице wp_post.","a":false,"e":"Категории и теги через wp_terms, wp_term_taxonomy, wp_term_relationships."}]
+  [{"s":"Записи о медиафайлах тоже хранятся в таблице wp_posts.","a":true,"e":"post_type = 'attachment'; сам файл лежит в wp-content/uploads."},
+   {"s":"Фильтр с приоритетом 5 выполняется после фильтра с приоритетом 20.","a":false,"e":"Меньшее число раньше: 5 → 10 → 20."},
+   {"s":"Роль Contributor может напрямую опубликовать свою запись.","a":false,"e":"Только «Отправить на утверждение» — pending."},
+   {"s":"Файлы тем находятся в папке wp-content/themes/.","a":true,"e":"Каждая тема — отдельная папка."},
+   {"s":"Категории записи хранятся в таблице wp_postmeta.","a":false,"e":"Категории и метки — через wp_terms, wp_term_taxonomy, wp_term_relationships."}]
   </script></div>
   <div class="w-match" data-title="Таблица и хранящиеся в ней данные"><script type="application/json">
-  [["wp_options","Название сайта, URL, активные плагины"],["wp_usermeta","Роль и имя пользователя"],["wp_postmeta","Идентификатор обложки, субтитры"],["wp_term_relationships","Какая статья ссылается на какой термин"],["wp_posts","Посты, страницы, медиа и записи редактирования"]]
+  [["wp_options","Название сайта, URL, активные плагины"],["wp_usermeta","Роль и имя-фамилия пользователя"],["wp_postmeta","ID обложки, alt-текст картинки"],["wp_term_relationships","Какая запись с каким термином связана"],["wp_posts","Записи постов, страниц, медиа, ревизий"]]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Итоговый тест" data-sub="Контроль">
   <h2>Итоговый тест</h2>
   <div class="w-quiz" data-title="Итоговый тест по лекции 3"><script type="application/json">
-  [{"q":"В каком файле сохраняется информация о подключении к базе данных в WordPress?","o":["wp-config.php","index.php","functions.php",".htaccess"],"a":0,"e":"DB_NAME, DB_USER, DB_PASSWORD, DB_HOST. @ title: Ссылка на источник данных"},
-   {"q":"Какая папка не будет затронута при обновлении, и ваша тема, плагин и изображения будут там?","o":["wp-content","wp-includes","wp-admin","wp-json"],"a":0,"e":"wp-content пользовательская зона."},
-   {"q":"Фильтры 15, 5 и 10 добавлены в приоритете.","o":["5 → 10 → 15","15 → 10 → 5","qo‘shilish tartibida","tasodifiy"],"a":0,"e":"Малое число перед."},
-   {"q":"add_filter() ga ulangan funksiya nima qilishi shart?","o":["Вернуть (изменить) значение","Не возвращать ничего","выпуск с эхо","Bazaga yozishi"],"a":0,"e":"В противном случае значение будет потеряно."},
-   {"q":"Каков статус сообщения, написанного соавтором после отправки?","o":["pending","publish","future","private"],"a":0,"e":"Ожидание просмотра."},
-   {"q":"Какой столбец отличает сообщения, страницы и медиафайлы?","o":["post_type","post_status","post_name","post_parent"],"a":0,"e":"post, page, attachment, revision... (пост, страница, вложение, пересмотр)"},
-   {"q":"Какие действия будут выполняться при анализе URL до выбора темы?","o":["template_redirect","plugins_loaded","after_setup_theme","shutdown"],"a":0,"e":"Удобная зона для маршрутизации и ограничений доступа."},
-   {"q":"Какие таблицы нужны, чтобы получить категории поста?","o":["wp_term_relationships, wp_term_taxonomy","wp_postmeta, wp_options","wp_users , wp_usermeta","только wp_terms"],"a":0,"e":"Трехмерная ссылка."},
-   {"q":"Что означает \"фронт-энд\" для пользователя?","o":["Общедоступный сайт , который могут просматривать посетители","Admin panel","База данных","PHP kodi"],"a":0,"e":"Бэк-энд панель админа"},
-   {"q":"Когда пост в корзине будет полностью удален при стандартных настройках?","o":["30 kundan keyin","Darhol","Hech qachon","1 yildan keyin"],"a":0,"e":"Стандартное значение EMPTY_TRASH_DAYS 30"}]
+  [{"q":"В каком файле WordPress хранятся данные подключения к базе?","o":["wp-config.php","index.php","functions.php",".htaccess"],"a":0,"e":"DB_NAME, DB_USER, DB_PASSWORD, DB_HOST."},
+   {"q":"Какую папку не затрагивают обновления и где лежат ваша тема, плагины и картинки?","o":["wp-content","wp-includes","wp-admin","wp-json"],"a":0,"e":"wp-content — территория пользователя."},
+   {"q":"Фильтры добавлены с приоритетами 15, 5 и 10. В каком порядке они выполнятся?","o":["5 → 10 → 15","15 → 10 → 5","в порядке добавления","случайный"],"a":0,"e":"Меньшее число — раньше."},
+   {"q":"Что обязана делать функция, подключённая через add_filter()?","o":["Вернуть значение (изменив его)","Ничего не возвращать","Вывести его через echo","Запись в базу"],"a":0,"e":"Иначе значение потеряется."},
+   {"q":"Какой статус у записи участника (Contributor) после отправки?","o":["pending","publish","future","private"],"a":0,"e":"На утверждении."},
+   {"q":"По какому столбцу различаются записи, страницы и медиафайлы?","o":["post_type","post_status","post_name","post_parent"],"a":0,"e":"post, page, attachment, revision…"},
+   {"q":"Какой action срабатывает после разбора URL, но до выбора темы?","o":["template_redirect","plugins_loaded","after_setup_theme","shutdown"],"a":0,"e":"Удобное место для перенаправлений и ограничения доступа."},
+   {"q":"Какие таблицы нужны, чтобы получить категории записи?","o":["wp_term_relationships, wp_term_taxonomy, wp_terms","wp_postmeta, wp_options","wp_users, wp_usermeta","только wp_terms"],"a":0,"e":"Связь через три таблицы."},
+   {"q":"Что для пользователя означает «front-end»?","o":["Публичный сайт, который видят посетители","Админ-панель","База данных","PHP-код"],"a":0,"e":"Back-end — админ-панель."},
+   {"q":"Когда запись в корзине удаляется окончательно при стандартных настройках?","o":["Через 30 дней","Сразу","Никогда","Через 1 год"],"a":0,"e":"Значение EMPTY_TRASH_DAYS по умолчанию — 30."}]
   </script></div>
 </section>
 
@@ -1391,7 +1391,7 @@ UPDATE wp_posts SET post_status = 'publish' WHERE ID = 3;
     <li>Изобразите жизненный цикл контента (статусы и права) в виде диаграммы состояний.</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["WordPress: sahifa yuklanish jarayoni (index.php’dan HTML’gacha) va asosiy action’lar.","WordPress: система подключений действия и фильтры, приоритет, 5 примеров популярных подключений.","WordPress: база данных 12 таблиц, ER-диаграммы и 5 примеров запросов SQL.","WordPress: архитектура REST API маршруты, конечные точки, аутентификация.","Joomla: архитектура MVC, типы расширений (компонент, модуль, плагин, шаблон).","Joomla: таблицы баз данных (#__content, #__categories, #__users) и префиксы.","Drupal: ядро и модули, понятия Node entity field.","Drupal: темы Twig и массивы рендеровки.","Drupal: система подключения и Symfony events.","Headless CMS (Strapi): типы контента, генерация API, выбор баз данных.","WordPress - это матрица жизненного цикла контента, статуса постов и ролей.","WordPress: wp-config.php ning barcha muhim konstantalari va xavfsizlik sozlamalari."]
+  ["WordPress: процесс загрузки страницы (от index.php до HTML) и основные action.","WordPress: система хуков — action и filter, приоритет, 5 популярных примеров хуков.","WordPress: база данных — 12 таблиц, ER-диаграмма и 5 примеров SQL-запросов.","WordPress: архитектура REST API — маршруты, endpoint, аутентификация.","Joomla: архитектура MVC, виды расширений (компонент, модуль, плагин, шаблон).","Joomla: таблицы базы данных (#__content, #__categories, #__users) и префикс.","Drupal: ядро и модули, понятия node — entity — field.","Drupal: темы Twig и render-массивы.","Drupal: система хуков и события Symfony.","Headless CMS (Strapi): типы контента, генерация API, выбор базы данных.","WordPress: жизненный цикл контента, статусы записей и матрица ролей.","WordPress: все важные константы wp-config.php и настройки безопасности."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1612,7 +1612,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1735,7 +1735,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

@@ -612,7 +612,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/cms-tizimlari/1_Maruza_darslari/05_Kontent_modellashtirish_va_taksonomiya.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/cms-tizimlari/en/1_Maruza_darslari/05_Kontent_modellashtirish_va_taksonomiya.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/cms-tizimlari/ru/1_Maruza_darslari/05_Kontent_modellashtirish_va_taksonomiya.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/cms-tizimlari/zh/1_Maruza_darslari/05_Kontent_modellashtirish_va_taksonomiya.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/cms-tizimlari/1_Maruza_darslari/05_Kontent_modellashtirish_va_taksonomiya.html">
 </head>
 <body data-prog="cms">
-<script type="application/json" id="lesson-meta">{"id": "M05", "kind": "maruza", "num": 5, "prog": "cms", "title": "内容建模与分类法", "lead": "你开了一个餐厅网站，把菜单里的每道菜都当作普通“文章”（post）录入。一个月后，首页的新闻列表里全是抓饭、米汤和馄饨，价格却淹没在正文里……避免这种混乱的艺术就是<b>内容建模</b>。本课中，你将学习 WordPress 中 post、page 和 media 的区别、自定义文章类型（custom post types）、分类和标签、层级与扁平分类法，还会向 WordPress 数据库编写 SQL 查询，看看“引擎盖下面”是什么。", "duration": "2 个学时（80 分钟）", "goals": ["解释 post、page 和 media（attachment）内容类型的区别以及各自的使用场合", "为项目建立内容模型，并论证哪些数据应作为自定义内容类型、字段或分类法", "读懂并正确选择register_post_type()和register_taxonomy()的参数", "解释分类与标签的区别，以及它们在 wp_terms、wp_term_taxonomy、wp_term_relationships 表中的存储方式", "区分层级与非层级分类法，并为真实网站设计栏目树", "针对内容类型、字段和术语项编写查询 WordPress 数据库的 SQL 语句"], "plan": ["内容类型（post、page、media）", "自定义内容类型", "分类法、分类、标签", "层级与非层级分类法"], "file": "05_Kontent_modellashtirish_va_taksonomiya.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M05", "kind": "maruza", "num": 5, "prog": "cms", "title": "内容建模与分类法", "lead": "你开了一个餐厅网站，把菜单里的每道菜都当作普通“文章”（post）录入。一个月后，首页的新闻列表里全是抓饭、米汤和馄饨，价格却淹没在正文里……避免这种混乱的艺术就是<b>内容建模</b>。本课中，你将学习 WordPress 中 post、page 和 media 的区别、自定义文章类型（custom post types）、分类和标签、层级与扁平分类法，还会向 WordPress 数据库编写 SQL 查询，看看“引擎盖下面”是什么。", "duration": "2课时（80分钟）", "goals": ["解释 post、page 和 media（attachment）内容类型的区别以及各自的使用场合", "为项目建立内容模型，并论证哪些数据应作为自定义内容类型、字段或分类法", "读懂并正确选择register_post_type()和register_taxonomy()的参数", "解释分类与标签的区别，以及它们在 wp_terms、wp_term_taxonomy、wp_term_relationships 表中的存储方式", "区分层级与非层级分类法，并为真实网站设计栏目树", "针对内容类型、字段和术语项编写查询 WordPress 数据库的 SQL 语句"], "plan": ["内容类型（post、page、media）", "自定义内容类型", "分类法、分类、标签", "层级与非层级分类法"], "file": "05_Kontent_modellashtirish_va_taksonomiya.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▦</span><span>CMS 系统</span></a>
@@ -651,16 +651,16 @@ code{color:var(--accent)}
   <p class="lead-p">先自己回想这个术语的含义，再点击卡片核对。</p>
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
-   {"t":"内容模型 （content model）","d":"网站内容类型的描述，它们的空间和链接. 网站目录."},
-   {"t":"内容类型 （post type）","d":"一组具有相同结构的帖子. 在WordPress中：文章，页面，附件以及您创建的任何自定义类型."},
-   {"t":"帖子 （文章）","d":"内容按日期排序， RSS 分类和标签：新闻，博客文章."},
-   {"t":"Page（页面）","d":"时间不限的内容：关于我们，联系. 层次上的是父页和子页."},
-   {"t":"Attachment (media)","d":"Media kutubxonadagi har bir fayl (rasm, PDF, video) — bu ham wp_posts jadvalidagi yozuv, post_type = attachment."},
-   {"t":"专用内容类型 （CPT）","d":"Custom post type — register_post_type() bilan yaratiladigan yangi tur: taom, kurs, tadbir, mahsulot, xodim."},
-   {"t":"自定义字段","d":"附加的额外信息 （价格，卡路里）. 在WordPress中以\"质量值\"形式存储在wp_postmeta表中."},
-   {"t":"Taksonomiya (taxonomy)","d":"内容分类系统：category，post_tag或你自己创建的 （例如菜品）."},
-   {"t":"Termin (term)","d":"在分类中的特定群体： Sport  category 分类中的术语， osh post_tag 的术语."},
-   {"t":"Slug","d":"名称的URL版本为： Oʻzbek oshi → <code>ozbek-oshi</code>只有小拉丁字母，数字和数字."}
+   {"t":"内容模型（content model）","d":"对网站内容类型、字段及其相互关系的描述。网站的“蓝图”。"},
+   {"t":"内容类型（post type）","d":"结构相同的一组记录。WordPress 中有 post、page、attachment 以及你创建的自定义类型。"},
+   {"t":"Post（文章）","d":"按日期排序、进入 RSS、带分类和标签的内容：新闻、博客文章。"},
+   {"t":"Page（页面）","d":"与时间无关的固定内容：“关于我们”“联系方式”。层级式——有父页面和子页面。"},
+   {"t":"附件（Attachment，媒体）","d":"媒体库中的每个文件（图片、PDF、视频）也是 wp_posts 表中的一条记录，post_type = attachment。"},
+   {"t":"自定义内容类型（CPT）","d":"Custom post type——用 register_post_type() 创建的新类型：菜品、课程、活动、商品、员工。"},
+   {"t":"自定义字段（custom field）","d":"附加在记录上的额外数据（价格、热量）。WordPress 以“键–值”形式存于 wp_postmeta 表。"},
+   {"t":"分类法（taxonomy）","d":"对内容分组的体系：category、post_tag 或你自建的（如 taom_turi）。"},
+   {"t":"分类项（term）","d":"分类法中的具体分组：“体育”是 category 分类法的术语，“抓饭”是 post_tag 中的术语。"},
+   {"t":"Slug","d":"名称用于 URL 的“干净”写法：“O‘zbek oshi” → <code>ozbek-oshi</code>。只含小写拉丁字母、数字和连字符。"}
   ]
   </script></div>
 </section>
@@ -704,18 +704,18 @@ code{color:var(--accent)}
   <script>
   (function(){
     var w=document.getElementById('m05-model'); if(!w) return;
-    var opts=['— tanlang —','Post（文章）','Page（页面）','Media（attachment）','CPT: taom','CPT: filial','CPT: xodim'];
+    var opts=['——请选择——','Post（文章）','Page（页面）','Media（attachment）','CPT：菜品','CPT: filial','CPT：员工'];
     var items=[
-      ['关于我们 餐厅的历史',2,'时间不相关的永久数据页.'],
-      ['为斋月推出特别菜单',1,'时间和作者很重要，它会出现在录像带上.'],
-      ['安地：描述，价格45，000苏姆，热量，图片',4,'有价格和卡路里区，菜单上有几十种食物.'],
-      ['osh.jpg — taom rasmi',3,'上传的文件是媒体库中的附件.'],
-      ['巴布尔国王街上的办事处：地址，电话，办公时间和地图',5,'每个分支机构都有相同的面积 CPT filial.'],
-      ['厨师阿克马尔：职位，经验和照片',6,'工作人员名单是重复结构，CPT是员工.'],
-      ['Maxfiylik siyosati',2,'法律常用文本页.'],
-      ['menyu.pdf — yuklab olinadigan menyu',3,'PDF 也是一种媒体文件附件.'],
-      ['在家吃饭的5个秘博客文章',1,'博客文章在帖子，食谱类别中.'],
-      ['标签：描述，价格，热量',4,'另一个菜就是CPT的菜.']
+      ['“关于我们”——餐厅历史',2,'与时间无关的固定信息——页面。'],
+      ['“斋月特别菜单发布”——3 月 1 日的新闻',1,'日期和作者重要，会出现在信息流中——post。'],
+      ['安集延手抓饭：介绍、价格 45 000 苏姆、热量、图片',4,'有价格和热量字段，菜单上有几十道这样的菜——CPT“菜品”。'],
+      ['osh.jpg——菜品图片',3,'上传的文件是媒体库中的 attachment。'],
+      ['巴布尔沙阿街分店：地址、电话、营业时间、地图',5,'每个分店字段相同——CPT“分店”。'],
+      ['厨师 Akmal aka：职位、经验、照片',6,'员工名单是重复结构——CPT“员工”。'],
+      ['隐私政策',2,'固定的法律文本——页面。'],
+      ['menyu.pdf——可下载的菜单',3,'PDF 也是媒体文件——attachment。'],
+      ['“在家做手抓饭的 5 个秘诀”——博客文章',1,'博客文章是“食谱”分类下的 post。'],
+      ['马斯塔瓦汤饭：介绍、价格、热量',4,'又一道菜——同一个 CPT“菜品”。']
     ];
     var list=w.querySelector('.m05-list');
     function draw(){
@@ -723,7 +723,7 @@ code{color:var(--accent)}
       items.forEach(function(it,i){
         var d=document.createElement('div'); d.className='m05-it';
         var s=document.createElement('span'); s.textContent=(i+1)+'. '+it[0]; d.appendChild(s);
-        var sel=document.createElement('select'); sel.setAttribute('aria-label','Kontent turi');
+        var sel=document.createElement('select'); sel.setAttribute('aria-label','内容类型');
         opts.forEach(function(o,k){ var op=document.createElement('option'); op.value=k; op.textContent=o; sel.appendChild(op); });
         d.appendChild(sel); var sm=document.createElement('small'); d.appendChild(sm); list.appendChild(d);
       });
@@ -734,9 +734,9 @@ code{color:var(--accent)}
       items.forEach(function(it,i){
         var v=+rows[i].querySelector('select').value, good=v===it[1];
         rows[i].className='m05-it '+(good?'ok':'no'); if(good) ok++;
-        rows[i].querySelector('small').textContent=v===0?'Hali tanlanmadi.':(good?'✓ '+it[2]:'再考虑一下 '+(it[1]>=4?'它们是有空间的重复物体.':it[1]===3?'bu fayl.':it[1]===1?'sanasi muhim.':'doimiy ma’lumot.'));
+        rows[i].querySelector('small').textContent=v===0?'尚未选择。':(good?'✓ '+it[2]:'✗ 再想想。提示： '+(it[1]>=4?'有自己字段、反复出现的东西。':it[1]===3?'这个文件。':it[1]===1?'日期很重要。':'固定不变的信息。'));
       });
-      w.querySelector('.m05-sum').innerHTML=(ok===items.length?':ik-kubok: ':'')+'Natija: '+ok+' / '+items.length+(ok===items.length?' 你是一个内容架构师！':'');
+      w.querySelector('.m05-sum').innerHTML=(ok===items.length?':ik-kubok: ':'')+'Natija: '+ok+' / '+items.length+(ok===items.length?' ——你就是内容架构师！':'');
     });
     w.querySelector('.m05-rst').addEventListener('click',draw);
     draw();
@@ -802,10 +802,10 @@ ORDER BY post_title;
   </script></div>
 
   <div class="w-tf" data-title="快速检查：主题5.1"><script type="application/json">
-  [{"s":"在WordPress中，页面和帖子都是一个单个 <code>wp_posts</code> 在表格中.","a":true,"e":"它们是 <code>post_type</code> 这样一来，"},
-   {"s":"标签和类别是页面的标准配置.","a":false,"e":"标准情况下，类别和标签仅适用于帖子. 页面按父/子等级排序."},
-   {"s":"图片已上传到媒体库 <code>wp_posts</code> 写成一个附加文件.","a":true,"e":"该文件在磁盘上 （uploads），其描述在wp_posts和wp_postmeta中."},
-   {"s":"虽然餐厅的联系方式每周都会更新，但你还是要发布.","a":false,"e":"更新并不能使它成为最新的. 它是永久地址和联系人页面."}]
+  [{"s":"WordPress 中页面和文章都存放在同一张 <code>wp_posts</code> 表中。","a":true,"e":"靠 <code>post_type</code> 列区分它们。"},
+   {"s":"默认情况下页面会关联分类和标签。","a":false,"e":"默认只有文章有分类和标签。页面按层级（父/子）组织。"},
+   {"s":"上传到媒体库的图片以 attachment 写入 <code>wp_posts</code>。","a":true,"e":"文件在磁盘上（uploads），其描述在 wp_posts 和 wp_postmeta 中。"},
+   {"s":"即使餐厅的联系方式每周更新，也应做成 post。","a":false,"e":"更新并不使它成为新闻。固定地址和联系方式应做成页面。"}]
   </script></div>
 </section>
 
@@ -898,28 +898,28 @@ ORDER BY post_title;
     function q(s){ return w.querySelector(s); }
     function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/'/g,"\\'"); }
     function upd(){
-      var key=q('.m05-key').value.trim(), pl=q('.m05-pl').value.trim()||'Elementlar', sg=q('.m05-sg').value.trim()||'Element', sl=q('.m05-sl').value.trim()||key, ic=q('.m05-ic').value;
+      var key=q('.m05-key').value.trim(), pl=q('.m05-pl').value.trim()||'项目', sg=q('.m05-sg').value.trim()||'Element', sl=q('.m05-sl').value.trim()||key, ic=q('.m05-ic').value;
       var pub=q('.m05-pub').checked, arc=q('.m05-arc').checked, rest=q('.m05-rest').checked, hie=q('.m05-hie').checked;
       var sup=[].filter.call(w.querySelectorAll('.m05-sup input'),function(c){return c.checked;}).map(function(c){return "'"+c.value+"'";});
       var err=[];
-      if(!key) err.push('钥匙不能是空的');
+      if(!key) err.push('键名不能为空。');
       else {
-        if(key.length>20) err.push('Kalit '+key.length+' 标志不应超过20.');
-        if(!/^[a-z0-9_-]+$/.test(key)) err.push('钥匙只能包含小拉丁字母，数字，-和_ （不能使用空格，大写或o符号）.');
-        if(RES.indexOf(key)>=0) err.push('«'+key+'WordPress提供的名称.');
+        if(key.length>20) err.push('键 '+key.length+' 个字符——不能超过 20。');
+        if(!/^[a-z0-9_-]+$/.test(key)) err.push('键名只能含小写拉丁字母、数字、“-”和“_”（不能有空格、大写字母或 o‘）。');
+        if(RES.indexOf(key)>=0) err.push('«'+key+'» 是 WordPress 保留的名称。');
       }
-      if(!/^[a-z0-9-]*$/.test(sl)) err.push('在URL中只使用小拉丁字母，数字和字符串.');
-      if(hie && sup.indexOf("'page-attributes'")<0) err.push('提示：在 support 中添加 page-attributes 来选择分层类型的父字体.');
-      if(!pub) err.push('Diqqat: public = false — tur saytda ham, admin menyuda ham ko‘rinmaydi.');
+      if(!/^[a-z0-9-]*$/.test(sl)) err.push('URL 部分只能含小写拉丁字母、数字和连字符。');
+      if(hie && sup.indexOf("'page-attributes'")<0) err.push('提示：层级类型中要选择父条目，请在 supports 中添加 page-attributes。');
+      if(!pub) err.push('注意：public = false 时，该类型在网站和后台菜单中都不显示。');
       q('.m05-err').innerHTML=err.map(function(e){return '✗ '+e;}).join('<br>');
       var fn=(key||'cpt').replace(/-/g,'_');
       var c="&lt;?php\nadd_action( 'init', 'af_register_"+fn+"' );\n\nfunction af_register_"+fn+"() {\n    register_post_type( '"+esc(key)+"', array(\n        'labels'       =&gt; array(\n            'name'          =&gt; '"+esc(pl)+"',\n            'singular_name' =&gt; '"+esc(sg)+"',\n        ),\n        'public'       =&gt; "+pub+",\n        'has_archive'  =&gt; "+arc+",\n        'show_in_rest' =&gt; "+rest+",\n        'hierarchical' =&gt; "+hie+",\n        'menu_icon'    =&gt; '"+ic+"',\n        'supports'     =&gt; array( "+sup.join(', ')+" ),\n        'rewrite'      =&gt; array( 'slug' =&gt; '"+esc(sl)+"' ),\n    ) );\n}";
       q('.m05-code').innerHTML=c;
-      q('.m05-mi').textContent=pub?pl:'(menyuda yo‘q)'; q('.m05-mi').style.opacity=pub?1:.45;
+      q('.m05-mi').textContent=pub?pl:'（菜单中没有）'; q('.m05-mi').style.opacity=pub?1:.45;
       q('.m05-ttl').textContent=pl;
-      q('.m05-url').textContent=arc?'/'+sl+'/':'yo‘q (has_archive = false) → 404';
+      q('.m05-url').textContent=arc?'/'+sl+'/':'无（has_archive = false）→ 404';
       q('.m05-url2').textContent=hie?'/'+sl+'/ota-yozuv/bola-yozuv/':'/'+sl+'/andijon-oshi/';
-      q('.m05-ed').textContent='Muharrir: '+(rest?'库丁堡 （块编辑器）':'klassik muharrir')+' · Maydonlar: '+(sup.length?sup.join(', ').replace(/'/g,''):'(hech narsa)');
+      q('.m05-ed').textContent='编辑器： '+(rest?'Gutenberg（区块编辑器）':'经典编辑器')+' · 字段： '+(sup.length?sup.join(', ').replace(/'/g,''):'（无）');
     }
     [].forEach.call(w.querySelectorAll('input,select'),function(e){ e.addEventListener('input',upd); e.addEventListener('change',upd); });
     upd();
@@ -972,9 +972,9 @@ ORDER BY CAST(m.meta_value AS INTEGER);
   <div class="callout tip"><span class="ct">为什么要用 CAST？</span><p><code>meta_value</code> 列是文本类型。按文本比较时 <code>'9000' &gt; '35000'</code>——因为比较的是首个字符（'9' &gt; '3'）。因此 WordPress 的 <code>WP_Query</code> 在按数值做 meta 查询时也需要 <code>'type' =&gt; 'NUMERIC'</code> 参数。可别把冰糖哈尔瓦给弄丢了！</p></div>
 
   <div class="w-trials" data-title="猜一猜：CPT 的陷阱"><script type="application/json">
-  [{"t":"Permalinks yangilanmadi","task":"<p>Dasturchi <code>register_post_type('taom', …)</code> kodini qo‘shdi, «Andijon oshi»ni nashr qildi va <code>/menyu/andijon-oshi/</code> manzilini ochdi. Settings → Permalinks sahifasiga kirmadi.</p>","predict":{"q":"Nima ko‘rinadi?","o":["Taom sahifasi","404 — sahifa topilmadi","首页","PHP xatosi"],"a":1},"result":"Ko‘pincha 404.","why":"删除了WordPress的URL重写规则. 新类型的规则仅在重新创建后才会工作，最简单的方式是：在Permalinks页面上保存更改.","more":"Plaginlarda buni faollashtirish hook’ida bir marta <code>flush_rewrite_rules()</code> chaqirib qilish mumkin (har sahifa yuklanganda emas!)."},
-   {"t":"遗忘了 show_in_rest","task":"<p>CPT <code>show_in_rest</code> 编辑点击了\"新添加菜\".</p>","predict":{"q":"哪个编辑器打开？","o":["库丁堡块编辑器","Klassik muharrir","无法打开任何内容","Elementor"],"a":1},"result":"经典 （TinyMCE） 的编辑.","why":"块编辑器通过REST API运行. 因为 show_in_rest是默认的false，所以WordPress会显示经典编辑器，并且类型不会在REST API中显示."},
-   {"t":"Mavzu o‘zgardi","task":"<p>CPT kodi mavzuning <code>functions.php</code> fayliga yozilgan edi. Sayt egasi boshqa mavzuga o‘tdi.</p>","predict":{"q":"那么60份食物是什么呢？","o":["O‘chib ketadi","有时会存在，但不会出现在管理员和网站上","Postlarga aylanadi","自动迁移到新主题"],"a":1},"result":"条目存在于 wp_posts 中，但 WordPress 不能显示它们，因为类型未被注册.","why":"内容模型必须独立于设计. 因此，建议在单独的插件 （或 mu-plugin） 中注册CPT和分类词，而不是主题中."}]
+  [{"t":"固定链接没有刷新","task":"<p>开发者添加了 <code>register_post_type('taom', …)</code> 代码，发布了“安集延手抓饭”，然后打开 <code>/menyu/andijon-oshi/</code>。他没有进入 Settings → Permalinks 页面。</p>","predict":{"q":"能看到什么？","o":["菜品页面","404——页面未找到","首页","PHP 错误"],"a":1},"result":"通常是 404。","why":"WordPress 的 URL 规则（rewrite rules）是缓存的。新类型的规则要重新生成后才生效——最简单的办法是在 Permalinks 页面点“Save Changes”。","more":"插件中可以在激活钩子里调用一次 <code>flush_rewrite_rules()</code>（不是每次加载页面都调用！）。"},
+   {"t":"忘了 show_in_rest","task":"<p>注册 CPT 时没有加 <code>show_in_rest</code> 参数。编辑点击了“Add New Taom”。</p>","predict":{"q":"会打开哪个编辑器？","o":["Gutenberg 区块编辑器","经典编辑器","什么都打不开","Elementor"],"a":1},"result":"经典（TinyMCE）编辑器。","why":"区块编辑器通过 REST API 工作。show_in_rest 默认为 false，因此 WordPress 显示经典编辑器，该类型在 REST API 中也不可见。"},
+   {"t":"主题换了","task":"<p>CPT 代码写在主题的 <code>functions.php</code> 文件中。网站所有者换了另一个主题。</p>","predict":{"q":"那 60 道菜会怎样？","o":["会被删除","仍在数据库中，但在后台和网站上看不到","变成文章","自动迁移到新主题"],"a":1},"result":"记录仍在 wp_posts 中，但由于类型未注册，WordPress 不显示它们。","why":"内容模型应独立于设计。因此建议不在主题里、而在单独的插件（或 mu-plugin）中注册 CPT 和分类法。"}]
   </script></div>
 </section>
 
@@ -1063,7 +1063,7 @@ import re
 nom = input()
 # shu yerdan davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"O‘zbekiston yangiliklari","out":"ozbekiston-yangiliklari","nom":"o‘ tutug‘i"},{"in":"Toshkent — 2026!","out":"toshkent-2026","nom":"tire va undov"},{"in":"   Ramazon   menyusi  ","out":"ramazon-menyusi","nom":"ortiqcha bo‘sh joylar"},{"in":"G‘alaba kuni: 9-may","out":"galaba-kuni-9-may","nom":"g‘ va ikki nuqta"},{"in":"Sport / Futbol & Superliga","out":"sport-futbol-superliga","nom":"maxsus belgilar"}]</script>
+  <script type="application/json" class="testlar">[{"in":"O‘zbekiston yangiliklari","out":"ozbekiston-yangiliklari","nom":"o‘ tutug‘i"},{"in":"Toshkent — 2026!","out":"toshkent-2026","nom":"破折号和感叹号"},{"in":"   Ramazon   menyusi  ","out":"ramazon-menyusi","nom":"多余的空格"},{"in":"G‘alaba kuni: 9-may","out":"galaba-kuni-9-may","nom":"g‘ 和冒号"},{"in":"Sport / Futbol & Superliga","out":"sport-futbol-superliga","nom":"特殊字符"}]</script>
   <script type="text/plain" class="yechim">
 import re
 nom = input()
@@ -1075,7 +1075,7 @@ print(s.strip("-"))
   </script></div>
 
   <div class="w-match" data-title="分类还是标签？"><script type="application/json">
-  [["主页部分菜单","Kategoriya"],["关键词包括：冠军联赛，薪水和奖励","Teg"],["父母与孩子的结构：体育 → 足球","Kategoriya (ierarxik)"],["可使用垂直线的自由列表","Teg (tekis)"],["没有选择 ，则输入标准值","Kategoriya («Turkumlanmagan»)"]]
+  [["网站主要栏目的菜单","分类"],["“欧冠联赛”“Payme”“纳吾鲁孜节”等关键词","标签"],["父子结构：体育 → 足球","分类目录（层级）"],["用逗号分隔的自由列表","标签（扁平）"],["未选择时会赋默认值","分类目录（“未分类”）"]]
   </script></div>
 
   <h3>创建自己的分类法</h3>
@@ -1162,29 +1162,29 @@ print(s.strip("-"))
     function say(t,r){ q('.m05-msg').textContent=t; q('.m05-msg').className='m05-msg'+(r?' r':''); }
     function draw(){
       var ps=q('.m05-par'); ps.innerHTML='';
-      var o=document.createElement('option'); o.value=0; o.textContent='— ota yo‘q —'; ps.appendChild(o);
+      var o=document.createElement('option'); o.value=0; o.textContent='— 无父级 —'; ps.appendChild(o);
       (function walk(p,l){ kids(p).forEach(function(t){ var op=document.createElement('option'); op.value=t.id; op.textContent=new Array(l+1).join('— ')+t.name; ps.appendChild(op); walk(t.id,l+1); }); })(0,0);
       var tr=q('.m05-tree'); tr.innerHTML='';
       (function walk(p,l){ kids(p).forEach(function(t){ var d=document.createElement('div'); d.style.paddingLeft=(l*18)+'px'; var s=document.createElement('span'); s.className='t'+(t.id===sel?' sel':''); s.textContent=(l?'└ ':'')+t.name; s.addEventListener('click',function(){ sel=t.id; info(t); draw(); }); d.appendChild(s); var sm=document.createElement('small'); sm.textContent='  '+t.slug; d.appendChild(sm); tr.appendChild(d); walk(t.id,l+1); }); })(0,0);
-      q('.m05-tags').innerHTML=''; tags.forEach(function(t){ var s=document.createElement('span'); s.textContent=t.name; s.style.cursor='pointer'; s.addEventListener('click',function(){ q('.m05-info').innerHTML='Teg: <b>'+t.name+'</b><br>URL: <code>/tag/'+t.slug+'/</code><br>Breadcrumb: Bosh sahifa › '+t.name+' <br><small>标签没有头 URL总是单级.</small>'; }); q('.m05-tags').appendChild(s); });
+      q('.m05-tags').innerHTML=''; tags.forEach(function(t){ var s=document.createElement('span'); s.textContent=t.name; s.style.cursor='pointer'; s.addEventListener('click',function(){ q('.m05-info').innerHTML='Teg: <b>'+t.name+'</b><br>URL: <code>/tag/'+t.slug+'/</code><br>Breadcrumb: Bosh sahifa › '+t.name+' <br><small>标签没有父级——URL 永远只有一层。</small>'; }); q('.m05-tags').appendChild(s); });
       var cb=q('.m05-cbx'); cb.innerHTML='';
       (function walk(p,l){ kids(p).forEach(function(t){ var d=document.createElement('label'); d.style.display='block'; d.style.paddingLeft=(l*16)+'px'; var c=document.createElement('input'); c.type='checkbox'; d.appendChild(c); d.appendChild(document.createTextNode(' '+t.name)); cb.appendChild(d); walk(t.id,l+1); }); })(0,0);
-      q('.m05-tg2').textContent=tags.length?'Ko‘p ishlatilganlar: '+tags.map(function(t){return t.name;}).join(', '):'没有标签';
+      q('.m05-tg2').textContent=tags.length?'常用： '+tags.map(function(t){return t.name;}).join(', '):'还没有标签';
       check();
     }
-    function info(t){ var p=path(t); q('.m05-info').innerHTML='Rubrika: <b>'+t.name+'</b> (daraja '+p.length+')<br>URL: <code>/category/'+p.map(function(x){return x.slug;}).join('/')+'/</code><br>Breadcrumb: Bosh sahifa › '+p.map(function(x){return x.name;}).join(' › '); }
+    function info(t){ var p=path(t); q('.m05-info').innerHTML='分类目录：<b>'+t.name+'</b>（层级 '+p.length+')<br>URL: <code>/category/'+p.map(function(x){return x.slug;}).join('/')+'/</code><br>Breadcrumb: Bosh sahifa › '+p.map(function(x){return x.name;}).join(' › '); }
     function check(){
       var sport=terms.filter(function(t){return t.slug==='sport';})[0];
       var m={1:kids(0).length>=3, 2:!!(sport&&terms.some(function(t){return t.slug==='futbol'&&t.parent===sport.id;})), 3:terms.some(function(t){return depth(t)>=3;}), 4:tags.length>=4};
       var all=true;
       Object.keys(m).forEach(function(k){ var li=q('li[data-m="'+k+'"]'); li.className=m[k]?'ok':''; li.textContent=li.textContent.replace(/^✓ /,''); if(m[k]) li.textContent='✓ '+li.textContent; else all=false; });
-      if(all) say('所有任务都完成了！ 您现在可以为新文章设置标题和标签.');
+      if(all) say('所有任务完成！现在发新文章时栏目和标签都已就绪。');
     }
     q('.m05-add').addEventListener('click',function(){
-      var nm=q('.m05-nm').value.trim(), par=+q('.m05-par').value; if(!nm) return say('✗ Nom kiriting.',1);
-      var sl=slug(nm); if(!sl) return say('无法在名称中创建单词，请使用拉丁字母.',1);
-      if(terms.some(function(t){return t.slug===sl;})) return say('✗ «'+sl+'字符串被占用了. WordPress 不允许在同一个分类中使用相同的字符串.',1);
-      terms.push({id:nid++,name:nm,slug:sl,parent:par}); q('.m05-nm').value=''; say('✓ «'+nm+'» qo‘shildi (slug: '+sl+').'); draw();
+      var nm=q('.m05-nm').value.trim(), par=+q('.m05-par').value; if(!nm) return say('✗ 请输入名称。',1);
+      var sl=slug(nm); if(!sl) return say('✗ 无法用该名称生成 slug——请使用拉丁字母。',1);
+      if(terms.some(function(t){return t.slug===sl;})) return say('✗ «'+sl+'» 这个 slug 已被占用。WordPress 不允许同一分类法中 slug 重复。',1);
+      terms.push({id:nid++,name:nm,slug:sl,parent:par}); q('.m05-nm').value=''; say('✓ «'+nm+'» 已添加（slug： '+sl+').'); draw();
     });
     q('.m05-tadd').addEventListener('click',function(){
       q('.m05-tg').value.split(',').forEach(function(x){ x=x.trim(); var sl=slug(x); if(sl&&!tags.some(function(t){return t.slug===sl;})) tags.push({name:x,slug:sl}); });
@@ -1207,7 +1207,7 @@ for _ in range(n):
 t = int(input())
 # t dan boshlab otasiga qarab yuring
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\n1 Sport 0\n2 Futbol 1\n3 Superliga 2\n4 Jamiyat 0\n3","out":"Sport > Futbol > Superliga","nom":"3 daraja"},{"in":"4\n1 Sport 0\n2 Futbol 1\n3 Superliga 2\n4 Jamiyat 0\n4","out":"Jamiyat","nom":"ildiz termin"},{"in":"5\n10 Fakultetlar 0\n20 AT 10\n30 KI 20\n40 Multimedia 30\n50 Iqtisod 10\n40","out":"Fakultetlar > AT > KI > Multimedia","nom":"4 daraja"},{"in":"3\n7 Retseptlar 0\n8 Suyuq 7\n9 Quyuq 7\n9","out":"Retseptlar > Quyuq","nom":"aka-uka terminlar"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\n1 Sport 0\n2 Futbol 1\n3 Superliga 2\n4 Jamiyat 0\n3","out":"Sport > Futbol > Superliga","nom":"3 级"},{"in":"4\n1 Sport 0\n2 Futbol 1\n3 Superliga 2\n4 Jamiyat 0\n4","out":"Jamiyat","nom":"根术语"},{"in":"5\n10 Fakultetlar 0\n20 AT 10\n30 KI 20\n40 Multimedia 30\n50 Iqtisod 10\n40","out":"Fakultetlar > AT > KI > Multimedia","nom":"4 级"},{"in":"3\n7 Retseptlar 0\n8 Suyuq 7\n9 Quyuq 7\n9","out":"Retseptlar > Quyuq","nom":"同级术语"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 nomi = {}
@@ -1280,27 +1280,27 @@ ORDER BY t.name;
     <div><span class="e">:ik-xarita:</span><b>旅行社</b>旅游线路是CPT（价格、时长）；地区：乌兹别克斯坦 → 撒马尔罕是层级式；“亲子”“极限”是标签。</div>
   </div>
   <div class="w-tf" data-title="对还是错？"><script type="application/json">
-  [{"s":"您可以将一个分类系统连接到多个内容类型.","a":true,"e":"register_taxonomy() ning ikkinchi argumenti — turlar massivi: array('filial','tadbir')."},
-   {"s":"标签是一个等级分类系统.","a":false,"e":"post_tag 一个平面 （非等级） 的分类."},
-   {"s":"wp_term_taxonomy.parent ustunida ota terminning term_id raqami saqlanadi.","a":true,"e":"0 没有父亲 （上级）."},
-   {"s":"要创建自定义内容类型，您需要修改WordPress核心文件.","a":false,"e":"Yadroga tegilmaydi: plagin yoki mavzu kodida register_post_type() chaqiriladi (yoki CPT UI plagini ishlatiladi)."},
-   {"s":"帖子至少属于一个类别.","a":true,"e":"如果不选，则会被归类为标准类别 （Uncategorized / 未分类）."}]
+  [{"s":"一个分类法可以关联到多个内容类型。","a":true,"e":"register_taxonomy() 的第二个参数是类型数组：array('filial','tadbir')。"},
+   {"s":"标签是层级分类法。","a":false,"e":"post_tag 是扁平（非层级）分类法。"},
+   {"s":"wp_term_taxonomy.parent 列保存父术语的 term_id。","a":true,"e":"0 表示没有父级（顶层）。"},
+   {"s":"创建自定义内容类型必须修改 WordPress 核心文件。","a":false,"e":"不动核心：在插件或主题代码中调用 register_post_type()（或使用 CPT UI 插件）。"},
+   {"s":"文章至少属于一个分类。","a":true,"e":"如果未选择，会归入默认分类（“Uncategorized”/“未分类”）。"}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="总测验" data-sub="考核">
   <h2>总测验</h2>
   <div class="w-quiz" data-title="第5讲总测验"><script type="application/json">
-  [{"q":"在WordPress中，页面，文章和媒体存储在哪个表格？","o":["wp_posts","wp_pages","wp_content","wp_options"],"a":0,"e":"所有的 wp_posts 都是用 post_type 分隔出来的."},
-   {"q":"什么内容最适合\"关于我们\"？","o":["page","post","attachment","nav_menu_item"],"a":0,"e":"永久的，不依赖时间的内容页."},
-   {"q":"在媒体库上传的图像的 post_type 值？","o":["attachment","media","image","upload"],"a":0,"e":"每个文件都是附录的记录."},
-   {"q":"在什么情况下创建自定义内容类型 （CPT） 是正确的？","o":["有自己的区块，重复的内容 （菜单）","一个联系页面","每一个消息","用于页面标识"],"a":0,"e":"CPT 的结构是相同的，但内容多."},
-   {"q":"register_post_type() da Gutenberg muharririni yoqadigan parametr?","o":["show_in_rest","has_archive","public","supports"],"a":0,"e":"区块编辑器通过REST API运行."},
-   {"q":"当你添加一个新的 CPT 并且它出现了404页面时， 你首先要做的是什么？","o":["设置 → 在永久链接中保存更改","重新安装WordPress","Bazani tozalash","Mavzuni o‘chirish"],"a":0,"e":"需要重写URL规则 （flush rewrite rules）."},
-   {"q":"哪个表格可以存储特区 （价格，卡路里）？","o":["wp_postmeta","wp_terms","wp_options","wp_usermeta"],"a":0,"e":"wp_postmeta  post_id， meta_key， meta_value. 这是一个非常简单的方法"},
-   {"q":"在哪个表格中将日期附加到邮件？","o":["wp_term_relationships","wp_terms","wp_term_taxonomy","wp_postmeta"],"a":0,"e":"这是一个对的 object_id 和 term_taxonomy_id"},
-   {"q":"什么是非等级分类？","o":["post_tag","category","Fakultet → Kafedra","Viloyat → Tuman"],"a":0,"e":"标签平面列表"},
-   {"q":"如何在WordPress中创建一个名为\"课程\"的slug？","o":["oquv-kurslari","o‘quv-kurslari","O-quv_kurslari","oquv kurslari"],"a":0,"e":"小字母，删除一个空格 tire."}]
+  [{"q":"WordPress 把页面、文章和媒体存在哪张表？","o":["wp_posts","wp_pages","wp_content","wp_options"],"a":0,"e":"都在 wp_posts 中，靠 post_type 区分。"},
+   {"q":"“关于我们”最适合用哪种内容类型？","o":["page","post","attachment","nav_menu_item"],"a":0,"e":"与时间无关的固定内容——页面。"},
+   {"q":"上传到媒体库的图片 post_type 值是什么？","o":["attachment","media","image","upload"],"a":0,"e":"每个文件都是 attachment 类型的记录。"},
+   {"q":"什么情况下应创建自定义内容类型（CPT）？","o":["有自己字段、反复出现的内容（菜品菜单）","单独一个“联系方式”页面","为每条新闻单独建","用于网站 logo"],"a":0,"e":"CPT 适用于结构相同、数量众多的内容。"},
+   {"q":"register_post_type() 中哪个参数启用 Gutenberg 编辑器？","o":["show_in_rest","has_archive","public","supports"],"a":0,"e":"区块编辑器通过 REST API 工作。"},
+   {"q":"新增 CPT 后其页面报 404，首先该做什么？","o":["在 Settings → Permalinks 点“Save Changes”","重装 WordPress","清理数据库","删除主题"],"a":0,"e":"需要重新生成 URL 规则（flush rewrite rules）。"},
+   {"q":"自定义字段（价格、热量）存在哪张表？","o":["wp_postmeta","wp_terms","wp_options","wp_usermeta"],"a":0,"e":"wp_postmeta——post_id、meta_key、meta_value。"},
+   {"q":"术语与文章的关联记录在哪张表？","o":["wp_term_relationships","wp_terms","wp_term_taxonomy","wp_postmeta"],"a":0,"e":"object_id 与 term_taxonomy_id 的配对。"},
+   {"q":"哪个分类法是非层级的？","o":["post_tag","category","学院 → 教研室","州 → 区"],"a":0,"e":"标签是扁平列表。"},
+   {"q":"WordPress 会从名称“O‘quv kurslari”生成什么 slug？","o":["oquv-kurslari","o‘quv-kurslari","O-quv_kurslari","oquv kurslari"],"a":0,"e":"转小写，去掉撇号，空格变连字符。"}]
   </script></div>
 </section>
 
@@ -1331,7 +1331,7 @@ ORDER BY t.name;
     <li>模型示意图（draw.io 或手绘）：类型、字段与分类法之间的关系。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["Universitet fakulteti sayti: o‘qituvchilar, fanlar, tadbirlar; fakultet → kafedra.","Milliy taomlar restorani: taomlar, filiallar, aksiyalar; taom turlari daraxti.","Yangiliklar portali: maqolalar, mualliflar, videolar; rubrikalar daraxti va teglar.","Turistik agentlik: turlar, mehmonxonalar, sharhlar; hudud (davlat → shahar).","IT o‘quv markazi: kurslar, mentorlar, guruhlar; yo‘nalish → daraja.","Ko‘chmas mulk agentligi: e’lonlar (narx, maydon, xonalar), agentlar; tuman → mahalla.","Kitob do‘koni: kitoblar, mualliflar, nashriyotlar; janrlar daraxti.","Avtosalon: avtomobillar (yil, yurgani, narx), brendlar; kuzov turi.","Sport klubi: mashg‘ulotlar jadvali, trenerlar, musobaqalar; sport turi → yosh guruhi.","Shifoxona: shifokorlar, bo‘limlar, xizmatlar narxi; ixtisoslik daraxti.","Kino-afisha: filmlar, seanslar, kinoteatrlar; janrlar va yosh cheklovi.","Kafedra ilmiy jurnali: maqolalar, mualliflar, sonlar (nashr soni); ilmiy yo‘nalish daraxti va kalit so‘zlar."]
+  ["大学院系网站：教师、课程、活动；院系 → 教研室。","民族风味餐厅：菜品、分店、优惠；菜品类型树。","新闻门户：文章、作者、视频；栏目树和标签。","旅行社：线路、酒店、评价；地区（国家 → 城市）。","IT 培训中心：课程、导师、班级；方向 → 级别。","房产中介：房源（价格、面积、房间数）、经纪人；区 → 社区（mahalla）。","书店：图书、作者、出版社；体裁树。","汽车经销店：汽车（年份、里程、价格）、品牌；车身类型。","体育俱乐部：训练时间表、教练、比赛；运动项目 → 年龄组。","医院：医生、科室、服务价格；专业树。","电影排期：影片、场次、影院；类型和年龄限制。","教研室学术期刊：论文、作者、期次（刊号）；研究方向树和关键词。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1529,7 +1529,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1543,7 +1543,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1552,7 +1552,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1675,7 +1675,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

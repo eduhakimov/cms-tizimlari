@@ -650,14 +650,14 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Custom role","d":"Standart beshtadan tashqari, siz yaratgan rol: <code>add_role( 'seo_manager', 'SEO menejer', [...] )</code>."},
-   {"t":"Rol slug’i","d":"The name of the role used in code: lowercase Latin letters and an underscore (<code>seo_manager</code>). The visible name is separate (<code>SEO menejer</code>)."},
-   {"t":"Rolni klonlash","d":"Creating a new role by copying the capabilities of an existing role, then removing the extras."},
-   {"t":"Members / User Role Editor","d":"Popular free plugins for managing roles and capabilities in the admin panel with checkboxes."},
-   {"t":"User Switching","d":"A plugin that lets an administrator “switch” to another user without a password and check how the site looks for them."},
+   {"t":"Custom role","d":"A role you create in addition to the standard five: <code>add_role( 'seo_manager', 'SEO menejer', [...] )</code>."},
+   {"t":"Role slug","d":"The role name used in code: lowercase Latin letters and underscores (<code>seo_manager</code>). The display name is separate (<code>SEO menejer</code>)."},
+   {"t":"Cloning a role","d":"Creating a new role by copying an existing role's capabilities, then removing the extras."},
+   {"t":"Members / User Role Editor","d":"Popular free plugins for managing roles and capabilities with checkboxes in the admin panel."},
+   {"t":"User Switching","d":"A plugin that lets an administrator “switch” to another user without a password and check what that user sees."},
    {"t":"WP-CLI","d":"A tool for managing WordPress from the command line: <code>wp role create</code>, <code>wp cap add</code>, <code>wp user set-role</code>."},
-   {"t":"Shaxsiy imkoniyat","d":"Rolga emas, bitta foydalanuvchiga berilgan (yoki taqiqlangan) imkoniyat: <code>$user-&gt;add_cap( 'upload_files' )</code>."},
-   {"t":"Rollar matritsasi","d":"A table: positions in the rows, actions in the columns, permissions in the cells. The main document for designing roles."}
+   {"t":"Individual capability","d":"A capability granted (or denied) to a single user rather than a role: <code>$user-&gt;add_cap( 'upload_files' )</code>."},
+   {"t":"Role matrix","d":"A table: positions in rows, actions in columns, permission in the cells. The main document for designing roles."}
   ]
   </script></div>
 </section>
@@ -705,10 +705,10 @@ code{color:var(--accent)}
     <tr><td><code>edit_theme_options</code>, <code>activate_plugins</code>, <code>manage_options</code>, <code>list_users</code></td><td>—</td><td>—</td><td>—</td><td>—</td><td>✓</td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
-  [{"s":"If the Members plugin is deleted, the roles created through it disappear too.","a":false,"e":"Roles are written to the database (wp_options → wp_user_roles) and remain even without the plugin."},
-   {"s":"<code>add_role()</code> mavjud rol nomi bilan qayta chaqirilsa, rolning imkoniyatlari yangilanadi.","a":false,"e":"Rol mavjud bo‘lsa, add_role() hech narsa o‘zgartirmaydi. Yangilash uchun add_cap()/remove_cap() yoki avval remove_role()."},
-   {"s":"Removing <code>manage_options</code> from the Administrator role is dangerous — you can “lock” yourself out of Settings.","a":true,"e":"That is why the simulator and many plugins limit editing the Administrator role."},
-   {"s":"Changing a user’s role in WP-CLI: <code>wp user set-role bekzod contributor</code>.","a":true,"e":"A user can be specified by login, ID or email."}]
+  [{"s":"If the Members plugin is removed, the roles created with it disappear too.","a":false,"e":"Roles are written to the database (wp_options → wp_user_roles) and remain without the plugin."},
+   {"s":"If <code>add_role()</code> is called again with an existing role name, the role's capabilities are updated.","a":false,"e":"If the role exists, add_role() changes nothing. To update it use add_cap()/remove_cap(), or call remove_role() first."},
+   {"s":"Removing <code>manage_options</code> from the Administrator role is dangerous — you can “lock” yourself out of the settings.","a":true,"e":"That is why the simulator and many plugins restrict editing of the Administrator role."},
+   {"s":"Changing a user's role in WP-CLI: <code>wp user set-role bekzod contributor</code>.","a":true,"e":"A user can be identified by login, ID or email."}]
   </script></div>
 </section>
 
@@ -815,7 +815,7 @@ $ wp user list --fields=user_login,roles</pre></div>
         <div class="a11-new">
           <input type="text" class="a11-slug" placeholder="slug: seo_manager" aria-label="role slug" style="width:150px">
           <input type="text" class="a11-name" placeholder="Name: SEO menejer" aria-label="role name" style="width:140px">
-          <select class="a11-copy" aria-label="copy from"></select>
+          <select class="a11-copy" aria-label="copying"></select>
           <button type="button" class="btn sm primary a11-add">Add role</button>
           <button type="button" class="btn sm a11-del">Delete role</button>
         </div>
@@ -825,7 +825,7 @@ $ wp user list --fields=user_login,roles</pre></div>
         <b style="font-size:.88rem">Users</b>
         <div class="table-wrap"><table><thead><tr><th>Login</th><th>Position</th><th>Role</th></tr></thead><tbody class="a11-users"></tbody></table></div>
         <div style="margin-top:10px"><b style="font-size:.85rem">Check: user + capability</b><br>
-          <select class="a11-tu" aria-label="user"></select> <select class="a11-tc" aria-label="imkoniyat"></select>
+          <select class="a11-tu" aria-label="user"></select> <select class="a11-tc" aria-label="capability"></select>
           <div class="a11-tr" style="font-family:var(--f-mono);font-size:.82rem;margin-top:4px"></div></div>
       </div>
     </div>
@@ -836,12 +836,12 @@ $ wp user list --fields=user_login,roles</pre></div>
   <script>
   (function(){
     var w=document.getElementById('a11-ure'); if(!w) return;
-    var G=[['Umumiy',['read']],['Maqolalar',['edit_posts','edit_others_posts','edit_published_posts','edit_private_posts','publish_posts','delete_posts','delete_others_posts','delete_published_posts','delete_private_posts','read_private_posts']],['Sahifalar',['edit_pages','edit_others_pages','edit_published_pages','publish_pages','delete_pages','delete_others_pages','delete_published_pages']],['Media and comments',['upload_files','moderate_comments','manage_categories','unfiltered_html']],['Tashqi ko‘rinish',['edit_theme_options','switch_themes','edit_themes','install_themes']],['Plaginlar',['activate_plugins','install_plugins','edit_plugins','delete_plugins']],['Foydalanuvchilar',['list_users','create_users','edit_users','delete_users','promote_users']],['Settings and system',['manage_options','update_core','import','export']]];
+    var G=[['General',['read']],['Maqolalar',['edit_posts','edit_others_posts','edit_published_posts','edit_private_posts','publish_posts','delete_posts','delete_others_posts','delete_published_posts','delete_private_posts','read_private_posts']],['Pages',['edit_pages','edit_others_pages','edit_published_pages','publish_pages','delete_pages','delete_others_pages','delete_published_pages']],['Media and comments',['upload_files','moderate_comments','manage_categories','unfiltered_html']],['Appearance',['edit_theme_options','switch_themes','edit_themes','install_themes']],['Plaginlar',['activate_plugins','install_plugins','edit_plugins','delete_plugins']],['Users',['list_users','create_users','edit_users','delete_users','promote_users']],['Settings and system',['manage_options','update_core','import','export']]];
     var ALL=[]; G.forEach(function(g){ ALL=ALL.concat(g[1]); });
     var A=['read','upload_files','edit_posts','edit_published_posts','publish_posts','delete_posts','delete_published_posts'];
     var E=A.concat(['edit_others_posts','edit_private_posts','delete_others_posts','delete_private_posts','read_private_posts','edit_pages','edit_others_pages','edit_published_pages','publish_pages','delete_pages','delete_others_pages','delete_published_pages','moderate_comments','manage_categories','unfiltered_html']);
-    var DEF={administrator:['Administrator',ALL.slice()],editor:['Muharrir (Editor)',E],author:['Muallif (Author)',A],contributor:['Ishtirokchi (Contributor)',['read','edit_posts','delete_posts']],subscriber:['Obunachi (Subscriber)',['read']]};
-    var USERS0=[['aziz','Sayt egasi','administrator'],['malika','Bosh muharrir','administrator'],['dilnoza','Jurnalist','author'],['bekzod','Stajyor','subscriber'],['sardor','SEO mutaxassisi','author'],['javohir','O‘quvchi','subscriber']];
+    var DEF={administrator:['Administrator',ALL.slice()],editor:['Editor',E],author:['Author',A],contributor:['Contributor',['read','edit_posts','delete_posts']],subscriber:['Subscriber',['read']]};
+    var USERS0=[['aziz','Site owner','administrator'],['malika','Chief editor','administrator'],['dilnoza','Jurnalist','author'],['bekzod','Stajyor','subscriber'],['sardor','SEO mutaxassisi','author'],['javohir','Viewer','subscriber']];
     var R,U,cur;
     function init(){ R={}; Object.keys(DEF).forEach(function(k){ R[k]={n:DEF[k][0],c:DEF[k][1].slice()}; }); U=USERS0.map(function(u){ return u.slice(); }); cur='editor'; }
     function q(s){ return w.querySelector(s); }
@@ -852,12 +852,12 @@ $ wp user list --fields=user_login,roles</pre></div>
       var box=q('.a11-caps'), h='', isA=cur==='administrator';
       G.forEach(function(g){ h+='<h6>'+g[0]+'</h6>'; g[1].forEach(function(c){ h+='<label><input type="checkbox" data-c="'+c+'"'+(R[cur].c.indexOf(c)>-1?' checked':'')+(isA?' disabled':'')+'> '+c+'</label>'; }); });
       box.innerHTML=h;
-      q('.a11-cnt').textContent=R[cur].c.length+' ta imkoniyat'+(isA?' · administrator himoyalangan':'');
+      q('.a11-cnt').textContent=R[cur].c.length+' capabilities'+(isA?' · the administrator is protected':'');
       box.querySelectorAll('input').forEach(function(i){ i.addEventListener('change',function(){
         var c=i.dataset.c, a=R[cur].c, k=a.indexOf(c);
         if(i.checked&&k<0){ a.push(c); log("get_role( '"+cur+"' )->add_cap( '"+c+"' );","wp cap add "+cur+" "+c); }
         if(!i.checked&&k>-1){ a.splice(k,1); log("get_role( '"+cur+"' )->remove_cap( '"+c+"' );","wp cap remove "+cur+" "+c); }
-        q('.a11-cnt').textContent=a.length+' ta imkoniyat'; check(); test();
+        q('.a11-cnt').textContent=a.length+' capabilities'; check(); test();
       }); });
     }
     function drawUsers(){
@@ -872,7 +872,7 @@ $ wp user list --fields=user_login,roles</pre></div>
     }
     function test(){
       var u=U[+q('.a11-tu').value||0], c=q('.a11-tc').value, r=R[u[2]], ok=!!r&&r.c.indexOf(c)>-1;
-      var t=q('.a11-tr'); t.style.color=ok?'var(--ok)':'var(--bad)'; t.textContent="user_can( '"+u[0]+"', '"+c+"' ) → "+(ok?'true':'false')+(r?'':' (rol yo‘q!)');
+      var t=q('.a11-tr'); t.style.color=ok?'var(--ok)':'var(--bad)'; t.textContent="user_can( '"+u[0]+"', '"+c+"' ) → "+(ok?'true':'false')+(r?'':' (no such role!)');
     }
     function has(r,c){ return !!R[r]&&R[r].c.indexOf(c)>-1; }
     function check(){
@@ -882,40 +882,40 @@ $ wp user list --fields=user_login,roles</pre></div>
         ['Sardor has the seo_manager role',U[4][2]==='seo_manager'],
         ['Bekzod is a Contributor, and the Contributor role has upload_files (but not publish_posts)',U[3][2]==='contributor'&&has('contributor','upload_files')&&!has('contributor','publish_posts')],
         ['The Editor can manage menus (edit_theme_options) but cannot activate plugins',has('editor','edit_theme_options')&&!has('editor','activate_plugins')&&!has('editor','manage_options')],
-        ['The Author can publish, but cannot delete their own published article',has('author','publish_posts')&&!has('author','delete_published_posts')],
-        ['Administrator faqat bitta (aziz); Malika — Muharrir; Javohir — Obunachi',U.filter(function(u){return u[2]==='administrator';}).length===1&&U[0][2]==='administrator'&&U[1][2]==='editor'&&U[5][2]==='subscriber']];
+        ['The Author can publish but cannot delete their published article',has('author','publish_posts')&&!has('author','delete_published_posts')],
+        ['There is only one Administrator (aziz); Malika is Editor; Javohir is Subscriber',U.filter(function(u){return u[2]==='administrator';}).length===1&&U[0][2]==='administrator'&&U[1][2]==='editor'&&U[5][2]==='subscriber']];
       var ol=q('.a11-ml'), n=0; ol.innerHTML='';
       M.forEach(function(m){ var li=document.createElement('li'); li.className=m[1]?'done':''; li.innerHTML=m[0]; ol.appendChild(li); if(m[1]) n++; });
-      q('.a11-sc').textContent=n+' / 7'+(n===7?' — the editorial policy is in place! +70 XP':'');
+      q('.a11-sc').textContent=n+' / 7'+(n===7?' — editorial policy introduced! +70 XP':'');
     }
-    function full(){ roleOpts(q('.a11-role'),cur); roleOpts(q('.a11-copy'),''); q('.a11-copy').insertAdjacentHTML('afterbegin','<option value="" selected>— nusxasiz (bo‘sh) —</option>'); drawCaps(); drawUsers(); check(); test(); }
+    function full(){ roleOpts(q('.a11-role'),cur); roleOpts(q('.a11-copy'),''); q('.a11-copy').insertAdjacentHTML('afterbegin','<option value="" selected>— without copying (empty) —</option>'); drawCaps(); drawUsers(); check(); test(); }
     q('.a11-tc').innerHTML=ALL.map(function(c){ return '<option'+(c==='publish_posts'?' selected':'')+'>'+c+'</option>'; }).join('');
     q('.a11-tu').addEventListener('change',test); q('.a11-tc').addEventListener('change',test);
     q('.a11-role').addEventListener('change',function(e){ cur=e.target.value; drawCaps(); });
     q('.a11-add').addEventListener('click',function(){
       var sl=q('.a11-slug').value.trim(), nm=q('.a11-name').value.trim()||sl, cp=q('.a11-copy').value;
-      if(!/^[a-z][a-z0-9_]{2,30}$/.test(sl)){ msg('The slug must consist only of lowercase Latin letters, digits and _ (for example, seo_manager).'); return; }
-      if(R[sl]){ msg('Bunday rol bor — add_role() hech narsa qilmaydi. Imkoniyatlarni katakchalar bilan o‘zgartiring.'); return; }
+      if(!/^[a-z][a-z0-9_]{2,30}$/.test(sl)){ msg('The slug may contain only lowercase Latin letters, digits and _ (for example, seo_manager).'); return; }
+      if(R[sl]){ msg('This role already exists — add_role() does nothing. Change the capabilities with the checkboxes.'); return; }
       R[sl]={n:nm,c:cp?R[cp].c.slice():['read']}; cur=sl;
       log("add_role( '"+sl+"', '"+nm+"', "+(cp?"get_role( '"+cp+"' )->capabilities":"[ 'read' => true ]")+" );","wp role create "+sl+' "'+nm+'"'+(cp?' --clone='+cp:''));
-      msg('Rol yaratildi: '+nm+(cp?' ('+cp+' copy — remove the extras!)':''),true); full();
+      msg('Role created: '+nm+(cp?' ('+cp+' copy — remove the extras!)':''),true); full();
     });
     q('.a11-del').addEventListener('click',function(){
-      if(DEF[cur]){ msg('Don’t delete the default roles — it causes problems later (forbidden in the simulator).'); return; }
-      var n=U.filter(function(u){ return u[2]===cur; }); if(n.length){ msg('Avval '+n.map(function(u){return u[0];}).join(', ')+' — move them to another role, otherwise they will be left without a role.'); return; }
-      log("remove_role( '"+cur+"' );","wp role delete "+cur); delete R[cur]; cur='editor'; msg('Rol o‘chirildi.',true); full();
+      if(DEF[cur]){ msg('Do not delete standard roles — it causes problems later (forbidden in the simulator).'); return; }
+      var n=U.filter(function(u){ return u[2]===cur; }); if(n.length){ msg('Avval '+n.map(function(u){return u[0];}).join(', ')+' : move to another role — otherwise they will be left without a role.'); return; }
+      log("remove_role( '"+cur+"' );","wp role delete "+cur); delete R[cur]; cur='editor'; msg('Role deleted.',true); full();
     });
-    q('.a11-reset').addEventListener('click',function(){ init(); q('.a11-log').innerHTML='<span class="c">// Boshlang‘ich holat tiklandi ( $ wp role reset --all )</span>'; msg('',true); full(); });
+    q('.a11-reset').addEventListener('click',function(){ init(); q('.a11-log').innerHTML='<span class="c">// Initial state restored ( $ wp role reset --all )</span>'; msg('',true); full(); });
     init(); full();
   })();
   </script>
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Predict the result"><script type="application/json">
-  [{"t":"Contributor + upload_files","task":"<p>In the simulator, add <code>upload_files</code> to the Contributor. Bekzod will now write an article and add images.</p>","predict":{"q":"Can Bekzod publish the article himself?","o":["Yes, uploading images also unlocks publishing","No — a “Submit for Review” button appears","He publishes only pages","The article is published automatically"],"a":1},"result":"No. The button is “Submit for Review”.","why":"Nashr uchun <code>publish_posts</code> kerak; <code>upload_files</code> faqat Media’ni ochadi.","more":"In the check widget: bekzod + publish_posts → false."},
-   {"t":"edit_posts removed from the Author","task":"<p>Remove <code>edit_posts</code> from the Author role (then put it back!).</p>","predict":{"q":"Will Dilnoza see the “Posts” menu in the admin panel?","o":["Yes, she has publish_posts","No — the Posts menu is tied to edit_posts","She sees it, but it is empty","Only “Add New” remains"],"a":1},"result":"The Posts menu disappears.","why":"Menu items are tied to capabilities: Posts — <code>edit_posts</code>. Even if she has other capabilities, the entry point is closed.","more":"That is why, when building a role from scratch, don’t forget <code>read</code> and the main <code>edit_*</code>."},
-   {"t":"add_role() qayta chaqirildi","task":"<p>Plagin kodida <code>seo_manager</code> ga <code>moderate_comments</code> qo‘shib, <code>add_role()</code> massiviga yozdingiz va sahifani yangiladingiz (plagin allaqachon faol).</p>","predict":{"q":"Will the SEO menejer get moderate_comments?","o":["Ha, darhol","Yo‘q — rol mavjud, add_role() uni o‘zgartirmaydi","Only for administrators","The site shows an error"],"a":1},"result":"Yo‘q.","why":"Faollashtirish hook’i qayta ishga tushmadi, ishga tushsa ham add_role() mavjud rolni yangilamaydi.","more":"Yechim: <code>get_role('seo_manager')-&gt;add_cap('moderate_comments')</code> yoki plaginni o‘chirib-yoqish (deactivation’da remove_role bo‘lsa)."},
-   {"t":"A user whose role was deleted","task":"<p>Sardor has the <code>seo_manager</code> role. You deleted that role in Members.</p>","predict":{"q":"What happens to Sardor?","o":["He automatically becomes a Subscriber","He is left without a role — he cannot enter the admin panel","He becomes an Administrator","Hisobi o‘chiriladi"],"a":1},"result":"He is left without a role (“No role for this site”).","why":"In wp_usermeta, <code>wp_capabilities</code> points to a role that does not exist — the capabilities are empty.","more":"Some plugins ask on deletion, “which role should I move the users to?” — always do so."}]
+  [{"t":"Contributor + upload_files","task":"<p>In the simulator, add <code>upload_files</code> to Contributor. Bekzod can now write articles and add images.</p>","predict":{"q":"Can Bekzod publish the article himself?","o":["Yes, uploading images also unlocks publishing","No — a “Submit for Review” button appears","He can publish only pages","The article is published automatically"],"a":1},"result":"No. The button is “Submit for Review”.","why":"Publishing requires <code>publish_posts</code>; <code>upload_files</code> only opens Media.","more":"In the check widget: bekzod + publish_posts → false."},
+   {"t":"edit_posts removed from Author","task":"<p>Remove <code>edit_posts</code> from the Author role (restore it afterwards!).</p>","predict":{"q":"Will Dilnoza see the “Posts” menu in the admin panel?","o":["Yes, she does have publish_posts","No — the Posts menu is tied to edit_posts","She sees it, but it is empty","Only “Add New” remains"],"a":1},"result":"The Posts menu disappears.","why":"Menu items are tied to capabilities: Posts to <code>edit_posts</code>. Even with other capabilities present, the entry point is closed.","more":"So when building a role from scratch, do not forget <code>read</code> and the basic <code>edit_*</code>."},
+   {"t":"add_role() was called again","task":"<p>In the plugin code you added <code>moderate_comments</code> for <code>seo_manager</code> to the <code>add_role()</code> array and refreshed the page (the plugin is already active).</p>","predict":{"q":"Will the SEO manager get moderate_comments?","o":["Yes, immediately","No — the role exists and add_role() does not change it","Only for administrators","The site throws an error"],"a":1},"result":"No.","why":"The activation hook did not run again, and even if it did, add_role() does not update an existing role.","more":"Solution: <code>get_role('seo_manager')-&gt;add_cap('moderate_comments')</code> or deactivate and reactivate the plugin (if deactivation has remove_role)."},
+   {"t":"A user whose role was deleted","task":"<p>Sardor has the <code>seo_manager</code> role. You deleted that role in Members.</p>","predict":{"q":"What happens to Sardor?","o":["He automatically becomes a Subscriber","He is left without a role — cannot enter the admin panel","He remains an Administrator","His account is deleted"],"a":1},"result":"He is left without a role (“No role for this site”).","why":"In wp_usermeta, <code>wp_capabilities</code> points to a role that does not exist — the capabilities are empty.","more":"Some plugins ask on deletion “Which role should the users be moved to?” — always do that."}]
   </script></div>
 </section>
 
@@ -1044,7 +1044,7 @@ cap = input()
 # 2) +cap va -cap ni qo‘llang
 # 3) natijani chiqaring
   </script>
-  <script type="application/json" class="testlar">[{"in":"contributor\n+upload_files\nupload_files","out":"ha","nom":"shaxsiy +upload_files"},{"in":"author\n-delete_published_posts\ndelete_published_posts","out":"yo‘q","nom":"shaxsiy taqiq"},{"in":"author,seo_manager\n\nedit_others_posts","out":"ha","nom":"ikki rol birlashmasi"},{"in":"author,seo_manager\n-edit_others_posts\nedit_others_posts","out":"yo‘q","nom":"taqiq roldan ustun"},{"in":"subscriber\n\nedit_posts","out":"yo‘q"},{"in":"contributor,subscriber\n+publish_posts -edit_posts\npublish_posts","out":"ha"}]</script>
+  <script type="application/json" class="testlar">[{"in":"contributor\n+upload_files\nupload_files","out":"ha","nom":"personal +upload_files"},{"in":"author\n-delete_published_posts\ndelete_published_posts","out":"yo‘q","nom":"personal ban"},{"in":"author,seo_manager\n\nedit_others_posts","out":"ha","nom":"union of two roles"},{"in":"author,seo_manager\n-edit_others_posts\nedit_others_posts","out":"yo‘q","nom":"a ban overrides the role"},{"in":"subscriber\n\nedit_posts","out":"yo‘q"},{"in":"contributor,subscriber\n+publish_posts -edit_posts\npublish_posts","out":"ha"}]</script>
   <script type="text/plain" class="yechim">
 AUTHOR = {"read", "upload_files", "edit_posts", "edit_published_posts", "publish_posts",
           "delete_posts", "delete_published_posts"}
@@ -1112,7 +1112,7 @@ def kerak(amal, egasi, holat):
 rol, amal, egasi, holat = input().split()
 # hakam mantiqini yozing
     </script>
-    <script type="application/json" class="testlar">[{"in":"author edit_post o‘zi publish","out":"ha","nom":"muallif o‘z nashrini tahrirlaydi"},{"in":"author edit_post boshqa draft","out":"yo‘q: edit_others_posts"},{"in":"contributor edit_post o‘zi publish","out":"yo‘q: edit_published_posts","nom":"stajyor nashr qilinganni tahrirlay olmaydi"},{"in":"contributor delete_post o‘zi draft","out":"ha"},{"in":"seo_manager edit_post boshqa publish","out":"ha","nom":"SEO menejer — asosiy vazifa"},{"in":"seo_manager delete_post boshqa publish","out":"yo‘q: delete_posts, delete_others_posts, delete_published_posts"},{"in":"seo_manager publish_post o‘zi draft","out":"yo‘q: publish_posts"},{"in":"editor delete_post boshqa publish","out":"ha"},{"in":"admin edit_post o‘zi draft","out":"rol topilmadi"}]</script>
+    <script type="application/json" class="testlar">[{"in":"author edit_post o‘zi publish","out":"ha","nom":"an author edits their own publication"},{"in":"author edit_post boshqa draft","out":"yo‘q: edit_others_posts"},{"in":"contributor edit_post o‘zi publish","out":"yo‘q: edit_published_posts","nom":"a trainee cannot edit published content"},{"in":"contributor delete_post o‘zi draft","out":"ha"},{"in":"seo_manager edit_post boshqa publish","out":"ha","nom":"SEO manager — the main task"},{"in":"seo_manager delete_post boshqa publish","out":"yo‘q: delete_posts, delete_others_posts, delete_published_posts"},{"in":"seo_manager publish_post o‘zi draft","out":"yo‘q: publish_posts"},{"in":"editor delete_post boshqa publish","out":"ha"},{"in":"admin edit_post o‘zi draft","out":"rol topilmadi"}]</script>
     <script type="text/plain" class="yechim">
 AUTHOR = {"read", "upload_files", "edit_posts", "edit_published_posts", "publish_posts",
           "delete_posts", "delete_published_posts"}
@@ -1151,11 +1151,11 @@ else:
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"What is the most correct place to create a new role in code?","o":["<code>register_activation_hook</code> ichida <code>add_role()</code>","Har sahifada <code>init</code> ichida <code>add_role()</code>","<code>wp-config.php</code> ga yozish","<code>header.php</code> shabloni ichida"],"a":0,"e":"The role is written to the database — once, at activation."},
-   {"q":"What do you do so that a Contributor can upload images?","o":["<code>get_role( 'contributor' )-&gt;add_cap( 'upload_files' )</code>","Give them the Author role","Add <code>publish_posts</code>","Give the Media folder 777 permissions"],"a":0,"e":"Only the one needed capability is added — without giving publishing rights."},
-   {"q":"Which WP-CLI command adds a capability to a role?","o":["<code>wp cap add editor edit_theme_options</code>","<code>wp role add-cap editor</code>","<code>wp user cap editor</code>","<code>wp option update editor</code>"],"a":0,"e":"wp cap add &lt;role&gt; &lt;capability&gt;..."},
-   {"q":"<code>a:1:{s:11:\"contributor\";b:1;}</code> dagi 11 nimani bildiradi?","o":["The length of the string “contributor”","Foydalanuvchi ID’sini","The role level (user_level)","Imkoniyatlar sonini"],"a":0,"e":"PHP serializatsiyasida s:N — N belgili satr."},
-   {"q":"What should you do before deleting a role?","o":["Move the users in that role to another role","Turn the site off","Turn off all plugins","Nothing — WordPress sorts it out itself"],"a":0,"e":"Otherwise they are left without a role."}]
+  [{"q":"What is the most correct place to create a new role in code?","o":["<code>add_role()</code> inside <code>register_activation_hook</code>","<code>add_role()</code> inside <code>init</code> on every page","Writing it into <code>wp-config.php</code>","Inside the <code>header.php</code> template"],"a":0,"e":"A role is written to the database — once, on activation."},
+   {"q":"What is done so that a Contributor can upload images?","o":["<code>get_role( 'contributor' )-&gt;add_cap( 'upload_files' )</code>","Give them the Author role","Add <code>publish_posts</code>","Give the Media folder 777 permissions"],"a":0,"e":"Add only the one capability needed — without granting publishing rights."},
+   {"q":"The WP-CLI command that adds a capability to a role?","o":["<code>wp cap add editor edit_theme_options</code>","<code>wp role add-cap editor</code>","<code>wp user cap editor</code>","<code>wp option update editor</code>"],"a":0,"e":"wp cap add &lt;rol&gt; &lt;imkoniyat&gt;..."},
+   {"q":"What does 11 mean in <code>a:1:{s:11:\"contributor\";b:1;}</code>?","o":["The length of the string “contributor”","The user's ID","The role level (user_level)","The number of capabilities"],"a":0,"e":"In PHP serialization s:N is a string of N characters."},
+   {"q":"What must be done before deleting a role?","o":["Move the users with that role to another role","Take the site offline","Deactivate all plugins","Nothing — WordPress sorts it out itself"],"a":0,"e":"Otherwise they are left without a role."}]
   </script></div>
 </section>
 
@@ -1178,18 +1178,18 @@ else:
   <p>Independent work topic in the course syllabus: <b>“Studying a system for managing user roles and permissions”</b> (6 hours).</p>
   <p>For the organisation in your variant, set up a <b>complete role system</b> in a local WordPress: a role matrix (table), at least 2 custom roles (as a PHP plugin with activation/deactivation hooks), a test user for each role with screenshots of their admin menus, and a list of WP-CLI commands (<code>wp role list</code>, <code>wp cap list …</code>, <code>wp user list --fields=user_login,roles</code>).</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["A news portal: the “SEO menejer” and “Photo correspondent” roles (only uploads media and writes their own drafts).",
-   "A university faculty: the “Department editor” (edits pages, does not delete) and “Student council” (announcement drafts only) roles.",
-   "Onlayn do‘kon: «Kontent menejer» (mahsulot tavsiflari = postlar) va «Sharh moderatori» (moderate_comments + edit_posts) rollari.",
-   "A restaurant: the “Menu manager” (plan the capability names for a custom CPT) and “Blog author” roles.",
-   "A travel agency: the “Tour manager” and “Guide-blogger” (publishes, uploads images, does not delete) roles.",
-   "A school site: the “Class teacher” (announcements for their own class) and “Parent” (reads only private pages: read_private_pages) roles.",
-   "A clinic: the “Doctor-author” (their articles go through the chief doctor’s approval) and “Receptionist” (edits pages only) roles.",
-   "An IT training centre: the “Mentor” (their own course posts) and “Methodist” (edits all course posts, does not delete) roles.",
-   "A sports club: the “Press secretary” (publishes, manages menus) and “Photographer” roles.",
-   "A city administration’s press office: the “Department specialist” (drafts) and “Translator” (edits others’ articles, does not publish) roles.",
-   "A book publisher: the “Proofreader” (edits all articles, does not publish, does not delete) and “Co-author” roles.",
-   "A startup documentation portal: the “Technical writer” (publishes pages) and “Support” (moderates comments) roles."]
+  ["News portal: the “SEO manager” and “Photo reporter” (only uploads media and writes their own drafts) roles.",
+   "University faculty: the “Department editor” (edits pages, cannot delete) and “Student council” (announcement drafts only) roles.",
+   "Online shop: the “Content manager” (product descriptions = posts) and “Review moderator” (moderate_comments + edit_posts) roles.",
+   "Restaurant: the “Menu manager” (plan the capability names for a custom CPT) and “Blog author” roles.",
+   "Travel agency: the “Tour manager” and “Guide blogger” (publishes, uploads images, does not delete) roles.",
+   "School site: the “Class teacher” (announcements for their own class) and “Parent” (only reads private pages: read_private_pages) roles.",
+   "Clinic: the “Doctor-author” (articles are approved by the chief doctor) and “Receptionist” (only edits pages) roles.",
+   "IT training centre: the “Mentor” (own course posts) and “Methodologist” (edits all course posts, does not delete) roles.",
+   "Sports club: the “Press secretary” (publishes, manages menus) and “Photographer” roles.",
+   "Mayor's office press service: the “Department specialist” (drafts) and “Translator” (edits others' articles, does not publish) roles.",
+   "Book publisher: the “Proofreader” (edits all articles, does not publish or delete) and “Co-author” roles.",
+   "Startup documentation portal: the “Technical writer” (publishes pages) and “Support” (moderates comments) roles."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1410,7 +1410,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1533,7 +1533,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

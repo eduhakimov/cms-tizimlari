@@ -612,7 +612,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/cms-tizimlari/1_Maruza_darslari/04_Veb_hosting_va_bulutli_platformalar.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/cms-tizimlari/en/1_Maruza_darslari/04_Veb_hosting_va_bulutli_platformalar.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/cms-tizimlari/ru/1_Maruza_darslari/04_Veb_hosting_va_bulutli_platformalar.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/cms-tizimlari/zh/1_Maruza_darslari/04_Veb_hosting_va_bulutli_platformalar.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/cms-tizimlari/1_Maruza_darslari/04_Veb_hosting_va_bulutli_platformalar.html">
 </head>
 <body data-prog="cms">
-<script type="application/json" id="lesson-meta">{"id": "M04", "kind": "maruza", "num": 4, "prog": "cms", "title": "Web 托管与云平台", "lead": "你的网站在自己的电脑上运行得很好。现在要让整个乌兹别克斯坦都能看到它：这需要<b>域名</b>（地址）、<b>DNS</b>（把地址转换成 IP 的“电话簿”）和<b>主机托管</b>（网站所在的服务器）。本课中，你将逐步跟踪一次 DNS 查询，亲自配置域名区域，在“吵闹邻居”模拟器中体验虚拟主机、VPS 和独立服务器，并学习在 AWS、Azure 和 Google Cloud 上部署 WordPress 的架构。", "duration": "2 个学时（80 分钟）", "goals": ["解释域名的结构（子域名、二级域名、TLD）和注册流程", "分步说出 DNS 查询经过哪些服务器，以及 TTL 缓存如何工作", "区分 A、AAAA、CNAME、MX、TXT、NS 记录，并正确配置网站的 DNS 区域", "从资源、隔离性、价格和管理责任上比较共享、VPS、独立服务器和云托管", "根据项目需求（流量、预算、技能）选择合适的托管类型并说明理由", "解释在 AWS、Azure 和 Google Cloud 上部署 WordPress 的主要服务与架构"], "plan": ["域名、DNS、Web 托管类型（共享、VPS、独立服务器）", "基于云的 CMS 方案（在 AWS、Azure、Google Cloud 上部署 CMS）"], "file": "04_Veb_hosting_va_bulutli_platformalar.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M04", "kind": "maruza", "num": 4, "prog": "cms", "title": "Web 托管与云平台", "lead": "你的网站在自己的电脑上运行得很好。现在要让整个乌兹别克斯坦都能看到它：这需要<b>域名</b>（地址）、<b>DNS</b>（把地址转换成 IP 的“电话簿”）和<b>主机托管</b>（网站所在的服务器）。本课中，你将逐步跟踪一次 DNS 查询，亲自配置域名区域，在“吵闹邻居”模拟器中体验虚拟主机、VPS 和独立服务器，并学习在 AWS、Azure 和 Google Cloud 上部署 WordPress 的架构。", "duration": "2课时（80分钟）", "goals": ["解释域名的结构（子域名、二级域名、TLD）和注册流程", "分步说出 DNS 查询经过哪些服务器，以及 TTL 缓存如何工作", "区分 A、AAAA、CNAME、MX、TXT、NS 记录，并正确配置网站的 DNS 区域", "从资源、隔离性、价格和管理责任上比较共享、VPS、独立服务器和云托管", "根据项目需求（流量、预算、技能）选择合适的托管类型并说明理由", "解释在 AWS、Azure 和 Google Cloud 上部署 WordPress 的主要服务与架构"], "plan": ["域名、DNS、Web 托管类型（共享、VPS、独立服务器）", "基于云的 CMS 方案（在 AWS、Azure、Google Cloud 上部署 CMS）"], "file": "04_Veb_hosting_va_bulutli_platformalar.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▦</span><span>CMS 系统</span></a>
@@ -651,16 +651,16 @@ code{color:var(--accent)}
   <p class="lead-p">先自己回想这个术语的含义，再点击卡片核对。</p>
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
-   {"t":"域名 （域名）","d":"Saytning odam o‘qiy oladigan manzili: <code>kafedra.adu.uz</code>. O‘ngdan chapga o‘qiladi: TLD → ikkinchi daraja → subdomen."},
-   {"t":"顶级域名","d":"顶级域名： 在点后的最后一个部分 <code>.uz</code>, <code>.com</code>, <code>.org</code>. 国家域名称为ccTLD （.uz， .ru， .kz）."},
-   {"t":"Registrator","d":"这是一个注册域名的认可机构. 您不能购买一个域名，而是可以租用和续期为一段时间 （通常是几年）."},
-   {"t":"DNS (Domain Name System)","d":"域名转换为IP地址的分布式系统是互联网的电话簿."},
-   {"t":"DNS 记录","d":"Zonadagi bitta qator: turi (A, CNAME, MX…), nomi, qiymati va TTL. Masalan: <code>www CNAME kafedra.uz</code>."},
-   {"t":"TTL （时间到现场）","d":"缓存DNS响应的秒数. TTL大快，但变化传播速度慢."},
-   {"t":"Veb-hosting","d":"网站文件和数据库的存储和运行服务器上，连接到互联网24/7"},
-   {"t":"虚拟私人服务器 （VPS）","d":"Bitta jismoniy server virtualizatsiya orqali bir nechta izolyatsiyalangan «mini-server»ga bo‘linadi; har biriga kafolatlangan resurs va root huquqi beriladi."},
-   {"t":"Dedicated server","d":"一个完整的物理服务器只能租给一个客户：最大的容量和控制，但也是最昂贵和管理最复杂的."},
-   {"t":"云托管 （cloud）","d":"资源从提供商的多个服务器上按需获取，付费使用和自动扩展 （AWS，Azure，Google Cloud）."}
+   {"t":"域名（domain name）","d":"网站便于人阅读的地址：<code>kafedra.adu.uz</code>。从右向左读：TLD → 二级域名 → 子域名。"},
+   {"t":"TLD（顶级域名）","d":"顶级域名是最后一个点后面的部分：<code>.uz</code>、<code>.com</code>、<code>.org</code>。国家域名称为 ccTLD（.uz、.ru、.kz）。"},
+   {"t":"挂号员","d":"经认证的域名注册机构。域名并非买断，而是按期限（通常以年计）租用并续费。"},
+   {"t":"域名系统（DNS，Domain Name System）","d":"把域名转换为 IP 地址的分布式系统——互联网的“电话簿”。"},
+   {"t":"DNS 记录（record）","d":"区域文件中的一行：类型（A、CNAME、MX……）、名称、值和 TTL。例如：<code>www CNAME kafedra.uz</code>。"},
+   {"t":"TTL（生存时间）","d":"DNS 应答可在缓存中保存的秒数。TTL 大则查询快，但改动传播慢。"},
+   {"t":"虚拟主机托管","d":"在 24/7 联网的服务器上存放并运行网站文件和数据库的服务。"},
+   {"t":"VPS（虚拟专用服务器）","d":"一台物理服务器通过虚拟化划分为多个相互隔离的“迷你服务器”，每个都有保障的资源和 root 权限。"},
+   {"t":"独立服务器（Dedicated server）","d":"整台物理服务器只租给一个客户：性能和控制力最强，但最贵、管理最复杂。"},
+   {"t":"云托管（cloud）","d":"按需从服务商的众多服务器调用资源，按使用量付费并自动伸缩（AWS、Azure、Google Cloud）。"}
   ]
   </script></div>
 </section>
@@ -682,8 +682,8 @@ code{color:var(--accent)}
         <text x="555" y="70" fill="#64748B">/aloqa</text>
       </g>
       <g font-family="Inter, sans-serif" font-size="13" text-anchor="middle">
-        <path d="M60 85 h100" stroke="#EA580C" stroke-width="3"/><text x="110" y="108" fill="#EA580C">protokol</text>
-        <path d="M200 85 h100" stroke="#7C3AED" stroke-width="3"/><text x="250" y="108" fill="#7C3AED">subdomen</text>
+        <path d="M60 85 h100" stroke="#EA580C" stroke-width="3"/><text x="110" y="108" fill="#EA580C">协议</text>
+        <path d="M200 85 h100" stroke="#7C3AED" stroke-width="3"/><text x="250" y="108" fill="#7C3AED">子域名</text>
         <path d="M352 85 h52" stroke="#3858E9" stroke-width="3"/><text x="378" y="108" fill="#3858E9">二级域名</text>
         <path d="M442 85 h36" stroke="#059669" stroke-width="3"/><text x="462" y="128" fill="#059669">TLD (ccTLD)</text>
         <path d="M515 85 h85" stroke="#64748B" stroke-width="3"/><text x="557" y="108" fill="#64748B">路径（path）</text>
@@ -756,23 +756,23 @@ code{color:var(--accent)}
       var d=w.querySelector('.m04-dom').value.trim().toLowerCase().replace(/^https?:\/\//,'').replace(/\/.*$/,'').replace(/\.$/,'');
       var ttl=+w.querySelector('.m04-ttl').value;
       reset(); log.innerHTML=''; cnt++; w.querySelector('.m04-cnt').textContent=cnt;
-      if(!valid(d)){ line('✗ «'+d+'域名的拼写错误 （只有拉丁字母，数字和点）.','r'); w.querySelector('.m04-ms').textContent='—'; return; }
+      if(!valid(d)){ line('✗ «'+d+'»：域名写法错误（只能用拉丁字母、数字、“-”和点）。','r'); w.querySelector('.m04-ms').textContent='—'; return; }
       var parts=d.split('.'), tld=parts[parts.length-1], sld=parts.slice(-2).join('.');
       w.querySelector('.m04-tldn').textContent='.'+tld; w.querySelector('.m04-authn').textContent=sld;
       var steps=[], ms=0;
       var bc=bCache[d], rc=rCache[d];
-      line('$ so‘rov: '+d+'  (A yozuvi)','c');
-      if(bc && bc.exp>now){ steps.push(['br','hit','在浏览器缓存中包含： '+bc.ip+'  (qolgan TTL '+(bc.exp-now)+' s)',1]); ms=1; }
+      line('$ 查询： '+d+'  （A 记录）','c');
+      if(bc && bc.exp>now){ steps.push(['br','hit','浏览器缓存中有： '+bc.ip+'  （剩余 TTL '+(bc.exp-now)+' s)',1]); ms=1; }
       else {
-        steps.push(['br','miss','没有浏览器缓存',1]);
-        steps.push(['os','miss','没有在操作系统缓存和主机文件中',2]);
-        if(rc && rc.exp>now){ steps.push(['rr','hit','在解析器缓存中包含： '+rc.ip+'  (qolgan TTL '+(rc.exp-now)+' s)',18]); ms=21; }
+        steps.push(['br','miss','浏览器缓存中没有',1]);
+        steps.push(['os','miss','操作系统缓存和 hosts 文件中没有',2]);
+        if(rc && rc.exp>now){ steps.push(['rr','hit','解析器缓存中有： '+rc.ip+'  （剩余 TTL '+(rc.exp-now)+' s)',18]); ms=21; }
         else {
-          steps.push(['rr','miss','没有解析器区间  在层次结构中搜索',18]);
-          if(!tlds[tld]){ steps.push(['root','err','Ildiz: «.'+tld+'没有 TLD → NXDOMAIN',28]); ms=-1; }
+          steps.push(['rr','miss','解析器缓存中没有——沿层级逐级查询',18]);
+          if(!tlds[tld]){ steps.push(['root','err','根：«.'+tld+'» 这个 TLD 不存在 → NXDOMAIN',28]); ms=-1; }
           else {
-            steps.push(['root','hit','Ildiz: «.'+tld+' 在 TLD 服务器上请求 （指导，转介）',28]);
-            steps.push(['tld','hit','TLD .'+tld+': «'+sld+' 在 NS： ns1 中'+sld+', ns2.'+sld+'»',30]);
+            steps.push(['root','hit','根：«.'+tld+' ：请向 TLD 服务器查询»（转介，referral）',28]);
+            steps.push(['tld','hit','TLD .'+tld+': «'+sld+' 的 NS：ns1.'+sld+', ns2.'+sld+'»',30]);
             steps.push(['auth','hit','Avtoritativ: '+d+'  A  '+ip(d)+'  TTL='+ttl,32]);
             ms=1+2+18+28+30+32;
           }
@@ -782,11 +782,11 @@ code{color:var(--accent)}
       (function next(){
         if(i>=steps.length){
           busy=false;
-          if(ms<0){ line('答案：NXDOMAIN （没有这样的域名）.浏览器表示"网站无法找到".','r'); w.querySelector('.m04-ms').textContent='xato'; return; }
+          if(ms<0){ line('✗ 应答：NXDOMAIN（域名不存在）。浏览器提示“找不到网站”。','r'); w.querySelector('.m04-ms').textContent='错误'; return; }
           var res=ip(d);
           if(!(bc && bc.exp>now)){ bCache[d]={ip:res,exp:now+ttl}; if(!(rc && rc.exp>now)) rCache[d]={ip:res,exp:now+ttl}; }
-          line('✓ Natija: '+d+' → '+res+'   jami ≈ '+ms+' ms','g');
-          if(ms<=1) line('缓存工作了：完全没有上网.','y');
+          line('✓ 结果： '+d+' → '+res+'   jami ≈ '+ms+' ms','g');
+          if(ms<=1) line('缓存生效：完全没有访问网络。','y');
           w.querySelector('.m04-ms').textContent='≈ '+ms+' ms';
           return;
         }
@@ -796,8 +796,8 @@ code{color:var(--accent)}
     }
     w.querySelector('.m04-go').addEventListener('click',run);
     w.querySelector('.m04-dom').addEventListener('keydown',function(e){ if(e.key==='Enter') run(); });
-    w.querySelector('.m04-time').addEventListener('click',function(){ now+=600; w.querySelector('.m04-clock').textContent=fmt(now); line('... 已经过了10分钟 （小时） '+fmt(now)+'已过期的记录将被缓存.','y'); });
-    w.querySelector('.m04-clr').addEventListener('click',function(){ bCache={}; reset(); line('浏览器缓存被清除 （resolver cache仍在使用中）.','y'); });
+    w.querySelector('.m04-time').addEventListener('click',function(){ now+=600; w.querySelector('.m04-clock').textContent=fmt(now); line('…… 过了 10 分钟（时间 '+fmt(now)+'）。TTL 到期的记录从缓存中删除。','y'); });
+    w.querySelector('.m04-clr').addEventListener('click',function(){ bCache={}; reset(); line('浏览器缓存已清除（解析器缓存保留）。','y'); });
   })();
   </script>
 
@@ -862,7 +862,7 @@ C:\&gt; ipconfig /flushdns           &lt;- keshni tozalash</pre></div>
       <li data-m="5">5. 指向 mail.talaba-blog.uz 的 MX 记录（带优先级数字）</li>
       <li data-m="6">6. 用于 SPF 的 TXT 记录（以“v=spf1”开头）</li>
     </ul>
-    <div class="m04-f"><span style="align-self:center;font-family:var(--f-mono)">在线</span><input class="v m04-q" value="www.talaba-blog.uz" aria-label="要查询的名称"><select class="m04-qt" aria-label="查询类型"><option>A</option><option>MX</option><option>TXT</option><option>CNAME</option></select><button class="btn sm m04-run" type="button">:ik-ijro: 检查</button></div>
+    <div class="m04-f"><span style="align-self:center;font-family:var(--f-mono)">dig</span><input class="v m04-q" value="www.talaba-blog.uz" aria-label="要查询的名称"><select class="m04-qt" aria-label="查询类型"><option>A</option><option>MX</option><option>TXT</option><option>CNAME</option></select><button class="btn sm m04-run" type="button">:ik-ijro: 检查</button></div>
     <div class="m04-dig">;; 结果显示在这里</div>
   </div>
   <script>
@@ -879,10 +879,10 @@ C:\&gt; ipconfig /flushdns           &lt;- keshni tozalash</pre></div>
       var tb=w.querySelector('.m04-rows'); tb.innerHTML='';
       rows.forEach(function(r,i){
         var tr=document.createElement('tr');
-        tr.innerHTML='<td><code>'+r.n+'</code></td><td><b>'+r.t+'</b></td><td><code>'+r.v.replace(/</g,'&lt;')+'</code></td><td>'+r.ttl+'</td><td>'+(r.fix?'':'<button class="m04-x" type="button" data-i="'+i+'" title="O‘chirish">✕</button>')+'</td>';
+        tr.innerHTML='<td><code>'+r.n+'</code></td><td><b>'+r.t+'</b></td><td><code>'+r.v.replace(/</g,'&lt;')+'</code></td><td>'+r.ttl+'</td><td>'+(r.fix?'':'<button class="m04-x" type="button" data-i="'+i+'" title="删除">✕</button>')+'</td>';
         tb.appendChild(tr);
       });
-      [].forEach.call(tb.querySelectorAll('.m04-x'),function(b){ b.addEventListener('click',function(){ rows.splice(+b.dataset.i,1); draw(); say('Yozuv o‘chirildi.'); }); });
+      [].forEach.call(tb.querySelectorAll('.m04-x'),function(b){ b.addEventListener('click',function(){ rows.splice(+b.dataset.i,1); draw(); say('记录已删除。'); }); });
       check();
     }
     function has(f){ return rows.some(f); }
@@ -896,30 +896,30 @@ C:\&gt; ipconfig /flushdns           &lt;- keshni tozalash</pre></div>
         6:has(function(r){return r.n==='@'&&r.t==='TXT'&&/^"?v=spf1/i.test(r.v);})
       }, all=true;
       Object.keys(m).forEach(function(k){ var li=w.querySelector('li[data-m="'+k+'"]'); li.className=m[k]?'ok':''; if(!m[k]) all=false; li.textContent=li.textContent.replace(/^✓ /,''); if(m[k]) li.textContent='✓ '+li.textContent; });
-      if(all) say('所有6个任务都完成了！ 区域已准备好现在等待TTL结束：旧IP可能仍然存在于某些地区.','g');
+      if(all) say('6 个任务全部完成！区域已就绪——现在等 TTL 到期：某些缓存中旧 IP 可能仍然存在。','g');
     }
     w.querySelector('.m04-add').addEventListener('click',function(){
       var n=w.querySelector('.m04-f .n').value.trim().toLowerCase()||'@', t=w.querySelector('.m04-f .ty').value, v=w.querySelector('.m04-f .v').value.trim(), ttl=parseInt(w.querySelector('.m04-f .t').value,10)||3600;
       if(n.endsWith('.'+Z)) n=n.slice(0,-(Z.length+1)); if(n===Z) n='@';
-      if(!/^(@|[a-z0-9]([a-z0-9-]*[a-z0-9])?)$/.test(n)) return say('名称不正确：只有 @ 或拉丁字母子域 （例如 www）.','r');
-      if(!v) return say('✗ Qiymat bo‘sh.','r');
-      if(t==='A'&&!isIp(v)) return say('✗ A yozuvi qiymati IPv4 bo‘lishi kerak (masalan, 203.0.113.25).','r');
-      if(t==='AAAA'&&v.indexOf(':')<0) return say('✗ AAAA yozuvi uchun IPv6 manzil kerak (masalan, 2001:db8::25).','r');
-      if(t==='CNAME'&&isIp(v)) return say('CNAME 指的是NOM，而不是IP地址. 使用A的IP标记','r');
-      if(t==='CNAME'&&n==='@') return say('不能将 CNAME 置于根 （@）：它包含了 NS 记录，而 CNAME 不能与其他记录共存.','r');
-      if(t==='CNAME'&&has(function(r){return r.n===n;})) return say('✗ «'+n+'名字有另一个记录. 名字为 CNAME 的时候，只会是 CNAME 先删除旧的','r');
-      if(t!=='CNAME'&&has(function(r){return r.n===n&&r.t==='CNAME';})) return say('✗ «'+n+'CNAME 别名. 不能添加其他类型的记录','r');
-      if(t==='MX'&&!/^\d+\s+\S+$/.test(v)) return say('✗ MX formati: «ustuvorlik server», masalan «10 mail.talaba-blog.uz».','r');
-      if(t==='MX'&&isIp(v.split(/\s+/)[1])) return say('MX值应该是服务器NAME，而不是IP （这个名字会有单独的A）.','r');
-      rows.push({n:n,t:t,v:v,ttl:ttl}); say('✓ Qo‘shildi: '+n+' '+t+' '+v,'g'); w.querySelector('.m04-f .v').value=''; draw();
+      if(!/^(@|[a-z0-9]([a-z0-9-]*[a-z0-9])?)$/.test(n)) return say('✗ 名称错误：只能是 @ 或拉丁字母子域名（如 www）。','r');
+      if(!v) return say('✗ 值为空。','r');
+      if(t==='A'&&!isIp(v)) return say('✗ A 记录的值必须是 IPv4（如 203.0.113.25）。','r');
+      if(t==='AAAA'&&v.indexOf(':')<0) return say('✗ AAAA 记录需要 IPv6 地址（如 2001:db8::25）。','r');
+      if(t==='CNAME'&&isIp(v)) return say('✗ CNAME 指向另一个名称，而不是 IP 地址。指向 IP 请用 A 记录。','r');
+      if(t==='CNAME'&&n==='@') return say('✗ 根域（@）不能设 CNAME：那里有 NS 记录，而 CNAME 不能与其他记录共存。','r');
+      if(t==='CNAME'&&has(function(r){return r.n===n;})) return say('✗ «'+n+'» 名称下已有其他记录。设了 CNAME 的名称只能有 CNAME——请先删除旧记录。','r');
+      if(t!=='CNAME'&&has(function(r){return r.n===n&&r.t==='CNAME';})) return say('✗ «'+n+'» 是 CNAME 别名。不能再给它添加其他类型的记录。','r');
+      if(t==='MX'&&!/^\d+\s+\S+$/.test(v)) return say('✗ MX 格式：“优先级 服务器”，例如“10 mail.talaba-blog.uz”。','r');
+      if(t==='MX'&&isIp(v.split(/\s+/)[1])) return say('✗ MX 的值应是服务器名称，而不是 IP（该名称另设一条 A 记录）。','r');
+      rows.push({n:n,t:t,v:v,ttl:ttl}); say('✓ 已添加： '+n+' '+t+' '+v,'g'); w.querySelector('.m04-f .v').value=''; draw();
     });
     function resolve(name,type,depth){
       var n=strip(name); var rel=n===Z?'@':(n.slice(-(Z.length+1))==='.'+Z?n.slice(0,-(Z.length+1)):null);
-      if(rel===null) return [';; '+name+' 不属于该区域'];
+      if(rel===null) return [';; '+name+' 不属于本区域'];
       var c=rows.filter(function(r){return r.n===rel&&r.t==='CNAME';});
       if(c.length&&type!=='CNAME'){ if(depth>4) return [';; CNAME halqasi!']; var t=c[0].v; if(t==='@') t=Z; return [full(rel)+'.  '+c[0].ttl+'  IN CNAME  '+c[0].v].concat(resolve(t,type,depth+1)); }
       var f=rows.filter(function(r){return r.n===rel&&r.t===type;});
-      if(!f.length) return [';; '+full(rel)+' uchun '+type+' 没有标签 （NOERROR，答案空）'];
+      if(!f.length) return [';; '+full(rel)+' uchun '+type+' 记录不存在（NOERROR，应答为空）'];
       return f.map(function(r){return full(rel)+'.  '+r.ttl+'  IN '+type+'  '+r.v;});
     }
     w.querySelector('.m04-run').addEventListener('click',function(){
@@ -931,10 +931,10 @@ C:\&gt; ipconfig /flushdns           &lt;- keshni tozalash</pre></div>
   </script>
 
   <div class="w-tf" data-title="快速测验：域名与 DNS"><script type="application/json">
-  [{"s":"您只能购买一个域名一次，而后者将永远属于您.","a":false,"e":"域名注册的期限为一段时间 （比如一年），并且可以续签.如果它过期了，其他人可以使用它."},
-   {"s":"<code>www.talaba-blog.uz</code> va <code>talaba-blog.uz</code> DNS uchun ikki xil nom.","a":true,"e":"www 子域. 因此，我们需要为两者写入 （通常是www  CNAME，根 A）."},
-   {"s":"如果我们将TTL设置为86400，那么当IP更改时，所有用户都会立即看到新的IP.","a":false,"e":"相反，旧的答案可以存储在缓存中长达24小时. 建议在迁移之前暂时降低TTL."},
-   {"s":"将IP地址作为MX记录值是正确的","a":false,"e":"MX server NOMIga ko‘rsatadi (masalan, mail.talaba-blog.uz), bu nomning IP manzili esa alohida A yozuvida beriladi."}]
+  [{"s":"域名买一次就终身归你所有。","a":false,"e":"域名按期限注册（如 1 年）并需续费。一旦过期，他人可能抢注。"},
+   {"s":"对 DNS 来说，<code>www.talaba-blog.uz</code> 和 <code>talaba-blog.uz</code> 是两个不同的名称。","a":true,"e":"www 是子域名。因此两者都需要记录（通常 www 用 CNAME，根域用 A）。"},
+   {"s":"如果把 TTL 设为 86400，IP 变更后所有用户会立即看到新 IP。","a":false,"e":"恰恰相反：旧应答可能在缓存中存活长达一天。迁移前建议临时调低 TTL。"},
+   {"s":"把 IP 地址写作 MX 记录的值是正确的。","a":false,"e":"MX 指向服务器名称（如 mail.talaba-blog.uz），该名称的 IP 地址由单独的 A 记录给出。"}]
   </script></div>
 
   <h3>Web 托管类型</h3>
@@ -965,7 +965,7 @@ C:\&gt; ipconfig /flushdns           &lt;- keshni tozalash</pre></div>
     <tr><td>资源</td><td>与许多网站共用</td><td>有保证的份额（vCPU、内存）</td><td>整台物理服务器</td><td>按需分配，想要多少有多少</td></tr>
     <tr><td>隔离</td><td>低：“邻居”可能拖慢你</td><td>好（虚拟机）</td><td>完整</td><td>好，取决于配置</td></tr>
     <tr><td>控制</td><td>cPanel 之类的面板，无 root</td><td>root/SSH，自行配置操作系统</td><td>全部自己负责</td><td>控制台、API、自动化</td></tr>
-    <tr><td>价格</td><td>最便宜</td><td>中等</td><td>高</td><td>按使用量付费</td></tr>
+    <tr><td>成本</td><td>最便宜</td><td>中等</td><td>高</td><td>按使用量付费</td></tr>
     <tr><td>适合谁</td><td>名片站、博客、小公司</td><td>成长中的网站、商店、多个项目</td><td>大型门户、特殊需求</td><td>流量波动大的大型项目</td></tr>
     <tr><td>CMS 示例</td><td>WordPress“一键安装”（Softaculous）</td><td>WooCommerce 商店 + Redis</td><td>高流量新闻门户</td><td>自动伸缩的 WordPress 集群</td></tr>
   </tbody></table></div>
@@ -1014,10 +1014,10 @@ C:\&gt; ipconfig /flushdns           &lt;- keshni tozalash</pre></div>
     var w=document.getElementById('m04-host'); if(!w) return;
     var mode='shared';
     var cfg={
-      shared:{cap:100,mine:null,cost:1,txt:'一个服务器是大约 100 个容量单位，它包含除了你之外的数十个网站.资源不保证.'},
-      vps:{cap:100,mine:35,cost:3,txt:'超级网络保证你有35个虚拟机，不管邻近的VM上传了多少，它都无法获取你的数据.'},
-      ded:{cap:100,mine:100,cost:8,txt:'整个服务器是你的，只有你拥有100个.但是如果流量超过这个数字，那么购买新的服务器可能需要几天时间.'},
-      cloud:{cap:100,mine:40,cost:0,txt:'Yuklanish 70% dan oshsa, avtomatik yangi nusxa (instance) qo‘shiladi; trafik tushsa, olib tashlanadi. To‘lov — ishlatilgan vaqtga.'}
+      shared:{cap:100,mine:null,cost:1,txt:'一台服务器约有 100 个“性能单位”，除你之外还有几十个网站。资源没有保障。'},
+      vps:{cap:100,mine:35,cost:3,txt:'虚拟机监控程序保证你有 35 个单位。邻居虚拟机负载再高也抢不走你的份额。'},
+      ded:{cap:100,mine:100,cost:8,txt:'整台服务器——100 个单位——归你独享。但流量一旦超出，采购新服务器要好几天。'},
+      cloud:{cap:100,mine:40,cost:0,txt:'负载超过 70% 时自动增加一个实例（instance）；流量下降后撤掉。按使用时间付费。'}
     };
     function upd(){
       var tr=+w.querySelector('.m04-tr').value, nb=w.querySelector('.m04-nb').checked, c=cfg[mode];
@@ -1038,11 +1038,11 @@ C:\&gt; ipconfig /flushdns           &lt;- keshni tozalash</pre></div>
       else { rt=Math.round(180*(1+Math.max(0,util-0.65)*9)); rtEl.style.color=rt<400?'var(--ok)':(rt<1200?'var(--warn)':'var(--bad)'); rt=rt+' ms'; }
       rtEl.textContent=rt;
       var coins=''; var cc=Math.max(1,Math.round(cost)); for(var i=0;i<Math.min(cc,12);i++) coins+=':ik-tanga:'; if(cc>12) coins+=' ×'+cc;
-      w.querySelector('.m04-cost').innerHTML=coins+(mode==='cloud'?' ('+inst+' ta nusxa)':'');
-      if(mode==='shared'&&nb) note='邻居动作吞了整个CPU，即使你的代码没有改变，网站也会变慢.这是一个"噪音邻居"问题.';
-      else if(mode==='vps'&&nb) note='另一个被加载了，但是你的35个单元是无损的. 响应时间没有改变. 这就是为什么需要隔离.';
-      else if(util>1.15) note='服务器没有足够的容量.解决方案：升级，削减 （12讲） 或迁移到云端.';
-      else if(mode==='cloud') note='Bulut '+inst+' 通过减少流量，我们可以降低成本.';
+      w.querySelector('.m04-cost').innerHTML=coins+(mode==='cloud'?' ('+inst+' 个实例）':'');
+      if(mode==='shared'&&nb) note='邻居搞促销耗光了共享 CPU——你的代码没变，网站却变慢了。这就是“吵闹邻居”问题。';
+      else if(mode==='vps'&&nb) note='邻居负载很高，但你的 35 个单位不受影响——响应时间没变。这正是隔离的意义。';
+      else if(util>1.15) note='服务器性能不足。解决办法：升级套餐、使用缓存（讲座 12）或迁移到云。';
+      else if(mode==='cloud') note='云 '+inst+' 个实例在运行。降低流量，实例数和费用都会减少。';
       w.querySelector('.m04-note').textContent=c.txt+(note?' '+note:'');
     }
     [].forEach.call(w.querySelectorAll('[data-h]'),function(b){ b.addEventListener('click',function(){ mode=b.dataset.h; [].forEach.call(w.querySelectorAll('[data-h]'),function(x){x.classList.toggle('primary',x===b);}); upd(); }); });
@@ -1057,7 +1057,7 @@ C:\&gt; ipconfig /flushdns           &lt;- keshni tozalash</pre></div>
 u = float(input())
 # 30 kunlik oyda necha daqiqa bor? Shundan necha foizi uzilish bo‘lishi mumkin?
   </script>
-  <script type="application/json" class="testlar">[{"in":"99.9","out":"Uzilish: 43.2 daqiqa/oy","nom":"99,9% (uch to‘qqiz)"},{"in":"99","out":"Uzilish: 432.0 daqiqa/oy","nom":"99%"},{"in":"99.99","out":"Uzilish: 4.3 daqiqa/oy","nom":"99,99% (to‘rt to‘qqiz)"},{"in":"99.5","out":"Uzilish: 216.0 daqiqa/oy","nom":"99,5%"}]</script>
+  <script type="application/json" class="testlar">[{"in":"99.9","out":"Uzilish: 43.2 daqiqa/oy","nom":"99.9%（三个 9）"},{"in":"99","out":"Uzilish: 432.0 daqiqa/oy","nom":"99%"},{"in":"99.99","out":"Uzilish: 4.3 daqiqa/oy","nom":"99.99%（四个 9）"},{"in":"99.5","out":"Uzilish: 216.0 daqiqa/oy","nom":"99,5%"}]</script>
   <script type="text/plain" class="yechim">
 u = float(input())
 jami = 30 * 24 * 60
@@ -1067,9 +1067,9 @@ print(f"Uzilish: {uzilish:.1f} daqiqa/oy")
   <p>看看结果：“99%”听起来不错，但它意味着每月超过 7 小时无法访问！对网店来说这是严重损失。因此选择廉价托管时，务必阅读 SLA 条款。</p>
 
   <div class="w-quiz" data-title="哪种托管合适？"><script type="application/json">
-  [{"q":"这位大学教授想开个博客：每月有几百名学生，预算很小，服务器无法配置.","o":["共享托管 （WordPress 在 1 点击）","Dedicated server","三区云集群","在家电脑"],"a":0,"e":"对于那些流量较少，技术不熟练的用户来说，共享或管理托管服务是最便宜的."},
-   {"q":"在线商店 （WooCommerce） 的增长，共享页面的速度变慢，需要root权限才能安装Redis缓存.","o":["VPS","分享的另一个帐户","Bepul hosting","静态网站生成器"],"a":0,"e":"VPS提供了保证的资源和root （SSH） 服务，您可以自行安装Redis，PHP配置等."},
-   {"q":"考试结果公布的那一天的流量增加了50倍，而其他日子则少.","o":["Avtomasshtablanuvchi bulut","年终租用最强大的专用服务器","Shared hosting","当日删除页面"],"a":0,"e":"云端在峰值日启动并关闭额外的副本，仅为使用时间付费."}]
+  [{"q":"某院系教师想开个人博客：每月几百名读者，预算极少，不会配置服务器。","o":["共享主机（一键装 WordPress）","独立服务器（Dedicated server）","三可用区云集群","自家的电脑"],"a":0,"e":"对流量小且不懂技术的用户，共享或托管型主机足够用，而且最便宜。"},
+   {"q":"网店（WooCommerce）在增长，共享主机上页面变慢，而安装 Redis 缓存需要 root 权限。","o":["VPS","再开一个共享账户","免费主机","静态网站生成器"],"a":0,"e":"VPS 提供有保障的资源和 root（SSH）——Redis、PHP 设置等都由你自己安装配置。"},
+   {"q":"公布考试成绩当天流量暴增 50 倍，平时很少。哪种方式更省钱？","o":["可自动扩缩的云","全年租用最强的独立服务器","Shared hosting","当天把网站关掉"],"a":0,"e":"云上在高峰日启动额外实例，之后关闭——只为实际使用时间付费。"}]
   </script></div>
 </section>
 
@@ -1079,9 +1079,9 @@ print(f"Uzilish: {uzilish:.1f} daqiqa/oy")
 
   <h3>服务模式：IaaS、PaaS、SaaS</h3>
   <div class="grid c3">
-    <div class="feature"><div class="ic">第一个</div><h4>IaaS——基础设施</h4><p>租用虚拟服务器、磁盘和网络。操作系统、Web 服务器、PHP、MySQL、WordPress 全部自己安装。<b>例如：</b>AWS EC2、Azure Virtual Machines、Google Compute Engine。</p></div>
-    <div class="feature"><div class="ic">时间：</div><h4>PaaS——平台</h4><p>服务商管理服务器和运行环境，你只需提供应用代码和配置。<b>例如：</b>Azure App Service、AWS Elastic Beanstalk、Google App Engine / Cloud Run。</p></div>
-    <div class="feature"><div class="ic">时间：</div><h4>SaaS——现成服务</h4><p>无需安装任何东西：注册后网站即可使用。<b>例如：</b>WordPress.com、Wix、Shopify。方便，但对代码和插件的控制有限。</p></div>
+    <div class="feature"><div class="ic">I</div><h4>IaaS——基础设施</h4><p>租用虚拟服务器、磁盘和网络。操作系统、Web 服务器、PHP、MySQL、WordPress 全部自己安装。<b>例如：</b>AWS EC2、Azure Virtual Machines、Google Compute Engine。</p></div>
+    <div class="feature"><div class="ic">P</div><h4>PaaS——平台</h4><p>服务商管理服务器和运行环境，你只需提供应用代码和配置。<b>例如：</b>Azure App Service、AWS Elastic Beanstalk、Google App Engine / Cloud Run。</p></div>
+    <div class="feature"><div class="ic">S</div><h4>SaaS——现成服务</h4><p>无需安装任何东西：注册后网站即可使用。<b>例如：</b>WordPress.com、Wix、Shopify。方便，但对代码和插件的控制有限。</p></div>
   </div>
   <div class="callout note"><span class="ct">WordPress.org 与 WordPress.com</span><p><b>WordPress.org</b> 是开源软件本身：下载后可安装到任意主机上（self-hosted）。<b>WordPress.com</b> 是 Automattic 公司基于该软件的 SaaS 服务。本课程的实验课使用 WordPress.org。</p></div>
 
@@ -1119,7 +1119,7 @@ print(f"Uzilish: {uzilish:.1f} daqiqa/oy")
     <tr><td>DNS 服务</td><td>Route 53</td><td>Azure DNS</td><td>Cloud DNS</td></tr>
   </tbody></table></div>
   <div class="w-match" data-title="将服务与其用途配对"><script type="application/json">
-  [["Amazon S3","对象内存用于上传的图像和文件"],["Amazon RDS","可管理的 MySQL 数据库"],["Azure App Service","这是一个代码的PaaS平台"],["在 Google 云 CDN","从用户的近距离传输静态文件"],["AWS Lightsail","简单的虚拟服务器与预先配置的 WordPress"],["Amazon Route 53","域名区域管理 （DNS）"]]
+  [["Amazon S3","存放上传图片和文件的对象存储"],["Amazon RDS","托管型 MySQL 数据库"],["Azure App Service","部署代码的 PaaS 平台"],["Google Cloud CDN","从离用户近的节点分发静态文件"],["AWS Lightsail","预装 WordPress 的简易虚拟服务器"],["Amazon Route 53","管理域名区域（DNS）"]]
   </script></div>
 
   <h3>实操指南：在 AWS Lightsail 上部署 WordPress</h3>
@@ -1133,7 +1133,7 @@ print(f"Uzilish: {uzilish:.1f} daqiqa/oy")
     <li><div class="st-title">备份与监控</div><p>开启自动快照并删除不需要的实例——云上每个开着的资源都在花钱。</p></li>
   </ol>
   <div class="w-order" data-title="在 Azure 上部署 WordPress：将步骤排序" data-desc="还原使用 WordPress on App Service 部署的合理顺序。"><script type="application/json">
-  ["在Azure上选择订阅和资源组","打开\"WordPress on App Service\"，选择一个区域和一套费用计划","输入站点名称，管理员日志和密码","等待部署完成  自动创建应用服务和 MySQL 数据库","连接自定义域名并配置TLS证书","登录 wp-admin 并设置主题，插件和备份"]
+  ["在 Azure 门户中选择订阅（subscription）和资源组（resource group）","打开“WordPress on App Service”方案，指定区域和定价层","填写站点名称、管理员用户名和密码","等待部署（deploy）完成——App Service 和 MySQL 数据库自动创建","绑定自定义域名并配置 TLS 证书","登录 wp-admin，配置主题、插件和备份"]
   </script></div>
 
   <h3>上云需要注意什么？</h3>
@@ -1144,9 +1144,9 @@ print(f"Uzilish: {uzilish:.1f} daqiqa/oy")
   <div class="callout info"><span class="ct">下一步：headless 与 JAMstack</span><p>云时代还流行起另一种做法：CMS 只通过 API 提供内容（headless），页面则事先构建成静态文件，经 CDN 分发（JAMstack）。第14讲（REST API）中将详细讨论。</p></div>
 
   <div class="w-trials" data-title="猜一猜：云上的 WordPress"><script type="application/json">
-  [{"t":"添加了第二个服务器","task":"<p>WordPress 在两个 EC2 服务器的负载平衡背后运行.每个服务器都有自己的磁盘 （<code>wp-content/uploads</code>编辑连接到 #1 服务器上传图片.</p>","predict":{"q":"接下来的用户会看到什么？","o":["让所有人看到图片","几乎可以看到一半的图像，其余部分是碎的图像","没有人可以看到","Sayt to‘xtaydi"],"a":1},"result":"一些请求会传输到 #2 服务器，但它没有文件.","why":"负载平衡器将请求排序.为了使服务器\"无状态\"，媒体对象必须被输入共享存储 （S3）.","more":"同样的问题也存在于会话和切割中，它们也被存储在公共服务 （如Redis） 中."},
-   {"t":"没有静态IP的Lightsail","task":"<p>Lightsail实例没有静态IP. 在 DNS 中 <code>@ A</code> 服务器已被管理员关闭并重新启动.</p>","predict":{"q":"Nima bo‘ladi?","o":["什么都不会改变","网站可能无法通过域名打开","自动更新域名","Sertifikat yangilanadi"],"a":1},"result":"实例收到了一个新的开放IP，而DNS则指向旧的.","why":"动态开放的IP可以在停机/启动时转换.静态IP解决了这个问题.","more":"在AWS EC2中，它的对应物是弹性IP."},
-   {"t":"开放的端口","task":"<p>Talaba RDS MySQL bazasiga uyidan ulanish uchun xavfsizlik guruhida 3306-portni <code>0.0.0.0/0</code> (butun internet) uchun ochdi va shunday qoldirdi.</p>","predict":{"q":"这有多危险？","o":["安全，因为有密码","非常危险： 数据库可能会受到来自世界各地的密码攻击","Faqat sekinlashadi","AWS 将自动关闭"],"a":1},"result":"开放的数据库端口可以被自动扫描器快速找到.","why":"最低权限原则： 3306 仅适用于 WordPress 服务器的安全组. 远程控制 通过 VPN 或 SSH 地下通道.","more":"安全问题将在第十一报告中继续."}]
+  [{"t":"增加了第二台服务器","task":"<p>WordPress 运行在负载均衡器后面的两台 EC2 服务器上。媒体文件存在各服务器自己的磁盘上（<code>wp-content/uploads</code>）。编辑连到 1 号服务器上传了一张图片。</p>","predict":{"q":"之后的用户会看到什么？","o":["所有人都能看到图片","约一半人能看到，其余看到“裂图”","谁都看不到","网站停止运行"],"a":1},"result":"部分请求落到 2 号服务器——那里没有这个文件。","why":"负载均衡器轮流分发请求。要让服务器“无状态”，媒体文件应放到共享对象存储（S3）。","more":"会话和缓存也有同样的问题——它们同样存放在共享服务中（如 Redis）。"},
+   {"t":"没有静态 IP 的 Lightsail","task":"<p>Lightsail 实例没有绑定静态 IP。DNS 中的 <code>@ A</code> 记录指向当前公网 IP。管理员为维护停止服务器后又重新启动。</p>","predict":{"q":"会发生什么？","o":["什么都不会改变","网站可能无法通过域名访问","域名会自动更新","证书会更新"],"a":1},"result":"实例获得了新的公网 IP，而 DNS 仍指向旧地址。","why":"动态公网 IP 可能在停止/启动时改变。静态 IP 正是为解决这个问题。","more":"在 AWS EC2 中的对应功能是 Elastic IP。"},
+   {"t":"对外开放的数据库端口","task":"<p>为了在家连接 RDS MySQL 数据库，一名学生在安全组中把 3306 端口向 <code>0.0.0.0/0</code>（整个互联网）开放，并一直保持开启。</p>","predict":{"q":"这有多危险？","o":["安全，因为有密码","非常危险：全世界都能对数据库暴力破解密码","只是变慢","AWS 会自动关闭它"],"a":1},"result":"开放的数据库端口很快会被自动扫描器发现。","why":"最小权限原则：3306 只向 WordPress 服务器的安全组开放。远程管理应通过 VPN 或 SSH 隧道。","more":"安全主题在讲座 11 中继续。"}]
   </script></div>
 </section>
 
@@ -1178,27 +1178,27 @@ print(f"Uzilish: {uzilish:.1f} daqiqa/oy")
     <div><span class="e">:ik-qalam:</span><b>学生博客</b>共享主机或托管主机、免费SSL、WordPress“一键安装”。</div>
   </div>
   <div class="w-tf" data-title="对还是错？"><script type="application/json">
-  [{"s":"根DNS服务器知道每个域的IP地址.","a":false,"e":"根只向TLD服务器提供路由.最终的答案来自权威服务器."},
-   {"s":"在VPS中，加载邻近虚拟机不会取消您的保证资源.","a":true,"e":"超级服务器保证每个虚拟机的分配 （但在一些低价格中 ， CPU 也会被除）."},
-   {"s":"在PaaS模式下，通常是供应商负责更新操作系统.","a":true,"e":"PaaS’da OS, veb-server va runtime’ni provayder boshqaradi; siz ilova kodi, kontent va sozlamalarga javobgarsiz. IaaS’da esa OS yangilanishlari sizning zimmangizda."},
-   {"s":"为了将WordPress扩展到多个云服务器上，媒体文件需要共享存储.","a":true,"e":"否则，每个服务器只能看到它上传的文件."},
-   {"s":"WordPress.com va WordPress.org — bir xil xizmat.","a":false,"e":".org — o‘zingiz o‘rnatadigan ochiq kodli dastur, .com — shu dastur asosidagi SaaS xizmat."}]
+  [{"s":"根 DNS 服务器知道每个域名的 IP 地址。","a":false,"e":"根服务器只给出指向 TLD 服务器的转介。最终答案由权威服务器给出。"},
+   {"s":"在 VPS 上，邻居虚拟机的负载不会抢走你有保障的资源。","a":true,"e":"虚拟机监控程序保证每台 VM 的份额（不过某些廉价套餐的 CPU 也是“共享”的，请阅读条款）。"},
+   {"s":"在 PaaS 模式下，操作系统更新通常由服务商负责。","a":true,"e":"PaaS 中操作系统、Web 服务器和运行时由服务商管理；你负责应用代码、内容和配置。IaaS 中操作系统更新则由你负责。"},
+   {"s":"要在云上把 WordPress 扩展到多台服务器，媒体文件必须放在共享存储中。","a":true,"e":"否则每台服务器只能看到上传到自己上面的文件。"},
+   {"s":"WordPress.com 和 WordPress.org 是同一项服务。","a":false,"e":".org 是需自行安装的开源软件，.com 是基于该软件的 SaaS 服务。"}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="总测验" data-sub="考核">
   <h2>总测验</h2>
   <div class="w-quiz" data-title="讲座 4 结业测试"><script type="application/json">
-  [{"q":"<code>kafedra.adu.uz</code> nomidagi TLD qaysi?","o":["uz","kafedra","adu","adu.uz"],"a":0,"e":"右边部分是ccTLD （顶级域名）."},
-   {"q":"在DNS查询中，哪里是第一个检索点？","o":["浏览器和操作系统缓存","Ildiz server","TLD server","Avtoritativ server"],"a":0,"e":"Avval mahalliy keshlar; topilmasa, rekursiv resolverga so‘rov ketadi."},
-   {"q":"链接网站到IPv4地址的记录类型？","o":["A","MX","CNAME","TXT"],"a":0,"e":"A 地址 （IPv4）. 在 IPv6 上是 AAAA."},
-   {"q":"<code>www</code> 如何将 root 引入到根域？","o":["CNAME","MX","NS","AAAA"],"a":0,"e":"如果IP地址发生变化，只能更新根中A的字符."},
-   {"q":"TTL nima?","o":["缓存 DNS 响应的时间 （秒）","域名的有效期","页面加载时间","服务器正常运行率"],"a":0,"e":"时间到现场."},
-   {"q":"哪种托管类型的网站共享最多资源？","o":["Shared","VPS","Dedicated","Hech birida"],"a":0,"e":"在共享中，一个服务器和操作系统被数百个网站分发."},
-   {"q":"需要root权限和保证资源，但整个服务器很昂贵.选择？","o":["VPS","Shared","Dedicated","SaaS konstruktor"],"a":0,"e":"VPS是价格与控制之间的平衡."},
-   {"q":"在一个月的30天内，我们大约可以有多少停机？","o":["≈ 43 daqiqa","≈ 4 daqiqa","≈ 7 soat","≈ 1 sutka"],"a":0,"e":"43 200 × 0,001 = 43,2 daqiqa."},
-   {"q":"在 AWS 上存储 WordPress 媒体文件的合适服务？","o":["Amazon S3","Amazon RDS","Route 53","Elastic Load Balancing"],"a":0,"e":"S3 对象存储. RDS 数据库，路由53 DNS，ELB 负载分配."},
-   {"q":"哪个服务模式包含 Azure App Service？","o":["PaaS","IaaS","SaaS","On-premise"],"a":0,"e":"服务器和运行时间由提供商管理，而您则是应用程序的开发者."}]
+  [{"q":"<code>kafedra.adu.uz</code> 中的 TLD 是哪部分？","o":["uz","kafedra","adu","adu.uz"],"a":0,"e":"最右边的部分是顶级域名（ccTLD）。"},
+   {"q":"DNS 查询时最先检查哪里？","o":["浏览器和操作系统缓存","根服务器","TLD server","权威服务器"],"a":0,"e":"先查本地缓存；查不到再向递归解析器发起请求。"},
+   {"q":"哪种记录类型把网站指向 IPv4 地址？","o":["A","MX","CNAME","TXT"],"a":0,"e":"A 即 address（IPv4）。IPv6 用 AAAA。"},
+   {"q":"把 <code>www</code> 指向根域名，用哪种记录方便？","o":["CNAME","MX","NS","AAAA"],"a":0,"e":"CNAME 是别名。IP 变了只需更新根域的 A 记录。"},
+   {"q":"TTL 是什么？","o":["DNS 应答在缓存中保存的时间（秒）","域名的有效期","页面加载时间","服务器正常运行时间百分比"],"a":0,"e":"Time to live——在缓存中的存活时间。"},
+   {"q":"哪种主机类型与其他网站共享资源最多？","o":["共享","VPS","独立服务器","都不是"],"a":0,"e":"共享主机上，一台服务器和操作系统由数百个网站分用。"},
+   {"q":"需要 root（SSH）权限和有保障的资源，但整台服务器太贵。选什么？","o":["VPS","共享","独立服务器","SaaS 建站工具"],"a":0,"e":"VPS 是价格与控制权之间的平衡。"},
+   {"q":"99.9% 的正常运行时间在 30 天的月份里大约允许多长停机？","o":["≈ 43 分钟","≈ 4 分钟","≈ 7 小时","≈ 1 天"],"a":0,"e":"43200 × 0.001 = 43.2 分钟。"},
+   {"q":"在 AWS 上存放 WordPress 媒体文件适合用哪项服务？","o":["Amazon S3","Amazon RDS","Route 53","Elastic Load Balancing"],"a":0,"e":"S3 是对象存储。RDS 是数据库，Route 53 是 DNS，ELB 做负载均衡。"},
+   {"q":"Azure App Service 属于哪种服务模式？","o":["PaaS","IaaS","SaaS","本地部署（On-premise）"],"a":0,"e":"服务器和运行时由服务商管理，你只部署应用——即 PaaS。"}]
   </script></div>
 </section>
 
@@ -1229,7 +1229,7 @@ print(f"Uzilish: {uzilish:.1f} daqiqa/oy")
     <li>用 1 页说明你的选择理由，并绘制架构图。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["在安迪的小咖啡馆：菜单，地址，预订表格.","校方网站：新闻，教师，考试日流量高峰.","旅行社：种类目录，大量图片，纳夫鲁兹和夏季的高峰.","Yangiliklar portali (kun.uz uslubida): kuniga o‘nlab maqola, katta trafik.","在线服装商店 （WooCommerce）：500个产品，支付系统.","信息技术培训中心：课程，视频教学，注册.","私人诊所：医生，预约时间，隐私保护.","摄影师组合：高品质的图片画廊.","马哈拉公民集会网站：广告，流量低，预算微不足道.","共和国奥林匹克网站：结果公布的那一天是个巨大的高峰.","汽车展览会：汽车目录，360度图像和贷款计算器","学生播客：有音频文件，RSS，每月收听数以千计."]
+  ["安集延一家小咖啡馆的网站：菜单、地址、订座表单。","大学教研室网站：新闻、教师，考试日流量高峰。","旅行社：线路目录、大量图片，纳吾鲁孜节和夏季是高峰。","新闻门户（类似 kun.uz）：每天数十篇文章，流量很大。","服装网店（WooCommerce）：500 件商品、支付系统。","IT 培训中心：课程、视频课、报名。","私立诊所：医生、预约挂号、个人数据保护。","摄影师作品集：高清图片图库。","社区（mahalla）居民大会网站：公告、访问量小、预算极低。","全国奥赛网站：公布成绩当天流量极大。","汽车经销店：车型目录、360° 图片、贷款计算器。","学生播客：音频文件、RSS，每月几千名听众。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1427,7 +1427,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1441,7 +1441,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1450,7 +1450,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1573,7 +1573,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

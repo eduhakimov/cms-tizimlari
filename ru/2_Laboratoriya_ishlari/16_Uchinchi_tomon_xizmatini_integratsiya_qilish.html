@@ -650,14 +650,14 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"SMS-шлюз (gateway)","d":"Сервис, передающий запрос с сайта мобильным операторам. В Узбекистане есть провайдеры вроде Eskiz и Play Mobile. Сайт обращается к их HTTP API."},
-   {"t":"Bearer token","d":"Временный ключ для авторизации в API: <code>Authorization: Bearer &lt;token&gt;</code>. Если срок истёк — ответ 401, и токен нужно обновить."},
-   {"t":"wp_mail()","d":"WordPress’ning email yuborish funksiyasi: <code>wp_mail( $kimga, $mavzu, $matn, $sarlavhalar )</code>. Ichida PHPMailer ishlaydi."},
+   {"t":"SMS-шлюз","d":"Сервис, передающий запрос с сайта мобильным операторам. В Узбекистане есть провайдеры Eskiz, Play Mobile и др. Сайт обращается к их HTTP API."},
+   {"t":"Токен на предъявителя (Bearer token)","d":"Временный ключ для авторизации в API: <code>Authorization: Bearer &lt;token&gt;</code>. Когда срок истекает — 401, и токен нужно обновить."},
+   {"t":"wp_mail()","d":"Функция WordPress для отправки email: <code>wp_mail( $kimga, $mavzu, $matn, $sarlavhalar )</code>. Внутри работает PHPMailer."},
    {"t":"SMTP","d":"Протокол отправки почты. Чтобы письма не попадали в спам, сайт отправляет их по SMTP через настоящий почтовый сервер (Gmail, Yandex, корпоративный)."},
-   {"t":"Action hook","d":"WordPress hodisasi nuqtasi: <code>do_action('user_register', $user_id)</code>. Siz unga <code>add_action</code> bilan o‘z funksiyangizni ulaysiz."},
-   {"t":"Rate limit (429)","d":"Ограничение провайдера: если превысить допустимое число запросов за период, вернётся «429 Too Many Requests» — нужно повторить позже."},
-   {"t":"Backoff","d":"Увеличение паузы между повторными попытками при каждой неудаче: 60 с, 120 с, 240 с… Чтобы не «задушить» сервер."},
-   {"t":"Idempotentlik","d":"Свойство, при котором повтор одного и того же действия не меняет результат: SMS «принято» по одному заказу уходит только один раз."}
+   {"t":"Хук действия (Action hook)","d":"Точка события WordPress: <code>do_action('user_register', $user_id)</code>. Вы подключаете к ней свою функцию через <code>add_action</code>."},
+   {"t":"Ограничение частоты запросов (Rate limit, 429)","d":"Ограничение провайдера: если превысить число запросов, разрешённых за определённое время, вернётся «429 Too Many Requests» — нужно повторить попытку позже."},
+   {"t":"Задержка перед повтором (Backoff)","d":"Увеличение паузы между повторными попытками: 60 с, 120 с, 240 с… Чтобы не «задушить» сервер."},
+   {"t":"Идемпотентность","d":"Повторение одного и того же действия не меняет результат: SMS «принят» по одному заказу уходит только один раз."}
   ]
   </script></div>
 </section>
@@ -778,11 +778,11 @@ code{color:var(--accent)}
   (function(){
     var w=document.getElementById('a16-hub'); if(!w) return;
     var q=function(s){return w.querySelector(s);}, done={}, D={ism:'Aziza',buyurtma:'1045',summa:'250 000'};
-    function ms(n){ if(done[n]) return; done[n]=1; var li=w.querySelector('.a16-ms li[data-m="'+n+'"]'); if(li){li.className='ok'; li.textContent=':ik-ok: '+li.textContent;} var c=Object.keys(done).length; if(window.KG&&window.KG.setScore) window.KG.setScore('a16-hub',c,6,'Миссии центра уведомлений'); if(c===6&&window.KG&&window.KG.toast) window.KG.toast(':ik-kubok: Integratsiya ustasi — 6/6!'); }
+    function ms(n){ if(done[n]) return; done[n]=1; var li=w.querySelector('.a16-ms li[data-m="'+n+'"]'); if(li){li.className='ok'; li.textContent=':ik-ok: '+li.textContent;} var c=Object.keys(done).length; if(window.KG&&window.KG.setScore) window.KG.setScore('a16-hub',c,6,'Миссии центра уведомлений'); if(c===6&&window.KG&&window.KG.toast) window.KG.toast(':ik-kubok: Мастер интеграции — 6/6!'); }
     function fill(t){ return t.replace(/\{ism\}/g,D.ism).replace(/\{buyurtma\}/g,D.buyurtma).replace(/\{summa\}/g,D.summa); }
     function seg(t){ var g=true; for(var i=0;i<t.length;i++){ if(t.charCodeAt(i)>127){g=false;break;} } var b=g?160:70,k=g?153:67,n=t.length; return {tur:g?'GSM-7':'UCS-2',n:n,s:n<=b?1:Math.ceil(n/k)}; }
     function norm(p){ var r=p.replace(/\D/g,''); if(r.length===9) r='998'+r; return (r.length===12&&r.indexOf('998')===0)?r:null; }
-    function info(){ var t=fill(q('.a16-tp').value), s=seg(t); q('.a16-info').textContent=q('.a16-kn').value==='sms'?('SMS: '+s.tur+', '+s.n+' belgi → '+s.s+' segment'):'Matn: '+t.length+' belgi'; }
+    function info(){ var t=fill(q('.a16-tp').value), s=seg(t); q('.a16-info').textContent=q('.a16-kn').value==='sms'?('SMS: '+s.tur+', '+s.n+' симв. → '+s.s+' segment'):'Текст: '+t.length+' симв.'; }
     q('.a16-tp').addEventListener('input',info); q('.a16-kn').addEventListener('change',function(){ var k=q('.a16-kn').value; q('.a16-to').value=k==='sms'?'+998 (90) 123-45-67':(k==='email'?'aziza@mail.uz':'@adu_yangiliklar'); info(); });
     function L(cls,t){ var d=document.createElement('div'); if(cls) d.className=cls; d.textContent=t; return d; }
     q('.a16-go').addEventListener('click',function(){
@@ -793,7 +793,7 @@ code{color:var(--accent)}
       var txt=fill(tpl); add('', '[shablon] '+txt);
       if(/\{\w+\}/.test(txt)) add('wr','[ogohlantirish] noma’lum o‘rinbosar qoldi: '+txt.match(/\{\w+\}/)[0]);
       if(kn==='email'){
-        if(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(to)){ add('no','[validatsiya] email noto‘g‘ri: «'+to+'» — wp_mail() chaqirilmadi'); return; }
+        if(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(to)){ add('no','[validatsiya] email noto‘g‘ri: «'+to+'» — wp_mail() не вызывалась'); return; }
         add('rq','wp_mail( \''+to+'\', \'ADU: xabarnoma\', \''+txt.slice(0,60)+(txt.length>60?'…':'')+'\' )');
         add('rq','[phpmailer_init] SMTP: smtp.gmail.com:587, TLS, login: no-reply@adu.uz');
         add('ok','[SMTP] 250 OK — xat navbatga qabul qilindi'); add('ok','[log] email yuborildi → '+to);
@@ -804,10 +804,10 @@ code{color:var(--accent)}
         add('ok','HTTP 200 {"ok":true,"result":{"message_id":512}}'); add('ok','[log] Telegram: yuborildi'); return;
       }
       var tel=norm(to);
-      if(!tel){ add('no','[validatsiya] telefon raqami noto‘g‘ri: «'+to+'» — запрос к API не отправлен (деньги сэкономлены)'); ms(4); return; }
+      if(!tel){ add('no','[validatsiya] telefon raqami noto‘g‘ri: «'+to+'» — запрос в API не отправлялся (деньги сэкономлены)'); ms(4); return; }
       add('', '[validatsiya] telefon → '+tel);
-      var s=seg(txt); add(s.s>1?'wr':'', '[sms] '+s.tur+', '+s.n+' belgi → '+s.s+' segment'+(s.s>1?' (narx '+s.s+' barobar!)':''));
-      var req='POST https://sms-provayder.uz/api/v1/send   (namunaviy manzil)\nAuthorization: Bearer eyJhbGciOi…(yashirilgan)\n{"phone":"'+tel+'","text":"'+txt.slice(0,40)+'…","from":"ADU"}';
+      var s=seg(txt); add(s.s>1?'wr':'', '[sms] '+s.tur+', '+s.n+' симв. → '+s.s+' segment'+(s.s>1?' (цена '+s.s+' раз!)':''));
+      var req='POST https://sms-provayder.uz/api/v1/send   (пример адреса)\nAuthorization: Bearer eyJhbGciOi…(скрыто)\n{"phone":"'+tel+'","text":"'+txt.slice(0,40)+'…","from":"ADU"}';
       var ok=function(){ add('ok','HTTP 200 {"id":"msg_8f2a","status":"accepted"}'); add('ok','[log] SMS qabul qilindi, id=msg_8f2a — buyurtma meta: _sms_yuborildi = 1');
         if(ev==='woocommerce_order_status_processing' && /\{buyurtma\}/.test(tpl) && /\{summa\}/.test(tpl)) ms(2);
         if(s.tur==='GSM-7' && s.s===1) ms(3); };
@@ -912,10 +912,10 @@ code{color:var(--accent)}
 
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Предскажите результат"><script type="application/json">
-  [{"t":"№ va ‘ belgilari","task":"<p>Запустите SMS-канал в симуляторе со стандартным шаблоном (в нём есть <code>№</code> и <code>so‘m</code>).</p>","predict":{"q":"Сколько получится сегментов?","o":["1 ta, GSM-7","2 ta, UCS-2","3 ta","SMS yuborilmaydi"],"a":1},"result":"UCS-2, 2 segment","why":"Один символ Unicode переводит всё сообщение в UCS-2: в одно SMS помещается всего 70 символов, а этот текст — 78 символов.","more":"Напишите <code>No</code> вместо <code>№</code> и <code>'</code> вместо <code>‘</code> — получится 1 сегмент GSM-7 (миссия 3)."},
-   {"t":"Token eskirdi","task":"<p>Состояние провайдера: «Срок токена истёк», «Обновлять токен при 401» — отключено.</p>","predict":{"q":"Natija?","o":["SMS всё равно уйдёт","401, SMS yuborilmaydi","429","Сайт выходит из строя"],"a":1},"result":"HTTP 401 — покупатель не получил сообщение","why":"Токен хранится в transient, но у провайдера срок его действия истёк. Без логики обновления все SMS молча пропадают.","more":"Поэтому в плагине при 401 токен обновляется и запрос отправляется повторно <b>только один раз</b> (чтобы не было бесконечного цикла)."},
-   {"t":"Qaysi hook?","task":"<p>Ваш коллега подключает SMS к <code>woocommerce_thankyou</code>, проверки на дубли нет.</p>","predict":{"q":"Если покупатель обновит страницу «Спасибо» 3 раза?","o":["1 ta SMS","3 ta SMS","0 ta SMS","Xato chiqadi"],"a":1},"result":"3 ta SMS","why":"Этот хук срабатывает при показе страницы, а не при смене статуса заказа.","more":"Правильный путь: хук статуса (<code>woocommerce_order_status_processing</code>) + мета-метка <code>_adu_sms_yuborildi</code>."},
-   {"t":"422 и повторная попытка","task":"<p>Provayder <code>422 {\"message\":\"Invalid phone\"}</code> qaytardi.</p>","predict":{"q":"Что должен сделать плагин?","o":["Повторить через 60 с","Не повторять, записать в лог и попросить исправить номер","Tokenni yangilash","Saytni o‘chirish"],"a":1},"result":"Qayta urinilmaydi","why":"4xx (кроме 429) — ошибка самого запроса. Сколько ни отправляй, результат не изменится, только деньги и лимит тратятся.","more":"Повторять только при временных ошибках: 429, 5xx, timeout."}]
+  [{"t":"Знаки № и ‘","task":"<p>В симуляторе запустите SMS-канал со стандартным шаблоном (в нём есть <code>№</code> и <code>so‘m</code>).</p>","predict":{"q":"Сколько получится сегментов?","o":["1, GSM-7","2, UCS-2","3 ta","SMS не отправляется"],"a":1},"result":"UCS-2, 2 segment","why":"Один символ Unicode переводит всё сообщение в UCS-2: в одно SMS помещается лишь 70 знаков, а в этом тексте их 78.","more":"Напишите <code>No</code> вместо <code>№</code> и <code>'</code> вместо <code>‘</code> — получится 1 сегмент GSM-7 (миссия 3)."},
+   {"t":"Токен устарел","task":"<p>Состояние провайдера: «Токен просрочен», «обновлять токен при 401» — выключено.</p>","predict":{"q":"Результат?","o":["SMS всё равно уйдёт","401, SMS не отправляется","429","Сайт выйдет из строя"],"a":1},"result":"HTTP 401 — покупатель не получил сообщение","why":"Токен сохранён в transient, но на стороне провайдера его срок истёк. Без логики обновления все SMS тихо пропадают.","more":"Поэтому при 401 плагин обновляет токен и отправляет повторно <b>только один раз</b> (чтобы не было бесконечного цикла)."},
+   {"t":"Какой хук?","task":"<p>Коллега повесил SMS на <code>woocommerce_thankyou</code>, проверки на повтор нет.</p>","predict":{"q":"А если покупатель 3 раза обновит страницу «Спасибо»?","o":["1 SMS","3 SMS","0 SMS","Возникнет ошибка"],"a":1},"result":"3 SMS","why":"Этот хук срабатывает при показе страницы, а не при смене статуса заказа.","more":"Правильный путь: хук статуса (<code>woocommerce_order_status_processing</code>) + мета-отметка <code>_adu_sms_yuborildi</code>."},
+   {"t":"422 и повторная попытка","task":"<p>Провайдер вернул <code>422 {\"message\":\"Invalid phone\"}</code>.</p>","predict":{"q":"Что должен сделать плагин?","o":["Повторить через 60 с","Не повторять, записать в лог и попросить исправить номер","Обновление токена","Удалить сайт"],"a":1},"result":"Повтора нет","why":"4xx (кроме 429) — ошибочен сам запрос. Сколько ни отправляйте, результат не изменится, лишь тратятся деньги и лимит.","more":"Повторять только при временных ошибках: 429, 5xx, timeout."}]
   </script></div>
 </section>
 
@@ -927,7 +927,7 @@ code{color:var(--accent)}
   <script type="text/plain" class="kod">
 tel = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"+998 (90) 123-45-67","out":"998901234567"},{"in":"90 123 45 67","out":"998901234567","nom":"9 ta raqam"},{"in":"998 74 223 00 00","out":"998742230000"},{"in":"+7 900 123 45 67","out":"Noto‘g‘ri raqam","nom":"boshqa davlat"},{"in":"12345","out":"Noto‘g‘ri raqam","nom":"qisqa"}]</script>
+  <script type="application/json" class="testlar">[{"in":"+998 (90) 123-45-67","out":"998901234567"},{"in":"90 123 45 67","out":"998901234567","nom":"9 цифр"},{"in":"998 74 223 00 00","out":"998742230000"},{"in":"+7 900 123 45 67","out":"Noto‘g‘ri raqam","nom":"другая страна"},{"in":"12345","out":"Noto‘g‘ri raqam","nom":"короткий"}]</script>
   <script type="text/plain" class="yechim">
 tel = input()
 raqam = "".join(c for c in tel if c.isdigit())
@@ -947,7 +947,7 @@ buyurtma = input()
 summa = int(input())
 # maslahat: f"{summa:,}" -> "250,000"
   </script>
-  <script type="application/json" class="testlar">[{"in":"Salom {ism}! #{buyurtma} buyurtma: {summa} so'm\nAziz\n1045\n250000","out":"Salom Aziz! #1045 buyurtma: 250 000 so'm"},{"in":"{ism}, {summa} so'm to'lov kutilmoqda. {sana}\nMalika\n77\n1500000","out":"Malika, 1 500 000 so'm to'lov kutilmoqda. {sana}","nom":"noma’lum {sana} qoladi"},{"in":"Kod: {buyurtma}\nX\n4821\n0","out":"Kod: 4821","nom":"faqat bitta o‘rinbosar"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Salom {ism}! #{buyurtma} buyurtma: {summa} so'm\nAziz\n1045\n250000","out":"Salom Aziz! #1045 buyurtma: 250 000 so'm"},{"in":"{ism}, {summa} so'm to'lov kutilmoqda. {sana}\nMalika\n77\n1500000","out":"Malika, 1 500 000 so'm to'lov kutilmoqda. {sana}","nom":"неизвестный {sana} остаётся"},{"in":"Kod: {buyurtma}\nX\n4821\n0","out":"Kod: 4821","nom":"только один заместитель"}]</script>
   <script type="text/plain" class="yechim">
 shablon = input()
 ism = input()
@@ -962,7 +962,7 @@ print(matn)
   <script type="text/plain" class="kod">
 matn = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"Buyurtmangiz №1045 yo‘lga chiqdi — kuryer qo‘ng‘iroq qiladi.","out":"Buyurtmangiz No1045 yo'lga chiqdi - kuryer qo'ng'iroq qiladi.\nGSM-7: 61 belgi, 1 SMS"},{"in":"«ADU» kutubxonasi: kitobni qaytarish muddati ertaga.","out":"\"ADU\" kutubxonasi: kitobni qaytarish muddati ertaga.\nGSM-7: 52 belgi, 1 SMS"},{"in":"Привет","out":"Привет\nUCS-2: 6 belgi, 1 SMS","nom":"kirill — UCS-2 qoladi"},{"in":"Kod: 4821","out":"Kod: 4821\nGSM-7: 9 belgi, 1 SMS"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Buyurtmangiz №1045 yo‘lga chiqdi — kuryer qo‘ng‘iroq qiladi.","out":"Buyurtmangiz No1045 yo'lga chiqdi - kuryer qo'ng'iroq qiladi.\nGSM-7: 61 belgi, 1 SMS"},{"in":"«ADU» kutubxonasi: kitobni qaytarish muddati ertaga.","out":"\"ADU\" kutubxonasi: kitobni qaytarish muddati ertaga.\nGSM-7: 52 belgi, 1 SMS"},{"in":"Привет","out":"Привет\nUCS-2: 6 belgi, 1 SMS","nom":"кириллица — остаётся UCS-2"},{"in":"Kod: 4821","out":"Kod: 4821\nGSM-7: 9 belgi, 1 SMS"}]</script>
   <script type="text/plain" class="yechim">
 matn = input()
 for b in "‘’ʻʼ`":
@@ -984,7 +984,7 @@ print(f"{tur}: {n} belgi, {sms} SMS")
   <script type="text/plain" class="kod">
 javoblar = list(map(int, input().split()))
   </script>
-  <script type="application/json" class="testlar">[{"in":"200","out":"1-urinish: 200 — yuborildi"},{"in":"429 200","out":"1-urinish: 429 — 60 s dan keyin qayta\n2-urinish: 200 — yuborildi"},{"in":"500 429 503 200","out":"1-urinish: 500 — 60 s dan keyin qayta\n2-urinish: 429 — 120 s dan keyin qayta\n3-urinish: 503 — 240 s dan keyin qayta\n4-urinish: 200 — yuborildi"},{"in":"429 500 429 500 200","out":"1-urinish: 429 — 60 s dan keyin qayta\n2-urinish: 500 — 120 s dan keyin qayta\n3-urinish: 429 — 240 s dan keyin qayta\n4-urinish: 500 — urinishlar tugadi, administratorga xabar","nom":"limit tugadi"},{"in":"422","out":"1-urinish: 422 — qayta urinilmaydi (so‘rov xato)"},{"in":"429 401","out":"1-urinish: 429 — 60 s dan keyin qayta\n2-urinish: 401 — qayta urinilmaydi (so‘rov xato)"}]</script>
+  <script type="application/json" class="testlar">[{"in":"200","out":"1-urinish: 200 — yuborildi"},{"in":"429 200","out":"1-urinish: 429 — 60 s dan keyin qayta\n2-urinish: 200 — yuborildi"},{"in":"500 429 503 200","out":"1-urinish: 500 — 60 s dan keyin qayta\n2-urinish: 429 — 120 s dan keyin qayta\n3-urinish: 503 — 240 s dan keyin qayta\n4-urinish: 200 — yuborildi"},{"in":"429 500 429 500 200","out":"1-urinish: 429 — 60 s dan keyin qayta\n2-urinish: 500 — 120 s dan keyin qayta\n3-urinish: 429 — 240 s dan keyin qayta\n4-urinish: 500 — urinishlar tugadi, administratorga xabar","nom":"лимит исчерпан"},{"in":"422","out":"1-urinish: 422 — qayta urinilmaydi (so‘rov xato)"},{"in":"429 401","out":"1-urinish: 429 — 60 s dan keyin qayta\n2-urinish: 401 — qayta urinilmaydi (so‘rov xato)"}]</script>
   <script type="text/plain" class="yechim">
 javoblar = list(map(int, input().split()))
 for k, s in enumerate(javoblar, 1):
@@ -1007,7 +1007,7 @@ for k, s in enumerate(javoblar, 1):
 n = int(input())
 yuborilgan = set()
   </script>
-  <script type="application/json" class="testlar">[{"in":"5\n1045;processing\n1045;processing\n1045;completed\n1046;processing\n1045;processing","out":"YUBORISH 1045 processing\nO‘TKAZILDI 1045 processing\nYUBORISH 1045 completed\nYUBORISH 1046 processing\nO‘TKAZILDI 1045 processing\nYuborildi: 3, o‘tkazildi: 2"},{"in":"2\n7;completed\n8;completed","out":"YUBORISH 7 completed\nYUBORISH 8 completed\nYuborildi: 2, o‘tkazildi: 0","nom":"takror yo‘q"},{"in":"3\n9;processing\n9;processing\n9;processing","out":"YUBORISH 9 processing\nO‘TKAZILDI 9 processing\nO‘TKAZILDI 9 processing\nYuborildi: 1, o‘tkazildi: 2","nom":"«Rahmat» sahifasi 3 marta"}]</script>
+  <script type="application/json" class="testlar">[{"in":"5\n1045;processing\n1045;processing\n1045;completed\n1046;processing\n1045;processing","out":"YUBORISH 1045 processing\nO‘TKAZILDI 1045 processing\nYUBORISH 1045 completed\nYUBORISH 1046 processing\nO‘TKAZILDI 1045 processing\nYuborildi: 3, o‘tkazildi: 2"},{"in":"2\n7;completed\n8;completed","out":"YUBORISH 7 completed\nYUBORISH 8 completed\nYuborildi: 2, o‘tkazildi: 0","nom":"повторов нет"},{"in":"3\n9;processing\n9;processing\n9;processing","out":"YUBORISH 9 processing\nO‘TKAZILDI 9 processing\nO‘TKAZILDI 9 processing\nYuborildi: 1, o‘tkazildi: 2","nom":"страница «Rahmat» 3 раза"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 yuborilgan = set()
@@ -1035,11 +1035,11 @@ print(f"Yuborildi: {a}, o‘tkazildi: {b}")
   <script type="text/plain" class="css">
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"return document.querySelectorAll('table.buyurtma tbody tr').length===3","nom":"table.buyurtma: tbody da 3 ta mahsulot qatori"},
-    {"js":"var f=document.querySelector('table.buyurtma tfoot'); return !!f && f.textContent.indexOf('Jami')>=0","nom":"Строка «Jami» в tfoot"},
-    {"js":"return document.querySelectorAll('td[style]').length>=5","nom":"Не менее 5 td с inline style"},
-    {"js":"var a=document.querySelector('a.tugma'); return !!a && /^https?:\\/\\//.test(a.getAttribute('href')||'') && !!a.getAttribute('style')","nom":"a.tugma: to‘liq URL va inline style"},
-    {"js":"var css=[].map.call(document.querySelectorAll('style'),function(s){return s.textContent;}).join(''); return css.replace(/body\\{font-family:system-ui,sans-serif;margin:12px\\}/,'').trim()===''","nom":"Нет внешнего CSS (всё inline)"}
+    {"js":"return document.querySelectorAll('table.buyurtma tbody tr').length===3","nom":"table.buyurtma: в tbody 3 строки товаров"},
+    {"js":"var f=document.querySelector('table.buyurtma tfoot'); return !!f && f.textContent.indexOf('Jami')>=0","nom":"в tfoot строка «Jami»"},
+    {"js":"return document.querySelectorAll('td[style]').length>=5","nom":"Не менее 5 td с inline-стилем"},
+    {"js":"var a=document.querySelector('a.tugma'); return !!a && /^https?:\\/\\//.test(a.getAttribute('href')||'') && !!a.getAttribute('style')","nom":"a.tugma: полный URL и inline-стиль"},
+    {"js":"var css=[].map.call(document.querySelectorAll('style'),function(s){return s.textContent;}).join(''); return css.replace(/body\\{font-family:system-ui,sans-serif;margin:12px\\}/,'').trim()===''","nom":"Без внешнего CSS (всё inline)"}
   ]</script>
   <script type="text/plain" class="yechim">
 <table width="100%" style="max-width:520px;font-family:Arial,sans-serif;border-collapse:collapse">
@@ -1097,7 +1097,7 @@ SHABLON = {
 }
 n = int(input())
     </script>
-    <script type="application/json" class="testlar">[{"in":"5\nbuyurtma;Aziz;+998 (90) 123-45-67;;250000\nbuyurtma;Malika;;Malika@Mail.uz;1500000\nyuborildi;Aziz;90 123 45 67;;\nbuyurtma;Aziz;998901234567;;250000\nbuyurtma;Jasur;12345;;99000","out":"SMS 998901234567: Hurmatli Aziz, buyurtmangiz qabul qilindi. Summa: 250 000 so'm.\nEMAIL malika@mail.uz: Hurmatli Malika, buyurtmangiz qabul qilindi. Summa: 1 500 000 so'm.\nSMS 998901234567: Hurmatli Aziz, buyurtmangiz yo'lga chiqdi.\nTAKROR Aziz\nXATO Jasur: aloqa ma'lumoti yo'q\nJami: 2 SMS, 1 email, 1 xato, 1 takror","nom":"aralash navbat"},{"in":"4\nyuborildi;Dilnoza;;dilnoza@adu.uz;\nyuborildi;Dilnoza;;DILNOZA@adu.uz ;\nqaytarildi;Sardor;+998 91 000 00 01;;\nbuyurtma;Sardor;+998 91 000 00 01;;45000","out":"EMAIL dilnoza@adu.uz: Hurmatli Dilnoza, buyurtmangiz yo'lga chiqdi.\nTAKROR Dilnoza\nXATO Sardor: noma'lum hodisa\nSMS 998910000001: Hurmatli Sardor, buyurtmangiz qabul qilindi. Summa: 45 000 so'm.\nJami: 1 SMS, 1 email, 1 xato, 1 takror","nom":"katta harfli email takrori, noma’lum hodisa"}]</script>
+    <script type="application/json" class="testlar">[{"in":"5\nbuyurtma;Aziz;+998 (90) 123-45-67;;250000\nbuyurtma;Malika;;Malika@Mail.uz;1500000\nyuborildi;Aziz;90 123 45 67;;\nbuyurtma;Aziz;998901234567;;250000\nbuyurtma;Jasur;12345;;99000","out":"SMS 998901234567: Hurmatli Aziz, buyurtmangiz qabul qilindi. Summa: 250 000 so'm.\nEMAIL malika@mail.uz: Hurmatli Malika, buyurtmangiz qabul qilindi. Summa: 1 500 000 so'm.\nSMS 998901234567: Hurmatli Aziz, buyurtmangiz yo'lga chiqdi.\nTAKROR Aziz\nXATO Jasur: aloqa ma'lumoti yo'q\nJami: 2 SMS, 1 email, 1 xato, 1 takror","nom":"смешанная очередь"},{"in":"4\nyuborildi;Dilnoza;;dilnoza@adu.uz;\nyuborildi;Dilnoza;;DILNOZA@adu.uz ;\nqaytarildi;Sardor;+998 91 000 00 01;;\nbuyurtma;Sardor;+998 91 000 00 01;;45000","out":"EMAIL dilnoza@adu.uz: Hurmatli Dilnoza, buyurtmangiz yo'lga chiqdi.\nTAKROR Dilnoza\nXATO Sardor: noma'lum hodisa\nSMS 998910000001: Hurmatli Sardor, buyurtmangiz qabul qilindi. Summa: 45 000 so'm.\nJami: 1 SMS, 1 email, 1 xato, 1 takror","nom":"повтор email заглавными буквами, неизвестное событие"}]</script>
     <script type="text/plain" class="yechim">
 def norm(t):
     r = "".join(c for c in t if c.isdigit())
@@ -1149,11 +1149,11 @@ print(f"Jami: {sms} SMS, {email} email, {xato} xato, {takror} takror")
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"Какой хук лучше всего подходит для отправки SMS при оплате нового заказа?","o":["<code>woocommerce_order_status_processing</code>","<code>woocommerce_thankyou</code>","<code>wp_head</code>","<code>init</code>"],"a":0,"e":"Holat o‘zgarganda bir marta ishlaydi; «Rahmat» sahifasi esa har ochilganda."},
-   {"q":"SMS-провайдер вернул 401. Какое действие правильное?","o":["Обновить токен и отправить повторно один раз","Бесконечно отправлять повторно","Raqamni o‘chirish","Ничего не делать"],"a":0,"e":"Токен устарел — обновить и повторить один раз."},
-   {"q":"При каком ответе уместны повторные попытки (backoff)?","o":["429 va 5xx","422","400","404"],"a":0,"e":"Временные ошибки: лимит, сервер, сеть."},
-   {"q":"Где в LocalWP посмотреть отправленные письма, не выпуская их на настоящую почту?","o":["Mailpit (в старых версиях MailHog)","phpMyAdmin","wp-content/uploads","Brauzer cookie’lari"],"a":0,"e":"Почтовый перехватчик ловит все исходящие письма."},
-   {"q":"Что изменится в SMS, если слово «to‘lov» написать как «to'lov»?","o":["Сообщение останется в GSM-7, и в сегмент поместится больше символов","Hech narsani","Xabar yuborilmaydi","Повлияет только на email"],"a":0,"e":"‘ (U+2018) нет в GSM-7 — он переводит сообщение в UCS-2 (70 символов)."}]
+  [{"q":"Какой хук лучше всего подходит для отправки SMS при оплате нового заказа?","o":["<code>woocommerce_order_status_processing</code>","<code>woocommerce_thankyou</code>","<code>wp_head</code>","<code>init</code>"],"a":0,"e":"Срабатывает один раз при смене статуса, а страница «Спасибо» — при каждом открытии."},
+   {"q":"SMS-провайдер вернул 401. Как правильно поступить?","o":["Обновить токен и отправить ещё раз","Повторять бесконечно","Удалить номер","Ничего не делать"],"a":0,"e":"Токен устарел — обновить и повторить один раз."},
+   {"q":"При каком ответе уместна повторная попытка (backoff)?","o":["429 и 5xx","422","400","404"],"a":0,"e":"Временные ошибки: лимит, сервер, сеть."},
+   {"q":"Где в LocalWP посмотреть отправленные письма, не выпуская их на настоящую почту?","o":["Mailpit (в старых версиях MailHog)","phpMyAdmin","wp-content/uploads","Cookie браузера"],"a":0,"e":"Перехватчик почты ловит все исходящие письма."},
+   {"q":"Что изменится в SMS, если слово «to‘lov» написать как «to'lov»?","o":["Сообщение остаётся в GSM-7, и в сегмент помещается больше знаков","Ничего","Сообщение не отправляется","Влияет только на email"],"a":0,"e":"‘ (U+2018) нет в GSM-7 — переводит в UCS-2 (70 знаков)."}]
   </script></div>
 </section>
 
@@ -1180,7 +1180,7 @@ print(f"Jami: {sms} SMS, {email} email, {xato} xato, {takror} takror")
     <li>Напишите в LocalWP небольшой плагин, привязанный к событию из вашего варианта: проверка данных, запрос, лог, защита от повторов; ключи — в <code>wp-config.php</code>.</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Магазин: SMS при статусе заказа «доставлен» + email с просьбой об отзыве через 3 дня (WP-Cron).","Университет: сообщение в Telegram-канал при публикации нового объявления (Bot API sendMessage).","Клиника: напоминание о приёме — SMS за 24 часа до приёма (запланированная задача).","Библиотека: email о том, что срок возврата книги истекает завтра (HTML-шаблон).","Fitnes zal: obuna tugashiga 3 kun qolganda SMS; GSM-7 da 160 belgidan oshmasin.","Контактная форма: отправка обращения из CF7 в Telegram-группу (wpcf7_mail_sent).","Ресторан: при поступлении заказа — Telegram-боту кухни, а клиенту — SMS.","Онлайн-курс: приветственное письмо + ссылка на 1-й урок для зарегистрировавшегося (user_register).","Недвижимость: email подписчикам при добавлении нового объявления (очередью, по 50).","Турагентство: email с приложенным PDF-ваучером при оплате (wp_mail attachments).","IT-центр: подтверждение телефона по OTP-коду (6-значный код, действует 5 минут, transient).","Блог: Telegram-сообщение автору при новом комментарии (хук comment_post)."]
+  ["Магазин: SMS при статусе заказа «доставлен» + письмо с просьбой об отзыве через 3 дня (WP-Cron).","Университет: сообщение в Telegram-канал при публикации нового объявления (Bot API sendMessage).","Клиника: напоминание о приёме — SMS за 24 часа до визита (запланированная задача).","Библиотека: письмо о том, что завтра истекает срок возврата книги (HTML-шаблон).","Фитнес-зал: SMS за 3 дня до окончания абонемента; не более 160 знаков в GSM-7.","Контактная форма: отправка обращения из CF7 в Telegram-группу (wpcf7_mail_sent).","Ресторан: при поступлении заказа — в Telegram-бот кухни, а клиенту SMS.","Онлайн-курс: приветственное письмо зарегистрировавшемуся + ссылка на урок 1 (user_register).","Недвижимость: письмо подписчикам при добавлении нового объявления (очередью, по 50).","Турагентство: письмо с вложенным PDF-ваучером после оплаты (wp_mail attachments).","IT-центр: подтверждение телефона OTP-кодом (6 цифр, действует 5 минут, transient).","Блог: сообщение автору в Telegram при новом комментарии (хук comment_post)."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1400,7 +1400,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1523,7 +1523,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

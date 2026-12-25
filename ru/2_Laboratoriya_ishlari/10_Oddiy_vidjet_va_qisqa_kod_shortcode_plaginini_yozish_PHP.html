@@ -651,13 +651,13 @@ code{color:var(--accent)}
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
    {"t":"Заголовок плагина (header)","d":"Комментарий в начале основного PHP-файла: <code>Plugin Name</code> (обязательно), Description, Version, Author, License, Text Domain."},
-   {"t":"add_shortcode()","d":"Qisqa kodni ro‘yxatga oladi: <code>add_shortcode( 'ki_elon', 'ki_elon_sc' )</code> — teg nomi va callback funksiya."},
-   {"t":"shortcode_atts()","d":"Standart qiymatlarni foydalanuvchi atributlari bilan birlashtiradi va noma’lum atributlarni tashlaydi; uchinchi parametr — teg nomi (filtr uchun)."},
-   {"t":"Закрывающий шорткод","d":"<code>[ki_elon]matn[/ki_elon]</code> — ichidagi matn callback’ga <code>$content</code> parametri bo‘lib keladi."},
-   {"t":"do_shortcode()","d":"Matn ichidagi qisqa kodlarni bajaradi. Ichma-ich qisqa kodlar uchun callback ichida <code>$content</code> ga qo‘llanadi."},
-   {"t":"WP_Widget","d":"Klassik vidjetlar uchun asos sinf: <code>widget()</code> — saytda chiqarish, <code>form()</code> — admin forma, <code>update()</code> — saqlashdan oldin tozalash."},
-   {"t":"Escaping (qochirish)","d":"Chiqishdan oldin maxsus belgilarni xavfsizlantirish: <code>esc_html()</code>, <code>esc_attr()</code>, <code>esc_url()</code>. XSS’dan himoya."},
-   {"t":"Sanitizing (tozalash)","d":"Kiruvchi ma’lumotni saqlashdan oldin tozalash: <code>sanitize_text_field()</code>, <code>sanitize_textarea_field()</code>, <code>absint()</code>."}
+   {"t":"add_shortcode()","d":"Регистрирует шорткод: <code>add_shortcode( 'ki_elon', 'ki_elon_sc' )</code> — имя тега и callback-функция."},
+   {"t":"shortcode_atts()","d":"Объединяет значения по умолчанию с атрибутами пользователя и отбрасывает неизвестные атрибуты; третий параметр — имя тега (для фильтра)."},
+   {"t":"Парный шорткод","d":"<code>[ki_elon]matn[/ki_elon]</code> — текст внутри передаётся в callback параметром <code>$content</code>."},
+   {"t":"do_shortcode()","d":"Выполняет шорткоды внутри текста. Для вложенных шорткодов применяется к <code>$content</code> внутри callback."},
+   {"t":"WP_Widget","d":"Базовый класс классических виджетов: <code>widget()</code> — вывод на сайте, <code>form()</code> — форма в админке, <code>update()</code> — очистка перед сохранением."},
+   {"t":"Escaping (экранирование)","d":"Обезвреживание специальных символов перед выводом: <code>esc_html()</code>, <code>esc_attr()</code>, <code>esc_url()</code>. Защита от XSS."},
+   {"t":"Sanitizing (очистка)","d":"Очистка входящих данных перед сохранением: <code>sanitize_text_field()</code>, <code>sanitize_textarea_field()</code>, <code>absint()</code>."}
   ]
   </script></div>
 </section>
@@ -711,10 +711,10 @@ code{color:var(--accent)}
     <tr><td>Перед сохранением (ввод)</td><td><code>sanitize_text_field()</code>, <code>sanitize_textarea_field()</code>, <code>absint()</code></td><td>Метод <code>update()</code> виджета</td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
-  [{"s":"Callback шорткода должен делать <code>return</code> результата.","a":true,"e":"echo выводит результат не в том месте — до текста."},
-   {"s":"<code>shortcode_atts()</code> foydalanuvchi yozgan noma’lum atributlarni ham saqlab qoladi.","a":false,"e":"Остаются только ключи из списка по умолчанию."},
-   {"s":"Klassik vidjet <code>widgets_init</code> hook’ida <code>register_widget()</code> bilan ro‘yxatga olinadi.","a":true,"e":"Именно этот хук — для виджетов."},
-   {"s":"Вложенные шорткоды работают автоматически, ничего делать не нужно.","a":false,"e":"Tashqi qisqa kod callback’i <code>do_shortcode( $content )</code> chaqirishi kerak."}]
+  [{"s":"Callback шорткода должен возвращать результат через <code>return</code>.","a":true,"e":"echo выведет результат не в том месте — перед текстом."},
+   {"s":"<code>shortcode_atts()</code> сохраняет и неизвестные атрибуты, написанные пользователем.","a":false,"e":"Остаются только ключи из списка значений по умолчанию."},
+   {"s":"Классический виджет регистрируется функцией <code>register_widget()</code> на хуке <code>widgets_init</code>.","a":true,"e":"Именно этот хук предназначен для виджетов."},
+   {"s":"Вложенные шорткоды работают автоматически, ничего делать не нужно.","a":false,"e":"Callback внешнего шорткода должен вызывать <code>do_shortcode( $content )</code>."}]
   </script></div>
 </section>
 
@@ -859,22 +859,22 @@ add_action( <span class="ts">'widgets_init'</span>, <span class="tk">function</s
       var sc=s.match(/add_shortcode\s*\(\s*['"]([\w-]+)['"]\s*,\s*['"](\w+)['"]\s*\)/), cb=sc?sc[2]:null, cbBody=cb?body(c,cb):null, cbRaw=cb?body(s,cb):null;
       R.push({t:'Заголовок: есть Plugin Name и Description',ok:/Plugin Name:\s*\S/.test(s)&&/Description:\s*\S/.test(s),h:'Добавьте строку Description в комментарий в начале файла.'});
       R.push({t:'Есть проверка ABSPATH',ok:/defined\s*\(\s*['"]ABSPATH['"]\s*\)/.test(s)&&/exit|die/.test(s),h:"if ( ! defined( 'ABSPATH' ) ) { exit; }"});
-      R.push({t:'Callback add_shortcode указывает на существующую функцию',ok:!!cbBody,h:sc?('«'+cb+'» не найдена — проверьте имя.'):'add_shortcode( \'teg\', \'funksiya\' ) yozing.'});
-      R.push({t:'Qisqa kod funksiyasi natijani return qiladi (echo/print yo‘q)',ok:!!cbBody&&/\breturn\b/.test(cbBody)&&!/\b(echo|print|printf)\b/.test(cbBody),h:'echo o‘rniga natijani satrga yig‘ib, return qiling.'});
-      R.push({t:'shortcode_atts() standart qiymatlar va teg nomi bilan ishlatilgan',ok:!!cbRaw&&/shortcode_atts\s*\(\s*(array\s*\(|\[)[\s\S]*?,\s*\$atts\s*,\s*['"][\w-]+['"]\s*\)/.test(cbRaw),h:"$a = shortcode_atts( array( 'kod' => 'USD' ), $atts, 'valyuta' );"});
-      R.push({t:'Вывод экранирован (esc_html / esc_attr)',ok:!!cbRaw&&/esc_(html|attr)\s*\(/.test(cbRaw),h:'Foydalanuvchi atributlari HTML’ga esc_html() orqali tushsin.'});
+      R.push({t:'Callback в add_shortcode ссылается на существующую функцию',ok:!!cbBody,h:sc?('«'+cb+'» не найдена — проверьте имя функции.'):'Напишите add_shortcode( \'teg\', \'funksiya\' ).'});
+      R.push({t:'Функция шорткода возвращает результат через return (без echo/print)',ok:!!cbBody&&/\breturn\b/.test(cbBody)&&!/\b(echo|print|printf)\b/.test(cbBody),h:'Вместо echo соберите результат в строку и верните через return.'});
+      R.push({t:'shortcode_atts() используется со значениями по умолчанию и именем тега',ok:!!cbRaw&&/shortcode_atts\s*\(\s*(array\s*\(|\[)[\s\S]*?,\s*\$atts\s*,\s*['"][\w-]+['"]\s*\)/.test(cbRaw),h:"$a = shortcode_atts( array( 'kod' => 'USD' ), $atts, 'valyuta' );"});
+      R.push({t:'Вывод экранирован (esc_html / esc_attr)',ok:!!cbRaw&&/esc_(html|attr)\s*\(/.test(cbRaw),h:'Атрибуты пользователя должны попадать в HTML через esc_html().'});
       var pre=free.length?free[0].split('_')[0]+'_':'';
-      R.push({t:'Во всех функциях одинаковый уникальный префикс (не менее 2 букв + «_»)',ok:free.length>0&&pre.length>=3&&free.every(function(f){return f.indexOf(pre)===0;})&&!/^(valyuta|widget|init|get|set|my|test)_$/.test(pre)&&!dup.length,h:'Masalan: ki_valyuta_sc(), ki_valyuta_init(). «valyuta()» kabi umumiy nom boshqa plagin bilan to‘qnashadi.'});
+      R.push({t:'У всех функций один уникальный префикс (не менее 2 букв + «_»)',ok:free.length>0&&pre.length>=3&&free.every(function(f){return f.indexOf(pre)===0;})&&!/^(valyuta|widget|init|get|set|my|test)_$/.test(pre)&&!dup.length,h:'Например: ki_valyuta_sc(), ki_valyuta_init(). Общее имя вроде «valyuta()» будет конфликтовать с другими плагинами.'});
       var wOk=!!cls&&/function\s+widget\s*\(/.test(c)&&/function\s+form\s*\(/.test(c)&&/function\s+update\s*\(/.test(c)&&/add_action\s*\(\s*['"]widgets_init['"]/.test(s)&&/register_widget\s*\(\s*['"]?\w+/.test(s);
-      R.push({t:'Vidjet: WP_Widget + widget(), form(), update() + widgets_init’da register_widget()',ok:wOk,h:'form() va update() metodlarini qo‘shing va vidjetni widgets_init hook’ida ro‘yxatga oling.'});
+      R.push({t:'Виджет: WP_Widget + widget(), form(), update() + register_widget() на widgets_init',ok:wOk,h:'Добавьте методы form() и update() и зарегистрируйте виджет на хуке widgets_init.'});
       var n=R.filter(function(r){return r.ok;}).length;
       W.querySelector('.a10-ck').innerHTML=R.map(function(r,i){return '<li class="'+(r.ok?'ok':'no')+'">'+(r.ok?'✓ ':'✗ ')+(i+1)+'. '+r.t+(r.ok?'':'<small>'+r.h.replace(/</g,'&lt;')+'</small>')+'</li>';}).join('');
       W.querySelector('.a10-sc').textContent=n+' / 8';
       var wp=W.querySelector('.a10-wp');
-      if(fatal){ wp.className='a10-wp err'; wp.textContent='Plaginni faollashtirib bo‘lmadi, chunki u fatal xatoga sabab bo‘ldi (qavslar muvozanati yoki <?php boshi buzilgan).'; }
+      if(fatal){ wp.className='a10-wp err'; wp.textContent='Плагин не удалось активировать, так как он вызвал фатальную ошибку (нарушен баланс скобок или начало <?php).'; }
       else if(!/Plugin Name:\s*\S/.test(s)){ wp.className='a10-wp err'; wp.textContent='WordPress не распознаёт этот файл как плагин: нет Plugin Name.'; }
       else if(dup.length){ wp.className='a10-wp err'; wp.textContent='Fatal error: Cannot redeclare '+dup[0]+'()'; }
-      else if(n===8){ wp.className='a10-wp ok'; wp.textContent='Плагин активирован. Шорткод и виджет готовы — отлично, чистый код!'; }
+      else if(n===8){ wp.className='a10-wp ok'; wp.textContent='Плагин активирован. Шорткод и виджет готовы — отличный, чистый код!'; }
       else { wp.className='a10-wp'; wp.textContent='Плагин активирован, но код не полностью прошёл проверку качества ('+n+' / 8).'; }
     }
     W.querySelector('.a10-run').onclick=run;
@@ -924,8 +924,8 @@ add_action( <span class="ts">'widgets_init'</span>, <span class="tk">function</s
     var log=[], stats={};
     var SC={
       salom:{def:{ism:'mehmon'},cb:function(a){return 'Salom, <b>'+esc(a.ism)+'</b>!';}},
-      valyuta:{def:{kod:'USD',summa:'1'},cb:function(a){var k={USD:12800,EUR:13900}[String(a.kod).toUpperCase()]; if(!k) return ''; var v=Math.round(parseFloat(a.summa||'0')*k); return '<span class="val">'+esc(a.summa)+' '+esc(a.kod.toUpperCase())+' = '+v.toLocaleString('ru-RU')+' so‘m</span>';}},
-      ki_elon:{def:{matn:'E’lon matni kiritilmagan',tur:'info'},cb:function(a,c){var t=['info','ogoh','muhim'].indexOf(a.tur)>=0?a.tur:'info'; var m=c!=null?(ds.checked?run(c):esc(c)):esc(a.matn); return '<div class="ki-elon ki-elon--'+t+'">'+m+'</div>';}}
+      valyuta:{def:{kod:'USD',summa:'1'},cb:function(a){var k={USD:12800,EUR:13900}[String(a.kod).toUpperCase()]; if(!k) return ''; var v=Math.round(parseFloat(a.summa||'0')*k); return '<span class="val">'+esc(a.summa)+' '+esc(a.kod.toUpperCase())+' = '+v.toLocaleString('ru-RU')+' сум</span>';}},
+      ki_elon:{def:{matn:'Текст объявления не введён',tur:'info'},cb:function(a,c){var t=['info','ogoh','muhim'].indexOf(a.tur)>=0?a.tur:'info'; var m=c!=null?(ds.checked?run(c):esc(c)):esc(a.matn); return '<div class="ki-elon ki-elon--'+t+'">'+m+'</div>';}}
     };
     function run(text){
       return text.replace(/\[([\w-]+)([^\]]*)\](?:([\s\S]*?)\[\/\1\])?/g,function(all,tag,a,content){
@@ -943,11 +943,11 @@ add_action( <span class="ts">'widgets_init'</span>, <span class="tk">function</s
       check();
     }
     var M=[
-      {t:'<code>[valyuta]</code> ni <b>EUR</b> va 50 summa bilan ishlating (standart qiymatni atribut bilan almashtiring).',f:function(){return log.some(function(l){return l.tag==='valyuta'&&String(l.r.kod).toUpperCase()==='EUR'&&l.r.summa==='50';});}},
-      {t:'<code>[ki_elon tur="muhim"]</code> yopiluvchi variantini yozing — qizil e’lon chiqsin.',f:function(){return !!out.querySelector('.ki-elon--muhim');}},
-      {t:'Ichma-ich: <code>[ki_elon]</code> ichiga <code>[salom ism="…"]</code> qo‘ying va do_shortcode yoqilganda ism chiqishini ko‘ring.',f:function(){var e=out.querySelectorAll('.ki-elon b');return ds.checked&&e.length>0;}},
-      {t:'Теперь снимите флажок do_shortcode: посмотрите, что внутренний <code>[salom …]</code> остался сырым текстом.',f:function(){return !ds.checked&&[].some.call(out.querySelectorAll('.ki-elon'),function(e){return /\[salom/.test(e.textContent);});}},
-      {t:'Atributga noma’lum kalit yozing (masalan, <code>rang="qizil"</code>) va jadvalda u shortcode_atts() dan keyin tashlab yuborilganini ko‘ring.',f:function(){return log.some(function(l){return Object.keys(l.u).some(function(k){return !SC[l.tag].def.hasOwnProperty(k);});});}}
+      {t:'Используйте <code>[valyuta]</code> с <b>EUR</b> и суммой 50 (замените значение по умолчанию атрибутом).',f:function(){return log.some(function(l){return l.tag==='valyuta'&&String(l.r.kod).toUpperCase()==='EUR'&&l.r.summa==='50';});}},
+      {t:'Напишите парный вариант <code>[ki_elon tur="muhim"]</code>, чтобы появилось красное объявление.',f:function(){return !!out.querySelector('.ki-elon--muhim');}},
+      {t:'Вложенность: поместите <code>[salom ism="…"]</code> внутрь <code>[ki_elon]</code> и убедитесь, что при включённом do_shortcode выводится имя.',f:function(){var e=out.querySelectorAll('.ki-elon b');return ds.checked&&e.length>0;}},
+      {t:'Теперь отключите флажок do_shortcode: убедитесь, что внутренний <code>[salom …]</code> остался необработанным текстом.',f:function(){return !ds.checked&&[].some.call(out.querySelectorAll('.ki-elon'),function(e){return /\[salom/.test(e.textContent);});}},
+      {t:'Напишите в атрибуте неизвестный ключ (например, <code>rang="qizil"</code>) и убедитесь по таблице, что после shortcode_atts() он отброшен.',f:function(){return log.some(function(l){return Object.keys(l.u).some(function(k){return !SC[l.tag].def.hasOwnProperty(k);});});}}
     ];
     var done=M.map(function(){return false;});
     function check(){ var ms=W.querySelector('.a10-ms'); ms.innerHTML=''; M.forEach(function(m,i){ if(!done[i]&&m.f()) done[i]=true; var e=document.createElement('div'); e.className='a10-m'+(done[i]?' ok':''); e.innerHTML=(done[i]?':ik-ok: ':':ik-maqsad: ')+(i+1)+'. '+m.t; ms.appendChild(e); }); }
@@ -958,10 +958,10 @@ add_action( <span class="ts">'widgets_init'</span>, <span class="tk">function</s
 
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Предскажите результат"><script type="application/json">
-  [{"t":"Шорткод с echo","task":"<p>Callback: <code>function ki_salom() { echo 'Salom!'; }</code>. Maqola: «Birinchi qator. [salom] Ikkinchi qator.»</p>","predict":{"q":"Где на сайте появится «Salom!»?","o":["Точно на месте [salom]","Перед текстом статьи (вверху)","Umuman chiqmaydi","Maqola oxirida"],"a":1},"result":"Matndan oldin","why":"Qisqa kodlar <code>the_content</code> filtri ichida bajariladi; echo natijani darhol chiqaradi, filtr esa matnni keyinroq chiqaradi.","more":"To‘g‘risi: <code>return 'Salom!';</code>. Murakkab HTML uchun <code>ob_start()</code> … <code>return ob_get_clean();</code> usuli ham bor."},
-   {"t":"Ошибка в имени callback","task":"<p><code>add_shortcode( 'valyuta', 'ki_valyutaa' );</code>, lekin funksiya <code>ki_valyuta()</code> deb e’lon qilingan.</p>","predict":{"q":"Nima bo‘ladi?","o":["Ishlaydi","При вызове шорткода — предупреждение/ошибка PHP и нет результата","Сайт вообще не открывается","Работает только в админ-панели"],"a":1},"result":"Qisqa kod ishlamaydi, debug.log’da callback topilmagani haqida xabar","why":"WordPress не может вызвать функцию с указанным именем.","more":"Именно это ловит 3-я проверка в Симуляторе 1."},
-   {"t":"Noma’lum atribut","task":"<p><code>shortcode_atts( array( 'tur' =&gt; 'info' ), $atts )</code>. Muharrir yozdi: <code>[ki_elon tur=\"ogoh\" rang=\"qizil\"]</code></p>","predict":{"q":"$a massivida nima bo‘ladi?","o":["tur=ogoh, rang=qizil","tur=ogoh","tur=info","Bo‘sh"],"a":1},"result":"<code>array( 'tur' =&gt; 'ogoh' )</code>","why":"shortcode_atts оставляет только ключи из списка по умолчанию.","more":"Поэтому неожиданные атрибуты не могут «просочиться» в код плагина."},
-   {"t":"Escaping’siz vidjet","task":"<p>Vidjet sarlavhasi <code>echo $instance['sarlavha'];</code> bilan chiqariladi. Kimdir sarlavhaga <code>&lt;script&gt;alert(1)&lt;/script&gt;</code> yozdi va update() da tozalash yo‘q.</p>","predict":{"q":"Что может произойти?","o":["Hech narsa","Скрипт выполнится в браузере каждого посетителя (XSS)","Заголовок выведется пустым","Vidjet o‘chadi"],"a":1},"result":"XSS xavfi","why":"Неочищенные и неэкранированные данные выводятся как HTML.","more":"update() da <code>sanitize_text_field()</code>, widget() da <code>esc_html()</code> — ikki qavatli himoya."}]
+  [{"t":"Шорткод с echo","task":"<p>Callback: <code>function ki_salom() { echo 'Salom!'; }</code>. Статья: «Birinchi qator. [salom] Ikkinchi qator.»</p>","predict":{"q":"Где на сайте появится «Salom!»?","o":["Точно на месте [salom]","Перед текстом статьи (вверху)","Вообще не выводится","В конце статьи"],"a":1},"result":"Перед текстом","why":"Шорткоды выполняются внутри фильтра <code>the_content</code>; echo выводит результат сразу, а фильтр выводит текст позже.","more":"Правильно: <code>return 'Salom!';</code>. Для сложного HTML есть и способ <code>ob_start()</code> … <code>return ob_get_clean();</code>."},
+   {"t":"Ошибка в имени callback","task":"<p><code>add_shortcode( 'valyuta', 'ki_valyutaa' );</code>, но функция объявлена как <code>ki_valyuta()</code>.</p>","predict":{"q":"Что произойдёт?","o":["Работает","При вызове шорткода предупреждение или ошибка PHP и нет результата","Сайт вообще не открывается","Работает только в админ-панели"],"a":1},"result":"Шорткод не работает, а в debug.log сообщение, что callback не найден","why":"WordPress не может вызвать функцию с указанным именем.","more":"Именно это ловит проверка 3 в симуляторе 1."},
+   {"t":"Неизвестный атрибут","task":"<p><code>shortcode_atts( array( 'tur' =&gt; 'info' ), $atts )</code>. Редактор написал: <code>[ki_elon tur=\"ogoh\" rang=\"qizil\"]</code></p>","predict":{"q":"Что окажется в массиве $a?","o":["tur=ogoh, rang=qizil","tur=ogoh","tur=info","Пусто"],"a":1},"result":"<code>array( 'tur' =&gt; 'ogoh' )</code>","why":"shortcode_atts оставляет только ключи из списка значений по умолчанию.","more":"Поэтому атрибуты, которых плагин не ожидает, не могут «просочиться» в код."},
+   {"t":"Виджет без экранирования","task":"<p>Заголовок виджета выводится через <code>echo $instance['sarlavha'];</code>. Кто-то вписал в заголовок <code>&lt;script&gt;alert(1)&lt;/script&gt;</code>, а в update() нет очистки.</p>","predict":{"q":"Что может произойти?","o":["Ничего","Скрипт выполнится в браузере каждого посетителя (XSS)","Заголовок выведется пустым","Виджет отключится"],"a":1},"result":"Риск XSS","why":"Неочищенные и неэкранированные данные выводятся как HTML.","more":"<code>sanitize_text_field()</code> в update(), <code>esc_html()</code> в widget() — двойная защита."}]
   </script></div>
 </section>
 
@@ -970,7 +970,7 @@ add_action( <span class="ts">'widgets_init'</span>, <span class="tk">function</s
   <p class="lead-p">В браузере PHP не работает, поэтому механизм шорткодов мы пишем в виде <b>модели на Python</b> (та же логика, что у функций WordPress) — тесты автоматически проверяют каждое решение. А итоговый HTML — в живом редакторе.</p>
 
   <div class="w-order" data-title="1. Порядок написания и запуска плагина"><script type="application/json">
-  ["<code>wp-content/plugins/ki-vidjet/</code> papkasi va <code>ki-vidjet.php</code> faylini yaratish","Написать заголовок Plugin Name и проверку ABSPATH","Qisqa kod funksiyasi (shortcode_atts, esc_html, return) va add_shortcode()","WP_Widget sinfi (widget, form, update) va widgets_init’da register_widget()","Активировать в списке Plugins","Maqolaga qisqa kod, yon panelga vidjet qo‘yib, debug.log’ni tekshirish"]
+  ["Создать папку <code>wp-content/plugins/ki-vidjet/</code> и файл <code>ki-vidjet.php</code>","Написать заголовок Plugin Name и проверку ABSPATH","Функция шорткода (shortcode_atts, esc_html, return) и add_shortcode()","Класс WP_Widget (widget, form, update) и register_widget() на widgets_init","Активировать в списке плагинов","Вставить шорткод в статью, виджет — в боковую панель и проверить debug.log"]
   </script></div>
 
   <div class="w-py" id="py-1" data-title="2. Модель shortcode_atts()" data-desc="В 1-й строке — значения по умолчанию «kalit=qiymat» (через пробел), во 2-й — атрибуты пользователя (строка может быть пустой). Выведите результат в порядке значений по умолчанию в виде «kalit=qiymat» через пробел; неизвестные ключи отбрасываются." data-stdin="kod=USD summa=1\nsumma=100 rang=qizil">
@@ -979,7 +979,7 @@ standart = dict(q.split("=", 1) for q in input().split())
 foydalanuvchi = dict(q.split("=", 1) for q in input().split())
 # natija = ...
   </script>
-  <script type="application/json" class="testlar">[{"in":"kod=USD summa=1\nsumma=100 rang=qizil","out":"kod=USD summa=100"},{"in":"tur=info matn=yoq\n","out":"tur=info matn=yoq","nom":"atribut yo‘q"},{"in":"ism=mehmon\nism=Aziz","out":"ism=Aziz"},{"in":"a=1 b=2 c=3\nc=9 a=7 d=4","out":"a=7 b=2 c=9","nom":"tartib standartlar bo‘yicha"}]</script>
+  <script type="application/json" class="testlar">[{"in":"kod=USD summa=1\nsumma=100 rang=qizil","out":"kod=USD summa=100"},{"in":"tur=info matn=yoq\n","out":"tur=info matn=yoq","nom":"нет атрибутов"},{"in":"ism=mehmon\nism=Aziz","out":"ism=Aziz"},{"in":"a=1 b=2 c=3\nc=9 a=7 d=4","out":"a=7 b=2 c=9","nom":"порядок по значениям по умолчанию"}]</script>
   <script type="text/plain" class="yechim">
 standart = dict(q.split("=", 1) for q in input().split())
 foydalanuvchi = dict(q.split("=", 1) for q in input().split())
@@ -994,7 +994,7 @@ print(" ".join(natija))
 import re
 s = input().strip()
   </script>
-  <script type="application/json" class="testlar">[{"in":"[valyuta kod=\"EUR\" summa='50']","out":"teg: valyuta\nkod=EUR\nsumma=50"},{"in":"[salom]","out":"teg: salom"},{"in":"[ki_elon Tur=muhim matn=\"Imtihon 20-dekabrda\"]","out":"teg: ki_elon\ntur=muhim\nmatn=Imtihon 20-dekabrda","nom":"katta harf va bo‘sh joyli qiymat"}]</script>
+  <script type="application/json" class="testlar">[{"in":"[valyuta kod=\"EUR\" summa='50']","out":"teg: valyuta\nkod=EUR\nsumma=50"},{"in":"[salom]","out":"teg: salom"},{"in":"[ki_elon Tur=muhim matn=\"Imtihon 20-dekabrda\"]","out":"teg: ki_elon\ntur=muhim\nmatn=Imtihon 20-dekabrda","nom":"значение с заглавными буквами и пробелами"}]</script>
   <script type="text/plain" class="yechim">
 import re
 s = input().strip()
@@ -1013,7 +1013,7 @@ for m in re.finditer(r'([\w-]+)\s*=\s*(?:"([^"]*)"|\'([^\']*)\'|(\S+))', qolgan)
 import re
 matn = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"Xush kelibsiz! [salom ism=\"Aziz\"] Bugun [salom].","out":"Xush kelibsiz! Salom, Aziz! Bugun Salom, mehmon!."},{"in":"[valyuta] va [salom ism=\"Malika\"]","out":"[valyuta] va Salom, Malika!","nom":"noma’lum teg qoladi"},{"in":"Hech qanday qisqa kod yo‘q","out":"Hech qanday qisqa kod yo‘q"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Xush kelibsiz! [salom ism=\"Aziz\"] Bugun [salom].","out":"Xush kelibsiz! Salom, Aziz! Bugun Salom, mehmon!."},{"in":"[valyuta] va [salom ism=\"Malika\"]","out":"[valyuta] va Salom, Malika!","nom":"неизвестный тег остаётся"},{"in":"Hech qanday qisqa kod yo‘q","out":"Hech qanday qisqa kod yo‘q"}]</script>
   <script type="text/plain" class="yechim">
 import re
 matn = input()
@@ -1030,7 +1030,7 @@ print(re.sub(r'\[salom(\s[^\]]*)?\]', salom, matn))
 import re
 s = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"  Foydali   <b>havolalar</b> ","out":"Foydali havolalar"},{"in":"<i onclick=alert(1)>Talabalar</i> uchun","out":"Talabalar uchun","nom":"teglar olib tashlanadi"},{"in":"   ","out":"Foydali havolalar","nom":"bo‘sh → standart"},{"in":"Kafedra   e’lonlari","out":"Kafedra e’lonlari"}]</script>
+  <script type="application/json" class="testlar">[{"in":"  Foydali   <b>havolalar</b> ","out":"Foydali havolalar"},{"in":"<i onclick=alert(1)>Talabalar</i> uchun","out":"Talabalar uchun","nom":"теги удаляются"},{"in":"   ","out":"Foydali havolalar","nom":"пусто → по умолчанию"},{"in":"Kafedra   e’lonlari","out":"Kafedra e’lonlari"}]</script>
   <script type="text/plain" class="yechim">
 import re
 s = input()
@@ -1059,7 +1059,7 @@ body{font-family:system-ui;padding:10px}
 .ki-elon{border-left-style:solid;border-left-color:#2271b1;background:#f0f6fc;margin:6px 0}
 /* shu yerga yozing */
   </script>
-  <script type="application/json" class="talablar">[{"js":"var s=getComputedStyle(document.querySelector('.ki-elon--info'));return s.borderLeftWidth==='4px'&&s.paddingTop==='8px'&&s.paddingLeft==='12px';","nom":".ki-elon: 4px chegara, padding 8px 12px"},{"js":"return getComputedStyle(document.querySelector('.ki-elon--muhim')).borderLeftColor==='rgb(214, 54, 56)';","nom":".ki-elon--muhim chegarasi #d63638"},{"js":"var s=getComputedStyle(document.querySelector('.ki-havolalar'));return s.listStyleType==='none'&&s.paddingLeft==='0px';","nom":"Список ссылок без маркеров, левый отступ 0"},{"js":"return getComputedStyle(document.querySelector('.widget-title')).textTransform==='uppercase';","nom":"Заголовок виджета заглавными буквами"}]</script>
+  <script type="application/json" class="talablar">[{"js":"var s=getComputedStyle(document.querySelector('.ki-elon--info'));return s.borderLeftWidth==='4px'&&s.paddingTop==='8px'&&s.paddingLeft==='12px';","nom":".ki-elon: граница 4px, padding 8px 12px"},{"js":"return getComputedStyle(document.querySelector('.ki-elon--muhim')).borderLeftColor==='rgb(214, 54, 56)';","nom":"граница .ki-elon--muhim #d63638"},{"js":"var s=getComputedStyle(document.querySelector('.ki-havolalar'));return s.listStyleType==='none'&&s.paddingLeft==='0px';","nom":"Список ссылок без маркеров, левый отступ 0"},{"js":"return getComputedStyle(document.querySelector('.widget-title')).textTransform==='uppercase';","nom":"Заголовок виджета заглавными буквами"}]</script>
   <script type="text/plain" class="yechim-css">
 body{font-family:system-ui;padding:10px}
 .widget-area{max-width:260px;background:#f6f7fb;padding:10px;border-radius:10px;margin-bottom:12px}
@@ -1096,7 +1096,7 @@ matn = input()
 KURS = {"USD": 12800, "EUR": 13900}
 # do_shortcode(matn) funksiyasini yozing
   </script>
-    <script type="application/json" class="testlar">[{"in":"Kurs: [valyuta kod=\"eur\" summa=\"2\"]. [katta]diqqat, [salom ism=\"aziz\"][/katta] [foo]","out":"Kurs: 2 EUR = 27800 so‘m. DIQQAT, SALOM, AZIZ! [foo]","nom":"hammasi birga"},{"in":"[valyuta]","out":"1 USD = 12800 so‘m","nom":"standart qiymatlar"},{"in":"[valyuta kod=\"RUB\" summa=\"5\"]!","out":"!","nom":"noma’lum kod — bo‘sh"},{"in":"[salom] va [katta]ok[/katta]","out":"Salom, mehmon! va OK"},{"in":"[valyuta summa=\"0.5\"] [noma] [/katta]","out":"0.5 USD = 6400 so‘m [noma] [/katta]","nom":"kasr summa, ortiqcha yopuvchi teg"}]</script>
+    <script type="application/json" class="testlar">[{"in":"Kurs: [valyuta kod=\"eur\" summa=\"2\"]. [katta]diqqat, [salom ism=\"aziz\"][/katta] [foo]","out":"Kurs: 2 EUR = 27800 so‘m. DIQQAT, SALOM, AZIZ! [foo]","nom":"всё вместе"},{"in":"[valyuta]","out":"1 USD = 12800 so‘m","nom":"значения по умолчанию"},{"in":"[valyuta kod=\"RUB\" summa=\"5\"]!","out":"!","nom":"неизвестный код — пусто"},{"in":"[salom] va [katta]ok[/katta]","out":"Salom, mehmon! va OK"},{"in":"[valyuta summa=\"0.5\"] [noma] [/katta]","out":"0.5 USD = 6400 so‘m [noma] [/katta]","nom":"дробная сумма, лишний закрывающий тег"}]</script>
     <script type="text/plain" class="yechim">
 import re
 matn = input()
@@ -1134,11 +1134,11 @@ print(do_shortcode(matn))
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"Как callback шорткода должен отдавать результат?","o":["return bilan satr qaytarib","echo bilan","print_r bilan","exit bilan"],"a":0,"e":"Шорткоды выполняются внутри фильтра the_content — возвращённая строка подставляется вместо тега."},
-   {"q":"<code>shortcode_atts( array( 'tur' =&gt; 'info' ), $atts, 'ki_elon' )</code> dagi uchinchi parametr nima beradi?","o":["Имя тега: другой код может менять атрибуты через фильтр shortcode_atts_ki_elon","Standart qiymat","Callback nomi","Hech narsa"],"a":0,"e":"Если третий параметр есть, WordPress запускает соответствующий фильтр."},
-   {"q":"Какой метод выводит форму настроек классического виджета в админ-панели?","o":["form()","widget()","update()","__construct()"],"a":0,"e":"widget() — saytda, update() — saqlashdan oldin tozalash."},
-   {"q":"Какая функция используется при выводе заголовка виджета на сайте?","o":["esc_html()","esc_url()","sanitize_email()","absint()"],"a":0,"e":"Teglar orasidagi matn — esc_html()."},
-   {"q":"<code>[ki_elon]</code> ichidagi <code>[salom]</code> ishlashi uchun nima kerak?","o":["ki_elon callback’i do_shortcode( $content ) chaqirishi","Назвать оба шорткода одинаково","functions.php ga qo‘shish","Mavzuni almashtirish"],"a":0,"e":"WordPress не выполняет вложенные шорткоды автоматически."}]
+  [{"q":"Как callback шорткода должен отдавать результат?","o":["Вернув строку через return","Через echo","С помощью print_r","Через exit"],"a":0,"e":"Шорткоды выполняются внутри фильтра the_content — возвращённая строка подставляется вместо тега."},
+   {"q":"Что даёт третий параметр в <code>shortcode_atts( array( 'tur' =&gt; 'info' ), $atts, 'ki_elon' )</code>?","o":["Имя тега: другой код сможет менять атрибуты через фильтр shortcode_atts_ki_elon","Значение по умолчанию","Название callback","Ничего"],"a":0,"e":"Если есть третий параметр, WordPress запускает соответствующий фильтр."},
+   {"q":"Какой метод выводит форму настроек классического виджета в админ-панели?","o":["form()","widget()","update()","__construct()"],"a":0,"e":"widget() — на сайте, update() — очистка перед сохранением."},
+   {"q":"Какая функция используется при выводе заголовка виджета на сайте?","o":["esc_html()","esc_url()","sanitize_email()","absint()"],"a":0,"e":"Текст между тегами — esc_html()."},
+   {"q":"Что нужно, чтобы заработал <code>[salom]</code> внутри <code>[ki_elon]</code>?","o":["Callback ki_elon должен вызывать do_shortcode( $content )","Назвать оба шорткода одинаково","Добавить в functions.php","Сменить тему"],"a":0,"e":"WordPress не выполняет вложенные шорткоды автоматически."}]
   </script></div>
 </section>
 
@@ -1167,7 +1167,7 @@ print(do_shortcode(matn))
     <li>Отчёт: код, скриншоты редактора и сайта, чистый debug.log.</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["[valyuta kod summa] qisqa kodi + «Valyuta kurslari» vidjeti (USD, EUR, RUB jadvali).","[ish_vaqti kun] qisqa kodi + «Bugun ochiqmi?» vidjeti (hafta kuniga qarab).","[sanoq sana matn] — qolgan kunlar + «Yaqin imtihonlar» vidjeti (3 ta sana).","[tugma matn havola rang] qisqa kodi + «Tezkor havolalar» vidjeti.","[ki_elon tur]…[/ki_elon] yopiluvchi qisqa kodi + «So‘nggi e’lonlar» vidjeti (oxirgi 3 yozuv, WP_Query).","[ob_havo shahar harorat] (statik) + «Andijon ob-havosi» vidjeti.","[narx summa chegirma] — chegirmali narx + «Kun taklifi» vidjeti.","[telegram kanal matn] — kanal tugmasi + «Bizni kuzating» vidjeti (ijtimoiy havolalar).","[spoyler sarlavha]…[/spoyler] — ochiluvchi blok (details/summary) + «FAQ» vidjeti.","[iqtibos muallif]…[/iqtibos] + «Kun iqtibosi» vidjeti (tasodifiy iqtibos).","[jadval_qator kun vaqt fan] + «Bugungi dars jadvali» vidjeti.","[progress foiz rang] — progress chiziq + «Loyiha holati» vidjeti."]
+  ["Шорткод [valyuta kod summa] + виджет «Курсы валют» (таблица USD, EUR, RUB).","Шорткод [ish_vaqti kun] + виджет «Открыто ли сегодня?» (по дню недели).","[sanoq sana matn] — оставшиеся дни + виджет «Ближайшие экзамены» (3 даты).","Шорткод [tugma matn havola rang] + виджет «Быстрые ссылки».","Парный шорткод [ki_elon tur]…[/ki_elon] + виджет «Последние объявления» (3 последние записи, WP_Query).","[ob_havo shahar harorat] (статичный) + виджет «Погода в Андижане».","[narx summa chegirma] — цена со скидкой + виджет «Предложение дня».","[telegram kanal matn] — кнопка канала + виджет «Следите за нами» (ссылки на соцсети).","[spoyler sarlavha]…[/spoyler] — раскрывающийся блок (details/summary) + виджет «FAQ».","[iqtibos muallif]…[/iqtibos] + виджет «Цитата дня» (случайная цитата).","[jadval_qator kun vaqt fan] + виджет «Расписание занятий на сегодня».","[progress foiz rang] — прогресс-бар + виджет «Состояние проекта»."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1387,7 +1387,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1510,7 +1510,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

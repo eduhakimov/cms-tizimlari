@@ -612,7 +612,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/cms-tizimlari/1_Maruza_darslari/03_CMS_arxitekturasi_va_komponentlari.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/cms-tizimlari/en/1_Maruza_darslari/03_CMS_arxitekturasi_va_komponentlari.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/cms-tizimlari/ru/1_Maruza_darslari/03_CMS_arxitekturasi_va_komponentlari.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/cms-tizimlari/zh/1_Maruza_darslari/03_CMS_arxitekturasi_va_komponentlari.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/cms-tizimlari/1_Maruza_darslari/03_CMS_arxitekturasi_va_komponentlari.html">
 </head>
 <body data-prog="cms">
-<script type="application/json" id="lesson-meta">{"id": "M03", "kind": "maruza", "num": 3, "prog": "cms", "title": "CMS 架构与组件", "lead": "你在浏览器中输入<code>kafedra.uz/yangiliklar/</code>——不到一秒页面就出来了。就在这短短时间里，CMS内部运行了几十个文件，插件“醒来”，向数据库发出查询，主题拼装出HTML。本课以WordPress为例，通过模拟器和实时SQL查询揭开CMS的内部结构——前端与后端、核心、插件、主题、钩子、文件结构、数据库表以及内容的生命周期。", "duration": "2 个学时（80 分钟）", "goals": ["区分 CMS 语境下 front-end 和 back-end 两个术语的两种含义（公开网站 / 管理后台与客户端 / 服务器）", "依次说出WordPress页面加载的主要阶段（index.php → wp-config.php → 插件 → 主题 → 模板）", "解释内核、插件、主题和钩子（action、filter）的作用，并确定过滤器的优先级顺序", "指出 WordPress 文件结构中哪些文件夹可以改动、哪些不可以", "用 SQL 查询读取 WordPress 数据库的主要表及其关联", "在模拟器中演示内容生命周期（draft → pending → publish/future → trash）以及角色对它的影响"], "plan": ["Front-end 与 back-end", "CMS 的主要组件（内核、模块、模板、插件）", "文件结构与数据库架构", "内容生命周期（创建、编辑、审核、发布）"], "file": "03_CMS_arxitekturasi_va_komponentlari.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M03", "kind": "maruza", "num": 3, "prog": "cms", "title": "CMS 架构与组件", "lead": "你在浏览器中输入<code>kafedra.uz/yangiliklar/</code>——不到一秒页面就出来了。就在这短短时间里，CMS内部运行了几十个文件，插件“醒来”，向数据库发出查询，主题拼装出HTML。本课以WordPress为例，通过模拟器和实时SQL查询揭开CMS的内部结构——前端与后端、核心、插件、主题、钩子、文件结构、数据库表以及内容的生命周期。", "duration": "2课时（80分钟）", "goals": ["区分 CMS 语境下 front-end 和 back-end 两个术语的两种含义（公开网站 / 管理后台与客户端 / 服务器）", "依次说出WordPress页面加载的主要阶段（index.php → wp-config.php → 插件 → 主题 → 模板）", "解释内核、插件、主题和钩子（action、filter）的作用，并确定过滤器的优先级顺序", "指出 WordPress 文件结构中哪些文件夹可以改动、哪些不可以", "用 SQL 查询读取 WordPress 数据库的主要表及其关联", "在模拟器中演示内容生命周期（draft → pending → publish/future → trash）以及角色对它的影响"], "plan": ["Front-end 与 back-end", "CMS 的主要组件（内核、模块、模板、插件）", "文件结构与数据库架构", "内容生命周期（创建、编辑、审核、发布）"], "file": "03_CMS_arxitekturasi_va_komponentlari.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▦</span><span>CMS 系统</span></a>
@@ -650,16 +650,16 @@ code{color:var(--accent)}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
-   {"t":"Front-end","d":"1） 网站的公开部分，访问者可以看到. 2） 从技术角度来说，这是浏览器中运行的部分：HTML，CSS，JavaScript."},
-   {"t":"Back-end","d":"1） CMS 的管理面板 （后台，在WordPress <code>/wp-admin</code>2） 从技术上讲，服务器上的东西：PHP数据库."},
-   {"t":"核心 （内核）","d":"CMS的核心代码：用户，内容，URL，数据库处理，API. 你永远不会手动更改它，它会在更新时消失."},
-   {"t":"Plagin / modul","d":"在WordPress中，它可以在不触及核心的情况下添加新的功能. <code>wp-content/plugins/</code> 在文件中."},
-   {"t":"Mavzu / shablon","d":"一组文件 （PHP模板，CSS，JS，图像） 定义网站的外观. <code>wp-content/themes/</code> 在文件中."},
-   {"t":"Hook (ilgak)","d":"核心代码中的接点是.插件和主题将其功能附加到其中.有两种类型：action和filter."},
-   {"t":"动作和过器","d":"动作 （Action） 在发生某个事件时执行一个动作 （<code>add_action</code>可以获取，修改和返回数据 （<code>add_filter</code>)."},
-   {"t":"wp-config.php","d":"这里是WordPress的基本设置文件：数据库名称，用户名，密码，主机，表序号和安全密钥."},
-   {"t":"Metama’lumot (meta)","d":"附加到主帖子中的\"质量\"和\"价值\"信息：文章的浏览次数，图片的字幕. <code>wp_postmeta</code>, <code>wp_usermeta</code> 在表格中."},
-   {"t":"帖子状态 （post_status）","d":"内容生命周期中的阶段： <code>draft</code>, <code>pending</code>, <code>future</code>, <code>publish</code>, <code>private</code>, <code>trash</code>."}
+   {"t":"前端（Front-end）","d":"1）访问者看到的网站公开部分。2）技术上指在浏览器中运行的部分：HTML、CSS、JavaScript。"},
+   {"t":"Back-end","d":"1）CMS 的管理面板（后台，WordPress 中为 <code>/wp-admin</code>）。2）技术上指在服务器上运行的部分：PHP、数据库。"},
+   {"t":"核心（core、kernel）","d":"CMS 的主体代码：用户、内容、URL、数据库操作、API。切勿手动修改——更新时会被覆盖。"},
+   {"t":"插件 / 模块","d":"不改动核心就能增加新功能的代码包。在 WordPress 中位于 <code>wp-content/plugins/</code> 文件夹。"},
+   {"t":"主题 / 模板","d":"决定网站外观的一组文件（PHP 模板、CSS、JS、图片）。位于 <code>wp-content/themes/</code> 文件夹。"},
+   {"t":"钩子（hook）","d":"核心代码中的“挂接点”。插件和主题把自己的函数挂在上面。分为两种：action 和 filter。"},
+   {"t":"Action 与 filter","d":"Action 在某个事件发生时执行任务（<code>add_action</code>）。Filter 接收数据，修改后返回（<code>add_filter</code>）。"},
+   {"t":"wp-config.php","d":"WordPress 的主配置文件：数据库名、用户名、密码、主机、表前缀、安全密钥。"},
+   {"t":"元数据（meta）","d":"主记录的附加“键—值”数据：文章浏览量、图片的 alt 文字。存于 <code>wp_postmeta</code>、<code>wp_usermeta</code> 表。"},
+   {"t":"文章状态（post_status）","d":"内容生命周期中的阶段：<code>draft</code>、<code>pending</code>、<code>future</code>、<code>publish</code>、<code>private</code>、<code>trash</code>。"}
   ]
   </script></div>
 </section>
@@ -703,27 +703,27 @@ code{color:var(--accent)}
   (function(){
     var w=document.getElementById('m03-rq'); if(!w) return;
     var F=[
-      ['b','浏览器 <code>GET /yangiliklar/xakaton/</code> 他会发送一个请求.','Avval DNS orqali domen IP manzili topiladi, so‘ng HTTP(S) so‘rov serverga ketadi.'],
-      ['s','Veb-server (Apache yoki Nginx) bunday fayl yo‘qligini ko‘radi va so‘rovni <code>index.php</code> ga yo‘naltiradi.','在Apache中使用 <code>.htaccess</code> 这样一来，我们可以使用 URL 的重写规则.'],
-      ['c','<code>index.php</code> → <code>wp-blog-header.php</code> → <code>wp-load.php</code> → <code>wp-config.php</code>.','wp-config.php dan baza nomi, foydalanuvchi, parol, xost va jadval prefiksi o‘qiladi; bazaga ulanish o‘rnatiladi.'],
-      ['d','<code>wp-settings.php</code> yadro funksiyalarini yuklaydi va <code>wp_options</code> jadvalidan avtomatik yuklanadigan sozlamalarni oladi.','例如：站点名称，URL，活动插件列表 （<code>active_plugins</code>），是一个活跃的主题.'],
-      ['p','已启动的插件将被加载，然后 <code>plugins_loaded</code> 这样一来，我们就会得到更多的机会.','每个插件都将其功能挂在子上： 添加页面头的元标签， 添加内容末尾的按...'],
-      ['t','Mavzuning <code>functions.php</code> fayli yuklanadi; <code>after_setup_theme</code>, keyin <code>init</code> action’lari ishlaydi.','这里会列出菜单，图片大小和特定内容类型.'],
-      ['c','<code>wp()</code> URL’ni tahlil qiladi: «/yangiliklar/xakaton/» — bu <b>post</b>, nomi (slug) <code>xakaton</code>.','重写规则将URL转换为查询变量.'],
-      ['d','Asosiy so‘rov (<code>WP_Query</code>) bazaga SQL yuboradi: <code>SELECT … FROM wp_posts WHERE post_name = \'xakaton\' AND post_type = \'post\' …</code>','如果需要，还可以获取作者 （wp_users），类别 （wp_terms...） 和元数据 （wp_postmeta）.'],
-      ['t','<code>template-loader.php</code> shablon ierarxiyasi bo‘yicha fayl tanlaydi: <code>single-post.php</code> → <code>single.php</code> → <code>singular.php</code> → <code>index.php</code>.','在区块主题中 <code>templates/*.html</code> 它们的模式也会被检查.'],
-      ['t','编辑模板的 HTML： <code>wp_head</code>，标题， <code>the_content</code> 过的文本 <code>wp_footer</code>.','插件会通过这些链接添加内容 （例如标签，脚本或按）.'],
-      ['b','Tayyor HTML brauzerga yuboriladi; brauzer CSS, JS va rasmlarni yuklab, sahifani chizadi.','从那时起，我们开始从技术前端工作：动画，外套和JS.']
+      ['b','浏览器发送 <code>GET /yangiliklar/xakaton/</code> 请求。','先通过 DNS 查到域名的 IP 地址，然后 HTTP(S) 请求发往服务器。'],
+      ['s','Web 服务器（Apache 或 Nginx）发现没有这样的文件，就把请求转给 <code>index.php</code>。','在 Apache 中由 <code>.htaccess</code> 里的重写（rewrite）规则完成——“美观 URL”正是靠它实现的。'],
+      ['c','<code>index.php</code> → <code>wp-blog-header.php</code> → <code>wp-load.php</code> → <code>wp-config.php</code>.','从 wp-config.php 读取数据库名、用户名、密码、主机和表前缀，并建立数据库连接。'],
+      ['d','<code>wp-settings.php</code> 加载核心函数，并从 <code>wp_options</code> 表读取自动加载的设置。','例如：网站名称、URL、已启用插件列表（<code>active_plugins</code>）、当前主题。'],
+      ['p','加载已启用的插件，然后触发 <code>plugins_loaded</code> action。','每个插件把自己的函数挂到钩子上：“在页面头部加 meta 标签”、“在内容末尾加按钮”……'],
+      ['t','加载主题的 <code>functions.php</code> 文件；依次触发 <code>after_setup_theme</code> 和 <code>init</code> action。','菜单、图片尺寸和自定义内容类型在此注册。'],
+      ['c','<code>wp()</code> 解析 URL：“/yangiliklar/xakaton/”是一个 <b>post</b>，名称（slug）为 <code>xakaton</code>。','重写规则（rewrite rules）把 URL 转换为查询变量。'],
+      ['d','主查询（<code>WP_Query</code>）向数据库发送 SQL：<code>SELECT … FROM wp_posts WHERE post_name = \'xakaton\' AND post_type = \'post\' …</code>','如有需要，还会读取作者（wp_users）、分类（wp_terms…）和元数据（wp_postmeta）。'],
+      ['t','<code>template-loader.php</code> 按模板层级选择文件：<code>single-post.php</code> → <code>single.php</code> → <code>singular.php</code> → <code>index.php</code>。','区块主题则按相同顺序查找 <code>templates/*.html</code> 模板。'],
+      ['t','模板拼装 HTML：<code>wp_head</code>、标题、经过 <code>the_content</code> 过滤器处理的正文、<code>wp_footer</code>。','插件正是通过这些钩子向页面添加自己的内容（meta 标签、脚本、按钮）。'],
+      ['b','生成好的 HTML 发给浏览器；浏览器加载 CSS、JS 和图片并渲染页面。','从此刻起，工作在“技术前端”继续：动画、表单、JS。']
     ];
     var A=[
-      ['b','浏览器 <code>GET /wp-admin/</code> 发送一个登录请求和一个登录cookie.','cookie 在上次登录时授予的电子许可证.'],
-      ['s','Veb-server <code>wp-admin/index.php</code> faylini ishga tushiradi.','管理面板也包含一些PHP文件： <code>wp-admin/</code> 在文件中.'],
-      ['c','<code>wp-load.php</code> → <code>wp-config.php</code> → <code>wp-settings.php</code>: yadro, plaginlar va mavzu xuddi ommaviy sahifadagidek yuklanadi.','但是现在，当你启动了"admin"模式时，就会有专为管理员的子 （<code>admin_init</code>, <code>admin_menu</code>).'],
-      ['d','检查cookie：用户是否存在数据库中，会话是否真实？ <code>wp_users</code>, <code>wp_usermeta</code>.','Cookie yo‘q yoki eskirgan bo‘lsa — <code>wp-login.php</code> sahifasiga yo‘naltiriladi.'],
-      ['c','定义用户角色和能力，例如： <code>edit_posts</code>, <code>manage_options</code>.','作者根本看不到"修改"菜单 <code>manage_options</code> 没有机会.'],
-      ['p','插件可以在管理器菜单中添加自己的分区 （<code>admin_menu</code> （第十四节）.','例如，SEO插件会在左侧菜单中创建一个项目.'],
-      ['d','获取控制面板中的所有信息：帖子数，最近的评论和网站健康情况.','一览表 <code>wp_posts</code> 在表中计算条目.'],
-      ['b','管理板将 HTML，CSS 和 JS 发送到浏览器中.','主题不会影响管理板的外观，它是核心本身的设计.']
+      ['b','浏览器发送 <code>GET /wp-admin/</code> 请求，并附带登录 cookie。','Cookie 是上次登录时发放的“电子通行证”。'],
+      ['s','Web 服务器执行 <code>wp-admin/index.php</code> 文件。','管理面板同样是一组 PHP 文件，位于 <code>wp-admin/</code> 文件夹。'],
+      ['c','<code>wp-load.php</code> → <code>wp-config.php</code> → <code>wp-settings.php</code>：核心、插件和主题的加载方式与公开页面完全相同。','此时才开启“admin”模式，执行后台专用钩子（<code>admin_init</code>、<code>admin_menu</code>）。'],
+      ['d','检查 cookie：数据库中是否有该用户，会话是否有效？<code>wp_users</code>、<code>wp_usermeta</code>。','如果没有 cookie 或已过期，就跳转到 <code>wp-login.php</code> 页面。'],
+      ['c','确定用户的角色和权限（capabilities）：例如 <code>edit_posts</code>、<code>manage_options</code>。','作者根本看不到“设置”菜单——他没有 <code>manage_options</code> 权限。'],
+      ['p','插件在后台菜单中添加自己的栏目（<code>admin_menu</code> action）。','例如，SEO 插件会在左侧菜单中添加自己的项目。'],
+      ['d','读取仪表盘小组件所需数据：文章数、最新评论、站点健康状况。','“概览”小组件统计 <code>wp_posts</code> 表中的记录。'],
+      ['b','管理面板的 HTML、CSS 和 JS 发送给浏览器。','主题不影响管理面板的外观——那是核心自带的设计。']
     ];
     var mode='f', i=0, seen={f:0,a:0};
     var st=w.querySelector('.m03-st'), pg=w.querySelector('.m03-pg i'), dn=w.querySelector('.m03-done');
@@ -731,12 +731,12 @@ code{color:var(--accent)}
     function draw(){
       var s=L()[i];
       [].forEach.call(w.querySelectorAll('.m03-ly div'),function(d){ d.classList.toggle('on',d.dataset.l===s[0]); });
-      st.innerHTML='<div class="n">'+(i+1)+' / '+L().length+'-qadam</div><p style="margin:.3em 0">'+s[1]+'</p><p style="margin:0;color:var(--text-2);font-size:.92rem">'+s[2]+'</p>';
+      st.innerHTML='<div class="n">'+(i+1)+' / '+L().length+'号步骤</div><p style="margin:.3em 0">'+s[1]+'</p><p style="margin:0;color:var(--text-2);font-size:.92rem">'+s[2]+'</p>';
       pg.style.width=((i+1)/L().length*100)+'%';
       if(i===L().length-1) seen[mode]=1;
-      dn.textContent=(seen.f?'✓ Ommaviy  ':'')+(seen.a?'✓ Admin':'');
+      dn.textContent=(seen.f?'✓ 公开  ':'')+(seen.a?'✓ Admin':'');
       [].forEach.call(w.querySelectorAll('button[data-m]'),function(b){ b.classList.toggle('primary',b.dataset.m===mode); });
-      if(window.KG&&window.KG.setScore) window.KG.setScore('m03-rq',seen.f+seen.a,2,'So‘rovning sayohati');
+      if(window.KG&&window.KG.setScore) window.KG.setScore('m03-rq',seen.f+seen.a,2,'请求的旅程');
     }
     w.querySelector('[data-act=next]').addEventListener('click',function(){ if(i<L().length-1){i++;draw();} });
     w.querySelector('[data-act=prev]').addEventListener('click',function(){ if(i>0){i--;draw();} });
@@ -746,10 +746,10 @@ code{color:var(--accent)}
   </script>
 
   <div class="w-tf" data-title="快速检测：主题 3.1"><script type="application/json">
-  [{"s":"用户的后端是WordPress 的管理板 （/wp-admin）.","a":true,"e":"后台是一个封闭式的内容管理系统."},
-   {"s":"服务器需要一个名为\"/news/hackathon/\"的文件，才能看到漂亮的URL.","a":false,"e":"Bunday papka yo‘q: rewrite qoidalari so‘rovni index.php ga yo‘naltiradi, CMS esa URL’ni o‘zi tahlil qiladi."},
-   {"s":"Har bir sahifa so‘rovida wp-config.php o‘qiladi.","a":true,"e":"连接信息就在这个文件里."},
-   {"s":"主题还可以定义管理面板的外观.","a":false,"e":"Mavzu faqat ommaviy sayt ko‘rinishi uchun; admin panel — yadroning o‘z interfeysi."}]
+  [{"s":"对用户来说，“后端”就是 WordPress 的管理面板（/wp-admin）。","a":true,"e":"后台是管理内容的封闭部分。"},
+   {"s":"要使用美观 URL（/yangiliklar/xakaton/），服务器上必须有同名文件夹。","a":false,"e":"并没有这样的文件夹：rewrite 规则把请求转给 index.php，由 CMS 自己解析 URL。"},
+   {"s":"每次页面请求都会读取 wp-config.php。","a":true,"e":"数据库连接信息正是在这个文件中。"},
+   {"s":"主题也决定管理面板的外观。","a":false,"e":"主题只决定公开网站的外观；管理面板是核心自带的界面。"}]
   </script></div>
 </section>
 
@@ -833,27 +833,27 @@ code{color:var(--accent)}
     function ms(){ var t=620; if(on('slider')) t+=480; if(on('form')) t+=90; if(on('seo')) t+=60; if(th==='th2') t+=120; if(on('cache')) t=Math.round(t*0.35); return t; }
     function draw(){
       site.className='m03-site '+th;
-      bd.innerHTML=(on('slider')?'<div class="sl">幻灯片：今天的股票</div>':'')+'<b>Kun taomi:</b> Andijon palovi — 45 000 so‘m.<br>Ish vaqti: 10:00 – 23:00.'+(on('form')?'<div class="fm"><b>Bog‘lanish</b><input placeholder="Ismingiz" aria-label="Ism"><input placeholder="Telefon" aria-label="Telefon"></div>':'');
-      var head='&lt;head&gt;\n  &lt;title&gt;Bog‘ishamol restorani&lt;/title&gt;\n';
-      if(on('seo')) head+='  &lt;meta name="description" content="Andijondagi milliy taomlar restorani"&gt;  &lt;!-- Yoast SEO --&gt;\n  &lt;link rel="canonical" href="https://bogishamol.uz/"&gt;\n';
+      bd.innerHTML=(on('slider')?'<div class="sl">轮播图：今日优惠</div>':'')+'<b>今日菜品：</b>安集延手抓饭——45 000 苏姆。<br>营业时间：10:00 – 23:00。'+(on('form')?'<div class="fm"><b>联系方式</b><input placeholder="Ismingiz" aria-label="Ism"><input placeholder="Telefon" aria-label="Telefon"></div>':'');
+      var head='&lt;head&gt;\n  &lt;title&gt;Bog‘ishamol 餐厅&lt;/title&gt;\n';
+      if(on('seo')) head+='  &lt;meta name="description" content="安集延民族风味餐厅"&gt;  &lt;!-- Yoast SEO --&gt;\n  &lt;link rel="canonical" href="https://bogishamol.uz/"&gt;\n';
       if(on('slider')) head+='  &lt;script src="…/smart-slider/slider.min.js"&gt;&lt;/script&gt;\n';
       if(on('form')) head+='  &lt;link rel="stylesheet" href="…/contact-form-7/styles.css"&gt;\n';
-      src.innerHTML=head+'&lt;/head&gt;'+(on('cache')?'\n&lt;!-- W3 Total Cache: sahifa keshdan berildi --&gt;':'');
+      src.innerHTML=head+'&lt;/head&gt;'+(on('cache')?'\n&lt;!-- W3 Total Cache：页面由缓存提供 --&gt;':'');
       var t=ms(), n=['form','seo','slider','cache'].filter(on).length;
-      met.innerHTML='<span>Faol plaginlar: '+n+'</span><span>Yuklanish: ~'+t+' ms</span><span>Mavzu: '+(th==='th1'?'Klassik':'明亮')+'</span>';
+      met.innerHTML='<span>已启用插件： '+n+'</span><span>加载时间：约'+t+' 毫秒</span><span>主题： '+(th==='th1'?'Klassik':'明亮')+'</span>';
       [].forEach.call(w.querySelectorAll('button[data-t]'),function(b){ b.classList.toggle('primary',b.dataset.t===th); });
     }
     [].forEach.call(w.querySelectorAll('input[data-p]'),function(c){ c.addEventListener('change',draw); });
     [].forEach.call(w.querySelectorAll('button[data-t]'),function(b){ b.addEventListener('click',function(){ th=b.dataset.t; draw(); }); });
     w.querySelector('[data-act=check]').addEventListener('click',function(){
       var e=[];
-      if(th!=='th2') e.push('主题必须是"明亮的"');
+      if(th!=='th2') e.push('主题应为“亮丽”');
       if(!on('form')) e.push('没有联系表单');
-      if(!on('seo')) e.push('没有启用SEO插件');
-      if(on('slider')) e.push('不需要幻灯片 它会加重页面');
-      if(ms()>=1000) e.push('页面的打开速度慢于1秒 （启动缓存）');
-      if(!e.length){ msg.innerHTML=':ik-tabrik: Mijoz mamnun! E’tibor bering: biz <b>yadroga bir marta ham tegmadik</b> — hamma narsa plagin va mavzu orqali.'; if(window.KG&&window.KG.setScore) window.KG.setScore('m03-kit',1,1,'Sayt konstruktori'); }
-      else msg.innerHTML=':ik-ogoh: Hali emas: '+e.join('; ')+'.';
+      if(!on('seo')) e.push('SEO 插件未启用');
+      if(on('slider')) e.push('不需要轮播图——它会拖慢页面');
+      if(ms()>=1000) e.push('页面打开超过 1 秒（请开启缓存）');
+      if(!e.length){ msg.innerHTML=':ik-tabrik: 客户很满意！请注意：我们<b>一次也没有改动核心</b>——全靠插件和主题完成。'; if(window.KG&&window.KG.setScore) window.KG.setScore('m03-kit',1,1,'网站构建器'); }
+      else msg.innerHTML=':ik-ogoh: 还不行： '+e.join('; ')+'.';
     });
     draw();
   })();
@@ -897,22 +897,22 @@ code{color:var(--accent)}
   <script>
   (function(){
     var w=document.getElementById('m03-hk'); if(!w) return;
-    var F=[{n:'reklama_qosh',pl:'Reklama plagini',p:20,f:function(s){return '[Reklama] '+s;}},
-           {n:'ulashish_tugmasi',pl:'社交网络插件',p:5,f:function(s){return s+' | Ulashish: Telegram';}},
-           {n:'imzo_qosh',pl:'Kafedra plagini',p:10,f:function(s){return s+' | — Kafedra matbuot xizmati';}}];
-    var fs=w.querySelector('.m03-fs'), ch=w.querySelector('.m03-chain'), out=w.querySelector('.m03-out'), msg=w.querySelector('.m03-msg'), BASE='学生们赢得了比赛.';
-    var TARGET='[Reklama] '+BASE+' | Ulashish: Telegram | — Kafedra matbuot xizmati';
+    var F=[{n:'reklama_qosh',pl:'广告插件',p:20,f:function(s){return '[Reklama] '+s;}},
+           {n:'ulashish_tugmasi',pl:'社交媒体插件',p:5,f:function(s){return s+' | 分享：Telegram';}},
+           {n:'imzo_qosh',pl:'教研室插件',p:10,f:function(s){return s+' | — 教研室新闻处';}}];
+    var fs=w.querySelector('.m03-fs'), ch=w.querySelector('.m03-chain'), out=w.querySelector('.m03-out'), msg=w.querySelector('.m03-msg'), BASE='学生在黑客松中获胜。';
+    var TARGET='[Reklama] '+BASE+' | 分享：Telegram | ——教研室新闻办';
     F.forEach(function(f,i){ var r=document.createElement('div'); r.className='m03-f';
-      r.innerHTML='<b>'+(i+1)+'</b><span>'+f.pl+'<br><code>add_filter(\'the_content\', \''+f.n+'\', <b class="pv">'+f.p+'</b>)</code></span><input type="number" min="1" max="99" value="'+f.p+'" aria-label="ustuvorlik">';
+      r.innerHTML='<b>'+(i+1)+'</b><span>'+f.pl+'<br><code>add_filter(\'the_content\', \''+f.n+'\', <b class="pv">'+f.p+'</b>)</code></span><input type="number" min="1" max="99" value="'+f.p+'" aria-label="优先级">';
       var inp=r.querySelector('input'); inp.addEventListener('input',function(){ f.p=parseInt(inp.value,10)||10; r.querySelector('.pv').textContent=f.p; run(); }); fs.appendChild(r); });
     function run(){
       var ord=F.map(function(f,i){return {f:f,i:i};}).sort(function(a,b){ return a.f.p-b.f.p||a.i-b.i; });
       var s=BASE, log='$matn = "'+BASE+'"\n';
       ord.forEach(function(o){ s=o.f.f(s); log+='→ ['+o.f.p+'] '+o.f.n+'()  =>  "'+s+'"\n'; });
       ch.textContent=log; out.textContent=s;
-      var ok=s===TARGET; msg.innerHTML=ok?':ik-tabrik: Aynan namunadagidek! Kichik ustuvorlik — avval ishlaydi.':'没有过器. <b>第一个</b> 在哪 <b>最后一个</b> 现在，我们需要思考一下';
+      var ok=s===TARGET; msg.innerHTML=ok?':ik-tabrik: 与示例完全一致！优先级数字小的先执行。':'还与示例不一致。想一想哪个过滤器应该<b>最先</b>执行，哪个应该<b>最后</b>执行。';
       msg.style.color=ok?'var(--ok)':'var(--text-2)';
-      if(ok&&window.KG&&window.KG.setScore) window.KG.setScore('m03-hk',1,1,'Filtr zanjiri');
+      if(ok&&window.KG&&window.KG.setScore) window.KG.setScore('m03-hk',1,1,'过滤器链');
     }
     run();
   })();
@@ -965,34 +965,34 @@ code{color:var(--accent)}
   (function(){
     var w=document.getElementById('m03-ft'); if(!w) return;
     var T=[
-      ['kafedra/','0','d','Sayt ildizi (masalan, XAMPP’da <code>C:\\xampp\\htdocs\\kafedra\\</code>).','e'],
-      ['wp-admin/','1','d','管理器面板文件 （如主控台，帖子编辑器和设置页）. 内核的一部分.','n'],
-      ['wp-includes/','1','d','核心库：WP_Query，挂系统，格式化，REST API等. 这是网站的引擎.','n'],
-      ['wp-content/','1','d','<b>您的</b> 您的区域：主题，插件和上传文件. 不能在更新时使用必须备份','y'],
-      ['themes/','2','d','O‘rnatilgan mavzular. Har biri alohida papka: style.css, functions.php, shablonlar.','y'],
-      ['twentytwentyfive/','3','d','Standart blokli mavzulardan biri. To‘g‘ridan-to‘g‘ri tahrirlamang — yangilanishda o‘zgarishlar yo‘qoladi; buning uchun child theme yaratiladi (7-laboratoriya ishi).','e'],
-      ['plugins/','2','d','已安装的插件. 每个插件都是一个单独的文件.','y'],
-      ['contact-form-7/','3','d','联系方式插件文件','e'],
-      ['uploads/','2','d','Media kutubxonaga yuklangan fayllar: <code>uploads/2026/03/xakaton.jpg</code> — yil/oy bo‘yicha. Har rasmning bir nechta o‘lchamdagi nusxalari ham shu yerda.','y'],
-      ['mu-plugins/','2','d','必须使用的插件：自动加载，不能从管理板删除. 可选文件','e'],
-      ['index.php','1','f','Barcha ommaviy so‘rovlarning kirish nuqtasi. Ichida bir necha qator: <code>wp-blog-header.php</code> ni chaqiradi.','n'],
-      ['wp-config.php','1','f','Baza ulanishi (DB_NAME, DB_USER, DB_PASSWORD, DB_HOST), jadval prefiksi, xavfsizlik kalitlari, WP_DEBUG. O‘rnatishda yaratiladi; tahrirlash mumkin, lekin juda ehtiyotkorlik bilan va zaxira bilan.','e'],
-      ['.htaccess','1','f','Apache设置：为"漂亮的URL"重新编写规则.永久链接设置将其更新.','e'],
-      ['wp-login.php','1','f','登录页面. 这里是攻击者最常针对的恶意密码搜索地址.','n'],
-      ['wp-settings.php','1','f','文件可以连续加载核心，插件和主题.','n'],
-      ['xmlrpc.php','1','f','旧的远程控制接口 （XML-RPC）. 如果不使用，通常会为安全而关闭.','n']
+      ['kafedra/','0','d','网站根目录（例如 XAMPP 中的 <code>C:\\xampp\\htdocs\\kafedra\\</code>）。','e'],
+      ['wp-admin/','1','d','管理面板文件（仪表盘、文章编辑器、设置页面）。属于核心的一部分。','n'],
+      ['wp-includes/','1','d','核心库：WP_Query、钩子系统、格式化、REST API 等。网站的“发动机”。','n'],
+      ['wp-content/','1','d','<b>你的</b>领地：主题、插件、上传的文件。更新时不受影响——备份中必须包含它。','y'],
+      ['themes/','2','d','已安装的主题。每个主题一个文件夹：style.css、functions.php、模板。','y'],
+      ['twentytwentyfive/','3','d','默认区块主题之一。不要直接修改——更新时改动会丢失；应创建子主题（实验课 7）。','e'],
+      ['plugins/','2','d','已安装的插件。每个插件一个文件夹。','y'],
+      ['contact-form-7/','3','d','联系表单插件的文件夹。','e'],
+      ['uploads/','2','d','上传到媒体库的文件：<code>uploads/2026/03/xakaton.jpg</code>——按年/月存放。每张图片的多种尺寸副本也在这里。','y'],
+      ['mu-plugins/','2','d','“必用”（must-use）插件：自动加载，无法在管理面板中停用。可选文件夹。','e'],
+      ['index.php','1','f','所有公开请求的入口。里面只有几行代码：调用 <code>wp-blog-header.php</code>。','n'],
+      ['wp-config.php','1','f','数据库连接（DB_NAME、DB_USER、DB_PASSWORD、DB_HOST）、表前缀、安全密钥、WP_DEBUG。安装时生成；可以编辑，但要非常谨慎并先备份。','e'],
+      ['.htaccess','1','f','Apache 配置：“美观 URL”的 rewrite 规则。固定链接设置会更新它。','e'],
+      ['wp-login.php','1','f','登录页面。攻击者常常专门针对这个地址暴力破解密码（brute force）。','n'],
+      ['wp-settings.php','1','f','依次加载核心、插件和主题的文件。','n'],
+      ['xmlrpc.php','1','f','旧的远程管理接口（XML-RPC）。不使用时常为安全起见将其关闭。','n']
     ];
-    var TAG={y:'您的地区可以编辑',n:'Yadro — tegmang!',e:'Ehtiyotkorlik bilan'};
-    var Q=[['学生上传了他们的照片.文件会落在哪里？','uploads/'],['存储数据库密码的文件在哪里？','wp-config.php'],['哪个文件可以为Apache提供漂亮的URL？','.htaccess'],['新插件将安装在哪个文件？','plugins/'],['哪个是WP_Query类的核心文件？','wp-includes/']];
+    var TAG={y:'你的领地——可以编辑',n:'核心——请勿改动！',e:'需谨慎操作'};
+    var Q=[['一名学生上传了黑客松照片。文件会保存到哪里？','uploads/'],['数据库密码保存在哪个文件中？','wp-config.php'],['在 Apache 中由哪个文件实现“美观 URL”？','.htaccess'],['新插件安装到哪个文件夹？','plugins/'],['WP_Query 类位于哪个核心文件夹？','wp-includes/']];
     var tree=w.querySelector('.m03-tree'), info=w.querySelector('.m03-info'), qb=w.querySelector('.m03-q'), qi=0, sc=0;
     T.forEach(function(t,i){ var d=document.createElement('div'); d.style.paddingLeft=(6+16*(+t[1]))+'px';
       d.innerHTML=(t[2]==='d'?'<span class="d">▸ '+t[0]+'</span>':'  '+t[0]);
       d.addEventListener('click',function(){ [].forEach.call(tree.children,function(x){x.classList.remove('on');}); d.classList.add('on');
         info.innerHTML='<b style="font-family:var(--f-mono)">'+t[0]+'</b><p style="margin:.3em 0">'+t[3]+'</p><span class="tag '+t[4]+'">'+TAG[t[4]]+'</span>';
-        if(qi<Q.length){ if(t[0]===Q[qi][1]){ sc++; qi++; ask(':ik-ok: To‘g‘ri! '); } else ask(':ik-xato: Bu emas, yana urinib ko‘ring. '); } });
+        if(qi<Q.length){ if(t[0]===Q[qi][1]){ sc++; qi++; ask(':ik-ok: 正确！ '); } else ask(':ik-xato: 不对，再试一次。 '); } });
       tree.appendChild(d); });
-    function ask(p){ if(qi>=Q.length){ qb.innerHTML=(p||'')+'<b>Kvest yakunlandi: '+sc+' / '+Q.length+'</b>'; if(window.KG&&window.KG.setScore) window.KG.setScore('m03-ft',sc,Q.length,'文件映射查询'); return; }
-      qb.innerHTML=(p||'')+'<b>Kvest '+(qi+1)+'/'+Q.length+':</b> '+Q[qi][0]+' <i>(daraxtdan bosing)</i>'; }
+    function ask(p){ if(qi>=Q.length){ qb.innerHTML=(p||'')+'<b>任务闯关完成： '+sc+' / '+Q.length+'</b>'; if(window.KG&&window.KG.setScore) window.KG.setScore('m03-ft',sc,Q.length,'文件地图寻宝'); return; }
+      qb.innerHTML=(p||'')+'<b>任务 '+(qi+1)+'/'+Q.length+':</b> '+Q[qi][0]+' <i>（在目录树中点击）</i>'; }
     ask('');
   })();
   </script>
@@ -1000,7 +1000,7 @@ code{color:var(--accent)}
   <h3>数据库：12 张核心表</h3>
   <p>安装普通（单站点）WordPress 时，数据库中会创建 <b>12 张表</b>。表名以 <code>wp_</code> 前缀开头（安装时可以修改前缀）。把这些表分成几个“家族”来学会很容易：</p>
   <div class="table-wrap"><div class="cap">表 3.4 WordPress 数据库的核心表</div>
-  <table><thead><tr><th>家族</th><th>表格</th><th>存储内容</th></tr></thead><tbody>
+  <table><thead><tr><th>家族</th><th>排班表</th><th>存储内容</th></tr></thead><tbody>
     <tr><td rowspan="2">内容</td><td><code>wp_posts</code></td><td>文章、页面、媒体（attachment）、修订版本、菜单项、自定义类型——由 <code>post_type</code> 列区分</td></tr>
     <tr><td><code>wp_postmeta</code></td><td>文章的附加“键—值”数据：特色图片（<code>_thumbnail_id</code>）、图片 alt 文本、自定义字段</td></tr>
     <tr><td rowspan="2">用户</td><td><code>wp_users</code></td><td>登录名、哈希后的密码、email、显示名称</td></tr>
@@ -1232,35 +1232,35 @@ ORDER BY p.ID;
     var w=document.getElementById('m03-wf'); if(!w) return;
     var role, P, M, log;
     var ac=w.querySelector('.m03-ac'), ti=w.querySelector('.t'), co=w.querySelector('.c');
-    function reset(){ role='c'; P={status:'draft',rev:0,author:'aziz',date:'2026-04-21 11:00:00',prev:'draft',lastText:co.value}; M={1:0,2:0,3:0,sub:0,edit:0,trash:0}; log=[]; L('阿齐兹点击了"新增" → 自动起草，然后保存了稿件： draft'); draw(); }
+    function reset(){ role='c'; P={status:'draft',rev:0,author:'aziz',date:'2026-04-21 11:00:00',prev:'draft',lastText:co.value}; M={1:0,2:0,3:0,sub:0,edit:0,trash:0}; log=[]; L('Aziz 点击了“新建”→ auto-draft，随后保存草稿：draft'); draw(); }
     function L(s){ log.unshift(s); }
     function A(n,f){ var b=document.createElement('button'); b.type='button'; b.className='btn sm'+(/Nashr|Yuborish|Rejalash/.test(n)?' primary':''); b.textContent=n; b.addEventListener('click',function(){ f(); draw(); }); ac.appendChild(b); }
-    function rev(){ if(co.value!==P.lastText||ti.value){ if(co.value!==P.lastText){ P.rev++; P.lastText=co.value; L('Yangi revisiya saqlandi (wp_posts, post_type = revision). Jami: '+P.rev); return true; } } return false; }
+    function rev(){ if(co.value!==P.lastText||ti.value){ if(co.value!==P.lastText){ P.rev++; P.lastText=co.value; L('已保存新修订版本（wp_posts，post_type = revision）。总计： '+P.rev); return true; } } return false; }
     function draw(){
       ac.innerHTML='';
-      w.querySelector('.who').textContent=role==='c'?'阿齐兹·图尔苏诺夫 · 贡献者 （作者-助理）':'迪尔诺扎·拉希莫娃 · 编辑 （编辑）';
+      w.querySelector('.who').textContent=role==='c'?'Aziz Tursunov · Contributor（投稿者）':'Dilnoza Rahimova · Editor（编辑）';
       w.querySelector('.st').textContent=P.status;
       var s=P.status;
-      if(s==='trash'){ A('Savatdan tiklash',function(){ P.status='draft'; if(M.trash) M[3]=1; L('恢复了 → draft （WordPress 将已从垃圾桶中恢复的帖子返回到草稿状态）'); }); }
+      if(s==='trash'){ A('从回收站还原',function(){ P.status='draft'; if(M.trash) M[3]=1; L('已还原 → draft（WordPress 把从回收站还原的文章恢复为草稿状态）'); }); }
       else if(role==='c'){
-        if(s==='draft'){ A('Qoralamani saqlash',function(){ rev(); L('保存了 Aziz 的修改： draft'); }); A('发送到预览',function(){ rev(); P.status='pending'; M.sub=1; M[1]=1; L('点击"转发至查看" → pending'); }); }
-        else if(s==='pending'){ A('Matnni yangilash',function(){ rev(); L('更新正在等待的帖子 （状态不变）'); }); }
-        else { ac.innerHTML='<span style="font-size:.85rem;color:#50575e">贡献者无法编辑已发布或计划的帖子 （<code>edit_published_posts</code> 没有机会）.</span>'; }
-        if(s==='draft') A('Savatga tashlash',function(){ P.prev=P.status; P.status='trash'; M.trash=1; L('阿齐兹把自己的子扔进了篮子 → trash'); });
+        if(s==='draft'){ A('保存草稿',function(){ rev(); L('Aziz 保存了草稿：draft'); }); A('提交审核',function(){ rev(); P.status='pending'; M.sub=1; M[1]=1; L('Aziz 点击了“提交审核”→ pending'); }); }
+        else if(s==='pending'){ A('更新文本',function(){ rev(); L('Aziz 更新了待审核的文章（状态未变）'); }); }
+        else { ac.innerHTML='<span style="font-size:.85rem;color:#50575e">Contributor 无法编辑已发布或定时发布的文章（没有 <code>edit_published_posts</code> 权限）。</span>'; }
+        if(s==='draft') A('移至回收站',function(){ P.prev=P.status; P.status='trash'; M.trash=1; L('Aziz 把自己的草稿移入回收站 → trash'); });
       } else {
-        A('Yangilash (saqlash)',function(){ if(rev()) M.edit=1; L('已点击保存按'); });
-        if(s!=='publish') A('Nashr qilish',function(){ if(rev()) M.edit=1; P.status='publish'; L('发表的日志 → publish'); });
-        if(s!=='future') A('Rejalashtirish: 2026-06-15 09:00',function(){ if(rev()) M.edit=1; P.status='future'; P.date='2026-06-15 09:00:00'; if(M.sub&&M.edit) M[2]=1; L('预定时间 → future （'+P.date+')'+(M.edit?'':' 但是没有经过修改！')); });
-        if(s==='pending') A('Qoralamaga qaytarish',function(){ P.status='draft'; L('返回用于修复的文件 → draft'); });
-        A('Savatga tashlash',function(){ P.prev=P.status; P.status='trash'; M.trash=1; L('丢弃到篮子 → 垃圾桶'); });
+        A('更新（保存）',function(){ if(rev()) M.edit=1; L('Dilnoza 点击了保存按钮'); });
+        if(s!=='publish') A('发布',function(){ if(rev()) M.edit=1; P.status='publish'; L('Dilnoza 发布了文章 → publish'); });
+        if(s!=='future') A('定时发布：2026-06-15 09:00',function(){ if(rev()) M.edit=1; P.status='future'; P.date='2026-06-15 09:00:00'; if(M.sub&&M.edit) M[2]=1; L('Dilnoza 设置了定时发布 → future（'+P.date+')'+(M.edit?'':' ——但正文没有改动，所以没有修订版本！')); });
+        if(s==='pending') A('退回草稿',function(){ P.status='draft'; L('Dilnoza 退回修改 → draft'); });
+        A('移至回收站',function(){ P.prev=P.status; P.status='trash'; M.trash=1; L('Dilnoza 移入回收站 → trash'); });
       }
-      w.querySelector('.m03-row').innerHTML='<table><tr><th>ID</th><th>post_author</th><th>post_title</th><th>post_status</th><th>post_date</th><th>修订情况</th></tr><tr><td>7</td><td>3 （亲爱的）</td><td>'+ti.value.replace(/</g,'&lt;')+'</td><td><b>'+P.status+'</b></td><td>'+P.date+'</td><td>'+P.rev+'</td></tr></table>';
+      w.querySelector('.m03-row').innerHTML='<table><tr><th>ID</th><th>post_author</th><th>post_title</th><th>post_status</th><th>post_date</th><th>修订版本</th></tr><tr><td>7</td><td>3 (aziz)</td><td>'+ti.value.replace(/</g,'&lt;')+'</td><td><b>'+P.status+'</b></td><td>'+P.date+'</td><td>'+P.rev+'</td></tr></table>';
       w.querySelector('.m03-log').innerHTML=log.map(function(x){return '• '+x;}).join('<br>');
       [].forEach.call(w.querySelectorAll('button[data-r]'),function(b){ b.classList.toggle('primary',b.dataset.r===role); });
       var n=0; ['1','2','3'].forEach(function(k){ var d=w.querySelector('.m03-ms [data-m="'+k+'"]'); d.classList.toggle('ok',!!M[k]); if(M[k]) n++; });
-      if(window.KG&&window.KG.setScore) window.KG.setScore('m03-wf',n,3,'编辑工作流程');
+      if(window.KG&&window.KG.setScore) window.KG.setScore('m03-wf',n,3,'编辑部工作流程');
     }
-    [].forEach.call(w.querySelectorAll('button[data-r]'),function(b){ b.addEventListener('click',function(){ role=b.dataset.r; L('Rol almashdi: '+(role==='c'?'Aziz (Contributor)':'Dilnoza (Editor)')); draw(); }); });
+    [].forEach.call(w.querySelectorAll('button[data-r]'),function(b){ b.addEventListener('click',function(){ role=b.dataset.r; L('角色已切换： '+(role==='c'?'Aziz (Contributor)':'Dilnoza (Editor)')); draw(); }); });
     w.querySelector('[data-act=reset]').addEventListener('click',function(){ co.value='教研室将举办学生学术会议。'; reset(); });
     reset();
   })();
@@ -1306,7 +1306,7 @@ UPDATE wp_posts SET post_status = 'publish' WHERE ID = 3;
   </script></div>
 
   <div class="w-order" data-title="将生命周期各阶段排序" data-desc="Contributor 撰写的文章出现在网站上之前经历的过程。"><script type="application/json">
-  ["新添加 自动创建草案","作者编写文本并保存稿件","提交给查看  在待处理","编辑器进行编辑 新版本","编辑器设置日期","在指定时间 ，WordPress 将发布"]
+  ["“新建”——生成 auto-draft","作者撰写正文并保存草稿——draft","“提交审核”——pending","编辑修改——生成新修订版本","编辑设定日期——future","到设定时间 WordPress 自动发布——publish"]
   </script></div>
 </section>
 
@@ -1338,30 +1338,30 @@ UPDATE wp_posts SET post_status = 'publish' WHERE ID = 3;
     <div><span class="e">:ik-sozlama:</span><b>插件开发者</b>不改核心代码，而是挂接到<code>the_content</code>、<code>wp_head</code>、<code>init</code>钩子上。</div>
   </div>
   <div class="w-tf" data-title="对还是错？"><script type="application/json">
-  [{"s":"媒体文件的记录也会存储在 wp_posts 中.","a":true,"e":"post_type = 'attachment'; faylning o‘zi esa wp-content/uploads da."},
-   {"s":"如果过器的优先级是5，那么它将在过器优先级为20之后工作.","a":false,"e":"最小的数字是5 → 10 → 20."},
-   {"s":"贡献者角色可以直接发布自己的帖子.","a":false,"e":"只有提交给查看 pending."},
-   {"s":"主题文件位于 wp-content/themes/ 文件中.","a":true,"e":"每个主题都是一个单独的文件."},
-   {"s":"文章的类别存储在 wp_postmeta 表中.","a":false,"e":"类别和标签通过 wp_terms，wp_term_taxonomy 和 wp_term_relationships."}]
+  [{"s":"媒体文件的记录同样存放在 wp_posts 表中。","a":true,"e":"post_type = 'attachment'；文件本身在 wp-content/uploads 中。"},
+   {"s":"优先级为 5 的过滤器在优先级为 20 的过滤器之后执行。","a":false,"e":"数字小的在先：5 → 10 → 20。"},
+   {"s":"Contributor 角色可以直接发布自己的文章。","a":false,"e":"只能“提交审核”——pending。"},
+   {"s":"主题文件位于 wp-content/themes/ 文件夹。","a":true,"e":"每个主题一个独立文件夹。"},
+   {"s":"文章的分类保存在 wp_postmeta 表中。","a":false,"e":"分类和标签通过 wp_terms、wp_term_taxonomy、wp_term_relationships 实现。"}]
   </script></div>
   <div class="w-match" data-title="数据表及其存放的数据"><script type="application/json">
-  [["wp_options","站点名称，网址，正在使用的插件"],["wp_usermeta","用户角色和姓名"],["wp_postmeta","封面图片ID，图片字幕"],["wp_term_relationships","哪个帖子链接到哪个词"],["wp_posts","帖子，页面，媒体，修订记录"]]
+  [["wp_options","网站名称、URL、已启用插件"],["wp_usermeta","用户角色和姓名"],["wp_postmeta","特色图片 ID、图片 alt 文字"],["wp_term_relationships","哪篇文章关联哪个术语"],["wp_posts","文章、页面、媒体、修订版本的记录"]]
   </script></div>
 </section>
 
 <section class="sec" data-toc="总测验" data-sub="考核">
   <h2>总测验</h2>
   <div class="w-quiz" data-title="讲座 3 结业测试"><script type="application/json">
-  [{"q":"在WordPress中，数据库连接存储在哪个文件？","o":["wp-config.php","index.php","functions.php",".htaccess"],"a":0,"e":"这里是 DB_NAME，DB_USER，DB_PASSWORD 和 DB_HOST."},
-   {"q":"在更新时，哪个文件不会被触摸？ 您的主题，插件和图像都在那里.","o":["wp-content","wp-includes","wp-admin","wp-json"],"a":0,"e":"wp-content 用户区域"},
-   {"q":"过器 15，5 和 10 都是优先级的. 顺序是什么？","o":["5 → 10 → 15","15 → 10 → 5","qo‘shilish tartibida","tasodifiy"],"a":0,"e":"小数之前."},
-   {"q":"add_filter() ga ulangan funksiya nima qilishi shart?","o":["返回 （更改） 的值","没有返回","通过echo输出","Bazaga yozishi"],"a":0,"e":"否则会丢失一个值."},
-   {"q":"一个贡献者的帖子在发送后会有什么状态？","o":["pending","publish","future","private"],"a":0,"e":"正在等待审核."},
-   {"q":"什么是帖子，页面和媒体文件的分别？","o":["post_type","post_status","post_name","post_parent"],"a":0,"e":"帖子，页面，附件，修改..."},
-   {"q":"在选择主题之前，我们分析了URL后会执行哪个action？","o":["template_redirect","plugins_loaded","after_setup_theme","shutdown"],"a":0,"e":"这里是指导和限制访问的方便位置."},
-   {"q":"哪些表格可以获取帖子的类别？","o":["时间关系，时间分类，时间表","这里是 wp_postmeta，wp_options","wp_users，wp_usermeta （使用者）","只有 wp_terms"],"a":0,"e":"这是一个三边形连接."},
-   {"q":"对于用户来说，前端意味着什么？","o":["访问者可以查看的公共网站","Admin panel","数据库","PHP kodi"],"a":0,"e":"后端管理面板"},
-   {"q":"在标准设置中，何时将篮子中的帖子完全删除？","o":["30 kundan keyin","Darhol","Hech qachon","1 yildan keyin"],"a":0,"e":"EMPTY_TRASH_DAYS 的标准值是  30."}]
+  [{"q":"WordPress 把数据库连接信息保存在哪个文件中？","o":["wp-config.php","index.php","functions.php",".htaccess"],"a":0,"e":"DB_NAME、DB_USER、DB_PASSWORD、DB_HOST。"},
+   {"q":"哪个文件夹更新时不受影响，存放着你的主题、插件和图片？","o":["wp-content","wp-includes","wp-admin","wp-json"],"a":0,"e":"wp-content 是用户领地。"},
+   {"q":"过滤器以优先级 15、5、10 添加。它们按什么顺序执行？","o":["5 → 10 → 15","15 → 10 → 5","按添加顺序","随机"],"a":0,"e":"数字小的在先。"},
+   {"q":"挂到 add_filter() 上的函数必须做什么？","o":["返回（修改后的）值","什么都不返回","用 echo 输出它","写入数据库"],"a":0,"e":"否则该值会丢失。"},
+   {"q":"投稿者（Contributor）写的文章提交后处于什么状态？","o":["pending","publish","future","private"],"a":0,"e":"等待审核。"},
+   {"q":"文章、页面和媒体文件靠哪一列区分？","o":["post_type","post_status","post_name","post_parent"],"a":0,"e":"post、page、attachment、revision……"},
+   {"q":"URL 解析之后、选择主题之前执行的是哪个 action？","o":["template_redirect","plugins_loaded","after_setup_theme","shutdown"],"a":0,"e":"适合做重定向和访问限制的位置。"},
+   {"q":"获取文章的分类需要哪些表？","o":["wp_term_relationships、wp_term_taxonomy、wp_terms","wp_postmeta、wp_options","wp_users、wp_usermeta","只要 wp_terms"],"a":0,"e":"三表关联。"},
+   {"q":"对用户来说，“前端”指什么？","o":["访问者看到的公开网站","管理后台","数据库","PHP 代码"],"a":0,"e":"后端就是管理面板。"},
+   {"q":"默认设置下，回收站中的文章何时被彻底删除？","o":["30 天后","立即","从不","1 年后"],"a":0,"e":"EMPTY_TRASH_DAYS 的默认值是 30。"}]
   </script></div>
 </section>
 
@@ -1391,7 +1391,7 @@ UPDATE wp_posts SET post_status = 'publish' WHERE ID = 3;
     <li>用状态图描述内容生命周期（状态与权限）。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["WordPress: sahifa yuklanish jarayoni (index.php’dan HTML’gacha) va asosiy action’lar.","WordPress： 勾引系统，动作和过器，优先级，五个受欢迎的勾引例子.","WordPress：数据库  12个表格，一个ER图和5个SQL查询示例.","WordPress： REST API 架构的路由器，终端和身份验证.","Joomla：MVC架构，扩展类型 （组件，模块，插件，模板）.","Joomla：数据库表 （#__content， #__categories， #__users） 和前","核心和模块，节点与实体之间的区别.","德鲁帕尔：Twig主题和染模块.","德鲁帕尔：一个连接系统和Symfony事件.","无头CMS （Strapi）：内容类型，API生成和数据库选择.","内容生命周期，帖子状态和角色矩阵.","WordPress: wp-config.php ning barcha muhim konstantalari va xavfsizlik sozlamalari."]
+  ["WordPress：页面加载过程（从 index.php 到 HTML）及主要 action。","WordPress：钩子系统——action 与 filter、优先级、5 个常用钩子示例。","WordPress：数据库——12 张表、ER 图和 5 个 SQL 查询示例。","WordPress：REST API 架构——路由、端点、身份验证。","Joomla：MVC 架构、扩展类型（组件、模块、插件、模板）。","Joomla：数据库表（#__content、#__categories、#__users）与前缀。","Drupal：核心与模块，node、entity、field 概念。","Drupal：Twig 主题与渲染数组。","Drupal：钩子系统与 Symfony 事件。","无头 CMS（Strapi）：内容类型、API 生成、数据库选择。","WordPress：内容生命周期、文章状态和角色矩阵。","WordPress：wp-config.php 的所有重要常量和安全设置。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1589,7 +1589,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1603,7 +1603,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1612,7 +1612,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1735,7 +1735,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

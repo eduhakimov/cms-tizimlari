@@ -612,7 +612,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/cms-tizimlari/1_Maruza_darslari/09_Foydalanuvchi_boshqaruvi_va_rollarga_asoslangan_kirish_nazora.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/cms-tizimlari/en/1_Maruza_darslari/09_Foydalanuvchi_boshqaruvi_va_rollarga_asoslangan_kirish_nazora.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/cms-tizimlari/ru/1_Maruza_darslari/09_Foydalanuvchi_boshqaruvi_va_rollarga_asoslangan_kirish_nazora.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/cms-tizimlari/zh/1_Maruza_darslari/09_Foydalanuvchi_boshqaruvi_va_rollarga_asoslangan_kirish_nazora.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/cms-tizimlari/1_Maruza_darslari/09_Foydalanuvchi_boshqaruvi_va_rollarga_asoslangan_kirish_nazora.html">
 </head>
 <body data-prog="cms">
-<script type="application/json" id="lesson-meta">{"id": "M09", "kind": "maruza", "num": 9, "prog": "cms", "title": "Управление пользователями и ролевой контроль доступа", "lead": "На новостном портале вроде Kun.uz работают десятки журналистов, редакторов, SEO-специалистов и разработчиков. Если всем дать права «администратора», однажды кто-то случайно удалит плагин или изменит всю главную страницу. На этом занятии вы изучите систему <b>ролей</b> и <b>возможностей (capabilities)</b> WordPress, аналоги в Joomla и Drupal, а также понятие <b>IAM</b>, которое используют крупные организации. В симуляторе админ-панели вы увидите каждую роль «её глазами».", "duration": "2 академических часа (80 минут)", "goals": ["объяснять стандартные роли WordPress (администратор, редактор, автор, участник, подписчик) и различия между ними", "выбирать для сотрудника минимально достаточную роль под задачу (принцип наименьших привилегий)", "различать роль и возможность (capability), примитивные и мета-возможности", "объяснить назначение функций add_role(), add_cap(), remove_cap(), current_user_can()", "проверять с помощью SQL, как роли и права пользователей хранятся в базе данных (wp_options, wp_usermeta)", "объяснять понятие IAM (идентификация, аутентификация, авторизация, аудит), RBAC и SSO", "сравнивать Joomla ACL и систему разрешений Drupal с WordPress"], "plan": ["Роли пользователей (администратор, редактор, автор, подписчик)", "Управление разрешениями и возможностями (capabilities)", "IAM tushunchasi"], "file": "09_Foydalanuvchi_boshqaruvi_va_rollarga_asoslangan_kirish_nazora.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M09", "kind": "maruza", "num": 9, "prog": "cms", "title": "Управление пользователями и ролевой контроль доступа", "lead": "На новостном портале вроде Kun.uz работают десятки журналистов, редакторов, SEO-специалистов и разработчиков. Если всем дать права «администратора», однажды кто-то случайно удалит плагин или изменит всю главную страницу. На этом занятии вы изучите систему <b>ролей</b> и <b>возможностей (capabilities)</b> WordPress, аналоги в Joomla и Drupal, а также понятие <b>IAM</b>, которое используют крупные организации. В симуляторе админ-панели вы увидите каждую роль «её глазами».", "duration": "2 академических часа (80 минут)", "goals": ["объяснять стандартные роли WordPress (администратор, редактор, автор, участник, подписчик) и различия между ними", "выбирать для сотрудника минимально достаточную роль под задачу (принцип наименьших привилегий)", "различать роль и возможность (capability), примитивные и мета-возможности", "объяснить назначение функций add_role(), add_cap(), remove_cap(), current_user_can()", "проверять с помощью SQL, как роли и права пользователей хранятся в базе данных (wp_options, wp_usermeta)", "объяснять понятие IAM (идентификация, аутентификация, авторизация, аудит), RBAC и SSO", "сравнивать Joomla ACL и систему разрешений Drupal с WordPress"], "plan": ["Роли пользователей (администратор, редактор, автор, подписчик)", "Управление разрешениями и возможностями (capabilities)", "Понятие IAM"], "file": "09_Foydalanuvchi_boshqaruvi_va_rollarga_asoslangan_kirish_nazora.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Содержание"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▦</span><span>Системы CMS</span></a>
@@ -651,16 +651,16 @@ code{color:var(--accent)}
   <p class="lead-p">Сначала вспомните значение термина сами, затем нажмите на карточку и проверьте.</p>
   <div class="w-flip" data-title="10 основных терминов"><script type="application/json">
   [
-   {"t":"Foydalanuvchi (user)","d":"Личность , использующая логин и пароль для входа на сайт . В WordPress <code>wp_users</code> в таблице."},
-   {"t":"Rol (role)","d":"Название набора возможностей: Администратор, Редактор, Автор, Соавтор, Подписчик."},
-   {"t":"Imkoniyat (capability)","d":"Один конкретный доступ: <code>publish_posts</code> публикация статьи, <code>upload_files</code> загрузка файла <code>manage_options</code> изменение настроек"},
-   {"t":"Meta imkoniyat","d":"Aniq obyektga bog‘liq ruxsat: <code>edit_post</code> (123-maqolani tahrirlash). WordPress uni <code>map_meta_cap()</code> orqali primitiv imkoniyatlarga aylantiradi."},
-   {"t":"current_user_can()","d":"Функция , которая проверяет доступ текущего пользователя к защищенному действию."},
-   {"t":"Наименьшие привилегии (least privilege)","d":"Принцип безопасности: каждому пользователю предоставляются только минимальные права, необходимые для его работы."},
-   {"t":"RBAC","d":"Role-Based Access Control контроль доступа, основанный на ролях: право присваивается роли, а личность прикрепляется к роли."},
-   {"t":"IAM","d":"Identity and Access Management (Управление идентификацией и доступом) - система для определения личности, проверки, разрешения и регистрации действий."},
-   {"t":"Autentifikatsiya / avtorizatsiya","d":"Аутентификация Кто вы? (логин, пароль, 2FA) Авторизация Что вы можете сделать? (роль и возможности)."},
-   {"t":"SSO","d":"Single Sign-On однократный доступ: доступ к нескольким системам с одним аккаунтом (например, государственные услуги через OneID)."}
+   {"t":"Пользователь (user)","d":"Человек, входящий на сайт с логином и паролем. В WordPress хранится в таблице <code>wp_users</code>."},
+   {"t":"Роль (role)","d":"Название набора прав: Администратор, Редактор (Editor), Автор (Author), Участник (Contributor), Подписчик (Subscriber)."},
+   {"t":"Возможность (capability)","d":"Одно конкретное разрешение: <code>publish_posts</code> — публиковать статью, <code>upload_files</code> — загружать файл, <code>manage_options</code> — менять настройки."},
+   {"t":"Мета-возможность","d":"Разрешение, привязанное к конкретному объекту: <code>edit_post</code> (редактирование статьи 123). WordPress превращает его в примитивные права через <code>map_meta_cap()</code>."},
+   {"t":"current_user_can()","d":"Функция, проверяющая, есть ли право у текущего пользователя. Вызывается перед каждым защищённым действием."},
+   {"t":"Наименьшие привилегии (least privilege)","d":"Принцип безопасности: каждому пользователю дают только минимум прав, нужных для его работы."},
+   {"t":"RBAC","d":"Role-Based Access Control — управление доступом на основе ролей: права дают не человеку, а роли, а человеку назначают роль."},
+   {"t":"IAM","d":"Identity and Access Management — управление идентификацией и доступом: система определения личности, проверки, выдачи прав и регистрации действий."},
+   {"t":"Аутентификация / авторизация","d":"Аутентификация — «Кто вы?» (логин, пароль, 2FA). Авторизация — «Что вам можно?» (роль и права)."},
+   {"t":"SSO","d":"Single Sign-On — единый вход: одна учётная запись для нескольких систем (например, госуслуги через OneID)."}
   ]
   </script></div>
 </section>
@@ -678,9 +678,9 @@ code{color:var(--accent)}
       <defs><linearGradient id="m09zg" x1="0" x2="1"><stop offset="0" stop-color="#3858E9" stop-opacity=".18"/><stop offset="1" stop-color="#3858E9" stop-opacity=".05"/></linearGradient></defs>
       <g font-family="Inter, sans-serif" font-size="13">
         <rect x="20" y="230" width="640" height="50" rx="10" fill="url(#m09zg)" stroke="#94A3B8"/>
-        <text x="36" y="252" font-weight="700" fill="#334155">Obunachi (Subscriber)</text><text x="36" y="270" fill="#64748B">читает, редактирует свой профиль — read</text>
+        <text x="36" y="252" font-weight="700" fill="#334155">Подписчик (Subscriber)</text><text x="36" y="270" fill="#64748B">читает, редактирует свой профиль — read</text>
         <rect x="80" y="178" width="580" height="50" rx="10" fill="url(#m09zg)" stroke="#60A5FA"/>
-        <text x="96" y="200" font-weight="700" fill="#1E3A8A">Ishtirokchi (Contributor)</text><text x="96" y="218" fill="#64748B">пишет статьи, но не может публиковать — edit_posts</text>
+        <text x="96" y="200" font-weight="700" fill="#1E3A8A">Участник (Contributor)</text><text x="96" y="218" fill="#64748B">пишет статьи, но не может публиковать — edit_posts</text>
         <rect x="140" y="126" width="520" height="50" rx="10" fill="url(#m09zg)" stroke="#3B82F6"/>
         <text x="156" y="148" font-weight="700" fill="#1E3A8A">Автор (Author)</text><text x="156" y="166" fill="#64748B">публикует свои статьи, загружает изображения — publish_posts</text>
         <rect x="200" y="74" width="460" height="50" rx="10" fill="url(#m09zg)" stroke="#3858E9"/>
@@ -776,14 +776,14 @@ code{color:var(--accent)}
     var CONTRIB=['read','edit_posts','delete_posts'];
     var EDITOR=AUTHOR.concat(['moderate_comments','manage_categories','manage_links','unfiltered_html','edit_others_posts','delete_others_posts','edit_private_posts','read_private_posts','delete_private_posts','edit_pages','edit_others_pages','edit_published_pages','publish_pages','delete_pages','delete_others_pages','delete_published_pages','edit_private_pages','read_private_pages','delete_private_pages']);
     var ADMIN=EDITOR.concat(['manage_options','install_plugins','activate_plugins','edit_plugins','delete_plugins','switch_themes','edit_theme_options','edit_themes','install_themes','list_users','create_users','edit_users','delete_users','promote_users','update_core','import','export','edit_files']);
-    var R={administrator:{n:'Администратор',c:ADMIN},editor:{n:'Muharrir',c:EDITOR},author:{n:'Muallif',c:AUTHOR},contributor:{n:'Ishtirokchi',c:CONTRIB},subscriber:{n:'Obunachi',c:['read']}};
+    var R={administrator:{n:'Администратор',c:ADMIN},editor:{n:'Редактор',c:EDITOR},author:{n:'Автор',c:AUTHOR},contributor:{n:'Участник',c:CONTRIB},subscriber:{n:'Подписчик',c:['read']}};
     var U=[{id:'aziz',n:'Азиз (владелец сайта)',v:'Технический владелец сайта',r:'administrator',k:'administrator'},
-           {id:'malika',n:'Malika',v:'Главный редактор: все статьи, страницы и комментарии',r:'administrator',k:'editor'},
-           {id:'dilnoza',n:'Dilnoza',v:'Журналист: публикует свою статью с фотографией',r:'administrator',k:'author'},
-           {id:'bekzod',n:'Bekzod',v:'Стажер: пишет, но не публикует',r:'administrator',k:'contributor'},
-           {id:'javohir',n:'Javohir',v:'Читатель: пишет комментарии, сохраняет профиль',r:'administrator',k:'subscriber'}];
-    var MENU=[['Главная панель','read'],['Maqolalar (Posts)','edit_posts'],['Media','upload_files'],['Sahifalar (Pages)','edit_pages'],['Izohlar (Comments)','edit_posts'],['Появление (Appearance)','edit_theme_options'],['Plaginlar (Plugins)','activate_plugins'],['Foydalanuvchilar (Users)','list_users'],['Profil (Profile)','read'],['Asboblar (Tools)','edit_posts'],['Sozlamalar (Settings)','manage_options']];
-    var ACT=[['Написать рецензию','edit_posts'],['Публиковать статью','publish_posts'],['Rasm yuklash','upload_files'],['Редактировать чью- то статью','edit_others_posts'],['Izohni tasdiqlash','moderate_comments'],['Plagin o‘rnatish','install_plugins'],['Изменить настройки сайта','manage_options'],['Добавить нового пользователя','create_users']];
+           {id:'malika',n:'Malika',v:'Главный редактор: все статьи, страницы, комментарии',r:'administrator',k:'editor'},
+           {id:'dilnoza',n:'Dilnoza',v:'Журналист: публикует свою статью с картинками',r:'administrator',k:'author'},
+           {id:'bekzod',n:'Bekzod',v:'Стажёр: пишет, но не публикует',r:'administrator',k:'contributor'},
+           {id:'javohir',n:'Javohir',v:'Читатель: пишет комментарии и ведёт свой профиль',r:'administrator',k:'subscriber'}];
+    var MENU=[['Консоль (Dashboard)','read'],['Записи (Posts)','edit_posts'],['Media','upload_files'],['Страницы (Pages)','edit_pages'],['Комментарии (Comments)','edit_posts'],['Внешний вид (Appearance)','edit_theme_options'],['Плагины (Plugins)','activate_plugins'],['Пользователи (Users)','list_users'],['Профиль (Profile)','read'],['Инструменты (Tools)','edit_posts'],['Настройки (Settings)','manage_options']];
+    var ACT=[['Написание черновика статьи','edit_posts'],['Публикация статьи','publish_posts'],['Загрузка изображения','upload_files'],['Редактирование чужой статьи','edit_others_posts'],['Одобрение комментария','moderate_comments'],['Установка плагина','install_plugins'],['Изменение настроек сайта','manage_options'],['Добавление нового пользователя','create_users']];
     var cur=0, tb=w.querySelector('.m09-tb'), log=w.querySelector('.m09-log');
     function has(u,c){ return R[u.r].c.indexOf(c)>-1; }
     function rows(){
@@ -793,7 +793,7 @@ code{color:var(--accent)}
         var opts=''; Object.keys(R).forEach(function(k){ opts+='<option value="'+k+'"'+(u.r===k?' selected':'')+'>'+R[k].n+'</option>'; });
         tr.innerHTML='<td><b>'+u.n+'</b></td><td style="font-size:.8rem;color:var(--text-2)">'+u.v+'</td><td><select aria-label="rol">'+opts+'</select></td>';
         tr.addEventListener('click',function(e){ if(e.target.tagName==='SELECT') return; cur=i; draw(); });
-        tr.querySelector('select').addEventListener('change',function(e){ u.r=e.target.value; cur=i; draw(); log.innerHTML='<span class="y">'+u.n+' roli → '+R[u.r].n+'</span>'; });
+        tr.querySelector('select').addEventListener('change',function(e){ u.r=e.target.value; cur=i; draw(); log.innerHTML='<span class="y">'+u.n+' (роль) → '+R[u.r].n+'</span>'; });
         tb.appendChild(tr);
       });
     }
@@ -801,8 +801,8 @@ code{color:var(--accent)}
       var u=U[cur], s=w.querySelector('.m09-side'); s.innerHTML='';
       MENU.forEach(function(m){
         var d=document.createElement('div'); var ok=has(u,m[1]);
-        if(m[0].indexOf('Profil')===0 && has(u,'list_users')) ok=false;
-        d.className=ok?'ok':'no'; d.textContent=m[0]; d.title='kerak: '+m[1]; s.appendChild(d);
+        if(m[0].indexOf('Профиль')===0 && has(u,'list_users')) ok=false;
+        d.className=ok?'ok':'no'; d.textContent=m[0]; d.title='нужно: '+m[1]; s.appendChild(d);
       });
       w.querySelector('.m09-who').textContent=u.n.split(' ')[0]+' ('+R[u.r].n+')';
     }
@@ -812,20 +812,20 @@ code{color:var(--accent)}
         var b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.textContent=x[0];
         b.addEventListener('click',function(){
           var u=U[cur], ok=has(u,x[1]);
-          log.innerHTML='current_user_can( \''+x[1]+'\' )  // '+u.n.split(' ')[0]+', '+R[u.r].n+'\n→ <span class="'+(ok?'y':'n')+'">'+(ok?'true ✓ разрешено':'false Извините, вам не разрешено...')+'</span>';
+          log.innerHTML='current_user_can( \''+x[1]+'\' )  // '+u.n.split(' ')[0]+', '+R[u.r].n+'\n→ <span class="'+(ok?'y':'n')+'">'+(ok?'true  ✓ разрешено':'false ✗ «Sorry, you are not allowed to…» — нет прав')+'</span>';
         });
         a.appendChild(b);
       });
     }
     function mis(){
-      var M=[['Пустой участник (пишет, не публикует, не загружает изображения)',function(){return U[3].r==='contributor';}],
-             ['Оригинал Автор (публикует статью и загружает изображение)',function(){return U[2].r==='author';}],
-             ['Владелец редактор (все контент, но не плагин)',function(){return U[1].r==='editor';}],
-             ['Ответчик подписчик (только читает и сохраняет профиль)',function(){return U[4].r==='subscriber';}],
-             ['Оставить только одного администратора на сайте Aziz',function(){var n=U.filter(function(u){return u.r==='administrator';}).length;return n===1&&U[0].r==='administrator';}]];
+      var M=[['Бекзод — участник (пишет, не публикует, не загружает картинки)',function(){return U[3].r==='contributor';}],
+             ['Дильноза — автор (публикует свою статью и загружает картинки)',function(){return U[2].r==='author';}],
+             ['Малика — редактор (контент всех, но без плагинов/настроек)',function(){return U[1].r==='editor';}],
+             ['Жавохир — подписчик (только читает и ведёт свой профиль)',function(){return U[4].r==='subscriber';}],
+             ['Пусть на сайте останется только один администратор — Азиз',function(){var n=U.filter(function(u){return u.r==='administrator';}).length;return n===1&&U[0].r==='administrator';}]];
       var ol=w.querySelector('.m09-ml'), d=0; ol.innerHTML='';
       M.forEach(function(m){ var ok=m[1](); if(ok) d++; var li=document.createElement('li'); li.className=ok?'done':'todo'; li.textContent=m[0]; ol.appendChild(li); });
-      w.querySelector('.m09-score').textContent=d+' / 5'+(d===5?'  Принцип минимальных привилегий выполнен! +50 XP':'');
+      w.querySelector('.m09-score').textContent=d+' / 5'+(d===5?'  — Принцип наименьших привилегий выполнен! +50 XP':'');
     }
     function draw(){ rows(); side(); mis(); }
     acts(); draw();
@@ -833,11 +833,11 @@ code{color:var(--accent)}
   </script>
 
   <div class="w-tf" data-title="Быстрая проверка: тема 9.1"><script type="application/json">
-  [{"s":"Contributor может публиковать свою статью.","a":false,"e":"На участнике <code>publish_posts</code> Нет Статья В ожидании рецензирования (Pending Review)"},
-   {"s":"Автор может редактировать статьи других авторов.","a":false,"e":"Для этого <code>edit_others_posts</code> Он доступен только для редактора и администратора."},
-   {"s":"Не удалось установить плагин Editor","a":true,"e":"<code>install_plugins</code> и <code>activate_plugins</code> только в Администраторе (в мультисайте Super Admin)."},
-   {"s":"Наиболее безопасное значение для New User Default Role Subscriber.","a":true,"e":"При открытой регистрации новый пользователь должен иметь доступ только для чтения."},
-   {"s":"Роль Суперадмина доступна на любом обычном сайте WordPress.","a":false,"e":"Super Admin появляется только в сети с несколькими сайтами и управляет всеми сайтами в сети."}]
+  [{"s":"Участник (Contributor) может опубликовать свою статью.","a":false,"e":"У участника нет <code>publish_posts</code> — статья уходит редактору в статусе «На утверждении» (Pending Review)."},
+   {"s":"Автор (Author) может редактировать статьи других авторов.","a":false,"e":"Для этого нужно <code>edit_others_posts</code> — оно есть только у редактора и администратора."},
+   {"s":"Редактор (Editor) не может устанавливать плагины.","a":true,"e":"<code>install_plugins</code> и <code>activate_plugins</code> есть только у администратора (в multisite — у Super Admin)."},
+   {"s":"Самое безопасное значение «New User Default Role» — Subscriber.","a":true,"e":"При открытой регистрации новый пользователь должен мочь только читать."},
+   {"s":"Роль Super Admin есть на любом обычном сайте WordPress.","a":false,"e":"Super Admin появляется только в сети Multisite и управляет всеми сайтами сети."}]
   </script></div>
 </section>
 
@@ -893,7 +893,7 @@ code{color:var(--accent)}
     var w=document.getElementById('m09-meta'); if(!w) return;
     var A=['read','upload_files','edit_posts','edit_published_posts','publish_posts','delete_posts','delete_published_posts'];
     var C={subscriber:['read'],contributor:['read','edit_posts','delete_posts'],author:A,editor:A.concat(['edit_others_posts','delete_others_posts','edit_private_posts','delete_private_posts','moderate_comments','manage_categories','edit_pages','publish_pages'])};
-    var N={subscriber:'Obunachi',contributor:'Ishtirokchi',author:'Muallif',editor:'Muharrir'};
+    var N={subscriber:'Obunachi',contributor:'Ishtirokchi',author:'Автор',editor:'Редактор'};
     function need(a,p){
       var own=p.indexOf('own')===0, pub=p.indexOf('pub')>-1, r=[];
       if(a==='edit_post'){ r.push('edit_posts'); if(!own) r.push('edit_others_posts'); if(pub) r.push('edit_published_posts'); }
@@ -905,11 +905,11 @@ code{color:var(--accent)}
       var u=w.querySelector('.m09m-u').value, a=w.querySelector('.m09m-a').value, p=w.querySelector('.m09m-p').value;
       var st=w.querySelector('.m09m-steps'), r=need(a,p), all=true, h='';
       h+='<div class="m09m-s">1. Chaqiruv: <code>current_user_can( \''+a+'\', $post_id )</code> — bu <b>meta</b> imkoniyat.</div>';
-      h+='<div class="m09m-s">2. <code>map_meta_cap()</code>: maqola '+(p.indexOf('own')===0?'<b>o‘ziniki</b>':'<b>boshqaniki</b>')+', holati '+(p.indexOf('pub')>-1?'<b>publish</b>':'<b>draft</b>')+' → kerak: <code>'+r.join('</code> + <code>')+'</code></div>';
-      r.forEach(function(c,i){ var ok=C[u].indexOf(c)>-1; if(!ok) all=false; h+='<div class="m09m-s '+(ok?'y':'n')+'">'+(3+i)+'. «'+N[u]+'» rolida <code>'+c+'</code> '+(ok?'bor ✓':'yo‘q ✗')+'</div>'; });
+      h+='<div class="m09m-s">2. <code>map_meta_cap()</code>: maqola '+(p.indexOf('own')===0?'<b>свой</b>':'<b>чужой</b>')+', статус '+(p.indexOf('pub')>-1?'<b>publish</b>':'<b>draft</b>')+' → нужно: <code>'+r.join('</code> + <code>')+'</code></div>';
+      r.forEach(function(c,i){ var ok=C[u].indexOf(c)>-1; if(!ok) all=false; h+='<div class="m09m-s '+(ok?'y':'n')+'">'+(3+i)+'. «'+N[u]+'» (роль) <code>'+c+'</code> '+(ok?'bor ✓':'нет ✗')+'</div>'; });
       st.innerHTML=h;
       var res=w.querySelector('.m09m-res'); res.style.color=all?'var(--ok)':'var(--bad)';
-      res.textContent='Natija: '+(all?'true действие выполнено':'false WordPress отклонил действие');
+      res.textContent='Результат: '+(all?'true — действие выполняется':'false — WordPress отклоняет действие');
     }
     w.querySelectorAll('select').forEach(function(s){ s.addEventListener('change',upd); }); upd();
   })();
@@ -1018,7 +1018,7 @@ rol = input()
 cap = input()
 # shu yerdan davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"author\npublish_posts","out":"ruxsat","nom":"muallif nashr qiladi"},{"in":"contributor\npublish_posts","out":"rad","nom":"ishtirokchi nashr qilmaydi"},{"in":"editor\nedit_others_posts","out":"ruxsat"},{"in":"author\nedit_others_posts","out":"rad"},{"in":"contributor\nupload_files","out":"rad","nom":"ishtirokchi rasm yuklamaydi"},{"in":"manager\nread","out":"rol topilmadi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"author\npublish_posts","out":"ruxsat","nom":"автор публикует"},{"in":"contributor\npublish_posts","out":"rad","nom":"участник не публикует"},{"in":"editor\nedit_others_posts","out":"ruxsat"},{"in":"author\nedit_others_posts","out":"rad"},{"in":"contributor\nupload_files","out":"rad","nom":"участник не загружает изображения"},{"in":"manager\nread","out":"rol topilmadi"}]</script>
   <script type="text/plain" class="yechim">
 ROLLAR = {
     "subscriber":  {"read"},
@@ -1040,7 +1040,7 @@ else:
   </script></div>
 
   <div class="w-match" data-title="Действие и нужная возможность"><script type="application/json">
-  [["Публиковать статью","<code>publish_posts</code>"],["Загрузить изображение в медиа- библиотеку","<code>upload_files</code>"],["Подтвердить комментарий или отправить его в спам","<code>moderate_comments</code>"],["Plagin o‘rnatish","<code>install_plugins</code>"],["Изменить раздел Settings","<code>manage_options</code>"],["Редактировать меню и виджеты","<code>edit_theme_options</code>"]]
+  [["Публикация статьи","<code>publish_posts</code>"],["Загрузка картинки в медиатеку","<code>upload_files</code>"],["Одобрить комментарий или отправить в спам","<code>moderate_comments</code>"],["Установка плагина","<code>install_plugins</code>"],["Изменение раздела Settings","<code>manage_options</code>"],["Редактирование меню и виджетов","<code>edit_theme_options</code>"]]
   </script></div>
 </section>
 
@@ -1105,7 +1105,7 @@ else:
       res.forEach(function(r,i){ setTimeout(function(){ st[i].classList.add(r?'y':'n'); }, 350*i); });
       setTimeout(function(){ st[3].classList.add('y'); }, 350*res.length);
       var ip='185.74.5.'+(10+t%50), e;
-      if(!ok1) e='LOGIN_FAIL user='+l+' ip='+ip+' sabab=noma’lum_login';
+      if(!ok1) e='LOGIN_FAIL user='+l+' ip='+ip+' причина=неизвестный_логин';
       else if(pw!=='1') e='LOGIN_FAIL user='+l+' ip='+ip+' sabab=parol_xato';
       else if(f==='0') e='2FA_FAIL user='+l+' ip='+ip+' sabab=kod_eskirgan';
       else if(!ok3) e='ACCESS_DENIED user=malika role=editor cap='+a;
@@ -1113,7 +1113,7 @@ else:
       if(ok2&&f==='x') e+='  [ogohlantirish: 2FA o‘chirilgan hisob]';
       lines.unshift(now()+'  '+e); q('.m09i-log').textContent=lines.slice(0,12).join('\n');
       msg.style.color=ok3?'var(--ok)':'var(--bad)';
-      msg.textContent=ok3?'Amal bajarildi':(ok2?'Зашел, но это действие не разрешено (авторизация)':'Отказано в доступе (автентификация)');
+      msg.textContent=ok3?'Действие выполнено':(ok2?'Вошёл, но на это действие прав нет (авторизация)':'Вход отклонён (аутентификация)');
     });
   })();
   </script>
@@ -1156,7 +1156,7 @@ else:
   <div class="callout info"><span class="ct">Итоги</span><p>Система ACL в Joomla самая тонкая (разрешения на уровне каждой статьи и категории), но освоить её труднее. WordPress — самая простая, расширяется плагинами и кодом. Drupal — таблица из ролей и сотен разрешений; её ценят на крупных корпоративных и государственных сайтах.</p></div>
 
   <div class="w-order" data-title="Сотрудник уволился: правильный порядок" data-desc="Журналистка Дильноза ушла из редакции. Расставьте шаги в правильном порядке с точки зрения IAM."><script type="application/json">
-  ["Планирование учета по прибытии уведомления HR о дате отъезда","Закрыть активные сессии и изменить пароль (или заблокировать учетную запись)","Передача его статей другому автору (например, Редакция)","Удалить или свести аккаунт к минимуму","Регистрация и проверка выполненных действий в журнале аудита"]
+  ["Как только HR сообщит дату увольнения, запланировать закрытие аккаунта","Завершить активные сессии и сменить пароль (или заблокировать аккаунт)","Передача его статей другому автору (например, «Редакция»)","Удаление аккаунта или понижение до самой низкой роли","Фиксация и проверка выполненных действий в журнале аудита"]
   </script></div>
 </section>
 
@@ -1188,27 +1188,27 @@ else:
     <div><span class="e">:ik-kalit:</span><b>Гостиничная карта</b>Каждая карта открывает только свой номер и действует до определённой даты — минимальные привилегии и жизненный цикл.</div>
   </div>
   <div class="w-tf" data-title="Верно или неверно?"><script type="application/json">
-  [{"s":"Аутентификация отвечает на вопрос: \"Что вы можете сделать?\"","a":false,"e":"Это авторизация. Аутентификация: Вы действительно тот человек?"},
-   {"s":"В WordPress технически возможно наделить одного пользователя несколькими ролями.","a":true,"e":"<code>$user-&gt;add_role()</code> bilan; standart admin interfeysi esa bitta rol ko‘rsatadi (plaginlar bir nechtasini boshqarishga imkon beradi)."},
-   {"s":"В Joomla значение Denied имеет преимущество над значением Allowed.","a":true,"e":"Наследование не может быть разрешено, если отец в группе или Денид в этой же группе."},
-   {"s":"Автор может создать страницу.","a":false,"e":"Для страниц <code>edit_pages</code> он в редакторе и администраторе."},
-   {"s":"SSO позволяет пользователю получить доступ к нескольким системам с одной учетной записью.","a":true,"e":"Примеры: Single Sign-On OneID, Вход с Google."}]
+  [{"s":"Аутентификация отвечает на вопрос «Что вам можно?».","a":false,"e":"Это авторизация. Аутентификация: «Вы действительно тот, за кого себя выдаёте?»."},
+   {"s":"Технически в WordPress одному пользователю можно назначить несколько ролей.","a":true,"e":"Через <code>$user-&gt;add_role()</code>; стандартный интерфейс админки показывает одну роль (плагины позволяют управлять несколькими)."},
+   {"s":"В Joomla значение «Denied» имеет приоритет над «Allowed».","a":true,"e":"Если в родительской группе или в этой группе стоит Denied, по наследованию разрешить нельзя."},
+   {"s":"Автор (Author) может создать страницу (Page).","a":false,"e":"Для страниц нужно <code>edit_pages</code> — оно есть у редактора и администратора."},
+   {"s":"SSO позволяет пользователю входить в несколько систем с одной учётной записью.","a":true,"e":"Single Sign-On — например, OneID, «Войти через Google»."}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Итоговый тест" data-sub="Контроль">
   <h2>Итоговый тест</h2>
   <div class="w-quiz" data-title="Итоговый тест по лекции 9"><script type="application/json">
-  [{"q":"Стажер должен написать статью, но не публиковать ее без проверки редактора.","o":["Ishtirokchi (Contributor)","Автор (Author)","Редактор (Editor)","Obunachi (Subscriber)"],"a":0,"e":"Вкладчик содержит edit_posts, но не publish_posts."},
-   {"q":"Какая опция доступна только для администратора?","o":["<code>manage_options</code>","<code>edit_others_posts</code>","<code>publish_posts</code>","<code>moderate_comments</code>"],"a":0,"e":"Остальное у редактора."},
-   {"q":"Какой правильный способ проверки прав в коде?","o":["<code>current_user_can( 'publish_posts' )</code>","<code>current_user_can( 'author' )</code>","<code>$user-&gt;role == 'author'</code>","<code>is_admin()</code>"],"a":0,"e":"Rol nomi emas, imkoniyat tekshiriladi. is_admin() esa faqat admin panel sahifasidamizmi — shuni bildiradi."},
-   {"q":"<code>add_role()</code> ni chaqirish uchun eng to‘g‘ri joy?","o":["<code>register_activation_hook</code>","<code>wp_head</code>","<code>the_content</code> фильтр","каждый <code>init</code>"],"a":0,"e":"Роль записывается в базу данных один раз при активации."},
-   {"q":"Где в базе данных хранятся роли пользователей?","o":["<code>wp_usermeta</code>, meta_key = wp_capabilities","<code>wp_users.user_role</code> ustunida","<code>wp_posts</code> в таблице","<code>wp-config.php</code> faylida"],"a":0,"e":"wp_users jadvalida rol ustuni yo‘q; meta jadvalda serializatsiya qilingan massiv."},
-   {"q":"<code>edit_post</code> Какая возможность?","o":["Мета-возможность преобразуется в примитивы по конкретному объекту","Примитивная возможность передается непосредственно роли","Возможность работать только на мультисайтах","Устаревшие, больше не используемые"],"a":0,"e":"map_meta_cap() uni edit_posts, edit_others_posts va h.k. ga tarjima qiladi."},
-   {"q":"Правильный порядок IAM?","o":["Идентификация → аутентификация → авторизация → audit","Авторизация → идентификация → аудит → аутентификация","Аутентификация → аудит → идентификация → авторизация","Аудит → авторизация → аутентификация → идентификация"],"a":0,"e":"Сначала вы указываете свою личность, подтверждаете её, а затем проверяют и регистрируют ваше разрешение."},
-   {"q":"Модель, в которой права назначаются ролям и пользователи прикрепляются к ним?","o":["RBAC","ACL","ABAC","DAC"],"a":0,"e":"Role-Based Access Control."},
-   {"q":"Какие права предоставляются в основном в Joomla?","o":["Группы пользователей","Только для суперпользователей","Отдельно авторам статьи","Shablonlarga"],"a":0,"e":"Дерево групп и значения Inherited / Allowed / Denied ."},
-   {"q":"Участник не может добавить изображение в статью. Почему?","o":["Тогда <code>upload_files</code> нет возможности","Тогда <code>read</code> ни одного","Медиа- библиотека удалена","Изображение больше"],"a":0,"e":"По умолчанию Contributor не может загрузить файл."}]
+  [{"q":"Стажёр должен писать статьи, но не публиковать их без проверки редактора. Какая роль подходит?","o":["Участник (Contributor)","Автор (Author)","Редактор (Editor)","Подписчик (Subscriber)"],"a":0,"e":"У Contributor есть edit_posts, но нет publish_posts."},
+   {"q":"Какое право есть только у администратора?","o":["<code>manage_options</code>","<code>edit_others_posts</code>","<code>publish_posts</code>","<code>moderate_comments</code>"],"a":0,"e":"Остальные есть и у редактора."},
+   {"q":"Как правильно проверять права в коде?","o":["<code>current_user_can( 'publish_posts' )</code>","<code>current_user_can( 'author' )</code>","<code>$user-&gt;role == 'author'</code>","<code>is_admin()</code>"],"a":0,"e":"Проверяют право, а не название роли. is_admin() лишь сообщает, находимся ли мы на странице админ-панели."},
+   {"q":"Где правильнее всего вызывать <code>add_role()</code>?","o":["<code>register_activation_hook</code>","<code>wp_head</code>","Фильтр <code>the_content</code>","каждый <code>init</code>"],"a":0,"e":"Роль записывается в базу один раз — при активации."},
+   {"q":"Где в базе хранится роль пользователя?","o":["<code>wp_usermeta</code>, meta_key = wp_capabilities","В столбце <code>wp_users.user_role</code>","В таблице <code>wp_posts</code>","В файле <code>wp-config.php</code>"],"a":0,"e":"В таблице wp_users нет столбца роли; это сериализованный массив в мета-таблице."},
+   {"q":"Что за право <code>edit_post</code>?","o":["Мета-право: для конкретного объекта, переводится в примитивные","Примитивное право: даётся роли напрямую","Право, работающее только в Multisite","Устаревшее, больше не используется"],"a":0,"e":"map_meta_cap() переводит его в edit_posts, edit_others_posts и т. д."},
+   {"q":"Правильный порядок этапов IAM?","o":["Идентификация → аутентификация → авторизация → аудит","Авторизация → идентификация → аудит → аутентификация","Аутентификация → аудит → идентификация → авторизация","Аудит → авторизация → аутентификация → идентификация"],"a":0,"e":"Сначала вы называете себя и доказываете это, затем проверяется разрешение и всё фиксируется."},
+   {"q":"Модель, в которой права дают ролям, а пользователей назначают на роли?","o":["RBAC","ACL","ABAC","DAC"],"a":0,"e":"Role-Based Access Control."},
+   {"q":"Кому в основном даются разрешения в Joomla?","o":["Группам пользователей (User Groups)","Только Super User","Отдельно авторам статей","Шаблонам"],"a":0,"e":"Дерево групп и значения Inherited / Allowed / Denied."},
+   {"q":"Участник (Contributor) не может добавить картинку в статью. Причина?","o":["У него нет права <code>upload_files</code>","У него нет <code>read</code>","Медиатека удалена","Картинка слишком большая"],"a":0,"e":"По умолчанию Contributor не может загружать файлы."}]
   </script></div>
 </section>
 
@@ -1238,18 +1238,18 @@ else:
     <li>Кратко опишите альтернативную настройку в Joomla или Drupal (1 страница).</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Областной новостной портал: главный редактор, отдельные редакторы (спорт, экономика), журналисты, стажеры, фотокорреспондент, SEO-специалист.",
-   "Сайт факультета университета: деканат, заведующие кафедрами, преподаватели, студенческий совет, абитуриенты (подписка).",
-   "Онлайн-магазин в стиле винограда: владелец магазина, менеджер магазина, контент-менеджер, складский работник, покупатель.",
-   "Веб-сайт ресторана: владелец, менеджер меню, администратор бронирования, блоггер, клиент.",
-   "Туристическое агентство: директор, туроператоры, гид-блогеры, маркетологи, клиенты.",
-   "Школьный сайт: директор, заместители директоров, классные руководители, учителя предметов, родители.",
-   "Медицинская клиника: главный врач, начальники отделений, врачи (пишет статью), регистратура, пациенты.",
-   "ИТ-учебный центр: руководитель, методист, наставник, автор контента курса, студенты.",
-   "Спортивный клуб: президент, тренеры, пресс-секретарь, фотограф, болельщики.",
-   "Информационная служба власти: пресс-секретарь, специалисты отдела, переводчик, пользователи массовой информации.",
-   "Издательство: главный редактор, редакторы, авторы, корректоры, читатели-подписчики.",
-   "Стартап-блог и портал документов: CTO, технические писатели, программисты (гостевой автор), служба поддержки, клиенты."]
+  ["Региональный новостной портал: главный редактор, редакторы отделов (спорт, экономика), журналисты, стажёры, фотокорреспондент, SEO-специалист.",
+   "Сайт факультета: деканат, заведующие кафедрами, преподаватели, студсовет, абитуриенты (подписчики).",
+   "Интернет-магазин в стиле Uzum: владелец, менеджер магазина, контент-менеджер, кладовщик, покупатель.",
+   "Сайт ресторана: владелец, менеджер меню, администратор по бронированию, автор блога, клиент.",
+   "Турагентство: директор, тур-менеджеры, гиды-блогеры, маркетолог, клиенты.",
+   "Сайт школы: директор, заместители, классные руководители, учителя-предметники, родители.",
+   "Медицинская клиника: главный врач, заведующие отделениями, врачи (пишут статьи), регистратура, пациенты.",
+   "IT-учебный центр: руководитель, методист, менторы, автор контента курсов, студенты.",
+   "Спортклуб: президент, тренеры, пресс-секретарь, фотограф, болельщики.",
+   "Пресс-служба хокимията: пресс-секретарь, специалисты отделов, переводчик, обычные пользователи.",
+   "Книжное издательство: главный редактор, редакторы, авторы, корректор, читатели-подписчики.",
+   "Блог стартапа и портал документации: CTO, технические писатели, разработчики (гостевые авторы), служба поддержки, клиенты."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1470,7 +1470,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1593,7 +1593,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

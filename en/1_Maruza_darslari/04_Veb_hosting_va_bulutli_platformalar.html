@@ -651,16 +651,16 @@ code{color:var(--accent)}
   <p class="lead-p">First try to recall the meaning of the term yourself, then click the card to check.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
-   {"t":"Domain name","d":"Saytning odam o‘qiy oladigan manzili: <code>kafedra.adu.uz</code>. O‘ngdan chapga o‘qiladi: TLD → ikkinchi daraja → subdomen."},
-   {"t":"TLD (top-level domain)","d":"The top-level domain — the last part after the dot: <code>.uz</code>, <code>.com</code>, <code>.org</code>. Country domains are called ccTLDs (.uz, .ru, .kz)."},
-   {"t":"Registrator","d":"An accredited organization that registers domains. A domain is not bought — it is rented for a fixed period (usually years) and renewed."},
-   {"t":"DNS (Domain Name System)","d":"A distributed system that turns domain names into IP addresses — the “phone book” of the internet."},
-   {"t":"DNS record","d":"Zonadagi bitta qator: turi (A, CNAME, MX…), nomi, qiymati va TTL. Masalan: <code>www CNAME kafedra.uz</code>."},
-   {"t":"TTL (time to live)","d":"For how many seconds a DNS answer may be kept in a cache. A large TTL — fast, but changes spread slowly."},
-   {"t":"Veb-hosting","d":"A service that stores and runs site files and the database on a server connected to the internet 24/7."},
-   {"t":"VPS (virtual private server)","d":"Bitta jismoniy server virtualizatsiya orqali bir nechta izolyatsiyalangan «mini-server»ga bo‘linadi; har biriga kafolatlangan resurs va root huquqi beriladi."},
-   {"t":"Dedicated server","d":"A whole physical server is rented to just one customer: maximum power and control, but the most expensive and the hardest to manage."},
-   {"t":"Cloud hosting","d":"Resources are taken on demand from a provider’s many servers, paid for as used and scaled automatically (AWS, Azure, Google Cloud)."}
+   {"t":"Domain name","d":"A site's human-readable address: <code>kafedra.adu.uz</code>. It is read right to left: TLD → second level → subdomain."},
+   {"t":"TLD (top-level domain)","d":"Top-level domain: the last part after the dot: <code>.uz</code>, <code>.com</code>, <code>.org</code>. Country domains are called ccTLDs (.uz, .ru, .kz)."},
+   {"t":"Registrar","d":"An accredited organisation that registers domains. A domain is not bought outright: it is leased for a period (usually years) and renewed."},
+   {"t":"DNS (Domain Name System)","d":"A distributed system that translates domain names into IP addresses: the “phone book” of the Internet."},
+   {"t":"DNS record","d":"One line in a zone: type (A, CNAME, MX…), name, value and TTL. For example: <code>www CNAME kafedra.uz</code>."},
+   {"t":"TTL (time to live)","d":"How many seconds a DNS answer may be kept in cache. A large TTL is fast, but changes spread slowly."},
+   {"t":"Web hosting","d":"A service that stores and runs site files and databases on a server connected to the Internet 24/7."},
+   {"t":"VPS (virtual private server)","d":"One physical server is split by virtualisation into several isolated “mini-servers”, each given guaranteed resources and root access."},
+   {"t":"Dedicated server","d":"A whole physical server is rented to a single client: maximum power and control, but the most expensive and hardest to manage."},
+   {"t":"Cloud hosting","d":"Resources are taken on demand from the provider's many servers, paid per use and scaled automatically (AWS, Azure, Google Cloud)."}
   ]
   </script></div>
 </section>
@@ -682,8 +682,8 @@ code{color:var(--accent)}
         <text x="555" y="70" fill="#64748B">/aloqa</text>
       </g>
       <g font-family="Inter, sans-serif" font-size="13" text-anchor="middle">
-        <path d="M60 85 h100" stroke="#EA580C" stroke-width="3"/><text x="110" y="108" fill="#EA580C">protokol</text>
-        <path d="M200 85 h100" stroke="#7C3AED" stroke-width="3"/><text x="250" y="108" fill="#7C3AED">subdomen</text>
+        <path d="M60 85 h100" stroke="#EA580C" stroke-width="3"/><text x="110" y="108" fill="#EA580C">protocol</text>
+        <path d="M200 85 h100" stroke="#7C3AED" stroke-width="3"/><text x="250" y="108" fill="#7C3AED">subdomain</text>
         <path d="M352 85 h52" stroke="#3858E9" stroke-width="3"/><text x="378" y="108" fill="#3858E9">second-level domain</text>
         <path d="M442 85 h36" stroke="#059669" stroke-width="3"/><text x="462" y="128" fill="#059669">TLD (ccTLD)</text>
         <path d="M515 85 h85" stroke="#64748B" stroke-width="3"/><text x="557" y="108" fill="#64748B">path</text>
@@ -756,23 +756,23 @@ code{color:var(--accent)}
       var d=w.querySelector('.m04-dom').value.trim().toLowerCase().replace(/^https?:\/\//,'').replace(/\/.*$/,'').replace(/\.$/,'');
       var ttl=+w.querySelector('.m04-ttl').value;
       reset(); log.innerHTML=''; cnt++; w.querySelector('.m04-cnt').textContent=cnt;
-      if(!valid(d)){ line('✗ «'+d+'» — the domain name is written incorrectly (only Latin letters, digits, “-” and dots).','r'); w.querySelector('.m04-ms').textContent='—'; return; }
+      if(!valid(d)){ line('✗ «'+d+'»: the domain name is written incorrectly (only Latin letters, digits, “-” and dots).','r'); w.querySelector('.m04-ms').textContent='—'; return; }
       var parts=d.split('.'), tld=parts[parts.length-1], sld=parts.slice(-2).join('.');
       w.querySelector('.m04-tldn').textContent='.'+tld; w.querySelector('.m04-authn').textContent=sld;
       var steps=[], ms=0;
       var bc=bCache[d], rc=rCache[d];
-      line('$ so‘rov: '+d+'  (A yozuvi)','c');
-      if(bc && bc.exp>now){ steps.push(['br','hit','In the browser cache:'+bc.ip+'  (qolgan TTL '+(bc.exp-now)+' s)',1]); ms=1; }
+      line('$ query: '+d+'  (A record)','c');
+      if(bc && bc.exp>now){ steps.push(['br','hit','Found in browser cache: '+bc.ip+'  (remaining TTL '+(bc.exp-now)+' s)',1]); ms=1; }
       else {
         steps.push(['br','miss','Not in the browser cache',1]);
         steps.push(['os','miss','Not in the OS cache or the hosts file',2]);
-        if(rc && rc.exp>now){ steps.push(['rr','hit','In the resolver cache:'+rc.ip+'  (qolgan TTL '+(rc.exp-now)+' s)',18]); ms=21; }
+        if(rc && rc.exp>now){ steps.push(['rr','hit','Found in resolver cache: '+rc.ip+'  (remaining TTL '+(rc.exp-now)+' s)',18]); ms=21; }
         else {
-          steps.push(['rr','miss','Not in the resolver cache — we search down the hierarchy',18]);
-          if(!tlds[tld]){ steps.push(['root','err','Ildiz: «.'+tld+'» — no such TLD exists → NXDOMAIN',28]); ms=-1; }
+          steps.push(['rr','miss','Not in the resolver cache, so we search down the hierarchy',18]);
+          if(!tlds[tld]){ steps.push(['root','err','Root: «.'+tld+'» is not an existing TLD → NXDOMAIN',28]); ms=-1; }
           else {
-            steps.push(['root','hit','Ildiz: «.'+tld+' — ask the TLD servers» (referral)',28]);
-            steps.push(['tld','hit','TLD .'+tld+': «'+sld+' NS records: ns1.'+sld+', ns2.'+sld+'»',30]);
+            steps.push(['root','hit','Root: «.'+tld+' : ask the TLD servers» (referral)',28]);
+            steps.push(['tld','hit','TLD .'+tld+': «'+sld+' , NS: ns1.'+sld+', ns2.'+sld+'»',30]);
             steps.push(['auth','hit','Avtoritativ: '+d+'  A  '+ip(d)+'  TTL='+ttl,32]);
             ms=1+2+18+28+30+32;
           }
@@ -782,11 +782,11 @@ code{color:var(--accent)}
       (function next(){
         if(i>=steps.length){
           busy=false;
-          if(ms<0){ line('✗ Answer: NXDOMAIN (no such domain). The browser says “Site not found”.','r'); w.querySelector('.m04-ms').textContent='xato'; return; }
+          if(ms<0){ line('✗ Answer: NXDOMAIN (no such domain). The browser says “Site not found”.','r'); w.querySelector('.m04-ms').textContent='error'; return; }
           var res=ip(d);
           if(!(bc && bc.exp>now)){ bCache[d]={ip:res,exp:now+ttl}; if(!(rc && rc.exp>now)) rCache[d]={ip:res,exp:now+ttl}; }
-          line('✓ Natija: '+d+' → '+res+'   jami ≈ '+ms+' ms','g');
-          if(ms<=1) line('The cache worked: the network was not used at all.','y');
+          line('✓ Result: '+d+' → '+res+'   jami ≈ '+ms+' ms','g');
+          if(ms<=1) line('The cache did its job: no network request at all.','y');
           w.querySelector('.m04-ms').textContent='≈ '+ms+' ms';
           return;
         }
@@ -796,8 +796,8 @@ code{color:var(--accent)}
     }
     w.querySelector('.m04-go').addEventListener('click',run);
     w.querySelector('.m04-dom').addEventListener('keydown',function(e){ if(e.key==='Enter') run(); });
-    w.querySelector('.m04-time').addEventListener('click',function(){ now+=600; w.querySelector('.m04-clock').textContent=fmt(now); line('… 10 minutes passed (time'+fmt(now)+'). Records whose TTL has expired are removed from the cache.','y'); });
-    w.querySelector('.m04-clr').addEventListener('click',function(){ bCache={}; reset(); line('The browser cache was cleared (the resolver cache stayed in place).','y'); });
+    w.querySelector('.m04-time').addEventListener('click',function(){ now+=600; w.querySelector('.m04-clock').textContent=fmt(now); line('… 10 minutes passed (time '+fmt(now)+'). Records whose TTL has expired are removed from the caches.','y'); });
+    w.querySelector('.m04-clr').addEventListener('click',function(){ bCache={}; reset(); line('The browser cache was cleared (the resolver cache stayed).','y'); });
   })();
   </script>
 
@@ -879,10 +879,10 @@ C:\&gt; ipconfig /flushdns           &lt;- flush the cache</pre></div>
       var tb=w.querySelector('.m04-rows'); tb.innerHTML='';
       rows.forEach(function(r,i){
         var tr=document.createElement('tr');
-        tr.innerHTML='<td><code>'+r.n+'</code></td><td><b>'+r.t+'</b></td><td><code>'+r.v.replace(/</g,'&lt;')+'</code></td><td>'+r.ttl+'</td><td>'+(r.fix?'':'<button class="m04-x" type="button" data-i="'+i+'" title="O‘chirish">✕</button>')+'</td>';
+        tr.innerHTML='<td><code>'+r.n+'</code></td><td><b>'+r.t+'</b></td><td><code>'+r.v.replace(/</g,'&lt;')+'</code></td><td>'+r.ttl+'</td><td>'+(r.fix?'':'<button class="m04-x" type="button" data-i="'+i+'" title="Delete">✕</button>')+'</td>';
         tb.appendChild(tr);
       });
-      [].forEach.call(tb.querySelectorAll('.m04-x'),function(b){ b.addEventListener('click',function(){ rows.splice(+b.dataset.i,1); draw(); say('Yozuv o‘chirildi.'); }); });
+      [].forEach.call(tb.querySelectorAll('.m04-x'),function(b){ b.addEventListener('click',function(){ rows.splice(+b.dataset.i,1); draw(); say('Record deleted.'); }); });
       check();
     }
     function has(f){ return rows.some(f); }
@@ -896,22 +896,22 @@ C:\&gt; ipconfig /flushdns           &lt;- flush the cache</pre></div>
         6:has(function(r){return r.n==='@'&&r.t==='TXT'&&/^"?v=spf1/i.test(r.v);})
       }, all=true;
       Object.keys(m).forEach(function(k){ var li=w.querySelector('li[data-m="'+k+'"]'); li.className=m[k]?'ok':''; if(!m[k]) all=false; li.textContent=li.textContent.replace(/^✓ /,''); if(m[k]) li.textContent='✓ '+li.textContent; });
-      if(all) say('All 6 missions complete! The zone is ready — now wait for the TTL to run out: the old IP may still live in some caches.','g');
+      if(all) say('All 6 missions completed! The zone is ready; now wait for the TTL to expire: the old IP may still live in some caches.','g');
     }
     w.querySelector('.m04-add').addEventListener('click',function(){
       var n=w.querySelector('.m04-f .n').value.trim().toLowerCase()||'@', t=w.querySelector('.m04-f .ty').value, v=w.querySelector('.m04-f .v').value.trim(), ttl=parseInt(w.querySelector('.m04-f .t').value,10)||3600;
       if(n.endsWith('.'+Z)) n=n.slice(0,-(Z.length+1)); if(n===Z) n='@';
-      if(!/^(@|[a-z0-9]([a-z0-9-]*[a-z0-9])?)$/.test(n)) return say('✗ The name is wrong: only @ or a subdomain in Latin letters (for example, www).','r');
-      if(!v) return say('✗ Qiymat bo‘sh.','r');
-      if(t==='A'&&!isIp(v)) return say('✗ A yozuvi qiymati IPv4 bo‘lishi kerak (masalan, 203.0.113.25).','r');
-      if(t==='AAAA'&&v.indexOf(':')<0) return say('✗ AAAA yozuvi uchun IPv6 manzil kerak (masalan, 2001:db8::25).','r');
-      if(t==='CNAME'&&isIp(v)) return say('✗ A CNAME points to another NAME, not to an IP address. For an IP use an A record.','r');
-      if(t==='CNAME'&&n==='@') return say('✗ You cannot put a CNAME on the root (@): it has NS records, and a CNAME does not live together with other records.','r');
-      if(t==='CNAME'&&has(function(r){return r.n===n;})) return say('✗ «'+n+'» already has another record. A name with a CNAME has only the CNAME — delete the old one first.','r');
-      if(t!=='CNAME'&&has(function(r){return r.n===n&&r.t==='CNAME';})) return say('✗ «'+n+'» — a CNAME alias. No other type of record can be added to it.','r');
-      if(t==='MX'&&!/^\d+\s+\S+$/.test(v)) return say('✗ MX formati: «ustuvorlik server», masalan «10 mail.talaba-blog.uz».','r');
-      if(t==='MX'&&isIp(v.split(/\s+/)[1])) return say('✗ An MX value must be a server NAME, not an IP (that name gets its own A record).','r');
-      rows.push({n:n,t:t,v:v,ttl:ttl}); say('✓ Qo‘shildi: '+n+' '+t+' '+v,'g'); w.querySelector('.m04-f .v').value=''; draw();
+      if(!/^(@|[a-z0-9]([a-z0-9-]*[a-z0-9])?)$/.test(n)) return say('✗ Invalid name: only @ or a subdomain in Latin letters (for example, www).','r');
+      if(!v) return say('✗ The value is empty.','r');
+      if(t==='A'&&!isIp(v)) return say('✗ The value of an A record must be IPv4 (for example, 203.0.113.25).','r');
+      if(t==='AAAA'&&v.indexOf(':')<0) return say('✗ An AAAA record needs an IPv6 address (for example, 2001:db8::25).','r');
+      if(t==='CNAME'&&isIp(v)) return say('✗ CNAME points to another NAME, not to an IP address. Use an A record for an IP.','r');
+      if(t==='CNAME'&&n==='@') return say('✗ A CNAME cannot be set on the root (@): it has NS records, and a CNAME cannot coexist with other records.','r');
+      if(t==='CNAME'&&has(function(r){return r.n===n;})) return say('✗ «'+n+'» already has another record. A name with a CNAME can only have the CNAME: delete the old one first.','r');
+      if(t!=='CNAME'&&has(function(r){return r.n===n&&r.t==='CNAME';})) return say('✗ «'+n+'» is a CNAME alias. Records of other types cannot be added to it.','r');
+      if(t==='MX'&&!/^\d+\s+\S+$/.test(v)) return say('✗ MX format: “priority server”, for example “10 mail.talaba-blog.uz”.','r');
+      if(t==='MX'&&isIp(v.split(/\s+/)[1])) return say('✗ An MX value must be a server NAME, not an IP (that name gets a separate A record).','r');
+      rows.push({n:n,t:t,v:v,ttl:ttl}); say('✓ Added: '+n+' '+t+' '+v,'g'); w.querySelector('.m04-f .v').value=''; draw();
     });
     function resolve(name,type,depth){
       var n=strip(name); var rel=n===Z?'@':(n.slice(-(Z.length+1))==='.'+Z?n.slice(0,-(Z.length+1)):null);
@@ -919,7 +919,7 @@ C:\&gt; ipconfig /flushdns           &lt;- flush the cache</pre></div>
       var c=rows.filter(function(r){return r.n===rel&&r.t==='CNAME';});
       if(c.length&&type!=='CNAME'){ if(depth>4) return [';; CNAME halqasi!']; var t=c[0].v; if(t==='@') t=Z; return [full(rel)+'.  '+c[0].ttl+'  IN CNAME  '+c[0].v].concat(resolve(t,type,depth+1)); }
       var f=rows.filter(function(r){return r.n===rel&&r.t===type;});
-      if(!f.length) return [';; '+full(rel)+' uchun '+type+' record not found (NOERROR, empty answer)'];
+      if(!f.length) return [';; '+full(rel)+' uchun '+type+' record does not exist (NOERROR, empty answer)'];
       return f.map(function(r){return full(rel)+'.  '+r.ttl+'  IN '+type+'  '+r.v;});
     }
     w.querySelector('.m04-run').addEventListener('click',function(){
@@ -931,10 +931,10 @@ C:\&gt; ipconfig /flushdns           &lt;- flush the cache</pre></div>
   </script>
 
   <div class="w-tf" data-title="Quick check: domain and DNS"><script type="application/json">
-  [{"s":"A domain name is bought once and is yours for life.","a":false,"e":"A domain is registered for a period (for example, 1 year) and renewed. If it expires, someone else can take it."},
-   {"s":"<code>www.talaba-blog.uz</code> va <code>talaba-blog.uz</code> DNS uchun ikki xil nom.","a":true,"e":"www is a subdomain. So a record is needed for both (usually www — CNAME, root — A)."},
-   {"s":"If we set the TTL to 86400, when the IP changes all users see the new IP immediately.","a":false,"e":"On the contrary: the old answer may live in caches for up to a day. Before moving, it is recommended to temporarily lower the TTL."},
-   {"s":"Writing an IP address as the value of an MX record is correct.","a":false,"e":"MX server NOMIga ko‘rsatadi (masalan, mail.talaba-blog.uz), bu nomning IP manzili esa alohida A yozuvida beriladi."}]
+  [{"s":"A domain name is bought once and is yours for life.","a":false,"e":"A domain is registered for a term (for example, 1 year) and renewed. If it expires, someone else may take it."},
+   {"s":"For DNS, <code>www.talaba-blog.uz</code> and <code>talaba-blog.uz</code> are two different names.","a":true,"e":"www is a subdomain. So both need records (usually www is a CNAME and the root an A record)."},
+   {"s":"If we set the TTL to 86400, all users see the new IP immediately when it changes.","a":false,"e":"On the contrary: the old answer may live in caches for up to a day. It is advisable to lower the TTL temporarily before moving."},
+   {"s":"It is correct to write an IP address as the value of an MX record.","a":false,"e":"MX points to a server NAME (for example, mail.talaba-blog.uz), and that name's IP address is given in a separate A record."}]
   </script></div>
 
   <h3>Types of web hosting</h3>
@@ -965,7 +965,7 @@ C:\&gt; ipconfig /flushdns           &lt;- flush the cache</pre></div>
     <tr><td>Resources</td><td>Shared with many sites</td><td>A guaranteed share (vCPU, RAM)</td><td>A whole physical server</td><td>On demand, as much as you like</td></tr>
     <tr><td>Isolation</td><td>Low: a “neighbour” may slow you down</td><td>Good (virtual machine)</td><td>Full</td><td>Good, depends on configuration</td></tr>
     <tr><td>Control</td><td>A panel such as cPanel, no root</td><td>root/SSH, you configure the OS yourself</td><td>Everything yourself</td><td>Console, API, automation</td></tr>
-    <tr><td>Price</td><td>The cheapest</td><td>Moderately often</td><td>High</td><td>Pay as you go</td></tr>
+    <tr><td>Cost</td><td>The cheapest</td><td>Moderately often</td><td>High</td><td>Pay as you go</td></tr>
     <tr><td>Suits whom</td><td>Business card site, blog, small firm</td><td>A growing site, a shop, several projects</td><td>A large portal, special requirements</td><td>Variable traffic, large projects</td></tr>
     <tr><td>CMS example</td><td>WordPress in “1 click” (Softaculous)</td><td>WooCommerce shop + Redis</td><td>A news portal with high traffic</td><td>An auto-scaling WordPress cluster</td></tr>
   </tbody></table></div>
@@ -1014,10 +1014,10 @@ C:\&gt; ipconfig /flushdns           &lt;- flush the cache</pre></div>
     var w=document.getElementById('m04-host'); if(!w) return;
     var mode='shared';
     var cfg={
-      shared:{cap:100,mine:null,cost:1,txt:'One server has ~100 “power units”, and on it, besides you, dozens of other sites. Resources are not guaranteed.'},
-      vps:{cap:100,mine:35,cost:3,txt:'The hypervisor guarantees you 35 units. No matter how loaded the neighbor VM is, it cannot take your share.'},
-      ded:{cap:100,mine:100,cost:8,txt:'The whole server — 100 units — is only yours. But if traffic exceeds this, buying a new server takes days.'},
-      cloud:{cap:100,mine:40,cost:0,txt:'Yuklanish 70% dan oshsa, avtomatik yangi nusxa (instance) qo‘shiladi; trafik tushsa, olib tashlanadi. To‘lov — ishlatilgan vaqtga.'}
+      shared:{cap:100,mine:null,cost:1,txt:'One server has ~100 “units of power”, shared by you and dozens of other sites. No resources are guaranteed.'},
+      vps:{cap:100,mine:35,cost:3,txt:'The hypervisor guarantees you 35 units. However loaded the neighbouring VM is, it cannot take your share.'},
+      ded:{cap:100,mine:100,cost:8,txt:'The whole server, 100 units, is yours alone. But if traffic exceeds it, buying a new server takes days.'},
+      cloud:{cap:100,mine:40,cost:0,txt:'When load exceeds 70%, a new copy (instance) is added automatically; when traffic drops, it is removed. You pay for the time used.'}
     };
     function upd(){
       var tr=+w.querySelector('.m04-tr').value, nb=w.querySelector('.m04-nb').checked, c=cfg[mode];
@@ -1038,11 +1038,11 @@ C:\&gt; ipconfig /flushdns           &lt;- flush the cache</pre></div>
       else { rt=Math.round(180*(1+Math.max(0,util-0.65)*9)); rtEl.style.color=rt<400?'var(--ok)':(rt<1200?'var(--warn)':'var(--bad)'); rt=rt+' ms'; }
       rtEl.textContent=rt;
       var coins=''; var cc=Math.max(1,Math.round(cost)); for(var i=0;i<Math.min(cc,12);i++) coins+=':ik-tanga:'; if(cc>12) coins+=' ×'+cc;
-      w.querySelector('.m04-cost').innerHTML=coins+(mode==='cloud'?' ('+inst+' ta nusxa)':'');
-      if(mode==='shared'&&nb) note='The neighbor’s promotion ate the shared CPU — your site slowed down even though your code did not change. This is the “noisy neighbor” problem.';
-      else if(mode==='vps'&&nb) note='The neighbor is loaded, but your 35 units are untouched — the response time did not change. This is why isolation matters.';
-      else if(util>1.15) note='The server power was not enough. Solutions: move to a higher plan, caching (Lecture 12) or move to the cloud.';
-      else if(mode==='cloud') note='Bulut '+inst+' instances are running. Reduce the traffic — the instances and the cost go down.';
+      w.querySelector('.m04-cost').innerHTML=coins+(mode==='cloud'?' ('+inst+' instance(s))':'');
+      if(mode==='shared'&&nb) note='A neighbour\'s promotion ate the shared CPU: the site slowed down although your code did not change. This is the “noisy neighbor” problem.';
+      else if(mode==='vps'&&nb) note='The neighbour is overloaded, but your 35 units are untouched: response time did not change. That is what isolation is for.';
+      else if(util>1.15) note='The server ran out of power. Solution: upgrade the plan, use caching (Lecture 12) or move to the cloud.';
+      else if(mode==='cloud') note='Cloud '+inst+' instance(s) running. Lower the traffic and both instances and cost decrease.';
       w.querySelector('.m04-note').textContent=c.txt+(note?' '+note:'');
     }
     [].forEach.call(w.querySelectorAll('[data-h]'),function(b){ b.addEventListener('click',function(){ mode=b.dataset.h; [].forEach.call(w.querySelectorAll('[data-h]'),function(x){x.classList.toggle('primary',x===b);}); upd(); }); });
@@ -1057,7 +1057,7 @@ C:\&gt; ipconfig /flushdns           &lt;- flush the cache</pre></div>
 u = float(input())
 # 30 kunlik oyda necha daqiqa bor? Shundan necha foizi uzilish bo‘lishi mumkin?
   </script>
-  <script type="application/json" class="testlar">[{"in":"99.9","out":"Uzilish: 43.2 daqiqa/oy","nom":"99,9% (uch to‘qqiz)"},{"in":"99","out":"Uzilish: 432.0 daqiqa/oy","nom":"99%"},{"in":"99.99","out":"Uzilish: 4.3 daqiqa/oy","nom":"99,99% (to‘rt to‘qqiz)"},{"in":"99.5","out":"Uzilish: 216.0 daqiqa/oy","nom":"99,5%"}]</script>
+  <script type="application/json" class="testlar">[{"in":"99.9","out":"Uzilish: 43.2 daqiqa/oy","nom":"99.9% (three nines)"},{"in":"99","out":"Uzilish: 432.0 daqiqa/oy","nom":"99%"},{"in":"99.99","out":"Uzilish: 4.3 daqiqa/oy","nom":"99.99% (four nines)"},{"in":"99.5","out":"Uzilish: 216.0 daqiqa/oy","nom":"99,5%"}]</script>
   <script type="text/plain" class="yechim">
 u = float(input())
 jami = 30 * 24 * 60
@@ -1067,9 +1067,9 @@ print(f"Uzilish: {uzilish:.1f} daqiqa/oy")
   <p>Look at the result: “99%” sounds nice, but it means more than 7 hours of not working per month! For an online shop this is a serious loss. So when choosing cheap hosting, be sure to read the SLA terms.</p>
 
   <div class="w-quiz" data-title="Which hosting is suitable?"><script type="application/json">
-  [{"q":"A faculty teacher wants to open a personal blog: a few hundred readers a month, minimal budget, does not know how to configure a server.","o":["Shared hosting (WordPress in 1 click)","Dedicated server","A three-zone cloud cluster","A computer at their own home"],"a":0,"e":"For small traffic and a user without technical knowledge, shared or managed hosting is enough and the cheapest."},
-   {"q":"An online shop (WooCommerce) is growing, pages have slowed down on shared hosting, and installing a Redis cache needs root access.","o":["VPS","Another account on shared hosting","Bepul hosting","A static site generator"],"a":0,"e":"A VPS gives guaranteed resources and root (SSH) — you install Redis, PHP settings and the rest yourself."},
-   {"q":"On the day exam results are announced, traffic rises 50 times, and the rest of the days it is low. Which approach is economical?","o":["Avtomasshtablanuvchi bulut","Renting the most powerful dedicated server all year","Shared hosting","Switching the site off that day"],"a":0,"e":"In the cloud, extra instances start on the peak day and then shut down — you pay only for the time used."}]
+  [{"q":"A faculty teacher wants a personal blog: a few hundred readers a month, minimal budget, no server setup skills.","o":["Shared hosting (1-click WordPress)","Dedicated server","A three-zone cloud cluster","A computer at home"],"a":0,"e":"For little traffic and a non-technical user, shared or managed hosting is sufficient and cheapest."},
+   {"q":"An online shop (WooCommerce) is growing, pages on shared hosting have slowed, and installing Redis cache needs root access.","o":["VPS","Another shared account","Free hosting","A static site generator"],"a":0,"e":"A VPS gives guaranteed resources and root (SSH): you install Redis, PHP settings and the rest yourself."},
+   {"q":"On the day exam results are published traffic rises 50 times, on other days it is low. Which approach saves money?","o":["Autoscaling cloud","Renting the most powerful dedicated server all year","Shared hosting","Switching the site off on that day"],"a":0,"e":"In the cloud, extra instances start on the peak day and then shut down: you pay only for the time used."}]
   </script></div>
 </section>
 
@@ -1119,7 +1119,7 @@ print(f"Uzilish: {uzilish:.1f} daqiqa/oy")
     <tr><td>DNS service</td><td>Route 53</td><td>Azure DNS</td><td>Cloud DNS</td></tr>
   </tbody></table></div>
   <div class="w-match" data-title="Match the service with its purpose"><script type="application/json">
-  [["Amazon S3","Object storage for uploaded images and files"],["Amazon RDS","A managed MySQL database"],["Azure App Service","A PaaS platform that hosts the code"],["Google Cloud CDN","Serving static files from a point close to the user"],["AWS Lightsail","A simple virtual server with WordPress pre-configured"],["Amazon Route 53","Managing the domain zone (DNS)"]]
+  [["Amazon S3","Object storage for uploaded images and files"],["Amazon RDS","A managed MySQL database"],["Azure App Service","A PaaS platform that deploys code"],["Google Cloud CDN","Serving static files from a point close to the user"],["AWS Lightsail","A simple virtual server with preconfigured WordPress"],["Amazon Route 53","Managing a domain zone (DNS)"]]
   </script></div>
 
   <h3>Practical guide: WordPress on AWS Lightsail</h3>
@@ -1133,7 +1133,7 @@ print(f"Uzilish: {uzilish:.1f} daqiqa/oy")
     <li><div class="st-title">Backups and monitoring</div><p>Turn on automatic snapshots and delete unneeded instances — every resource left running in the cloud costs money.</p></li>
   </ol>
   <div class="w-order" data-title="WordPress on Azure: put the steps in order" data-desc="Restore the logical order of deployment with WordPress on App Service."><script type="application/json">
-  ["In the Azure portal choose the subscription and the resource group","Open the “WordPress on App Service” solution and set the region and plan","Enter the site name, administrator login and password","Wait for the deployment to finish — App Service and a MySQL database are created automatically","Connect a custom domain and configure the TLS certificate","Log in to wp-admin and configure the theme, plugins and backup"]
+  ["Choose the subscription and resource group in the Azure portal","Open the “WordPress on App Service” solution and set the region and pricing plan","Enter the site name, administrator login and password","Wait for deployment to finish: App Service and a MySQL database are created automatically","Connect a custom domain and set up a TLS certificate","Sign in to wp-admin and set up the theme, plugins and backups"]
   </script></div>
 
   <h3>What should you pay attention to in the cloud?</h3>
@@ -1144,9 +1144,9 @@ print(f"Uzilish: {uzilish:.1f} daqiqa/oy")
   <div class="callout info"><span class="ct">The next step: headless and JAMstack</span><p>In the cloud era another approach became popular: the CMS only provides content through an API (headless), while the pages are built in advance into static files and distributed via a CDN (JAMstack). We will discuss this in detail in Lecture 14 (REST API).</p></div>
 
   <div class="w-trials" data-title="Predict: WordPress in the cloud"><script type="application/json">
-  [{"t":"A second server was added","task":"<p>WordPress runs on two EC2 servers behind a load balancer. Media files are on each server’s own disk (<code>wp-content/uploads</code>). An editor connected to server #1 and uploaded an image.</p>","predict":{"q":"What will the next users see?","o":["Everyone sees the image","About half see the image, the rest a “broken image”","No one sees it","Sayt to‘xtaydi"],"a":1},"result":"Part of the requests land on server #2 — the file is not there.","why":"The load balancer distributes requests in turn. For servers to be “stateless”, media must be moved out to shared object storage (S3).","more":"The same problem occurs with sessions and cache — they too are stored in a shared service (for example, Redis)."},
-   {"t":"Lightsail without a static IP","task":"<p>No static IP is attached to the Lightsail instance. In DNS the <code>@ A</code> is written to the current public IP. The administrator stopped the server for maintenance and started it again.</p>","predict":{"q":"Nima bo‘ladi?","o":["Nothing changes","The site may stop opening through the domain","The domain updates automatically","Sertifikat yangilanadi"],"a":1},"result":"The instance got a new public IP, while DNS points to the old one.","why":"A dynamic public IP may change on stop/start. A static IP solves exactly this problem.","more":"On AWS EC2 the equivalent is an Elastic IP."},
-   {"t":"An open port to the database","task":"<p>Talaba RDS MySQL bazasiga uyidan ulanish uchun xavfsizlik guruhida 3306-portni <code>0.0.0.0/0</code> (butun internet) uchun ochdi va shunday qoldirdi.</p>","predict":{"q":"How dangerous is this?","o":["Safe, because there is a password","Very dangerous: the database can be attacked from all over the world by password guessing","Faqat sekinlashadi","AWS closes it automatically"],"a":1},"result":"An open database port is quickly found by automated scanners.","why":"Principle of least privilege: 3306 is opened only to the security group of the WordPress servers. Remote administration — through a VPN or an SSH tunnel.","more":"The security topic continues in Lecture 11."}]
+  [{"t":"A second server has been added","task":"<p>WordPress runs on two EC2 servers behind a load balancer. Media files are on each server's own disk (<code>wp-content/uploads</code>). The editor connected to server #1 and uploaded an image.</p>","predict":{"q":"What will the next users see?","o":["Everyone sees the image","About half see the image, the rest a “broken image”","Nobody sees it","The site stops"],"a":1},"result":"Some requests go to server #2, and the file is not there.","why":"A load balancer distributes requests in turn. For servers to be “stateless”, media must be moved to shared object storage (S3).","more":"The same problem arises with sessions and cache: they too are kept in a shared service (for example, Redis)."},
+   {"t":"Lightsail without a static IP","task":"<p>No static IP is attached to the Lightsail instance. In DNS the <code>@ A</code> record points to the current public IP. The administrator stopped the server for maintenance and started it again.</p>","predict":{"q":"What happens?","o":["Nothing changes","The site may stop opening by its domain name","The domain updates automatically","The certificate is renewed"],"a":1},"result":"The instance got a new public IP, but DNS still points to the old one.","why":"A dynamic public IP may change on stop/start. A static IP solves exactly this problem.","more":"The equivalent in AWS EC2 is Elastic IP."},
+   {"t":"An open port to the database","task":"<p>To connect to an RDS MySQL database from home, a student opened port 3306 in the security group to <code>0.0.0.0/0</code> (the whole Internet) and left it that way.</p>","predict":{"q":"How dangerous is this?","o":["Safe, because there is a password","Very dangerous: anyone in the world can try to guess the password","It only gets slower","AWS closes it automatically"],"a":1},"result":"An open database port is quickly found by automated scanners.","why":"Principle of least privilege: 3306 is opened only to the security group of the WordPress servers. Remote administration goes through a VPN or SSH tunnel.","more":"The security topic continues in Lecture 11."}]
   </script></div>
 </section>
 
@@ -1178,27 +1178,27 @@ print(f"Uzilish: {uzilish:.1f} daqiqa/oy")
     <div><span class="e">:ik-qalam:</span><b>Student blog</b>Shared or managed hosting, free SSL, WordPress “in 1 click”.</div>
   </div>
   <div class="w-tf" data-title="True or false?"><script type="application/json">
-  [{"s":"Root DNS servers know the IP address of every domain.","a":false,"e":"The root only gives a referral to the TLD servers. The final answer comes from the authoritative server."},
-   {"s":"On a VPS, the load of a neighboring virtual machine does not take away your guaranteed resources.","a":true,"e":"The hypervisor guarantees each VM its allotted share (but on some cheap plans the CPU is also “shared” — read the terms)."},
-   {"s":"In the PaaS model, updating the operating system is usually the provider’s responsibility.","a":true,"e":"PaaS’da OS, veb-server va runtime’ni provayder boshqaradi; siz ilova kodi, kontent va sozlamalarga javobgarsiz. IaaS’da esa OS yangilanishlari sizning zimmangizda."},
-   {"s":"To scale WordPress across many servers in the cloud, media files must be in shared storage.","a":true,"e":"Otherwise each server sees only the files uploaded to itself."},
-   {"s":"WordPress.com va WordPress.org — bir xil xizmat.","a":false,"e":".org — o‘zingiz o‘rnatadigan ochiq kodli dastur, .com — shu dastur asosidagi SaaS xizmat."}]
+  [{"s":"Root DNS servers know the IP address of every domain.","a":false,"e":"The root only refers to the TLD servers. The final answer comes from the authoritative server."},
+   {"s":"On a VPS, load on a neighbouring virtual machine does not take away your guaranteed resources.","a":true,"e":"The hypervisor guarantees each VM its share (though on some cheap plans CPU is “shared” too; read the terms)."},
+   {"s":"In the PaaS model, updating the operating system is usually the provider's job.","a":true,"e":"In PaaS the provider manages the OS, web server and runtime; you are responsible for application code, content and settings. In IaaS, OS updates are yours."},
+   {"s":"To scale WordPress across many servers in the cloud, media files must be in shared storage.","a":true,"e":"Otherwise each server only sees the files uploaded to it."},
+   {"s":"WordPress.com and WordPress.org are the same service.","a":false,"e":".org is open-source software you install yourself; .com is a SaaS service based on that software."}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test on Lecture 4"><script type="application/json">
-  [{"q":"<code>kafedra.adu.uz</code> nomidagi TLD qaysi?","o":["uz","kafedra","adu","adu.uz"],"a":0,"e":"The rightmost part is the top-level domain (ccTLD)."},
-   {"q":"What is checked first in a DNS query?","o":["Browser and OS cache","Ildiz server","TLD server","Avtoritativ server"],"a":0,"e":"Avval mahalliy keshlar; topilmasa, rekursiv resolverga so‘rov ketadi."},
-   {"q":"Which record type maps a site to an IPv4 address?","o":["A","MX","CNAME","TXT"],"a":0,"e":"A — address (IPv4). AAAA for IPv6."},
-   {"q":"Which record type is convenient for pointing <code>www</code> to the root domain?","o":["CNAME","MX","NS","AAAA"],"a":0,"e":"CNAME — an alias. If the IP changes, updating only the A record at the root is enough."},
-   {"q":"TTL nima?","o":["How long (in seconds) a DNS answer is kept in a cache","The domain’s validity period","Page load time","The server’s uptime percentage"],"a":0,"e":"Time to live — the lifetime in the cache."},
-   {"q":"In which hosting type do other sites share resources the most?","o":["Shared","VPS","Dedicated","Hech birida"],"a":0,"e":"On shared hosting one server and OS are divided among hundreds of sites."},
-   {"q":"You need root (SSH) access and guaranteed resources, but a whole server is expensive. Which choice?","o":["VPS","Shared","Dedicated","SaaS konstruktor"],"a":0,"e":"VPS — the balance between price and control."},
-   {"q":"How much downtime does 99.9% uptime allow in a 30-day month?","o":["≈ 43 daqiqa","≈ 4 daqiqa","≈ 7 soat","≈ 1 sutka"],"a":0,"e":"43 200 × 0,001 = 43,2 daqiqa."},
-   {"q":"Which service fits for storing WordPress media files on AWS?","o":["Amazon S3","Amazon RDS","Route 53","Elastic Load Balancing"],"a":0,"e":"S3 — object storage. RDS — database, Route 53 — DNS, ELB — load distribution."},
-   {"q":"Which service model does Azure App Service belong to?","o":["PaaS","IaaS","SaaS","On-premise"],"a":0,"e":"The provider manages the server and runtime, you deploy the application — PaaS."}]
+  [{"q":"Which is the TLD in the name <code>kafedra.adu.uz</code>?","o":["uz","kafedra","adu","adu.uz"],"a":0,"e":"The rightmost part is the top-level domain (ccTLD)."},
+   {"q":"What is checked first in a DNS lookup?","o":["Browser and OS cache","Root server","TLD server","Authoritative server"],"a":0,"e":"Local caches first; if nothing is found, a query goes to the recursive resolver."},
+   {"q":"Which record type links a site to an IPv4 address?","o":["A","MX","CNAME","TXT"],"a":0,"e":"A is the address record (IPv4). For IPv6 use AAAA."},
+   {"q":"Which record is convenient for pointing <code>www</code> to the root domain?","o":["CNAME","MX","NS","AAAA"],"a":0,"e":"CNAME is an alias. If the IP changes, only the root A record needs updating."},
+   {"q":"What is TTL?","o":["How long (seconds) a DNS answer stays in cache","The validity period of a domain","Page load time","Server uptime percentage"],"a":0,"e":"Time to live: the lifetime in cache."},
+   {"q":"In which hosting type do other sites share resources the most?","o":["Shared","VPS","Dedicated","None of them"],"a":0,"e":"On shared hosting one server and OS are split among hundreds of sites."},
+   {"q":"You need root (SSH) access and guaranteed resources, but a whole server is too expensive. What do you choose?","o":["VPS","Shared","Dedicated","SaaS website builder"],"a":0,"e":"VPS is the balance between price and control."},
+   {"q":"About how much downtime does 99.9% uptime allow in a 30-day month?","o":["≈ 43 minutes","≈ 4 minutes","≈ 7 hours","≈ 1 day"],"a":0,"e":"43,200 × 0.001 = 43.2 minutes."},
+   {"q":"Which AWS service suits storing WordPress media files?","o":["Amazon S3","Amazon RDS","Route 53","Elastic Load Balancing"],"a":0,"e":"S3 is object storage. RDS is a database, Route 53 is DNS, ELB balances load."},
+   {"q":"Which service model does Azure App Service belong to?","o":["PaaS","IaaS","SaaS","On-premise"],"a":0,"e":"The provider manages the server and runtime, you deploy the application: PaaS."}]
   </script></div>
 </section>
 
@@ -1229,7 +1229,7 @@ print(f"Uzilish: {uzilish:.1f} daqiqa/oy")
     <li>Justify your choice on 1 page and draw an architecture diagram.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["A small café site in Andijan: menu, address, booking form.","A university department site: news, teachers, peak traffic on exam days.","A travel agency: tour catalog, many images, peaks at Navro‘z and in the summer season.","Yangiliklar portali (kun.uz uslubida): kuniga o‘nlab maqola, katta trafik.","An online clothing shop (WooCommerce): 500 products, payment systems.","An IT training center: courses, video lessons, registration.","A private clinic: doctors, appointment booking, protection of personal data.","A photographer’s portfolio: high-quality image galleries.","A mahalla (neighborhood) council site: announcements, low traffic, minimal budget.","A national olympiad site: a huge peak on the day the results are announced.","A car dealership: car catalog, 360° images, a loan calculator.","A student podcast: audio files, RSS, several thousand listeners a month."]
+  ["A small café site in Andijan: menu, address, booking form.","A university department site: news, teachers, peak traffic on exam days.","A travel agency: tour catalogue, many photos, peaks at Navruz and in summer.","A news portal (kun.uz style): dozens of articles a day, heavy traffic.","An online clothing shop (WooCommerce): 500 products, payment systems.","An IT training centre: courses, video lessons, registration.","A private clinic: doctors, appointment booking, personal data protection.","A photographer's portfolio: high-quality image galleries.","A mahalla citizens' assembly site: announcements, little traffic, minimal budget.","A national olympiad site: a huge peak on results day.","A car dealership: car catalogue, 360° images, loan calculator.","A student podcast: audio files, RSS, a few thousand listeners a month."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1450,7 +1450,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1573,7 +1573,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

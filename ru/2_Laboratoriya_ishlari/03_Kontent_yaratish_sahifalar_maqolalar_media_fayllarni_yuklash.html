@@ -650,14 +650,14 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"Post (запись)","d":"Контент, упорядоченный по времени: новость, объявление, статья блога. Имеет рубрики и метки, попадает в RSS-ленту."},
-   {"t":"Страница (page)","d":"Постоянный контент, не зависящий от времени: «О кафедре», «Контакты». Иерархическая (родитель — потомок), без рубрик и меток, можно выбирать шаблон."},
-   {"t":"Blok (block)","d":"Фрагмент контента в редакторе Gutenberg: абзац, заголовок, изображение, список, кнопка, колонки… У каждого свои настройки."},
-   {"t":"Рубрика и метка","d":"Способы группировки записей: рубрика (category) — иерархический раздел («Новости» → «Спорт»), метка (tag) — свободное ключевое слово («хакатон», «робототехника»)."},
-   {"t":"Обложка (featured image)","d":"Главное изображение записи: показывается в списках и при публикации в соцсетях. Хранится в мета-поле <code>_thumbnail_id</code>."},
-   {"t":"Parcha (excerpt)","d":"Краткое содержание записи: используется на страницах со списками, в результатах поиска и в некоторых SEO-плагинах."},
-   {"t":"Media kutubxona","d":"Список всех загруженных файлов. Каждый файл — запись <code>attachment</code> в <code>wp_posts</code>, а сам файл лежит в <code>wp-content/uploads/YYYY/MM/</code>."},
-   {"t":"Alt-текст (альтернативный текст)","d":"Rasmni so‘z bilan tasvirlovchi matn. Ko‘zi ojizlar uchun ekran o‘quvchi dasturlar va qidiruv tizimlari uni o‘qiydi; rasm yuklanmasa, o‘rnida chiqadi."}
+   {"t":"Post (запись)","d":"Контент, упорядоченный по времени: новости, объявления, статьи блога. Имеет рубрики и метки, попадает в RSS-ленту."},
+   {"t":"Страница (page)","d":"Постоянный контент, не зависящий от времени: «О кафедре», «Контакты». Иерархический (родитель — дочерняя), без рубрик и меток, можно выбрать шаблон."},
+   {"t":"Блок (block)","d":"Фрагмент контента в редакторе Gutenberg: абзац, заголовок, изображение, список, кнопка, колонки… У каждого свои настройки."},
+   {"t":"Рубрика и метка","d":"Группировка записей: рубрика — иерархический раздел («Новости» → «Спорт»), метка — свободное ключевое слово («хакатон», «робототехника»)."},
+   {"t":"Миниатюра записи (featured image)","d":"Главное изображение, представляющее запись: видно в списках и при репосте в соцсетях. Хранится в мета-поле <code>_thumbnail_id</code>."},
+   {"t":"Отрывок (excerpt)","d":"Краткое содержание записи: используется на страницах списков, в результатах поиска и некоторыми SEO-плагинами."},
+   {"t":"Медиабиблиотека","d":"Список всех загруженных файлов. Каждый файл — запись <code>attachment</code> в <code>wp_posts</code>, сам файл лежит в <code>wp-content/uploads/YYYY/MM/</code>."},
+   {"t":"Alt-текст (альтернативный текст)","d":"Текст, описывающий изображение словами. Его читают программы экранного доступа для незрячих и поисковики; он выводится вместо картинки, если та не загрузилась."}
   ]
   </script></div>
 </section>
@@ -715,10 +715,10 @@ code{color:var(--accent)}
 &lt;figure class="wp-block-image"&gt;&lt;img src="…/2026/03/xakaton.jpg" alt="Команда-победитель на сцене" class="wp-image-12"/&gt;&lt;/figure&gt;
 <span class="tc">&lt;!-- /wp:image --&gt;</span></pre>
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
-  [{"s":"Для сведений «О кафедре» больше подходит страница (page).","a":true,"e":"Постоянный контент, не зависящий от времени, — это страница."},
-   {"s":"Страницам по умолчанию можно назначать рубрики.","a":false,"e":"Kategoriya va teglar — postlar uchun; sahifalar ierarxiya bilan tartiblanadi."},
-   {"s":"Alt-текст изображения важен для незрячих пользователей и поисковых систем.","a":true,"e":"Программы экранного чтения читают alt-текст вместо изображения."},
-   {"s":"Gutenberg хранит блоки в базе в отдельной таблице.","a":false,"e":"Hammasi <code>wp_posts.post_content</code> ichida — HTML va <code>&lt;!-- wp:… --&gt;</code> izohlari ko‘rinishida."}]
+  [{"s":"Для информации «О кафедре» больше подходит страница (page).","a":true,"e":"Постоянный, не зависящий от времени контент — страница."},
+   {"s":"Страницам по умолчанию можно назначать рубрики.","a":false,"e":"Рубрики и метки — для записей; страницы упорядочиваются иерархией."},
+   {"s":"Alt-текст изображения важен для незрячих пользователей и поисковых систем.","a":true,"e":"Программы экранного доступа читают alt-текст вместо изображения."},
+   {"s":"Gutenberg хранит блоки в отдельной таблице базы.","a":false,"e":"Всё находится внутри <code>wp_posts.post_content</code> — в виде HTML и комментариев <code>&lt;!-- wp:… --&gt;</code>."}]
   </script></div>
 </section>
 
@@ -795,52 +795,52 @@ code{color:var(--accent)}
     function nrm(t){ return slug(t).replace(/-/g,' '); }
     var FILES=[['xakaton-goliblar.jpg','image',2.4,2400,1600,'#2563eb'],['laboratoriya.png','image',0.8,1200,800,'#059669'],['festival-afisha.webp','image',0.5,1080,1350,'#db2777'],['bitiruvchilar.jpg','image',4.1,4000,2600,'#ea580c'],['logo.svg','svg',0.02,0,0,'#64748b'],['ochiq-eshiklar-kuni.mp4','video',120,0,0,'#0f172a'],['dars-jadvali.pdf','pdf',0.3,0,0,'#b91c1c']];
     var LIMIT=40, S, set='main', view='posts', flt='all', editId=null, selMedia=null, note='', code=false, prev=false, insOpen=false;
-    function reset(){ S={nid:20,media:[],cats:['Kategoriyasiz','Yangiliklar','E’lonlar','Tadbirlar'],posts:[
-      {id:1,type:'post',title:'Salom dunyo!',status:'publish',blocks:[{t:'p',v:'Добро пожаловать в WordPress. Это ваша первая запись.'}],cats:['Kategoriyasiz'],tags:[],thumb:null,slug:'salom-dunyo',excerpt:'',date:'2026-09-15',parent:0,tpl:'Standart',prevStatus:''},
-      {id:2,type:'page',title:'Namuna sahifa',status:'draft',blocks:[{t:'p',v:'Это образец страницы.'}],cats:[],tags:[],thumb:null,slug:'namuna-sahifa',excerpt:'',date:'2026-09-15',parent:0,tpl:'Standart',prevStatus:''}]}; view='posts'; flt='all'; editId=null; selMedia=null; note=''; code=false; prev=false; }
+    function reset(){ S={nid:20,media:[],cats:['Kategoriyasiz','Yangiliklar','Объявления','Tadbirlar'],posts:[
+      {id:1,type:'post',title:'Привет, мир!',status:'publish',blocks:[{t:'p',v:'Добро пожаловать в WordPress. Это ваша первая запись.'}],cats:['Kategoriyasiz'],tags:[],thumb:null,slug:'salom-dunyo',excerpt:'',date:'2026-09-15',parent:0,tpl:'По умолчанию',prevStatus:''},
+      {id:2,type:'page',title:'Пример страницы',status:'draft',blocks:[{t:'p',v:'Это пример страницы.'}],cats:[],tags:[],thumb:null,slug:'namuna-sahifa',excerpt:'',date:'2026-09-15',parent:0,tpl:'По умолчанию',prevStatus:''}]}; view='posts'; flt='all'; editId=null; selMedia=null; note=''; code=false; prev=false; }
     function P(id){ for(var i=0;i<S.posts.length;i++) if(S.posts[i].id===id) return S.posts[i]; return null; }
     function M(id){ for(var i=0;i<S.media.length;i++) if(S.media[i].id===id) return S.media[i]; return null; }
     function find(type,title){ var r=null; S.posts.forEach(function(p){ if(p.type===type&&p.status!=='trash'&&nrm(p.title)===nrm(title)) r=p; }); return r; }
     function cnt(b,t){ return b.filter(function(x){return x.t===t&&(t==='img'?!!x.m:(t==='sep'||String(x.v||'').trim().length>0));}).length; }
     var MS={main:[
-      ['Media: загружено не менее 3 изображений, у каждого alt-текст (5+ символов)',function(){ var im=S.media.filter(function(m){return m.kind==='image';}); return im.length>=3&&im.every(function(m){return m.alt.trim().length>=5;}); }],
-      ['Запись: в заголовке «xakaton» (хакатон), минимум 1 заголовок, 2 абзаца и 1 блок изображения, опубликована',function(){ return S.posts.some(function(p){ return p.type==='post'&&p.status==='publish'&&/xakaton/i.test(p.title)&&cnt(p.blocks,'h')>=1&&cnt(p.blocks,'p')>=2&&cnt(p.blocks,'img')>=1; }); }],
-      ['Та же запись: рубрика «Yangiliklar» (Новости), 2+ метки, обложка, отрывок (20+ символов)',function(){ return S.posts.some(function(p){ return p.type==='post'&&/xakaton/i.test(p.title)&&p.status!=='trash'&&p.cats.indexOf('Yangiliklar')>=0&&p.tags.length>=2&&p.thumb&&p.excerpt.trim().length>=20; }); }],
-      ['Страницы: «Kafedra haqida» (О кафедре) и её дочерняя «O‘qituvchilar» (Преподаватели), обе опубликованы',function(){ var a=find('page','Kafedra haqida'), b=find('page','O‘qituvchilar'); return !!(a&&b&&a.status==='publish'&&b.status==='publish'&&b.parent===a.id); }],
-      ['Хотя бы одна запись запланирована на будущую дату (future)',function(){ return S.posts.some(function(p){return p.type==='post'&&p.status==='future';}); }],
-      ['Стандартная запись «Salom dunyo!» (Hello world!) перемещена в корзину',function(){ return P(1).status==='trash'; }]],
+      ['Медиа: загружено не менее 3 изображений, у каждого alt-текст (5+ знаков)',function(){ var im=S.media.filter(function(m){return m.kind==='image';}); return im.length>=3&&im.every(function(m){return m.alt.trim().length>=5;}); }],
+      ['Запись: в заголовке «xakaton», не менее 1 заголовка, 2 абзацев и 1 блока изображения, опубликована',function(){ return S.posts.some(function(p){ return p.type==='post'&&p.status==='publish'&&/xakaton/i.test(p.title)&&cnt(p.blocks,'h')>=1&&cnt(p.blocks,'p')>=2&&cnt(p.blocks,'img')>=1; }); }],
+      ['Та же запись: рубрика «Новости», 2+ метки, миниатюра, отрывок (20+ знаков)',function(){ return S.posts.some(function(p){ return p.type==='post'&&/xakaton/i.test(p.title)&&p.status!=='trash'&&p.cats.indexOf('Yangiliklar')>=0&&p.tags.length>=2&&p.thumb&&p.excerpt.trim().length>=20; }); }],
+      ['Страницы: «Kafedra haqida» и дочерняя «O‘qituvchilar» (обе опубликованы)',function(){ var a=find('page','О кафедре'), b=find('page','O‘qituvchilar'); return !!(a&&b&&a.status==='publish'&&b.status==='publish'&&b.parent===a.id); }],
+      ['Не менее одной записи запланировано на будущую дату (future)',function(){ return S.posts.some(function(p){return p.type==='post'&&p.status==='future';}); }],
+      ['Стандартная запись «Привет, мир!» перемещена в корзину',function(){ return P(1).status==='trash'; }]],
      boss:[
-      ['Запись с «festival» в заголовке: блоки заголовка, списка (3+ пункта), цитаты и кнопки',function(){ return S.posts.some(function(p){ return p.type==='post'&&p.status!=='trash'&&/festival/i.test(p.title)&&cnt(p.blocks,'h')>=1&&cnt(p.blocks,'quote')>=1&&cnt(p.blocks,'btn')>=1&&p.blocks.some(function(b){return b.t==='list'&&String(b.v).split('\n').filter(function(x){return x.trim();}).length>=3;}); }); }],
+      ['Запись со словом «festival» в заголовке: блоки заголовка, списка (3+ пункта), цитаты и кнопки',function(){ return S.posts.some(function(p){ return p.type==='post'&&p.status!=='trash'&&/festival/i.test(p.title)&&cnt(p.blocks,'h')>=1&&cnt(p.blocks,'quote')>=1&&cnt(p.blocks,'btn')>=1&&p.blocks.some(function(b){return b.t==='list'&&String(b.v).split('\n').filter(function(x){return x.trim();}).length>=3;}); }); }],
       ['Создана новая рубрика «Festival» и назначена записи',function(){ return S.posts.some(function(p){ return /festival/i.test(p.title)&&p.status!=='trash'&&p.cats.indexOf('Festival')>=0; }); }],
-      ['Запись о фестивале: обложка, отрывок и статус «запланирована» (future)',function(){ return S.posts.some(function(p){ return /festival/i.test(p.title)&&p.thumb&&p.excerpt.trim().length>=20&&p.status==='future'; }); }],
-      ['Страница «Aloqa» (Контакты) — дочерняя для «Kafedra haqida», шаблон «To‘liq kenglik» (Full width), опубликована',function(){ var a=find('page','Kafedra haqida'), b=find('page','Aloqa'); return !!(a&&b&&b.parent===a.id&&b.tpl==='To‘liq kenglik'&&b.status==='publish'); }],
-      ['Загружен PDF-файл с заголовком «Dars jadvali» (Расписание занятий)',function(){ return S.media.some(function(m){ return m.kind==='pdf'&&m.title.trim()==='Dars jadvali'; }); }]]};
+      ['Запись о фестивале: миниатюра, отрывок и статус «запланировано» (future)',function(){ return S.posts.some(function(p){ return /festival/i.test(p.title)&&p.thumb&&p.excerpt.trim().length>=20&&p.status==='future'; }); }],
+      ['Страница «Aloqa» — дочерняя для «Kafedra haqida», шаблон «Во всю ширину», опубликована',function(){ var a=find('page','О кафедре'), b=find('page','Контакты'); return !!(a&&b&&b.parent===a.id&&b.tpl==='Во всю ширину'&&b.status==='publish'); }],
+      ['Загружен PDF-файл с названием «Dars jadvali»',function(){ return S.media.some(function(m){ return m.kind==='pdf'&&m.title.trim()==='Dars jadvali'; }); }]]};
     function missions(){ var L=MS[set], n=0, h=''; L.forEach(function(m,i){ var ok=!!m[1](); if(ok)n++; h+='<div class="'+(ok?'ok':'')+'">'+(ok?'✓ ':'• ')+(i+1)+'. '+m[0]+'</div>'; });
       w.querySelector('.ml').innerHTML=h; w.querySelector('.mt').textContent=n+' / '+L.length;
-      if(window.KG&&window.KG.setScore) window.KG.setScore('a03-ed-'+set,n,L.length,set==='main'?'Редактор: основные миссии':'Редактор: boss (IT-фестиваль)'); }
+      if(window.KG&&window.KG.setScore) window.KG.setScore('a03-ed-'+set,n,L.length,set==='main'?'Редактор: основные миссии':'Редактор: босс (IT-фестиваль)'); }
     function menu(){ var m=w.querySelector('.a03-menu'); m.innerHTML='';
       [['posts','Postlar'],['pages','Sahifalar'],['media','Media']].forEach(function(x){ var d=document.createElement('div'); d.textContent=x[1]; if(view===x[0]||(view==='edit'&&P(editId)&&(P(editId).type==='post'?'posts':'pages')===x[0])) d.className='on';
         d.addEventListener('click',function(){ view=x[0]; flt='all'; note=''; prev=false; code=false; draw(); }); m.appendChild(d); }); }
-    var ST={publish:'Nashr qilingan',draft:'Qoralama',pending:'Pending Review',future:'Rejalashtirilgan',trash:'Savatda'};
+    var ST={publish:'Опубликовано',draft:'Черновик',pending:'На утверждении',future:'Rejalashtirilgan',trash:'Savatda'};
     function list(type){
       var all=S.posts.filter(function(p){return p.type===type;}), c=function(s){ return all.filter(function(p){return s==='all'?p.status!=='trash':p.status===s;}).length; };
-      var h='<h1>'+(type==='post'?'Postlar':'Sahifalar')+' <button class="bt" data-a="new">Yangi qo‘shish</button></h1>'+(note?'<div class="note'+(note[0]==='!'?' e':'')+'">'+note.replace(/^!/,'')+'</div>':'');
-      h+='<div class="flt">'+[['all','Hammasi'],['publish','Nashr qilingan'],['draft','Qoralamalar'],['future','Rejalashtirilgan'],['trash','Savat']].map(function(f){ return '<a data-f="'+f[0]+'" class="'+(flt===f[0]?'on':'')+'">'+f[1]+' ('+c(f[0])+')</a>'; }).join(' | ')+'</div>';
+      var h='<h1>'+(type==='post'?'Postlar':'Sahifalar')+' <button class="bt" data-a="new">Добавить</button></h1>'+(note?'<div class="note'+(note[0]==='!'?' e':'')+'">'+note.replace(/^!/,'')+'</div>':'');
+      h+='<div class="flt">'+[['all','Все'],['publish','Опубликовано'],['draft','Qoralamalar'],['future','Rejalashtirilgan'],['trash','Корзина']].map(function(f){ return '<a data-f="'+f[0]+'" class="'+(flt===f[0]?'on':'')+'">'+f[1]+' ('+c(f[0])+')</a>'; }).join(' | ')+'</div>';
       var rows=all.filter(function(p){ return flt==='all'?p.status!=='trash':p.status===flt; });
       if(type==='page'){ var ord=[], ids=rows.map(function(p){return p.id;}); (function add(par,dep){ rows.filter(function(p){ return par===0?(p.parent===0||ids.indexOf(p.parent)<0):p.parent===par; }).forEach(function(p){ if(ord.indexOf(p)<0){ p._d=dep; ord.push(p); add(p.id,dep+1); } }); })(0,0); rows=ord; }
-      h+='<table class="lt"><tr><th>Sarlavha</th>'+(type==='post'?'<th>Kategoriyalar</th><th>Teglar</th>':'<th>Shablon</th>')+'<th>Holat / sana</th></tr>';
+      h+='<table class="lt"><tr><th>Заголовок</th>'+(type==='post'?'<th>Рубрики</th><th>Метки</th>':'<th>Шаблон</th>')+'<th>Holat / sana</th></tr>';
       if(!rows.length) h+='<tr><td colspan="4"><i>Ничего не найдено.</i></td></tr>';
       rows.forEach(function(p){ var dash=type==='page'?new Array((p._d||0)+1).join('— '):'';
-        h+='<tr><td><b>'+dash+esc(p.title||'(sarlavhasiz)')+'</b>'+(p.status!=='publish'&&p.status!=='trash'?' — <i>'+ST[p.status]+'</i>':'')+'<div class="ra">'+(p.status==='trash'?'<a data-r="'+p.id+'">Tiklash</a><a class="del" data-x="'+p.id+'">Butunlay o‘chirish</a>':'<a data-e="'+p.id+'">Tahrirlash</a><a class="del" data-t="'+p.id+'">Savatga</a>')+'</div></td>'+
+        h+='<tr><td><b>'+dash+esc(p.title||'(без заголовка)')+'</b>'+(p.status!=='publish'&&p.status!=='trash'?' — <i>'+ST[p.status]+'</i>':'')+'<div class="ra">'+(p.status==='trash'?'<a data-r="'+p.id+'">Tiklash</a><a class="del" data-x="'+p.id+'">Удалить навсегда</a>':'<a data-e="'+p.id+'">Tahrirlash</a><a class="del" data-t="'+p.id+'">В корзину</a>')+'</div></td>'+
           (type==='post'?'<td>'+esc(p.cats.join(', '))+'</td><td>'+esc(p.tags.join(', ')||'—')+'</td>':'<td>'+esc(p.tpl)+'</td>')+'<td>'+ST[p.status]+'<br>'+esc(p.date)+'</td></tr>'; });
       return h+'</table>';
     }
     function media(){
-      var h='<h1>Media kutubxona</h1>'+(note?'<div class="note'+(note[0]==='!'?' e':(note[0]==='?'?' w':''))+'">'+note.replace(/^[!?]/,'')+'</div>':'');
-      h+='<div class="up"><b>Upload file</b> <small>(максимальный размер: '+LIMIT+' MB — php.ini dagi upload_max_filesize)</small><br>'+FILES.map(function(f,i){ return '<button class="bt" data-u="'+i+'">'+f[0]+' · '+f[2]+' MB</button>'; }).join('')+'</div>';
-      h+='<div style="display:grid;grid-template-columns:1fr 220px;gap:10px"><div class="thumbs">'+(S.media.length?'':'<i>Kutubxona bo‘sh.</i>')+S.media.map(function(m){ return '<div class="th'+(selMedia===m.id?' on':'')+'" data-m="'+m.id+'"><div class="im" style="background:'+m.col+'">'+(m.kind==='image'?'RASM':m.kind.toUpperCase())+'</div>'+esc(m.name)+(m.kind==='image'&&m.alt.trim().length<5?'<div class="warn">alt yo‘q</div>':'')+'</div>'; }).join('')+'</div>';
+      var h='<h1>Медиабиблиотека</h1>'+(note?'<div class="note'+(note[0]==='!'?' e':(note[0]==='?'?' w':''))+'">'+note.replace(/^[!?]/,'')+'</div>':'');
+      h+='<div class="up"><b>Загрузить файл</b> <small>(максимальный размер: '+LIMIT+' MB — php.ini dagi upload_max_filesize)</small><br>'+FILES.map(function(f,i){ return '<button class="bt" data-u="'+i+'">'+f[0]+' · '+f[2]+' MB</button>'; }).join('')+'</div>';
+      h+='<div style="display:grid;grid-template-columns:1fr 220px;gap:10px"><div class="thumbs">'+(S.media.length?'':'<i>Библиотека пуста.</i>')+S.media.map(function(m){ return '<div class="th'+(selMedia===m.id?' on':'')+'" data-m="'+m.id+'"><div class="im" style="background:'+m.col+'">'+(m.kind==='image'?'RASM':m.kind.toUpperCase())+'</div>'+esc(m.name)+(m.kind==='image'&&m.alt.trim().length<5?'<div class="warn">нет alt</div>':'')+'</div>'; }).join('')+'</div>';
       var s=M(selMedia);
-      h+='<div class="side">'+(s?'<h4>Fayl tafsilotlari</h4><p style="margin:0 0 4px">'+esc(s.name)+'<br>'+(s.kind==='image'?s.w+' × '+s.h+' px · ':'')+s.mb+' MB<br><code style="font-size:11px">wp-content/uploads/2026/11/'+esc(s.file)+'</code></p>'+(s.kind==='image'?'<label>Alt matn<textarea data-mf="alt" rows="2">'+esc(s.alt)+'</textarea></label><small>Коротко напишите, что показано на изображении. Для декоративных изображений оставьте пустым.</small>':'')+'<label>Sarlavha<input type="text" data-mf="title" value="'+esc(s.title)+'"></label><label>Izoh (caption)<input type="text" data-mf="caption" value="'+esc(s.caption)+'"></label><p><button class="bd" data-md="'+s.id+'">Butunlay o‘chirish</button></p>':'<i>Faylni tanlang</i>')+'</div></div>';
+      h+='<div class="side">'+(s?'<h4>Сведения о файле</h4><p style="margin:0 0 4px">'+esc(s.name)+'<br>'+(s.kind==='image'?s.w+' × '+s.h+' px · ':'')+s.mb+' MB<br><code style="font-size:11px">wp-content/uploads/2026/11/'+esc(s.file)+'</code></p>'+(s.kind==='image'?'<label>Альт-текст<textarea data-mf="alt" rows="2">'+esc(s.alt)+'</textarea></label><small>Кратко напишите, что показано на изображении. Для декоративных картинок оставьте пустым.</small>':'')+'<label>Sarlavha<input type="text" data-mf="title" value="'+esc(s.title)+'"></label><label>Izoh (caption)<input type="text" data-mf="caption" value="'+esc(s.caption)+'"></label><p><button class="bd" data-md="'+s.id+'">Удалить навсегда</button></p>':'<i>Выберите файл</i>')+'</div></div>';
       return h;
     }
     function ser(p){ return p.blocks.map(function(b){ var v=esc(b.v||'');
@@ -854,32 +854,32 @@ code{color:var(--accent)}
     function render(p){ var th=M(p.thumb); var h='<div style="font:12px system-ui;color:#646970">http://localhost/kafedra/'+(p.type==='page'&&p.parent&&P(p.parent)?esc(P(p.parent).slug)+'/':'')+esc(p.slug)+'/</div>'+(th?'<div class="ph" style="background:'+th.col+';height:90px;border-radius:4px;display:flex;align-items:center;justify-content:center;color:#fff;font:700 13px system-ui;margin:6px 0">Muqova: '+esc(th.alt||th.name)+'</div>':'')+'<h2 style="margin:6px 0">'+esc(p.title)+'</h2>'+(p.type==='post'?'<div style="font:12px system-ui;color:#646970">'+esc(p.date)+' · '+esc(p.cats.join(', '))+'</div>':'');
       p.blocks.forEach(function(b){ var v=esc(b.v||'');
         if(b.t==='p') h+='<p>'+v+'</p>'; else if(b.t==='h') h+='<h'+(b.l||2)+'>'+v+'</h'+(b.l||2)+'>';
-        else if(b.t==='img'){ var m=M(b.m); h+=m?'<figure><div class="ph" style="background:'+m.col+'">'+esc(m.alt?'alt: '+m.alt:'(alt matn yo‘q!)')+'</div>'+(m.caption?'<figcaption>'+esc(m.caption)+'</figcaption>':'')+'</figure>':'<p><i>[bo‘sh rasm bloki]</i></p>'; }
+        else if(b.t==='img'){ var m=M(b.m); h+=m?'<figure><div class="ph" style="background:'+m.col+'">'+esc(m.alt?'alt: '+m.alt:'(нет alt-текста!)')+'</div>'+(m.caption?'<figcaption>'+esc(m.caption)+'</figcaption>':'')+'</figure>':'<p><i>[пустой блок изображения]</i></p>'; }
         else if(b.t==='list') h+='<ul>'+String(b.v||'').split('\n').filter(function(x){return x.trim();}).map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>';
         else if(b.t==='quote') h+='<blockquote>'+v+'</blockquote>'; else if(b.t==='btn') h+='<p><span class="wbtn">'+v+'</span></p>'; else h+='<hr>'; });
-      if(p.type==='post'&&p.tags.length) h+='<p style="font:12px system-ui">Teglar: '+esc(p.tags.join(', '))+'</p>'; return h; }
-    var BN={p:'Paragraf',h:'Sarlavha',img:'Rasm',list:'Ro‘yxat',quote:'Iqtibos',btn:'Tugma',sep:'Ajratkich'};
+      if(p.type==='post'&&p.tags.length) h+='<p style="font:12px system-ui">Метки: '+esc(p.tags.join(', '))+'</p>'; return h; }
+    var BN={p:'Абзац',h:'Заголовок',img:'Изображение',list:'Список',quote:'Цитата',btn:'Кнопка',sep:'Ajratkich'};
     function editor(){
       var p=P(editId); if(!p){ view='posts'; return list('post'); }
-      var h='<h1>'+(p.type==='post'?'Postni tahrirlash':'Sahifani tahrirlash')+' <button class="bt" data-a="code">'+(code?'Vizual muharrir':'Kod muharriri')+'</button><button class="bt" data-a="prev">'+(prev?'Muharrirga qaytish':'Ko‘rib chiqish')+'</button><button class="bt" data-a="back">← Ro‘yxatga</button></h1>'+(note?'<div class="note'+(note[0]==='!'?' e':(note[0]==='?'?' w':''))+'">'+note.replace(/^[!?]/,'')+'</div>':'');
+      var h='<h1>'+(p.type==='post'?'Редактирование записи':'Редактирование страницы')+' <button class="bt" data-a="code">'+(code?'Визуальный редактор':'Редактор кода')+'</button><button class="bt" data-a="prev">'+(prev?'Вернуться в редактор':'Просмотр')+'</button><button class="bt" data-a="back">← К списку</button></h1>'+(note?'<div class="note'+(note[0]==='!'?' e':(note[0]==='?'?' w':''))+'">'+note.replace(/^[!?]/,'')+'</div>':'');
       h+='<div class="ed"><div>';
       if(prev) h+='<div class="pv">'+render(p)+'</div>';
       else if(code) h+='<div class="canvas"><p style="margin:0 0 4px;font-size:12px;color:#646970">post_content (только для чтения — именно это записывается в базу):</p><textarea class="code" readonly>'+esc(ser(p))+'</textarea></div>';
-      else { h+='<div class="canvas"><input type="text" class="ttl" data-f="title" placeholder="Sarlavha qo‘shing" value="'+esc(p.title)+'">';
-        p.blocks.forEach(function(b,i){ h+='<div class="blk '+b.t+'"><div class="tb"><b>'+BN[b.t]+'</b>'+(b.t==='h'?' <select data-bl="'+i+'"><option value="2"'+(b.l!=3?' selected':'')+'>H2</option><option value="3"'+(b.l==3?' selected':'')+'>H3</option></select>':'')+'<span style="margin-left:auto"></span><button data-mv="'+i+'" data-d="-1" title="Yuqoriga">↑</button><button data-mv="'+i+'" data-d="1" title="Pastga">↓</button><button data-rm="'+i+'" title="O‘chirish">✕</button></div>';
-          if(b.t==='img') h+='<select data-bm="'+i+'"><option value="">— Media kutubxonadan tanlang —</option>'+S.media.filter(function(m){return m.kind==='image';}).map(function(m){return '<option value="'+m.id+'"'+(b.m===m.id?' selected':'')+'>'+esc(m.name)+'</option>';}).join('')+'</select>'+(b.m&&M(b.m)&&!M(b.m).alt?' <small style="color:#d63638">У этого изображения нет alt-текста (добавьте его в разделе Media)</small>':'');
+      else { h+='<div class="canvas"><input type="text" class="ttl" data-f="title" placeholder="Добавьте заголовок" value="'+esc(p.title)+'">';
+        p.blocks.forEach(function(b,i){ h+='<div class="blk '+b.t+'"><div class="tb"><b>'+BN[b.t]+'</b>'+(b.t==='h'?' <select data-bl="'+i+'"><option value="2"'+(b.l!=3?' selected':'')+'>H2</option><option value="3"'+(b.l==3?' selected':'')+'>H3</option></select>':'')+'<span style="margin-left:auto"></span><button data-mv="'+i+'" data-d="-1" title="Yuqoriga">↑</button><button data-mv="'+i+'" data-d="1" title="Pastga">↓</button><button data-rm="'+i+'" title="Удалить">✕</button></div>';
+          if(b.t==='img') h+='<select data-bm="'+i+'"><option value="">— Выберите из медиатеки —</option>'+S.media.filter(function(m){return m.kind==='image';}).map(function(m){return '<option value="'+m.id+'"'+(b.m===m.id?' selected':'')+'>'+esc(m.name)+'</option>';}).join('')+'</select>'+(b.m&&M(b.m)&&!M(b.m).alt?' <small style="color:#d63638">У этого изображения нет alt-текста (добавьте в разделе «Медиа»)</small>':'');
           else if(b.t==='sep') h+='<hr>';
-          else h+='<textarea data-bv="'+i+'" rows="'+(b.t==='list'?3:(b.t==='h'?1:2))+'" placeholder="'+(b.t==='list'?'Каждый пункт — с новой строки':(b.t==='btn'?'Tugma matni':'Yozing…'))+'">'+esc(b.v||'')+'</textarea>';
+          else h+='<textarea data-bv="'+i+'" rows="'+(b.t==='list'?3:(b.t==='h'?1:2))+'" placeholder="'+(b.t==='list'?'Каждый пункт — с новой строки':(b.t==='btn'?'Текст кнопки':'Напишите…'))+'">'+esc(b.v||'')+'</textarea>';
           h+='</div>'; });
-        h+='<div class="ins"><button class="bt" data-a="ins">+ Blok qo‘shish</button>'+(insOpen?'<div class="menu">'+Object.keys(BN).map(function(k){return '<button data-add="'+k+'">'+BN[k]+'</button>';}).join('')+'</div>':'')+'</div></div>'; }
-      h+='</div><div class="side"><h4>'+(p.type==='post'?'Post':'Sahifa')+'</h4><label>Holat<select data-f="status">'+['draft','pending','publish','future'].map(function(s){return '<option value="'+s+'"'+(p.status===s?' selected':'')+'>'+ST[s]+'</option>';}).join('')+'</select></label><label>Sana<input type="date" data-f="date" value="'+esc(p.date)+'"></label><small>Bugun: 2026-11-28. Rejalashtirish uchun kelajak sanani tanlang.</small>'+
+        h+='<div class="ins"><button class="bt" data-a="ins">+ Добавить блок</button>'+(insOpen?'<div class="menu">'+Object.keys(BN).map(function(k){return '<button data-add="'+k+'">'+BN[k]+'</button>';}).join('')+'</div>':'')+'</div></div>'; }
+      h+='</div><div class="side"><h4>'+(p.type==='post'?'Post':'Страница')+'</h4><label>Состояние<select data-f="status">'+['draft','pending','publish','future'].map(function(s){return '<option value="'+s+'"'+(p.status===s?' selected':'')+'>'+ST[s]+'</option>';}).join('')+'</select></label><label>Sana<input type="date" data-f="date" value="'+esc(p.date)+'"></label><small>Сегодня: 2026-11-28. Для планирования выберите будущую дату.</small>'+
         '<label>Slug (URL)<input type="text" data-f="slug" value="'+esc(p.slug)+'"></label>';
-      if(p.type==='post'){ h+='<h4>Kategoriyalar</h4>'+S.cats.map(function(c){return '<label><input type="checkbox" data-cat="'+esc(c)+'"'+(p.cats.indexOf(c)>=0?' checked':'')+'> '+esc(c)+'</label>';}).join('')+'<input type="text" class="nc" placeholder="Yangi kategoriya" style="margin-top:3px"><button class="bt" data-a="nc" style="margin-top:3px">Qo‘shish</button>'+
-        '<h4>Teglar</h4><input type="text" data-f="tags" value="'+esc(p.tags.join(', '))+'" placeholder="vergul bilan ajrating">'+
-        '<h4>Parcha</h4><textarea data-f="excerpt" rows="2">'+esc(p.excerpt)+'</textarea>'; }
-      else { h+='<h4>Page Attributes</h4><label>Parent Page<select data-f="parent"><option value="0">(нет родителя)</option>'+S.posts.filter(function(q){return q.type==='page'&&q.id!==p.id&&q.status!=='trash';}).map(function(q){return '<option value="'+q.id+'"'+(p.parent===q.id?' selected':'')+'>'+esc(q.title||'(sarlavhasiz)')+'</option>';}).join('')+'</select></label><label>Shablon<select data-f="tpl">'+['Standart','To‘liq kenglik','Yon panelsiz'].map(function(t){return '<option'+(p.tpl===t?' selected':'')+'>'+t+'</option>';}).join('')+'</select></label>'; }
-      h+='<h4>Featured image</h4><select data-f="thumb"><option value="">— нет —</option>'+S.media.filter(function(m){return m.kind==='image';}).map(function(m){return '<option value="'+m.id+'"'+(p.thumb===m.id?' selected':'')+'>'+esc(m.name)+'</option>';}).join('')+'</select>';
-      h+='<p><button class="bp" data-a="save">'+(p.status==='publish'?'Yangilash':(p.status==='future'?'Rejalashtirish':'Saqlash'))+'</button></p></div></div>';
+      if(p.type==='post'){ h+='<h4>Рубрики</h4>'+S.cats.map(function(c){return '<label><input type="checkbox" data-cat="'+esc(c)+'"'+(p.cats.indexOf(c)>=0?' checked':'')+'> '+esc(c)+'</label>';}).join('')+'<input type="text" class="nc" placeholder="Yangi kategoriya" style="margin-top:3px"><button class="bt" data-a="nc" style="margin-top:3px">Вставка</button>'+
+        '<h4>Метки</h4><input type="text" data-f="tags" value="'+esc(p.tags.join(', '))+'" placeholder="через запятую">'+
+        '<h4>Отрывок</h4><textarea data-f="excerpt" rows="2">'+esc(p.excerpt)+'</textarea>'; }
+      else { h+='<h4>Атрибуты страницы</h4><label>Родительская страница<select data-f="parent"><option value="0">(нет родительской)</option>'+S.posts.filter(function(q){return q.type==='page'&&q.id!==p.id&&q.status!=='trash';}).map(function(q){return '<option value="'+q.id+'"'+(p.parent===q.id?' selected':'')+'>'+esc(q.title||'(без заголовка)')+'</option>';}).join('')+'</select></label><label>Шаблон<select data-f="tpl">'+['По умолчанию','Во всю ширину','Без боковой панели'].map(function(t){return '<option'+(p.tpl===t?' selected':'')+'>'+t+'</option>';}).join('')+'</select></label>'; }
+      h+='<h4>Миниатюра записи</h4><select data-f="thumb"><option value="">— нет —</option>'+S.media.filter(function(m){return m.kind==='image';}).map(function(m){return '<option value="'+m.id+'"'+(p.thumb===m.id?' selected':'')+'>'+esc(m.name)+'</option>';}).join('')+'</select>';
+      h+='<p><button class="bp" data-a="save">'+(p.status==='publish'?'Yangilash':(p.status==='future'?'Rejalashtirish':'Хранение'))+'</button></p></div></div>';
       return h;
     }
     function draw(){ menu(); var wr=w.querySelector('.a03-wrap'); wr.innerHTML=view==='posts'?list('post'):(view==='pages'?list('page'):(view==='media'?media():editor())); bind(wr); missions();
@@ -887,21 +887,21 @@ code{color:var(--accent)}
     function bind(wr){
       function on(sel,f){ [].forEach.call(wr.querySelectorAll(sel),function(e){ e.addEventListener('click',function(ev){ ev.preventDefault(); f(e); }); }); }
       on('a[data-f]',function(e){ flt=e.dataset.f; note=''; draw(); });
-      on('[data-a=new]',function(){ var t=view==='pages'?'page':'post'; var id=S.nid++; S.posts.push({id:id,type:t,title:'',status:'draft',blocks:[{t:'p',v:''}],cats:t==='post'?[]:[],tags:[],thumb:null,slug:'',excerpt:'',date:'2026-11-28',parent:0,tpl:'Standart',prevStatus:''}); editId=id; view='edit'; note=''; code=false; prev=false; insOpen=false; draw(); });
+      on('[data-a=new]',function(){ var t=view==='pages'?'page':'post'; var id=S.nid++; S.posts.push({id:id,type:t,title:'',status:'draft',blocks:[{t:'p',v:''}],cats:t==='post'?[]:[],tags:[],thumb:null,slug:'',excerpt:'',date:'2026-11-28',parent:0,tpl:'По умолчанию',prevStatus:''}); editId=id; view='edit'; note=''; code=false; prev=false; insOpen=false; draw(); });
       on('[data-e]',function(e){ editId=+e.dataset.e; view='edit'; note=''; code=false; prev=false; draw(); });
-      on('[data-t]',function(e){ var p=P(+e.dataset.t); p.prevStatus=p.status; p.status='trash'; note='1 ta element savatga ko‘chirildi. <a data-r="'+p.id+'">Bekor qilish</a>'; draw(); });
+      on('[data-t]',function(e){ var p=P(+e.dataset.t); p.prevStatus=p.status; p.status='trash'; note='1 элемент перемещён в корзину. <a data-r="'+p.id+'">Отменить</a>'; draw(); });
       on('[data-r]',function(e){ var p=P(+e.dataset.r); p.status='draft'; note='Восстановлено из корзины (в статусе черновика).'; draw(); });
-      on('[data-x]',function(e){ if(!confirm('Будет удалено безвозвратно, восстановить будет нельзя. Продолжить?')) return; var id=+e.dataset.x; S.posts=S.posts.filter(function(p){return p.id!==id;}); note='Butunlay o‘chirildi.'; draw(); });
+      on('[data-x]',function(e){ if(!confirm('Будет удалено навсегда без возможности восстановления. Продолжить?')) return; var id=+e.dataset.x; S.posts=S.posts.filter(function(p){return p.id!==id;}); note='Удалено навсегда.'; draw(); });
       on('[data-u]',function(e){ var f=FILES[+e.dataset.u];
-        if(f[1]==='svg'){ note='!«'+f[0]+'»: Извините, по соображениям безопасности загрузка файлов этого типа запрещена. (В SVG может быть скрипт — WordPress по умолчанию не принимает SVG.)'; }
-        else if(f[2]>LIMIT){ note='!«'+f[0]+'»: fayl hajmi ('+f[2]+' МБ) превышает максимальный размер загрузки, заданный для сайта ('+LIMIT+' МБ). Сожмите видео или разместите его на YouTube и вставьте блоком «Embed».'; }
+        if(f[1]==='svg'){ note='!«'+f[0]+'»: извините, по соображениям безопасности загрузка файлов этого типа не разрешена. (В SVG может быть скрипт, поэтому WordPress по умолчанию не принимает SVG.)'; }
+        else if(f[2]>LIMIT){ note='!«'+f[0]+'»: размер файла ('+f[2]+' MB) больше максимального размера загрузки, заданного для сайта ('+LIMIT+' MB). Сожмите видео или разместите на YouTube и вставьте блоком «Embed».'; }
         else { var id=S.nid++, base=f[0].replace(/\.[^.]+$/,''), ext=f[0].split('.').pop(), n=S.media.filter(function(m){return m.name===f[0];}).length, file=base+(n?'-'+n:'')+'.'+ext, big=f[1]==='image'&&Math.max(f[3],f[4])>2560;
           if(big) file=base+(n?'-'+n:'')+'-scaled.'+ext;
           S.media.push({id:id,name:f[0],file:file,kind:f[1],mb:f[2],w:f[3],h:f[4],col:f[5],alt:'',title:base.replace(/-/g,' '),caption:''}); selMedia=id;
-          note=(big?'?':'')+'«'+f[0]+'» yuklandi.'+(big?' Изображение очень большое ('+f[3]+'×'+f[4]+'): WordPress автоматически создал копию «-scaled» шириной 2560 px.':'')+(f[1]==='image'?' Теперь справа напишите alt-текст.':''); }
+          note=(big?'?':'')+'«'+f[0]+'» загружен.'+(big?' Изображение очень большое ('+f[3]+'×'+f[4]+'): WordPress автоматически создал копию «-scaled» на 2560 px.':'')+(f[1]==='image'?' Теперь напишите alt-текст справа.':''); }
         draw(); });
       on('[data-m]',function(e){ selMedia=+e.dataset.m; note=''; draw(); });
-      on('[data-md]',function(e){ if(!confirm('Файл будет удалён с сервера безвозвратно. Продолжить?')) return; var id=+e.dataset.md; S.media=S.media.filter(function(m){return m.id!==id;}); S.posts.forEach(function(p){ if(p.thumb===id) p.thumb=null; p.blocks.forEach(function(b){ if(b.m===id) b.m=null; }); }); selMedia=null; note='Fayl o‘chirildi.'; draw(); });
+      on('[data-md]',function(e){ if(!confirm('Файл будет навсегда удалён с сервера. Продолжить?')) return; var id=+e.dataset.md; S.media=S.media.filter(function(m){return m.id!==id;}); S.posts.forEach(function(p){ if(p.thumb===id) p.thumb=null; p.blocks.forEach(function(b){ if(b.m===id) b.m=null; }); }); selMedia=null; note='Файл удалён.'; draw(); });
       [].forEach.call(wr.querySelectorAll('[data-mf]'),function(e){ e.addEventListener('input',function(){ var s=M(selMedia); if(s){ s[e.dataset.mf]=e.value; var t=wr.querySelector('.th.on .warn'); if(e.dataset.mf==='alt'&&t&&e.value.trim().length>=5) t.remove(); missions(); } }); });
       var p=P(editId); if(view!=='edit'||!p) return;
       on('[data-a=back]',function(){ view=p.type==='post'?'posts':'pages'; note=''; draw(); });
@@ -929,14 +929,14 @@ code{color:var(--accent)}
         if(p.type==='post'){ p.tags=(g('tags')||'').split(',').map(function(x){return x.trim();}).filter(Boolean); p.excerpt=g('excerpt')||''; if(!p.cats.length&&(st==='publish'||st==='future')) p.cats=['Kategoriyasiz']; }
         else { p.parent=+g('parent')||0; p.tpl=g('tpl'); }
         p.thumb=g('thumb')?+g('thumb'):null;
-        var tips=[]; if(p.type==='post'&&p.cats.length===1&&p.cats[0]==='Kategoriyasiz') tips.push('рубрика не выбрана — установлена «Kategoriyasiz» (Uncategorized)');
-        if(!p.thumb&&p.type==='post') tips.push('нет обложки');
-        p.blocks.forEach(function(b){ if(b.t==='img'&&b.m&&M(b.m)&&!M(b.m).alt) tips.push('у изображения в блоке изображения нет alt-текста'); });
-        note=(tips.length?'?':'')+({publish:'Nashr qilindi.',future:'Rejalashtirildi: '+dt+'.',draft:'Qoralama saqlandi.',pending:'Отправлено на проверку.'})[p.status]+' Manzil: /'+(p.type==='page'&&p.parent&&P(p.parent)?esc(P(p.parent).slug)+'/':'')+esc(p.slug)+'/'+(tips.length?' Maslahat: '+tips.join('; ')+'.':'');
+        var tips=[]; if(p.type==='post'&&p.cats.length===1&&p.cats[0]==='Kategoriyasiz') tips.push('рубрика не выбрана — назначена «Без рубрики»');
+        if(!p.thumb&&p.type==='post') tips.push('нет миниатюры');
+        p.blocks.forEach(function(b){ if(b.t==='img'&&b.m&&M(b.m)&&!M(b.m).alt) tips.push('у картинки в блоке изображения нет alt-текста'); });
+        note=(tips.length?'?':'')+({publish:'Опубликовано.',future:'Rejalashtirildi: '+dt+'.',draft:'Черновик сохранён.',pending:'Отправлено на утверждение.'})[p.status]+' Manzil: /'+(p.type==='page'&&p.parent&&P(p.parent)?esc(P(p.parent).slug)+'/':'')+esc(p.slug)+'/'+(tips.length?' Совет: '+tips.join('; ')+'.':'');
         draw(); });
     }
     [].forEach.call(w.querySelectorAll('[data-set]'),function(b){ b.addEventListener('click',function(){ set=b.dataset.set; draw(); }); });
-    w.querySelector('[data-act=reset]').addEventListener('click',function(){ if(!confirm('Весь контент будет удалён, начальное состояние восстановится. Продолжить?')) return; reset(); draw(); });
+    w.querySelector('[data-act=reset]').addEventListener('click',function(){ if(!confirm('Весь контент будет удалён, и восстановится исходное состояние. Продолжить?')) return; reset(); draw(); });
     reset(); draw();
   })();
   </script>
@@ -956,10 +956,10 @@ code{color:var(--accent)}
 
   <h3>Эксперименты: сначала прогноз, затем проверка в симуляторе</h3>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
-  [{"t":"SVG logotip","task":"<p>Media bo‘limida <code>logo.svg</code> ni yuklang.</p>","predict":{"q":"Nima bo‘ladi?","o":["Загрузится как обычное изображение","Будет отклонён из соображений безопасности","Автоматически превратится в PNG","Загрузить сможет только администратор"],"a":1},"result":"«Sorry, you are not allowed to upload this file type»","why":"SVG — это XML-файл, в него можно встроить JavaScript. В списке разрешённых MIME-типов WordPress по умолчанию SVG нет.","more":"Если SVG нужен, его загружают через специальный плагин, очищающий файл (sanitize)."},
-   {"t":"Kategoriyasiz nashr","task":"<p>Напишите новую запись и сохраните её в статусе «Published», не отмечая рубрику.</p>","predict":{"q":"В какой рубрике окажется запись?","o":["Hech qaysi","«Uncategorized» (рубрика по умолчанию)","«Yangiliklar»","Xato chiqadi"],"a":1},"result":"«Kategoriyasiz»","why":"Har bir post kamida bitta kategoriyaga ega bo‘ladi; tanlanmasa — Sozlamalar → Yozish dagi standart kategoriya qo‘yiladi.","more":"Хорошая практика — сделать рубрикой по умолчанию «Yangiliklar» (лабораторная работа 2)."},
-   {"t":"Slug из узбекского заголовка","task":"<p>Напишите в заголовке «ADU talabalari xakatonda g‘olib!» и посмотрите на поле Slug.</p>","predict":{"q":"Каким будет slug?","o":["ADU-talabalari-xakatonda-g‘olib!","adu-talabalari-xakatonda-golib","adu_talabalari_xakatonda_golib","%D0%B0du-talabalari"],"a":1},"result":"<code>adu-talabalari-xakatonda-golib</code>","why":"Строчные буквы, пробелы заменены дефисами, апостроф и «!» удалены.","more":"Для заголовка на кириллице WordPress оставляет slug в закодированном виде (%D0…) — лучше написать его вручную латиницей."},
-   {"t":"Очень большое изображение","task":"<p><code>bitiruvchilar.jpg</code> (4000×2600) ni yuklang va fayl yo‘liga qarang.</p>","predict":{"q":"Какой файл станет основным на сервере?","o":["bitiruvchilar.jpg (4000 px)","bitiruvchilar-scaled.jpg (2560 px gacha kichraytirilgan)","bitiruvchilar.webp","Yuklanmaydi"],"a":1},"result":"<code>bitiruvchilar-scaled.jpg</code>","why":"WordPress 5.3 dan boshlab 2560 px dan katta rasmlar uchun kichraytirilgan «-scaled» nusxa yaratiladi va saytda shu ishlatiladi (asl fayl ham saqlanadi).","more":"Всё равно сжимайте изображение сами перед загрузкой: это очень важно для скорости страницы (лекция 12)."}]
+  [{"t":"Логотип SVG","task":"<p>Загрузите <code>logo.svg</code> в разделе «Медиа».</p>","predict":{"q":"Что произойдёт?","o":["Загрузится как обычная картинка","Будет отклонён из соображений безопасности","Автоматически превратится в PNG","Загрузить может только администратор"],"a":1},"result":"«Загрузка файлов этого типа не разрешена»","why":"SVG — XML-файл, в который можно встроить JavaScript. По умолчанию SVG нет в списке разрешённых MIME-типов WordPress.","more":"Если SVG нужен, его загружают через специальный плагин с очисткой (sanitize)."},
+   {"t":"Публикация без рубрики","task":"<p>Напишите новую запись и сохраните в статусе «Опубликовано», не отмечая рубрику.</p>","predict":{"q":"В какой рубрике окажется запись?","o":["Ни один","«Без рубрики» (рубрика по умолчанию)","«Новости»","Возникнет ошибка"],"a":1},"result":"«Без рубрики»","why":"У каждой записи есть хотя бы одна рубрика; если не выбрана, ставится рубрика по умолчанию из «Настройки → Написание».","more":"Сделать рубрикой по умолчанию «Новости» — хорошая практика (лабораторная работа 2)."},
+   {"t":"Slug из узбекского заголовка","task":"<p>Напишите в заголовке «ADU talabalari xakatonda g‘olib!» и посмотрите на поле Slug.</p>","predict":{"q":"Каким будет slug?","o":["ADU-talabalari-xakatonda-g‘olib!","adu-talabalari-xakatonda-golib","adu_talabalari_xakatonda_golib","%D0%B0du-talabalari"],"a":1},"result":"<code>adu-talabalari-xakatonda-golib</code>","why":"Строчные буквы, дефисы вместо пробелов, апостроф и «!» удаляются.","more":"При заголовке кириллицей WordPress оставляет slug в закодированном виде (%D0…) — лучше вручную написать латиницей."},
+   {"t":"Очень большое изображение","task":"<p><code>Загрузите </code>bitiruvchilar.jpg</p> (4000×2600) и посмотрите на путь к файлу.","predict":{"q":"Какой файл на сервере будет основным?","o":["bitiruvchilar.jpg (4000 px)","bitiruvchilar-scaled.jpg (уменьшен до 2560 px)","bitiruvchilar.webp","Не загружается"],"a":1},"result":"<code>bitiruvchilar-scaled.jpg</code>","why":"С WordPress 5.3 для изображений больше 2560 px создаётся уменьшенная копия «-scaled», и на сайте используется она (оригинал тоже сохраняется).","more":"Всё же сжимайте картинки перед загрузкой сами: это очень важно для скорости страницы (лекция 12)."}]
   </script></div>
 </section>
 
@@ -984,7 +984,7 @@ body { font-family: Georgia, serif; max-width: 640px; }
 .wp-block-image img { width: 100%; height: 140px; object-fit: cover; background: #c7d2fe; border-radius: 6px; }
 figcaption { font-size: 13px; color: #64748b; }
   </script>
-  <script type="application/json" class="talablar">[{"js":"var n=0,w=document.createTreeWalker(document.body,NodeFilter.SHOW_COMMENT); while(w.nextNode()){ if(/^\\s*wp:[a-z-]+/.test(w.currentNode.nodeValue)) n++; } return n>=4;","nom":"Не менее 4 открывающих блочных комментариев «wp:…»"},{"js":"var o=0,c=0,w=document.createTreeWalker(document.body,NodeFilter.SHOW_COMMENT); while(w.nextNode()){ var v=w.currentNode.nodeValue; if(/^\\s*wp:[a-z-]+/.test(v)&&!/\\/\\s*$/.test(v)) o++; if(/^\\s*\\/wp:[a-z-]+/.test(v)) c++; } return o>0&&o===c;","nom":"Каждый блочный комментарий закрыт («/wp:…»)"},{"sel":"h2","nom":"H2 sarlavha bor"},{"sel":"p","min":2,"nom":"Не менее 2 абзацев"},{"js":"var i=document.querySelector('figure img'); return !!(i&&i.getAttribute('alt')&&i.getAttribute('alt').trim().length>=5);","nom":"Есть изображение с alt-текстом (5+ символов) внутри figure"},{"sel":"ul li","min":3,"nom":"Список не менее чем из 3 пунктов"}]</script>
+  <script type="application/json" class="talablar">[{"js":"var n=0,w=document.createTreeWalker(document.body,NodeFilter.SHOW_COMMENT); while(w.nextNode()){ if(/^\\s*wp:[a-z-]+/.test(w.currentNode.nodeValue)) n++; } return n>=4;","nom":"Не менее 4 открывающих комментариев блоков «wp:…»"},{"js":"var o=0,c=0,w=document.createTreeWalker(document.body,NodeFilter.SHOW_COMMENT); while(w.nextNode()){ var v=w.currentNode.nodeValue; if(/^\\s*wp:[a-z-]+/.test(v)&&!/\\/\\s*$/.test(v)) o++; if(/^\\s*\\/wp:[a-z-]+/.test(v)) c++; } return o>0&&o===c;","nom":"Каждый комментарий блока закрыт («/wp:…»)"},{"sel":"h2","nom":"Есть заголовок H2"},{"sel":"p","min":2,"nom":"Не менее 2 абзацев"},{"js":"var i=document.querySelector('figure img'); return !!(i&&i.getAttribute('alt')&&i.getAttribute('alt').trim().length>=5);","nom":"Изображение с alt-текстом (5+ знаков) внутри figure"},{"sel":"ul li","min":3,"nom":"Список не менее чем из 3 пунктов"}]</script>
   <script type="text/plain" class="yechim">
 <!-- wp:heading -->
 <h2 class="wp-block-heading">Xakaton natijalari</h2>
@@ -1016,7 +1016,7 @@ figcaption { font-size: 13px; color: #64748b; }
   <script type="text/plain" class="kod">
 sarlavha = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"ADU talabalari xakatonda g‘olib!","out":"adu-talabalari-xakatonda-golib"},{"in":"Yangi o‘quv yili: 2026–2027","out":"yangi-oquv-yili-2026-2027"},{"in":"   Bahor   sayli  ","out":"bahor-sayli","nom":"ortiqcha bo‘sh joylar"},{"in":"O‘ZBEKISTON — kelajak!!!","out":"ozbekiston-kelajak"},{"in":"Ma’ruza #5 (CMS)","out":"maruza-5-cms"}]</script>
+  <script type="application/json" class="testlar">[{"in":"ADU talabalari xakatonda g‘olib!","out":"adu-talabalari-xakatonda-golib"},{"in":"Yangi o‘quv yili: 2026–2027","out":"yangi-oquv-yili-2026-2027"},{"in":"   Bahor   sayli  ","out":"bahor-sayli","nom":"лишние пробелы"},{"in":"O‘ZBEKISTON — kelajak!!!","out":"ozbekiston-kelajak"},{"in":"Ma’ruza #5 (CMS)","out":"maruza-5-cms"}]</script>
   <script type="text/plain" class="yechim">
 sarlavha = input()
 s = sarlavha.lower()
@@ -1036,7 +1036,7 @@ print(natija.strip("-"))
 nom = input()
 hajm = float(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"Xakaton Goliblar.JPG\n2.4","out":"Yuklandi: wp-content/uploads/2026/11/xakaton-goliblar.jpg"},{"in":"logo.svg\n0.02","out":"Xato: fayl turi ruxsat etilmagan"},{"in":"ochiq eshiklar.mp4\n120","out":"Xato: hajm 40 MB dan katta"},{"in":"dars jadvali.pdf\n0.3","out":"Yuklandi: wp-content/uploads/2026/11/dars-jadvali.pdf"},{"in":"virus.exe\n1","out":"Xato: fayl turi ruxsat etilmagan"},{"in":"afisha.webp\n40","out":"Yuklandi: wp-content/uploads/2026/11/afisha.webp","nom":"aynan 40 MB"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Xakaton Goliblar.JPG\n2.4","out":"Yuklandi: wp-content/uploads/2026/11/xakaton-goliblar.jpg"},{"in":"logo.svg\n0.02","out":"Xato: fayl turi ruxsat etilmagan"},{"in":"ochiq eshiklar.mp4\n120","out":"Xato: hajm 40 MB dan katta"},{"in":"dars jadvali.pdf\n0.3","out":"Yuklandi: wp-content/uploads/2026/11/dars-jadvali.pdf"},{"in":"virus.exe\n1","out":"Xato: fayl turi ruxsat etilmagan"},{"in":"afisha.webp\n40","out":"Yuklandi: wp-content/uploads/2026/11/afisha.webp","nom":"ровно 40 МБ"}]</script>
   <script type="text/plain" class="yechim">
 nom = input()
 hajm = float(input())
@@ -1155,10 +1155,10 @@ WHERE p.post_type = 'post' AND p.post_status = 'publish';
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"В каком столбце базы хранится родитель дочерней страницы?","o":["post_parent","menu_order","post_name","guid"],"a":0,"e":"post_parent = ota sahifaning ID si."},
-   {"q":"Как редактор «узнаёт» блоки Gutenberg?","o":["По комментариям &lt;!-- wp:… --&gt; в post_content","По отдельной таблице wp_blocks","По CSS-классам","По JSON-файлу"],"a":0,"e":"Блоки отмечаются HTML-комментариями."},
-   {"q":"В какой таблице находится запись об изображении, загруженном в медиабиблиотеку?","o":["wp_posts (post_type = attachment)","wp_media","wp_options","wp_terms"],"a":0,"e":"Файл на диске, запись — в wp_posts, alt-текст — в wp_postmeta."},
-   {"q":"Каким будет статус записи, если сохранить её с будущей датой?","o":["future","draft","pending","private"],"a":0,"e":"В нужное время она автоматически перейдёт в publish."},
+  [{"q":"В какой колонке базы хранится родительская страница дочерней?","o":["post_parent","menu_order","post_name","guid"],"a":0,"e":"post_parent = ID родительской страницы."},
+   {"q":"Как редактор «узнаёт» блоки Gutenberg?","o":["По комментариям &lt;!-- wp:… --&gt; в post_content","Через отдельную таблицу wp_blocks","По CSS-классам","Через JSON-файл"],"a":0,"e":"Блоки помечаются HTML-комментариями."},
+   {"q":"В какой таблице запись о картинке, загруженной в медиатеку?","o":["wp_posts (post_type = attachment)","wp_media","wp_options","wp_terms"],"a":0,"e":"Файл на диске, запись — в wp_posts, alt — в wp_postmeta."},
+   {"q":"Если сохранить запись с будущей датой, какой будет статус?","o":["future","draft","pending","private"],"a":0,"e":"В назначенное время автоматически опубликуется."},
    {"q":"Для какого контента используются метки (tags)?","o":["Чтобы связывать записи по свободным ключевым словам","Для иерархии страниц","Для размеров изображений","Для ролей пользователей"],"a":0,"e":"Метка — таксономия без иерархии."}]
   </script></div>
 </section>
@@ -1187,7 +1187,7 @@ WHERE p.post_type = 'post' AND p.post_status = 'publish';
     <li>Нарисуйте схему иерархии страниц (карту сайта) и реализуйте на своём локальном сайте минимум 6 страниц и 4 записи.</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание: сайт"><script type="application/json">
-  ["Сайт факультета: новости, объявления, кафедры, преподаватели, расписания занятий.","Yangiliklar portali (kun.uz uslubida): rubrikalar, mualliflar, foto- va videoreportajlar.","Ресторан: разделы меню, блюда, акции, филиалы.","Туристическое агентство: туры, направления (страна → город), отели.","Центр онлайн-курсов: курсы, преподаватели, уровни, отзывы.","Сайт школы: классы, учителя, кружки, мероприятия.","Частная клиника: отделения, врачи, услуги и цены.","Спортивный клуб: команды, игроки, календарь игр, результаты.","Книжный магазин: книги, авторы, жанры, издательства.","IT-компания: услуги, проекты портфолио, вакансии, блог.","Городской театр: спектакли, актёры, даты в афише, сезоны.","Агентство недвижимости: объекты (квартира, дом), районы, диапазон цен."]
+  ["Сайт факультета: новости, объявления, кафедры, преподаватели, расписания занятий.","Новостной портал (в стиле kun.uz): рубрики, авторы, фото- и видеорепортажи.","Ресторан: разделы меню, блюда, акции, филиалы.","Туристическое агентство: туры, направления (страна → город), отели.","Центр онлайн-курсов: курсы, преподаватели, уровни, отзывы.","Сайт школы: классы, учителя, кружки, мероприятия.","Частная клиника: отделения, врачи, услуги и цены.","Спортклуб: команды, игроки, календарь игр, результаты.","Книжный магазин: книги, авторы, жанры, издательства.","IT-компания: услуги, проекты портфолио, вакансии, блог.","Городской театр: спектакли, актёры, даты в афише, сезоны.","Агентство недвижимости: объекты (квартира, дом), районы, ценовой диапазон."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1408,7 +1408,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1531,7 +1531,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

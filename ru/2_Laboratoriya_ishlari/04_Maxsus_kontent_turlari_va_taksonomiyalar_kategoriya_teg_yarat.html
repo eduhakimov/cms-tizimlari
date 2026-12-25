@@ -650,13 +650,13 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"CPT (custom post type)","d":"Пользовательский тип контента. Получает отдельный раздел в меню админки, собственные URL и архив: Курсы, Блюда, Мероприятия."},
-   {"t":"Пользовательский интерфейс Custom Post Type","d":"WordPress.org katalogidagi bepul plagin: CPT va taksonomiyalarni forma orqali kodsiz yaratadi va tayyor PHP kodini ham beradi."},
-   {"t":"Ключ таксономии (slug)","d":"Техническое имя таксономии: <code>yonalish</code>. До 32 символов, строчные латинские буквы, цифры и подчёркивание."},
-   {"t":"Termin (term)","d":"Конкретное значение в таксономии: «Veb-dasturlash» (Веб-разработка) — термин таксономии yonalish."},
-   {"t":"Родительский термин (parent)","d":"Верхний уровень в иерархической таксономии: «Dasturlash» (Программирование) — родитель для «Veb-dasturlash»."},
-   {"t":"Standart kategoriya","d":"Рубрика, которая назначается записи, если рубрика не выбрана. Меняется в Settings → Writing."},
-   {"t":"Permalinks (постоянные ссылки)","d":"Настройка структуры URL. После нового CPT или таксономии «Save Changes» в Settings → Permalinks заново создаёт правила URL."},
+   {"t":"CPT (custom post type)","d":"Произвольный тип записей. Отдельный раздел в меню админки, свои URL и архив: Курсы, Блюда, Мероприятия."},
+   {"t":"Custom Post Type UI","d":"Бесплатный плагин из каталога WordPress.org: создаёт CPT и таксономии через форму без кода и выдаёт готовый PHP-код."},
+   {"t":"Ключ таксономии (slug)","d":"Техническое имя таксономии: <code>yonalish</code>. До 32 знаков: строчные латинские буквы, цифры и подчёркивание."},
+   {"t":"Термин (term)","d":"Конкретное значение таксономии: «Веб-разработка» — термин таксономии yonalish."},
+   {"t":"Родительский термин (parent)","d":"Верхний уровень в иерархической таксономии: «Программирование» — родитель для «Веб-разработки»."},
+   {"t":"Рубрика по умолчанию","d":"Рубрика, назначаемая записи, если никакая не выбрана. Меняется в Settings → Writing."},
+   {"t":"Permalinks (постоянные ссылки)","d":"Настройка структуры URL. После нового CPT или таксономии кнопка «Save Changes» в Settings → Permalinks заново создаёт правила URL."},
    {"t":"Страница архива (archive)","d":"Список записей по типу или термину: <code>/kurs/</code>, <code>/yonalish/dasturlash/</code>, <code>/category/elonlar/</code>."}
   ]
   </script></div>
@@ -699,10 +699,10 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="callout info"><span class="ct">О ключах</span><p>Ключ типа записей — до 20 символов, ключ таксономии — до 32; в обоих только строчные латинские буквы, цифры и знак подчёркивания (в типе можно и дефис). Поэтому не «yo‘nalish», а <code>yonalish</code>. Названия же, которые видит пользователь (labels), могут быть на любом языке: «Yo‘nalishlar».</p></div>
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
-  [{"s":"Рубрику по умолчанию можно привязывать к страницам (page).","a":false,"e":"category и post_tag по умолчанию привязаны только к типу post."},
-   {"s":"Одну пользовательскую таксономию можно привязать к нескольким типам контента.","a":true,"e":"register_taxonomy() ikkinchi argumentiga turlar massivi beriladi; CPT UI’da bir nechta katakcha belgilanadi."},
-   {"s":"В плоской таксономии новый термин создаётся прямо в редакторе, вводом через запятую.","a":true,"e":"Teglar paneli shunday ishlaydi; ierarxik taksonomiyada esa terminlar ro‘yxatdan tanlanadi (yoki «Add new» bilan qo‘shiladi)."},
-   {"s":"После создания CPT сохранять Permalinks не нужно — WordPress всегда делает это сам.","a":false,"e":"Плагины вроде CPT UI часто делают это сами, но при создании через код, если правила URL не обновлены, страницы дают 404."}]
+  [{"s":"Рубрику по умолчанию можно прикрепить к страницам (page).","a":false,"e":"category и post_tag по умолчанию прикреплены только к типу post."},
+   {"s":"Одну произвольную таксономию можно прикрепить к нескольким типам записей.","a":true,"e":"Вторым аргументом register_taxonomy() передаётся массив типов; в CPT UI отмечают несколько флажков."},
+   {"s":"В плоской таксономии новый термин создаётся прямо в редакторе — пишется через запятую.","a":true,"e":"Так работает панель меток; в иерархической таксономии термины выбирают из списка (или добавляют через «Add new»)."},
+   {"s":"После создания CPT сохранять Permalinks не нужно — WordPress всегда делает это сам.","a":false,"e":"Плагины вроде CPT UI часто делают это сами, но если тип создан кодом и правила URL не обновлены, страницы отдают 404."}]
   </script></div>
 </section>
 
@@ -786,7 +786,7 @@ code{color:var(--accent)}
     var RES=['post','page','attachment','revision','nav_menu_item','custom_css','customize_changeset','oembed_cache','user_request','wp_block','wp_template','wp_template_part','wp_global_styles','wp_navigation','action','author','order','theme'];
     var S={cpts:[],tax:[{k:'category',pl:'Kategoriyalar',sg:'Kategoriya',hier:true,obj:['post'],base:'category'},{k:'post_tag',pl:'Teglar',sg:'Teg',hier:false,obj:['post'],base:'tag'}],
       terms:{category:[{id:1,name:'Turkumlanmagan',slug:'turkumlanmagan',parent:0}],post_tag:[]},
-      items:[{id:2,type:'post',title:'Salom, dunyo!',slug:'salom-dunyo',status:'publish',tx:{category:[1],post_tag:[]}}],
+      items:[{id:2,type:'post',title:'Привет, мир!',slug:'salom-dunyo',status:'publish',tx:{category:[1],post_tag:[]}}],
       nid:10,dirty:false,perm:'postname',defCat:1,page:'dash',msg:null,okArc:false};
     var M={};
     function slug(s){ return s.toLowerCase().replace(/[‘’'ʻʼ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,''); }
@@ -809,14 +809,14 @@ code{color:var(--accent)}
       S.cpts.forEach(function(c){ h+='<div class="g">'+esc(c.pl)+'</div>'+link('All '+esc(c.pl),'list:'+c.k)+link('Add New','new:'+c.k); taxFor(c.k).forEach(function(t){ if(t.obj.indexOf('post')<0||t.k.indexOf('post')!==0) h+=link(esc(t.pl),'terms:'+t.k); }); });
       h+='<div class="g">CPT UI</div>'+link('Add/Edit Post Types','cpt')+link('Add/Edit Taxonomies','tax');
       h+='<div class="g">Settings</div>'+link('Writing','writing')+link('Permalinks','perm');
-      h+='<div class="g">Sayt</div>'+link('Saytni ko‘rish','front');
+      h+='<div class="g">Сайт</div>'+link('Посмотреть сайт','front');
       side.innerHTML=h;
       [].forEach.call(side.querySelectorAll('a'),function(a){ a.addEventListener('click',function(){ go(a.dataset.p); }); });
     }
     function note(){ return S.msg?'<div class="a04-note '+(S.msg[0]||'')+'">'+S.msg[1]+'</div>':''; }
     function opts(k,sel,skipId){ var h='<option value="0">— None —</option>'; (function walk(p,l){ kids(k,p).forEach(function(t){ if(t.id===skipId) return; h+='<option value="'+t.id+'"'+(t.id===sel?' selected':'')+'>'+new Array(l+1).join('&nbsp;&nbsp;&nbsp;')+esc(t.name)+'</option>'; walk(t.id,l+1); }); })(0,0); return h; }
     function pg_dash(){
-      main.innerHTML='<h3>Bosh panel</h3>'+note()+'<p>Работайте через левое меню. Список миссий — под симулятором. После каждого действия он обновляется автоматически.</p><div class="a04-note w"><b>Примечание:</b> если после добавления нового типа или таксономии не нажать «Save Changes» в Settings → Permalinks, новые URL на сайте будут давать 404.</div>';
+      main.innerHTML='<h3>Консоль</h3>'+note()+'<p>Работайте через меню слева. Список миссий — под симулятором; после каждого действия он обновляется автоматически.</p><div class="a04-note w"><b>Примечание:</b> после добавления нового типа или таксономии, если не нажать «Save Changes» в Settings → Permalinks, новые URL на сайте будут отдавать 404.</div>';
     }
     function pg_terms(k){
       var t=T(k); if(!t) return go('dash');
@@ -825,66 +825,66 @@ code{color:var(--accent)}
       main.querySelector('.a04-tadd').addEventListener('click',function(){
         var n=main.querySelector('.a04-tn').value.trim(), s=slug(main.querySelector('.a04-ts').value.trim()||n), p=t.hier?+main.querySelector('.a04-tp').value:0;
         if(!n) return go('terms:'+k,['e','Ошибка: название не введено.']);
-        if(!s) return go('terms:'+k,['e','Ошибка: из названия не удалось получить slug.']);
-        if(S.terms[k].some(function(x){return x.name.toLowerCase()===n.toLowerCase()&&x.parent===p;})) return go('terms:'+k,['e','Ошибка: термин с таким названием на этом уровне уже существует.']);
+        if(!s) return go('terms:'+k,['e','Ошибка: из названия не удалось составить slug.']);
+        if(S.terms[k].some(function(x){return x.name.toLowerCase()===n.toLowerCase()&&x.parent===p;})) return go('terms:'+k,['e','Ошибка: термин с таким названием на этом уровне уже есть.']);
         if(S.terms[k].some(function(x){return x.slug===s;})) s=s+'-2';
-        S.terms[k].push({id:S.nid++,name:n,slug:s,parent:p}); go('terms:'+k,['','«'+esc(n)+'» qo‘shildi (slug: '+s+').']);
+        S.terms[k].push({id:S.nid++,name:n,slug:s,parent:p}); go('terms:'+k,['','«'+esc(n)+'» добавлено (slug: '+s+').']);
       });
     }
     function pg_new(type){
       var L=typeLabel(type), tx=taxFor(type), c=C(type);
       var panels=tx.map(function(t){
-        if(t.hier){ var h=''; (function walk(p,l){ kids(t.k,p).forEach(function(x){ h+='<label style="padding-left:'+(l*14)+'px"><input type="checkbox" data-tx="'+t.k+'" value="'+x.id+'"> '+esc(x.name)+'</label>'; walk(x.id,l+1); }); })(0,0); return '<div class="a04-box"><b>'+esc(t.pl)+'</b>'+(h||'<i>Avval '+esc(t.pl)+' .</i>')+'</div>'; }
-        return '<div class="a04-box"><b>'+esc(t.pl)+'</b><input type="text" data-flat="'+t.k+'" placeholder="Vergul bilan ajrating"><small>Yangi terminlar avtomatik yaratiladi</small></div>';
+        if(t.hier){ var h=''; (function walk(p,l){ kids(t.k,p).forEach(function(x){ h+='<label style="padding-left:'+(l*14)+'px"><input type="checkbox" data-tx="'+t.k+'" value="'+x.id+'"> '+esc(x.name)+'</label>'; walk(x.id,l+1); }); })(0,0); return '<div class="a04-box"><b>'+esc(t.pl)+'</b>'+(h||'<i>Сначала '+esc(t.pl)+' — создайте термин в этом разделе.</i>')+'</div>'; }
+        return '<div class="a04-box"><b>'+esc(t.pl)+'</b><input type="text" data-flat="'+t.k+'" placeholder="Через запятую"><small>Новые термины создаются автоматически</small></div>';
       }).join('');
       var mode=(type==='post'||(c&&c.rest))?'Блочный редактор (Gutenberg)':'Klassik muharrir (show_in_rest = false)';
       main.innerHTML='<h3>Add New '+esc(L.sg)+'</h3>'+note()+'<div class="a04-ed"><div><small style="color:#646970">'+mode+'</small><input type="text" class="a04-tt" placeholder="Sarlavha qo‘shing" style="max-width:none;font-size:1.2rem;margin:6px 0"><textarea class="a04-tc" rows="5" placeholder="Matn…" style="max-width:none"></textarea>'+(c&&c.sup.indexOf('thumbnail')>=0?'<div class="a04-box" style="margin-top:8px"><b>Featured image</b><button class="wb sec" type="button" style="margin-top:0">Set featured image</button></div>':'')+'</div><div><div class="a04-box"><b>Status</b><select class="a04-st"><option value="publish">Publish</option><option value="draft">Draft</option></select><button class="wb a04-pub" type="button">Save</button></div>'+panels+'</div></div>';
       main.querySelector('.a04-pub').addEventListener('click',function(){
-        var title=main.querySelector('.a04-tt').value.trim(); if(!title) return go('new:'+type,['e','Sarlavha bo‘sh.']);
+        var title=main.querySelector('.a04-tt').value.trim(); if(!title) return go('new:'+type,['e','Заголовок пуст.']);
         var it={id:S.nid++,type:type,title:title,slug:slug(title)||('post-'+S.nid),status:main.querySelector('.a04-st').value,tx:{}};
         tx.forEach(function(t){ it.tx[t.k]=[]; });
         [].forEach.call(main.querySelectorAll('[data-tx]'),function(cb){ if(cb.checked) it.tx[cb.dataset.tx].push(+cb.value); });
         [].forEach.call(main.querySelectorAll('[data-flat]'),function(inp){ var k=inp.dataset.flat; inp.value.split(',').forEach(function(n){ n=n.trim(); if(!n) return; var s=slug(n); var ex=termBy(k,function(x){return x.slug===s;}); if(!ex){ ex={id:S.nid++,name:n,slug:s,parent:0}; S.terms[k].push(ex); } if(it.tx[k].indexOf(ex.id)<0) it.tx[k].push(ex.id); }); });
         var extra='';
-        if(type==='post'&&!it.tx.category.length){ it.tx.category=[S.defCat]; extra=' Так как рубрика не выбрана, назначена рубрика по умолчанию («'+esc(termBy('category',function(x){return x.id===S.defCat;}).name)+'») berildi.'; }
-        S.items.push(it); go('list:'+type,['',(it.status==='publish'?'Nashr qilindi':'Qoralama saqlandi')+': «'+esc(title)+'».'+extra]);
+        if(type==='post'&&!it.tx.category.length){ it.tx.category=[S.defCat]; extra=' Поскольку рубрика не выбрана, рубрика по умолчанию («'+esc(termBy('category',function(x){return x.id===S.defCat;}).name)+'») выдана.'; }
+        S.items.push(it); go('list:'+type,['',(it.status==='publish'?'Опубликовано':'Черновик сохранён')+': «'+esc(title)+'».'+extra]);
       });
     }
     function pg_list(type){
       var L=typeLabel(type), tx=taxFor(type);
       var rows=S.items.filter(function(i){return i.type===type;}).map(function(i){ return '<tr><td><b>'+esc(i.title)+'</b></td>'+tx.map(function(t){ return '<td>'+((i.tx[t.k]||[]).map(function(id){ var x=termBy(t.k,function(z){return z.id===id;}); return x?esc(x.name):''; }).join(', ')||'—')+'</td>'; }).join('')+'<td>'+(i.status==='publish'?'Published':'Draft')+'</td></tr>'; }).join('');
-      main.innerHTML='<h3>'+esc(L.pl)+' <button class="wb sec a04-an" type="button" style="margin:0 0 0 8px">Add New</button></h3>'+note()+'<table><thead><tr><th>Title</th>'+tx.map(function(t){return '<th>'+esc(t.pl)+'</th>';}).join('')+'<th>Holat</th></tr></thead><tbody>'+(rows||'<tr><td colspan="9">Записей пока нет.</td></tr>')+'</tbody></table>';
+      main.innerHTML='<h3>'+esc(L.pl)+' <button class="wb sec a04-an" type="button" style="margin:0 0 0 8px">Add New</button></h3>'+note()+'<table><thead><tr><th>Title</th>'+tx.map(function(t){return '<th>'+esc(t.pl)+'</th>';}).join('')+'<th>Состояние</th></tr></thead><tbody>'+(rows||'<tr><td colspan="9">Записей пока нет.</td></tr>')+'</tbody></table>';
       main.querySelector('.a04-an').addEventListener('click',function(){ go('new:'+type); });
     }
     function pg_cpt(){
-      var list=S.cpts.map(function(c){return '<tr><td><code>'+c.k+'</code></td><td>'+esc(c.pl)+'</td><td>'+(c.arc?'ha':'yo‘q')+'</td><td>'+(c.rest?'ha':'yo‘q')+'</td><td>'+c.sup.join(', ')+'</td></tr>';}).join('');
-      main.innerHTML='<h3>Add/Edit Post Types</h3>'+note()+'<div class="a04-box" style="max-width:460px"><label>Post Type Slug *</label><input type="text" class="c-k" placeholder="masalan: kurs"><label>Plural Label *</label><input type="text" class="c-pl" placeholder="Kurslar"><label>Singular Label *</label><input type="text" class="c-sg" placeholder="Kurs"><label>Has Archive</label><select class="c-arc"><option value="0">False</option><option value="1">True</option></select><label>Show in REST API</label><select class="c-rest"><option value="1">True</option><option value="0">False</option></select><label>Supports</label><div class="a04-cb">'+['title','editor','thumbnail','excerpt','custom-fields','page-attributes'].map(function(s){return '<label><input type="checkbox" value="'+s+'"'+(s==='title'||s==='editor'?' checked':'')+'> '+s+'</label>';}).join('')+'</div><button class="wb c-add" type="button">Add Post Type</button></div><table><thead><tr><th>Slug</th><th>Label</th><th>Archive</th><th>REST</th><th>Supports</th></tr></thead><tbody>'+(list||'<tr><td colspan="5">Пользовательских типов нет.</td></tr>')+'</tbody></table>';
+      var list=S.cpts.map(function(c){return '<tr><td><code>'+c.k+'</code></td><td>'+esc(c.pl)+'</td><td>'+(c.arc?'ha':'нет')+'</td><td>'+(c.rest?'ha':'нет')+'</td><td>'+c.sup.join(', ')+'</td></tr>';}).join('');
+      main.innerHTML='<h3>Add/Edit Post Types</h3>'+note()+'<div class="a04-box" style="max-width:460px"><label>Post Type Slug *</label><input type="text" class="c-k" placeholder="masalan: kurs"><label>Plural Label *</label><input type="text" class="c-pl" placeholder="Kurslar"><label>Singular Label *</label><input type="text" class="c-sg" placeholder="Kurs"><label>Has Archive</label><select class="c-arc"><option value="0">False</option><option value="1">True</option></select><label>Show in REST API</label><select class="c-rest"><option value="1">True</option><option value="0">False</option></select><label>Supports</label><div class="a04-cb">'+['title','editor','thumbnail','excerpt','custom-fields','page-attributes'].map(function(s){return '<label><input type="checkbox" value="'+s+'"'+(s==='title'||s==='editor'?' checked':'')+'> '+s+'</label>';}).join('')+'</div><button class="wb c-add" type="button">Add Post Type</button></div><table><thead><tr><th>Slug</th><th>Label</th><th>Archive</th><th>REST</th><th>Supports</th></tr></thead><tbody>'+(list||'<tr><td colspan="5">Произвольных типов нет.</td></tr>')+'</tbody></table>';
       main.querySelector('.c-add').addEventListener('click',function(){
         var k=main.querySelector('.c-k').value.trim(), pl=main.querySelector('.c-pl').value.trim(), sg=main.querySelector('.c-sg').value.trim();
-        if(!k||!pl||!sg) return go('cpt',['e','Ошибка: slug и обе подписи (label) обязательны.']);
-        if(k.length>20) return go('cpt',['e','Ошибка: slug типа записи не должен превышать 20 символов.']);
+        if(!k||!pl||!sg) return go('cpt',['e','Ошибка: slug и обе метки (label) обязательны.']);
+        if(k.length>20) return go('cpt',['e','Ошибка: slug типа записи не должен превышать 20 знаков.']);
         if(!/^[a-z0-9_-]+$/.test(k)) return go('cpt',['e','Ошибка: в slug допустимы только строчные латинские буквы, цифры, «-» и «_» («Kurs», «o‘quv» — нельзя).']);
-        if(RES.indexOf(k)>=0) return go('cpt',['e','Xato: «'+k+'» — имя, зарезервированное WordPress.']);
-        if(C(k)||T(k)) return go('cpt',['e','Xato: «'+k+'» — это имя уже используется.']);
+        if(RES.indexOf(k)>=0) return go('cpt',['e','Ошибка: «'+k+'» — имя, зарезервированное WordPress.']);
+        if(C(k)||T(k)) return go('cpt',['e','Ошибка: «'+k+'» — это имя уже занято.']);
         var sup=[].filter.call(main.querySelectorAll('.a04-cb input'),function(x){return x.checked;}).map(function(x){return x.value;});
         S.cpts.push({k:k,pl:pl,sg:sg,arc:main.querySelector('.c-arc').value==='1',rest:main.querySelector('.c-rest').value==='1',sup:sup});
-        S.dirty=true; go('cpt',['',  '«'+esc(pl)+'» добавлен. В меню появился новый раздел. Не забудьте: Settings → Permalinks → Save Changes.']);
+        S.dirty=true; go('cpt',['',  '«'+esc(pl)+'» — тип добавлен. В меню появился новый раздел. Не забудьте: Settings → Permalinks → Save Changes.']);
       });
     }
     function pg_tax(){
-      var list=S.tax.filter(function(t){return t.k!=='category'&&t.k!=='post_tag';}).map(function(t){return '<tr><td><code>'+t.k+'</code></td><td>'+esc(t.pl)+'</td><td>'+(t.hier?'ha':'yo‘q')+'</td><td>'+t.obj.join(', ')+'</td></tr>';}).join('');
-      main.innerHTML='<h3>Add/Edit Taxonomies</h3>'+note()+'<div class="a04-box" style="max-width:460px"><label>Taxonomy Slug *</label><input type="text" class="x-k" placeholder="masalan: yonalish"><label>Plural Label *</label><input type="text" class="x-pl"><label>Singular Label *</label><input type="text" class="x-sg"><label>Attach to Post Type *</label><div class="a04-cb">'+['post'].concat(S.cpts.map(function(c){return c.k;})).map(function(k){return '<label><input type="checkbox" value="'+k+'"> '+esc(typeLabel(k).pl)+'</label>';}).join('')+'</div><label>Hierarchical</label><select class="x-h"><option value="0">False</option><option value="1">True</option></select><button class="wb x-add" type="button">Add Taxonomy</button></div><table><thead><tr><th>Slug</th><th>Label</th><th>Hierarchical</th><th>Post types</th></tr></thead><tbody>'+(list||'<tr><td colspan="4">Пользовательских таксономий нет.</td></tr>')+'</tbody></table>';
+      var list=S.tax.filter(function(t){return t.k!=='category'&&t.k!=='post_tag';}).map(function(t){return '<tr><td><code>'+t.k+'</code></td><td>'+esc(t.pl)+'</td><td>'+(t.hier?'ha':'нет')+'</td><td>'+t.obj.join(', ')+'</td></tr>';}).join('');
+      main.innerHTML='<h3>Add/Edit Taxonomies</h3>'+note()+'<div class="a04-box" style="max-width:460px"><label>Taxonomy Slug *</label><input type="text" class="x-k" placeholder="masalan: yonalish"><label>Plural Label *</label><input type="text" class="x-pl"><label>Singular Label *</label><input type="text" class="x-sg"><label>Attach to Post Type *</label><div class="a04-cb">'+['post'].concat(S.cpts.map(function(c){return c.k;})).map(function(k){return '<label><input type="checkbox" value="'+k+'"> '+esc(typeLabel(k).pl)+'</label>';}).join('')+'</div><label>Hierarchical</label><select class="x-h"><option value="0">False</option><option value="1">True</option></select><button class="wb x-add" type="button">Add Taxonomy</button></div><table><thead><tr><th>Slug</th><th>Label</th><th>Hierarchical</th><th>Post types</th></tr></thead><tbody>'+(list||'<tr><td colspan="4">Произвольных таксономий нет.</td></tr>')+'</tbody></table>';
       main.querySelector('.x-add').addEventListener('click',function(){
         var k=main.querySelector('.x-k').value.trim(), pl=main.querySelector('.x-pl').value.trim(), sg=main.querySelector('.x-sg').value.trim();
         var obj=[].filter.call(main.querySelectorAll('.a04-cb input'),function(x){return x.checked;}).map(function(x){return x.value;});
-        if(!k||!pl||!sg) return go('tax',['e','Ошибка: slug и обе подписи (label) обязательны.']);
-        if(k.length>32) return go('tax',['e','Ошибка: slug таксономии не должен превышать 32 символа.']);
-        if(!/^[a-z0-9_]+$/.test(k)) return go('tax',['e','Ошибка: в slug таксономии допустимы только строчные латинские буквы, цифры и «_» (не «yo‘nalish», а «yonalish»).']);
-        if(['category','post_tag','tag','post_format','nav_menu','link_category'].indexOf(k)>=0||RES.indexOf(k)>=0) return go('tax',['e','Xato: «'+k+'» — band nom.']);
-        if(T(k)||C(k)) return go('tax',['e','Xato: «'+k+'» — это имя уже используется.']);
-        if(!obj.length) return go('tax',['e','Ошибка: выберите хотя бы один тип контента (Attach to Post Type).']);
+        if(!k||!pl||!sg) return go('tax',['e','Ошибка: slug и обе метки (label) обязательны.']);
+        if(k.length>32) return go('tax',['e','Ошибка: slug таксономии не должен превышать 32 знаков.']);
+        if(!/^[a-z0-9_]+$/.test(k)) return go('tax',['e','Ошибка: в slug таксономии только строчные латинские буквы, цифры и «_» (не «yo‘nalish», а «yonalish»).']);
+        if(['category','post_tag','tag','post_format','nav_menu','link_category'].indexOf(k)>=0||RES.indexOf(k)>=0) return go('tax',['e','Ошибка: «'+k+'» — имя занято.']);
+        if(T(k)||C(k)) return go('tax',['e','Ошибка: «'+k+'» — это имя уже занято.']);
+        if(!obj.length) return go('tax',['e','Ошибка: выберите хотя бы один тип записей (Attach to Post Type).']);
         S.tax.push({k:k,pl:pl,sg:sg,hier:main.querySelector('.x-h').value==='1',obj:obj,base:k}); S.terms[k]=[];
-        S.dirty=true; go('tax',['','«'+esc(pl)+'» добавлена. Создавайте термины в новом пункте меню типа контента.']);
+        S.dirty=true; go('tax',['','«'+esc(pl)+'» — таксономия добавлена. Создавайте термины в новом пункте меню типа записей.']);
       });
     }
     function pg_writing(){
@@ -898,28 +898,28 @@ code{color:var(--accent)}
     function resolve(u){
       u=('/'+u.trim().replace(/^https?:\/\/[^\/]+/,'').replace(/^\/+/,'')).replace(/\/?$/,'/');
       if(u==='/') return {t:'ADU IT Akademiyasi',list:S.items.filter(function(i){return i.type==='post'&&i.status==='publish';}),u:u};
-      if(S.perm==='plain') return {e:'404 — выбран «Plain» permalink, красивые URL не работают.',u:u};
+      if(S.perm==='plain') return {e:'404 — выбраны ссылки «Plain», красивые URL не работают.',u:u};
       var p=u.split('/').filter(Boolean);
       var c=C(p[0]);
       if(c){
-        if(S.dirty) return {e:'404 — страница не найдена. (Правила URL для нового типа ещё не созданы: Settings → Permalinks → Save Changes.)',u:u};
-        if(p.length===1){ if(!c.arc) return {e:'404 — «'+c.k+'» turida has_archive = false, arxiv sahifasi yo‘q.',u:u}; return {t:c.pl+' (arxiv)',list:S.items.filter(function(i){return i.type===c.k&&i.status==='publish';}),u:u,arc:c.k}; }
-        var it=S.items.filter(function(i){return i.type===c.k&&i.slug===p[1]&&i.status==='publish';})[0]; return it?{t:it.title,single:it,u:u}:{e:'404 — bunday '+c.sg+' не найден (или это черновик).',u:u};
+        if(S.dirty) return {e:'404 — Страница не найдена. (Правила URL для нового типа ещё не созданы: Settings → Permalinks → Save Changes.)',u:u};
+        if(p.length===1){ if(!c.arc) return {e:'404 — «'+c.k+'» — у этого типа has_archive = false, страницы архива нет.',u:u}; return {t:c.pl+' (архив)',list:S.items.filter(function(i){return i.type===c.k&&i.status==='publish';}),u:u,arc:c.k}; }
+        var it=S.items.filter(function(i){return i.type===c.k&&i.slug===p[1]&&i.status==='publish';})[0]; return it?{t:it.title,single:it,u:u}:{e:'404 — нет такой '+c.sg+' не найдено (или это черновик).',u:u};
       }
       var tx=S.tax.filter(function(t){return t.base===p[0];})[0];
       if(tx&&p.length>=2){
         if(S.dirty&&tx.k!=='category'&&tx.k!=='post_tag') return {e:'404 — правила URL таксономии не обновлены (сохраните Permalinks).',u:u};
-        var term=termBy(tx.k,function(x){return x.slug===p[p.length-1];}); if(!term) return {e:'404 — «'+p[p.length-1]+'» termini topilmadi.',u:u};
+        var term=termBy(tx.k,function(x){return x.slug===p[p.length-1];}); if(!term) return {e:'404 — «'+p[p.length-1]+'» — термин не найден.',u:u};
         var ids=[term.id]; if(tx.hier){ (function walk(pid){ kids(tx.k,pid).forEach(function(x){ ids.push(x.id); walk(x.id); }); })(term.id); }
-        return {t:tx.sg+': '+term.name+(tx.hier&&ids.length>1?' (bola terminlar bilan)':''),list:S.items.filter(function(i){return i.status==='publish'&&(i.tx[tx.k]||[]).some(function(id){return ids.indexOf(id)>=0;});}),u:u};
+        return {t:tx.sg+': '+term.name+(tx.hier&&ids.length>1?' (вместе с дочерними терминами)':''),list:S.items.filter(function(i){return i.status==='publish'&&(i.tx[tx.k]||[]).some(function(id){return ids.indexOf(id)>=0;});}),u:u};
       }
       var post=S.items.filter(function(i){return i.type==='post'&&i.slug===p[0]&&i.status==='publish';})[0];
-      return post?{t:post.title,single:post,u:u}:{e:'404 — Sahifa topilmadi.',u:u};
+      return post?{t:post.title,single:post,u:u}:{e:'404 — Страница не найдена.',u:u};
     }
     function card(i){ var ch=''; taxFor(i.type).forEach(function(t){ (i.tx[t.k]||[]).forEach(function(id){ var x=termBy(t.k,function(z){return z.id===id;}); if(x) ch+='<span class="a04-chip">'+esc(x.name)+'</span>'; }); }); return '<div class="a04-card"><b>'+esc(i.title)+'</b><br>'+ch+'</div>'; }
     function pg_front(url){
       var quick=['/','/kurs/','/category/elonlar/','/tag/hakaton/','/yonalish/dasturlash/','/texnologiya/php/'];
-      main.innerHTML='<h3>Saytni ko‘rish</h3><div class="a04-quick">'+quick.map(function(q){return '<button type="button" data-u="'+q+'">'+q+'</button>';}).join('')+'</div><div class="a04-url"><input type="text" class="f-u" value="'+esc(url||'/')+'" aria-label="URL"><button class="wb f-go" type="button" style="margin:0">Ochish</button></div><div class="a04-site f-out"></div>';
+      main.innerHTML='<h3>Посмотреть сайт</h3><div class="a04-quick">'+quick.map(function(q){return '<button type="button" data-u="'+q+'">'+q+'</button>';}).join('')+'</div><div class="a04-url"><input type="text" class="f-u" value="'+esc(url||'/')+'" aria-label="URL"><button class="wb f-go" type="button" style="margin:0">Открыть</button></div><div class="a04-site f-out"></div>';
       function open(u){
         var r=resolve(u); main.querySelector('.f-u').value=r.u; var o=main.querySelector('.f-out');
         if(r.e){ o.innerHTML='<h4 style="color:#d63638">'+esc(r.e)+'</h4>'; return; }
@@ -1005,10 +1005,10 @@ code{color:var(--accent)}
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <p>Проверьте каждый случай в симуляторе или в своём WordPress.</p>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
-  [{"t":"Kategoriyasiz post","task":"<p>Рубрикой по умолчанию назначена «Yangiliklar». Новая запись публикуется без выбора какой-либо рубрики.</p>","predict":{"q":"В какой рубрике окажется запись?","o":["Hech qaysi","Turkumlanmagan","Yangiliklar","Xato chiqadi"],"a":2},"result":"«Yangiliklar».","why":"Post kamida bitta kategoriyada bo‘lishi kerak; tanlanmasa, Settings → Writing’dagi standart kategoriya beriladi.","more":"Рубрику по умолчанию нельзя удалить — сначала нужно сделать рубрикой по умолчанию другую."},
-   {"t":"Удаление родительского термина","task":"<p>Направления: Dasturlash (Программирование) → Veb-dasturlash (Веб-разработка), Mobil dasturlash (Мобильная разработка). Администратор удалил термин «Dasturlash».</p>","predict":{"q":"Что станет с дочерними терминами?","o":["Они тоже удалятся","Поднимутся на верхний уровень (перейдут к родителю удалённого термина)","Turkumlanmaganga o‘tadi","O‘chirish taqiqlanadi"],"a":1},"result":"Дочерние термины сохраняются и переходят к родителю удалённого термина (здесь — на верхний уровень).","why":"Когда WordPress удаляет термин, он не оставляет его детей «сиротами»: их значение parent заменяется значением parent удалённого термина.","more":"Сами курсы не удаляются — пропадает только связь с «Dasturlash»."},
-   {"t":"Ключ с заглавной буквой","task":"<p>Студент ввёл в поле Post Type Slug в CPT UI <code>Kurslar</code>.</p>","predict":{"q":"Nima bo‘ladi?","o":["Tur yaratiladi","Ошибка: только строчные буквы","Slug автоматически станет «kurslar»","Меню появится дважды"],"a":1},"result":"Противоречит правилам ключей — требуются строчные латинские буквы.","why":"register_post_type() kalitni sanitize_key() bilan tekshiradi; CPT UI ham formada bunday qiymatni qabul qilmaydi.","more":"А отображаемое название (Plural Label) может быть «Kurslar»."},
-   {"t":"Таксономия — не для записи, а для курса","task":"<p><code>texnologiya</code>texnologiya</p> привязана только к «Kurslar». Редактор открыл обычную запись блога.","predict":{"q":"Есть ли в редакторе записи панель «Texnologiyalar»?","o":["Ha","Yo‘q","Faqat qoralamada","Faqat administratorga"],"a":1},"result":"Нет — панель появляется только в редакторе привязанных типов.","why":"Таксономия работает только в тех object_type, к которым привязана. Если она нужна и записям, отметьте в Attach to Post Type ещё и Posts."}]
+  [{"t":"Запись без рубрики","task":"<p>Рубрикой по умолчанию назначены «Новости». Новая запись публикуется без выбранных рубрик.</p>","predict":{"q":"В какой рубрике окажется запись?","o":["Ни один","Без рубрики","Новости","Возникнет ошибка"],"a":2},"result":"«Новости».","why":"Запись должна быть хотя бы в одной рубрике; если не выбрана, назначается рубрика по умолчанию из Settings → Writing.","more":"Рубрику по умолчанию удалить нельзя — сначала нужно назначить другую."},
+   {"t":"Удаление родительского термина","task":"<p>Направления: Программирование → Веб-разработка, Мобильная разработка. Администратор удалил термин «Программирование».</p>","predict":{"q":"Что будет с дочерними терминами?","o":["Они тоже удалятся","Поднимутся на уровень выше (к родителю удалённого)","Перейдут в «Без рубрики»","Удаление запрещено"],"a":1},"result":"Дочерние термины сохраняются и переходят к родителю удалённого (здесь — на верхний уровень).","why":"Удаляя термин, WordPress не оставляет его детей «сиротами»: их значение parent заменяется на parent удалённого термина.","more":"Сами курсы не удаляются — пропадает только связь с «Программированием»."},
+   {"t":"Ключ с заглавной буквой","task":"<p>Студент написал <code>Kurslar</code> в поле Post Type Slug в CPT UI.</p>","predict":{"q":"Что произойдёт?","o":["Тип будет создан","Ошибка: только строчные буквы","Slug сам станет «kurslar»","Меню выведется дважды"],"a":1},"result":"Нарушает правила ключа: требуются строчные латинские буквы.","why":"register_post_type() проверяет ключ через sanitize_key(); CPT UI тоже не примет такое значение в форме.","more":"А отображаемое название (Plural Label) может быть «Kurslar»."},
+   {"t":"Таксономия — для курса, а не для записи","task":"Таксономия <p><code>texnologiya</code> прикреплена только к «Kurslar». Редактор открыл обычную запись блога.</p>","predict":{"q":"Есть ли в редакторе записи панель «Технологии»?","o":["Ha","Нет","Только в черновике","Только для администратора"],"a":1},"result":"Нет — панель выводится только в редакторе прикреплённых типов.","why":"Таксономия работает только для тех object_type, к которым прикреплена. Если нужна и записям, отметьте в Attach to Post Type также Posts."}]
   </script></div>
 </section>
 
@@ -1023,7 +1023,7 @@ kalit = input()
 band = ["post", "page", "attachment", "revision", "nav_menu_item", "action", "author", "order", "theme"]
 # tekshiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"kurs","out":"OK"},{"in":"Kurs","out":"XATO","nom":"katta harf"},{"in":"oquv_kurs","out":"OK","nom":"pastki chiziq"},{"in":"o‘quv-kurs","out":"XATO","nom":"o‘ belgisi"},{"in":"talabalar_turar_joylari","out":"XATO","nom":"23 belgi"},{"in":"page","out":"XATO","nom":"band nom"},{"in":"tadbir-2026","out":"OK","nom":"tire va raqam"},{"in":"","out":"XATO","nom":"bo‘sh"}]</script>
+  <script type="application/json" class="testlar">[{"in":"kurs","out":"OK"},{"in":"Kurs","out":"XATO","nom":"заглавная буква"},{"in":"oquv_kurs","out":"OK","nom":"подчёркивание"},{"in":"o‘quv-kurs","out":"XATO","nom":"символ o‘"},{"in":"talabalar_turar_joylari","out":"XATO","nom":"23 символа"},{"in":"page","out":"XATO","nom":"занятое имя"},{"in":"tadbir-2026","out":"OK","nom":"тире и число"},{"in":"","out":"XATO","nom":"пусто"}]</script>
   <script type="text/plain" class="yechim">
 import re
 kalit = input()
@@ -1128,9 +1128,9 @@ const filtr = document.getElementById("filtr");
 // 2) noyob yo‘nalishlar uchun tugmalar va filtr
   </script>
   <script type="application/json" class="talablar">[
-    {"sel":"article.kurs","min":4,"nom":"4 ta article.kurs kartasi"},
-    {"js":"var a=[].slice.call(document.querySelectorAll('article.kurs'));return a.length===4&&a.every(function(x){return x.querySelector('h3')&&x.querySelector('.yonalish');})","nom":"В каждой карточке есть h3 и .yonalish"},
-    {"js":"return document.querySelectorAll('article.kurs .teg').length===8","nom":"Технологии как .teg (всего 8)"},
+    {"sel":"article.kurs","min":4,"nom":"4 карточки article.kurs"},
+    {"js":"var a=[].slice.call(document.querySelectorAll('article.kurs'));return a.length===4&&a.every(function(x){return x.querySelector('h3')&&x.querySelector('.yonalish');})","nom":"В каждой карточке h3 и .yonalish"},
+    {"js":"return document.querySelectorAll('article.kurs .teg').length===8","nom":"Технологии в виде .teg (всего 8)"},
     {"js":"return document.querySelectorAll('#filtr button[data-y]').length===3","nom":"3 уникальные кнопки направлений (с data-y)"},
     {"js":"var b=document.querySelector('#filtr button[data-y=\"Veb-dasturlash\"]');if(!b)return false;b.click();var v=[].filter.call(document.querySelectorAll('article.kurs'),function(a){return a.style.display!=='none';});return v.length===2","nom":"При нажатии «Veb-dasturlash» видны только 2 курса"},
     {"js":"var b=document.querySelector('#filtr button[data-y=\"Dizayn\"]');if(!b)return false;b.click();var v=[].filter.call(document.querySelectorAll('article.kurs'),function(a){return a.style.display!=='none';});return v.length===1","nom":"При нажатии «Dizayn» виден только 1 курс"}
@@ -1220,11 +1220,11 @@ ORDER BY kurslar DESC, t.name;
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"Если после создания нового типа в CPT UI его архив даёт 404, что вы проверите в первую очередь?","o":["Has Archive = True va Permalinks saqlanganini","Mavzu rangini","PHP versiyasini","Foydalanuvchi rolini"],"a":0,"e":"Возможно, архив не включён или правила URL не обновлены."},
-   {"q":"Какое значение Hierarchical для «Направление: Dasturlash → Veb-dasturlash»?","o":["True","False","Farqi yo‘q","Только для REST"],"a":0,"e":"Структура «родитель — потомок» — иерархическая таксономия."},
-   {"q":"Что верно для ключа таксономии?","o":["yonalish","Yo‘nalish","yo‘nalish","yonalish turlari"],"a":0,"e":"Строчные латинские буквы, без пробелов, без апострофов."},
-   {"q":"Что будет, если опубликовать запись без рубрики?","o":["Попадёт в рубрику по умолчанию","Nashr qilinmaydi","Kategoriyasiz qoladi","Сохранится как метка"],"a":0,"e":"Settings → Writing → Default Post Category."},
-   {"q":"Kod bilan CPT ro‘yxatdan o‘tkazganda flush_rewrite_rules() qayerda chaqiriladi?","o":["В хуке активации плагина (один раз)","В каждом init","В каждом шаблоне страницы","functions.php oxirida har safar"],"a":0,"e":"Это тяжёлая операция — только один раз, когда нужно."}]
+  [{"q":"Если архив нового типа, созданного в CPT UI, отдаёт 404, что проверить в первую очередь?","o":["Что Has Archive = True и Permalinks сохранены","Цвет темы","Версию PHP","Роль пользователя"],"a":0,"e":"Возможно, архив не включён или правила URL не обновлены."},
+   {"q":"Значение Hierarchical для «Направление: Программирование → Веб-разработка»?","o":["True","False","Нет разницы","Только для REST"],"a":0,"e":"Структура «родитель — дочерний» — это иерархическая таксономия."},
+   {"q":"Какой вариант правилен для ключа таксономии?","o":["yonalish","Направление","направление","yonalish turlari"],"a":0,"e":"Строчные латинские буквы, без пробелов и апострофов."},
+   {"q":"Что будет, если опубликовать запись без рубрики?","o":["Попадёт в рубрику по умолчанию","Не публикуется","Останется без какой-либо рубрики","Сохранится в виде метки"],"a":0,"e":"Settings → Writing → Default Post Category."},
+   {"q":"Где вызывается flush_rewrite_rules() при регистрации CPT кодом?","o":["В хуке активации плагина (один раз)","При каждом init","В каждом шаблоне страницы","В конце functions.php каждый раз"],"a":0,"e":"Это тяжёлая операция — только один раз, когда нужно."}]
   </script></div>
 </section>
 
@@ -1253,7 +1253,7 @@ ORDER BY kurslar DESC, t.name;
     <li>Напишите в phpMyAdmin 2 SQL-запроса, показывающих, как ваши записи хранятся в <code>wp_posts</code>, а термины — в <code>wp_terms</code>/<code>wp_term_taxonomy</code>/<code>wp_term_relationships</code>.</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Restoran: «taom» turi; ierarxik «taom_turi» (Milliy → Suyuq/Quyuq); tekis «ingredient».","Universitet: «oqituvchi» turi; ierarxik «kafedra» (Fakultet → Kafedra); tekis «ilmiy_soha».","Turistik agentlik: «tur» turi; ierarxik «hudud» (Davlat → Viloyat); tekis «tur_xususiyati» (oilaviy, ekstrim…).","Ko‘chmas mulk: «elon» turi; ierarxik «joylashuv» (Shahar → Tuman); tekis «qulaylik» (lift, avtoturargoh…).","Kitob do‘koni: «kitob» turi; ierarxik «janr» (Badiiy → Roman/She’riyat); tekis «muallif».","Kino-afisha: «film» turi; ierarxik «janr»; tekis «aktyor».","Avtosalon: «avtomobil» turi; ierarxik «brend» (Brend → Model); tekis «yoqilgi_turi».","Sport klubi: «mashgulot» turi; ierarxik «sport_turi» (Jamoaviy → Futbol); tekis «yosh_guruhi».","Tadbirlar: «tadbir» turi; ierarxik «shahar» (Viloyat → Shahar); tekis «mavzu».","Shifoxona: «shifokor» turi; ierarxik «bolim» (Terapiya → Kardiologiya); tekis «xizmat».","Portfolio: «loyiha» turi; ierarxik «xizmat_turi» (Dizayn → Logotip); tekis «mijoz_sohasi».","Ilmiy jurnal: «maqola» turi (post emas!); ierarxik «ilmiy_yonalish»; tekis «kalit_soz»."]
+  ["Ресторан: тип «taom»; иерархическая «taom_turi» (Национальные → Жидкие/Густые); плоская «ingredient».","Университет: тип «oqituvchi»; иерархическая «kafedra» (Факультет → Кафедра); плоская «ilmiy_soha».","Туристическое агентство: тип «tur»; иерархическая «hudud» (Страна → Область); плоская «tur_xususiyati» (семейный, экстрим…).","Недвижимость: тип «elon»; иерархическая «joylashuv» (Город → Район); плоская «qulaylik» (лифт, парковка…).","Книжный магазин: тип «kitob»; иерархическая «janr» (Художественная → Роман/Поэзия); плоская «muallif».","Киноафиша: тип «film»; иерархическая «janr»; плоская «aktyor».","Автосалон: тип «avtomobil»; иерархическая «brend» (Бренд → Модель); плоская «yoqilgi_turi».","Спортклуб: тип «mashgulot»; иерархическая «sport_turi» (Командные → Футбол); плоская «yosh_guruhi».","Мероприятия: тип «tadbir»; иерархическая «shahar» (Область → Город); плоская «mavzu».","Больница: тип «shifokor»; иерархическая «bolim» (Терапия → Кардиология); плоская «xizmat».","Портфолио: тип «loyiha»; иерархическая «xizmat_turi» (Дизайн → Логотип); плоская «mijoz_sohasi».","Научный журнал: тип «maqola» (не post!); иерархическая «ilmiy_yonalish»; плоская «kalit_soz»."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1473,7 +1473,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1485,7 +1485,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Запомните горячие клавиши');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>Все горячие клавиши</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Действие</th><th>Клавиша</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>Все горячие клавиши</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Действие</th><th>Клавиша</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' или ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1596,7 +1596,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

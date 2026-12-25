@@ -612,7 +612,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/cms-tizimlari/2_Laboratoriya_ishlari/11_Foydalanuvchi_rollari_va_ruxsatlarini_sozlash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/cms-tizimlari/en/2_Laboratoriya_ishlari/11_Foydalanuvchi_rollari_va_ruxsatlarini_sozlash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/cms-tizimlari/ru/2_Laboratoriya_ishlari/11_Foydalanuvchi_rollari_va_ruxsatlarini_sozlash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/cms-tizimlari/zh/2_Laboratoriya_ishlari/11_Foydalanuvchi_rollari_va_ruxsatlarini_sozlash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/cms-tizimlari/2_Laboratoriya_ishlari/11_Foydalanuvchi_rollari_va_ruxsatlarini_sozlash.html">
 </head>
 <body data-prog="cms">
-<script type="application/json" id="lesson-meta">{"id": "A11", "kind": "laboratoriya", "num": 11, "prog": "cms", "title": "配置用户角色和权限（创建新角色、修改权限）", "lead": "在讲座中你学习了角色和权限能力的理论。今天是“人事部”日：为 «Andijon Yangiliklari» 门户的员工分配合适的角色，创建一个名为 <b>SEO 经理</b>的新角色，按编辑部政策调整默认角色的权限能力，并用每位员工的“视角”检查结果。所有操作用三种方式完成：管理后台插件（Members / User Role Editor）、PHP 代码和 WP-CLI 命令。", "duration": "2 个学时（80 分钟）", "goals": ["在本地 WordPress 中创建不同角色的测试用户并检查他们的管理后台", "使用 Members 或 User Role Editor 插件创建新角色并设置其权限", "通过 add_role()、get_role()->add_cap() / remove_cap() 和 WP-CLI（wp role、wp cap）用代码管理角色", "用 SQL 在数据库（wp_usermeta）中检查角色和用户权限", "在叠加多个角色和个人权限时计算最终权限", "依据最小权限原则为组织设计角色矩阵"], "plan": ["配置用户角色和权限（创建新角色、修改权限）"], "file": "11_Foydalanuvchi_rollari_va_ruxsatlarini_sozlash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A11", "kind": "laboratoriya", "num": 11, "prog": "cms", "title": "配置用户角色和权限（创建新角色、修改权限）", "lead": "在讲座中你学习了角色和权限能力的理论。今天是“人事部”日：为 «Andijon Yangiliklari» 门户的员工分配合适的角色，创建一个名为 <b>SEO 经理</b>的新角色，按编辑部政策调整默认角色的权限能力，并用每位员工的“视角”检查结果。所有操作用三种方式完成：管理后台插件（Members / User Role Editor）、PHP 代码和 WP-CLI 命令。", "duration": "2课时（80分钟）", "goals": ["在本地 WordPress 中创建不同角色的测试用户并检查他们的管理后台", "使用 Members 或 User Role Editor 插件创建新角色并设置其权限", "通过 add_role()、get_role()->add_cap() / remove_cap() 和 WP-CLI（wp role、wp cap）用代码管理角色", "用 SQL 在数据库（wp_usermeta）中检查角色和用户权限", "在叠加多个角色和个人权限时计算最终权限", "依据最小权限原则为组织设计角色矩阵"], "plan": ["配置用户角色和权限（创建新角色、修改权限）"], "file": "11_Foydalanuvchi_rollari_va_ruxsatlarini_sozlash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▦</span><span>CMS 系统</span></a>
@@ -650,14 +650,14 @@ code{color:var(--accent)}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"自定义角色","d":"Standart beshtadan tashqari, siz yaratgan rol: <code>add_role( 'seo_manager', 'SEO menejer', [...] )</code>."},
-   {"t":"Rol slug’i","d":"角色的代码名称：小拉丁字母和底线 （<code>seo_manager</code>） 显名单独 （<code>SEO menejer</code>)."},
-   {"t":"Rolni klonlash","d":"创建一个新的角色，复制现有角色的功能，然后删除多余的."},
-   {"t":"会员 / 用户角色编辑器","d":"免费的插件可在管理面板中使用配置单元来控制角色和权限."},
-   {"t":"User Switching","d":"这是一个插件，可以让管理员假装自己是另一个用户而没有密码，并检查它是否可见."},
+   {"t":"自定义角色（custom role）","d":"在五个标准角色之外由你创建的角色：<code>add_role( 'seo_manager', 'SEO menejer', [...] )</code>。"},
+   {"t":"角色别名（slug）","d":"角色在代码中使用的名称：小写拉丁字母和下划线（<code>seo_manager</code>）。显示名称另行设置（<code>SEO menejer</code>）。"},
+   {"t":"克隆角色","d":"复制现有角色的权限来创建新角色，再删去多余的权限。"},
+   {"t":"Members / User Role Editor","d":"流行的免费插件，可在后台用复选框管理角色和权限。"},
+   {"t":"User Switching","d":"让管理员无需密码即可“切换”为其他用户、检查其所见界面的插件。"},
    {"t":"WP-CLI","d":"使用WordPress命令行管理器： <code>wp role create</code>, <code>wp cap add</code>, <code>wp user set-role</code>."},
-   {"t":"Shaxsiy imkoniyat","d":"Rolga emas, bitta foydalanuvchiga berilgan (yoki taqiqlangan) imkoniyat: <code>$user-&gt;add_cap( 'upload_files' )</code>."},
-   {"t":"Rollar matritsasi","d":"表格：行中的位置，列中的操作，单元格中的权限. 角色设计的基本文件."}
+   {"t":"单独授予的权限","d":"不是授予角色、而是授予（或禁止）单个用户的权限：<code>$user-&gt;add_cap( 'upload_files' )</code>。"},
+   {"t":"角色矩阵","d":"一张表格：行是职位，列是操作，单元格是权限。它是设计角色的主要文档。"}
   ]
   </script></div>
 </section>
@@ -705,10 +705,10 @@ code{color:var(--accent)}
     <tr><td><code>edit_theme_options</code>、<code>activate_plugins</code>、<code>manage_options</code>、<code>list_users</code></td><td>—</td><td>—</td><td>—</td><td>—</td><td>✓</td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
-  [{"s":"删除\"会员\"插件也意味着它所创建的角色将被删除.","a":false,"e":"角色将被写入数据库 （wp_options → wp_user_roles），并且没有插件."},
-   {"s":"<code>add_role()</code> mavjud rol nomi bilan qayta chaqirilsa, rolning imkoniyatlari yangilanadi.","a":false,"e":"Rol mavjud bo‘lsa, add_role() hech narsa o‘zgartirmaydi. Yangilash uchun add_cap()/remove_cap() yoki avval remove_role()."},
-   {"s":"从管理员角色 <code>manage_options</code> 删除可能会危险，因为你可能会把自己从设置中锁定出来.","a":true,"e":"因此，模拟器和许多插件限制了管理员的编辑角色."},
-   {"s":"在 WP- CLI 中更改用户角色： <code>wp user set-role bekzod contributor</code>.","a":true,"e":"您可以使用登录，ID或电子邮件来指定用户."}]
+  [{"s":"删除 Members 插件后，用它创建的角色也会消失。","a":false,"e":"角色写入数据库（wp_options → wp_user_roles），没有插件也依然保留。"},
+   {"s":"如果用已有的角色名再次调用 <code>add_role()</code>，该角色的权限会被更新。","a":false,"e":"角色已存在时，add_role() 不做任何更改。要更新请用 add_cap()/remove_cap()，或先执行 remove_role()。"},
+   {"s":"从管理员角色中移除 <code>manage_options</code> 很危险——可能把自己“锁”在设置之外。","a":true,"e":"因此模拟器和许多插件都限制编辑管理员角色。"},
+   {"s":"在 WP-CLI 中修改用户角色：<code>wp user set-role bekzod contributor</code>。","a":true,"e":"可以用登录名、ID 或邮箱指定用户。"}]
   </script></div>
 </section>
 
@@ -825,7 +825,7 @@ $ wp user list --fields=user_login,roles</pre></div>
         <b style="font-size:.88rem">用户</b>
         <div class="table-wrap"><table><thead><tr><th>进行登录</th><th>职务</th><th>角色</th></tr></thead><tbody class="a11-users"></tbody></table></div>
         <div style="margin-top:10px"><b style="font-size:.85rem">检查：用户 + 权限</b><br>
-          <select class="a11-tu" aria-label="用户"></select> <select class="a11-tc" aria-label="imkoniyat"></select>
+          <select class="a11-tu" aria-label="用户"></select> <select class="a11-tc" aria-label="权限能力"></select>
           <div class="a11-tr" style="font-family:var(--f-mono);font-size:.82rem;margin-top:4px"></div></div>
       </div>
     </div>
@@ -836,12 +836,12 @@ $ wp user list --fields=user_login,roles</pre></div>
   <script>
   (function(){
     var w=document.getElementById('a11-ure'); if(!w) return;
-    var G=[['Umumiy',['read']],['Maqolalar',['edit_posts','edit_others_posts','edit_published_posts','edit_private_posts','publish_posts','delete_posts','delete_others_posts','delete_published_posts','delete_private_posts','read_private_posts']],['Sahifalar',['edit_pages','edit_others_pages','edit_published_pages','publish_pages','delete_pages','delete_others_pages','delete_published_pages']],['媒体和注释',['upload_files','moderate_comments','manage_categories','unfiltered_html']],['Tashqi ko‘rinish',['edit_theme_options','switch_themes','edit_themes','install_themes']],['Plaginlar',['activate_plugins','install_plugins','edit_plugins','delete_plugins']],['Foydalanuvchilar',['list_users','create_users','edit_users','delete_users','promote_users']],['设置和系统',['manage_options','update_core','import','export']]];
+    var G=[['常规',['read']],['Maqolalar',['edit_posts','edit_others_posts','edit_published_posts','edit_private_posts','publish_posts','delete_posts','delete_others_posts','delete_published_posts','delete_private_posts','read_private_posts']],['页面',['edit_pages','edit_others_pages','edit_published_pages','publish_pages','delete_pages','delete_others_pages','delete_published_pages']],['媒体与评论',['upload_files','moderate_comments','manage_categories','unfiltered_html']],['外观',['edit_theme_options','switch_themes','edit_themes','install_themes']],['Plaginlar',['activate_plugins','install_plugins','edit_plugins','delete_plugins']],['用户',['list_users','create_users','edit_users','delete_users','promote_users']],['设置与系统',['manage_options','update_core','import','export']]];
     var ALL=[]; G.forEach(function(g){ ALL=ALL.concat(g[1]); });
     var A=['read','upload_files','edit_posts','edit_published_posts','publish_posts','delete_posts','delete_published_posts'];
     var E=A.concat(['edit_others_posts','edit_private_posts','delete_others_posts','delete_private_posts','read_private_posts','edit_pages','edit_others_pages','edit_published_pages','publish_pages','delete_pages','delete_others_pages','delete_published_pages','moderate_comments','manage_categories','unfiltered_html']);
-    var DEF={administrator:['管理员',ALL.slice()],editor:['Muharrir (Editor)',E],author:['Muallif (Author)',A],contributor:['Ishtirokchi (Contributor)',['read','edit_posts','delete_posts']],subscriber:['Obunachi (Subscriber)',['read']]};
-    var USERS0=[['aziz','Sayt egasi','administrator'],['malika','Bosh muharrir','administrator'],['dilnoza','Jurnalist','author'],['bekzod','Stajyor','subscriber'],['sardor','SEO mutaxassisi','author'],['javohir','O‘quvchi','subscriber']];
+    var DEF={administrator:['管理员',ALL.slice()],editor:['编辑者（Editor）',E],author:['作者（Author）',A],contributor:['投稿者（Contributor）',['read','edit_posts','delete_posts']],subscriber:['订阅者（Subscriber）',['read']]};
+    var USERS0=[['aziz','网站所有者','administrator'],['malika','主编','administrator'],['dilnoza','Jurnalist','author'],['bekzod','Stajyor','subscriber'],['sardor','SEO mutaxassisi','author'],['javohir','查看者','subscriber']];
     var R,U,cur;
     function init(){ R={}; Object.keys(DEF).forEach(function(k){ R[k]={n:DEF[k][0],c:DEF[k][1].slice()}; }); U=USERS0.map(function(u){ return u.slice(); }); cur='editor'; }
     function q(s){ return w.querySelector(s); }
@@ -852,12 +852,12 @@ $ wp user list --fields=user_login,roles</pre></div>
       var box=q('.a11-caps'), h='', isA=cur==='administrator';
       G.forEach(function(g){ h+='<h6>'+g[0]+'</h6>'; g[1].forEach(function(c){ h+='<label><input type="checkbox" data-c="'+c+'"'+(R[cur].c.indexOf(c)>-1?' checked':'')+(isA?' disabled':'')+'> '+c+'</label>'; }); });
       box.innerHTML=h;
-      q('.a11-cnt').textContent=R[cur].c.length+' ta imkoniyat'+(isA?' · administrator himoyalangan':'');
+      q('.a11-cnt').textContent=R[cur].c.length+' 项权限'+(isA?' · 管理员受保护':'');
       box.querySelectorAll('input').forEach(function(i){ i.addEventListener('change',function(){
         var c=i.dataset.c, a=R[cur].c, k=a.indexOf(c);
         if(i.checked&&k<0){ a.push(c); log("get_role( '"+cur+"' )->add_cap( '"+c+"' );","wp cap add "+cur+" "+c); }
-        if(!i.checked&&k>-1){ a.splice(k,1); log("get_role( '"+cur+"' )->remove_cap( '"+c+"' );","删除 wp cap "+cur+" "+c); }
-        q('.a11-cnt').textContent=a.length+' ta imkoniyat'; check(); test();
+        if(!i.checked&&k>-1){ a.splice(k,1); log("get_role( '"+cur+"' )->remove_cap( '"+c+"' );","wp cap remove "+cur+" "+c); }
+        q('.a11-cnt').textContent=a.length+' 项权限'; check(); test();
       }); });
     }
     function drawUsers(){
@@ -865,57 +865,57 @@ $ wp user list --fields=user_login,roles</pre></div>
       U.forEach(function(u,i){
         var tr=document.createElement('tr'); tr.innerHTML='<td><b>'+u[0]+'</b></td><td style="font-size:.78rem;color:var(--text-2)">'+u[1]+'</td><td><select aria-label="rol"></select></td>';
         var s=tr.querySelector('select'); roleOpts(s,u[2]); s.querySelectorAll('option').forEach(function(o){ o.textContent=R[o.value].n; });
-        s.addEventListener('change',function(){ u[2]=s.value; log("( new WP_User( "+(i+1)+" ) )->set_role( '"+s.value+"' );","wp用户设置角色 "+u[0]+" "+s.value); check(); test(); });
+        s.addEventListener('change',function(){ u[2]=s.value; log("( new WP_User( "+(i+1)+" ) )->set_role( '"+s.value+"' );","wp user set-role "+u[0]+" "+s.value); check(); test(); });
         tb.appendChild(tr);
       });
       var tu=q('.a11-tu'); tu.innerHTML=U.map(function(u,i){ return '<option value="'+i+'">'+u[0]+'</option>'; }).join('');
     }
     function test(){
       var u=U[+q('.a11-tu').value||0], c=q('.a11-tc').value, r=R[u[2]], ok=!!r&&r.c.indexOf(c)>-1;
-      var t=q('.a11-tr'); t.style.color=ok?'var(--ok)':'var(--bad)'; t.textContent="user_can( '"+u[0]+"', '"+c+"' ) → "+(ok?'true':'false')+(r?'':' (rol yo‘q!)');
+      var t=q('.a11-tr'); t.style.color=ok?'var(--ok)':'var(--bad)'; t.textContent="user_can( '"+u[0]+"', '"+c+"' ) → "+(ok?'true':'false')+(r?'':' （角色不存在！）');
     }
     function has(r,c){ return !!R[r]&&R[r].c.indexOf(c)>-1; }
     function check(){
       var s=R.seo_manager, M=[
-        ['<code>seo_manager</code> （SEO经理） 角色已创建',!!s],
+        ['已创建 <code>seo_manager</code>（“SEO menejer”）角色',!!s],
         ['seo_manager: read, edit_posts, edit_others_posts, edit_published_posts bor; publish_posts, barcha delete_* va manage_options yo‘q',!!s&&['read','edit_posts','edit_others_posts','edit_published_posts'].every(function(c){return has('seo_manager',c);})&&!['publish_posts','delete_posts','delete_others_posts','delete_published_posts','delete_private_posts','manage_options','delete_pages'].some(function(c){return has('seo_manager',c);})],
-        ['作为主页管理员',U[4][2]==='seo_manager'],
-        ['空的  Contributor，该角色包含 upload_files （但没有 publish_posts）',U[3][2]==='contributor'&&has('contributor','upload_files')&&!has('contributor','publish_posts')],
-        ['编辑器可以管理菜单 （edit_theme_options），但不能激活插件',has('editor','edit_theme_options')&&!has('editor','activate_plugins')&&!has('editor','manage_options')],
-        ['作者可以发布，但无法删除已发表的文章',has('author','publish_posts')&&!has('author','delete_published_posts')],
-        ['Administrator faqat bitta (aziz); Malika — Muharrir; Javohir — Obunachi',U.filter(function(u){return u[2]==='administrator';}).length===1&&U[0][2]==='administrator'&&U[1][2]==='editor'&&U[5][2]==='subscriber']];
+        ['Sardor 的角色为 seo_manager',U[4][2]==='seo_manager'],
+        ['Bekzod 是投稿者（Contributor），该角色拥有 upload_files（但没有 publish_posts）',U[3][2]==='contributor'&&has('contributor','upload_files')&&!has('contributor','publish_posts')],
+        ['编辑可以管理菜单（edit_theme_options），但不能启用插件',has('editor','edit_theme_options')&&!has('editor','activate_plugins')&&!has('editor','manage_options')],
+        ['作者可以发布文章，但不能删除自己已发布的文章',has('author','publish_posts')&&!has('author','delete_published_posts')],
+        ['管理员只有一个（aziz）；Malika 为编辑；Javohir 为订阅者',U.filter(function(u){return u[2]==='administrator';}).length===1&&U[0][2]==='administrator'&&U[1][2]==='editor'&&U[5][2]==='subscriber']];
       var ol=q('.a11-ml'), n=0; ol.innerHTML='';
       M.forEach(function(m){ var li=document.createElement('li'); li.className=m[1]?'done':''; li.innerHTML=m[0]; ol.appendChild(li); if(m[1]) n++; });
-      q('.a11-sc').textContent=n+' / 7'+(n===7?' 编辑政策已经实施！ +70 XP':'');
+      q('.a11-sc').textContent=n+' / 7'+(n===7?' ——编辑部权限制度已落实！+70 XP':'');
     }
-    function full(){ roleOpts(q('.a11-role'),cur); roleOpts(q('.a11-copy'),''); q('.a11-copy').insertAdjacentHTML('afterbegin','<option value="" selected>— nusxasiz (bo‘sh) —</option>'); drawCaps(); drawUsers(); check(); test(); }
+    function full(){ roleOpts(q('.a11-role'),cur); roleOpts(q('.a11-copy'),''); q('.a11-copy').insertAdjacentHTML('afterbegin','<option value="" selected>— 不复制（空白） —</option>'); drawCaps(); drawUsers(); check(); test(); }
     q('.a11-tc').innerHTML=ALL.map(function(c){ return '<option'+(c==='publish_posts'?' selected':'')+'>'+c+'</option>'; }).join('');
     q('.a11-tu').addEventListener('change',test); q('.a11-tc').addEventListener('change',test);
     q('.a11-role').addEventListener('change',function(e){ cur=e.target.value; drawCaps(); });
     q('.a11-add').addEventListener('click',function(){
       var sl=q('.a11-slug').value.trim(), nm=q('.a11-name').value.trim()||sl, cp=q('.a11-copy').value;
-      if(!/^[a-z][a-z0-9_]{2,30}$/.test(sl)){ msg('只使用小拉丁字母，数字和 _ （例如 seo_manager）.'); return; }
-      if(R[sl]){ msg('Bunday rol bor — add_role() hech narsa qilmaydi. Imkoniyatlarni katakchalar bilan o‘zgartiring.'); return; }
+      if(!/^[a-z][a-z0-9_]{2,30}$/.test(sl)){ msg('别名只能由小写拉丁字母、数字和 _ 组成（例如 seo_manager）。'); return; }
+      if(R[sl]){ msg('该角色已存在——add_role() 不会执行任何操作。请用复选框修改权限。'); return; }
       R[sl]={n:nm,c:cp?R[cp].c.slice():['read']}; cur=sl;
-      log("add_role( '"+sl+"', '"+nm+"', "+(cp?"get_role( '"+cp+"' )->capabilities":"[ 'read' => true ]")+" );","创建 wp 角色 "+sl+' "'+nm+'"'+(cp?' --clone='+cp:''));
-      msg('Rol yaratildi: '+nm+(cp?' ('+cp+' 删除多余的副本！）':''),true); full();
+      log("add_role( '"+sl+"', '"+nm+"', "+(cp?"get_role( '"+cp+"' )->capabilities":"[ 'read' => true ]")+" );","wp role create "+sl+' "'+nm+'"'+(cp?' --clone='+cp:''));
+      msg('角色已创建： '+nm+(cp?' ('+cp+' 的副本——请删去多余权限！）':''),true); full();
     });
     q('.a11-del').addEventListener('click',function(){
-      if(DEF[cur]){ msg('不要删除标准角色 会导致后续问题 （在模拟器中禁止）.'); return; }
-      var n=U.filter(function(u){ return u[2]===cur; }); if(n.length){ msg('Avval '+n.map(function(u){return u[0];}).join(', ')+' 让他们去扮演不同的角色，否则他们就会失去了角色.'); return; }
-      log("remove_role( '"+cur+"' );","删除 wp角色 "+cur); delete R[cur]; cur='editor'; msg('Rol o‘chirildi.',true); full();
+      if(DEF[cur]){ msg('不要删除标准角色——以后会出问题（模拟器中已禁止）。'); return; }
+      var n=U.filter(function(u){ return u[2]===cur; }); if(n.length){ msg('Avval '+n.map(function(u){return u[0];}).join(', ')+' ：请改为其他角色——否则他们将没有任何角色。'); return; }
+      log("remove_role( '"+cur+"' );","wp role delete "+cur); delete R[cur]; cur='editor'; msg('角色已删除。',true); full();
     });
-    q('.a11-reset').addEventListener('click',function(){ init(); q('.a11-log').innerHTML='<span class="c">// Boshlang‘ich holat tiklandi ( $ wp role reset --all )</span>'; msg('',true); full(); });
+    q('.a11-reset').addEventListener('click',function(){ init(); q('.a11-log').innerHTML='<span class="c">// 已恢复初始状态（ $ wp role reset --all ）</span>'; msg('',true); full(); });
     init(); full();
   })();
   </script>
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="预测结果"><script type="application/json">
-  [{"t":"参与者 + 上传文件","task":"<p>在模拟器中向贡献者 <code>upload_files</code> 现在他可以写文章，加上图片.</p>","predict":{"q":"这篇文章是否可以自行发布？","o":["是的，图片上传也可以打开出版物","没有   显示提交审核按","仅发布页面","这篇文章将自动发布"],"a":1},"result":"没有. 按是\"提交审核\".","why":"Nashr uchun <code>publish_posts</code> kerak; <code>upload_files</code> faqat Media’ni ochadi.","more":"在检查小程序中： empty + publish_posts → false"},
-   {"t":"删除编辑_帖子的作者","task":"<p>从作者角色 <code>edit_posts</code> 删除 （然后返回！）.</p>","predict":{"q":"在管理面板中，是否可以看到\"邮件\"菜单？","o":["是的，我们有publish_posts","没有  文章菜单链接到edit_posts","可以，但空的","只有留下Add New"],"a":1},"result":"邮件菜单将会消失.","why":"菜单项与选项相关： Posts <code>edit_posts</code>尽管有其他途径，但入口点被关闭了.","more":"所以我们从头开始构建这个角色 <code>read</code> 和主要的 <code>edit_*</code> 记住，你必须做好准备"},
-   {"t":"add_role() qayta chaqirildi","task":"<p>Plagin kodida <code>seo_manager</code> ga <code>moderate_comments</code> qo‘shib, <code>add_role()</code> massiviga yozdingiz va sahifani yangiladingiz (plagin allaqachon faol).</p>","predict":{"q":"在SEO管理器中是否会出现moderate_comments？","o":["Ha, darhol","Yo‘q — rol mavjud, add_role() uni o‘zgartirmaydi","仅供管理员使用","页面返回错误"],"a":1},"result":"Yo‘q.","why":"Faollashtirish hook’i qayta ishga tushmadi, ishga tushsa ham add_role() mavjud rolni yangilamaydi.","more":"Yechim: <code>get_role('seo_manager')-&gt;add_cap('moderate_comments')</code> yoki plaginni o‘chirib-yoqish (deactivation’da remove_role bo‘lsa)."},
-   {"t":"已删除角色的用户","task":"<p>这里是Sardar <code>seo_manager</code> 在Members中删除了这个角色.</p>","predict":{"q":"撒但会发生什么？","o":["自动成为订阅者","没有角色无法访问管理员","成为管理员","Hisobi o‘chiriladi"],"a":1},"result":"没有角色 （No role for this site）.","why":"在 wp_usermeta <code>wp_capabilities</code> 是指一个不存在的角色.","more":"删除某些插件时会问\"我要将用户转移到哪个角色？\""}]
+  [{"t":"投稿者 + upload_files","task":"<p>在模拟器中为 Contributor 添加 <code>upload_files</code>。现在 Bekzod 可以写文章并添加图片了。</p>","predict":{"q":"Bekzod 能自己发布文章吗？","o":["能，上传图片权限也会开放发布权限","不能——显示的是“提交审核”（Submit for Review）按钮","他只能发布页面","文章会自动发布"],"a":1},"result":"不能。按钮是“Submit for Review”。","why":"发布需要 <code>publish_posts</code>；<code>upload_files</code> 只开放媒体库。","more":"在检查组件中：bekzod + publish_posts → false。"},
+   {"t":"从作者角色移除 edit_posts","task":"<p>从 Author 角色中移除 <code>edit_posts</code>（之后记得恢复！）。</p>","predict":{"q":"Dilnoza 在后台能看到“Posts”菜单吗？","o":["能，毕竟她有 publish_posts","不能——Posts 菜单与 edit_posts 绑定","能看到，但是空的","只剩下“Add New”"],"a":1},"result":"Posts 菜单会消失。","why":"菜单项与权限绑定：Posts 对应 <code>edit_posts</code>。即使拥有其他权限，入口也会关闭。","more":"因此从零创建角色时，别忘了 <code>read</code> 和基本的 <code>edit_*</code>。"},
+   {"t":"再次调用了 add_role()","task":"<p>你在插件代码中为 <code>seo_manager</code> 把 <code>moderate_comments</code> 加进了 <code>add_role()</code> 数组，然后刷新了页面（插件早已启用）。</p>","predict":{"q":"SEO 经理会获得 moderate_comments 吗？","o":["是的，立即","不会——角色已存在，add_role() 不会修改它","只有管理员会获得","网站会报错"],"a":1},"result":"不。","why":"启用钩子没有再次运行，即使运行了，add_role() 也不会更新已有角色。","more":"解决办法：<code>get_role('seo_manager')-&gt;add_cap('moderate_comments')</code>，或者停用后重新启用插件（前提是停用时执行了 remove_role）。"},
+   {"t":"角色被删除的用户","task":"<p>Sardor 的角色是 <code>seo_manager</code>。你在 Members 中删除了这个角色。</p>","predict":{"q":"Sardor 会怎样？","o":["自动变为订阅者","变成无角色——无法进入后台","仍然是管理员","账户被删除"],"a":1},"result":"变成无角色状态（“No role for this site”）。","why":"wp_usermeta 中的 <code>wp_capabilities</code> 指向不存在的角色——权限为空。","more":"有些插件在删除时会询问“把用户转到哪个角色？”——务必照做。"}]
   </script></div>
 </section>
 
@@ -1044,7 +1044,7 @@ cap = input()
 # 2) +cap va -cap ni qo‘llang
 # 3) natijani chiqaring
   </script>
-  <script type="application/json" class="testlar">[{"in":"contributor\n+upload_files\nupload_files","out":"ha","nom":"shaxsiy +upload_files"},{"in":"author\n-delete_published_posts\ndelete_published_posts","out":"yo‘q","nom":"shaxsiy taqiq"},{"in":"author,seo_manager\n\nedit_others_posts","out":"ha","nom":"ikki rol birlashmasi"},{"in":"author,seo_manager\n-edit_others_posts\nedit_others_posts","out":"yo‘q","nom":"taqiq roldan ustun"},{"in":"subscriber\n\nedit_posts","out":"yo‘q"},{"in":"contributor,subscriber\n+publish_posts -edit_posts\npublish_posts","out":"ha"}]</script>
+  <script type="application/json" class="testlar">[{"in":"contributor\n+upload_files\nupload_files","out":"ha","nom":"个人 +upload_files"},{"in":"author\n-delete_published_posts\ndelete_published_posts","out":"yo‘q","nom":"个人禁止"},{"in":"author,seo_manager\n\nedit_others_posts","out":"ha","nom":"两个角色的并集"},{"in":"author,seo_manager\n-edit_others_posts\nedit_others_posts","out":"yo‘q","nom":"禁止优先于角色"},{"in":"subscriber\n\nedit_posts","out":"yo‘q"},{"in":"contributor,subscriber\n+publish_posts -edit_posts\npublish_posts","out":"ha"}]</script>
   <script type="text/plain" class="yechim">
 AUTHOR = {"read", "upload_files", "edit_posts", "edit_published_posts", "publish_posts",
           "delete_posts", "delete_published_posts"}
@@ -1112,7 +1112,7 @@ def kerak(amal, egasi, holat):
 rol, amal, egasi, holat = input().split()
 # hakam mantiqini yozing
     </script>
-    <script type="application/json" class="testlar">[{"in":"author edit_post o‘zi publish","out":"ha","nom":"muallif o‘z nashrini tahrirlaydi"},{"in":"author edit_post boshqa draft","out":"yo‘q: edit_others_posts"},{"in":"contributor edit_post o‘zi publish","out":"yo‘q: edit_published_posts","nom":"stajyor nashr qilinganni tahrirlay olmaydi"},{"in":"contributor delete_post o‘zi draft","out":"ha"},{"in":"seo_manager edit_post boshqa publish","out":"ha","nom":"SEO menejer — asosiy vazifa"},{"in":"seo_manager delete_post boshqa publish","out":"yo‘q: delete_posts, delete_others_posts, delete_published_posts"},{"in":"seo_manager publish_post o‘zi draft","out":"yo‘q: publish_posts"},{"in":"editor delete_post boshqa publish","out":"ha"},{"in":"admin edit_post o‘zi draft","out":"rol topilmadi"}]</script>
+    <script type="application/json" class="testlar">[{"in":"author edit_post o‘zi publish","out":"ha","nom":"作者编辑自己已发布的内容"},{"in":"author edit_post boshqa draft","out":"yo‘q: edit_others_posts"},{"in":"contributor edit_post o‘zi publish","out":"yo‘q: edit_published_posts","nom":"实习生不能编辑已发布内容"},{"in":"contributor delete_post o‘zi draft","out":"ha"},{"in":"seo_manager edit_post boshqa publish","out":"ha","nom":"SEO 经理——主要任务"},{"in":"seo_manager delete_post boshqa publish","out":"yo‘q: delete_posts, delete_others_posts, delete_published_posts"},{"in":"seo_manager publish_post o‘zi draft","out":"yo‘q: publish_posts"},{"in":"editor delete_post boshqa publish","out":"ha"},{"in":"admin edit_post o‘zi draft","out":"rol topilmadi"}]</script>
     <script type="text/plain" class="yechim">
 AUTHOR = {"read", "upload_files", "edit_posts", "edit_published_posts", "publish_posts",
           "delete_posts", "delete_published_posts"}
@@ -1151,11 +1151,11 @@ else:
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"创建一个新角色的最佳位置是什么？","o":["<code>register_activation_hook</code> ichida <code>add_role()</code>","Har sahifada <code>init</code> ichida <code>add_role()</code>","<code>wp-config.php</code> ga yozish","<code>header.php</code> shabloni ichida"],"a":0,"e":"角色被记录在数据库中，每次激活一次."},
-   {"q":"如何让贡献者上传图片？","o":["<code>get_role( 'contributor' )-&gt;add_cap( 'upload_files' )</code>","将其赋予作者的角色","<code>publish_posts</code> 添加到","媒体文件的权限为777"],"a":0,"e":"只有添加一个你需要的选项，而不是授权发布."},
-   {"q":"在WP-CLI中添加角色的命令？","o":["<code>wp cap add editor edit_theme_options</code>","<code>wp role add-cap editor</code>","<code>wp user cap editor</code>","<code>wp option update editor</code>"],"a":0,"e":"wp cap 添加 &lt;一个角色&gt; &lt;提供&gt;..."},
-   {"q":"<code>a:1:{s:11:\"contributor\";b:1;}</code> dagi 11 nimani bildiradi?","o":["调整contributor的行长","Foydalanuvchi ID’sini","用户级别 （user_level）","Imkoniyatlar sonini"],"a":0,"e":"PHP serializatsiyasida s:N — N belgili satr."},
-   {"q":"在删除角色之前，需要做些什么？","o":["将同一个角色的用户转移到另一个角色","删除页面","删除所有插件","什么都没有 WordPress 自动解决"],"a":0,"e":"否则，他们就会失去角色."}]
+  [{"q":"用代码创建新角色，最正确的位置是哪里？","o":["在 <code>register_activation_hook</code> 中调用 <code>add_role()</code>","每个页面都在 <code>init</code> 中执行 <code>add_role()</code>","写进 <code>wp-config.php</code>","在 <code>header.php</code> 模板内部"],"a":0,"e":"角色写入数据库——启用时执行一次即可。"},
+   {"q":"怎样让 Contributor 能够上传图片？","o":["<code>get_role( 'contributor' )-&gt;add_cap( 'upload_files' )</code>","给他 Author 角色","<code>publish_posts</code> 添加到","给媒体文件夹 777 权限"],"a":0,"e":"只添加所需的那一项权限——不授予发布权限。"},
+   {"q":"在 WP-CLI 中给角色添加权限的命令是？","o":["<code>wp cap add editor edit_theme_options</code>","<code>wp role add-cap editor</code>","<code>wp user cap editor</code>","<code>wp option update editor</code>"],"a":0,"e":"wp cap add &lt;rol&gt; &lt;imkoniyat&gt;..."},
+   {"q":"<code>a:1:{s:11:\"contributor\";b:1;}</code> 中的 11 表示什么？","o":["字符串“contributor”的长度","用户的 ID","角色级别（user_level）","权限的数量"],"a":0,"e":"在 PHP 序列化中，s:N 表示长度为 N 的字符串。"},
+   {"q":"删除角色之前应该做什么？","o":["把该角色的用户转到其他角色","关闭网站","停用所有插件","什么都不用做——WordPress 会自行处理"],"a":0,"e":"否则他们将没有任何角色。"}]
   </script></div>
 </section>
 
@@ -1178,18 +1178,18 @@ else:
   <p>课程大纲中的自主学习题目：<b>“研究用户角色与权限管理系统”</b>（6 学时）。</p>
   <p>针对你方案中的组织，在本地 WordPress 中实施一套<b>完整的角色体系</b>：角色矩阵（表格）、至少 2 个自定义角色（以 PHP 插件形式实现，带启用/停用钩子）、每个角色的测试用户及其后台菜单截图，以及 WP-CLI 命令清单（<code>wp role list</code>、<code>wp cap list …</code>、<code>wp user list --fields=user_login,roles</code>）。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["新闻门户：SEO经理和摄影师 （只能上传媒体并撰写自己的评论） 的角色.",
-   "大学的教师： 系编辑 （不删除页面） 和 学生委员会 （仅限广告稿）.",
-   "Onlayn do‘kon: «Kontent menejer» (mahsulot tavsiflari = postlar) va «Sharh moderatori» (moderate_comments + edit_posts) rollari.",
-   "餐厅：菜单经理 （为特定的CPT计划活动名称） 和博客作者.",
-   "旅游经理和导游博客 （发布，上传图片，不删除）.",
-   "学校网站： 班主任 （自己的课堂公告） 和家长 （只读封闭的私人页面： read_private_pages）.",
-   "临床：医生-作者 （文章经过首席医生的审核） 和注册员 （仅编辑页面） 的角色.",
-   "信息技术培训中心：导师 （自己的课程帖子） 和方法师 （编辑所有课程帖子，不删除）.",
-   "体育俱乐部： 新闻秘书 （出版，管理菜单） 和 摄影师.",
-   "政府新闻服务： 部门专家 （编辑） 和翻译 （编辑，不发布其他人的文章）.",
-   "书籍出版社： 校对员 （编辑，不发布，不会删除所有文章） 和 作者-合作者的角色.",
-   "创业文件门户网站：角色分别为技术编辑 （发布页面） 和支持 （调节评论）."]
+  ["新闻门户：“SEO 经理”和“摄影记者”（只上传媒体并撰写自己的草稿）角色。",
+   "大学学院：“教研室编辑”（可编辑页面，不能删除）和“学生会”（仅限公告草稿）角色。",
+   "网店：“内容经理”（商品描述 = 文章）和“评价审核员”（moderate_comments + edit_posts）角色。",
+   "餐厅：“菜单经理”（为自定义 CPT 规划权限名称）和“博客作者”角色。",
+   "旅行社：“线路经理”和“导游博主”（可发布、上传图片，不能删除）角色。",
+   "学校网站：“班主任”（发布本班公告）和“家长”（只能阅读私密——private——页面：read_private_pages）角色。",
+   "诊所：“医生作者”（文章需经院长审批）和“挂号员”（仅编辑页面）角色。",
+   "IT 培训中心：“导师”（本课程的文章）和“教研员”（编辑所有课程文章，不能删除）角色。",
+   "体育俱乐部：“新闻发言人”（可发布、管理菜单）和“摄影师”角色。",
+   "政府新闻处：“部门专员”（草稿）和“翻译”（编辑他人文章，但不发布）角色。",
+   "图书出版社：“校对员”（编辑所有文章，但不发布、不删除）和“合作作者”角色。",
+   "初创公司文档门户：“技术文档工程师”（发布页面）和“客服支持”（审核评论）角色。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1387,7 +1387,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1401,7 +1401,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1410,7 +1410,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1533,7 +1533,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

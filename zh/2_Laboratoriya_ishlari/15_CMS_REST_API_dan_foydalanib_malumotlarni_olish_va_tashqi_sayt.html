@@ -612,7 +612,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/cms-tizimlari/2_Laboratoriya_ishlari/15_CMS_REST_API_dan_foydalanib_malumotlarni_olish_va_tashqi_sayt.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/cms-tizimlari/en/2_Laboratoriya_ishlari/15_CMS_REST_API_dan_foydalanib_malumotlarni_olish_va_tashqi_sayt.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/cms-tizimlari/ru/2_Laboratoriya_ishlari/15_CMS_REST_API_dan_foydalanib_malumotlarni_olish_va_tashqi_sayt.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/cms-tizimlari/zh/2_Laboratoriya_ishlari/15_CMS_REST_API_dan_foydalanib_malumotlarni_olish_va_tashqi_sayt.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/cms-tizimlari/2_Laboratoriya_ishlari/15_CMS_REST_API_dan_foydalanib_malumotlarni_olish_va_tashqi_sayt.html">
 </head>
 <body data-prog="cms">
-<script type="application/json" id="lesson-meta">{"id": "A15", "kind": "laboratoriya", "num": 15, "prog": "cms", "title": "使用 CMS REST API 获取数据并在外部网站上显示", "lead": "大学网站发布了一条新闻——它应当自动出现在学院网站、招生门户和图书馆屏幕上。在本实验课中，你将通过 WordPress REST API 获取数据并显示在<b>另一个（外部）网站</b>上：用参数构造请求地址，读取响应中的 JSON，处理分页、分类、图片和错误。先在浏览器模拟器和实时编辑器中练习，再在自己的电脑上用 LocalWP 完成。", "duration": "2 个学时（80 分钟）", "goals": ["按任务要求构造 WordPress REST API 请求地址（per_page、page、categories、search、order、_embed、_fields）", "用 fetch() 和 Promise 获取 JSON 响应，并在 DOM 中以列表和卡片形式显示", "通过 _embed 获取并显示特色图片和作者名，通过单独请求获取分类名称", "根据 X-WP-TotalPages 响应头实现分页和“加载更多”按钮", "处理响应错误（404、网络错误），向用户显示易懂的提示", "解释如何在另一个 WordPress 网站上通过短代码、wp_remote_get() 和 transient 缓存显示外部新闻"], "plan": ["使用 CMS REST API 获取数据并在外部网站上显示"], "file": "15_CMS_REST_API_dan_foydalanib_malumotlarni_olish_va_tashqi_sayt.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A15", "kind": "laboratoriya", "num": 15, "prog": "cms", "title": "使用 CMS REST API 获取数据并在外部网站上显示", "lead": "大学网站发布了一条新闻——它应当自动出现在学院网站、招生门户和图书馆屏幕上。在本实验课中，你将通过 WordPress REST API 获取数据并显示在<b>另一个（外部）网站</b>上：用参数构造请求地址，读取响应中的 JSON，处理分页、分类、图片和错误。先在浏览器模拟器和实时编辑器中练习，再在自己的电脑上用 LocalWP 完成。", "duration": "2课时（80分钟）", "goals": ["按任务要求构造 WordPress REST API 请求地址（per_page、page、categories、search、order、_embed、_fields）", "用 fetch() 和 Promise 获取 JSON 响应，并在 DOM 中以列表和卡片形式显示", "通过 _embed 获取并显示特色图片和作者名，通过单独请求获取分类名称", "根据 X-WP-TotalPages 响应头实现分页和“加载更多”按钮", "处理响应错误（404、网络错误），向用户显示易懂的提示", "解释如何在另一个 WordPress 网站上通过短代码、wp_remote_get() 和 transient 缓存显示外部新闻"], "plan": ["使用 CMS REST API 获取数据并在外部网站上显示"], "file": "15_CMS_REST_API_dan_foydalanib_malumotlarni_olish_va_tashqi_sayt.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▦</span><span>CMS 系统</span></a>
@@ -650,14 +650,14 @@ code{color:var(--accent)}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"外部网站 （消费者）","d":"通过API从WordPress获取数据的其他网站或应用程序. 它不会直接访问WordPress数据库."},
-   {"t":"fetch()","d":"Brauzerda HTTP so‘rov yuboruvchi JS funksiyasi. Promise qaytaradi: <code>fetch(url).then(r =&gt; r.json())</code>."},
-   {"t":"Promise","d":"Kelajakda tayyor bo‘ladigan natija. <code>.then()</code> — tayyor bo‘lganda, <code>.catch()</code> — xato bo‘lganda bajariladi."},
-   {"t":"_embed","d":"选择与答案相关的对象 （作者，主图片，术语） <code>_embedded</code> 在密钥中添加的参数."},
-   {"t":"X-WP-TotalPages","d":"答案标题： 当前 <code>per_page</code> 这样一来，我们就知道了."},
-   {"t":"CORS","d":"跨源资源共享  标题 （如<code>Access-Control-Allow-Origin</code>)."},
-   {"t":"Transient","d":"WordPress’ning muddatli kesh mexanizmi: <code>set_transient( kalit, qiymat, muddat )</code>. Tashqi API’ga har sahifada murojaat qilmaslik uchun."},
-   {"t":"Headless CMS","d":"这是一种使用CMS的方式，它只提供内容和API，而另一种技术则设计了前端."}
+   {"t":"外部网站（数据使用方）","d":"通过 API 从 WordPress 获取数据的其他网站或应用。它不直接访问 WordPress 数据库。"},
+   {"t":"fetch()","d":"在浏览器中发送 HTTP 请求的 JS 函数。返回 Promise：<code>fetch(url).then(r =&gt; r.json())</code>。"},
+   {"t":"Promise","d":"将来才会就绪的结果。就绪时执行 <code>.then()</code>，出错时执行 <code>.catch()</code>。"},
+   {"t":"_embed","d":"该参数把与响应相关的对象（作者、特色图片、分类项）一并放到 <code>_embedded</code> 键中。"},
+   {"t":"X-WP-TotalPages","d":"响应头：表示按当前 <code>per_page</code> 计算总共有多少页。"},
+   {"t":"CORS","d":"Cross-Origin Resource Sharing——决定浏览器是否允许向其他域名的 API 发请求的响应头（<code>Access-Control-Allow-Origin</code>）。"},
+   {"t":"Transient","d":"WordPress 的限时缓存机制：<code>set_transient( kalit, qiymat, muddat )</code>。用于避免每个页面都调用外部 API。"},
+   {"t":"Headless CMS","d":"一种 CMS 使用方式：CMS 只提供内容和 API，前端界面由其他技术渲染。"}
   ]
   </script></div>
 </section>
@@ -680,7 +680,7 @@ code{color:var(--accent)}
   <ul class="checklist">
     <li data-pts="1">标题：科目，实验室工作号码和主题，个人资料，组</li>
     <li data-pts="2">你的 LocalWP 网站上 <code>/wp-json/wp/v2/posts</code> 和 <code>/categories</code> 响应的截图；5 个不同参数请求及其结果的表格</li>
-    <li data-pts="2">DevTools → 网络：查询，状态码 <code>X-WP-Total</code>, <code>X-WP-TotalPages</code> 和第 <code>Access-Control-Allow-Origin</code> 标题：</li>
+    <li data-pts="2">DevTools → Network：请求、状态码以及 <code>X-WP-Total</code>、<code>X-WP-TotalPages</code> 和 <code>Access-Control-Allow-Origin</code> 标头</li>
     <li data-pts="3">自主任务的代码和“检查”结果（所有要求均为绿色）</li>
     <li data-pts="2">终极关卡：外部页面（Live Server）显示 LocalWP 数据的截图和代码</li>
   </ul>
@@ -738,7 +738,7 @@ code{color:var(--accent)}
       <div><label>endpoint</label><select class="a15-ep"><option>posts</option><option>categories</option></select></div>
       <div><label>per_page（1–100）</label><input type="number" class="a15-pp" min="1" max="100" value="10"></div>
       <div><label>page</label><input type="number" class="a15-pg" min="1" value="1"></div>
-      <div><label>categories</label><select class="a15-cat"><option value="">全部</option><option value="1">1（新闻）</option><option value="2">2（公告）</option><option value="3">3（活动）</option></select></div>
+      <div><label>categories</label><select class="a15-cat"><option value="">— 全部 —</option><option value="1">1（新闻）</option><option value="2">2（公告）</option><option value="3">3（活动）</option></select></div>
       <div><label>search</label><input type="text" class="a15-s" placeholder="例如：qabul"></div>
       <div><label>order</label><select class="a15-or"><option value="">desc（默认）</option><option value="asc">asc</option></select></div>
       <div><label>_fields</label><input type="text" class="a15-f" placeholder="id,title,link"></div>
@@ -760,9 +760,9 @@ code{color:var(--accent)}
   (function(){
     var w=document.getElementById('a15-qb'); if(!w) return;
     var q=function(s){return w.querySelector(s);}, done={};
-    var CATS=[{id:1,name:"Yangiliklar",slug:"yangiliklar",count:2},{id:2,name:"E’lonlar",slug:"elonlar",count:2},{id:3,name:"Tadbirlar",slug:"tadbirlar",count:2}];
-    var POSTS=[[58,"2026-11-24","哈巴尔-2027：宣布了新的方向",2,"Matbuot xizmati","#3858E9"],[57,"2026-11-21","计算机工程专业的学生赢得了哈卡特比赛",1,"Dilnoza Karimova","#059669"],[55,"2026-11-18","这是一个 WordPress 开放式主类",3,"Sardor Aliyev",""],[54,"2026-11-15","图书馆收到了500本新书",1,"Matbuot xizmati","#EA580C"],[52,"2026-11-10","奖学金支付时间表",2,"Buxgalteriya","#7C3AED"],[50,"2026-11-05","学生体育运动开始",3,"Sport klubi","#DC2626"]];
-    function ms(n){ if(done[n]) return; done[n]=1; var li=w.querySelector('.a15-ms li[data-m="'+n+'"]'); if(li){li.className='ok'; li.textContent=':ik-ok: '+li.textContent;} var c=Object.keys(done).length; if(window.KG&&window.KG.setScore) window.KG.setScore('a15-qb',c,6,'搜索任务'); }
+    var CATS=[{id:1,name:"Yangiliklar",slug:"yangiliklar",count:2},{id:2,name:"公告",slug:"elonlar",count:2},{id:3,name:"Tadbirlar",slug:"tadbirlar",count:2}];
+    var POSTS=[[58,"2026-11-24","Qabul-2027: yangi yo‘nalishlar e’lon qilindi",2,"新闻处","#3858E9"],[57,"2026-11-21","Kompyuter injiniringi talabalari xakatonda g‘olib",1,"Dilnoza Karimova","#059669"],[55,"2026-11-18","WordPress bo‘yicha ochiq master-klass",3,"Sardor Aliyev",""],[54,"2026-11-15","Kutubxonaga 500 ta yangi kitob keldi",1,"新闻处","#EA580C"],[52,"2026-11-10","Stipendiya to‘lovi jadvali",2,"Buxgalteriya","#7C3AED"],[50,"2026-11-05","Talabalar sport spartakiadasi boshlandi",3,"体育俱乐部","#DC2626"]];
+    function ms(n){ if(done[n]) return; done[n]=1; var li=w.querySelector('.a15-ms li[data-m="'+n+'"]'); if(li){li.className='ok'; li.textContent=':ik-ok: '+li.textContent;} var c=Object.keys(done).length; if(window.KG&&window.KG.setScore) window.KG.setScore('a15-qb',c,6,'请求构建器任务'); }
     function par(){ var p=[], ep=q('.a15-ep').value;
       if(ep==='posts'){ var pp=q('.a15-pp').value, pg=q('.a15-pg').value;
         if(q('.a15-em').checked) p.push('_embed'); if(pp&&pp!=='10') p.push('per_page='+pp); if(pg&&pg!=='1') p.push('page='+pg);
@@ -773,20 +773,20 @@ code{color:var(--accent)}
     w.querySelectorAll('input,select').forEach(function(e){ e.addEventListener('input',showUrl); e.addEventListener('change',showUrl); });
     q('.a15-go').addEventListener('click',function(){
       var r=par(), out=q('.a15-out'), cards=q('.a15-cards');
-      if(r.ep==='categories'){ out.textContent='HTTP/1.1 200 OK\nX-WP-Total: 3\nX-WP-TotalPages: 1\n\n'+JSON.stringify(CATS,null,2); cards.textContent='Kategoriyalar: '+CATS.map(function(c){return c.id+' = '+c.name;}).join(', '); return; }
+      if(r.ep==='categories'){ out.textContent='HTTP/1.1 200 OK\nX-WP-Total: 3\nX-WP-TotalPages: 1\n\n'+JSON.stringify(CATS,null,2); cards.textContent='分类目录： '+CATS.map(function(c){return c.id+' = '+c.name;}).join(', '); return; }
       var pp=parseInt(q('.a15-pp').value,10)||10, pg=parseInt(q('.a15-pg').value,10)||1, cat=q('.a15-cat').value, s=q('.a15-s').value.trim().toLowerCase(), asc=q('.a15-or').value==='asc', em=q('.a15-em').checked, f=q('.a15-f').value.replace(/\s/g,'');
-      if(pp<1||pp>100){ out.textContent='HTTP/1.1 400 Bad Request\n\n{"code":"rest_invalid_param","message":"Invalid parameter(s): per_page"}'; cards.textContent='错误： per_page 在 1100 之间.'; return; }
+      if(pp<1||pp>100){ out.textContent='HTTP/1.1 400 Bad Request\n\n{"code":"rest_invalid_param","message":"Invalid parameter(s): per_page"}'; cards.textContent='错误：per_page 必须在 1–100 之间。'; return; }
       var L=POSTS.filter(function(x){return (!cat||x[3]==+cat)&&(!s||x[2].toLowerCase().indexOf(s)>=0);}); if(asc) L=L.slice().reverse();
       var tot=L.length, pages=Math.ceil(tot/pp);
-      if(pg>1&&pg>pages){ out.textContent='HTTP/1.1 400 Bad Request\n\n{"code":"rest_post_invalid_page_number"}'; cards.textContent='没有这样的页面.'; return; }
+      if(pg>1&&pg>pages){ out.textContent='HTTP/1.1 400 Bad Request\n\n{"code":"rest_post_invalid_page_number"}'; cards.textContent='没有这一页。'; return; }
       var page=L.slice((pg-1)*pp,pg*pp);
       var json=page.map(function(x){ var o={id:x[0],date:x[1]+'T09:00:00',link:'http://universitet.local/?p='+x[0],title:{rendered:x[2]},excerpt:{rendered:'<p>…</p>'},author:1,featured_media:x[5]?100+x[0]:0,categories:[x[3]]};
         if(em){ o._embedded={author:[{name:x[4]}]}; if(x[5]) o._embedded['wp:featuredmedia']=[{source_url:'http://universitet.local/wp-content/uploads/2026/11/'+x[0]+'.jpg'}]; }
         if(f){ var r2={}; f.split(',').forEach(function(k){ if(k in o) r2[k]=o[k]; }); return r2; } return o; });
       out.textContent='HTTP/1.1 200 OK\nX-WP-Total: '+tot+'\nX-WP-TotalPages: '+pages+'\nAccess-Control-Allow-Origin: http://127.0.0.1:5500\n\n'+JSON.stringify(json,null,2);
       cards.innerHTML=''; page.forEach(function(x){ var d=document.createElement('div'); d.className='a15-k'; var i=document.createElement('i'); if(em&&x[5]) i.style.background=x[5]; d.appendChild(i);
-        var t=document.createElement('div'); t.textContent=(f&&f.split(',').indexOf('title')<0)?'(title so‘ralmagan)':x[2]; var sm=document.createElement('small'); sm.textContent=x[1].split('-').reverse().join('.')+(em?' · '+x[4]:''); t.appendChild(sm); d.appendChild(t); cards.appendChild(d); });
-      if(!page.length) cards.textContent='没有发现任何东西.';
+        var t=document.createElement('div'); t.textContent=(f&&f.split(',').indexOf('title')<0)?'（未请求 title）':x[2]; var sm=document.createElement('small'); sm.textContent=x[1].split('-').reverse().join('.')+(em?' · '+x[4]:''); t.appendChild(sm); d.appendChild(t); cards.appendChild(d); });
+      if(!page.length) cards.textContent='未找到任何内容。';
       var clean=!cat&&!s&&!asc&&!f;
       if(pp===4&&pg===1&&clean) ms(1); if(cat==='2') ms(2); if(em) ms(3);
       if(f && ['id','title','link'].every(function(k){return f.split(',').indexOf(k)>=0;}) && f.split(',').length===3) ms(4);
@@ -894,10 +894,10 @@ wpFetch("/wp-json/wp/v2/posts?_embed&per_page=4")
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="预测结果"><script type="application/json">
-  [{"t":"_embed’siz rasm","task":"<p>在模板编辑器中的地址 <code>_embed&amp;</code> 删除一个字符.</p>","predict":{"q":"Nima bo‘ladi?","o":["图片仍然显示","JS 错误取代了地图","仅删除作者","没有错误的空页"],"a":1},"result":"«JS xato: Cannot read properties of undefined (reading 'wp:featuredmedia')»","why":"<code>_embed</code> bo‘lmasa javobda <code>_embedded</code> kaliti umuman yo‘q, demak <code>p._embedded[…]</code> — undefined’dan xossa o‘qish.","more":"Himoyalangan yozuv: <code>p._embedded?.author?.[0]?.name ?? \"Noma’lum\"</code> (optional chaining)."},
-   {"t":"按分类名称过滤","task":"<p>Simulyatorda «search» bo‘sh, manzilni qo‘lda <code>posts?categories=E’lonlar</code> deb yozdingiz deb tasavvur qiling.</p>","predict":{"q":"真正的 WordPress 返回的是什么？","o":["E’lonlar postlari","400错误： 类别必须是整数列表","Barcha postlar","404"],"a":1},"result":"<code>400 rest_invalid_param</code>","why":"<code>categories</code> parametri faqat ID’lar ro‘yxatini qabul qiladi. Nom/slug bo‘yicha avval <code>/categories?slug=elonlar</code> dan ID olinadi.","more":"这种双步查询在外部网站上很常见."},
-   {"t":"Sahifalar soni","task":"<p>Simulyatorda per_page = 4, boshqa filtrlar yo‘q. Jami 6 ta post.</p>","predict":{"q":"X-WP-TotalPages qancha?","o":["1","2","4","6"],"a":1},"result":"<code>X-WP-TotalPages: 2</code>","why":"6 / 4 = 1.5 → yuqoriga yaxlitlanadi: 2 sahifa (4 + 2).","more":"当当前页面进入 X-WP-TotalPages 时，将隐藏重载按."},
-   {"t":"Sarlavhadagi belgi","task":"<p>在WordPress中创作者标题 <code>Qabul - 2027</code> （简单的缺点周围的空白）</p>","predict":{"q":"title.rendered ichida nima bo‘lishi mumkin?","o":["Aynan Qabul - 2027","Qabul &amp;#8211; 2027 (HTML belgi kodi)","Bo‘sh satr","错误"],"a":1},"result":"<code>Qabul &amp;#8211; 2027</code>","why":"这是一个WordPress <code>wptexturize</code> 它可以将字体 （如图标，副本） 转换为HTML实体. <code>rendered</code> HTML.","more":"如果是可靠的来源 <code>innerHTML</code> 否则，我们将对实体进行解码. <code>textContent</code> 使用它."}]
+  [{"t":"不带 _embed 的图片","task":"<p>在示例编辑器中，从地址里删去 <code>_embed&amp;</code> 部分。</p>","predict":{"q":"会发生什么？","o":["图片照样显示","出现 JS 错误，不显示卡片","只有作者消失","页面空白，没有报错"],"a":1},"result":"“JS 错误：Cannot read properties of undefined (reading 'wp:featuredmedia')”","why":"没有 <code>_embed</code> 时，响应中根本没有 <code>_embedded</code> 键，因此 <code>p._embedded[…]</code> 就是读取 undefined 的属性。","more":"带保护的写法：<code>p._embedded?.author?.[0]?.name ?? \"Noma’lum\"</code>（可选链）。"},
+   {"t":"按分类名称过滤","task":"<p>假设在模拟器中“search”为空，你手动把地址写成 <code>posts?categories=E’lonlar</code>。</p>","predict":{"q":"真实的 WordPress 会返回什么？","o":["公告类文章","400 错误：categories 必须是整数列表","全部文章","404"],"a":1},"result":"<code>400 rest_invalid_param</code>","why":"<code>categories</code> 参数只接受 ID 列表。按名称/slug 筛选时，要先从 <code>/categories?slug=elonlar</code> 获取 ID。","more":"这种两步请求在外部网站中非常常见。"},
+   {"t":"页数","task":"<p>模拟器中 per_page = 4，没有其他筛选条件。共有 6 篇文章。</p>","predict":{"q":"X-WP-TotalPages 是多少？","o":["1","2","4","6"],"a":1},"result":"<code>X-WP-TotalPages: 2</code>","why":"6 / 4 = 1.5 → 向上取整：2 页（4 + 2）。","more":"当前页达到 X-WP-TotalPages 时，隐藏“加载更多”按钮。"},
+   {"t":"标题中的字符","task":"<p>作者在 WordPress 中把标题写成 <code>Qabul - 2027</code>（普通连字符两侧带空格）。</p>","predict":{"q":"title.rendered 中可能是什么？","o":["正是 Qabul - 2027","Qabul &amp;#8211; 2027（HTML 字符代码）","空字符串","错误"],"a":1},"result":"<code>Qabul &amp;#8211; 2027</code>","why":"WordPress 通过 <code>wptexturize</code> 把排版符号（破折号、引号）转换为 HTML 实体。<code>rendered</code> 是 HTML。","more":"来源可信时用 <code>innerHTML</code> 显示，否则先解码实体再用 <code>textContent</code>。"}]
   </script></div>
 </section>
 
@@ -935,8 +935,8 @@ wpFetch("/wp-json/wp/v2/posts")
   });
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"return document.querySelectorAll('#lenta li').length===5","nom":"Aynan 5 ta li (per_page=5)"},
-    {"js":"var l=document.querySelector('#lenta li'); return !!l && l.textContent.indexOf('Qabul-2027')>=0","nom":"第一个最新帖子标题"}
+    {"js":"return document.querySelectorAll('#lenta li').length===5","nom":"恰好 5 个 li（per_page=5）"},
+    {"js":"var l=document.querySelector('#lenta li'); return !!l && l.textContent.indexOf('Qabul-2027')>=0","nom":"第一项为最新文章的标题"}
   ]</script>
   <script type="text/plain" class="yechim-js">
 // ===== O‘quv REST API: adu.test (o‘zgartirmang; javob tuzilishi — WordPress bilan bir xil) =====
@@ -1007,8 +1007,8 @@ wpFetch("/wp-json/wp/v2/posts")
   </script>
   <script type="application/json" class="talablar">[
     {"js":"return typeof window.sana==='function' && window.sana('2026-11-05T07:10:00')==='05.11.2026'","nom":"sana('2026-11-05T07:10:00') === '05.11.2026'"},
-    {"js":"var l=document.querySelector('#lenta li'); return !!l && l.textContent.indexOf('24.11.2026 — ')===0","nom":"li «24.11.2026 — …» bilan boshlanadi"},
-    {"js":"return document.querySelectorAll('#lenta li').length===6","nom":"所有的 6 篇文章都已发布"}
+    {"js":"var l=document.querySelector('#lenta li'); return !!l && l.textContent.indexOf('24.11.2026 — ')===0","nom":"li 以“24.11.2026 — …”开头"},
+    {"js":"return document.querySelectorAll('#lenta li').length===6","nom":"6 篇文章全部输出"}
   ]</script>
   <script type="text/plain" class="yechim-js">
 // ===== O‘quv REST API: adu.test (o‘zgartirmang; javob tuzilishi — WordPress bilan bir xil) =====
@@ -1076,8 +1076,8 @@ Promise.all([
 });
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"var l=document.querySelectorAll('#lenta li'); return l.length===6 && l[0].textContent.indexOf('[E’lonlar]')===0","nom":"1-li: [E’lonlar] …"},
-    {"js":"var l=document.querySelectorAll('#lenta li'); return l.length===6 && l[2].textContent.indexOf('[Tadbirlar] WordPress')===0","nom":"第3个： [动作] WordPress ..."}
+    {"js":"var l=document.querySelectorAll('#lenta li'); return l.length===6 && l[0].textContent.indexOf('[E’lonlar]')===0","nom":"第 1 个 li：[E’lonlar] …"},
+    {"js":"var l=document.querySelectorAll('#lenta li'); return l.length===6 && l[2].textContent.indexOf('[Tadbirlar] WordPress')===0","nom":"第 3 个 li：[Tadbirlar] WordPress …"}
   ]</script>
   <script type="text/plain" class="yechim-js">
 // ===== O‘quv REST API: adu.test (o‘zgartirmang; javob tuzilishi — WordPress bilan bir xil) =====
@@ -1150,9 +1150,9 @@ wpFetch("/wp-json/wp/v2/posts?per_page=3")
   });
   </script>
   <script type="application/json" class="talablar">[
-    {"sel":"#lenta article.karta","min":3,"nom":"3 ta article.karta"},
-    {"js":"return document.querySelectorAll('#lenta article.karta img').length===2 && document.querySelectorAll('#lenta article.karta .rasmsiz').length===1","nom":"2 张图片 + 1 张没有图片 （大师班帖子没有图片）"},
-    {"js":"var m=document.querySelector('.karta .muallif'); return !!m && m.textContent.indexOf('Matbuot xizmati')>=0","nom":"作者名 . 在作者中"}
+    {"sel":"#lenta article.karta","min":3,"nom":"3 个 article.karta"},
+    {"js":"return document.querySelectorAll('#lenta article.karta img').length===2 && document.querySelectorAll('#lenta article.karta .rasmsiz').length===1","nom":"2 张图片 + 1 个 .rasmsiz（大师课那篇文章没有图片）"},
+    {"js":"var m=document.querySelector('.karta .muallif'); return !!m && m.textContent.indexOf('Matbuot xizmati')>=0","nom":"作者姓名位于 .muallif 中"}
   ]</script>
   <script type="text/plain" class="yechim-js">
 // ===== O‘quv REST API: adu.test (o‘zgartirmang; javob tuzilishi — WordPress bilan bir xil) =====
@@ -1227,9 +1227,9 @@ function yukla(sahifa) {
 yukla(1);
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"return document.querySelectorAll('#sahifalar button').length===3","nom":"3 个按 （6 post / 2）"},
-    {"js":"var b=document.querySelectorAll('#sahifalar button'); return b.length===3 && b[0].textContent.trim()==='1' && b[2].textContent.trim()==='3'","nom":"Tugmalar matni: 1, 2, 3"},
-    {"js":"var l=document.querySelectorAll('#lenta li'); return l.length===2 && l[0].textContent.indexOf('Qabul')>=0","nom":"1 页 2 个帖子"}
+    {"js":"return document.querySelectorAll('#sahifalar button').length===3","nom":"3 个按钮（6 篇文章 / 2）"},
+    {"js":"var b=document.querySelectorAll('#sahifalar button'); return b.length===3 && b[0].textContent.trim()==='1' && b[2].textContent.trim()==='3'","nom":"按钮文字：1、2、3"},
+    {"js":"var l=document.querySelectorAll('#lenta li'); return l.length===2 && l[0].textContent.indexOf('Qabul')>=0","nom":"第 1 页有 2 篇文章"}
   ]</script>
   <script type="text/plain" class="yechim-js">
 // ===== O‘quv REST API: adu.test (o‘zgartirmang; javob tuzilishi — WordPress bilan bir xil) =====
@@ -1317,8 +1317,8 @@ document.getElementById("qidir").addEventListener("input", e => {
 });
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"var i=document.querySelector('#qidir'); i.value='KITOB'; i.dispatchEvent(new Event('input')); var v=[].filter.call(document.querySelectorAll('#lenta li'),function(l){return !l.hidden && l.style.display!=='none';}); return v.length===1 && v[0].textContent.indexOf('Kutubxona')>=0","nom":"KITOB → 只有一篇 （图书馆）"},
-    {"js":"var i=document.querySelector('#qidir'); i.value=''; i.dispatchEvent(new Event('input')); var v=[].filter.call(document.querySelectorAll('#lenta li'),function(l){return !l.hidden && l.style.display!=='none';}); return v.length===6","nom":"空搜索 → 所有的6个"}
+    {"js":"var i=document.querySelector('#qidir'); i.value='KITOB'; i.dispatchEvent(new Event('input')); var v=[].filter.call(document.querySelectorAll('#lenta li'),function(l){return !l.hidden && l.style.display!=='none';}); return v.length===1 && v[0].textContent.indexOf('Kutubxona')>=0","nom":"“KITOB”→ 仅 1 篇文章（图书馆那篇）"},
+    {"js":"var i=document.querySelector('#qidir'); i.value=''; i.dispatchEvent(new Event('input')); var v=[].filter.call(document.querySelectorAll('#lenta li'),function(l){return !l.hidden && l.style.display!=='none';}); return v.length===6","nom":"空搜索 → 全部 6 篇"}
   ]</script>
   <script type="text/plain" class="yechim-js">
 // ===== O‘quv REST API: adu.test (o‘zgartirmang; javob tuzilishi — WordPress bilan bir xil) =====
@@ -1390,8 +1390,8 @@ wpFetch("/wp-json/wp/v2/yangiliklar")
   .catch(x => { document.getElementById("xato").textContent = "JS xato: " + x.message; });
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"return document.getElementById('xato').textContent.indexOf('Yangiliklarni yuklab bo‘lmadi (404)')>=0","nom":"#xato: «Yangiliklarni yuklab bo‘lmadi (404)»"},
-    {"js":"return !document.querySelector('pre') ","nom":"页面没有 CSS 错误"}
+    {"js":"return document.getElementById('xato').textContent.indexOf('Yangiliklarni yuklab bo‘lmadi (404)')>=0","nom":"#xato：“Yangiliklarni yuklab bo‘lmadi (404)”"},
+    {"js":"return !document.querySelector('pre') ","nom":"页面上没有 JS 错误"}
   ]</script>
   <script type="text/plain" class="yechim-js">
 // ===== O‘quv REST API: adu.test (o‘zgartirmang; javob tuzilishi — WordPress bilan bir xil) =====
@@ -1495,12 +1495,12 @@ document.getElementById("yana").addEventListener("click", () => { sahifa++; yukl
 yukla();
     </script>
     <script type="application/json" class="talablar">[
-      {"sel":"#lenta article.karta","min":4,"nom":"至少 4 张卡"},
-      {"js":"var k=document.querySelector('.karta .kategoriya'); return !!k && k.textContent.trim()==='E’lonlar'","nom":"卡片 1 上的类别名称  公告"},
-      {"js":"var t=document.querySelector('.karta time'); return !!t && t.textContent.trim()==='24.11.2026'","nom":"Sana 24.11.2026 formatida"},
-      {"js":"var p=document.querySelector('.karta p'); return !!p && p.textContent.indexOf('3 ta yangi')>=0 && p.innerHTML.indexOf('&lt;p')<0 && !p.querySelector('p')","nom":"没有HTML标签的短文本"},
-      {"js":"var a=document.querySelector('.karta a.batafsil'); return !!a && a.getAttribute('href')==='https://adu.test/qabul-2027/'","nom":"a.batafsil — post havolasi"},
-      {"js":"return document.querySelectorAll('.karta .rasmsiz').length===1 && document.querySelectorAll('.karta img').length===3","nom":"没有图片的帖子 ."}
+      {"sel":"#lenta article.karta","min":4,"nom":"至少 4 张卡片"},
+      {"js":"var k=document.querySelector('.karta .kategoriya'); return !!k && k.textContent.trim()==='E’lonlar'","nom":"第 1 张卡片中的分类名称为“E’lonlar”"},
+      {"js":"var t=document.querySelector('.karta time'); return !!t && t.textContent.trim()==='24.11.2026'","nom":"日期为 24.11.2026 格式"},
+      {"js":"var p=document.querySelector('.karta p'); return !!p && p.textContent.indexOf('3 ta yangi')>=0 && p.innerHTML.indexOf('&lt;p')<0 && !p.querySelector('p')","nom":"摘要中不含 HTML 标签"},
+      {"js":"var a=document.querySelector('.karta a.batafsil'); return !!a && a.getAttribute('href')==='https://adu.test/qabul-2027/'","nom":"a.batafsil——文章链接"},
+      {"js":"return document.querySelectorAll('.karta .rasmsiz').length===1 && document.querySelectorAll('.karta img').length===3","nom":"无图文章使用 .rasmsiz"}
     ]</script>
     <script type="text/plain" class="yechim-js">
 // ===== O‘quv REST API: adu.test (o‘zgartirmang; javob tuzilishi — WordPress bilan bir xil) =====
@@ -1570,11 +1570,11 @@ yukla();
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"要获取帖子和主图像的URL，需要什么设置？","o":["<code>_embed</code>","<code>_fields=image</code>","<code>with=media</code>","<code>include=media</code>"],"a":0,"e":"Rasm <code>_embedded['wp:featuredmedia'][0].source_url</code> da keladi."},
-   {"q":"per_page=4 va jami 10 ta post. X-WP-TotalPages = ?","o":["3","2","4","10"],"a":0,"e":"10/4 = 2.5 → 3."},
-   {"q":"在外部站点上显示类别名称的正确方式？","o":["<code>/categories</code> dan id→nom lug‘atini olib, post.categories bo‘yicha topish","从帖子标题中提取","<code>?categories=nom</code> yozish","仅显示 ID"],"a":0,"e":"Ikkinchi so‘rov (yoki _embed’dagi <code>wp:term</code>)."},
-   {"q":"404 javobida <code>javob.json()</code> nima qaytaradi?","o":["Xato obyekti <code>{code, message, data}</code>","Bo‘sh massiv","Postlar ro‘yxati","null"],"a":0,"e":"Shuning uchun avval <code>javob.ok</code> tekshiriladi."},
-   {"q":"如何确保PHP的网站不会在每次浏览时重新下载外部新闻？","o":["<code>set_transient()</code> / <code>get_transient()</code>","<code>wp_mail()</code>","<code>add_menu_page()</code>","<code>flush_rewrite_rules()</code>"],"a":0,"e":"时间缓存：比如10分钟."}]
+  [{"q":"要在获取文章的同时拿到特色图片 URL，需要哪个参数？","o":["<code>_embed</code>","<code>_fields=image</code>","<code>with=media</code>","<code>include=media</code>"],"a":0,"e":"图片位于 <code>_embedded['wp:featuredmedia'][0].source_url</code> 中。"},
+   {"q":"per_page=4，共 10 篇文章。X-WP-TotalPages = ？","o":["3","2","4","10"],"a":0,"e":"10/4 = 2.5 → 3."},
+   {"q":"在外部网站上显示分类名称的正确方法是？","o":["从 <code>/categories</code> 取得 id→名称对照表，再按 post.categories 查找","从文章标题中提取","写成 <code>?categories=nom</code>","只显示 ID"],"a":0,"e":"再发一次请求（或使用 _embed 中的 <code>wp:term</code>）。"},
+   {"q":"对于 404 响应，<code>javob.json()</code> 返回什么？","o":["错误对象 <code>{code, message, data}</code>","空数组","文章列表","null"],"a":0,"e":"因此要先检查 <code>javob.ok</code>。"},
+   {"q":"学院网站（PHP）用什么来避免每次打开页面都重新加载外部新闻？","o":["<code>set_transient()</code> / <code>get_transient()</code>","<code>wp_mail()</code>","<code>add_menu_page()</code>","<code>flush_rewrite_rules()</code>"],"a":0,"e":"限时缓存：例如 10 分钟。"}]
   </script></div>
 </section>
 
@@ -1601,7 +1601,7 @@ yukla();
     <li>从 5 个方面比较 headless 与传统（WordPress 主题）方式：速度、SEO、安全性、开发难度、主机。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["申请者门户：公告类别的帖子，按日期排序，新上传.","学院网站：按各个部门进行过 （类别按），每个部门的卡片.","图书馆屏幕：新出版的书 （图片+作者），每60秒自动更新.","学生报：搜索字段 （用搜索参数在服务器上进行搜索）.","体育俱乐部：活动列表，按日期分类过去和未来的活动.","Restoran: menyu postlari (kategoriya = taom turi), narx custom field sifatida (meta ni REST’da ko‘rsatish g‘oyasi).","旅行社：旅游套餐地图，没有照片的邮件备份.","计算机课程中心：简单的查询，页面化 _fields 的课程列表.","城市新闻：最近的5个标签.","音乐学院：公演广告，作者 （教师） 名字通过 _embed","诊所：医生文章，类别名称 + 简短文本 （没有HTML标签）.","Ko‘chmas mulk: e’lonlar ro‘yxati, order=asc/desc almashtirish tugmasi."]
+  ["考生门户：“公告”分类的文章、按日期排序、“加载更多”。","学院网站：按教研室筛选（分类按钮），各自以卡片展示。","图书馆大屏：新书（图片 + 作者），每 60 秒自动刷新。","学生报：搜索框（用 search 参数在服务器端搜索）。","体育俱乐部：活动列表，按日期区分已结束和即将举行的活动。","餐厅：菜单文章（分类 = 菜品类型），价格作为自定义字段（在 REST 中公开 meta 的思路）。","旅行社：旅游套餐卡片，为无图文章提供备用图片。","IT 培训中心：用带 _fields 的轻量请求获取课程列表、分页。","城市新闻：以“ticker”（滚动条）形式显示最新 5 条新闻。","音乐学校：音乐会公告，通过 _embed 显示作者（教师）姓名。","诊所：医生文章，分类名称 + 摘要（不含 HTML 标签）。","房地产：房源列表，切换 order=asc/desc 的按钮。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1798,7 +1798,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1812,7 +1812,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1821,7 +1821,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1833,7 +1833,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','记住快捷键');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' 或 ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1944,7 +1944,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

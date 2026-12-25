@@ -650,14 +650,14 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"Пользовательская роль (custom role)","d":"Standart beshtadan tashqari, siz yaratgan rol: <code>add_role( 'seo_manager', 'SEO menejer', [...] )</code>."},
-   {"t":"Rol slug’i","d":"Имя роли, используемое в коде: строчные латинские буквы и подчёркивание (<code>seo_manager</code>). Отображаемое имя — отдельно (<code>SEO menejer</code>)."},
-   {"t":"Rolni klonlash","d":"Создание новой роли копированием возможностей существующей роли с последующим удалением лишнего."},
-   {"t":"Members / User Role Editor","d":"Популярные бесплатные плагины для управления ролями и возможностями в админ-панели с помощью флажков."},
-   {"t":"User Switching","d":"Плагин, позволяющий администратору без пароля «перейти» под другого пользователя и проверить, как выглядит сайт для него."},
+   {"t":"Пользовательская роль (custom role)","d":"Роль, созданная вами помимо пяти стандартных: <code>add_role( 'seo_manager', 'SEO menejer', [...] )</code>."},
+   {"t":"Slug роли","d":"Имя роли, используемое в коде: строчные латинские буквы и подчёркивание (<code>seo_manager</code>). Отображаемое название задаётся отдельно (<code>SEO menejer</code>)."},
+   {"t":"Клонирование роли","d":"Создание новой роли копированием прав существующей роли с последующим удалением лишнего."},
+   {"t":"Members / User Role Editor","d":"Популярные бесплатные плагины для управления ролями и правами с помощью флажков в админ-панели."},
+   {"t":"User Switching","d":"Плагин, позволяющий администратору без пароля «переключиться» на другого пользователя и проверить, что тот видит."},
    {"t":"WP-CLI","d":"Инструмент управления WordPress из командной строки: <code>wp role create</code>, <code>wp cap add</code>, <code>wp user set-role</code>."},
-   {"t":"Shaxsiy imkoniyat","d":"Rolga emas, bitta foydalanuvchiga berilgan (yoki taqiqlangan) imkoniyat: <code>$user-&gt;add_cap( 'upload_files' )</code>."},
-   {"t":"Rollar matritsasi","d":"Таблица: в строках должности, в столбцах действия, в ячейках — разрешение. Главный документ при проектировании ролей."}
+   {"t":"Личное право","d":"Право, выданное (или запрещённое) не роли, а одному пользователю: <code>$user-&gt;add_cap( 'upload_files' )</code>."},
+   {"t":"Матрица ролей","d":"Таблица: в строках должности, в столбцах действия, в ячейках разрешения. Главный документ при проектировании ролей."}
   ]
   </script></div>
 </section>
@@ -705,9 +705,9 @@ code{color:var(--accent)}
     <tr><td><code>edit_theme_options</code>, <code>activate_plugins</code>, <code>manage_options</code>, <code>list_users</code></td><td>—</td><td>—</td><td>—</td><td>—</td><td>✓</td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
-  [{"s":"Если удалить плагин Members, созданные через него роли тоже пропадут.","a":false,"e":"Роли записываются в базу (wp_options → wp_user_roles) и остаются и без плагина."},
-   {"s":"<code>add_role()</code> mavjud rol nomi bilan qayta chaqirilsa, rolning imkoniyatlari yangilanadi.","a":false,"e":"Rol mavjud bo‘lsa, add_role() hech narsa o‘zgartirmaydi. Yangilash uchun add_cap()/remove_cap() yoki avval remove_role()."},
-   {"s":"Убирать <code>manage_options</code> у роли администратора опасно — можно «запереть» себя за пределами настроек.","a":true,"e":"Поэтому симулятор и многие плагины ограничивают редактирование роли администратора."},
+  [{"s":"Если удалить плагин Members, созданные через него роли тоже исчезнут.","a":false,"e":"Роли записываются в базу (wp_options → wp_user_roles) и остаются и без плагина."},
+   {"s":"Если снова вызвать <code>add_role()</code> с именем существующей роли, права роли обновятся.","a":false,"e":"Если роль существует, add_role() ничего не меняет. Для обновления — add_cap()/remove_cap() или сначала remove_role()."},
+   {"s":"Убирать <code>manage_options</code> из роли Администратор опасно — можно «запереть» самому себе доступ к настройкам.","a":true,"e":"Поэтому симулятор и многие плагины ограничивают редактирование роли администратора."},
    {"s":"Смена роли пользователя в WP-CLI: <code>wp user set-role bekzod contributor</code>.","a":true,"e":"Пользователя можно указать по логину, ID или email."}]
   </script></div>
 </section>
@@ -815,7 +815,7 @@ $ wp user list --fields=user_login,roles</pre></div>
         <div class="a11-new">
           <input type="text" class="a11-slug" placeholder="slug: seo_manager" aria-label="slug роли" style="width:150px">
           <input type="text" class="a11-name" placeholder="Название: SEO menejer" aria-label="название роли" style="width:140px">
-          <select class="a11-copy" aria-label="копировать из"></select>
+          <select class="a11-copy" aria-label="копирование"></select>
           <button type="button" class="btn sm primary a11-add">Добавить роль</button>
           <button type="button" class="btn sm a11-del">Удалить роль</button>
         </div>
@@ -825,7 +825,7 @@ $ wp user list --fields=user_login,roles</pre></div>
         <b style="font-size:.88rem">Пользователи</b>
         <div class="table-wrap"><table><thead><tr><th>Login</th><th>Должность</th><th>Роль</th></tr></thead><tbody class="a11-users"></tbody></table></div>
         <div style="margin-top:10px"><b style="font-size:.85rem">Проверка: пользователь + возможность</b><br>
-          <select class="a11-tu" aria-label="пользователь"></select> <select class="a11-tc" aria-label="imkoniyat"></select>
+          <select class="a11-tu" aria-label="пользователь"></select> <select class="a11-tc" aria-label="возможность"></select>
           <div class="a11-tr" style="font-family:var(--f-mono);font-size:.82rem;margin-top:4px"></div></div>
       </div>
     </div>
@@ -836,12 +836,12 @@ $ wp user list --fields=user_login,roles</pre></div>
   <script>
   (function(){
     var w=document.getElementById('a11-ure'); if(!w) return;
-    var G=[['Umumiy',['read']],['Maqolalar',['edit_posts','edit_others_posts','edit_published_posts','edit_private_posts','publish_posts','delete_posts','delete_others_posts','delete_published_posts','delete_private_posts','read_private_posts']],['Sahifalar',['edit_pages','edit_others_pages','edit_published_pages','publish_pages','delete_pages','delete_others_pages','delete_published_pages']],['Медиа и комментарии',['upload_files','moderate_comments','manage_categories','unfiltered_html']],['Tashqi ko‘rinish',['edit_theme_options','switch_themes','edit_themes','install_themes']],['Plaginlar',['activate_plugins','install_plugins','edit_plugins','delete_plugins']],['Foydalanuvchilar',['list_users','create_users','edit_users','delete_users','promote_users']],['Настройки и система',['manage_options','update_core','import','export']]];
+    var G=[['Общие',['read']],['Maqolalar',['edit_posts','edit_others_posts','edit_published_posts','edit_private_posts','publish_posts','delete_posts','delete_others_posts','delete_published_posts','delete_private_posts','read_private_posts']],['Страницы',['edit_pages','edit_others_pages','edit_published_pages','publish_pages','delete_pages','delete_others_pages','delete_published_pages']],['Медиа и комментарии',['upload_files','moderate_comments','manage_categories','unfiltered_html']],['Внешний вид',['edit_theme_options','switch_themes','edit_themes','install_themes']],['Plaginlar',['activate_plugins','install_plugins','edit_plugins','delete_plugins']],['Пользователи',['list_users','create_users','edit_users','delete_users','promote_users']],['Настройки и система',['manage_options','update_core','import','export']]];
     var ALL=[]; G.forEach(function(g){ ALL=ALL.concat(g[1]); });
     var A=['read','upload_files','edit_posts','edit_published_posts','publish_posts','delete_posts','delete_published_posts'];
     var E=A.concat(['edit_others_posts','edit_private_posts','delete_others_posts','delete_private_posts','read_private_posts','edit_pages','edit_others_pages','edit_published_pages','publish_pages','delete_pages','delete_others_pages','delete_published_pages','moderate_comments','manage_categories','unfiltered_html']);
-    var DEF={administrator:['Администратор',ALL.slice()],editor:['Muharrir (Editor)',E],author:['Muallif (Author)',A],contributor:['Ishtirokchi (Contributor)',['read','edit_posts','delete_posts']],subscriber:['Obunachi (Subscriber)',['read']]};
-    var USERS0=[['aziz','Sayt egasi','administrator'],['malika','Bosh muharrir','administrator'],['dilnoza','Jurnalist','author'],['bekzod','Stajyor','subscriber'],['sardor','SEO mutaxassisi','author'],['javohir','O‘quvchi','subscriber']];
+    var DEF={administrator:['Администратор',ALL.slice()],editor:['Редактор (Editor)',E],author:['Автор (Author)',A],contributor:['Участник (Contributor)',['read','edit_posts','delete_posts']],subscriber:['Подписчик (Subscriber)',['read']]};
+    var USERS0=[['aziz','Владелец сайта','administrator'],['malika','Главный редактор','administrator'],['dilnoza','Jurnalist','author'],['bekzod','Stajyor','subscriber'],['sardor','SEO mutaxassisi','author'],['javohir','Читатель','subscriber']];
     var R,U,cur;
     function init(){ R={}; Object.keys(DEF).forEach(function(k){ R[k]={n:DEF[k][0],c:DEF[k][1].slice()}; }); U=USERS0.map(function(u){ return u.slice(); }); cur='editor'; }
     function q(s){ return w.querySelector(s); }
@@ -852,12 +852,12 @@ $ wp user list --fields=user_login,roles</pre></div>
       var box=q('.a11-caps'), h='', isA=cur==='administrator';
       G.forEach(function(g){ h+='<h6>'+g[0]+'</h6>'; g[1].forEach(function(c){ h+='<label><input type="checkbox" data-c="'+c+'"'+(R[cur].c.indexOf(c)>-1?' checked':'')+(isA?' disabled':'')+'> '+c+'</label>'; }); });
       box.innerHTML=h;
-      q('.a11-cnt').textContent=R[cur].c.length+' ta imkoniyat'+(isA?' · administrator himoyalangan':'');
+      q('.a11-cnt').textContent=R[cur].c.length+' разреш.'+(isA?' · администратор защищён':'');
       box.querySelectorAll('input').forEach(function(i){ i.addEventListener('change',function(){
         var c=i.dataset.c, a=R[cur].c, k=a.indexOf(c);
         if(i.checked&&k<0){ a.push(c); log("get_role( '"+cur+"' )->add_cap( '"+c+"' );","wp cap add "+cur+" "+c); }
-        if(!i.checked&&k>-1){ a.splice(k,1); log("get_role( '"+cur+"' )->remove_cap( '"+c+"' );","Удалить wp cap "+cur+" "+c); }
-        q('.a11-cnt').textContent=a.length+' ta imkoniyat'; check(); test();
+        if(!i.checked&&k>-1){ a.splice(k,1); log("get_role( '"+cur+"' )->remove_cap( '"+c+"' );","wp cap remove "+cur+" "+c); }
+        q('.a11-cnt').textContent=a.length+' разреш.'; check(); test();
       }); });
     }
     function drawUsers(){
@@ -872,50 +872,50 @@ $ wp user list --fields=user_login,roles</pre></div>
     }
     function test(){
       var u=U[+q('.a11-tu').value||0], c=q('.a11-tc').value, r=R[u[2]], ok=!!r&&r.c.indexOf(c)>-1;
-      var t=q('.a11-tr'); t.style.color=ok?'var(--ok)':'var(--bad)'; t.textContent="user_can( '"+u[0]+"', '"+c+"' ) → "+(ok?'true':'false')+(r?'':' (rol yo‘q!)');
+      var t=q('.a11-tr'); t.style.color=ok?'var(--ok)':'var(--bad)'; t.textContent="user_can( '"+u[0]+"', '"+c+"' ) → "+(ok?'true':'false')+(r?'':' (такой роли нет!)');
     }
     function has(r,c){ return !!R[r]&&R[r].c.indexOf(c)>-1; }
     function check(){
       var s=R.seo_manager, M=[
-        ['Роль <code>seo_manager</code> («SEO menejer») создана',!!s],
+        ['Создана роль <code>seo_manager</code> («SEO menejer»)',!!s],
         ['seo_manager: read, edit_posts, edit_others_posts, edit_published_posts bor; publish_posts, barcha delete_* va manage_options yo‘q',!!s&&['read','edit_posts','edit_others_posts','edit_published_posts'].every(function(c){return has('seo_manager',c);})&&!['publish_posts','delete_posts','delete_others_posts','delete_published_posts','delete_private_posts','manage_options','delete_pages'].some(function(c){return has('seo_manager',c);})],
         ['Sardor — в роли seo_manager',U[4][2]==='seo_manager'],
-        ['Bekzod — Contributor, у роли Contributor есть upload_files (но нет publish_posts)',U[3][2]==='contributor'&&has('contributor','upload_files')&&!has('contributor','publish_posts')],
-        ['Editor может управлять меню (edit_theme_options), но не может активировать плагины',has('editor','edit_theme_options')&&!has('editor','activate_plugins')&&!has('editor','manage_options')],
-        ['Author может публиковать, но не может удалить опубликованную им статью',has('author','publish_posts')&&!has('author','delete_published_posts')],
-        ['Administrator faqat bitta (aziz); Malika — Muharrir; Javohir — Obunachi',U.filter(function(u){return u[2]==='administrator';}).length===1&&U[0][2]==='administrator'&&U[1][2]==='editor'&&U[5][2]==='subscriber']];
+        ['Bekzod — Участник (Contributor), у роли Contributor есть upload_files (но нет publish_posts)',U[3][2]==='contributor'&&has('contributor','upload_files')&&!has('contributor','publish_posts')],
+        ['Редактор может управлять меню (edit_theme_options), но не может активировать плагины',has('editor','edit_theme_options')&&!has('editor','activate_plugins')&&!has('editor','manage_options')],
+        ['Автор может публиковать, но не может удалить свою опубликованную статью',has('author','publish_posts')&&!has('author','delete_published_posts')],
+        ['Администратор только один (aziz); Malika — Редактор; Javohir — Подписчик',U.filter(function(u){return u[2]==='administrator';}).length===1&&U[0][2]==='administrator'&&U[1][2]==='editor'&&U[5][2]==='subscriber']];
       var ol=q('.a11-ml'), n=0; ol.innerHTML='';
       M.forEach(function(m){ var li=document.createElement('li'); li.className=m[1]?'done':''; li.innerHTML=m[0]; ol.appendChild(li); if(m[1]) n++; });
-      q('.a11-sc').textContent=n+' / 7'+(n===7?' — редакционная политика введена! +70 XP':'');
+      q('.a11-sc').textContent=n+' / 7'+(n===7?' — редакционная политика внедрена! +70 XP':'');
     }
-    function full(){ roleOpts(q('.a11-role'),cur); roleOpts(q('.a11-copy'),''); q('.a11-copy').insertAdjacentHTML('afterbegin','<option value="" selected>— nusxasiz (bo‘sh) —</option>'); drawCaps(); drawUsers(); check(); test(); }
+    function full(){ roleOpts(q('.a11-role'),cur); roleOpts(q('.a11-copy'),''); q('.a11-copy').insertAdjacentHTML('afterbegin','<option value="" selected>— без копирования (пустая) —</option>'); drawCaps(); drawUsers(); check(); test(); }
     q('.a11-tc').innerHTML=ALL.map(function(c){ return '<option'+(c==='publish_posts'?' selected':'')+'>'+c+'</option>'; }).join('');
     q('.a11-tu').addEventListener('change',test); q('.a11-tc').addEventListener('change',test);
     q('.a11-role').addEventListener('change',function(e){ cur=e.target.value; drawCaps(); });
     q('.a11-add').addEventListener('click',function(){
       var sl=q('.a11-slug').value.trim(), nm=q('.a11-name').value.trim()||sl, cp=q('.a11-copy').value;
-      if(!/^[a-z][a-z0-9_]{2,30}$/.test(sl)){ msg('Slug должен состоять только из строчных латинских букв, цифр и _ (например, seo_manager).'); return; }
-      if(R[sl]){ msg('Bunday rol bor — add_role() hech narsa qilmaydi. Imkoniyatlarni katakchalar bilan o‘zgartiring.'); return; }
+      if(!/^[a-z][a-z0-9_]{2,30}$/.test(sl)){ msg('Slug может состоять только из строчных латинских букв, цифр и _ (например, seo_manager).'); return; }
+      if(R[sl]){ msg('Такая роль уже есть — add_role() ничего не сделает. Меняйте права с помощью флажков.'); return; }
       R[sl]={n:nm,c:cp?R[cp].c.slice():['read']}; cur=sl;
-      log("add_role( '"+sl+"', '"+nm+"', "+(cp?"get_role( '"+cp+"' )->capabilities":"[ 'read' => true ]")+" );","Создать роль wp "+sl+' "'+nm+'"'+(cp?' --clone='+cp:''));
-      msg('Rol yaratildi: '+nm+(cp?' ('+cp+' копия — удалите лишнее!)':''),true); full();
+      log("add_role( '"+sl+"', '"+nm+"', "+(cp?"get_role( '"+cp+"' )->capabilities":"[ 'read' => true ]")+" );","wp role create "+sl+' "'+nm+'"'+(cp?' --clone='+cp:''));
+      msg('Роль создана: '+nm+(cp?' ('+cp+' (копия) — уберите лишнее!)':''),true); full();
     });
     q('.a11-del').addEventListener('click',function(){
-      if(DEF[cur]){ msg('Не удаляйте стандартные роли — позже это вызовет проблемы (в симуляторе запрещено).'); return; }
-      var n=U.filter(function(u){ return u[2]===cur; }); if(n.length){ msg('Avval '+n.map(function(u){return u[0];}).join(', ')+' — переведите на другую роль, иначе они останутся без роли.'); return; }
-      log("remove_role( '"+cur+"' );","Удалить wp-роль "+cur); delete R[cur]; cur='editor'; msg('Rol o‘chirildi.',true); full();
+      if(DEF[cur]){ msg('Не удаляйте стандартные роли — позже возникнут проблемы (в симуляторе запрещено).'); return; }
+      var n=U.filter(function(u){ return u[2]===cur; }); if(n.length){ msg('Avval '+n.map(function(u){return u[0];}).join(', ')+' : переведите в другую роль — иначе они останутся без роли.'); return; }
+      log("remove_role( '"+cur+"' );","wp role delete "+cur); delete R[cur]; cur='editor'; msg('Роль удалена.',true); full();
     });
-    q('.a11-reset').addEventListener('click',function(){ init(); q('.a11-log').innerHTML='<span class="c">// Boshlang‘ich holat tiklandi ( $ wp role reset --all )</span>'; msg('',true); full(); });
+    q('.a11-reset').addEventListener('click',function(){ init(); q('.a11-log').innerHTML='<span class="c">// Исходное состояние восстановлено ( $ wp role reset --all )</span>'; msg('',true); full(); });
     init(); full();
   })();
   </script>
 
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Предскажите результат"><script type="application/json">
-  [{"t":"Contributor + upload_files","task":"<p>В симуляторе добавьте Contributor возможность <code>upload_files</code>. Теперь Bekzod пишет статью и добавляет изображение.</p>","predict":{"q":"Может ли Bekzod сам опубликовать статью?","o":["Да, загрузка изображений открывает и публикацию","Нет — появится кнопка «Submit for Review»","Публикует только страницы","Статья публикуется автоматически"],"a":1},"result":"Нет. Кнопка — «Submit for Review».","why":"Nashr uchun <code>publish_posts</code> kerak; <code>upload_files</code> faqat Media’ni ochadi.","more":"В виджете проверки: bekzod + publish_posts → false."},
-   {"t":"У автора убрана edit_posts","task":"<p>Уберите у роли Author <code>edit_posts</code> (потом верните!).</p>","predict":{"q":"Увидит ли Dilnoza в админ-панели меню «Posts»?","o":["Да, ведь publish_posts есть","Нет — меню Posts привязано к edit_posts","Увидит, но пустое","Останется только «Add New»"],"a":1},"result":"Меню Posts пропадёт.","why":"Пункты меню привязаны к возможностям: Posts — <code>edit_posts</code>. Даже если есть другие возможности, точка входа закрывается.","more":"Поэтому, создавая роль с нуля, не забудьте <code>read</code> и основные <code>edit_*</code>."},
-   {"t":"add_role() qayta chaqirildi","task":"<p>Plagin kodida <code>seo_manager</code> ga <code>moderate_comments</code> qo‘shib, <code>add_role()</code> massiviga yozdingiz va sahifani yangiladingiz (plagin allaqachon faol).</p>","predict":{"q":"Появится ли у SEO menejer moderate_comments?","o":["Ha, darhol","Yo‘q — rol mavjud, add_role() uni o‘zgartirmaydi","Только у администраторов","Сайт выдаст ошибку"],"a":1},"result":"Yo‘q.","why":"Faollashtirish hook’i qayta ishga tushmadi, ishga tushsa ham add_role() mavjud rolni yangilamaydi.","more":"Yechim: <code>get_role('seo_manager')-&gt;add_cap('moderate_comments')</code> yoki plaginni o‘chirib-yoqish (deactivation’da remove_role bo‘lsa)."},
-   {"t":"Пользователь удалённой роли","task":"<p>Sardor в роли <code>seo_manager</code>. Вы удалили эту роль в Members.</p>","predict":{"q":"Что будет с Sardor?","o":["Автоматически станет Subscriber","Останется без роли — не сможет войти в админ-панель","Останется администратором","Hisobi o‘chiriladi"],"a":1},"result":"Останется без роли («No role for this site»).","why":"В wp_usermeta <code>wp_capabilities</code> указывает на несуществующую роль — возможностей нет.","more":"Некоторые плагины при удалении спрашивают «на какую роль перевести пользователей?» — всегда делайте так."}]
+  [{"t":"Участник + upload_files","task":"<p>В симуляторе добавьте роли Contributor право <code>upload_files</code>. Теперь Bekzod пишет статьи и добавляет изображения.</p>","predict":{"q":"Может ли Bekzod сам опубликовать статью?","o":["Да, загрузка изображений открывает и публикацию","Нет — появится кнопка «Отправить на утверждение» (Submit for Review)","Он публикует только страницы","Статья опубликуется автоматически"],"a":1},"result":"Нет. Кнопка — «Submit for Review».","why":"Для публикации нужно <code>publish_posts</code>; <code>upload_files</code> открывает только Медиафайлы.","more":"В виджете проверки: bekzod + publish_posts → false."},
+   {"t":"У Автора убрано edit_posts","task":"<p>Уберите <code>edit_posts</code> из роли Author (потом верните!).</p>","predict":{"q":"Увидит ли Dilnoza в админ-панели меню «Posts»?","o":["Да, ведь у неё есть publish_posts","Нет — меню Posts привязано к edit_posts","Увидит, но оно пустое","Останется только «Add New»"],"a":1},"result":"Меню Posts пропадает.","why":"Пункты меню привязаны к правам: Posts — к <code>edit_posts</code>. Даже при наличии других прав точка входа закрыта.","more":"Поэтому, создавая роль с нуля, не забудьте <code>read</code> и основные <code>edit_*</code>."},
+   {"t":"add_role() вызвали повторно","task":"<p>В коде плагина вы добавили для <code>seo_manager</code> право <code>moderate_comments</code> в массив <code>add_role()</code> и обновили страницу (плагин уже активен).</p>","predict":{"q":"Появится ли у SEO-менеджера moderate_comments?","o":["Да, сразу","Нет — роль уже есть, add_role() её не меняет","Только у администраторов","Сайт выдаст ошибку"],"a":1},"result":"Нет.","why":"Хук активации повторно не запускался, а даже если запустится, add_role() не обновляет существующую роль.","more":"Решение: <code>get_role('seo_manager')-&gt;add_cap('moderate_comments')</code> или выключить и снова включить плагин (если в deactivation есть remove_role)."},
+   {"t":"Пользователь с удалённой ролью","task":"<p>Sardor — в роли <code>seo_manager</code>. Вы удалили эту роль в Members.</p>","predict":{"q":"Что произойдёт с Sardor?","o":["Автоматически станет Подписчиком","Останется без роли — не сможет войти в админ-панель","Останется Администратором","Его учётная запись удалится"],"a":1},"result":"Остаётся без роли («No role for this site»).","why":"В wp_usermeta <code>wp_capabilities</code> ссылается на несуществующую роль — права пусты.","more":"Некоторые плагины при удалении спрашивают «В какую роль перевести пользователей?» — всегда так и делайте."}]
   </script></div>
 </section>
 
@@ -1044,7 +1044,7 @@ cap = input()
 # 2) +cap va -cap ni qo‘llang
 # 3) natijani chiqaring
   </script>
-  <script type="application/json" class="testlar">[{"in":"contributor\n+upload_files\nupload_files","out":"ha","nom":"shaxsiy +upload_files"},{"in":"author\n-delete_published_posts\ndelete_published_posts","out":"yo‘q","nom":"shaxsiy taqiq"},{"in":"author,seo_manager\n\nedit_others_posts","out":"ha","nom":"ikki rol birlashmasi"},{"in":"author,seo_manager\n-edit_others_posts\nedit_others_posts","out":"yo‘q","nom":"taqiq roldan ustun"},{"in":"subscriber\n\nedit_posts","out":"yo‘q"},{"in":"contributor,subscriber\n+publish_posts -edit_posts\npublish_posts","out":"ha"}]</script>
+  <script type="application/json" class="testlar">[{"in":"contributor\n+upload_files\nupload_files","out":"ha","nom":"личное +upload_files"},{"in":"author\n-delete_published_posts\ndelete_published_posts","out":"yo‘q","nom":"личный запрет"},{"in":"author,seo_manager\n\nedit_others_posts","out":"ha","nom":"объединение двух ролей"},{"in":"author,seo_manager\n-edit_others_posts\nedit_others_posts","out":"yo‘q","nom":"запрет сильнее роли"},{"in":"subscriber\n\nedit_posts","out":"yo‘q"},{"in":"contributor,subscriber\n+publish_posts -edit_posts\npublish_posts","out":"ha"}]</script>
   <script type="text/plain" class="yechim">
 AUTHOR = {"read", "upload_files", "edit_posts", "edit_published_posts", "publish_posts",
           "delete_posts", "delete_published_posts"}
@@ -1112,7 +1112,7 @@ def kerak(amal, egasi, holat):
 rol, amal, egasi, holat = input().split()
 # hakam mantiqini yozing
     </script>
-    <script type="application/json" class="testlar">[{"in":"author edit_post o‘zi publish","out":"ha","nom":"muallif o‘z nashrini tahrirlaydi"},{"in":"author edit_post boshqa draft","out":"yo‘q: edit_others_posts"},{"in":"contributor edit_post o‘zi publish","out":"yo‘q: edit_published_posts","nom":"stajyor nashr qilinganni tahrirlay olmaydi"},{"in":"contributor delete_post o‘zi draft","out":"ha"},{"in":"seo_manager edit_post boshqa publish","out":"ha","nom":"SEO menejer — asosiy vazifa"},{"in":"seo_manager delete_post boshqa publish","out":"yo‘q: delete_posts, delete_others_posts, delete_published_posts"},{"in":"seo_manager publish_post o‘zi draft","out":"yo‘q: publish_posts"},{"in":"editor delete_post boshqa publish","out":"ha"},{"in":"admin edit_post o‘zi draft","out":"rol topilmadi"}]</script>
+    <script type="application/json" class="testlar">[{"in":"author edit_post o‘zi publish","out":"ha","nom":"автор редактирует свою публикацию"},{"in":"author edit_post boshqa draft","out":"yo‘q: edit_others_posts"},{"in":"contributor edit_post o‘zi publish","out":"yo‘q: edit_published_posts","nom":"стажёр не может редактировать опубликованное"},{"in":"contributor delete_post o‘zi draft","out":"ha"},{"in":"seo_manager edit_post boshqa publish","out":"ha","nom":"SEO-менеджер — основная задача"},{"in":"seo_manager delete_post boshqa publish","out":"yo‘q: delete_posts, delete_others_posts, delete_published_posts"},{"in":"seo_manager publish_post o‘zi draft","out":"yo‘q: publish_posts"},{"in":"editor delete_post boshqa publish","out":"ha"},{"in":"admin edit_post o‘zi draft","out":"rol topilmadi"}]</script>
     <script type="text/plain" class="yechim">
 AUTHOR = {"read", "upload_files", "edit_posts", "edit_published_posts", "publish_posts",
           "delete_posts", "delete_published_posts"}
@@ -1151,11 +1151,11 @@ else:
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"Где правильнее всего создавать новую роль кодом?","o":["<code>register_activation_hook</code> ichida <code>add_role()</code>","Har sahifada <code>init</code> ichida <code>add_role()</code>","<code>wp-config.php</code> ga yozish","<code>header.php</code> shabloni ichida"],"a":0,"e":"Роль записывается в базу — один раз при активации."},
-   {"q":"Что сделать, чтобы Contributor мог загружать изображения?","o":["<code>get_role( 'contributor' )-&gt;add_cap( 'upload_files' )</code>","Назначить ему роль Author","Добавить <code>publish_posts</code>","Выдать на папку Media права 777"],"a":0,"e":"Добавляется только одна нужная возможность — без права публикации."},
-   {"q":"Какая команда WP-CLI добавляет возможность роли?","o":["<code>wp cap add editor edit_theme_options</code>","<code>wp role add-cap editor</code>","<code>wp user cap editor</code>","<code>wp option update editor</code>"],"a":0,"e":"wp cap add &lt;роль&gt; &lt;возможность&gt;..."},
-   {"q":"<code>a:1:{s:11:\"contributor\";b:1;}</code> dagi 11 nimani bildiradi?","o":["Длину строки «contributor»","Foydalanuvchi ID’sini","Уровень роли (user_level)","Imkoniyatlar sonini"],"a":0,"e":"PHP serializatsiyasida s:N — N belgili satr."},
-   {"q":"Что нужно сделать перед удалением роли?","o":["Перевести пользователей этой роли на другую роль","Выключить сайт","Удалить все плагины","Ничего — WordPress решит сам"],"a":0,"e":"Иначе они останутся без роли."}]
+  [{"q":"Где правильнее всего создавать новую роль кодом?","o":["<code>add_role()</code> внутри <code>register_activation_hook</code>","<code>add_role()</code> в <code>init</code> на каждой странице","Записать в <code>wp-config.php</code>","Внутри шаблона <code>header.php</code>"],"a":0,"e":"Роль записывается в базу — один раз при активации."},
+   {"q":"Что сделать, чтобы Contributor мог загружать изображения?","o":["<code>get_role( 'contributor' )-&gt;add_cap( 'upload_files' )</code>","Дать ему роль Author","Добавить <code>publish_posts</code>","Дать папке Media права 777"],"a":0,"e":"Добавляется только одно нужное право — без права публикации."},
+   {"q":"Команда WP-CLI, добавляющая право роли?","o":["<code>wp cap add editor edit_theme_options</code>","<code>wp role add-cap editor</code>","<code>wp user cap editor</code>","<code>wp option update editor</code>"],"a":0,"e":"wp cap add &lt;rol&gt; &lt;imkoniyat&gt;..."},
+   {"q":"Что означает 11 в <code>a:1:{s:11:\"contributor\";b:1;}</code>?","o":["Длину строки «contributor»","ID пользователя","Уровень роли (user_level)","Количество прав"],"a":0,"e":"В сериализации PHP s:N — строка из N символов."},
+   {"q":"Что нужно сделать перед удалением роли?","o":["Перевести пользователей этой роли в другую","Отключить сайт","Отключить все плагины","Ничего — WordPress всё решит сам"],"a":0,"e":"Иначе они останутся без роли."}]
   </script></div>
 </section>
 
@@ -1178,17 +1178,17 @@ else:
   <p>Тема самостоятельной работы из программы дисциплины: <b>«Изучение системы управления ролями и разрешениями пользователей»</b> (6 часов).</p>
   <p>Для организации из своего варианта внедрите в локальном WordPress <b>полную систему ролей</b>: матрицу ролей (таблицу), не менее 2 специальных ролей (в виде PHP-плагина с хуками активации/деактивации), тестового пользователя для каждой роли и скриншоты их меню администратора, а также список команд WP-CLI (<code>wp role list</code>, <code>wp cap list …</code>, <code>wp user list --fields=user_login,roles</code>).</p>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Новостной портал: роли «SEO menejer» и «Фотокорреспондент» (только загружает медиа и пишет свои черновики).",
-   "Факультет университета: роли «Редактор кафедры» (редактирует страницы, не удаляет) и «Студенческий совет» (только черновик объявления).",
-   "Onlayn do‘kon: «Kontent menejer» (mahsulot tavsiflari = postlar) va «Sharh moderatori» (moderate_comments + edit_posts) rollari.",
-   "Ресторан: роли «Менеджер меню» (спланируйте названия возможностей для собственного CPT) и «Автор блога».",
+  ["Новостной портал: роли «SEO-менеджер» и «Фотокорреспондент» (только загружает медиа и пишет свои черновики).",
+   "Факультет университета: роли «Редактор кафедры» (редактирует страницы, не удаляет) и «Студсовет» (только черновики объявлений).",
+   "Интернет-магазин: роли «Контент-менеджер» (описания товаров = записи) и «Модератор отзывов» (moderate_comments + edit_posts).",
+   "Ресторан: роли «Менеджер меню» (спланируйте названия прав для своего CPT) и «Автор блога».",
    "Турагентство: роли «Менеджер туров» и «Гид-блогер» (публикует, загружает изображения, не удаляет).",
-   "Сайт школы: роли «Классный руководитель» (объявления своего класса) и «Родитель» (читает только закрытые — private — страницы: read_private_pages).",
-   "Клиника: роли «Врач-автор» (статья проходит утверждение главного врача) и «Регистратор» (редактирует только страницы).",
-   "IT-учебный центр: роли «Ментор» (посты своего курса) и «Методист» (редактирует все посты курсов, не удаляет).",
-   "Спортивный клуб: роли «Пресс-секретарь» (публикует, управляет меню) и «Фотограф».",
-   "Информационная служба хокимията: роли «Специалист отдела» (черновик) и «Переводчик» (редактирует чужие статьи, не публикует).",
-   "Книжное издательство: роли «Корректор» (редактирует все статьи, не публикует, не удаляет) и «Автор-партнёр».",
+   "Сайт школы: роли «Классный руководитель» (объявления своего класса) и «Родитель» (только читает закрытые — private — страницы: read_private_pages).",
+   "Клиника: роли «Врач-автор» (статья проходит утверждение главврача) и «Регистратор» (только редактирует страницы).",
+   "Учебный IT-центр: роли «Ментор» (записи своего курса) и «Методист» (редактирует все записи курсов, не удаляет).",
+   "Спортклуб: роли «Пресс-секретарь» (публикует, управляет меню) и «Фотограф».",
+   "Пресс-служба хокимията: роли «Специалист отдела» (черновики) и «Переводчик» (редактирует чужие статьи, не публикует).",
+   "Книжное издательство: роли «Корректор» (редактирует все статьи, не публикует и не удаляет) и «Соавтор».",
    "Портал документации стартапа: роли «Технический писатель» (публикует страницы) и «Поддержка» (модерирует комментарии)."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
@@ -1410,7 +1410,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1533,7 +1533,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

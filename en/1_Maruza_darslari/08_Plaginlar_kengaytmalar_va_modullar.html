@@ -651,16 +651,16 @@ code{color:var(--accent)}
   <p class="lead-p">First try to recall it yourself, then click the card to check.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
-   {"t":"Plagin (plugin)","d":"A collection of PHP code that adds a new feature to WordPress. It lives in the <code>wp-content/plugins/</code> folder and does not change the core."},
-   {"t":"Hook (ilgak)","d":"A point left in advance in WordPress code: external code (a plugin, a theme) can run or change data right there."},
-   {"t":"Action (action hook)","d":"«Shu daqiqada nimadir qil»: <code>add_action( 'init', 'mening_funksiyam' )</code>. Natija qaytarmaydi."},
-   {"t":"Filter (filter hook)","d":"«Bu qiymatni o‘zgartirib qaytar»: <code>add_filter( 'the_content', 'imzo_qosh' )</code>. Funksiya qiymatni olib, uni <b>albatta qaytaradi</b>."},
-   {"t":"Prioritet (priority)","d":"Bitta hook’dagi funksiyalarning bajarilish tartibi. Standart 10; kichik son — oldinroq."},
-   {"t":"Shortcode","d":"Matn ichidagi <code>[valyuta kod=\"USD\"]</code> kabi teg — sahifa chiqarilganda PHP funksiya natijasi bilan almashtiriladi."},
-   {"t":"Vidjet (widget)","d":"Yon panel yoki footer’dagi alohida blok. Klassik usulda <code>WP_Widget</code> sinfidan meros olinadi; WordPress 5.8 dan vidjetlar bloklar bilan tahrirlanadi."},
-   {"t":"mu-plugins","d":"Must-use plugins: files in <code>wp-content/mu-plugins/</code> are loaded automatically and cannot be turned off from the admin panel."},
+   {"t":"Plugin","d":"A set of PHP code that adds a new feature to WordPress. Lives in the <code>wp-content/plugins/</code> folder and does not change the core."},
+   {"t":"Hook","d":"A point left in WordPress code in advance: here external code (plugin, theme) can run or modify data."},
+   {"t":"Action hook","d":"“Do something at this moment”: <code>add_action( 'init', 'mening_funksiyam' )</code>. It returns no result."},
+   {"t":"Filter hook","d":"“Change this value and return it”: <code>add_filter( 'the_content', 'imzo_qosh' )</code>. The function takes the value and <b>must return</b> it."},
+   {"t":"Priority","d":"The execution order of functions on one hook. Default 10; a smaller number runs earlier."},
+   {"t":"Shortcode","d":"A tag in text such as <code>[valyuta kod=\"USD\"]</code> is replaced with the result of a PHP function when the page is output."},
+   {"t":"Widget","d":"A separate block in the sidebar or footer. Classically it extends the <code>WP_Widget</code> class; since WordPress 5.8 widgets are edited with blocks."},
+   {"t":"mu-plugins","d":"Must-use plugins: files in <code>wp-content/mu-plugins/</code> load automatically and cannot be disabled from the admin panel."},
    {"t":"WP-CLI","d":"A tool for managing WordPress from the command line: <code>wp plugin install contact-form-7 --activate</code>."},
-   {"t":"Kengaytma (extension)","d":"Joomla’da plagin, modul, komponent, shablon va til paketlarining umumiy nomi; Drupal’da asosiy kengaytma turi — modul."}
+   {"t":"Extension","d":"In Joomla, the common name for plugins, modules, components, templates and language packs; in Drupal the main extension type is the module."}
   ]
   </script></div>
 </section>
@@ -765,51 +765,51 @@ $ wp plugin update --all</pre></div>
   (function(){
     var W=document.getElementById('m08-pl'); if(!W) return;
     var main=W.querySelector('.m08-main');
-    var inst=[{s:'akismet',n:'Akismet Anti-spam',d:'Filters spam in comments (needs an Akismet service key).',a:false,au:false},{s:'hello',n:'Hello Dolly',d:'A sample plugin that shows song lyrics in the admin panel.',a:false,au:false}];
+    var inst=[{s:'akismet',n:'Akismet Anti-spam',d:'Filters spam in comments (needs an Akismet service key).',a:false,au:false},{s:'hello',n:'Hello Dolly',d:'A sample plugin that shows song lyrics lines in the admin panel.',a:false,au:false}];
     var kat=[
-      {s:'oson-forma',n:'Oson Forma',d:'Contact forms: fields, spam protection, email notifications.',r:'4.7',u:'2 hafta oldin',t:'Tested with the current version',php:'7.4',set:true},
-      {s:'eski-forma',n:'Eski Forma Pro',d:'A multi-feature form builder.',r:'4.9',u:'3 yil oldin',t:'Not tested with the last 3 major WordPress versions',php:'5.6',bad:'eski'},
-      {s:'yangi-forma',n:'Forma Next',d:'A form on the newest technologies.',r:'4.5',u:'1 hafta oldin',t:'Tested with the current version',php:'8.4',bad:'php'},
-      {s:'tez-kesh',n:'Tez Kesh',d:'Page cache and CSS/JS minification.',r:'4.6',u:'1 oy oldin',t:'Tested with the current version',php:'7.4'},
-      {s:'rasm-slayder',n:'Rasm Slayder Lite',d:'A responsive slider and gallery.',r:'4.4',u:'3 hafta oldin',t:'Tested with the current version',php:'7.4'}
+      {s:'oson-forma',n:'Easy Form',d:'Contact forms: fields, spam protection, email notifications.',r:'4.7',u:'2 weeks ago',t:'Tested with the current version',php:'7.4',set:true},
+      {s:'eski-forma',n:'Old Form Pro',d:'A multi-function form builder.',r:'4.9',u:'3 years ago',t:'Not tested with the last 3 major WordPress versions',php:'5.6',bad:'eski'},
+      {s:'yangi-forma',n:'Forma Next',d:'Forms built on the latest technology.',r:'4.5',u:'1 week ago',t:'Tested with the current version',php:'8.4',bad:'php'},
+      {s:'tez-kesh',n:'Fast Cache',d:'Page caching and CSS/JS compression.',r:'4.6',u:'1 month ago',t:'Tested with the current version',php:'7.4'},
+      {s:'rasm-slayder',n:'Image Slider Lite',d:'A responsive slider and gallery.',r:'4.4',u:'3 weeks ago',t:'Tested with the current version',php:'7.4'}
     ];
     var SERVER_PHP=8.1, view='list', note=null, email='', setOpen=false, xato=0, q='';
     function find(s){for(var i=0;i<inst.length;i++) if(inst[i].s===s) return inst[i]; return null;}
     var M=[
-      {t:'Install a <b>reliable</b> plugin for the contact form from the directory (not an outdated one or one that does not suit your server).',f:function(){return !!find('oson-forma');}},
-      {t:'Uni faollashtiring va sozlamalarida qabul qiluvchi email sifatida <b>kafedra@adu.uz</b> ni saqlang.',f:function(){var p=find('oson-forma');return p&&p.a&&email==='kafedra@adu.uz';}},
-      {t:'Turn on <b>automatic updates</b> for the active form plugin.',f:function(){var p=find('oson-forma');return p&&p.a&&p.au;}},
+      {t:'From the catalogue, install a <b>reliable</b> contact form plugin (not an outdated one or one incompatible with your server).',f:function(){return !!find('oson-forma');}},
+      {t:'Activate it and save <b>kafedra@adu.uz</b> as the recipient email in its settings.',f:function(){var p=find('oson-forma');return p&&p.a&&email==='kafedra@adu.uz';}},
+      {t:'Turn on <b>auto-update</b> for the active form plugin.',f:function(){var p=find('oson-forma');return p&&p.a&&p.au;}},
       {t:'Delete the unneeded sample plugin <b>Hello Dolly</b> completely.',f:function(){return !find('hello');}},
-      {t:'Leave <b>no inactive plugins on the site</b> (activate Akismet or delete it), and make sure “Eski Forma Pro” is not installed.',f:function(){return inst.every(function(p){return p.a;})&&!find('eski-forma')&&inst.length>0;}}
+      {t:'Leave <b>no inactive plugins</b> on the site (activate or delete Akismet), and “Old Form Pro” must not be installed.',f:function(){return inst.every(function(p){return p.a;})&&!find('eski-forma')&&inst.length>0;}}
     ];
     var done=M.map(function(){return false;});
     function msg(t,c){note={t:t,c:c||''};}
     function draw(){
-      var h='<h4>Plaginlar <span class="m08-tab'+(view==='list'?' on':'')+'" data-v="list">O‘rnatilganlar</span><span class="m08-tab'+(view==='add'?' on':'')+'" data-v="add">Yangi plagin qo‘shish</span></h4>';
+      var h='<h4>Plugins <span class="m08-tab'+(view==='list'?' on':'')+'" data-v="list">Installed</span><span class="m08-tab'+(view==='add'?' on':'')+'" data-v="add">Add New Plugin</span></h4>';
       if(note) h+='<div class="m08-note '+note.c+'">'+note.t+'</div>';
       if(view==='list'){
-        h+='<table><thead><tr><th>Plugin</th><th>Description</th><th>Automatic updates</th></tr></thead><tbody>';
-        if(!inst.length) h+='<tr><td colspan="3">Plaginlar yo‘q.</td></tr>';
+        h+='<table><thead><tr><th>Plugin</th><th>Description</th><th>Auto-updates</th></tr></thead><tbody>';
+        if(!inst.length) h+='<tr><td colspan="3">No plugins.</td></tr>';
         inst.forEach(function(p){
-          var ra=p.a?'<a data-act="off" data-s="'+p.s+'">Faolsizlantirish</a>'+(p.set?' <span>|</span> <a data-act="set" data-s="'+p.s+'">Sozlamalar</a>':''):'<a data-act="on" data-s="'+p.s+'">Faollashtirish</a> <span>|</span> <a class="del" data-act="del" data-s="'+p.s+'">O‘chirib tashlash</a>';
-          h+='<tr class="'+(p.a?'act':'')+'"><td><div class="m08-nm">'+p.n+'</div><div class="m08-ra">'+ra+'</div></td><td>'+p.d+'</td><td><a style="color:#2271b1;cursor:pointer" data-act="au" data-s="'+p.s+'">'+(p.au?'Avto-yangilanishni o‘chirish':'Avto-yangilanishni yoqish')+'</a></td></tr>';
+          var ra=p.a?'<a data-act="off" data-s="'+p.s+'">Deactivate</a>'+(p.set?' <span>|</span> <a data-act="set" data-s="'+p.s+'">Settings</a>':''):'<a data-act="on" data-s="'+p.s+'">Activate</a> <span>|</span> <a class="del" data-act="del" data-s="'+p.s+'">Delete</a>';
+          h+='<tr class="'+(p.a?'act':'')+'"><td><div class="m08-nm">'+p.n+'</div><div class="m08-ra">'+ra+'</div></td><td>'+p.d+'</td><td><a style="color:#2271b1;cursor:pointer" data-act="au" data-s="'+p.s+'">'+(p.au?'Disable auto-updates':'Enable auto-updates')+'</a></td></tr>';
         });
         h+='</tbody></table>';
         var fp=find('oson-forma');
-        if(setOpen&&fp&&fp.a) h+='<div class="m08-set"><b>Oson Forma → Sozlamalar</b><p style="margin:6px 0">Xabarlar qaysi manzilga yuborilsin?</p><input type="email" class="m08-em" value="'+email+'" placeholder="masalan, info@sayt.uz"> <button type="button" class="m08-btn pri" data-act="save">O‘zgarishlarni saqlash</button></div>';
+        if(setOpen&&fp&&fp.a) h+='<div class="m08-set"><b>Easy Form → Settings</b><p style="margin:6px 0">Where should messages be sent?</p><input type="email" class="m08-em" value="'+email+'" placeholder="for example, info@sayt.uz"> <button type="button" class="m08-btn pri" data-act="save">Save changes</button></div>';
       } else {
-        h+='<input class="m08-search" placeholder="Plaginlarni qidirish…" value="'+q+'"><p style="margin:0 0 8px;color:#50575e">Serveringiz: PHP '+SERVER_PHP+', WordPress — current version.</p><div class="m08-cards">';
+        h+='<input class="m08-search" placeholder="Search plugins…" value="'+q+'"><p style="margin:0 0 8px;color:#50575e">Serveringiz: PHP '+SERVER_PHP+', WordPress: current version.</p><div class="m08-cards">';
         kat.filter(function(k){return !q||(k.n+' '+k.d).toLowerCase().indexOf(q.toLowerCase())>=0;}).forEach(function(k){
           var ins=!!find(k.s), phpBad=parseFloat(k.php)>SERVER_PHP;
-          var btn=ins?'<button class="m08-btn" disabled>O‘rnatilgan</button>':(phpBad?'<button class="m08-btn" disabled>Mos emas</button>':'<button type="button" class="m08-btn" data-act="inst" data-s="'+k.s+'">Hozir o‘rnatish</button>');
-          h+='<div class="m08-card"><b>'+k.n+'</b><div>'+k.d+'</div><div class="m08-meta">Reyting: '+k.r+' / 5 · Yangilangan: <span class="'+(k.bad==='eski'?'bad':'')+'">'+k.u+'</span><br><span class="'+(k.bad==='eski'?'bad':'')+'">'+k.t+'</span><br><span class="'+(phpBad?'bad':'')+'">PHP talabi: '+k.php+' yoki yuqori</span></div>'+btn+'</div>';
+          var btn=ins?'<button class="m08-btn" disabled>Installed</button>':(phpBad?'<button class="m08-btn" disabled>Incompatible</button>':'<button type="button" class="m08-btn" data-act="inst" data-s="'+k.s+'">Install Now</button>');
+          h+='<div class="m08-card"><b>'+k.n+'</b><div>'+k.d+'</div><div class="m08-meta">Rating: '+k.r+' / 5 · Yangilangan: <span class="'+(k.bad==='eski'?'bad':'')+'">'+k.u+'</span><br><span class="'+(k.bad==='eski'?'bad':'')+'">'+k.t+'</span><br><span class="'+(phpBad?'bad':'')+'">PHP talabi: '+k.php+' or higher</span></div>'+btn+'</div>';
         });
         h+='</div>';
       }
       main.innerHTML=h;
       var ms=W.querySelector('.m08-ms'); ms.innerHTML='';
       M.forEach(function(m,i){ if(!done[i]&&m.f()) done[i]=true; var e=document.createElement('div'); e.className='m08-m'+(done[i]?' ok':''); e.innerHTML=(done[i]?':ik-ok: ':':ik-maqsad: ')+(i+1)+'. '+m.t; ms.appendChild(e); });
-      var e2=document.createElement('div'); e2.className='m08-m'; e2.innerHTML='Done: <b>'+done.filter(Boolean).length+' / '+M.length+'</b>'+(xato?' · Xavfli tanlovlar: <b style="color:var(--bad)">'+xato+'</b>':''); ms.appendChild(e2);
+      var e2=document.createElement('div'); e2.className='m08-m'; e2.innerHTML='Done: <b>'+done.filter(Boolean).length+' / '+M.length+'</b>'+(xato?' · Risky choices: <b style="color:var(--bad)">'+xato+'</b>':''); ms.appendChild(e2);
       var se=main.querySelector('.m08-search'); if(se) se.oninput=function(){ q=se.value; var pos=se.selectionStart; draw(); var n=main.querySelector('.m08-search'); n.focus(); n.setSelectionRange(pos,pos); };
     }
     main.addEventListener('click',function(ev){
@@ -817,14 +817,14 @@ $ wp plugin update --all</pre></div>
       if(t.dataset.v){ view=t.dataset.v; note=null; draw(); return; }
       var a=t.dataset.act, s=t.dataset.s, p=find(s);
       if(a==='inst'){ var k=kat.filter(function(x){return x.s===s;})[0]; inst.push({s:k.s,n:k.n,d:k.d,a:false,au:false,set:!!k.set});
-        if(k.bad==='eski'){ xato++; msg('The plugin is installed. Warning: it has not been updated for 3 years and is not tested with the current WordPress — security vulnerabilities may be unfixed!','warn'); }
-        else msg('«'+k.n+'» is installed. Now activate it in the Installed list.'); }
-      if(a==='on'){ p.a=true; msg('Plagin faollashtirildi.'); }
-      if(a==='off'){ p.a=false; setOpen=false; msg('The plugin is deactivated. Its settings are kept in the database.'); }
-      if(a==='del'){ inst=inst.filter(function(x){return x!==p;}); msg('«'+p.n+'» o‘chirib tashlandi.'); }
-      if(a==='au'){ p.au=!p.au; msg(p.au?'Automatic updates are turned on.':'Automatic updates are turned off.'); }
+        if(k.bad==='eski'){ xato++; msg('The plugin was installed. Caution: it has not been updated for 3 years and is untested with the current WordPress, so security holes may be unfixed!','warn'); }
+        else msg('«'+k.n+'» was installed. Now activate it in the Installed list.'); }
+      if(a==='on'){ p.a=true; msg('Plugin activated.'); }
+      if(a==='off'){ p.a=false; setOpen=false; msg('The plugin was deactivated. Its settings remain in the database.'); }
+      if(a==='del'){ inst=inst.filter(function(x){return x!==p;}); msg('«'+p.n+'» was deleted.'); }
+      if(a==='au'){ p.au=!p.au; msg(p.au?'Auto-updates enabled.':'Auto-updates disabled.'); }
       if(a==='set'){ setOpen=true; }
-      if(a==='save'){ var v=main.querySelector('.m08-em').value.trim(); if(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(v)){ msg('The email address is invalid.','err'); } else { email=v; msg('Sozlamalar saqlandi.'); } }
+      if(a==='save'){ var v=main.querySelector('.m08-em').value.trim(); if(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(v)){ msg('Invalid email address.','err'); } else { email=v; msg('Settings saved.'); } }
       draw();
     });
     draw();
@@ -832,10 +832,10 @@ $ wp plugin update --all</pre></div>
   </script>
 
   <div class="w-tf" data-title="Quick check: Topic 8.1"><script type="application/json">
-  [{"s":"A plugin that is installed but not activated does nothing on the site.","a":true,"e":"Only the main file of active plugins is loaded on every request."},
-   {"s":"An active plugin can be deleted directly from the admin panel.","a":false,"e":"You must deactivate it first, and only then does the “Delete” link appear."},
-   {"s":"The settings of a deactivated plugin are usually kept in the database.","a":true,"e":"So when you reactivate it, the settings are restored."},
-   {"s":"The plugin with the highest rating is always the safest choice.","a":false,"e":"A plugin that has not been updated for years can be risky even if it has a high rating."}]
+  [{"s":"An installed but not activated plugin does nothing on the site.","a":true,"e":"Only the main files of active plugins are loaded on every request."},
+   {"s":"An active plugin can be deleted directly from the admin panel.","a":false,"e":"It must be deactivated first; only then does the “Delete” link appear."},
+   {"s":"A deactivated plugin's settings usually remain in the database.","a":true,"e":"So the settings are restored on reactivation."},
+   {"s":"The highest-rated plugin is always the safest choice.","a":false,"e":"A plugin not updated for years can be dangerous even with a high rating."}]
   </script></div>
 </section>
 
@@ -925,14 +925,14 @@ add_filter( <span class="ts">'the_content'</span>, <span class="ts">'ki_imzo'</s
     var W=document.getElementById('m08-hk'); if(!W) return;
     var HOOKS=['plugins_loaded','after_setup_theme','init','wp_loaded','wp','template_redirect','wp_head','the_content','wp_footer','shutdown'];
     var CB=[
-      {f:'kafedra_cpt',d:'register_post_type( \'elon\' ) — «E’lonlar» turini ro‘yxatga oladi',h:'wp_footer',p:10,tur:'a'},
-      {f:'meta_tavsif',d:'&lt;meta name="description"&gt; tegini chiqaradi',h:'wp_footer',p:10,tur:'a'},
-      {f:'qisqartir',d:'filter: shortens the text to 45 characters',h:'the_content',p:30,tur:'f'},
-      {f:'imzo_qosh',d:'filter: appends the signature “— KI kafedrasi” to the end',h:'the_content',p:10,tur:'f'},
-      {f:'reklama_qosh',d:'filter: appends “[Reklama: IT-kurslar]” to the end',h:'the_content',p:10,tur:'f'},
+      {f:'kafedra_cpt',d:'register_post_type( \'elon\' ): registers the “Announcements” type',h:'wp_footer',p:10,tur:'a'},
+      {f:'meta_tavsif',d:'outputs the &lt;meta name="description"&gt; tag',h:'wp_footer',p:10,tur:'a'},
+      {f:'qisqartir',d:'filter: shortens text to 45 characters',h:'the_content',p:30,tur:'f'},
+      {f:'imzo_qosh',d:'filter: appends the “— CE department” signature',h:'the_content',p:10,tur:'f'},
+      {f:'reklama_qosh',d:'filter: appends “[Ad: IT courses]”',h:'the_content',p:10,tur:'f'},
       {f:'footer_matn',d:'outputs the text “© 2026 ADU”',h:'wp_footer',p:10,tur:'a'}
     ];
-    var MATN='A 48-hour IT hackathon was held at the faculty. 12 teams took part and the winners were determined.';
+    var MATN='The faculty held a 48-hour IT hackathon. 12 teams took part and the winners were determined.';
     var cbs=W.querySelector('.m08-cbs'), tl=W.querySelector('.m08-tl'), out=W.querySelector('.m08-out'), ms=W.querySelector('.m08-ms');
     CB.forEach(function(c,i){
       var d=document.createElement('div'); d.className='m08-cb';
@@ -944,10 +944,10 @@ add_filter( <span class="ts">'the_content'</span>, <span class="ts">'ki_imzo'</s
     function tartib(h){ return CB.map(function(c,i){return {c:c,i:i};}).filter(function(x){return x.c.h===h;}).sort(function(a,b){return a.c.p-b.c.p||a.i-b.i;}).map(function(x){return x.c;}); }
     var last=null, done=[false,false,false,false];
     var M=[
-      {t:'<b>kafedra_cpt</b> is running far too late — the /elon/ address gives a 404. Hook it onto <code>init</code>.',f:function(r){return r.cptVaqt==='init';}},
-      {t:'Let <b>meta_tavsif</b> go into the &lt;head&gt; part of the page (now it is in the footer).',f:function(r){return r.head.indexOf('meta')>=0;}},
-      {t:'The signature should be at the very end, <b>after</b> the ad.',f:function(r){return /Reklama[^]*KI kafedrasi$/.test(r.content);}},
-      {t:'Shortening must not “cut off” the signature and the ad: it should run <b>before</b> them, and the final text should contain “…”, the ad and the signature.',f:function(r){return r.content.indexOf('…')>=0&&r.content.indexOf('Reklama')>=0&&/KI kafedrasi$/.test(r.content);}}
+      {t:'<b>kafedra_cpt</b> runs too late: the /elon/ address returns 404. Attach it to <code>init</code>.',f:function(r){return r.cptVaqt==='init';}},
+      {t:'<b>meta_tavsif</b> must go into the page &lt;head&gt; (it is now in the footer).',f:function(r){return r.head.indexOf('meta')>=0;}},
+      {t:'The signature must be at the very end, <b>after</b> the ad.',f:function(r){return /Reklama[^]*KI kafedrasi$/.test(r.content);}},
+      {t:'The shortening must not “cut off” the signature and ad: it must run <b>before</b> them, and the final text must contain “…”, the ad and the signature.',f:function(r){return r.content.indexOf('…')>=0&&r.content.indexOf('Reklama')>=0&&/KI kafedrasi$/.test(r.content);}}
     ];
     function run(){
       var r={head:'',content:MATN,footer:'',cptVaqt:null,log:[]};
@@ -956,12 +956,12 @@ add_filter( <span class="ts">'the_content'</span>, <span class="ts">'ki_imzo'</s
         list.forEach(function(c){
           names.push(c.f+' ('+c.p+')');
           if(c.f==='kafedra_cpt') r.cptVaqt=h;
-          if(c.f==='meta_tavsif'){ if(h==='wp_head') r.head+='<meta name="description" content="KI kafedrasi">'; else if(h==='wp_footer') r.footer+='<meta …> (noto‘g‘ri joy!) '; }
-          if(c.f==='footer_matn'){ if(h==='wp_footer') r.footer+='© 2026 ADU'; else if(h==='wp_head') r.head+='© 2026 ADU (inside head — not visible!)'; }
+          if(c.f==='meta_tavsif'){ if(h==='wp_head') r.head+='<meta name="description" content="KI kafedrasi">'; else if(h==='wp_footer') r.footer+='<meta …> (wrong place!) '; }
+          if(c.f==='footer_matn'){ if(h==='wp_footer') r.footer+='© 2026 ADU'; else if(h==='wp_head') r.head+='© 2026 ADU (inside head: invisible!) '; }
           if(h==='the_content'){
             if(c.f==='qisqartir'&&r.content.length>45) r.content=r.content.slice(0,45)+'…';
             if(c.f==='reklama_qosh') r.content+=' [Reklama: IT-kurslar]';
-            if(c.f==='imzo_qosh') r.content+=' — KI kafedrasi';
+            if(c.f==='imzo_qosh') r.content+=' — CS department';
           }
         });
         r.log.push({h:h,n:names});
@@ -971,7 +971,7 @@ add_filter( <span class="ts">'the_content'</span>, <span class="ts">'ki_imzo'</s
       r.log.forEach(function(x){ var li=document.createElement('li'); li.innerHTML=x.h+(x.n.length?'<em>→ '+x.n.join(', ')+'</em>':''); tl.appendChild(li); });
       var lis=tl.querySelectorAll('li'); (function step(){ if(i<lis.length){ lis[i].classList.add('on'); i++; setTimeout(step,90);} })();
       var esc=function(s){return s.replace(/</g,'&lt;');};
-      out.innerHTML='<b>&lt;head&gt;:</b><pre>'+(esc(r.head)||'(plagindan hech narsa yo‘q)')+'</pre><b>the_content result:</b><pre>'+esc(r.content)+'</pre><b>wp_footer:</b><pre>'+(esc(r.footer)||'—')+'</pre><b>/elon/ manzili:</b> '+(routeOk?'<span style="color:var(--ok)">200 OK — announcements opened</span>':'<span style="color:var(--bad)">404 — the post type was registered too late</span>');
+      out.innerHTML='<b>&lt;head&gt;:</b><pre>'+(esc(r.head)||'(nothing from the plugin)')+'</pre><b>the_content result:</b><pre>'+esc(r.content)+'</pre><b>wp_footer:</b><pre>'+(esc(r.footer)||'—')+'</pre><b>/elon/ address:</b> '+(routeOk?'<span style="color:var(--ok)">200 OK: announcements opened</span>':'<span style="color:var(--bad)">404: the post type was registered too late</span>');
       last=r; check();
     }
     function check(){
@@ -995,7 +995,7 @@ for i in range(k):
 # filtrlarni tartiblang va ketma-ket qo‘llang
 print(matn)
   </script>
-  <script type="application/json" class="testlar">[{"in":"salom\n2\n10 katta\n5 qavs","out":"[SALOM]","nom":"prioritet 5 oldin"},{"in":"salom\n2\n10 imzo\n10 katta","out":"SALOM - ADU","nom":"teng prioritet — qo‘shilish tartibi"},{"in":"wp\n3\n20 undov\n1 qavs\n15 imzo","out":"[wp] - ADU!","nom":"uchta filtr"},{"in":"test\n0","out":"test","nom":"filtr yo‘q"}]</script>
+  <script type="application/json" class="testlar">[{"in":"salom\n2\n10 katta\n5 qavs","out":"[SALOM]","nom":"priority 5 comes first"},{"in":"salom\n2\n10 imzo\n10 katta","out":"SALOM - ADU","nom":"equal priority — order of registration"},{"in":"wp\n3\n20 undov\n1 qavs\n15 imzo","out":"[wp] - ADU!","nom":"three filters"},{"in":"test\n0","out":"test","nom":"no filters"}]</script>
   <script type="text/plain" class="yechim">
 matn = input()
 k = int(input())
@@ -1047,7 +1047,7 @@ add_action( <span class="ts">'widgets_init'</span>, <span class="tk">function</s
   <div class="callout note"><span class="ct">Security habit</span><p><b>Sanitize</b> incoming data (sanitize: <code>sanitize_text_field()</code>) and <b>escape</b> outgoing data (escape: <code>esc_html()</code>, <code>esc_attr()</code>, <code>esc_url()</code>). This is the main rule of protection against XSS attacks (Lecture 11).</p></div>
 
   <div class="w-match" data-title="Tasks and the matching hooks"><script type="application/json">
-  [["Registering a custom post type","<code>init</code>"],["Enabling theme features","<code>after_setup_theme</code>"],["Loading CSS and JS","<code>wp_enqueue_scripts</code>"],["Changing the article text","<code>the_content</code> (filter)"],["Registering a classic widget","<code>widgets_init</code>"],["Adding a meta tag to &lt;head&gt;","<code>wp_head</code>"]]
+  [["Registering a custom post type","<code>init</code>"],["Enabling theme features","<code>after_setup_theme</code>"],["Attaching CSS and JS","<code>wp_enqueue_scripts</code>"],["Modifying article text","<code>the_content</code> (filter)"],["Registering a classic widget","<code>widgets_init</code>"],["Adding a meta tag to &lt;head&gt;","<code>wp_head</code>"]]
   </script></div>
 </section>
 
@@ -1060,7 +1060,7 @@ add_action( <span class="ts">'widgets_init'</span>, <span class="tk">function</s
   <table><thead><tr><th>Type</th><th>Prefix</th><th>Purpose</th><th>Example</th></tr></thead><tbody>
     <tr><td>Component</td><td><code>com_</code></td><td>A full application in the main area of the page; has its own admin section</td><td><code>com_content</code> (articles), <code>com_contact</code></td></tr>
     <tr><td>Module</td><td><code>mod_</code></td><td>A small block around the page (placed in a position) — like a WordPress widget</td><td><code>mod_menu</code>, <code>mod_login</code></td></tr>
-    <tr><td>Plagin (plugin)</td><td><code>plg_</code></td><td>Code that responds to events; divided into groups: system, content, user, authentication…</td><td>Replacing a shortcode within content</td></tr>
+    <tr><td>Plugin</td><td><code>plg_</code></td><td>Code that responds to events; divided into groups: system, content, user, authentication…</td><td>Replacing a shortcode within content</td></tr>
     <tr><td>Template</td><td><code>tpl_</code></td><td>The look of the site or admin panel</td><td>Cassiopeia (the default Joomla 4/5 template)</td></tr>
     <tr><td>Language</td><td>—</td><td>Interface translation</td><td>Uzbek language pack</td></tr>
     <tr><td>Library, package, files</td><td><code>lib_</code>, <code>pkg_</code></td><td>Shared code and installing several extensions together</td><td>A component + module + plugin set</td></tr>
@@ -1096,7 +1096,7 @@ package: Custom</pre>
   </tbody></table></div>
 
   <div class="w-match" data-title="Match each extension to the right type"><script type="application/json">
-  [["Joomla: the “Latest news” block at the edge of the page","Modul (mod_)"],["Joomla: a full “Online admission” application with its own admin section","Komponent (com_)"],["Joomla: code that runs at login","Plugin (plg_, user group)"],["Drupal: .info.yml fayli bor kod paketi","Module"],["WordPress: functions.php ga emas, alohida papkaga yozilgan imkoniyat","Plagin"],["Drupal: kafedra_form_alter() funksiyasi","Hook implementation"]]
+  [["Joomla: a “Latest news” block at the side of the page","Module (mod_)"],["Joomla: a full “Online admission” application with its own admin section","Component (com_)"],["Joomla: code that runs at login","Plugin (plg_, user group)"],["Drupal: a code package with a .info.yml file","Module"],["WordPress: a feature written not in functions.php but in a separate folder","Plugin"],["Drupal: the kafedra_form_alter() function","Hook implementation"]]
   </script></div>
 </section>
 
@@ -1133,7 +1133,7 @@ package: Custom</pre>
   [{"s":"A function attached with <code>add_filter</code> must return a value.","a":true,"e":"Otherwise the next filters in the chain and the result receive an empty value."},
    {"s":"A callback with priority 5 runs after one with priority 20.","a":false,"e":"A smaller number runs earlier: 5, then 20."},
    {"s":"Plugins in the mu-plugins folder cannot be deactivated in the admin panel.","a":true,"e":"They are always loaded (must-use)."},
-   {"s":"A module in Joomla does a job similar to a widget in WordPress.","a":true,"e":"Both are small blocks placed in a certain spot of the page (a position / a widget area)."},
+   {"s":"A Joomla module does a job similar to a WordPress widget.","a":true,"e":"Both are small blocks placed in a set part of the page (position / widget area)."},
    {"s":"In Drupal, contrib modules are usually installed with Composer.","a":true,"e":"For example: <code>composer require drupal/pathauto</code>, then <code>drush en pathauto</code>."}]
   </script></div>
 </section>
@@ -1141,16 +1141,16 @@ package: Custom</pre>
 <section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 8"><script type="application/json">
-  [{"q":"What must a file contain for WordPress to recognize it as a plugin?","o":["A header comment with a Plugin Name line","functions.php fayli","index.html","readme.txt fayli"],"a":0,"e":"readme.txt katalog uchun kerak, lekin tanish uchun header yetarli."},
-   {"q":"What is the main difference between action and filter?","o":["A filter changes a value and returns it, while an action just does work","Action works only in the admin panel","Filter is used only in themes","Farqi yo‘q"],"a":0,"e":"apply_filters() qaytgan qiymatdan foydalanadi, do_action() esa yo‘q."},
-   {"q":"<code>add_filter( 'the_content', 'f', 5 )</code> va <code>add_filter( 'the_content', 'g' )</code>. Qaysi biri avval ishlaydi?","o":["f — priority 5, while g has the default 10","g — because it was added later","Bir vaqtda","Hech biri"],"a":0,"e":"The smaller priority runs first."},
-   {"q":"How must a shortcode function give its result?","o":["return bilan satr qaytarib","By outputting it with echo","print_r bilan","die() bilan"],"a":0,"e":"echo outputs the result before the text."},
-   {"q":"On which hook is a custom post type registered?","o":["init","wp_footer","shutdown","wp_head"],"a":0,"e":"Rewrite rules and queries run after init."},
-   {"q":"What must you do first to delete an active plugin?","o":["Faolsizlantirish","Saytni o‘chirish","Mavzuni almashtirish","Bazani tozalash"],"a":0,"e":"The admin panel allows deleting only an inactive plugin."},
-   {"q":"Which class does a classic widget inherit from?","o":["WP_Widget","WP_Query","WP_Post","WP_Plugin"],"a":0,"e":"register_widget() bilan widgets_init da ro‘yxatga olinadi."},
-   {"q":"In Joomla, what is a full application that runs in the main part of the page called?","o":["Komponent","Module","Plagin","Til paketi"],"a":0,"e":"Extensions with the com_ prefix."},
-   {"q":"Which is the description file of a Drupal module?","o":["modulnomi.info.yml","plugin.php header","manifest.xml","package.json"],"a":0,"e":"Drupal 8+ da .info.yml."},
-   {"q":"The admin panel does not open because of a problematic plugin. What is the fastest solution?","o":["Temporarily renaming the plugin folder via FTP","Reinstalling WordPress","Bazani o‘chirish","Domenni almashtirish"],"a":0,"e":"If WordPress does not find the folder, it deactivates the plugin."}]
+  [{"q":"What must a file contain for WordPress to recognise it as a plugin?","o":["A header comment with a Plugin Name line","The functions.php file","index.html","The readme.txt file"],"a":0,"e":"readme.txt is needed for the directory, but the header is enough for recognition."},
+   {"q":"The main difference between action and filter?","o":["A filter changes a value and returns it, while an action just does some work","An action works only in the admin panel","A filter is used only in themes","It makes no difference"],"a":0,"e":"apply_filters() uses the returned value, do_action() does not."},
+   {"q":"<code>add_filter( 'the_content', 'f', 5 )</code> and <code>add_filter( 'the_content', 'g' )</code>. Which runs first?","o":["f: its priority is 5, while g has the default 10","g, because it was added later","At the same time","None of them"],"a":0,"e":"The smaller priority is executed first."},
+   {"q":"How must a shortcode function give back its result?","o":["By returning a string with return","By printing it with echo","With print_r","With die()"],"a":0,"e":"echo would print the result before the text."},
+   {"q":"In which hook is a custom post type registered?","o":["init","wp_footer","shutdown","wp_head"],"a":0,"e":"Rewrite rules and queries work after init."},
+   {"q":"What must you do first to delete an active plugin?","o":["Deactivation","Delete the site","Change the theme","Cleaning the database"],"a":0,"e":"The admin panel only allows deleting an inactive plugin."},
+   {"q":"Which class does a classic widget extend?","o":["WP_Widget","WP_Query","WP_Post","WP_Plugin"],"a":0,"e":"It is registered with register_widget() in widgets_init."},
+   {"q":"What is a full application that works in the main part of a Joomla page called?","o":["Component","Module","Plugin","Language pack"],"a":0,"e":"Extensions with the com_ prefix."},
+   {"q":"Which is a Drupal module's description file?","o":["modulnomi.info.yml","plugin.php header","manifest.xml","package.json"],"a":0,"e":"Drupal 8+ da .info.yml."},
+   {"q":"The admin panel will not open because of a faulty plugin. The fastest fix?","o":["Temporarily rename the plugin folder via FTP","Reinstall WordPress","Delete the database","Change the domain"],"a":0,"e":"If WordPress cannot find the folder, it deactivates the plugin."}]
   </script></div>
 </section>
 
@@ -1180,7 +1180,7 @@ package: Custom</pre>
     <li>Report: the code, a screenshot of a page using the shortcode, and 3–5 sentences on the order in which the hooks run.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["[valyuta kod=\"USD\" summa=\"100\"] qisqa kodi + har bir yozuv oxiriga «Kurslar o‘quv maqsadida» filtri.","[ish_vaqti] qisqa kodi (kofexona ish vaqti jadvali) + footer’ga manzil chiqaruvchi action.","[talabalar_soni fakultet=\"KI\"] qisqa kodi + sarlavhalarga «Yangilik:» prefiksini qo‘shuvchi the_title filtri.","[ob_havo shahar=\"Andijon\"] (statik ma’lumot bilan) + wp_head’ga meta tavsif qo‘shuvchi action.","[tugma matn=\"Ro‘yxatdan o‘tish\" havola=\"/qabul/\"] qisqa kodi + o‘qish vaqtini hisoblovchi the_content filtri.","[narx summa=\"250000\" chegirma=\"10\"] qisqa kodi + footer’ga «Payme va Click qabul qilinadi» action.","[ogohlantirish tur=\"info\"]…[/ogohlantirish] yopiluvchi qisqa kodi + login sahifasiga logotip qo‘shuvchi login_head action.","[sanoq sana=\"2026-06-25\"] — imtihongacha qolgan kunlar + izohlar oxiriga imzo filtri (comment_text).","[telegram kanal=\"adu_ki\"] — kanal havolasi tugmasi + excerpt_length filtri bilan parcha uzunligini 25 so‘z qilish.","[kafedra_elon] — oxirgi 3 ta «elon» yozuvi + init’da «elon» post turini ro‘yxatga olish.","[savol_javob]…[/savol_javob] — ochiluvchi blok + admin_notices orqali administratorga eslatma.","[reyting ball=\"4\"] — 5 yulduzli reyting chizish (SVG) + the_content’ga «Bu maqola foydali bo‘ldimi?» blokini qo‘shish."]
+  ["[valyuta kod=\"USD\" summa=\"100\"] shortcode + a filter adding “Rates are for study purposes” to the end of every post.","[ish_vaqti] shortcode (café opening hours table) + an action that prints the address in the footer.","[talabalar_soni fakultet=\"KI\"] shortcode + a the_title filter that adds the prefix “News:” to titles.","[ob_havo shahar=\"Andijon\"] (with static data) + an action adding a meta description to wp_head.","[tugma matn=\"Ro‘yxatdan o‘tish\" havola=\"/qabul/\"] shortcode + a the_content filter that calculates reading time.","[narx summa=\"250000\" chegirma=\"10\"] shortcode + a footer action “Payme and Click accepted”.","[ogohlantirish tur=\"info\"]…[/ogohlantirish] enclosing shortcode + a login_head action adding a logo to the login page.","[sanoq sana=\"2026-06-25\"] — days left until the exam + a filter adding a signature to the end of comments (comment_text).","[telegram kanal=\"adu_ki\"] — channel link button + setting excerpt length to 25 words with the excerpt_length filter.","[kafedra_elon] — the last 3 “elon” posts + registering the “elon” post type on init.","[savol_javob]…[/savol_javob] — collapsible block + a reminder to the administrator via admin_notices.","[reyting ball=\"4\"] — draw a 5-star rating (SVG) + add a “Was this article helpful?” block to the_content."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1401,7 +1401,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1524,7 +1524,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

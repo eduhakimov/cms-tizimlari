@@ -612,7 +612,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/cms-tizimlari/1_Maruza_darslari/09_Foydalanuvchi_boshqaruvi_va_rollarga_asoslangan_kirish_nazora.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/cms-tizimlari/en/1_Maruza_darslari/09_Foydalanuvchi_boshqaruvi_va_rollarga_asoslangan_kirish_nazora.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/cms-tizimlari/ru/1_Maruza_darslari/09_Foydalanuvchi_boshqaruvi_va_rollarga_asoslangan_kirish_nazora.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/cms-tizimlari/zh/1_Maruza_darslari/09_Foydalanuvchi_boshqaruvi_va_rollarga_asoslangan_kirish_nazora.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/cms-tizimlari/1_Maruza_darslari/09_Foydalanuvchi_boshqaruvi_va_rollarga_asoslangan_kirish_nazora.html">
 </head>
 <body data-prog="cms">
-<script type="application/json" id="lesson-meta">{"id": "M09", "kind": "maruza", "num": 9, "prog": "cms", "title": "用户管理与基于角色的访问控制", "lead": "在Kun.uz这样的新闻门户工作着几十名记者、编辑、SEO专家和开发者。如果给所有人“管理员”权限，总有一天有人会误删插件或把整个首页改掉。本课你将学习WordPress的<b>角色</b>与<b>权限能力（capabilities）</b>体系、Joomla和Drupal中的对应机制，以及大型组织使用的<b>IAM</b>概念。在管理后台模拟器中，你将“用每个角色的眼睛”去看。", "duration": "2 个学时（80 分钟）", "goals": ["解释 WordPress 的默认角色（管理员、编辑、作者、投稿者、订阅者）及其区别", "按工作任务为员工选择够用的最低角色（最小权限原则）", "区分角色与能力（capability），以及原始能力与元能力", "说明add_role()、add_cap()、remove_cap()、current_user_can()函数的作用", "用 SQL 查看角色和用户权限在数据库（wp_options、wp_usermeta）中的存储方式", "解释 IAM 的概念（身份标识、身份认证、授权、审计）以及 RBAC 和 SSO", "将 Joomla ACL 和 Drupal 的权限系统与 WordPress 进行比较"], "plan": ["用户角色（管理员、编辑、作者、订阅者）", "权限与能力（capabilities）管理", "IAM tushunchasi"], "file": "09_Foydalanuvchi_boshqaruvi_va_rollarga_asoslangan_kirish_nazora.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M09", "kind": "maruza", "num": 9, "prog": "cms", "title": "用户管理与基于角色的访问控制", "lead": "在Kun.uz这样的新闻门户工作着几十名记者、编辑、SEO专家和开发者。如果给所有人“管理员”权限，总有一天有人会误删插件或把整个首页改掉。本课你将学习WordPress的<b>角色</b>与<b>权限能力（capabilities）</b>体系、Joomla和Drupal中的对应机制，以及大型组织使用的<b>IAM</b>概念。在管理后台模拟器中，你将“用每个角色的眼睛”去看。", "duration": "2课时（80分钟）", "goals": ["解释 WordPress 的默认角色（管理员、编辑、作者、投稿者、订阅者）及其区别", "按工作任务为员工选择够用的最低角色（最小权限原则）", "区分角色与能力（capability），以及原始能力与元能力", "说明add_role()、add_cap()、remove_cap()、current_user_can()函数的作用", "用 SQL 查看角色和用户权限在数据库（wp_options、wp_usermeta）中的存储方式", "解释 IAM 的概念（身份标识、身份认证、授权、审计）以及 RBAC 和 SSO", "将 Joomla ACL 和 Drupal 的权限系统与 WordPress 进行比较"], "plan": ["用户角色（管理员、编辑、作者、订阅者）", "权限与能力（capabilities）管理", "IAM 的概念"], "file": "09_Foydalanuvchi_boshqaruvi_va_rollarga_asoslangan_kirish_nazora.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▦</span><span>CMS 系统</span></a>
@@ -651,16 +651,16 @@ code{color:var(--accent)}
   <p class="lead-p">先自己回想术语的含义，再点击卡片核对。</p>
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
-   {"t":"Foydalanuvchi (user)","d":"使用登录和密码访问网站的用户. 在WordPress中 <code>wp_users</code> 在表格中."},
-   {"t":"Rol (role)","d":"设置组件的名称：管理员，编辑器，作者，贡献者，订阅者."},
-   {"t":"Imkoniyat (capability)","d":"一个特定的权限： <code>publish_posts</code> 发表文章， <code>upload_files</code> 上传文件 <code>manage_options</code> 修改设置"},
-   {"t":"Meta imkoniyat","d":"Aniq obyektga bog‘liq ruxsat: <code>edit_post</code> (123-maqolani tahrirlash). WordPress uni <code>map_meta_cap()</code> orqali primitiv imkoniyatlarga aylantiradi."},
-   {"t":"current_user_can()","d":"检查当前用户是否有权访问该函数. 它会在每个受保护的操作之前被调用."},
-   {"t":"最小权限（least privilege）","d":"安全原则：每个用户只能获得工作所需的最小权限."},
-   {"t":"RBAC","d":"基于角色的访问控制：权限是赋予角色，而不是人."},
-   {"t":"IAM","d":"身份和访问管理 （Identity and Access Management） 是一种识别，验证，授权和记录行为系统."},
-   {"t":"Autentifikatsiya / avtorizatsiya","d":"身份验证：你是谁？ （登录，密码，2FA）.授权：你能做什么？ （角色和功能）"},
-   {"t":"SSO","d":"单一登录 （Single Sign-On） 一次登录：使用一个帐户访问多个系统 （例如，通过OneID获得政府服务）."}
+   {"t":"用户（user）","d":"用用户名和密码登录网站的人。WordPress 中保存在 <code>wp_users</code> 表。"},
+   {"t":"角色（role）","d":"一组权限的名称：管理员、编辑（Editor）、作者（Author）、投稿者（Contributor）、订阅者（Subscriber）。"},
+   {"t":"权限能力（capability）","d":"一项具体权限：<code>publish_posts</code> 发布文章，<code>upload_files</code> 上传文件，<code>manage_options</code> 修改设置。"},
+   {"t":"元权限能力","d":"与具体对象绑定的权限：<code>edit_post</code>（编辑第 123 号文章）。WordPress 通过 <code>map_meta_cap()</code> 把它转换为原始权限。"},
+   {"t":"current_user_can()","d":"检查当前用户是否拥有某项权限的函数。每个受保护操作之前都要调用。"},
+   {"t":"最小权限（least privilege）","d":"一项安全原则：每个用户只获得工作所需的最低权限。"},
+   {"t":"RBAC","d":"Role-Based Access Control，基于角色的访问控制：权限授予角色而不是个人，再把角色分配给个人。"},
+   {"t":"IAM","d":"Identity and Access Management，身份与访问管理：识别身份、验证、授权并记录操作的体系。"},
+   {"t":"身份认证 / 授权","d":"认证是“你是谁？”（用户名、密码、2FA）。授权是“你能做什么？”（角色与权限）。"},
+   {"t":"SSO","d":"Single Sign-On，单点登录：一个账户登录多个系统（如通过 OneID 使用政务服务）。"}
   ]
   </script></div>
 </section>
@@ -678,9 +678,9 @@ code{color:var(--accent)}
       <defs><linearGradient id="m09zg" x1="0" x2="1"><stop offset="0" stop-color="#3858E9" stop-opacity=".18"/><stop offset="1" stop-color="#3858E9" stop-opacity=".05"/></linearGradient></defs>
       <g font-family="Inter, sans-serif" font-size="13">
         <rect x="20" y="230" width="640" height="50" rx="10" fill="url(#m09zg)" stroke="#94A3B8"/>
-        <text x="36" y="252" font-weight="700" fill="#334155">Obunachi (Subscriber)</text><text x="36" y="270" fill="#64748B">阅读、编辑个人资料——read</text>
+        <text x="36" y="252" font-weight="700" fill="#334155">订阅者（Subscriber）</text><text x="36" y="270" fill="#64748B">阅读、编辑个人资料——read</text>
         <rect x="80" y="178" width="580" height="50" rx="10" fill="url(#m09zg)" stroke="#60A5FA"/>
-        <text x="96" y="200" font-weight="700" fill="#1E3A8A">Ishtirokchi (Contributor)</text><text x="96" y="218" fill="#64748B">可写文章但不能发布——edit_posts</text>
+        <text x="96" y="200" font-weight="700" fill="#1E3A8A">投稿者（Contributor）</text><text x="96" y="218" fill="#64748B">可写文章但不能发布——edit_posts</text>
         <rect x="140" y="126" width="520" height="50" rx="10" fill="url(#m09zg)" stroke="#3B82F6"/>
         <text x="156" y="148" font-weight="700" fill="#1E3A8A">作者（Author）</text><text x="156" y="166" fill="#64748B">发布自己的文章、上传图片——publish_posts</text>
         <rect x="200" y="74" width="460" height="50" rx="10" fill="url(#m09zg)" stroke="#3858E9"/>
@@ -776,14 +776,14 @@ code{color:var(--accent)}
     var CONTRIB=['read','edit_posts','delete_posts'];
     var EDITOR=AUTHOR.concat(['moderate_comments','manage_categories','manage_links','unfiltered_html','edit_others_posts','delete_others_posts','edit_private_posts','read_private_posts','delete_private_posts','edit_pages','edit_others_pages','edit_published_pages','publish_pages','delete_pages','delete_others_pages','delete_published_pages','edit_private_pages','read_private_pages','delete_private_pages']);
     var ADMIN=EDITOR.concat(['manage_options','install_plugins','activate_plugins','edit_plugins','delete_plugins','switch_themes','edit_theme_options','edit_themes','install_themes','list_users','create_users','edit_users','delete_users','promote_users','update_core','import','export','edit_files']);
-    var R={administrator:{n:'管理员',c:ADMIN},editor:{n:'Muharrir',c:EDITOR},author:{n:'Muallif',c:AUTHOR},contributor:{n:'Ishtirokchi',c:CONTRIB},subscriber:{n:'Obunachi',c:['read']}};
-    var U=[{id:'aziz',n:'阿齐兹 （网站所有者）',v:'网站的技术所有者',r:'administrator',k:'administrator'},
-           {id:'malika',n:'Malika',v:'主编：所有文章，页面和注释',r:'administrator',k:'editor'},
-           {id:'dilnoza',n:'Dilnoza',v:'记者：将自己的文章与照片一起发布',r:'administrator',k:'author'},
-           {id:'bekzod',n:'Bekzod',v:'实习生：写作，但没有出版',r:'administrator',k:'contributor'},
-           {id:'javohir',n:'Javohir',v:'读者：写评论，管理个人资料',r:'administrator',k:'subscriber'}];
-    var MENU=[['主板 （Dashboard）','read'],['Maqolalar (Posts)','edit_posts'],['Media','upload_files'],['Sahifalar (Pages)','edit_pages'],['Izohlar (Comments)','edit_posts'],['外观 （Appearance）','edit_theme_options'],['Plaginlar (Plugins)','activate_plugins'],['Foydalanuvchilar (Users)','list_users'],['Profil (Profile)','read'],['Asboblar (Tools)','edit_posts'],['Sozlamalar (Settings)','manage_options']];
-    var ACT=[['编写文章评论','edit_posts'],['发布文章','publish_posts'],['Rasm yuklash','upload_files'],['编辑其他人的文章','edit_others_posts'],['Izohni tasdiqlash','moderate_comments'],['Plagin o‘rnatish','install_plugins'],['修改页面设置','manage_options'],['添加一个新用户','create_users']];
+    var R={administrator:{n:'管理员',c:ADMIN},editor:{n:'编辑',c:EDITOR},author:{n:'作者',c:AUTHOR},contributor:{n:'参与者',c:CONTRIB},subscriber:{n:'订阅者',c:['read']}};
+    var U=[{id:'aziz',n:'Aziz（网站所有者）',v:'网站的技术负责人',r:'administrator',k:'administrator'},
+           {id:'malika',n:'Malika',v:'主编：所有文章、页面、评论',r:'administrator',k:'editor'},
+           {id:'dilnoza',n:'Dilnoza',v:'记者：发布自己带图片的文章',r:'administrator',k:'author'},
+           {id:'bekzod',n:'Bekzod',v:'实习生：撰写但不发布',r:'administrator',k:'contributor'},
+           {id:'javohir',n:'Javohir',v:'读者：发表评论并维护个人资料',r:'administrator',k:'subscriber'}];
+    var MENU=[['仪表盘（Dashboard）','read'],['文章（Posts）','edit_posts'],['Media','upload_files'],['页面（Pages）','edit_pages'],['评论（Comments）','edit_posts'],['外观（Appearance）','edit_theme_options'],['插件（Plugins）','activate_plugins'],['用户（Users）','list_users'],['个人资料（Profile）','read'],['工具（Tools）','edit_posts'],['设置（Settings）','manage_options']];
+    var ACT=[['撰写文章草稿','edit_posts'],['发布文章','publish_posts'],['上传图片','upload_files'],['编辑他人文章','edit_others_posts'],['审核通过评论','moderate_comments'],['安装插件','install_plugins'],['修改网站设置','manage_options'],['添加新用户','create_users']];
     var cur=0, tb=w.querySelector('.m09-tb'), log=w.querySelector('.m09-log');
     function has(u,c){ return R[u.r].c.indexOf(c)>-1; }
     function rows(){
@@ -793,7 +793,7 @@ code{color:var(--accent)}
         var opts=''; Object.keys(R).forEach(function(k){ opts+='<option value="'+k+'"'+(u.r===k?' selected':'')+'>'+R[k].n+'</option>'; });
         tr.innerHTML='<td><b>'+u.n+'</b></td><td style="font-size:.8rem;color:var(--text-2)">'+u.v+'</td><td><select aria-label="rol">'+opts+'</select></td>';
         tr.addEventListener('click',function(e){ if(e.target.tagName==='SELECT') return; cur=i; draw(); });
-        tr.querySelector('select').addEventListener('change',function(e){ u.r=e.target.value; cur=i; draw(); log.innerHTML='<span class="y">'+u.n+' roli → '+R[u.r].n+'</span>'; });
+        tr.querySelector('select').addEventListener('change',function(e){ u.r=e.target.value; cur=i; draw(); log.innerHTML='<span class="y">'+u.n+' 角色 → '+R[u.r].n+'</span>'; });
         tb.appendChild(tr);
       });
     }
@@ -801,8 +801,8 @@ code{color:var(--accent)}
       var u=U[cur], s=w.querySelector('.m09-side'); s.innerHTML='';
       MENU.forEach(function(m){
         var d=document.createElement('div'); var ok=has(u,m[1]);
-        if(m[0].indexOf('Profil')===0 && has(u,'list_users')) ok=false;
-        d.className=ok?'ok':'no'; d.textContent=m[0]; d.title='kerak: '+m[1]; s.appendChild(d);
+        if(m[0].indexOf('个人资料')===0 && has(u,'list_users')) ok=false;
+        d.className=ok?'ok':'no'; d.textContent=m[0]; d.title='需要： '+m[1]; s.appendChild(d);
       });
       w.querySelector('.m09-who').textContent=u.n.split(' ')[0]+' ('+R[u.r].n+')';
     }
@@ -812,20 +812,20 @@ code{color:var(--accent)}
         var b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.textContent=x[0];
         b.addEventListener('click',function(){
           var u=U[cur], ok=has(u,x[1]);
-          log.innerHTML='current_user_can( \''+x[1]+'\' )  // '+u.n.split(' ')[0]+', '+R[u.r].n+'\n→ <span class="'+(ok?'y':'n')+'">'+(ok?'true ✓ 已被允许':'false  抱歉，您不允许...')+'</span>';
+          log.innerHTML='current_user_can( \''+x[1]+'\' )  // '+u.n.split(' ')[0]+', '+R[u.r].n+'\n→ <span class="'+(ok?'y':'n')+'">'+(ok?'true  ✓ 允许':'false ✗ “Sorry, you are not allowed to…”——无权限')+'</span>';
         });
         a.appendChild(b);
       });
     }
     function mis(){
-      var M=[['无人参与者 （不会写，发布或上传图片）',function(){return U[3].r==='contributor';}],
-             ['标签  作者 （发布文章并上传图片）',function(){return U[2].r==='author';}],
-             ['所有者 编辑器 （所有内容，但不是插件/设置）',function(){return U[1].r==='editor';}],
-             ['回复者 订阅者 （只能读取和管理个人资料）',function(){return U[4].r==='subscriber';}],
-             ['只有一个管理员留在网站上',function(){var n=U.filter(function(u){return u.r==='administrator';}).length;return n===1&&U[0].r==='administrator';}]];
+      var M=[['Bekzod——投稿者（能写，不能发布，不能上传图片）',function(){return U[3].r==='contributor';}],
+             ['Dilnoza——作者（发布自己的文章并上传图片）',function(){return U[2].r==='author';}],
+             ['Malika——编辑（管理所有人的内容，但不能动插件和设置）',function(){return U[1].r==='editor';}],
+             ['Javohir——订阅者（只能阅读并维护个人资料）',function(){return U[4].r==='subscriber';}],
+             ['网站只保留一名管理员——Aziz',function(){var n=U.filter(function(u){return u.r==='administrator';}).length;return n===1&&U[0].r==='administrator';}]];
       var ol=w.querySelector('.m09-ml'), d=0; ol.innerHTML='';
       M.forEach(function(m){ var ok=m[1](); if(ok) d++; var li=document.createElement('li'); li.className=ok?'done':'todo'; li.textContent=m[0]; ol.appendChild(li); });
-      w.querySelector('.m09-score').textContent=d+' / 5'+(d===5?'  最低权益原则已经实现！ +50 XP':'');
+      w.querySelector('.m09-score').textContent=d+' / 5'+(d===5?'  ——已落实最小权限原则！+50 XP':'');
     }
     function draw(){ rows(); side(); mis(); }
     acts(); draw();
@@ -833,11 +833,11 @@ code{color:var(--accent)}
   </script>
 
   <div class="w-tf" data-title="快速检测：主题 9.1"><script type="application/json">
-  [{"s":"贡献者可以发布自己的文章.","a":false,"e":"在参与者身上 <code>publish_posts</code> 没有 文章 待审稿 （Pending Review） 的状态."},
-   {"s":"作者可以编辑其他作者的文章.","a":false,"e":"这样 <code>edit_others_posts</code> 只有编辑器和管理员才能使用它."},
-   {"s":"编辑器无法安装插件","a":true,"e":"<code>install_plugins</code> 和第 <code>activate_plugins</code> 仅在管理员 （如果是多站点 ，则超级管理员）."},
-   {"s":"对于新用户默认角色的安全值是 Subscriber.","a":true,"e":"开放注册时，新用户必须只能读."},
-   {"s":"超级管理员的角色可以在任何普通的WordPress网站中使用.","a":false,"e":"超级管理员只能在多站点网络中出现，并且可以管理该网络中的所有网站."}]
+  [{"s":"投稿者（Contributor）可以发布自己的文章。","a":false,"e":"投稿者没有 <code>publish_posts</code>——文章以“待审核”（Pending Review）状态交给编辑。"},
+   {"s":"作者（Author）可以编辑其他作者的文章。","a":false,"e":"这需要 <code>edit_others_posts</code>——只有编辑和管理员拥有。"},
+   {"s":"编辑（Editor）不能安装插件。","a":true,"e":"只有管理员（多站点中是超级管理员）拥有 <code>install_plugins</code> 和 <code>activate_plugins</code>。"},
+   {"s":"“New User Default Role”最安全的取值是 Subscriber。","a":true,"e":"开放注册时，新用户应当只能阅读。"},
+   {"s":"任何普通 WordPress 网站都有超级管理员（Super Admin）角色。","a":false,"e":"超级管理员只出现在 Multisite 网络中，管理网络内所有站点。"}]
   </script></div>
 </section>
 
@@ -893,7 +893,7 @@ code{color:var(--accent)}
     var w=document.getElementById('m09-meta'); if(!w) return;
     var A=['read','upload_files','edit_posts','edit_published_posts','publish_posts','delete_posts','delete_published_posts'];
     var C={subscriber:['read'],contributor:['read','edit_posts','delete_posts'],author:A,editor:A.concat(['edit_others_posts','delete_others_posts','edit_private_posts','delete_private_posts','moderate_comments','manage_categories','edit_pages','publish_pages'])};
-    var N={subscriber:'Obunachi',contributor:'Ishtirokchi',author:'Muallif',editor:'Muharrir'};
+    var N={subscriber:'Obunachi',contributor:'Ishtirokchi',author:'作者',editor:'编辑'};
     function need(a,p){
       var own=p.indexOf('own')===0, pub=p.indexOf('pub')>-1, r=[];
       if(a==='edit_post'){ r.push('edit_posts'); if(!own) r.push('edit_others_posts'); if(pub) r.push('edit_published_posts'); }
@@ -905,11 +905,11 @@ code{color:var(--accent)}
       var u=w.querySelector('.m09m-u').value, a=w.querySelector('.m09m-a').value, p=w.querySelector('.m09m-p').value;
       var st=w.querySelector('.m09m-steps'), r=need(a,p), all=true, h='';
       h+='<div class="m09m-s">1. Chaqiruv: <code>current_user_can( \''+a+'\', $post_id )</code> — bu <b>meta</b> imkoniyat.</div>';
-      h+='<div class="m09m-s">2. <code>map_meta_cap()</code>: maqola '+(p.indexOf('own')===0?'<b>o‘ziniki</b>':'<b>boshqaniki</b>')+', holati '+(p.indexOf('pub')>-1?'<b>publish</b>':'<b>draft</b>')+' → kerak: <code>'+r.join('</code> + <code>')+'</code></div>';
-      r.forEach(function(c,i){ var ok=C[u].indexOf(c)>-1; if(!ok) all=false; h+='<div class="m09m-s '+(ok?'y':'n')+'">'+(3+i)+'. «'+N[u]+'» rolida <code>'+c+'</code> '+(ok?'bor ✓':'yo‘q ✗')+'</div>'; });
+      h+='<div class="m09m-s">2. <code>map_meta_cap()</code>: maqola '+(p.indexOf('own')===0?'<b>自己的</b>':'<b>他人的</b>')+'，状态 '+(p.indexOf('pub')>-1?'<b>publish</b>':'<b>draft</b>')+' → 需要：<code>'+r.join('</code> + <code>')+'</code></div>';
+      r.forEach(function(c,i){ var ok=C[u].indexOf(c)>-1; if(!ok) all=false; h+='<div class="m09m-s '+(ok?'y':'n')+'">'+(3+i)+'. «'+N[u]+'”角色中 <code>'+c+'</code> '+(ok?'bor ✓':'否 ✗')+'</div>'; });
       st.innerHTML=h;
       var res=w.querySelector('.m09m-res'); res.style.color=all?'var(--ok)':'var(--bad)';
-      res.textContent='Natija: '+(all?'true 执行了操作':'false  WordPress 拒绝了此操作');
+      res.textContent='结果： '+(all?'true——操作执行':'false——WordPress 拒绝操作');
     }
     w.querySelectorAll('select').forEach(function(s){ s.addEventListener('change',upd); }); upd();
   })();
@@ -1018,7 +1018,7 @@ rol = input()
 cap = input()
 # shu yerdan davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"author\npublish_posts","out":"ruxsat","nom":"muallif nashr qiladi"},{"in":"contributor\npublish_posts","out":"rad","nom":"ishtirokchi nashr qilmaydi"},{"in":"editor\nedit_others_posts","out":"ruxsat"},{"in":"author\nedit_others_posts","out":"rad"},{"in":"contributor\nupload_files","out":"rad","nom":"ishtirokchi rasm yuklamaydi"},{"in":"manager\nread","out":"rol topilmadi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"author\npublish_posts","out":"ruxsat","nom":"作者可以发布"},{"in":"contributor\npublish_posts","out":"rad","nom":"投稿者不能发布"},{"in":"editor\nedit_others_posts","out":"ruxsat"},{"in":"author\nedit_others_posts","out":"rad"},{"in":"contributor\nupload_files","out":"rad","nom":"投稿者不能上传图片"},{"in":"manager\nread","out":"rol topilmadi"}]</script>
   <script type="text/plain" class="yechim">
 ROLLAR = {
     "subscriber":  {"read"},
@@ -1040,7 +1040,7 @@ else:
   </script></div>
 
   <div class="w-match" data-title="操作与所需能力"><script type="application/json">
-  [["发布文章","<code>publish_posts</code>"],["将图片上传到媒体库","<code>upload_files</code>"],["验证或将评论列为垃圾邮件","<code>moderate_comments</code>"],["Plagin o‘rnatish","<code>install_plugins</code>"],["修改设置部分","<code>manage_options</code>"],["编辑菜单和小程序","<code>edit_theme_options</code>"]]
+  [["发布文章","<code>publish_posts</code>"],["向媒体库上传图片","<code>upload_files</code>"],["批准评论或标记为垃圾评论","<code>moderate_comments</code>"],["安装插件","<code>install_plugins</code>"],["修改 Settings 部分","<code>manage_options</code>"],["编辑菜单和小工具","<code>edit_theme_options</code>"]]
   </script></div>
 </section>
 
@@ -1105,7 +1105,7 @@ else:
       res.forEach(function(r,i){ setTimeout(function(){ st[i].classList.add(r?'y':'n'); }, 350*i); });
       setTimeout(function(){ st[3].classList.add('y'); }, 350*res.length);
       var ip='185.74.5.'+(10+t%50), e;
-      if(!ok1) e='LOGIN_FAIL user='+l+' ip='+ip+' sabab=noma’lum_login';
+      if(!ok1) e='LOGIN_FAIL user='+l+' ip='+ip+' 原因=未知用户名';
       else if(pw!=='1') e='LOGIN_FAIL user='+l+' ip='+ip+' sabab=parol_xato';
       else if(f==='0') e='2FA_FAIL user='+l+' ip='+ip+' sabab=kod_eskirgan';
       else if(!ok3) e='ACCESS_DENIED user=malika role=editor cap='+a;
@@ -1113,7 +1113,7 @@ else:
       if(ok2&&f==='x') e+='  [ogohlantirish: 2FA o‘chirilgan hisob]';
       lines.unshift(now()+'  '+e); q('.m09i-log').textContent=lines.slice(0,12).join('\n');
       msg.style.color=ok3?'var(--ok)':'var(--bad)';
-      msg.textContent=ok3?'Amal bajarildi':(ok2?'已登录，但没有权限进行此操作 （授权）':'拒绝访问 （身份验证）');
+      msg.textContent=ok3?'操作已执行':(ok2?'已登录，但无权执行此操作（授权）':'登录被拒绝（认证）');
     });
   })();
   </script>
@@ -1149,14 +1149,14 @@ else:
   <table><thead><tr><th></th><th>WordPress</th><th>Joomla</th><th>Drupal</th></tr></thead><tbody>
     <tr><td>基本单元</td><td>Rol (role)</td><td>用户组（User Group）+ 访问级别（Access Level）</td><td>Rol (role)</td></tr>
     <tr><td>默认集合</td><td>Administrator、Editor、Author、Contributor、Subscriber</td><td>Public、Guest、Registered、Author、Editor、Publisher、Manager、Administrator、Super Users</td><td>Anonymous user、Authenticated user、Administrator（标准安装配置中另有 Content editor）</td></tr>
-    <tr><td>权限单位</td><td>能力： <code>publish_posts</code></td><td>在 Action： <code>core.create</code>, <code>core.edit</code>, <code>core.edit.own</code>, <code>core.edit.state</code>, <code>core.delete</code></td><td>Permission：“Create Article content”“Administer content”</td></tr>
+    <tr><td>权限单位</td><td>能力： <code>publish_posts</code></td><td>Action: <code>core.create</code>, <code>core.edit</code>, <code>core.edit.own</code>, <code>core.edit.state</code>, <code>core.delete</code></td><td>Permission：“Create Article content”“Administer content”</td></tr>
     <tr><td>继承</td><td>无（每个角色是独立的集合）</td><td>有：用户组树，取值 Inherited / Allowed / Denied；<b>Denied</b> 优先</td><td>无；一个用户可有多个角色，权限叠加</td></tr>
     <tr><td>谁能看到内容</td><td>状态：public / private / 密码保护</td><td>Viewing Access Level：Public、Registered、Special……</td><td>Node access、“View published content”权限、模块</td></tr>
   </tbody></table></div>
   <div class="callout info"><span class="ct">小结</span><p>Joomla 的 ACL 系统最细致（可按每篇文章、每个分类设置权限），但学习难度较高。WordPress 最简单，可通过插件和代码扩展。Drupal 是由角色和数百项权限组成的矩阵表，在大型企业和政府网站上备受青睐。</p></div>
 
   <div class="w-order" data-title="员工离职：正确的处理步骤" data-desc="记者 Dilnoza 离开了编辑部。请从 IAM 的角度把这些步骤排成正确顺序。"><script type="application/json">
-  ["随着 HR 通知出发日期的到来 ， 预定账户","终止活动会话并更改密码 （或封锁帐户）","将他的文章转移到另一个作者 （例如： 编辑）","删除帐户或将其降低至最低角色","在审计期刊中记录和检查已执行的操作"]
+  ["一收到人事部门的离职日期通知，就安排账户处理","结束活动会话并更换密码（或封禁账户）","把其文章转给另一位作者（例如“编辑部”）","删除账户或降为最低角色","在审计日志中记录并核查已执行的操作"]
   </script></div>
 </section>
 
@@ -1188,27 +1188,27 @@ else:
     <div><span class="e">:ik-kalit:</span><b>酒店房卡</b>每张卡只能开自己的房间，且有效期到指定日期——最小权限与生命周期。</div>
   </div>
   <div class="w-tf" data-title="对还是错？"><script type="application/json">
-  [{"s":"认证可以回答\"你能做什么？\"的问题.","a":false,"e":"认证：你真的是那个人吗？"},
-   {"s":"在WordPress中，技术上可以给一个用户赋予多个角色.","a":true,"e":"<code>$user-&gt;add_role()</code> bilan; standart admin interfeysi esa bitta rol ko‘rsatadi (plaginlar bir nechtasini boshqarishga imkon beradi)."},
-   {"s":"在Joomla中，Denied的值优先于Allowed.","a":true,"e":"如果父亲在某个群体中，或者有一个Denied，那么继承权是不允许的."},
-   {"s":"作者可以创建页面.","a":false,"e":"用于页面 <code>edit_pages</code> 在编辑器和管理员中."},
-   {"s":"SSO允许用户使用一个帐户访问多个系统.","a":true,"e":"单一登录 （Single Sign-On） OneID， 谷歌登录 （Google Login） 是其中的一个例子."}]
+  [{"s":"认证回答的是“你能做什么？”这个问题。","a":false,"e":"那是授权。认证问的是：“你真的是那个人吗？”"},
+   {"s":"技术上可以给 WordPress 的一个用户分配多个角色。","a":true,"e":"用 <code>$user-&gt;add_role()</code> 即可；标准后台界面只显示一个角色（插件可管理多个）。"},
+   {"s":"在 Joomla 中，“Denied”优先于“Allowed”。","a":true,"e":"父组或本组设为 Denied 时，无法通过继承授予权限。"},
+   {"s":"作者（Author）可以创建页面（Page）。","a":false,"e":"页面需要 <code>edit_pages</code> 权限——编辑和管理员拥有。"},
+   {"s":"SSO 让用户用一个账户登录多个系统。","a":true,"e":"单点登录（Single Sign-On）——OneID、“使用 Google 登录”就是例子。"}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="总测验" data-sub="考核">
   <h2>总测验</h2>
   <div class="w-quiz" data-title="讲座 9 结业测试"><script type="application/json">
-  [{"q":"实习生写文章，但不应该在没有经过编辑审核的情况下发布.","o":["Ishtirokchi (Contributor)","作者（Author）","编辑（Editor）","Obunachi (Subscriber)"],"a":0,"e":"贡献者有edit_posts，没有publish_posts."},
-   {"q":"什么是只有管理员可以使用的？","o":["<code>manage_options</code>","<code>edit_others_posts</code>","<code>publish_posts</code>","<code>moderate_comments</code>"],"a":0,"e":"其他内容在编辑处."},
-   {"q":"在代码中检查权限的正确方法是什么？","o":["<code>current_user_can( 'publish_posts' )</code>","<code>current_user_can( 'author' )</code>","<code>$user-&gt;role == 'author'</code>","<code>is_admin()</code>"],"a":0,"e":"Rol nomi emas, imkoniyat tekshiriladi. is_admin() esa faqat admin panel sahifasidamizmi — shuni bildiradi."},
-   {"q":"<code>add_role()</code> ni chaqirish uchun eng to‘g‘ri joy?","o":["<code>register_activation_hook</code>","<code>wp_head</code>","<code>the_content</code> 一个过器","每一个 <code>init</code>"],"a":0,"e":"角色只能在激活时注册一次."},
-   {"q":"用户角色在数据库中存储在哪里？","o":["<code>wp_usermeta</code>, meta_key = wp_capabilities","<code>wp_users.user_role</code> ustunida","<code>wp_posts</code> 在表中","<code>wp-config.php</code> faylida"],"a":0,"e":"wp_users jadvalida rol ustuni yo‘q; meta jadvalda serializatsiya qilingan massiv."},
-   {"q":"<code>edit_post</code> 什么是机会？","o":["转换为原始的目标对象","原始能力 直接传递给角色","只有在多站点上运行的功能","已过时，不再使用"],"a":0,"e":"map_meta_cap() uni edit_posts, edit_others_posts va h.k. ga tarjima qiladi."},
-   {"q":"如何确定IAM的顺序？","o":["识别 → 认证 → 授权 → 审计","授权 → 识别 → 审计 → 认证","认证 → 审计 → 识别 → 授权","审计 →授权 →验证 →识别"],"a":0,"e":"首先，你必须提供身份证件，证明你的身份，然后审核和注册."},
-   {"q":"一个模型，赋予用户权限的角色以及将用户归类于角色？","o":["RBAC","ACL","ABAC","DAC"],"a":0,"e":"Role-Based Access Control."},
-   {"q":"在Joomla中，权限主要是给什么？","o":["加入用户组","仅限超级用户","对文章作者提供单独","Shablonlarga"],"a":0,"e":"组树和继承/允许/拒绝值."},
-   {"q":"贡献者无法在文章中添加图片. 为什么？","o":["在那 <code>upload_files</code> 无法使用","在那 <code>read</code> 没有","媒体库已被删除","图像大了"],"a":0,"e":"默认的Contributor无法加载文件."}]
+  [{"q":"实习生可以写文章，但未经编辑审核不能发布。哪个角色合适？","o":["投稿者（Contributor）","作者（Author）","编辑（Editor）","订阅者（Subscriber）"],"a":0,"e":"Contributor 有 edit_posts，没有 publish_posts。"},
+   {"q":"哪项权限只有管理员拥有？","o":["<code>manage_options</code>","<code>edit_others_posts</code>","<code>publish_posts</code>","<code>moderate_comments</code>"],"a":0,"e":"其余权限编辑也有。"},
+   {"q":"代码中检查权限的正确方法是？","o":["<code>current_user_can( 'publish_posts' )</code>","<code>current_user_can( 'author' )</code>","<code>$user-&gt;role == 'author'</code>","<code>is_admin()</code>"],"a":0,"e":"应检查权限，而不是角色名。is_admin() 只表示当前是否在管理面板页面。"},
+   {"q":"调用 <code>add_role()</code> 最合适的位置是？","o":["<code>register_activation_hook</code>","<code>wp_head</code>","<code>the_content</code> 过滤器","每次 <code>init</code>"],"a":0,"e":"角色写入数据库——只需在启用时做一次。"},
+   {"q":"用户角色保存在数据库的什么位置？","o":["<code>wp_usermeta</code>, meta_key = wp_capabilities","在 <code>wp_users.user_role</code> 列中","在 <code>wp_posts</code> 表中","在 <code>wp-config.php</code> 文件中"],"a":0,"e":"wp_users 表没有角色列；角色是元数据表中的序列化数组。"},
+   {"q":"<code>edit_post</code> 是什么样的权限？","o":["元权限——针对具体对象，会转换为原始权限","原始权限——直接授予角色","只在 Multisite 中起作用的权限","已废弃，不再使用"],"a":0,"e":"map_meta_cap() 把它转换为 edit_posts、edit_others_posts 等。"},
+   {"q":"IAM 各阶段的正确顺序是？","o":["身份识别 → 认证 → 授权 → 审计","授权 → 身份识别 → 审计 → 认证","认证 → 审计 → 身份识别 → 授权","审计 → 授权 → 认证 → 身份识别"],"a":0,"e":"先声明你是谁并加以证明，然后检查权限并记录。"},
+   {"q":"权限授予角色、用户分配到角色的模型是什么？","o":["RBAC","ACL","ABAC","DAC"],"a":0,"e":"Role-Based Access Control."},
+   {"q":"Joomla 中权限主要授予什么？","o":["用户组（User Groups）","只给 Super User","单独授予文章作者","模板"],"a":0,"e":"用户组树以及 Inherited / Allowed / Denied 取值。"},
+   {"q":"投稿者（Contributor）无法在文章中添加图片。原因是？","o":["没有 <code>upload_files</code> 权限","没有 <code>read</code> 权限","媒体库已删除","图片体积太大"],"a":0,"e":"默认情况下 Contributor 不能上传文件。"}]
   </script></div>
 </section>
 
@@ -1238,18 +1238,18 @@ else:
     <li>简要描述 Joomla 或 Drupal 中的对应设置（1 页）。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["地区新闻门户网站：总编辑，部门编辑 （体育，经济），记者，实习生，摄影记者，SEO专家.",
-   "大学的网站：院长，系主任，教师，学生会，申请人 （订阅）.",
-   "在线商店的葡萄酒风格：店主，经理，内容管理员，仓储者，顾客.",
-   "餐厅网站：店主，菜单经理，预订管理员，博客作者，顾客.",
-   "旅行社：董事，旅游经理，导游博客，营销人员，客户.",
-   "学校网站：校长，副校长，班主任，科目教师和家长.",
-   "医疗诊所：主任医生，部门负责人，医生 （写文章），注册处，病人.",
-   "信息技术培训中心：领导者，方法师，导师，课程内容作者和学生.",
-   "运动俱乐部：主席，教练，新闻秘书，摄影师和球迷.",
-   "政府新闻服务：新闻秘书，部门专家，翻译员，公众用户.",
-   "出版社：主编，编辑，作者，校对者，读者-订阅者.",
-   "创业博客和文档门户：首席技术人员，技术作者，程序员 （客人编写），支持团队，客户."]
+  ["州新闻门户：主编、栏目编辑（体育、经济）、记者、实习生、摄影记者、SEO 专员。",
+   "大学院系网站：院办、教研室主任、教师、学生会、报考者（订阅者）。",
+   "类似 Uzum 的网上商店：店主、店铺经理、内容经理、仓库管理员、顾客。",
+   "餐厅网站：老板、菜单管理员、预订管理员、博客作者、顾客。",
+   "旅行社：经理、线路经理、导游博主、营销专员、客户。",
+   "学校网站：校长、副校长、班主任、科任教师、家长。",
+   "诊所：院长、科室主任、医生（撰写文章）、挂号处、患者。",
+   "IT 培训中心：负责人、教研员、导师、课程内容作者、学员。",
+   "体育俱乐部：主席、教练、新闻发言人、摄影师、球迷。",
+   "政府新闻处：新闻发言人、部门专员、翻译、公众用户。",
+   "图书出版社：总编辑、编辑、作者、校对员、读者订阅者。",
+   "初创公司博客与文档门户：CTO、技术写作人员、开发者（客座作者）、支持团队、客户。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1447,7 +1447,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1461,7 +1461,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1470,7 +1470,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1593,7 +1593,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

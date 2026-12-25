@@ -651,16 +651,16 @@ code{color:var(--accent)}
   <p class="lead-p">First try to recall the meaning of the term yourself, then click the card to check.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
-   {"t":"E-commerce","d":"Selling goods and services over the internet: a catalog, a cart, payment, delivery and order management."},
-   {"t":"WooCommerce","d":"A free, open-source e-commerce plugin for WordPress. Products are stored as a content type named <code>product</code>."},
-   {"t":"SKU (Stock Keeping Unit)","d":"A product’s unique warehouse code, for example <code>DOPPI-CHUST-01</code>. For accounting and inventory."},
-   {"t":"Variable product","d":"A product with several variants: size (S, M, L), color. Each variant can have its own price, SKU and stock."},
-   {"t":"Cart and checkout","d":"Savat — tanlangan mahsulotlar; checkout — manzil, yetkazib berish va to‘lov usulini kiritib, buyurtma berish bosqichi."},
-   {"t":"Payment gateway","d":"An intermediary between the shop and the bank/payment system: PayPal, Stripe, Payme, Click. It processes the card data instead of the shop."},
-   {"t":"Kupon","d":"A discount code: a percentage, a fixed amount off the cart, or a fixed amount off a product."},
-   {"t":"Shipping zone","d":"A region (country, province, postal code) and the methods that go with it: flat rate, free shipping, local pickup."},
-   {"t":"QQS (VAT)","d":"Value added tax. A shop must enter prices with or without tax and set up the calculation accordingly."},
-   {"t":"PCI DSS","d":"The security standard for payment card data. A shop that does not store card numbers itself and relies on a gateway has much lighter requirements."}
+   {"t":"E-commerce","d":"Selling goods and services online: catalogue, cart, payment, delivery and order management."},
+   {"t":"WooCommerce","d":"A free, open source e-commerce plugin for WordPress. Products are stored as a content type called <code>product</code>."},
+   {"t":"SKU (Stock Keeping Unit)","d":"A product’s unique warehouse code, for example <code>DOPPI-CHUST-01</code>. Used for accounting and stocktaking."},
+   {"t":"Variable product","d":"A product with several variants: size (S, M, L), colour. Each variant can have its own price, SKU and stock."},
+   {"t":"Cart and checkout","d":"The cart holds the selected products; checkout is the step where you enter the address, delivery and payment method and place the order."},
+   {"t":"Payment gateway","d":"An intermediary between the shop and the bank/payment system: PayPal, Stripe, Payme, Click. It processes card data instead of the shop."},
+   {"t":"Coupon","d":"A discount code: a percentage, a fixed amount off the cart or a fixed amount off a product."},
+   {"t":"Shipping zone","d":"A region (country, province, postcode) and its methods: flat rate, free shipping, local pickup."},
+   {"t":"VAT","d":"Value added tax. The shop must enter prices with or without tax and configure the calculation accordingly."},
+   {"t":"PCI DSS","d":"A security standard for payment card data. A shop that does not store card numbers and relies on a gateway faces much lighter requirements."}
   ]
   </script></div>
 </section>
@@ -708,20 +708,20 @@ code{color:var(--accent)}
     var w=document.getElementById('m15-tan'); if(!w) return; var A={};
     w.querySelectorAll('.m15t-q').forEach(function(q){ q.querySelectorAll('button').forEach(function(b){ b.addEventListener('click',function(){ q.querySelectorAll('button').forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); A[q.getAttribute('data-k')]=b.getAttribute('data-v'); upd(); }); }); });
     function upd(){
-      var r=w.querySelector('.m15t-r'); if(Object.keys(A).length<4){ r.textContent='Yana '+(4-Object.keys(A).length)+' more questions…'; return; }
+      var r=w.querySelector('.m15t-r'); if(Object.keys(A).length<4){ r.textContent='Another '+(4-Object.keys(A).length)+' question(s) left to answer…'; return; }
       var s={woo:0,mag:0,edd:0}, why=[];
-      if(A.tur==='r'){s.edd+=3; s.woo+=1; why.push('digital goods only: no warehouse or shipping needed');}
+      if(A.tur==='r'){s.edd+=3; s.woo+=1; why.push('digital goods only: no warehouse or delivery needed');}
       if(A.tur==='j'){s.woo+=2; s.mag+=2; why.push('physical goods: stock and shipping zones are needed');}
-      if(A.tur==='a'){s.woo+=3; s.mag+=1; why.push('mixed catalog: in WooCommerce physical, virtual and downloadable products work together');}
-      if(A.hajm==='k'){s.woo+=2; s.edd+=2; why.push('a small catalog works fine even on ordinary hosting');}
-      if(A.hajm==='o'){s.woo+=2; s.mag+=1; why.push('a medium catalog: WooCommerce is enough with good hosting and caching');}
-      if(A.hajm==='y'){s.mag+=3; why.push('a very large catalog and several warehouses: enterprise-level features are needed');}
-      if(A.jamoa==='1'){s.woo+=2; s.edd+=2; s.mag-=2; why.push('a small team: setup and support must be simple');}
+      if(A.tur==='a'){s.woo+=3; s.mag+=1; why.push('mixed catalogue: in WooCommerce physical, virtual and downloadable products work together');}
+      if(A.hajm==='k'){s.woo+=2; s.edd+=2; why.push('a small catalogue runs fine even on ordinary hosting');}
+      if(A.hajm==='o'){s.woo+=2; s.mag+=1; why.push('medium catalogue: with good hosting and caching WooCommerce is enough');}
+      if(A.hajm==='y'){s.mag+=3; why.push('a very large catalogue and several warehouses: enterprise-level capabilities are needed');}
+      if(A.jamoa==='1'){s.woo+=2; s.edd+=2; s.mag-=2; why.push('small team: installation and support must be simple');}
       if(A.jamoa==='d'){s.mag+=2; why.push('a team of developers can manage a complex platform');}
-      if(A.blog==='h'){s.woo+=2; s.edd+=2; why.push('content matters: WordPress already has blocks and pages');}
+      if(A.blog==='h'){s.woo+=2; s.edd+=2; why.push('content matters: WordPress blog and pages are ready to use');}
       var best=Object.keys(s).sort(function(a,b){return s[b]-s[a];})[0];
       var nom={woo:'WordPress + WooCommerce',mag:'Magento (Open Source or Adobe Commerce)',edd:'WordPress + Easy Digital Downloads'}[best];
-      r.innerHTML=':ik-maqsad: Tavsiya: <b>'+nom+'</b><br><small>Sabablar: '+why.join('; ')+'.</small>';
+      r.innerHTML=':ik-maqsad: Recommendation: <b>'+nom+'</b><br><small>Reasons: '+why.join('; ')+'.</small>';
     }
   })();
   </script>
@@ -744,7 +744,7 @@ code{color:var(--accent)}
         <text x="264" y="110" fill="#7C2D12" font-family="JetBrains Mono, monospace" font-size="11.5">_price: 99000</text>
         <text x="264" y="130" fill="#7C2D12" font-family="JetBrains Mono, monospace" font-size="11.5">_sku: DOPPI-01 · _stock: 5</text>
         <rect x="520" y="20" width="150" height="150" rx="14" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
-        <text x="595" y="44" text-anchor="middle" font-weight="700" fill="#064E3B">taksonomiya</text>
+        <text x="595" y="44" text-anchor="middle" font-weight="700" fill="#064E3B">taxonomy</text>
         <text x="595" y="80" text-anchor="middle" fill="#064E3B" font-family="JetBrains Mono, monospace" font-size="11.5">product_cat:</text>
         <text x="595" y="100" text-anchor="middle" fill="#064E3B">National clothing</text>
         <text x="595" y="130" text-anchor="middle" fill="#064E3B" font-family="JetBrains Mono, monospace" font-size="11.5">product_tag:</text>
@@ -795,7 +795,7 @@ ORDER BY CAST(m.meta_value AS INTEGER);
 }</pre>
 
   <div class="w-match" data-title="The task and the suitable platform"><script type="application/json">
-  [["Selling online courses and e-books, issuing a license key","Easy Digital Downloads"],["A small craft shop that has a blog","WooCommerce"],["A large distributor with warehouses in several countries","Magento / Adobe Commerce"],["Not dealing with a server at all, a monthly subscription","Shopify (SaaS)"]]
+  [["Selling online courses and e-books, issuing licence keys","Easy Digital Downloads"],["A small craft shop with a blog","WooCommerce"],["A large distributor with warehouses in several countries","Magento / Adobe Commerce"],["No server management at all, a monthly subscription","Shopify (SaaS)"]]
   </script></div>
 </section>
 
@@ -806,9 +806,9 @@ ORDER BY CAST(m.meta_value AS INTEGER);
   <h3>WooCommerce product types</h3>
   <div class="table-wrap"><div class="cap">Table 15.2. Product types and their use</div>
   <table><thead><tr><th>Type</th><th>When to use</th><th>Example</th></tr></thead><tbody>
-    <tr><td>Simple</td><td>One price, one SKU</td><td>Chinni choynak</td></tr>
+    <tr><td>Simple</td><td>One price, one SKU</td><td>Porcelain teapot</td></tr>
     <tr><td>Variable</td><td>Variants by attributes (each with its own price/stock)</td><td>T-shirt: S/M/L, white/black</td></tr>
-    <tr><td>Guruhlangan (Grouped)</td><td>Several separate products on one page</td><td>“Tableware set”: a teapot + 6 tea bowls</td></tr>
+    <tr><td>Grouped</td><td>Several separate products on one page</td><td>“Tableware set”: a teapot + 6 tea bowls</td></tr>
     <tr><td>External (External/Affiliate)</td><td>The button leads to another site</td><td>A product on a partner marketplace</td></tr>
     <tr><td>+ Virtual</td><td>No shipping needed</td><td>A master class ticket</td></tr>
     <tr><td>+ Downloadable</td><td>A file link after purchase</td><td>A PDF recipe book</td></tr>
@@ -863,7 +863,7 @@ ORDER BY CAST(m.meta_value AS INTEGER);
         <input type="text" class="m15-n" placeholder="Product name" aria-label="Product name">
         <input type="number" class="m15-r" placeholder="Regular price (soum)" aria-label="Regular price">
         <input type="number" class="m15-s" placeholder="Sale price (optional)" aria-label="Sale price">
-        <input type="number" class="m15-k" placeholder="Stock (pcs)" aria-label="Backup">
+        <input type="number" class="m15-k" placeholder="Stock (pcs)" aria-label="Reserve">
         <button class="btn sm primary m15-add" type="button">Publish</button>
         <div class="m15-msg m15-am"></div>
         <h5 style="margin-top:12px">:ik-sozlama: Tax</h5>
@@ -890,13 +890,13 @@ ORDER BY CAST(m.meta_value AS INTEGER);
   (function(){
     var w=document.getElementById('m15-shop'); if(!w) return;
     var q=function(s){return w.querySelector(s);};
-    var P=[{id:1,n:"Do‘ppi (Chust)",r:120000,s:99000,k:5},{id:2,n:"Atlas ro‘mol",r:180000,s:0,k:3},{id:3,n:"Chinni choynak",r:95000,s:0,k:12}];
+    var P=[{id:1,n:"Doppi cap (Chust)",r:120000,s:99000,k:5},{id:2,n:"Atlas silk scarf",r:180000,s:0,k:3},{id:3,n:"Porcelain teapot",r:95000,s:0,k:12}];
     var nid=4, cart={}, coupon=null, ship='kuryer', orders=[], oid=1045, done={};
-    var COUP={TALABA10:{t:'foiz',v:10,nom:'10% chegirma'},YANGI20000:{t:'qat',v:20000,nom:'savatdan 20 000 so‘m'}};
-    var SHIP={kuryer:{nom:'Andijan city — courier',narx:15000},pochta:{nom:'Across Uzbekistan — post',narx:30000},olib:{nom:'Pick up from the shop',narx:0}};
-    function so(x){return Math.round(x).toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' so‘m';}
+    var COUP={TALABA10:{t:'foiz',v:10,nom:'10% discount'},YANGI20000:{t:'qat',v:20000,nom:'20,000 soums off the cart'}};
+    var SHIP={kuryer:{nom:'Andijan city: courier',narx:15000},pochta:{nom:'Across Uzbekistan: post',narx:30000},olib:{nom:'Pickup from the shop',narx:0}};
+    function so(x){return Math.round(x).toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' soum';}
     function price(p){return p.s>0?p.s:p.r;}
-    function ms(n){ if(done[n]) return; done[n]=1; var li=w.querySelector('.m15-ms li[data-m="'+n+'"]'); if(li){li.className='ok'; li.textContent=':ik-ok: '+li.textContent;} var c=Object.keys(done).length; if(window.KG&&window.KG.setScore) window.KG.setScore('m15-shop',c,8,'Shop simulator missions'); if(c===8&&window.KG&&window.KG.toast) window.KG.toast(':ik-kubok: Do‘koningiz tayyor — 8/8!'); }
+    function ms(n){ if(done[n]) return; done[n]=1; var li=w.querySelector('.m15-ms li[data-m="'+n+'"]'); if(li){li.className='ok'; li.textContent=':ik-ok: '+li.textContent;} var c=Object.keys(done).length; if(window.KG&&window.KG.setScore) window.KG.setScore('m15-shop',c,8,'Shop simulator missions'); if(c===8&&window.KG&&window.KG.toast) window.KG.toast(':ik-kubok: Your shop is ready: 8/8!'); }
     function byId(id){ for(var i=0;i<P.length;i++) if(P[i].id===id) return P[i]; }
     function calc(){
       var sub=0, items=0; Object.keys(cart).forEach(function(id){ var p=byId(+id); sub+=price(p)*cart[id]; items+=cart[id]; });
@@ -908,30 +908,30 @@ ORDER BY CAST(m.meta_value AS INTEGER);
     function render(){
       var html='';
       P.forEach(function(p){ var inCart=cart[p.id]||0, left=p.k-inCart;
-        html+='<div class="m15-c"><b>'+p.n+'</b>'+(p.s>0?'<del>'+so(p.r)+'</del> ':'')+'<span class="pr">'+so(price(p))+'</span><div class="st'+(p.k<=0?' no':'')+'">'+(p.k<=0?'Zaxirada yo‘q':'Zaxirada: '+p.k+' dona')+'</div><button class="btn sm" type="button" data-add="'+p.id+'"'+(left<=0?' disabled':'')+'>Savatga</button></div>'; });
+        html+='<div class="m15-c"><b>'+p.n+'</b>'+(p.s>0?'<del>'+so(p.r)+'</del> ':'')+'<span class="pr">'+so(price(p))+'</span><div class="st'+(p.k<=0?' no':'')+'">'+(p.k<=0?'Out of stock':'In stock: '+p.k+' dona')+'</div><button class="btn sm" type="button" data-add="'+p.id+'"'+(left<=0?' disabled':'')+'>Add to cart</button></div>'; });
       q('.m15-cards').innerHTML=html;
       var c=calc(), rows='';
       Object.keys(cart).forEach(function(id){ var p=byId(+id); rows+='<tr><td>'+p.n+' × '+cart[id]+' <button class="btn sm" type="button" data-del="'+id+'">−</button></td><td>'+so(price(p)*cart[id])+'</td></tr>'; });
       var opts=''; Object.keys(SHIP).forEach(function(k){ opts+='<option value="'+k+'"'+(k===ship?' selected':'')+'>'+SHIP[k].nom+' ('+so(SHIP[k].narx)+')</option>'; });
-      q('.m15-cart').innerHTML='<h5 style="margin:6px 0">:ik-savat: Savat ('+c.items+' dona)</h5>'+(rows?'<table>'+rows+
-        '<tr><td>Oraliq jami</td><td>'+so(c.sub)+'</td></tr>'+(coupon?'<tr><td>Kupon '+coupon+' ('+COUP[coupon].nom+')</td><td>−'+so(c.disc)+'</td></tr>':'')+
-        '<tr><td>Yetkazib berish'+(c.free&&ship!=='olib'?' (bepul: 500 000 dan oshdi)':'')+'</td><td>'+so(c.sh)+'</td></tr>'+
-        '<tr class="m15-tot"><td>Jami</td><td>'+so(c.total)+'</td></tr>'+(c.tax?'<tr><td>incl. VAT (12%)</td><td>'+so(c.tax)+'</td></tr>':'')+'</table>'+
-        '<div class="m15-row"><input type="text" class="m15-cp" placeholder="Kupon kodi" aria-label="Kupon kodi"><button class="btn sm" type="button" data-coupon="1">Qo‘llash</button></div><div class="m15-msg m15-cm"></div>'+
+      q('.m15-cart').innerHTML='<h5 style="margin:6px 0">:ik-savat: Cart ('+c.items+' pcs)</h5>'+(rows?'<table>'+rows+
+        '<tr><td>Subtotal</td><td>'+so(c.sub)+'</td></tr>'+(coupon?'<tr><td>Coupon '+coupon+' ('+COUP[coupon].nom+')</td><td>−'+so(c.disc)+'</td></tr>':'')+
+        '<tr><td>Delivery'+(c.free&&ship!=='olib'?' (free: over 500,000)':'')+'</td><td>'+so(c.sh)+'</td></tr>'+
+        '<tr class="m15-tot"><td>Jami</td><td>'+so(c.total)+'</td></tr>'+(c.tax?'<tr><td>including VAT (12%)</td><td>'+so(c.tax)+'</td></tr>':'')+'</table>'+
+        '<div class="m15-row"><input type="text" class="m15-cp" placeholder="Kupon kodi" aria-label="Kupon kodi"><button class="btn sm" type="button" data-coupon="1">Apply</button></div><div class="m15-msg m15-cm"></div>'+
         '<div class="m15-row"><select class="m15-sh" aria-label="Yetkazib berish">'+opts+'</select></div>'+
         '<div class="m15-row"><select class="m15-pay" aria-label="To‘lov usuli"><option value="cod">Cash on delivery</option><option value="payme">Payme</option><option value="stripe">Stripe (card)</option><option value="paypal">PayPal</option></select><button class="btn sm primary" type="button" data-order="1">Place order</button></div>'
-        :'<p style="margin:0;color:var(--muted)">Savat bo‘sh.</p>');
+        :'<p style="margin:0;color:var(--muted)">The cart is empty.</p>');
       if(c.items>=3) ms(3); if(c.free && rows) ms(5); if(c.tax && rows) ms(6);
       var oh='';
       orders.forEach(function(o){
         var acts='';
-        if(o.st==='pending') acts='<button class="btn sm" type="button" data-pay="'+o.id+'|ok">To‘lov muvaffaqiyatli</button><button class="btn sm" type="button" data-pay="'+o.id+'|fail">To‘lov rad etildi</button>';
-        if(o.st==='processing') acts='<button class="btn sm" type="button" data-st="'+o.id+'|completed">Yuborildi → Bajarildi</button><button class="btn sm" type="button" data-st="'+o.id+'|refunded">Pulni qaytarish</button>';
-        if(o.st==='completed') acts='<button class="btn sm" type="button" data-st="'+o.id+'|refunded">Pulni qaytarish</button>';
-        if(o.st==='failed') acts='<button class="btn sm" type="button" data-st="'+o.id+'|cancelled">Bekor qilish</button>';
-        oh+='<div class="m15-o"><b>#'+o.id+'</b> '+so(o.total)+' · '+o.payNom+' <span class="m15-badge '+o.st+'">'+{pending:'To‘lov kutilmoqda',processing:'Ishlanmoqda',completed:'Bajarildi',failed:'Muvaffaqiyatsiz',cancelled:'Bekor qilingan',refunded:'Qaytarilgan'}[o.st]+'</span> '+acts+'</div>';
+        if(o.st==='pending') acts='<button class="btn sm" type="button" data-pay="'+o.id+'|ok">Payment successful</button><button class="btn sm" type="button" data-pay="'+o.id+'|fail">Payment declined</button>';
+        if(o.st==='processing') acts='<button class="btn sm" type="button" data-st="'+o.id+'|completed">Yuborildi → Bajarildi</button><button class="btn sm" type="button" data-st="'+o.id+'|refunded">Refund</button>';
+        if(o.st==='completed') acts='<button class="btn sm" type="button" data-st="'+o.id+'|refunded">Refund</button>';
+        if(o.st==='failed') acts='<button class="btn sm" type="button" data-st="'+o.id+'|cancelled">Cancel</button>';
+        oh+='<div class="m15-o"><b>#'+o.id+'</b> '+so(o.total)+' · '+o.payNom+' <span class="m15-badge '+o.st+'">'+{pending:'Awaiting payment',processing:'Ishlanmoqda',completed:'Done',failed:'Muvaffaqiyatsiz',cancelled:'Cancelled',refunded:'Qaytarilgan'}[o.st]+'</span> '+acts+'</div>';
       });
-      q('.m15-ord').innerHTML=orders.length?'<h5 style="margin:0 0 6px">:ik-royxat: Buyurtmalar (WooCommerce → Buyurtmalar)</h5>'+oh:'';
+      q('.m15-ord').innerHTML=orders.length?'<h5 style="margin:0 0 6px">:ik-royxat: Orders (WooCommerce → Orders)</h5>'+oh:'';
     }
     function reduceStock(o){ if(o.reduced) return; o.reduced=true; Object.keys(o.items).forEach(function(id){ var p=byId(+id); if(p) p.k=Math.max(0,p.k-o.items[id]); }); }
     function restock(o){ if(!o.reduced) return; o.reduced=false; Object.keys(o.items).forEach(function(id){ var p=byId(+id); if(p) p.k+=o.items[id]; }); }
@@ -941,7 +941,7 @@ ORDER BY CAST(m.meta_value AS INTEGER);
       if(!(r>0)){ m.style.color='var(--bad)'; m.textContent='The regular price must be a positive number.'; return; }
       if(s && s>=r){ m.style.color='var(--bad)'; m.textContent='The sale price must be lower than the regular price.'; return; }
       if(!(k>=0)) k=0;
-      P.push({id:nid++,n:n,r:r,s:s,k:k}); m.style.color='var(--ok)'; m.textContent='«'+n+'» nashr qilindi.'; ms(1); if(s) ms(2);
+      P.push({id:nid++,n:n,r:r,s:s,k:k}); m.style.color='var(--ok)'; m.textContent='«'+n+'» has been published.'; ms(1); if(s) ms(2);
       q('.m15-n').value=''; q('.m15-r').value=''; q('.m15-s').value=''; q('.m15-k').value=''; render();
     });
     q('.m15-tax').addEventListener('change',render);
@@ -950,7 +950,7 @@ ORDER BY CAST(m.meta_value AS INTEGER);
       var b=e.target.closest('button'); if(!b||!w.contains(b)) return;
       if(b.dataset.add){ var p=byId(+b.dataset.add); if((cart[p.id]||0)<p.k){ cart[p.id]=(cart[p.id]||0)+1; } render(); }
       else if(b.dataset.del){ cart[b.dataset.del]--; if(cart[b.dataset.del]<=0) delete cart[b.dataset.del]; render(); }
-      else if(b.dataset.coupon){ var code=(q('.m15-cp').value||'').trim().toUpperCase(); if(COUP[code]){ coupon=code; render(); q('.m15-cm').style.color='var(--ok)'; q('.m15-cm').textContent='Kupon qo‘llandi: '+COUP[code].nom+'.'; if(code==='TALABA10') ms(4); } else { q('.m15-cm').style.color='var(--bad)'; q('.m15-cm').textContent='«'+code+'» coupon does not exist. (Try: TALABA10, YANGI20000)'; } }
+      else if(b.dataset.coupon){ var code=(q('.m15-cp').value||'').trim().toUpperCase(); if(COUP[code]){ coupon=code; render(); q('.m15-cm').style.color='var(--ok)'; q('.m15-cm').textContent='Coupon applied: '+COUP[code].nom+'.'; if(code==='TALABA10') ms(4); } else { q('.m15-cm').style.color='var(--bad)'; q('.m15-cm').textContent='«'+code+'» coupon does not exist. (Try: TALABA10, YANGI20000)'; } }
       else if(b.dataset.order){ var c=calc(), pay=q('.m15-pay').value; var o={id:oid++,total:c.total,items:JSON.parse(JSON.stringify(cart)),pay:pay,payNom:{cod:'Naqd',payme:'Payme',stripe:'Stripe',paypal:'PayPal'}[pay],st:pay==='cod'?'processing':'pending'};
         if(o.st==='processing') reduceStock(o); orders.unshift(o); cart={}; coupon=null; ms(7); render(); }
       else if(b.dataset.pay){ var a=b.dataset.pay.split('|'); orders.forEach(function(o){ if(o.id===+a[0]){ if(a[1]==='ok'){ o.st='processing'; reduceStock(o); if(o.pay!=='cod') ms(8);} else o.st='failed'; } }); render(); }
@@ -967,20 +967,20 @@ ORDER BY CAST(m.meta_value AS INTEGER);
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">Stripe</h4><p>The card fields appear on the page, but they are actually inside Stripe's secure elements: the card number never reaches the store's server; a <b>token</b> arrives instead. Plugin: <b>WooCommerce Stripe Payment Gateway</b>. It also supports Apple Pay / Google Pay.</p></div>
   </div>
   <div class="table-wrap"><div class="cap">Table 15.3. WooCommerce order statuses</div>
-  <table><thead><tr><th>Status</th><th>Meaning</th><th>Backup</th></tr></thead><tbody>
-    <tr><td>Pending payment</td><td>The order is created, payment has not arrived yet</td><td>kamaymaydi</td></tr>
-    <tr><td>Failed</td><td>Payment was declined or an error occurred</td><td>kamaymaydi</td></tr>
-    <tr><td>Processing</td><td>Payment received; the order needs to be packed and shipped</td><td>kamaydi</td></tr>
-    <tr><td>On hold</td><td>Awaiting payment confirmation (for example a bank transfer)</td><td>kamaydi</td></tr>
+  <table><thead><tr><th>Status</th><th>Meaning</th><th>Reserve</th></tr></thead><tbody>
+    <tr><td>Pending payment</td><td>The order is created, payment has not arrived yet</td><td>does not decrease</td></tr>
+    <tr><td>Failed</td><td>Payment was declined or an error occurred</td><td>does not decrease</td></tr>
+    <tr><td>Processing</td><td>Payment received; the order needs to be packed and shipped</td><td>decreased</td></tr>
+    <tr><td>On hold</td><td>Awaiting payment confirmation (for example a bank transfer)</td><td>decreased</td></tr>
     <tr><td>Completed</td><td>The order has been delivered/handed over</td><td>—</td></tr>
     <tr><td>Cancelled / Refunded</td><td>Cancelled / money refunded</td><td>may be refunded</td></tr>
   </tbody></table></div>
   <div class="callout warn"><span class="ct">Important</span><p>An order is moved to the “paid” status only by <b>the payment system's server-to-server confirmation</b> (a signed callback/webhook). The buyer's browser returning to the “success” page does not prove the payment went through: they can open that page manually too.</p></div>
 
   <div class="w-trials" data-title="Predict, then check in the simulator"><script type="application/json">
-  [{"t":"Coupon and free shipping","task":"<p>Simulyatorda savatga 3 ta Atlas ro‘mol (3 × 180 000 = 540 000) soling va <code>TALABA10</code> kuponini qo‘llang.</p>","predict":{"q":"Will shipping be free?","o":["Yes, the subtotal is 540 000","No: after the discount it is 486 000 — below the threshold","The coupon does not affect shipping, it is always free","Kupon qo‘llanmaydi"],"a":1},"result":"Shipping is charged: 15 000 soum","why":"Bepul yetkazish sharti chegirmadan <b>keyingi</b> summa bo‘yicha tekshiriladi: 540 000 − 54 000 = 486 000 &lt; 500 000.","more":"In real WooCommerce, the “Free shipping” method lets you set separately whether the minimum amount is calculated before or after the discount."},
-   {"t":"A rejected payment and stock","task":"<p>Order 2 of the Do‘ppi (stock 5) through Payme, then press the “Payment rejected” button.</p>","predict":{"q":"What will the Do‘ppi stock be?","o":["3","5","0","7"],"a":1},"result":"5 dona — o‘zgarmadi","why":"Stock decreases when the payment is confirmed (processing). A failed payment does not reduce stock.","more":"With cash on delivery the order becomes “Processing” immediately and the stock decreases immediately."},
-   {"t":"Noto‘g‘ri chegirma","task":"<p>In the admin panel try to add a product with a regular price of 100 000 and a sale price of 120 000.</p>","predict":{"q":"Nima bo‘ladi?","o":["The product is sold for 120 000","Error: the sale price must be lower than the regular price","The product becomes free","Chegirma 20% bo‘ladi"],"a":1},"result":"An error message, the product is not added","why":"Chegirma narxi mantiqan odatiy narxdan kichik bo‘lishi kerak; WooCommerce admin panelida ham bu haqda ogohlantiradi.","more":"A discount can be time-limited: a start and an end date through the “Schedule” link."}]
+  [{"t":"Coupon and free shipping","task":"<p>In the simulator, add 3 Atlas scarves to the cart (3 × 180,000 = 540,000) and apply the <code>TALABA10</code> coupon.</p>","predict":{"q":"Will delivery be free?","o":["Yes, the subtotal is 540,000","No: after the discount it is 486,000, below the threshold","The coupon does not affect delivery; it is always free","The coupon is not applied"],"a":1},"result":"Delivery is paid: 15,000 soums","why":"The free shipping condition is checked against the amount <b>after</b> the discount: 540,000 − 54,000 = 486,000 &lt; 500,000.","more":"In real WooCommerce, the “Free shipping” method lets you set separately whether the minimum amount is counted before or after the discount."},
+   {"t":"Declined payment and stock","task":"<p>Order 2 Doppi caps (stock 5) through Payme, then press the “Payment declined” button.</p>","predict":{"q":"What will the stock of Doppi caps be?","o":["3","5","0","7"],"a":1},"result":"5 items, unchanged","why":"Stock decreases when payment is confirmed (processing). A failed payment does not reduce stock.","more":"With cash on delivery the order goes straight to “Processing” and stock decreases at once."},
+   {"t":"Wrong discount","task":"<p>In the admin panel, try to add a product with a regular price of 100,000 and a sale price of 120,000.</p>","predict":{"q":"What happens?","o":["The product is sold at 120,000","Error: the sale price must be lower than the regular price","The product becomes free","The discount will be 20%"],"a":1},"result":"An error message; the product is not added","why":"The sale price must logically be lower than the regular price; the WooCommerce admin panel warns about this too.","more":"A discount can be time-limited: set the start and end dates through the “Schedule” link."}]
   </script></div>
 
   <div class="w-sql" data-title="Updating stock: a new batch has arrived at the warehouse" data-desc="10 units of the Atlas scarf (post_id 202) have arrived at the warehouse. Change _stock to 10 and _stock_status to 'instock'." data-tekshir="SELECT post_id, meta_key, meta_value FROM wp_postmeta WHERE post_id=202 AND meta_key IN ('_stock','_stock_status') ORDER BY meta_key">
@@ -1040,7 +1040,7 @@ stavka = int(input())
 # soliqsiz = ?
 # qqs = ?
   </script>
-  <script type="application/json" class="testlar">[{"in":"112000\n12","out":"Soliqsiz: 100000 so‘m, QQS: 12000 so‘m"},{"in":"250000\n12","out":"Soliqsiz: 223214 so‘m, QQS: 26786 so‘m"},{"in":"99000\n12","out":"Soliqsiz: 88393 so‘m, QQS: 10607 so‘m","nom":"chegirmali do‘ppi"},{"in":"50000\n0","out":"Soliqsiz: 50000 so‘m, QQS: 0 so‘m","nom":"nol stavka"},{"in":"118000\n18","out":"Soliqsiz: 100000 so‘m, QQS: 18000 so‘m","nom":"boshqa stavka"}]</script>
+  <script type="application/json" class="testlar">[{"in":"112000\n12","out":"Soliqsiz: 100000 so‘m, QQS: 12000 so‘m"},{"in":"250000\n12","out":"Soliqsiz: 223214 so‘m, QQS: 26786 so‘m"},{"in":"99000\n12","out":"Soliqsiz: 88393 so‘m, QQS: 10607 so‘m","nom":"discounted skullcap (do‘ppi)"},{"in":"50000\n0","out":"Soliqsiz: 50000 so‘m, QQS: 0 so‘m","nom":"zero rate"},{"in":"118000\n18","out":"Soliqsiz: 100000 so‘m, QQS: 18000 so‘m","nom":"another rate"}]</script>
   <script type="text/plain" class="yechim">
 narx = int(input())
 stavka = int(input())
@@ -1050,10 +1050,10 @@ print(f"Soliqsiz: {soliqsiz} so‘m, QQS: {qqs} so‘m")
   </script></div>
 
   <div class="w-tf" data-title="Quick check: topic 15.3"><script type="application/json">
-  [{"s":"If prices are entered with tax, the 12% VAT in a 112 000 soum product is 13 440 soum.","a":false,"e":"Narx ichidagi soliq: 112 000 × 12 / 112 = 12 000. 13 440 — bu soliq ustiga qo‘shilganda bo‘lardi."},
-   {"s":"When working with Stripe, the card number does not reach the shop server; a token arrives instead.","a":true,"e":"That is why the risk for the shop and the PCI DSS requirements are reduced."},
-   {"s":"The customer returning to a “Thank you, the payment went through” page is enough to mark the order “paid”.","a":false,"e":"Only the payment system’s server-to-server confirmation (with a signature) is reliable."},
-   {"s":"Giving a warehouse employee the “Shop manager” role rather than administrator is safer.","a":true,"e":"The principle of least privilege: the employee works only with orders and products and cannot install plugins."}]
+  [{"s":"If prices include tax, the 12% VAT in a 112,000-soum product is 13,440 soums.","a":false,"e":"Tax included in the price: 112,000 × 12 / 112 = 12,000. 13,440 would be the case if tax were added on top."},
+   {"s":"With Stripe, the card number does not reach the shop’s server; a token arrives instead.","a":true,"e":"This reduces the risk and the PCI DSS requirements for the shop."},
+   {"s":"The buyer returning to the “Thank you, payment received” page is enough to mark the order as “paid”.","a":false,"e":"Only the payment system’s server-to-server confirmation (with a signature) is reliable."},
+   {"s":"It is safer to give a warehouse worker the “Shop manager” role, not administrator.","a":true,"e":"The principle of least privilege: the employee works only with orders and products and cannot install plugins."}]
   </script></div>
 </section>
 
@@ -1087,9 +1087,9 @@ print(f"Soliqsiz: {soliqsiz} so‘m, QQS: {qqs} so‘m")
   </div>
   <div class="w-tf" data-title="True or false?"><script type="application/json">
   [{"s":"Easy Digital Downloads is designed for selling physical goods with shipping zones.","a":false,"e":"EDD is for digital products."},
-   {"s":"Each variant of a variable product can have its own price and stock.","a":true,"e":"For example, size L costs more and has different stock."},
+   {"s":"Each variant of a variable product can have its own price and stock.","a":true,"e":"For example, size L may cost more and have a different stock."},
    {"s":"The WooCommerce core has a “cash on delivery” method.","a":true,"e":"Cash on delivery is one of the offline methods."},
-   {"s":"The “Processing” status means the payment has not yet arrived.","a":false,"e":"That is “Pending payment”. Processing — the payment was received, the order is being prepared."},
+   {"s":"The “Processing” status means the payment has not arrived yet.","a":false,"e":"That is “Pending payment”. Processing means the payment is received and the order is being prepared."},
    {"s":"The free version of Magento is called Magento Open Source.","a":true,"e":"The paid enterprise version is Adobe Commerce."}]
   </script></div>
 </section>
@@ -1097,16 +1097,16 @@ print(f"Soliqsiz: {soliqsiz} so‘m, QQS: {qqs} so‘m")
 <section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 15"><script type="application/json">
-  [{"q":"WooCommerce nima?","o":["An open-source e-commerce plugin for WordPress","Mustaqil CMS","To‘lov tizimi","Hosting turi"],"a":0,"e":"It is installed on top of WordPress."},
+  [{"q":"What is WooCommerce?","o":["An open source e-commerce plugin for WordPress","A standalone CMS","Payment system","Hosting type"],"a":0,"e":"It is installed on top of WordPress."},
    {"q":"What is the lightest solution for a WordPress site that sells only e-books and online courses?","o":["Easy Digital Downloads","Magento","OpenCart","Joomla VirtueMart"],"a":0,"e":"EDD specializes in digital products."},
-   {"q":"As which content type are products stored in WooCommerce?","o":["<code>product</code>","<code>page</code>","<code>shop_item</code>","<code>attachment</code>"],"a":0,"e":"The categories are the <code>product_cat</code> taxonomy."},
-   {"q":"Which product type is needed to sell a T-shirt in sizes S, M, L at different prices?","o":["Variable","Simple","Tashqi (External)","Guruhlangan (Grouped)"],"a":0,"e":"Variants based on attributes."},
-   {"q":"Where is the card number processed in a Stripe integration?","o":["On Stripe’s side; a token comes to the shop","WordPress bazasida","In the shop owner’s Excel file","Brauzer cookie’sida"],"a":0,"e":"That is why the shop does not store card data."},
-   {"q":"Which status means the payment was received and the order is being prepared?","o":["Processing","Pending payment","Failed","On hold"],"a":0,"e":"Processing — it needs to be shipped."},
-   {"q":"The price with tax is 224 000 soum, VAT is 12%. What is the tax amount?","o":["24 000","26 880","22 400","12 000"],"a":0,"e":"224 000 × 12 / 112 = 24 000."},
-   {"q":"What is shown in the tax rates table in WooCommerce?","o":["Country, state, postcode, city, rate, name, priority","Only the product name","Kupon kodlari","Mijoz paroli"],"a":0,"e":"A region + a rate + extra parameters."},
-   {"q":"How do you prevent the “0 soum order” attack?","o":["Always recalculate the price on the server from the database","Store the price in a hidden input","Hide the cart button","Turn the page into an image"],"a":0,"e":"A price that comes from the customer is not trusted."},
-   {"q":"When is Magento more suitable?","o":["An enterprise with a large catalog, several warehouses and a team of developers","A single craftsman’s 10 products","Shaxsiy blog","PDF sales only"],"a":0,"e":"Magento is powerful, but complex and resource-hungry."}]
+   {"q":"As which content type are products stored in WooCommerce?","o":["<code>product</code>","<code>page</code>","<code>shop_item</code>","<code>attachment</code>"],"a":0,"e":"Its categories are the <code>product_cat</code> taxonomy."},
+   {"q":"Which product type is needed to sell a T-shirt in sizes S, M, L at different prices?","o":["Variable","Simple","External","Grouped"],"a":0,"e":"Variants based on attributes."},
+   {"q":"Where is the card number processed with a Stripe integration?","o":["On Stripe’s side; the shop receives a token","In the WordPress database","In the shop owner’s Excel file","In the browser cookie"],"a":0,"e":"That is why the shop does not store card data."},
+   {"q":"Which status means payment received and the order being prepared?","o":["Processing","Pending payment","Failed","On hold"],"a":0,"e":"Processing: it needs to be shipped."},
+   {"q":"The price with tax is 224,000 soums, VAT 12%. What is the tax amount?","o":["24 000","26 880","22 400","12 000"],"a":0,"e":"224 000 × 12 / 112 = 24 000."},
+   {"q":"What is specified in the WooCommerce tax rates table?","o":["Country, state, postcode, city, rate, name, priority","Only the product name","Coupon codes","Customer password"],"a":0,"e":"Region + rate + additional parameters."},
+   {"q":"How do you prevent the “0-soum order” attack?","o":["Always recalculate the price on the server from the database","Store the price in a hidden input","Hide the cart button","Turn the page into an image"],"a":0,"e":"A price coming from the client is not trusted."},
+   {"q":"In which case is Magento a better fit?","o":["A company with a large catalogue, several warehouses and a team of developers","A single craftsman’s 10 products","Personal blog","Selling only PDFs"],"a":0,"e":"Magento is powerful but complex and resource-hungry."}]
   </script></div>
 </section>
 
@@ -1136,7 +1136,7 @@ print(f"Soliqsiz: {soliqsiz} so‘m, QQS: {qqs} so‘m")
     <li>Draw the payment flow (buyer → gateway → callback → order status) as a diagram and write down the security measures.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Hunarmandchilik do‘koni (Rishton kulolchiligi): o‘zgaruvchan mahsulot — piyola o‘lchami; zona — Farg‘ona vodiysi / Toshkent.","Kitob do‘koni: qog‘oz kitob + elektron versiya (yuklab olinadigan); kupon — talabalar uchun 15%.","Gul yetkazib berish: virtual «tabriknoma» qo‘shimchasi; zona — Andijon shahri, olib ketish bepul.","Sport anjomlari: futbolka (S/M/L, rang); 1 000 000 dan bepul yetkazish.","An online course center: digital only — compare WooCommerce and EDD.","A sweets shop (cake orders): prepayment through Payme, a delivery date field.","Home appliances: a large catalog — compare WooCommerce and Magento by the number of warehouses.","National clothing (atlas, adras): sold by the meter — a variable product or a custom field.","Kompyuter ehtiyot qismlari: SKU va zaxira ogohlantirishi; guruhlangan mahsulot — «Yig‘ma kompyuter».","A café (takeaway): menu products, pickup is free, a courier — 15 000.","Children’s toys: a category by age, gift wrapping — a paid add-on.","A travel agency: a tour package — a virtual product, an advance of 30% (the idea of a coupon or a partial payment)."]
+  ["Craft shop (Rishtan pottery): a variable product with bowl sizes; zones: Fergana Valley / Tashkent.","Bookshop: a paper book + an electronic version (downloadable); a 15% coupon for students.","Flower delivery: a virtual “greeting card” add-on; zone: Andijan city, free pickup.","Sports goods: T-shirts (S/M/L, colour); free shipping from 1,000,000.","Online course centre: digital only; compare WooCommerce and EDD.","Confectionery (cake orders): advance payment through Payme, a delivery date field.","Household appliances: a large catalogue; compare WooCommerce and Magento by number of warehouses.","National clothing (atlas, adras): selling by the metre with a variable product or a custom field.","Computer parts: SKU and stock alerts; a grouped product “Custom-built PC”.","Cafe (takeaway): menu products, free pickup, courier 15,000.","Children’s toys: categories by age, gift wrapping as a paid add-on.","Travel agency: a tour package as a virtual product, 30% advance (a coupon or partial payment idea)."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1356,7 +1356,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1479,7 +1479,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

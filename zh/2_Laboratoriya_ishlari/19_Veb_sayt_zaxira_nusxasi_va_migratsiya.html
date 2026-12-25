@@ -612,7 +612,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/cms-tizimlari/2_Laboratoriya_ishlari/19_Veb_sayt_zaxira_nusxasi_va_migratsiya.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/cms-tizimlari/en/2_Laboratoriya_ishlari/19_Veb_sayt_zaxira_nusxasi_va_migratsiya.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/cms-tizimlari/ru/2_Laboratoriya_ishlari/19_Veb_sayt_zaxira_nusxasi_va_migratsiya.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/cms-tizimlari/zh/2_Laboratoriya_ishlari/19_Veb_sayt_zaxira_nusxasi_va_migratsiya.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/cms-tizimlari/2_Laboratoriya_ishlari/19_Veb_sayt_zaxira_nusxasi_va_migratsiya.html">
 </head>
 <body data-prog="cms">
-<script type="application/json" id="lesson-meta">{"id": "A19", "kind": "laboratoriya", "num": 19, "prog": "cms", "title": "网站备份（backup）与迁移（Clone、Duplicator 插件）", "lead": "插件一更新网站就“白屏”、主机到期或网站被黑——你有备份吗？今天你将学习正确创建 WordPress 网站的<b>备份</b>（backup）以及把它<b>迁移到另一台服务器</b>（migration）：用 Duplicator 打完整包、手动迁移（文件 + 数据库 + 替换 URL）、序列化数据陷阱和 3-2-1 原则。把 LocalWP 网站迁到“真实主机”的过程会先在模拟器中练习。", "duration": "2 个学时（80 分钟）", "goals": ["说明 WordPress 网站由哪些部分组成（文件、数据库、wp-config.php）以及备份应包含什么", "用 Duplicator 创建安装包（归档 + installer.php）并过滤大文件", "完成把网站迁移到新服务器的各个步骤：创建数据库和用户、用安装程序安装、替换 URL、删除安装文件", "在手动迁移中用 SQL 更新 siteurl/home 和内容中的 URL", "解释为什么在序列化数据中直接替换很危险，并正确地重新计算长度", "根据 3-2-1 原则和保存期限制定备份策略"], "plan": ["网站备份（backup）与迁移（Clone、Duplicator 插件）"], "file": "19_Veb_sayt_zaxira_nusxasi_va_migratsiya.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A19", "kind": "laboratoriya", "num": 19, "prog": "cms", "title": "网站备份（backup）与迁移（Clone、Duplicator 插件）", "lead": "插件一更新网站就“白屏”、主机到期或网站被黑——你有备份吗？今天你将学习正确创建 WordPress 网站的<b>备份</b>（backup）以及把它<b>迁移到另一台服务器</b>（migration）：用 Duplicator 打完整包、手动迁移（文件 + 数据库 + 替换 URL）、序列化数据陷阱和 3-2-1 原则。把 LocalWP 网站迁到“真实主机”的过程会先在模拟器中练习。", "duration": "2课时（80分钟）", "goals": ["说明 WordPress 网站由哪些部分组成（文件、数据库、wp-config.php）以及备份应包含什么", "用 Duplicator 创建安装包（归档 + installer.php）并过滤大文件", "完成把网站迁移到新服务器的各个步骤：创建数据库和用户、用安装程序安装、替换 URL、删除安装文件", "在手动迁移中用 SQL 更新 siteurl/home 和内容中的 URL", "解释为什么在序列化数据中直接替换很危险，并正确地重新计算长度", "根据 3-2-1 原则和保存期限制定备份策略"], "plan": ["网站备份（backup）与迁移（Clone、Duplicator 插件）"], "file": "19_Veb_sayt_zaxira_nusxasi_va_migratsiya.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▦</span><span>CMS 系统</span></a>
@@ -650,14 +650,14 @@ code{color:var(--accent)}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"备份（backup）","d":"网站文件和数据库的副本，无论是完整的 （full），仅为数据库，仅为文件或增量."},
-   {"t":"Migratsiya","d":"移动网站：LocalWP → 托管，从一个主机到另一个主机，域名转换，HTTP → HTTPS."},
-   {"t":"Duplicator","d":"WordPress plagini: saytni bitta <b>arxiv</b> (fayllar + baza) va <b>installer.php</b> ko‘rinishidagi paketga yig‘adi; yangi serverda installer orqali tiklanadi."},
-   {"t":"installer.php","d":"复制器安装程序：打开档案，导入数据库，替换URL和路径. 安装完成后 <b>必须删除</b>."},
-   {"t":"Search &amp; Replace","d":"Bazadagi eski URL’ni yangisiga almashtirish (masalan, <code>http://uzbekshop.local</code> → <code>https://uzbekshop.uz</code>). Serializatsiyani hisobga oluvchi vosita bilan bajariladi."},
-   {"t":"Serializatsiya (PHP)","d":"Massiv/obyektni satrga aylantirish: <code>s:5:\"salom\";</code> — satr uzunligi baytlarda yozilgan. Uzunlik noto‘g‘ri bo‘lsa, ma’lumot o‘qilmaydi."},
-   {"t":"3-2-1 qoidasi","d":"至少 <b>3</b> 一个副本， <b>2</b> 在不同的承运人， <b>1</b> 现在，我们可以将这些数据转移到其他地方 （离站式，例如云）."},
-   {"t":"WP-CLI","d":"在WordPress中使用命令行工具： <code>wp db export</code>, <code>wp search-replace</code>在LocalWP中使用Open site shell打开."}
+   {"t":"备份（backup）","d":"网站文件和数据库在某一时刻的副本。可分为完整（full）、仅数据库、仅文件或增量备份。"},
+   {"t":"迁移","d":"把网站从一处迁到另一处：LocalWP → 主机、从一个主机到另一个、更换域名、HTTP → HTTPS。"},
+   {"t":"Duplicator","d":"WordPress 插件：把网站打包成一个<b>归档文件</b>（文件 + 数据库）和 <b>installer.php</b> 组成的包；在新服务器上通过 installer 还原。"},
+   {"t":"installer.php","d":"Duplicator 安装程序：解压归档、导入数据库、替换 URL 和路径。安装完成后<b>务必删除</b>。"},
+   {"t":"查找和替换（Search &amp; Replace）","d":"把数据库中的旧 URL 替换为新 URL（例如 <code>http://uzbekshop.local</code> → <code>https://uzbekshop.uz</code>）。须用能处理序列化数据的工具完成。"},
+   {"t":"序列化（PHP）","d":"把数组/对象转换为字符串：<code>s:5:\"salom\";</code>——字符串长度以字节记录。长度错误时数据无法读取。"},
+   {"t":"3-2-1 原则","d":"至少 <b>3</b> 份副本，存于 <b>2</b> 种不同介质，其中 <b>1</b> 份在异地（offsite，例如云端）。"},
+   {"t":"WP-CLI","d":"WordPress 的命令行工具：<code>wp db export</code>、<code>wp search-replace</code>。在 LocalWP 中通过“Open site shell”打开。"}
   ]
   </script></div>
 </section>
@@ -710,10 +710,10 @@ code{color:var(--accent)}
     <tr><td><b>手动</b>：phpMyAdmin + FTP/压缩包、WP-CLI</td><td>完全可控，不限大小</td><td>替换 URL 必须使用能正确处理序列化数据的工具</td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
-  [{"s":"仅需备份数据库，图片也会存储在数据库中.","a":false,"e":"Bazada faqat rasm haqidagi yozuv (attachment) bor; fayllarning o‘zi <code>wp-content/uploads/</code> da."},
-   {"s":"Duplicator paketi ikki qismdan iborat: arxiv va installer.php.","a":true,"e":"这两个文件都会被加载到一个新的服务器的文件中."},
-   {"s":"在 phpMyAdmin 中使用简单的 REPLACE 替换旧数据库URL，在所有表中都是安全的.","a":false,"e":"序列化数据会改变行长，导致它们被破坏.特殊工具 （重复器安装程序，WP-CLI search-replace） 会重新计算长度."},
-   {"s":"O‘rnatishdan keyin installer.php ni serverda qoldirish xavfsizlik xavfi tug‘diradi.","a":true,"e":"它可以用来重置站点或尝试获取数据. 复制器也会提醒你删除它."}]
+  [{"s":"只备份数据库就够了——图片也保存在数据库里。","a":false,"e":"数据库中只有关于图片的记录（attachment）；文件本身位于 <code>wp-content/uploads/</code>。"},
+   {"s":"Duplicator 包由两部分组成：归档文件和 installer.php。","a":true,"e":"两者上传到新服务器的同一个文件夹中。"},
+   {"s":"在 phpMyAdmin 中用普通 REPLACE 替换所有表里的旧 URL 总是安全的。","a":false,"e":"序列化数据中字符串长度改变后数据会损坏。专门工具（Duplicator installer、WP-CLI search-replace）会重新计算长度。"},
+   {"s":"安装后把 installer.php 留在服务器上会带来安全风险。","a":true,"e":"他人可能借此尝试重装网站或获取数据。Duplicator 自身也会提醒删除。"}]
   </script></div>
 </section>
 
@@ -776,34 +776,34 @@ code{color:var(--accent)}
       inst:{step:0,dbname:'',dbuser:'',dbpass:'',err:'',installed:false,newurl:'https://uzbekshop.uz',replaced:false,removed:false},
       url:'https://uzbekshop.uz/',ms:{},msg:''};
     var ARCH='uzbekshop_20261128_archive.zip', INS='installer.php';
-    var MS=[['m1','大视频过，档案小于500MB'],['m2','已建立包，下载了两个文件'],['m3','将存档和安装程序加载到 public_html'],['m4','创建了数据库，用户和ALL PRIVILEGES'],['m5','安装程序已连接到数据库并安装'],['m6','URL https://uzbekshop.uz ga almashtirildi'],['m7','已删除安装文件'],['m8','网站在新域名上正确打开']];
+    var MS=[['m1','大视频已过滤，归档小于 500 MB'],['m2','包已生成，两个文件均已下载'],['m3','归档和 installer 已上传到 public_html'],['m4','已创建数据库、用户并授予 ALL PRIVILEGES'],['m5','installer 已连接数据库并完成安装'],['m6','URL https://uzbekshop.uz ga almashtirildi'],['m7','安装文件已删除'],['m8','网站在新域名上正常打开']];
     function done(k){ S.ms[k]=true; }
-    function ms(){ var n=Object.keys(S.ms).length; W.querySelector('.a19-ms').innerHTML='<b>Missiyalar ('+n+'/8)</b>'+MS.map(function(m){return '<div class="'+(S.ms[m[0]]?'done':'')+'">'+(S.ms[m[0]]?'✓ ':'○ ')+m[1]+'</div>';}).join('')+(n===8?'<div class="done" style="border:0">迁移成功！现在在实体站点上重复.</div>':''); }
+    function ms(){ var n=Object.keys(S.ms).length; W.querySelector('.a19-ms').innerHTML='<b>任务（'+n+'/8)</b>'+MS.map(function(m){return '<div class="'+(S.ms[m[0]]?'done':'')+'">'+(S.ms[m[0]]?'✓ ':'○ ')+m[1]+'</div>';}).join('')+(n===8?'<div class="done" style="border:0">迁移成功！现在请在真实网站上重做一遍。</div>':''); }
     function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
     function size(){ return S.src.filter&&/promo-video/.test(S.src.filt)?410:1310; }
     function draw(){
       W.querySelectorAll('[data-t]').forEach(function(b){b.classList.toggle('on',b.dataset.t===S.tab);});
       var h='';
       if(S.tab==='src'){
-        var s=S.src; h='<div class="a19-hd"><b>uzbekshop.local</b> · wp-admin · Duplicator → Backups (eski versiyalarda: Packages)</div><div class="a19-in">';
+        var s=S.src; h='<div class="a19-hd"><b>uzbekshop.local</b> · wp-admin · Duplicator → Backups（旧版本中为：Packages）</div><div class="a19-in">';
         if(s.step==='setup'){
-          h+='<h3>Yangi paket: 1. Setup</h3><div class="box"><h4>Nom</h4><input type="text" value="uzbekshop_20261128" style="width:100%"></div><div class="box"><h4>Archive → Files</h4><label><input type="checkbox" class="a19-fon"'+(s.filter?' checked':'')+'> Enable file filters</label><div style="margin-top:6px">Papkalar (har qatorda bitta):</div><textarea class="a19-filt" rows="3" placeholder="/wp-content/uploads/...">'+esc(s.filt)+'</textarea><small>Maslahat: kesh papkalari va katta video fayllarni filtrlang (videolarni YouTube kabi xizmatlarga joylash yaxshiroq).</small></div><button type="button" class="wpb" data-a="scan">Next → Scan</button>';
+          h+='<h3>新建包：1. Setup</h3><div class="box"><h4>名称</h4><input type="text" value="uzbekshop_20261128" style="width:100%"></div><div class="box"><h4>Archive → Files</h4><label><input type="checkbox" class="a19-fon"'+(s.filter?' checked':'')+'> Enable file filters</label><div style="margin-top:6px">文件夹（每行一个）：</div><textarea class="a19-filt" rows="3" placeholder="/wp-content/uploads/...">'+esc(s.filt)+'</textarea><small>建议：过滤缓存文件夹和大型视频文件（视频最好放到 YouTube 之类的服务上）。</small></div><button type="button" class="wpb" data-a="scan">Next → Scan</button>';
         } else if(s.step==='scan'){
           var sz=size();
-          h+='<h3>2. Scan</h3><div class="box"><h4>Setup</h4><div class="ok">✓ PHP 8.2, MySQL 8.0 — mos</div></div><div class="box"><h4>Archive: Files</h4>'+(sz>500?'<div class="wa">! Size Checks: 1.31 GB — katta! Ko‘p hostinglar yuklash hajmini cheklaydi.</div><div class="wa">! Large Files: /wp-content/uploads/promo-video/aksiya-4k.mp4 (900 MB)</div>':'<div class="ok">✓ Size Checks: '+sz+' MB</div><div class="ok">✓ Large Files： 没有找到 （使用过器）</div>')+'<div class="ok">✓ 名字检查：没有问题</div></div><div class="box"><h4>档案：数据库</h4><div class="ok">✓ 18个表格， 24 MB</div></div>'+(sz>500?'<label><input type="checkbox" class="a19-ack"'+(s.ack?' checked':'')+'> Ha, ogohlantirishlarga qaramay davom etaman</label><br>':'')+'<button type="button" class="wpb sec" data-a="back">← Back</button><button type="button" class="wpb" data-a="build">Build</button>';
+          h+='<h3>2. Scan</h3><div class="box"><h4>Setup</h4><div class="ok">✓ PHP 8.2, MySQL 8.0 — mos</div></div><div class="box"><h4>Archive: Files</h4>'+(sz>500?'<div class="wa">! Size Checks: 1.31 GB——太大了！许多主机限制上传大小。</div><div class="wa">! Large Files: /wp-content/uploads/promo-video/aksiya-4k.mp4 (900 MB)</div>':'<div class="ok">✓ Size Checks: '+sz+' MB</div><div class="ok">✓ Large Files: 未发现（过滤生效）</div>')+'<div class="ok">✓ Name Checks: 无问题</div></div><div class="box"><h4>Archive: Database</h4><div class="ok">✓ 18 张表，24 MB</div></div>'+(sz>500?'<label><input type="checkbox" class="a19-ack"'+(s.ack?' checked':'')+'> 是的，忽略警告继续</label><br>':'')+'<button type="button" class="wpb sec" data-a="back">← Back</button><button type="button" class="wpb" data-a="build">Build</button>';
         } else if(s.step==='build'){
-          h+='<h3>3. Build</h3><div class="box">'+(s.built?'<div class="ok">✓ 备份完成</div><table class="f"><tr><td>存档</td><td>'+ARCH+'</td><td>'+size()+' MB</td><td><button type="button" class="wpb" data-dl="a">下载时间：</button></td></tr><tr><td>安装程序</td><td>'+INS+'</td><td>0.4 MB</td><td><button type="button" class="wpb" data-dl="i">Download</button></td></tr></table><button type="button" class="wpb" data-dl="both" style="margin-top:6px">Download Both Files</button>':'<div>Arxiv yaratilmoqda…</div><div class="bar"><i class="a19-pb"></i></div>')+'</div><div class="box"><h4>下载 （您的计算机）</h4>'+(Object.keys(S.pc).length?Object.keys(S.pc).map(function(f){return '<div>'+f+'</div>';}).join(''):'<i>bo‘sh</i>')+'</div><button type="button" class="wpb sec" data-a="new">Yangi paket</button>';
+          h+='<h3>3. Build</h3><div class="box">'+(s.built?'<div class="ok">✓ Backup completed</div><table class="f"><tr><td>Archive</td><td>'+ARCH+'</td><td>'+size()+' MB</td><td><button type="button" class="wpb" data-dl="a">Download</button></td></tr><tr><td>Installer</td><td>'+INS+'</td><td>0.4 MB</td><td><button type="button" class="wpb" data-dl="i">Download</button></td></tr></table><button type="button" class="wpb" data-dl="both" style="margin-top:6px">Download Both Files</button>':'<div>正在创建归档……</div><div class="bar"><i class="a19-pb"></i></div>')+'</div><div class="box"><h4>已下载（你的电脑）</h4>'+(Object.keys(S.pc).length?Object.keys(S.pc).map(function(f){return '<div>'+f+'</div>';}).join(''):'<i>空</i>')+'</div><button type="button" class="wpb sec" data-a="new">新建包</button>';
         }
         h+='</div>';
       } else if(S.tab==='host'){
         var H=S.host;
         h='<div class="a19-hd cp"><b>Hosting boshqaruv paneli</b> · uzbekshop.uz · foydalanuvchi: cpuzs</div><div class="a19-in"><div style="margin-bottom:8px"><button type="button" class="wpb'+(H.fm?'':' sec')+'" data-a="fm">Fayl menejeri</button><button type="button" class="wpb'+(H.fm?' sec':'')+'" data-a="db">MySQL bazalari</button></div>';
         if(H.fm){
-          h+='<div class="box"><h4>/home/cpuzs/public_html</h4><table class="f">'+(H.files.length?H.files.map(function(f){return '<tr><td>'+esc(f)+'</td><td style="text-align:right">'+(f==='cgi-bin/'?'':'<button type="button" class="wpb red" data-del="'+esc(f)+'">O‘chirish</button>')+'</td></tr>';}).join(''):'<tr><td><i>bo‘sh</i></td></tr>')+'</table></div><div class="box"><h4>上传  在您的计算机上的文件</h4>'+(Object.keys(S.pc).length?Object.keys(S.pc).map(function(f){return '<button type="button" class="wpb" data-up="'+f+'">Yuklash: '+f+'</button>';}).join(''):'<i>首先在源网站上下载包.</i>')+'</div>';
+          h+='<div class="box"><h4>/home/cpuzs/public_html</h4><table class="f">'+(H.files.length?H.files.map(function(f){return '<tr><td>'+esc(f)+'</td><td style="text-align:right">'+(f==='cgi-bin/'?'':'<button type="button" class="wpb red" data-del="'+esc(f)+'">删除</button>')+'</td></tr>';}).join(''):'<tr><td><i>空</i></td></tr>')+'</table></div><div class="box"><h4>上传（Upload）——你电脑上的文件</h4>'+(Object.keys(S.pc).length?Object.keys(S.pc).map(function(f){return '<button type="button" class="wpb" data-up="'+f+'">下载： '+f+'</button>';}).join(''):'<i>请先在源网站下载包。</i>')+'</div>';
         } else {
-          h+='<div class="box"><h4>新的数据库</h4>在cpuzs_<input type="text" class="a19-ndb" size="12" placeholder="shop"> <button type="button" class="wpb" data-a="mkdb">创建数据库</button><div>数据库： '+(H.dbs.join(', ')||'—')+'</div></div>';
-          h+='<div class="box"><h4>新的用户</h4>在cpuzs_<input type="text" class="a19-nus" size="10" placeholder="admin"> 密码： <input type="password" class="a19-npw" size="12"> <button type="button" class="wpb" data-a="mkus">创建用户</button><div>用户可以： '+(H.users.map(function(u){return u.n;}).join(', ')||'—')+'</div></div>';
-          h+='<div class="box"><h4>将用户添加到数据库</h4><select class="a19-su">'+H.users.map(function(u){return '<option>'+u.n+'</option>';}).join('')+'</select> → <select class="a19-sd">'+H.dbs.map(function(d){return '<option>'+d+'</option>';}).join('')+'</select> <label><input type="checkbox" class="a19-all"> 所有特权</label> <button type="button" class="wpb" data-a="grant">添加</button><div>'+Object.keys(H.priv).map(function(k){return esc(k)+': '+H.priv[k];}).join('<br>')+'</div></div>';
+          h+='<div class="box"><h4>新建数据库</h4>cpuzs_<input type="text" class="a19-ndb" size="12" placeholder="shop"> <button type="button" class="wpb" data-a="mkdb">Create Database</button><div>数据库： '+(H.dbs.join(', ')||'—')+'</div></div>';
+          h+='<div class="box"><h4>新建用户</h4>cpuzs_<input type="text" class="a19-nus" size="10" placeholder="admin"> 密码：<input type="password" class="a19-npw" size="12"> <button type="button" class="wpb" data-a="mkus">Create User</button><div>用户： '+(H.users.map(function(u){return u.n;}).join(', ')||'—')+'</div></div>';
+          h+='<div class="box"><h4>将用户添加到数据库</h4><select class="a19-su">'+H.users.map(function(u){return '<option>'+u.n+'</option>';}).join('')+'</select> → <select class="a19-sd">'+H.dbs.map(function(d){return '<option>'+d+'</option>';}).join('')+'</select> <label><input type="checkbox" class="a19-all"> ALL PRIVILEGES</label> <button type="button" class="wpb" data-a="grant">Add</button><div>'+Object.keys(H.priv).map(function(k){return esc(k)+': '+H.priv[k];}).join('<br>')+'</div></div>';
         }
         h+=(S.msg?'<div class="box '+(/^!/.test(S.msg)?'er':'ok')+'">'+esc(S.msg.replace(/^!/,''))+'</div>':'')+'</div>';
       } else {
@@ -817,47 +817,47 @@ code{color:var(--accent)}
     function page(){
       var I=S.inst, u=S.url;
       if(u.indexOf('installer.php')>0){
-        if(!has(INS)) return '<h3>404 Not Found</h3><p>installer.php topilmadi.'+(I.removed?' (O‘rnatish fayllari o‘chirilgan — bu to‘g‘ri!)':'')+'</p>';
-        if(!has(ARCH)) return '<h3>Duplicator installer</h3><div class="box er">Archive file not found! installer.php va arxiv bitta papkada bo‘lishi kerak.</div>';
-        if(I.step===0) return '<h3>复制器  第4步中的第一步： Deployment</h3><div class="box"><h4>验证时间</h4><div class="ok">✓ 存档： '+ARCH+'</div><div class="ok">✓ PHP 8.2</div></div><div class="box"><h4>Database</h4><div class="grid2"><span>Action</span><span>Connect and remove all data</span><span>Host</span><input type="text" value="localhost" disabled><span>Database</span><input type="text" class="a19-idb" value="'+esc(I.dbname)+'" placeholder="cpuzs_shop"><span>User</span><input type="text" class="a19-ius" value="'+esc(I.dbuser)+'" placeholder="cpuzs_admin"><span>Password</span><input type="password" class="a19-ipw"></div>'+(I.err?'<div class="er" style="margin-top:6px">'+esc(I.err)+'</div>':'')+'<button type="button" class="wpb" data-a="validate" style="margin-top:6px">Validate</button></div>';
-        if(I.step===1) return '<h3>第2步： 安装数据库</h3><div class="box"><div class="ok">✓ 数据库连接</div><div class="ok">✓ 已提取的档案</div><div class="ok">✓ 18个已导入的表</div></div><button type="button" class="wpb" data-a="next2">下一个</button>';
-        if(I.step===2) return '<h3>Step 3 of 4: Update Data</h3><div class="box"><h4>Search &amp; Replace (serializatsiyani hisobga oladi)</h4><div class="grid2"><span>Old URL</span><input type="text" value="http://uzbekshop.local" disabled><span>New URL</span><input type="text" class="a19-nu" value="'+esc(I.newurl)+'"><span>Old path</span><input type="text" value="C:/Users/talaba/Local Sites/uzbekshop/app/public" disabled><span>New path</span><input type="text" value="/home/cpuzs/public_html" disabled></div></div><button type="button" class="wpb" data-a="next3">Next</button>';
-        if(I.step===3) return '<h3>第4步： 测试站点</h3><div class="box"><div class="ok">✓ 安装成功</div><div>在 Search &amp; 替换： '+(I.replaced?'<span class="ok">更新了412条记录 → '+esc(I.newurl)+'</span>':'<span class="er">URL noto‘g‘ri: '+esc(I.newurl)+'</span>')+'</div><p>下一步： <b>管理员登录</b> → 访问网站并删除安装文件.</p></div><button type="button" class="wpb" data-u="https://uzbekshop.uz/wp-admin/">管理员登录</button>';
+        if(!has(INS)) return '<h3>404 Not Found</h3><p>未找到 installer.php。'+(I.removed?' （安装文件已删除——这是正确的！）':'')+'</p>';
+        if(!has(ARCH)) return '<h3>Duplicator installer</h3><div class="box er">Archive file not found! installer.php 和归档必须位于同一文件夹。</div>';
+        if(I.step===0) return '<h3>Duplicator — Step 1 of 4: Deployment</h3><div class="box"><h4>Validation</h4><div class="ok">✓ Archive: '+ARCH+'</div><div class="ok">✓ PHP 8.2</div></div><div class="box"><h4>Database</h4><div class="grid2"><span>Action</span><span>Connect and remove all data</span><span>Host</span><input type="text" value="localhost" disabled><span>Database</span><input type="text" class="a19-idb" value="'+esc(I.dbname)+'" placeholder="cpuzs_shop"><span>User</span><input type="text" class="a19-ius" value="'+esc(I.dbuser)+'" placeholder="cpuzs_admin"><span>Password</span><input type="password" class="a19-ipw"></div>'+(I.err?'<div class="er" style="margin-top:6px">'+esc(I.err)+'</div>':'')+'<button type="button" class="wpb" data-a="validate" style="margin-top:6px">Validate</button></div>';
+        if(I.step===1) return '<h3>Step 2 of 4: Install Database</h3><div class="box"><div class="ok">✓ Database connection OK</div><div class="ok">✓ Archive extracted (files)</div><div class="ok">✓ 18 tables imported</div></div><button type="button" class="wpb" data-a="next2">Next</button>';
+        if(I.step===2) return '<h3>Step 3 of 4: Update Data</h3><div class="box"><h4>Search &amp; Replace（会处理序列化数据）</h4><div class="grid2"><span>Old URL</span><input type="text" value="http://uzbekshop.local" disabled><span>New URL</span><input type="text" class="a19-nu" value="'+esc(I.newurl)+'"><span>Old path</span><input type="text" value="C:/Users/talaba/Local Sites/uzbekshop/app/public" disabled><span>New path</span><input type="text" value="/home/cpuzs/public_html" disabled></div></div><button type="button" class="wpb" data-a="next3">Next</button>';
+        if(I.step===3) return '<h3>Step 4 of 4: Test Site</h3><div class="box"><div class="ok">✓ Install Successful</div><div>Search &amp; replace: '+(I.replaced?'<span class="ok">已更新 412 条记录 → '+esc(I.newurl)+'</span>':'<span class="er">URL 错误： '+esc(I.newurl)+'</span>')+'</div><p>下一步：<b>Admin Login</b> → 登录网站并删除安装文件。</p></div><button type="button" class="wpb" data-u="https://uzbekshop.uz/wp-admin/">Admin Login</button>';
       }
       if(/\/wp-admin\/$/.test(u)){
         if(!I.installed) return '<h3>404 Not Found</h3>';
         var left=S.host.files.filter(function(f){return f===INS||f===ARCH;});
-        return '<h3>Boshqaruv paneli — uzbekshop.uz</h3>'+(left.length?'<div class="box"><span class="wa">发现重复器： 安装文件： '+left.join(', ')+'. Xavfsizlik uchun ularni o‘chiring!</span><br><button type="button" class="wpb red" data-a="rmfiles" style="margin-top:6px">Remove Installation Files Now!</button></div>':'<div class="box ok">✓ 安装文件已被删除</div>')+'<div class="box">建议： 设置 → 永久链接 → 保存更改 （更新htaccess规则）.</div>';
+        return '<h3>仪表盘 — uzbekshop.uz</h3>'+(left.length?'<div class="box"><span class="wa">Duplicator：发现安装文件： '+left.join(', ')+'. Xavfsizlik uchun ularni o‘chiring!</span><br><button type="button" class="wpb red" data-a="rmfiles" style="margin-top:6px">Remove Installation Files Now!</button></div>':'<div class="box ok">✓ 安装文件已删除。</div>')+'<div class="box">建议：设置 → 固定链接 → “保存更改”（用于刷新 .htaccess 规则）。</div>';
       }
-      if(has('index.html')) return '<div class="site" style="text-align:center"><h3>Sayt tez orada ishga tushadi</h3><p style="color:#646970">Bu hosting provayderining standart sahifasi (public_html/index.html).</p></div><p class="wa">Nima uchun WordPress emas? Server <code>index.html</code> ni <code>index.php</code> dan oldin ochadi — eski faylni o‘chiring.</p>';
+      if(has('index.html')) return '<div class="site" style="text-align:center"><h3>网站即将上线</h3><p style="color:#646970">这是主机服务商的默认页面（public_html/index.html）。</p></div><p class="wa">为什么不是 WordPress？服务器会优先打开 <code>index.html</code> 而非 <code>index.php</code>——请删除旧文件。</p>';
       if(!I.installed) return '<h3>Index of /</h3><div>'+S.host.files.map(esc).join('<br>')+'</div>';
       var base=I.replaced?I.newurl:'http://uzbekshop.local';
       if(I.replaced&&!has(INS)&&!has(ARCH)) done('m8');
-      return '<div class="site"><b style="font-size:16px">Uzbekshop</b><p>Kuzgi aksiya — 20% chegirma!</p><p style="font:12px var(--f-mono)">&lt;img src="'+base+'/wp-content/uploads/banner.webp"&gt;<br>&lt;a href="'+base+'/telefonlar/"&gt;</p>'+(I.replaced?'<div class="ok">✓ 所有链接和图片都在新域名上</div>':'<div class="er">无法加载图片：链接仍向旧本地址</div>')+'</div>';
+      return '<div class="site"><b style="font-size:16px">Uzbekshop</b><p>Kuzgi aksiya — 20% chegirma!</p><p style="font:12px var(--f-mono)">&lt;img src="'+base+'/wp-content/uploads/banner.webp"&gt;<br>&lt;a href="'+base+'/telefonlar/"&gt;</p>'+(I.replaced?'<div class="ok">✓ 所有链接和图片都已指向新域名</div>':'<div class="er">✗ 图片无法加载：链接仍指向旧的本地地址</div>')+'</div>';
     }
     W.addEventListener('click',function(e){
       var t=e.target, a=t.dataset.a;
       if(t.dataset.t){ S.tab=t.dataset.t; draw(); return; }
       if(t.dataset.u){ S.url=t.dataset.u; S.tab='br'; draw(); return; }
       if(t.dataset.dl){ if(t.dataset.dl!=='i') S.pc[ARCH]=1; if(t.dataset.dl!=='a') S.pc[INS]=1; if(S.pc[ARCH]&&S.pc[INS]) done('m2'); draw(); return; }
-      if(t.dataset.up){ if(!has(t.dataset.up)) S.host.files.push(t.dataset.up); S.msg='Yuklandi: '+t.dataset.up; if(has(ARCH)&&has(INS)) done('m3'); draw(); return; }
-      if(t.dataset.del){ S.host.files=S.host.files.filter(function(f){return f!==t.dataset.del;}); S.msg='O‘chirildi: '+t.dataset.del; draw(); return; }
+      if(t.dataset.up){ if(!has(t.dataset.up)) S.host.files.push(t.dataset.up); S.msg='已上传： '+t.dataset.up; if(has(ARCH)&&has(INS)) done('m3'); draw(); return; }
+      if(t.dataset.del){ S.host.files=S.host.files.filter(function(f){return f!==t.dataset.del;}); S.msg='已删除： '+t.dataset.del; draw(); return; }
       if(!a) return;
       var s=S.src, H=S.host, I=S.inst;
       if(a==='scan'){ s.filter=W.querySelector('.a19-fon').checked; s.filt=W.querySelector('.a19-filt').value; s.step='scan'; if(size()<500) done('m1'); }
       if(a==='back'){ s.step='setup'; }
-      if(a==='build'){ var ack=W.querySelector('.a19-ack'); if(size()>500&&!(ack&&ack.checked)){ alert('确认警告或过大文件. @ info： shell'); return; } s.step='build'; s.built=false; }
+      if(a==='build'){ var ack=W.querySelector('.a19-ack'); if(size()>500&&!(ack&&ack.checked)){ alert('请确认警告或过滤掉大文件。'); return; } s.step='build'; s.built=false; }
       if(a==='new'){ s.step='setup'; s.built=false; }
       if(a==='fm'){ H.fm=true; } if(a==='db'){ H.fm=false; }
-      if(a==='mkdb'){ var n=W.querySelector('.a19-ndb').value.trim(); if(/^[a-z0-9_]+$/.test(n)){ var d='cpuzs_'+n; if(H.dbs.indexOf(d)<0) H.dbs.push(d); S.msg='Baza yaratildi: '+d; } else S.msg='！名字只包含小拉丁字母，数字和_.'; }
-      if(a==='mkus'){ var un=W.querySelector('.a19-nus').value.trim(), pw=W.querySelector('.a19-npw').value; if(!/^[a-z0-9_]+$/.test(un)) S.msg='！用户名是不正确的'; else if(pw.length<8) S.msg='密码至少要有8个字符 （在真实托管中，这是一个强大的密码！）.'; else { H.users=H.users.filter(function(u){return u.n!=='cpuzs_'+un;}); H.users.push({n:'cpuzs_'+un,p:pw}); S.msg='创建了一个用户： cpuzs_'+un; } }
-      if(a==='grant'){ var su=W.querySelector('.a19-su'), sd=W.querySelector('.a19-sd'); if(su&&sd&&su.value&&sd.value){ H.priv[su.value+' → '+sd.value]=W.querySelector('.a19-all').checked?'ALL PRIVILEGES':'imtiyozlarsiz'; S.msg='这个用户已被添加到数据库.'; if(W.querySelector('.a19-all').checked) done('m4'); } else S.msg='首先创建一个数据库和用户.'; }
+      if(a==='mkdb'){ var n=W.querySelector('.a19-ndb').value.trim(); if(/^[a-z0-9_]+$/.test(n)){ var d='cpuzs_'+n; if(H.dbs.indexOf(d)<0) H.dbs.push(d); S.msg='数据库已创建： '+d; } else S.msg='!名称只能由小写拉丁字母、数字和 _ 组成。'; }
+      if(a==='mkus'){ var un=W.querySelector('.a19-nus').value.trim(), pw=W.querySelector('.a19-npw').value; if(!/^[a-z0-9_]+$/.test(un)) S.msg='!用户名无效。'; else if(pw.length<8) S.msg='!密码至少 8 个字符（在真实主机上请用强密码！）。'; else { H.users=H.users.filter(function(u){return u.n!=='cpuzs_'+un;}); H.users.push({n:'cpuzs_'+un,p:pw}); S.msg='已创建用户：cpuzs_'+un; } }
+      if(a==='grant'){ var su=W.querySelector('.a19-su'), sd=W.querySelector('.a19-sd'); if(su&&sd&&su.value&&sd.value){ H.priv[su.value+' → '+sd.value]=W.querySelector('.a19-all').checked?'ALL PRIVILEGES':'imtiyozlarsiz'; S.msg='已将用户添加到数据库。'; if(W.querySelector('.a19-all').checked) done('m4'); } else S.msg='!请先创建数据库和用户。'; }
       if(a==='validate'){ I.dbname=W.querySelector('.a19-idb').value.trim(); I.dbuser=W.querySelector('.a19-ius').value.trim(); I.dbpass=W.querySelector('.a19-ipw').value;
         var us=H.users.filter(function(u){return u.n===I.dbuser;})[0];
-        if(H.dbs.indexOf(I.dbname)<0) I.err='Baza topilmadi: «'+I.dbname+'. 在主机板中输入创建的完整名称 （带前）.';
-        else if(!us) I.err='Foydalanuvchi topilmadi: «'+I.dbuser+'».';
-        else if(us.p!==I.dbpass) I.err='拒绝访问：错误的密码';
-        else if(H.priv[I.dbuser+' → '+I.dbname]!=='ALL PRIVILEGES') I.err='这个用户没有权限访问此数据库 （Add User To Database → ALL PRIVILEGES）.';
+        if(H.dbs.indexOf(I.dbname)<0) I.err='未找到数据库：“'+I.dbname+'”。请填写主机面板中创建的完整名称（含前缀）。';
+        else if(!us) I.err='未找到用户：“'+I.dbuser+'».';
+        else if(us.p!==I.dbpass) I.err='Access denied：密码错误。';
+        else if(H.priv[I.dbuser+' → '+I.dbname]!=='ALL PRIVILEGES') I.err='该用户对此数据库没有权限（Add User To Database → ALL PRIVILEGES）。';
         else { I.err=''; I.step=1; I.installed=true; done('m5'); } }
       if(a==='next2'){ I.step=2; }
       if(a==='next3'){ I.newurl=W.querySelector('.a19-nu').value.trim().replace(/\/+$/,''); I.replaced=I.newurl==='https://uzbekshop.uz'; if(I.replaced) done('m6'); I.step=3; }
@@ -907,10 +907,10 @@ $table_prefix = <span class="ts">'wp_'</span>;                       <span class
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="预测结果"><script type="application/json">
-  [{"t":"只有siteurl和home","task":"<p>只有手动迁移 <code>wp_options</code> 在第 <code>siteurl</code> 和第 <code>home</code> 没有任何其他东西.</p>","predict":{"q":"Nima bo‘ladi?","o":["Hammasi ishlaydi","页面打开，但文章中的图片和内部链接将返回旧地址","无法打开页面","只有管理板不能工作"],"a":1},"result":"内容中的URL已过时.","why":"这篇文章 （<code>post_content</code>）， meta字段和 widget 中保存完整的 URL.","more":"需要一个完整的 search- replace （包括序列化）."},
-   {"t":"Jadval prefiksi","task":"<p>Manba saytda prefiks <code>uzs_</code>, yangi <code>wp-config.php</code> da esa <code>$table_prefix = 'wp_';</code> qoldi.</p>","predict":{"q":"当他们打开网站时会发生什么？","o":["Sayt ishlaydi","显示WordPress安装页面 无法找到表格","仅删除图片","Kesh xatosi"],"a":1},"result":"WordPress安装页面","why":"这是一个WordPress <code>wp_options</code> 在数据库中搜索 <code>uzs_options</code> 没有.","more":"序列前必须与来源相同."},
-   {"t":"简单的REPLACE进行序列化","task":"<p>phpMyAdmin’da <code>UPDATE wp_options SET option_value = REPLACE(option_value, 'http://uzbekshop.local', 'https://uzbekshop.uz');</code></p>","predict":{"q":"主题设置怎么样？","o":["Yangilanadi","长度不匹配，无法读取设置 （标识和颜色丢失）","删除并重新创建","Hech narsa"],"a":1},"result":"主题设置将会被除.","why":"<code>s:39</code> satri endi 37 belgili — unserialize xato beradi.","more":"在独立任务的Python中，你自己编写长度计算."},
-   {"t":"在同一个服务器上备份","task":"<p>每日备份是网站所在的服务器 <code>/backups</code> 在文件中存储.</p>","predict":{"q":"如果服务器磁盘故障？","o":["Zaxiradan tiklaymiz","网站和备份都会消失","托管自行恢复 保证","仅丢失数据库"],"a":1},"result":"这一切都将一同灭亡.","why":"3-2-1 规则的1部分至少有一个副本在其他地方 （offsite）.","more":"云 （Google Drive，S3），其他服务器或外部磁盘."}]
+  [{"t":"只改 siteurl 和 home","task":"<p>手动迁移时只更新了 <code>wp_options</code> 中的 <code>siteurl</code> 和 <code>home</code>，其他什么都没改。</p>","predict":{"q":"会发生什么？","o":["一切正常","网站能打开，但文章中的图片和内部链接仍指向旧地址","网站根本打不开","只有后台无法使用"],"a":1},"result":"内容中的 URL 仍是旧的。","why":"文章正文（<code>post_content</code>）、元字段和小工具中保存的是完整 URL。","more":"需要完整的 search-replace（并处理序列化数据）。"},
+   {"t":"数据表前缀","task":"<p>源网站的表前缀是 <code>uzs_</code>，而新的 <code>wp-config.php</code> 中仍是 <code>$table_prefix = 'wp_';</code>。</p>","predict":{"q":"打开网站时会怎样？","o":["网站运行正常","WordPress 显示安装页面——找不到数据表","只有图片丢失","缓存错误"],"a":1},"result":"“安装 WordPress”页面。","why":"WordPress 查找 <code>wp_options</code>，而数据库里是 <code>uzs_options</code>。","more":"前缀必须与源网站一致。"},
+   {"t":"普通 REPLACE 与序列化数据","task":"<p>在 phpMyAdmin 中执行：<code>UPDATE wp_options SET option_value = REPLACE(option_value, 'http://uzbekshop.local', 'https://uzbekshop.uz');</code></p>","predict":{"q":"主题设置（theme_mods）会怎样？","o":["会被更新","长度不匹配，设置无法读取（徽标、配色“丢失”）","会被删除并重新创建","什么都没有"],"a":1},"result":"主题设置会“丢失”。","why":"标记为 <code>s:39</code> 的字符串现在只有 37 个字符——unserialize 会报错。","more":"在自主学习任务的 Python 程序中，你要自己实现长度的重新计算。"},
+   {"t":"备份放在同一台服务器上","task":"<p>每日备份就保存在网站所在服务器的 <code>/backups</code> 文件夹中。</p>","predict":{"q":"如果服务器硬盘损坏呢？","o":["用备份恢复","网站和备份一起丢失","主机商保证会恢复","只丢失数据库"],"a":1},"result":"全部一起丢失。","why":"3-2-1 原则中的“1”——至少一份副本放在异地（offsite）。","more":"云端（Google Drive、S3）、另一台服务器或外置硬盘。"}]
   </script></div>
 </section>
 
@@ -976,7 +976,7 @@ ORDER BY meta_id;
 import re
 satr = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"a:2:{s:4:\"logo\";s:39:\"https://uzbekshop.uz/uploads/logo.png\";s:4:\"rang\";s:7:\"#2271b1\";}","out":"a:2:{s:4:\"logo\";s:37:\"https://uzbekshop.uz/uploads/logo.png\";s:4:\"rang\";s:7:\"#2271b1\";}"},{"in":"s:22:\"https://uzbekshop.uz/\";","out":"s:21:\"https://uzbekshop.uz/\";","nom":"bitta satr"},{"in":"a:1:{s:5:\"nomi\";s:10:\"O‘zbekiston\";}","out":"a:1:{s:4:\"nomi\";s:13:\"O‘zbekiston\";}","nom":"UTF-8: ‘ — 3 bayt"},{"in":"a:2:{i:0;s:3:\"abc\";i:1;i:42;}","out":"a:2:{i:0;s:3:\"abc\";i:1;i:42;}","nom":"o‘zgarmaydi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"a:2:{s:4:\"logo\";s:39:\"https://uzbekshop.uz/uploads/logo.png\";s:4:\"rang\";s:7:\"#2271b1\";}","out":"a:2:{s:4:\"logo\";s:37:\"https://uzbekshop.uz/uploads/logo.png\";s:4:\"rang\";s:7:\"#2271b1\";}"},{"in":"s:22:\"https://uzbekshop.uz/\";","out":"s:21:\"https://uzbekshop.uz/\";","nom":"单行"},{"in":"a:1:{s:5:\"nomi\";s:10:\"O‘zbekiston\";}","out":"a:1:{s:4:\"nomi\";s:13:\"O‘zbekiston\";}","nom":"UTF-8：‘ 占 3 字节"},{"in":"a:2:{i:0;s:3:\"abc\";i:1;i:42;}","out":"a:2:{i:0;s:3:\"abc\";i:1;i:42;}","nom":"保持不变"}]</script>
   <script type="text/plain" class="yechim">
 import re
 satr = input()
@@ -994,7 +994,7 @@ n = int(input())
 sanalar = [input().strip() for _ in range(n)]
 k = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"6\n2026-09-28\n2026-09-30\n2026-10-15\n2026-10-31\n2026-11-26\n2026-11-27\n2","out":"Saqlanadi: 2026-09-30, 2026-10-31, 2026-11-26, 2026-11-27\nO‘chiriladi: 2026-09-28, 2026-10-15"},{"in":"3\n2026-11-01\n2026-11-02\n2026-11-03\n5","out":"Saqlanadi: 2026-11-01, 2026-11-02, 2026-11-03\nO‘chiriladi: yo‘q","nom":"K katta"},{"in":"5\n2026-01-10\n2026-01-20\n2026-02-05\n2026-02-25\n2026-03-01\n1","out":"Saqlanadi: 2026-01-20, 2026-02-25, 2026-03-01\nO‘chiriladi: 2026-01-10, 2026-02-05","nom":"oylik nusxalar"}]</script>
+  <script type="application/json" class="testlar">[{"in":"6\n2026-09-28\n2026-09-30\n2026-10-15\n2026-10-31\n2026-11-26\n2026-11-27\n2","out":"Saqlanadi: 2026-09-30, 2026-10-31, 2026-11-26, 2026-11-27\nO‘chiriladi: 2026-09-28, 2026-10-15"},{"in":"3\n2026-11-01\n2026-11-02\n2026-11-03\n5","out":"Saqlanadi: 2026-11-01, 2026-11-02, 2026-11-03\nO‘chiriladi: yo‘q","nom":"K 很大"},{"in":"5\n2026-01-10\n2026-01-20\n2026-02-05\n2026-02-25\n2026-03-01\n1","out":"Saqlanadi: 2026-01-20, 2026-02-25, 2026-03-01\nO‘chiriladi: 2026-01-10, 2026-02-05","nom":"月度副本"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 sanalar = [input().strip() for _ in range(n)]
@@ -1015,7 +1015,7 @@ print("O‘chiriladi: " + (", ".join(ketadi) if ketadi else "yo‘q"))
 n = int(input())
 nusxalar = [input().split("|") for _ in range(n)]
   </script>
-  <script type="application/json" class="testlar">[{"in":"3\nIshchi sayt|SSD|lokal\nDuplicator arxivi|HDD|lokal\nGoogle Drive|bulut|offsite","out":"Nusxalar: 3 (kamida 3) — ha\nTashuvchilar: 3 (kamida 2) — ha\nOffsite: 1 (kamida 1) — ha\nXulosa: 3-2-1 bajarildi"},{"in":"3\nSayt|SSD|lokal\nZaxira 1|ssd|lokal\nZaxira 2|SSD|lokal","out":"Nusxalar: 3 (kamida 3) — ha\nTashuvchilar: 1 (kamida 2) — yo‘q\nOffsite: 0 (kamida 1) — yo‘q\nXulosa: 3-2-1 bajarilmadi","nom":"hammasi bitta serverda"},{"in":"2\nSayt|SSD|lokal\nS3|bulut|offsite","out":"Nusxalar: 2 (kamida 3) — yo‘q\nTashuvchilar: 2 (kamida 2) — ha\nOffsite: 1 (kamida 1) — ha\nXulosa: 3-2-1 bajarilmadi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3\nIshchi sayt|SSD|lokal\nDuplicator arxivi|HDD|lokal\nGoogle Drive|bulut|offsite","out":"Nusxalar: 3 (kamida 3) — ha\nTashuvchilar: 3 (kamida 2) — ha\nOffsite: 1 (kamida 1) — ha\nXulosa: 3-2-1 bajarildi"},{"in":"3\nSayt|SSD|lokal\nZaxira 1|ssd|lokal\nZaxira 2|SSD|lokal","out":"Nusxalar: 3 (kamida 3) — ha\nTashuvchilar: 1 (kamida 2) — yo‘q\nOffsite: 0 (kamida 1) — yo‘q\nXulosa: 3-2-1 bajarilmadi","nom":"全部在一台服务器上"},{"in":"2\nSayt|SSD|lokal\nS3|bulut|offsite","out":"Nusxalar: 2 (kamida 3) — yo‘q\nTashuvchilar: 2 (kamida 2) — ha\nOffsite: 1 (kamida 1) — ha\nXulosa: 3-2-1 bajarilmadi"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 nusxalar = [input().split("|") for _ in range(n)]
@@ -1063,7 +1063,7 @@ eski = input()
 yangi = input()
 n = int(input())
     </script>
-    <script type="application/json" class="testlar">[{"in":"http://uzbekshop.local\nhttps://uzbekshop.uz\n3\nhttp://uzbekshop.local\na:1:{s:4:\"logo\";s:39:\"http://uzbekshop.local/uploads/logo.png\";}\nUzbekshop","out":"https://uzbekshop.uz\na:1:{s:4:\"logo\";s:37:\"https://uzbekshop.uz/uploads/logo.png\";}\nUzbekshop\nAlmashtirildi: 2 ta qiymat"},{"in":"http://uzbekshop.local\nhttps://uzbekshop.uz\n2\n<a href=\"http://uzbekshop.local/a/\">A</a> va http://uzbekshop.local/b/\na:2:{s:3:\"url\";s:23:\"http://uzbekshop.local/\";s:4:\"nomi\";s:11:\"Do‘kon\";}","out":"<a href=\"https://uzbekshop.uz/a/\">A</a> va https://uzbekshop.uz/b/\na:2:{s:3:\"url\";s:21:\"https://uzbekshop.uz/\";s:4:\"nomi\";s:8:\"Do‘kon\";}\nAlmashtirildi: 2 ta qiymat","nom":"oddiy matn + UTF-8"},{"in":"http://localhost/uzs\nhttps://uzs.uz\n2\na:1:{s:3:\"url\";s:20:\"http://localhost/uzs\";}\nhech narsa","out":"a:1:{s:3:\"url\";s:14:\"https://uzs.uz\";}\nhech narsa\nAlmashtirildi: 1 ta qiymat"},{"in":"http://a.local\nhttps://a.uz\n1\na:1:{s:4:\"rang\";s:4:\"#fff\";}","out":"a:1:{s:4:\"rang\";s:4:\"#fff\";}\nAlmashtirildi: 0 ta qiymat","nom":"o‘zgarishsiz"}]</script>
+    <script type="application/json" class="testlar">[{"in":"http://uzbekshop.local\nhttps://uzbekshop.uz\n3\nhttp://uzbekshop.local\na:1:{s:4:\"logo\";s:39:\"http://uzbekshop.local/uploads/logo.png\";}\nUzbekshop","out":"https://uzbekshop.uz\na:1:{s:4:\"logo\";s:37:\"https://uzbekshop.uz/uploads/logo.png\";}\nUzbekshop\nAlmashtirildi: 2 ta qiymat"},{"in":"http://uzbekshop.local\nhttps://uzbekshop.uz\n2\n<a href=\"http://uzbekshop.local/a/\">A</a> va http://uzbekshop.local/b/\na:2:{s:3:\"url\";s:23:\"http://uzbekshop.local/\";s:4:\"nomi\";s:11:\"Do‘kon\";}","out":"<a href=\"https://uzbekshop.uz/a/\">A</a> va https://uzbekshop.uz/b/\na:2:{s:3:\"url\";s:21:\"https://uzbekshop.uz/\";s:4:\"nomi\";s:8:\"Do‘kon\";}\nAlmashtirildi: 2 ta qiymat","nom":"普通文本 + UTF-8"},{"in":"http://localhost/uzs\nhttps://uzs.uz\n2\na:1:{s:3:\"url\";s:20:\"http://localhost/uzs\";}\nhech narsa","out":"a:1:{s:3:\"url\";s:14:\"https://uzs.uz\";}\nhech narsa\nAlmashtirildi: 1 ta qiymat"},{"in":"http://a.local\nhttps://a.uz\n1\na:1:{s:4:\"rang\";s:4:\"#fff\";}","out":"a:1:{s:4:\"rang\";s:4:\"#fff\";}\nAlmashtirildi: 0 ta qiymat","nom":"无变化"}]</script>
     <script type="text/plain" class="yechim">
 import re
 eski = input()
@@ -1091,11 +1091,11 @@ print(f"Almashtirildi: {soni} ta qiymat")
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"复制包包含哪两个文件？","o":["Arxiv va installer.php","wp-config.php va .htaccess","backup.sql va index.php","style.css va functions.php"],"a":0,"e":"这两种文件都会被加载到新服务器的同一个文件中."},
-   {"q":"新的主机的安装程序说\"访问被拒绝\"，数据库存在. 最可能的原因是？","o":["用户未加入数据库或密码不正确","档案太小了","最新的 PHP 版本","Domen noto‘g‘ri"],"a":0,"e":"添加用户到数据库 + 正确的密码"},
-   {"q":"为什么简单的 SQL REPLACE 会破坏序列化数据？","o":["s:N dagi uzunlik yangi satr uzunligiga mos kelmay qoladi","删除 SQL 行","REPLACE 仅适用于数字","Serializatsiya shifrlangan"],"a":0,"e":"PHP 严格检查无序的长度."},
-   {"q":"<code>wp search-replace … --dry-run</code> 他会做什么？","o":["显示有多少更改需要执行","Bazani o‘chiradi","创建备份","仅更改手册"],"a":0,"e":"首先要进行预览，然后才安全运行."},
-   {"q":"3-2-1 规则中的“1”表示什么？","o":["至少有一份副本在异地（offsite）","只需要一个备份","每天备份一次","Bitta tashuvchi"],"a":0,"e":"这样它就不会和服务器一起丢失."}]
+  [{"q":"Duplicator 包由哪两个文件组成？","o":["归档文件和 installer.php","wp-config.php 与 .htaccess","backup.sql 和 index.php","style.css 和 functions.php"],"a":0,"e":"两者上传到新服务器的同一个文件夹。"},
+   {"q":"在新主机上 installer 提示“Access denied”，但数据库存在。最可能的原因是？","o":["用户未添加到数据库，或密码错误","归档太小","PHP 版本较新","域名错误"],"a":0,"e":"Add User To Database + 正确的密码。"},
+   {"q":"为什么普通的 SQL REPLACE 会破坏序列化数据？","o":["s:N 中的长度与新字符串长度不再一致","SQL 会删除字符串","REPLACE 只能处理数字","序列化数据是加密的"],"a":0,"e":"PHP 的 unserialize 会严格检查长度。"},
+   {"q":"<code>wp search-replace … --dry-run</code> 他会做什么？","o":["不实际修改，只显示将有多少处替换","删除数据库","创建备份","只修改 guid"],"a":0,"e":"先预览、再正式执行才安全。"},
+   {"q":"3-2-1 规则中的“1”表示什么？","o":["至少有一份副本在异地（offsite）","一份备份就够了","每天备份一次","单一存储介质"],"a":0,"e":"以免随服务器一起丢失。"}]
   </script></div>
 </section>
 
@@ -1123,7 +1123,7 @@ print(f"Almashtirildi: {soni} ta qiymat")
     <li>至少在 LocalWP/XAMPP 中实际试做一个步骤，并截图。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["Onlayn do‘kon (WooCommerce): buyurtmalar har daqiqada — baza tez-tez, fayllar kamroq zaxiralanadi; LocalWP → hosting migratsiyasi.","Yangiliklar portali: kuniga 50 ta maqola, katta media — fayllar inkremental zaxiralanadi; hostingdan VPS ga ko‘chish.","大学的网站： HTTP → HTTPS 转到新的域名 （搜索-替换，301重定向）.","餐厅网站：小站点，每周备份，全方位WP迁移和复制器对比.","多语言站点 （Polylang）：迁移语言设置和串行选项.","用Elementor构建的网站：构建器数据 （_elementor_data） 迁移风险","摄影师组合： 20 GB 的图片 无档案传输 （FTP/rsync） + 数据库独立.","在线课程平台：用户数据和隐私 （备份加密）.","诊所网站：在线预约信息 指定 RPO 和 RTO （可以丢失多少数据和停留多长时间）.","从一个主机迁移到另一个：计划提前降低DNS TTL，并无需停机.","站点复制是指将现有网站复制，测试变化并重新启动.","与WP Clone （或其他克隆插件） 迁移并与Duplicator进行比较."]
+  ["网店（WooCommerce）：订单每分钟都有——数据库频繁备份，文件较少；LocalWP → 主机迁移。","新闻门户：每天 50 篇文章、媒体量大——文件做增量备份；从主机迁到 VPS。","大学学院网站：HTTP → HTTPS 并更换新域名（search-replace、301 重定向）。","餐厅网站：小型网站、每周备份，比较 All-in-One WP Migration 与 Duplicator。","多语言网站（Polylang）：迁移中的语言设置与序列化选项。","用 Elementor 搭建的网站：构建器数据（_elementor_data）的迁移风险。","摄影师作品集：20 GB 照片——不打包迁移（FTP/rsync）+ 数据库单独处理。","在线课程平台：用户数据与隐私（备份加密）。","诊所网站：在线挂号数据——确定 RPO 和 RTO（可丢失多少数据、可停机多久）。","主机间迁移：提前调低 DNS TTL，并制定不停机切换方案。","Staging 网站：从线上网站复制、测试修改、再发布回线上的流程。","用 WP Clone（或其他克隆插件）迁移，并与 Duplicator 比较。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1320,7 +1320,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1334,7 +1334,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1343,7 +1343,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1466,7 +1466,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

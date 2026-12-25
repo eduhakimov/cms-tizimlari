@@ -651,16 +651,16 @@ code{color:var(--accent)}
   <p class="lead-p">Вспомните термин, затем нажмите на карточку.</p>
   <div class="w-flip" data-title="10 основных терминов"><script type="application/json">
   [
-   {"t":"WP_Query","d":"Класс запроса в WordPress: получает массив аргументов, создаёт SQL и выдает <code>WP_Post</code> и возвращает их как объекты."},
-   {"t":"The Loop (цикл)","d":"Postlarni birma-bir chiqaruvchi sikl: <code>while ( have_posts() ) : the_post(); … endwhile;</code>"},
-   {"t":"$wpdb","d":"Глобальный объект для непосредственной работы с базами данных<code>wpdb</code> класс): <code>get_results</code>, <code>get_var</code>, <code>insert</code>, <code>prepare</code>…"},
-   {"t":"prepare()","d":"Вставка значений в SQL- запрос: <code>%s</code> строка <code>%d</code> целое число, <code>%f</code> дроби. Защищает от SQL injection."},
-   {"t":"CRUD","d":"Create, Read, Update, Delete 4 основных действия над данными."},
-   {"t":"Post meta","d":"Дополнительная информация о ключе → значении , прикрепленная к посту (<code>wp_postmeta</code>): количество просмотров, цена, дата мероприятия."},
-   {"t":"Hook (ilmoq)","d":"В коде WordPress есть action и filter, которые называют вашу функцию."},
-   {"t":"Action","d":"Ma’lum voqea sodir bo‘lganda biror ish bajaradi: <code>add_action( 'init', 'funksiya' )</code>. Qiymat qaytarmaydi."},
-   {"t":"Filter","d":"Qiymatni qabul qilib, o‘zgartirib, <b>qaytaradi</b>: <code>add_filter( 'the_content', 'funksiya' )</code>."},
-   {"t":"Priority (ustuvorlik)","d":"Bir hook’dagi funksiyalar tartibi. Sukut bo‘yicha 10; <b>kichik son — oldinroq</b> bajariladi."}
+   {"t":"WP_Query","d":"Класс запросов WordPress: принимает массив аргументов, сам строит SQL и возвращает результат в виде объектов <code>WP_Post</code>."},
+   {"t":"The Loop (цикл)","d":"Цикл, выводящий записи по одной: <code>while ( have_posts() ) : the_post(); … endwhile;</code>"},
+   {"t":"$wpdb","d":"Глобальный объект для прямой работы с базой данных (класс <code>wpdb</code>): <code>get_results</code>, <code>get_var</code>, <code>insert</code>, <code>prepare</code>…"},
+   {"t":"prepare()","d":"Способ безопасно подставлять значения в SQL: <code>%s</code> — строка, <code>%d</code> — целое, <code>%f</code> — дробное. Защищает от SQL-инъекций."},
+   {"t":"CRUD","d":"Create, Read, Update, Delete — 4 основные операции над данными. В SQL: INSERT, SELECT, UPDATE, DELETE."},
+   {"t":"Метаданные записи (Post meta)","d":"Дополнительные данные «ключ → значение» к записи (<code>wp_postmeta</code>): число просмотров, цена, дата события."},
+   {"t":"Хук (hook)","d":"«Точка подключения» в коде WordPress: здесь вызывается ваша функция. Бывает двух видов — action и filter."},
+   {"t":"Action","d":"Выполняет действие при наступлении события: <code>add_action( 'init', 'funksiya' )</code>. Значение не возвращает."},
+   {"t":"Фильтр (Filter)","d":"Принимает значение, изменяет и <b>возвращает</b> его: <code>add_filter( 'the_content', 'funksiya' )</code>."},
+   {"t":"Priority (приоритет)","d":"Порядок функций на одном хуке. По умолчанию 10; <b>меньшее число выполняется раньше</b>."}
   ]
   </script></div>
 </section>
@@ -741,7 +741,7 @@ code{color:var(--accent)}
     <h4 style="margin-top:0">:ik-qidiruv: Конструктор WP_Query</h4>
     <div class="m10q-g">
       <div><label>post_type</label><select data-k="pt"><option>post</option><option>page</option><option>event</option></select></div>
-      <div><label>category_name</label><select data-k="cat"><option value="">(все)</option><option>sport</option><option>iqtisod</option><option>talim</option></select></div>
+      <div><label>category_name</label><select data-k="cat"><option value="">(все)</option><option>sport</option><option value="iqtisod">экономика</option><option>talim</option></select></div>
       <div><label>posts_per_page</label><select data-k="ppp"><option>-1</option><option>3</option><option selected>5</option><option>10</option></select></div>
       <div><label>orderby</label><select data-k="ob"><option>date</option><option>title</option><option value="views">meta_value_num (views)</option><option>comment_count</option></select></div>
       <div><label>order</label><select data-k="or"><option>DESC</option><option>ASC</option></select></div>
@@ -758,19 +758,19 @@ code{color:var(--accent)}
   (function(){
     var w=document.getElementById('m10-wpq'); if(!w) return;
     var P=[
-      {id:101,t:'Андижан победил " Навбахор "',ty:'post',c:'sport',d:'2026-04-10',v:5400,cc:34,s:'publish'},
-      {id:102,t:'Курс доллара: недельный обзор',ty:'post',c:'iqtisod',d:'2026-04-11',v:8800,cc:12,s:'publish'},
-      {id:103,t:'Universitetda IT-hakaton',ty:'post',c:'talim',d:'2026-04-09',v:2300,cc:8,s:'publish'},
-      {id:104,t:'Футзал: начался чемпионат области',ty:'post',c:'sport',d:'2026-04-12 18',v:1900,cc:5,s:'publish'},
-      {id:105,t:'Коммунальная плата через Payme',ty:'post',c:'iqtisod',d:'2026-04-08',v:12100,cc:41,s:'publish'},
+      {id:101,t:'Андижан победил «Навбахор»',ty:'post',c:'sport',d:'2026-04-10',v:5400,cc:34,s:'publish'},
+      {id:102,t:'Курс доллара: обзор за неделю',ty:'post',c:'iqtisod',d:'2026-04-11',v:8800,cc:12,s:'publish'},
+      {id:103,t:'IT-хакатон в университете',ty:'post',c:'talim',d:'2026-04-09',v:2300,cc:8,s:'publish'},
+      {id:104,t:'Футзал: стартовал чемпионат области',ty:'post',c:'sport',d:'2026-04-12 18',v:1900,cc:5,s:'publish'},
+      {id:105,t:'Коммунальные платежи через Payme',ty:'post',c:'iqtisod',d:'2026-04-08',v:12100,cc:41,s:'publish'},
       {id:106,t:'Международный турнир по курашу',ty:'post',c:'sport',d:'2026-04-07',v:3100,cc:9,s:'publish'},
-      {id:107,t:'Грантовые программы: для студентов',ty:'post',c:'talim',d:'2026-04-12 09',v:6700,cc:22,s:'publish'},
+      {id:107,t:'Грантовые программы для студентов',ty:'post',c:'talim',d:'2026-04-12 09',v:6700,cc:22,s:'publish'},
       {id:108,t:'Бокс: молодые таланты',ty:'post',c:'sport',d:'2026-04-05',v:4200,cc:15,s:'publish'},
       {id:109,t:'Начинается ремонт стадиона',ty:'post',c:'sport',d:'2026-04-13',v:0,cc:0,s:'draft'},
-      {id:110,t:'Bahorgi yarmarka',ty:'post',c:'iqtisod',d:'2026-04-06',v:950,cc:2,s:'publish'},
-      {id:201,t:'Biz haqimizda',ty:'page',c:'',d:'2025-09-01',v:0,cc:0,s:'publish'},
-      {id:202,t:'Aloqa',ty:'page',c:'',d:'2025-09-02',v:0,cc:0,s:'publish'},
-      {id:301,t:'Navro‘z konserti',ty:'event',c:'',d:'2026-03-01',v:0,cc:0,s:'publish'},
+      {id:110,t:'Весенняя ярмарка',ty:'post',c:'iqtisod',d:'2026-04-06',v:950,cc:2,s:'publish'},
+      {id:201,t:'О нас',ty:'page',c:'',d:'2025-09-01',v:0,cc:0,s:'publish'},
+      {id:202,t:'Контакты',ty:'page',c:'',d:'2025-09-02',v:0,cc:0,s:'publish'},
+      {id:301,t:'Концерт к Наврузу',ty:'event',c:'',d:'2026-03-01',v:0,cc:0,s:'publish'},
       {id:302,t:'Kitob festivali',ty:'event',c:'',d:'2026-03-05',v:0,cc:0,s:'publish'},
       {id:303,t:'День открытых дверей',ty:'event',c:'',d:'2026-03-10',v:0,cc:0,s:'publish'}];
     var TT={sport:1,iqtisod:2,talim:3}, M=[[104,101,106],[105,102,107,101,108],[302,301,303]], done=[0,0,0];
@@ -788,12 +788,12 @@ code{color:var(--accent)}
       var sql="SELECT p.* FROM wp_posts p\n"+(cat?"INNER JOIN wp_term_relationships tr\n  ON tr.object_id = p.ID\n":"")+(ob==='views'?"INNER JOIN wp_postmeta pm\n  ON pm.post_id = p.ID AND pm.meta_key = 'views'\n":"")+"WHERE p.post_type = '"+pt+"'\n  AND p.post_status = 'publish'\n"+(cat?"  AND tr.term_taxonomy_id = "+TT[cat]+"\n":"")+"ORDER BY "+col+" "+or+(ppp>0?"\nLIMIT 0, "+ppp:"");
       w.querySelector('.m10q-php').textContent=php; w.querySelector('.m10q-sql').textContent=sql;
       var box=w.querySelector('.m10q-res'); box.innerHTML='';
-      if(!r.length){ box.innerHTML='<div>Hech narsa topilmadi — have_posts() false qaytaradi.</div>'; }
-      r.forEach(function(p){ var d=document.createElement('div'); d.innerHTML='<b>#'+p.id+'</b> <span></span><small>'+(ob==='views'?p.v+' ko‘rish':ob==='comment_count'?p.cc+' izoh':p.d.slice(0,10))+'</small>'; d.querySelector('span').textContent=p.t; box.appendChild(d); });
+      if(!r.length){ box.innerHTML='<div>Ничего не найдено — have_posts() возвращает false.</div>'; }
+      r.forEach(function(p){ var d=document.createElement('div'); d.innerHTML='<b>#'+p.id+'</b> <span></span><small>'+(ob==='views'?p.v+' просм.':ob==='comment_count'?p.cc+' комм.':p.d.slice(0,10))+'</small>'; d.querySelector('span').textContent=p.t; box.appendChild(d); });
       var ids=r.map(function(p){return p.id;}).join(',');
       M.forEach(function(m,i){ if(m.join(',')===ids) done[i]=1; });
       var n=0; w.querySelectorAll('.m10q-mis li').forEach(function(li,i){ li.className=done[i]?'done':''; n+=done[i]; });
-      w.querySelector('.m10q-sc').textContent=n+' / 3'+(n===3?' Потрясающе, вы мастер запросов!':'');
+      w.querySelector('.m10q-sc').textContent=n+' / 3'+(n===3?' — отлично, вы мастер запросов!':'');
     }
     w.querySelectorAll('select').forEach(function(s){ s.addEventListener('change',run); }); run();
   })();
@@ -958,7 +958,7 @@ LIMIT 5;
   <div class="table-wrap"><div class="cap">Таблица 10.3. CRUD: SQL и функции WordPress</div>
   <table><thead><tr><th>Операция</th><th>SQL</th><th>Для записей</th><th>Для мета-данных</th><th>Для настроек</th></tr></thead><tbody>
     <tr><td><b>C</b>reate</td><td><code>INSERT</code></td><td><code>wp_insert_post()</code></td><td><code>add_post_meta()</code></td><td><code>add_option()</code></td></tr>
-    <tr><td><b>R</b>еад</td><td><code>SELECT</code></td><td><code>get_post()</code>, <code>WP_Query</code></td><td><code>get_post_meta()</code></td><td><code>get_option()</code></td></tr>
+    <tr><td><b>R</b>ead</td><td><code>SELECT</code></td><td><code>get_post()</code>, <code>WP_Query</code></td><td><code>get_post_meta()</code></td><td><code>get_option()</code></td></tr>
     <tr><td><b>U</b>pdate</td><td><code>UPDATE</code></td><td><code>wp_update_post()</code></td><td><code>update_post_meta()</code></td><td><code>update_option()</code></td></tr>
     <tr><td><b>D</b>elete</td><td><code>DELETE</code></td><td><code>wp_trash_post()</code>, <code>wp_delete_post( $id, true )</code></td><td><code>delete_post_meta()</code></td><td><code>delete_option()</code></td></tr>
   </tbody></table></div>
@@ -1073,7 +1073,7 @@ SELECT * FROM wp_posts;
   </script></div>
 
   <div class="w-match" data-title="Задача → функция WordPress"><script type="application/json">
-  [["Создать новую статью","<code>wp_insert_post()</code>"],["Добавить или обновить поле цена в статью","<code>update_post_meta()</code>"],["Читать название страницы","<code>get_option( 'blogname' )</code>"],["Отправить статью в корзину","<code>wp_trash_post()</code>"],["Добавить строку в специальную таблицу","<code>$wpdb-&gt;insert()</code>"],["Создать / обновить специальную таблицу","<code>dbDelta()</code>"]]
+  [["Создание новой статьи","<code>wp_insert_post()</code>"],["Запись или обновление поля «цена» у статьи","<code>update_post_meta()</code>"],["Чтение названия сайта","<code>get_option( 'blogname' )</code>"],["Отправка статьи в корзину","<code>wp_trash_post()</code>"],["Добавление строки в свою таблицу","<code>$wpdb-&gt;insert()</code>"],["Создание/обновление своей таблицы","<code>dbDelta()</code>"]]
   </script></div>
 </section>
 
@@ -1112,7 +1112,7 @@ SELECT * FROM wp_posts;
   <h3>Порядок hook'ов при загрузке страницы</h3>
   <p>Когда браузер запрашивает страницу, WordPress «запускает» hook'и в строгом порядке. Важно подключить функцию к правильному hook'у: например, тип контента нужно регистрировать на <code>init</code> — на <code>wp_head</code> уже слишком поздно (запрос уже разобран, адрес <code>/tadbir/</code> выдаст 404).</p>
   <div class="w-order" data-title="Расставьте hook'и в порядке выполнения" data-desc="В каком порядке выполняются основные action'ы при запросе обычной (frontend) страницы?"><script type="application/json">
-  ["<code>plugins_loaded</code> Загружены все плагины","<code>after_setup_theme</code> — mavzu functions.php yuklandi","<code>init</code> Список CPT, таксономии и шорткодов","<code>wp_loaded</code> WordPress полностью готов","<code>template_redirect</code> перед выбором шаблона","<code>wp_head</code> — &lt;head&gt; Зайти в систему","<code>wp_footer</code> — &lt;/ тело&gt; перед","<code>shutdown</code> Перед завершением работы PHP"]
+  ["<code>plugins_loaded</code> — все плагины загружены","<code>after_setup_theme</code> — functions.php темы загружен","<code>init</code> — регистрация CPT, таксономий, шорткодов","<code>wp_loaded</code> — WordPress полностью готов","<code>template_redirect</code> — до выбора шаблона","<code>wp_head</code> — вывод внутри &lt;head&gt;","<code>wp_footer</code> — перед &lt;/body&gt;","<code>shutdown</code> — перед завершением работы PHP"]
   </script></div>
 
   <h3>Симулятор: мастерская hook'ов</h3>
@@ -1166,7 +1166,7 @@ SELECT * FROM wp_posts;
     CB.forEach(function(c){
       var tr=document.createElement('tr'), list=c.t==='action'?ACT:FIL, o='';
       list.forEach(function(h){ o+='<option'+(h===c.h?' selected':'')+'>'+h+'</option>'; });
-      tr.innerHTML='<td><input type="checkbox"'+(c.on?' checked':'')+' aria-label="yoqish"></td><td><code>'+c.n+'()</code></td><td>'+c.t+'</td><td><select aria-label="hook">'+o+'</select></td><td><input type="number" min="1" max="999" value="'+c.p+'" aria-label="priority"></td>';
+      tr.innerHTML='<td><input type="checkbox"'+(c.on?' checked':'')+' aria-label="включить"></td><td><code>'+c.n+'()</code></td><td>'+c.t+'</td><td><select aria-label="hook">'+o+'</select></td><td><input type="number" min="1" max="999" value="'+c.p+'" aria-label="priority"></td>';
       tr.querySelector('input[type=checkbox]').addEventListener('change',function(e){ c.on=e.target.checked; });
       tr.querySelector('select').addEventListener('change',function(e){ c.h=e.target.value; });
       tr.querySelector('input[type=number]').addEventListener('input',function(e){ c.p=parseInt(e.target.value,10)||10; });
@@ -1175,35 +1175,35 @@ SELECT * FROM wp_posts;
     function L(s,cls){ log.innerHTML+=(cls?'<span class="'+cls+'">':'')+s.replace(/</g,'&lt;')+(cls?'</span>':'')+'\n'; log.scrollTop=1e5; }
     w.querySelector('.m10h-go').addEventListener('click',function(){
       log.innerHTML=''; var chips=tl.querySelectorAll('span'); chips.forEach(function(s){ s.classList.remove('on'); });
-      var st={cpt:false,cptLate:false,css:false,title:'Концерт Навруза: билеты в продаже',content:'<p>Концерт состоится 21 марта на Бобурской площади...</p>',footer:''};
+      var st={cpt:false,cptLate:false,css:false,title:'Концерт к Наврузу: билеты в продаже',content:'<p>Концерт состоится 21 марта на площади Бабура…</p>',footer:''};
       ORDER.forEach(function(h,i){
         setTimeout(function(){
           chips[i].classList.add('on');
           var cbs=CB.filter(function(c){ return c.on&&c.h===h; }).map(function(c,k){ return {c:c,k:CB.indexOf(c)}; });
           cbs.sort(function(a,b){ return a.c.p-b.c.p||a.k-b.k; });
-          L((FIL.indexOf(h)>-1?'apply_filters':'do_action')+"( '"+h+"' )"+(cbs.length?'':'  Нет подключенных функций'));
+          L((FIL.indexOf(h)>-1?'apply_filters':'do_action')+"( '"+h+"' )"+(cbs.length?'':'  — подключённых функций нет'));
           cbs.forEach(function(x){
             var c=x.c; L('   → '+c.n+'()  [priority '+c.p+']','g');
-            if(c.n==='tadbir_cpt'){ if(h==='init'){ st.cpt=true; } else if(ACT.indexOf(h)>ACT.indexOf('init')){ st.cptLate=true; L('     ! поздно: запрос уже проанализирован /action/ 404, меню не отображается','w'); } else { L('     ! juda erta: register_post_type() init yoki undan keyin chaqirilishi kerak','w'); } }
+            if(c.n==='tadbir_cpt'){ if(h==='init'){ st.cpt=true; } else if(ACT.indexOf(h)>ACT.indexOf('init')){ st.cptLate=true; L('     ! поздно: запрос уже разобран — /tadbir/ 404, меню не появится','w'); } else { L('     ! слишком рано: register_post_type() нужно вызывать в init или позже','w'); } }
             if(c.n==='oqish_vaqti'){ if(h==='the_content') st.content+='<p class="rt">Время чтения: 1 минута</p>'; }
-            if(c.n==='ulashish_tugmalari'){ if(h==='the_content') st.content+='<span class="sh">Telegram’da ulashish</span>'; }
+            if(c.n==='ulashish_tugmalari'){ if(h==='the_content') st.content+='<span class="sh">Поделиться в Telegram</span>'; }
             if(c.n==='sarlavha_katta'){ if(h==='the_title') st.title=st.title.toUpperCase(); }
-            if(c.n==='uslublarni_ulash'){ if(h==='wp_enqueue_scripts') { st.css=true; L('     wp_enqueue_style( \'andijon\', …/style.css ) — wp_head’da chiqadi'); } else { L('     ! Вне wp_enqueue_scripts файл <head>не попадает','w'); } }
-            if(c.n==='futer_matni'){ st.footer='© 2026 Andijon Yangiliklari'; }
+            if(c.n==='uslublarni_ulash'){ if(h==='wp_enqueue_scripts') { st.css=true; L('     wp_enqueue_style( \'andijon\', …/style.css ) — выводится в wp_head'); } else { L('     ! вне wp_enqueue_scripts — файл не попадает в <head>','w'); } }
+            if(c.n==='futer_matni'){ st.footer='© 2026 Андижанские новости'; }
           });
           if(i===ORDER.length-1) finish(st);
         }, 160*i);
       });
     });
     function finish(s){
-      page.innerHTML='<div style="font-size:.75rem;color:var(--muted)">'+(s.css?'style.css ulangan ✓':'style.css yo‘q — sahifa «yalang‘och»')+' · menyu: '+(s.cpt?'Статьи, Страницы <b>Мероприятия</b>':'Maqolalar, Sahifalar')+'</div><h3></h3>'+s.content+'<div style="margin-top:10px;font-size:.75rem;color:var(--muted)">'+s.footer+'</div>';
+      page.innerHTML='<div style="font-size:.75rem;color:var(--muted)">'+(s.css?'style.css подключён ✓':'style.css нет — страница «голая»')+' · меню: '+(s.cpt?'Записи, Страницы, <b>События</b>':'Записи, Страницы')+'</div><h3></h3>'+s.content+'<div style="margin-top:10px;font-size:.75rem;color:var(--muted)">'+s.footer+'</div>';
       page.querySelector('h3').textContent=s.title;
-      if(!s.css){ page.style.fontFamily='Times New Roman, шериф'; } else { page.style.fontFamily=''; }
-      var c=s.content, a=c.indexOf('O‘qish vaqti'), b=c.indexOf('Telegram');
+      if(!s.css){ page.style.fontFamily='Times New Roman,serif'; } else { page.style.fontFamily=''; }
+      var c=s.content, a=c.indexOf('Время чтения'), b=c.indexOf('Telegram');
       done=[s.cpt?1:0,(a>-1&&b>-1&&a<b)?1:0,s.title===s.title.toUpperCase()?1:0,s.css?1:0];
       var n=0; w.querySelectorAll('.m10h-mis li').forEach(function(li,i){ li.className=done[i]?'done':''; n+=done[i]; });
-      w.querySelector('.m10h-sc').textContent=n+' / 4'+(n===4?' Крюки подчиняются вам!':'');
-      L('— sahifa tayyor —','g');
+      w.querySelector('.m10h-sc').textContent=n+' / 4'+(n===4?' — хуки вам подчиняются!':'');
+      L('— страница готова —','g');
     }
   })();
   </script>
@@ -1281,10 +1281,10 @@ print(apply_filters("the_title", matn))
   <div class="callout warn"><span class="ct">Самая дорогая ошибка в фильтре</span><p>Если функция фильтра <b>не возвращает</b> значение (забыт <code>return</code>), PHP вернёт <code>null</code> — и тексты всех статей сайта станут пустыми. Делать <code>echo</code> внутри фильтра тоже ошибка: текст появится не в том месте страницы.</p></div>
 
   <div class="w-tf" data-title="Быстрая проверка: hook'и"><script type="application/json">
-  [{"s":"Функция с приоритетом 5 выполняется до того, как она достигнет приоритета 10.","a":true,"e":"Малое число перед."},
-   {"s":"Функция action обязательно должна возвращать значение.","a":false,"e":"Обязательно вернуть в фильтре."},
-   {"s":"<code>register_post_type()</code> ni <code>init</code> hook’iga ulash tavsiya etiladi.","a":true,"e":"В документах именно так и написано."},
-   {"s":"Чтобы функция получила 2 аргумента, 4-й параметр add_filter должен быть 2.","a":true,"e":"$accepted_args sukut bo‘yicha 1."}]
+  [{"s":"Функция с priority 5 выполняется раньше, чем с priority 10.","a":true,"e":"Меньшее число — раньше."},
+   {"s":"Функция action обязательно должна возвращать значение.","a":false,"e":"Возвращать обязательно в фильтре. Значение, возвращённое action, игнорируется."},
+   {"s":"<code>register_post_type()</code> рекомендуется подключать к хуку <code>init</code>.","a":true,"e":"Именно так указано в документации."},
+   {"s":"Чтобы функция получала 2 аргумента, 4-й параметр add_filter должен быть 2.","a":true,"e":"$accepted_args по умолчанию равен 1."}]
   </script></div>
 </section>
 
@@ -1341,7 +1341,7 @@ print(apply_filters("the_title", matn))
   </tbody></table></div>
 
   <div class="w-match" data-title="Из какой CMS этот код?"><script type="application/json">
-  [["<code>$wpdb-&gt;get_results()</code>","WordPress"],["<code>$db-&gt;getQuery(true)-&gt;from('#__content')</code>","Joomla"],["<code>\\Drupal::entityQuery('node')</code>","Drupal"],["<code>add_filter('the_content', …)</code>","WordPress (filter)"],["<code>onContentPrepare</code> voqeasi","Joomla (plagin)"],["<code>mymodule_form_alter()</code>","Drupal (hook)"]]
+  [["<code>$wpdb-&gt;get_results()</code>","WordPress"],["<code>$db-&gt;getQuery(true)-&gt;from('#__content')</code>","Joomla"],["<code>\\Drupal::entityQuery('node')</code>","Drupal"],["<code>add_filter('the_content', …)</code>","WordPress (filter)"],["Событие <code>onContentPrepare</code>","Joomla (плагин)"],["<code>mymodule_form_alter()</code>","Drupal (hook)"]]
   </script></div>
 </section>
 
@@ -1374,27 +1374,27 @@ print(apply_filters("the_title", matn))
     <div><span class="e">:ik-grafik:</span><b>Отчёт деканата</b><code>$wpdb</code> и запрос GROUP BY: «сколько новостей разместила каждая кафедра».</div>
   </div>
   <div class="w-tf" data-title="Верно или неверно?"><script type="application/json">
-  [{"s":"<code>posts_per_page =&gt; -1</code> barcha postlarni qaytaradi.","a":true,"e":"Но будьте осторожны с большим сайтом тысячи постов заполняют память."},
-   {"s":"Категории постов <code>wp_posts</code> в отдельной колонке таблицы .","a":false,"e":"wp_term_relationships → wp_term_taxonomy → через wp_terms."},
-   {"s":"<code>wp_delete_post( $id )</code> ikkinchi parametrsiz postni darhol butunlay o‘chiradi.","a":false,"e":"Savat yoqilgan bo‘lsa, sukut bo‘yicha postlar avval savatga tushadi; butunlay o‘chirish — ikkinchi parametr true."},
-   {"s":"<code>$wpdb-&gt;prepare()</code> da <code>%d</code> butun son uchun ishlatiladi.","a":true,"e":"%s - строка, %f - дробное число."},
-   {"s":"В Joomla <code>#__</code> означает префикс таблицы.","a":true,"e":"Например, #__content → jos_content или префикс в настройках сайта."}]
+  [{"s":"<code>posts_per_page =&gt; -1</code> возвращает все записи.","a":true,"e":"Но на большом сайте будьте осторожны — тысячи записей забьют память."},
+   {"s":"Категории записи хранятся в отдельном столбце таблицы <code>wp_posts</code>.","a":false,"e":"Через wp_term_relationships → wp_term_taxonomy → wp_terms."},
+   {"s":"<code>wp_delete_post( $id )</code> без второго параметра сразу удаляет запись навсегда.","a":false,"e":"Если корзина включена, по умолчанию записи сначала попадают в корзину; для удаления навсегда — второй параметр true."},
+   {"s":"В <code>$wpdb-&gt;prepare()</code> для целого числа используют <code>%d</code>.","a":true,"e":"%s — строка, %f — дробное число."},
+   {"s":"В Joomla <code>#__</code> обозначает префикс таблиц.","a":true,"e":"Например, #__content → jos_content или префикс из настроек сайта."}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Итоговый тест" data-sub="Контроль">
   <h2>Итоговый тест</h2>
   <div class="w-quiz" data-title="Итоговый тест по лекции 10"><script type="application/json">
-  [{"q":"Какая функция должна быть вызвана после цикла WP_Query?","o":["<code>wp_reset_postdata()</code>","<code>wp_reset_query_all()</code>","<code>the_post()</code>","<code>rewind_posts_now()</code>"],"a":0,"e":"Global $post asosiy so‘rovnikiga qaytadi."},
-   {"q":"Правильный аргумент для цифровой сортировки по количеству просмотров?","o":["<code>'meta_key' =&gt; 'views', 'orderby' =&gt; 'meta_value_num'</code>","<code>'orderby' =&gt; 'views'</code>","<code>'meta_value' =&gt; 'DESC'</code>","<code>'order' =&gt; 'views'</code>"],"a":0,"e":"meta_value_num выбирает значение как число."},
-   {"q":"Как сохранить введённый пользователем ID в SQL?","o":["<code>$wpdb-&gt;prepare( '… WHERE ID = %d', $id )</code>","<code>\"… WHERE ID = $id\"</code>","<code>'… WHERE ID = ' . $_GET['id']</code>","<code>addslashes()</code> bilan yopishtirish"],"a":0,"e":"prepare() qiymatni turga moslab, qochiradi."},
-   {"q":"Рекомендуемый способ создания статьи?","o":["<code>wp_insert_post()</code>","<code>$wpdb-&gt;insert( 'wp_posts', … )</code>","<code>INSERT INTO wp_posts</code> в phpMyAdmin","<code>add_option( 'post' )</code>"],"a":0,"e":"Автоматически вставляет slug, даты, категории и save_post."},
-   {"q":"Основное различие между фильтром и акцией?","o":["Фильтр возвращает значение без action","Action будет работать быстрее","Фильтр будет работать только в панели админа","Неважно, названия разные"],"a":0,"e":"apply_filters ожидает результатов"},
-   {"q":"В каком порядке выполняются функции приоритетов 5, 10 и 20 в одном кружке?","o":["5 → 10 → 20","20 → 10 → 5","Tasodifiy","Приоритетность не имеет значения"],"a":0,"e":"Малое число перед."},
-   {"q":"В каком крюке я должен зарегистрировать конкретный тип контента?","o":["<code>init</code>","<code>wp_footer</code>","<code>shutdown</code>","<code>the_content</code>"],"a":0,"e":"До анализа запроса, но уже поздно."},
-   {"q":"Таблица, связывающая пост и его категорию?","o":["<code>wp_term_relationships</code>","<code>wp_postmeta</code>","<code>wp_options</code>","<code>wp_usermeta</code>"],"a":0,"e":"object_id term_taxonomy_id."},
-   {"q":"Какой метод вызван для создания запроса в Joomla?","o":["<code>$db-&gt;getQuery( true )</code>","<code>new WP_Query()</code>","<code>\\Drupal::database()</code>","<code>mysql_query()</code>"],"a":0,"e":"true новый, пустой объект запроса."},
-   {"q":"Рекомендуемый инструмент для поиска условных узлов в Drupal?","o":["<code>\\Drupal::entityQuery( 'node' )</code>","<code>$wpdb-&gt;get_col()</code>","<code>#__content</code> jadvaliga SELECT","<code>query_posts()</code>"],"a":0,"e":"API Entity учитывает кеширование и разрешения."}]
+  [{"q":"Какую функцию нужно вызвать после своего цикла WP_Query?","o":["<code>wp_reset_postdata()</code>","<code>wp_reset_query_all()</code>","<code>the_post()</code>","<code>rewind_posts_now()</code>"],"a":0,"e":"Глобальный $post возвращается к основному запросу."},
+   {"q":"Правильный аргумент для числовой сортировки по числу просмотров (meta)?","o":["<code>'meta_key' =&gt; 'views', 'orderby' =&gt; 'meta_value_num'</code>","<code>'orderby' =&gt; 'views'</code>","<code>'meta_value' =&gt; 'DESC'</code>","<code>'order' =&gt; 'views'</code>"],"a":0,"e":"meta_value_num сортирует значение как число."},
+   {"q":"Безопасный способ подставить в SQL введённый пользователем ID?","o":["<code>$wpdb-&gt;prepare( '… WHERE ID = %d', $id )</code>","<code>\"… WHERE ID = $id\"</code>","<code>'… WHERE ID = ' . $_GET['id']</code>","Склеить через <code>addslashes()</code>"],"a":0,"e":"prepare() приводит значение к типу и экранирует."},
+   {"q":"Рекомендуемый способ создать новую статью?","o":["<code>wp_insert_post()</code>","<code>$wpdb-&gt;insert( 'wp_posts', … )</code>","<code>INSERT INTO wp_posts</code> в phpMyAdmin","<code>add_option( 'post' )</code>"],"a":0,"e":"Slug, даты, категории и хук save_post — автоматически."},
+   {"q":"Главное отличие filter от action?","o":["Filter возвращает значение, action — нет","Action работает быстрее","Filter работает только в админ-панели","Разницы нет, только названия разные"],"a":0,"e":"apply_filters ожидает результат."},
+   {"q":"В каком порядке выполнятся функции с priority 5, 10 и 20 на одном хуке?","o":["5 → 10 → 20","20 → 10 → 5","Случайный","В порядке добавления, priority не важен"],"a":0,"e":"Меньшее число — раньше."},
+   {"q":"В каком хуке регистрировать пользовательский тип контента?","o":["<code>init</code>","<code>wp_footer</code>","<code>shutdown</code>","<code>the_content</code>"],"a":0,"e":"До разбора запроса, но достаточно поздно."},
+   {"q":"Таблица, связывающая запись с её категорией?","o":["<code>wp_term_relationships</code>","<code>wp_postmeta</code>","<code>wp_options</code>","<code>wp_usermeta</code>"],"a":0,"e":"object_id ↔ term_taxonomy_id."},
+   {"q":"Какой метод вызывают для создания запроса в Joomla?","o":["<code>$db-&gt;getQuery( true )</code>","<code>new WP_Query()</code>","<code>\\Drupal::database()</code>","<code>mysql_query()</code>"],"a":0,"e":"true — новый пустой объект запроса."},
+   {"q":"Рекомендуемое средство поиска node по условию в Drupal?","o":["<code>\\Drupal::entityQuery( 'node' )</code>","<code>$wpdb-&gt;get_col()</code>","SELECT по таблице <code>#__content</code>","<code>query_posts()</code>"],"a":0,"e":"Entity API учитывает кеш и права доступа."}]
   </script></div>
 </section>
 
@@ -1424,18 +1424,18 @@ print(apply_filters("the_title", matn))
     <li>Кратко опишите аналог этой задачи в Joomla или Drupal (с названиями API).</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Новостной портал: блок Сегодняшний спорт (сегодняшняя дата, спортивная категория) + блок об авторе в конце каждой статьи (фильтр the_content).",
-   "Сайт университета: Предстоящие мероприятия (CPT события, дата_метасобытия ≥ сегодня, рост по дате) + список CPT в init.",
-   "Онлайн-магазин: блок до 100 000 сумов (мета цена, NUMERIC) + коррекция на 0 при отрицательной цене в случае хранения продукта (save_post).",
-   "Restoran: maxsus wp_bron jadvali (dbDelta) + bron qo‘shish ($wpdb-&gt;insert) va admin panelda ro‘yxat (admin_menu).",
-   "Туристическое агентство: Самые дешевые 3 тура (ASC по мета-ценам) + добавление названия страны в заголовок тура (фильтр the_title).",
-   "Блог: Самые обсуждаемые (по 5 комментариев) + фильтр для конца статьи Время чтения.",
-   "Книжный магазин: список книг по таксономии автора (tax_query) + email администратору при публикации книги (transition_post_status).",
-   "Maktab sayti: har bir sinf (kategoriya) bo‘yicha e’lonlar soni — $wpdb GROUP BY hisobot + excerpt_length filtri (20 so‘z).",
-   "Sport klubi: «O‘yinlar jadvali» CPT (match), meta raqib va sana; kelgusi 5 o‘yin + wp_footer’da klub manzili.",
-   "Klinika: shifokorlar CPT, bo‘lim taksonomiyasi; «Kardiologiya» shifokorlari + login_redirect filtri (shifokor kirganda o‘z kabinetiga).",
-   "IT o‘quv markazi: kurslar CPT, meta boshlanish_sanasi; yaqin 3 kurs + kurs sahifasiga «Ro‘yxatdan o‘tish» tugmasi (the_content).",
-   "Сайт администрации: архив объявлений (месячный, date_query) + pre_get_posts с 20 объявлениями на странице архива."]
+  ["Новостной портал: блок «Спорт сегодня» (сегодняшняя дата, категория «спорт») + блок об авторе в конце каждой статьи (фильтр the_content).",
+   "Сайт университета: «Ближайшие события» (CPT event, meta tadbir_sanasi ≥ сегодня, по возрастанию даты) + регистрация CPT в init.",
+   "Интернет-магазин: блок «До 100 000 сум» (meta цены, NUMERIC) + исправление отрицательной цены на 0 при сохранении товара (save_post).",
+   "Ресторан: отдельная таблица wp_bron (dbDelta) + добавление брони ($wpdb-&gt;insert) и список в админ-панели (admin_menu).",
+   "Турагентство: «3 самых дешёвых тура» (ASC по meta цены) + добавление страны в заголовок тура (фильтр the_title).",
+   "Блог: «Самые обсуждаемые» (5 по comment_count) + фильтр «Время чтения» в конце статьи.",
+   "Книжный магазин: список книг по таксономии автора (tax_query) + email админу при публикации книги (transition_post_status).",
+   "Сайт школы: число объявлений по каждому классу (категории) — отчёт $wpdb GROUP BY + фильтр excerpt_length (20 слов).",
+   "Спортклуб: CPT «Расписание игр» (match), meta соперника и даты; 5 ближайших игр + адрес клуба в wp_footer.",
+   "Клиника: CPT врачей, таксономия отделений; врачи «Kardiologiya» + фильтр login_redirect (при входе врача — в его кабинет).",
+   "IT-учебный центр: CPT курсов, meta boshlanish_sanasi; 3 ближайших курса + кнопка «Записаться» на странице курса (the_content).",
+   "Сайт хокимията: архив объявлений (по месяцам, date_query) + по 20 объявлений на странице архива через pre_get_posts."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1656,7 +1656,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1779,7 +1779,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

@@ -650,14 +650,14 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"SSL sertifikati","d":"A digital document that proves who owns a domain and enables TLS encryption. Let’s Encrypt is free, lasts 90 days and renews automatically."},
-   {"t":"301 yo‘naltirish","d":"A “moved permanently” response: the browser and search engine remember the new (HTTPS) address instead of the old (HTTP) one."},
-   {"t":"Mixed content","d":"HTTP resources (an image, a script) on an HTTPS page. The browser blocks them or turns the lock into “not secure”."},
-   {"t":"mkcert","d":"A tool that creates certificates your browser trusts on a local computer: it installs its own “local certificate authority”."},
-   {"t":"Lockout (bloklash)","d":"Blocking an IP address from logging in for a set time after a set number of failed attempts."},
-   {"t":"Backup codes","d":"One-time codes for getting through 2FA when the phone is lost. They are kept in a safe place."},
-   {"t":"Firewall (WAF) and scanner","d":"WAF — zararli so‘rovlarni to‘sadi; skaner — fayllarni zararli kod va o‘zgarishlar bo‘yicha tekshiradi."},
-   {"t":"Hardening","d":"Qattiqlashtirish: fayl muharririni o‘chirish, debug’ni o‘chirish, papka ro‘yxatini yopish, uploads’da PHP’ni taqiqlash va h.k."}
+   {"t":"SSL certificate","d":"A digital document that confirms the domain owner and enables TLS encryption. Let’s Encrypt is free, valid for 90 days and renews automatically."},
+   {"t":"301 redirect","d":"A “moved permanently” response: the browser and search engine remember the new (HTTPS) address instead of the old (HTTP) one."},
+   {"t":"Mixed content","d":"HTTP resources (images, scripts) on an HTTPS page. The browser blocks them or marks the padlock as “not secure”."},
+   {"t":"mkcert","d":"A tool that creates certificates the browser trusts on a local computer: it installs its own “local certificate authority”."},
+   {"t":"Lockout","d":"Blocking an IP address from logging in for a set time after a set number of failed attempts."},
+   {"t":"Backup codes","d":"One-time codes for getting past 2FA if you lose your phone. Kept in a safe place."},
+   {"t":"Firewall (WAF) and scanner","d":"A WAF blocks malicious requests; a scanner checks files for malicious code and changes."},
+   {"t":"Hardening","d":"Hardening: disabling the file editor and debug, blocking folder listing, forbidding PHP in uploads and so on."}
   ]
   </script></div>
 </section>
@@ -701,10 +701,10 @@ code{color:var(--accent)}
     <tr><td>Any successful attack</td><td>Fast recovery</td><td>UpdraftPlus — an off-site (cloud) backup</td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
-  [{"s":"You can try out HTTPS on a local site (localhost) too.","a":true,"e":"In LocalWP it is one button; in XAMPP — a self-signed certificate or mkcert."},
-   {"s":"A Let’s Encrypt certificate is valid for a year and is renewed by hand.","a":false,"e":"90 kun; odatda avtomatik yangilanadi (Certbot yoki hosting paneli)."},
-   {"s":"When 2FA is on, saving the backup codes is not necessary.","a":false,"e":"If you lose your phone, without backup codes you can’t get into your own site."},
-   {"s":"Running two full security plugins at once (Wordfence and Solid Security) is recommended.","a":false,"e":"The features overlap and cause conflicts and slowness."}]
+  [{"s":"HTTPS can be tried out on a local site (localhost) too.","a":true,"e":"One button in LocalWP; in XAMPP a self-signed certificate or mkcert."},
+   {"s":"A Let’s Encrypt certificate is valid for a year and is renewed by hand.","a":false,"e":"90 days; usually renewed automatically (Certbot or the hosting panel)."},
+   {"s":"There is no need to keep backup codes when 2FA is on.","a":false,"e":"If you lose your phone, without backup codes you will be locked out of your own site."},
+   {"s":"It is recommended to run two full security plugins (Wordfence and Solid Security) at the same time.","a":false,"e":"Features are duplicated, causing conflicts and slowdowns."}]
   </script></div>
 </section>
 
@@ -837,8 +837,8 @@ $ wp search-replace 'http://andijon-news.local' 'https://andijon-news.local' --a
     var w=document.getElementById('a12-audit'); if(!w) return;
     var S, tab='ssl';
     function init(){ S={cert:false,url:false,r301:false,mixed:false,fsa:false,fileEdit:false,debug:true,admin:true,tfa:false,idx:false,upl:false,xmlrpc:false,backup:false,slider:'old',dolly:true,oldform:true,p:{wf:false,solid:false,llar:false,wp2fa:false,rss:false,updraft:false}}; }
-    var PL=[['wf','Wordfence Security','WAF, scanner, login protection, 2FA'],['solid','Solid Security','hardening, brute force, 2FA'],['llar','Limit Login Attempts Reloaded','attempt limiting only'],['wp2fa','WP 2FA','two-factor authentication only'],['rss','Really Simple Security','HTTPS, mixed content'],['updraft','UpdraftPlus','backup and restore']];
-    var TABS=[['ssl','Server / SSL'],['set','Sozlamalar'],['usr','Foydalanuvchilar'],['plg','Plaginlar'],['cfg','wp-config.php'],['hta','.htaccess'],['bak','Zaxira']];
+    var PL=[['wf','Wordfence Security','WAF, scanner, login protection, 2FA'],['solid','Solid Security','hardening, brute force, 2FA'],['llar','Limit Login Attempts Reloaded','only limiting attempts'],['wp2fa','WP 2FA','only two-factor authentication'],['rss','Really Simple Security','HTTPS, mixed content'],['updraft','UpdraftPlus','backup and restore']];
+    var TABS=[['ssl','Server / SSL'],['set','Settings'],['usr','Users'],['plg','Plaginlar'],['cfg','wp-config.php'],['hta','.htaccess'],['bak','Reserve']];
     function q(s){ return w.querySelector(s); }
     function warn(t){ q('.a12-warn').textContent=t||''; }
     function limit(){ return S.p.llar||S.p.wf||S.p.solid; }
@@ -854,75 +854,75 @@ $ wp search-replace 'http://andijon-news.local' 'https://andijon-news.local' --a
       var p=q('.a12-pane'); p.innerHTML='';
       function add(x){ p.appendChild(x); }
       if(tab==='ssl'){
-        add(item('The SSL certificate is installed (LocalWP “Trust” / mkcert / Let’s Encrypt)','HTTPS does not work without a certificate',S.cert,false,function(v){ S.cert=v; if(!v&&S.url) warn('Warning: the addresses are https but there is no certificate — the site won’t open!'); upd(); }));
+        add(item('SSL certificate installed (LocalWP “Trust” / mkcert / Let’s Encrypt)','HTTPS does not work without a certificate',S.cert,false,function(v){ S.cert=v; if(!v&&S.url) warn('Attention: the addresses are https, but there is no certificate — the site will not open!'); upd(); }));
         add(item('PHP version: a supported version','Already correct in the simulator',true,true,function(){}));
       }
       if(tab==='set'){
-        add(item('Settings → General: the addresses <code>https://</code>','WordPress Address and Site Address',S.url,false,function(v){ S.url=v; warn(v&&!S.cert?'No certificate! The browser says “Your connection is not private”. First the Server/SSL section.':''); upd(); }));
-        add(item('Fixing mixed content','Really Simple Security or <code>wp search-replace</code>',S.mixed,!https(),function(){ S.mixed=true; upd(); pane(); },S.mixed?'Tuzatildi ✓':'Tuzatish'));
+        add(item('Settings → General: <code>https://</code> addresses','WordPress Address and Site Address',S.url,false,function(v){ S.url=v; warn(v&&!S.cert?'No certificate! The browser says “Your connection is not private”. Go to the Server/SSL section first.':''); upd(); }));
+        add(item('Fix mixed content','Really Simple Security or <code>wp search-replace</code>',S.mixed,!https(),function(){ S.mixed=true; upd(); pane(); },S.mixed?'Fixed ✓':'Fix'));
         add(item('New User Default Role = Subscriber','Already correct in the simulator',true,true,function(){}));
       }
       if(tab==='usr'){
-        add(item('Administrator logini: <b>'+(S.admin?'admin':'aziz_boss')+'</b>',S.admin?'Create a new administrator and delete “admin” (moving the content)':'The “admin” account was deleted, the content moved to aziz_boss',!S.admin,!S.admin,function(){ S.admin=false; upd(); pane(); },S.admin?'Almashtirish':'Bajarildi ✓'));
-        add(item('2FA is mandatory for administrators and editors','Needed: WP 2FA or Wordfence/Solid active',S.tfa,!(S.p.wp2fa||S.p.wf||S.p.solid),function(v){ S.tfa=v; upd(); }));
+        add(item('Administrator login: <b>'+(S.admin?'admin':'aziz_boss')+'</b>',S.admin?'Create a new administrator and delete “admin” (transferring the content)':'The “admin” account was deleted and the content moved to aziz_boss',!S.admin,!S.admin,function(){ S.admin=false; upd(); pane(); },S.admin?'Almashtirish':'Done ✓'));
+        add(item('2FA is required for administrators and editors','Required: WP 2FA or Wordfence/Solid active',S.tfa,!(S.p.wp2fa||S.p.wf||S.p.solid),function(v){ S.tfa=v; upd(); }));
       }
       if(tab==='plg'){
-        add(item('Slider Revo <b>'+(S.slider==='old'?'1.2 — xavfsizlik yangilanishi bor!':S.slider==='new'?'1.9 (yangilangan)':'— o‘chirilgan')+'</b>','An old version with a known vulnerability',false,S.slider!=='old',function(){ S.slider='new'; upd(); pane(); },S.slider==='old'?'Yangilash':'✓'));
-        if(S.slider==='new') add(item('Slider Revo — is it needed at all?','If it is not used — removing it is even better',false,false,function(){ S.slider='del'; upd(); pane(); },'O‘chirish'));
-        add(item('Hello Dolly (inactive)','An unused plugin — remove it',false,!S.dolly,function(){ S.dolly=false; upd(); pane(); },S.dolly?'O‘chirish':'✓'));
-        add(item('An old contact form (inactive, not updated for 3 years)','O‘chiring',false,!S.oldform,function(){ S.oldform=false; upd(); pane(); },S.oldform?'O‘chirish':'✓'));
+        add(item('Slider Revo <b>'+(S.slider==='old'?'1.2 — a security update is available!':S.slider==='new'?'1.9 (updated)':'— deleted')+'</b>','an old version with a known vulnerability',false,S.slider!=='old',function(){ S.slider='new'; upd(); pane(); },S.slider==='old'?'Yangilash':'✓'));
+        if(S.slider==='new') add(item('Slider Revo — is it needed at all?','If unused, deleting it is even better',false,false,function(){ S.slider='del'; upd(); pane(); },'Delete'));
+        add(item('Hello Dolly (inactive)','An unused plugin — delete it',false,!S.dolly,function(){ S.dolly=false; upd(); pane(); },S.dolly?'Delete':'✓'));
+        add(item('An old contact form (inactive, not updated for 3 years)','Delete',false,!S.oldform,function(){ S.oldform=false; upd(); pane(); },S.oldform?'Delete':'✓'));
         PL.forEach(function(x){ add(item('<b>'+x[1]+'</b>',x[2],S.p[x[0]],false,function(v){ S.p[x[0]]=v; if(!(S.p.wp2fa||S.p.wf||S.p.solid)) S.tfa=false; if(!S.p.updraft) S.backup=false; upd(); })); });
       }
       if(tab==='cfg'){
-        add(item("<code>define( 'DISALLOW_FILE_EDIT', true );</code>",'The file editor in the admin panel is turned off',S.fileEdit,false,function(v){ S.fileEdit=v; upd(); }));
-        add(item("<code>define( 'WP_DEBUG', "+(S.debug?'true':'false')+" );</code>",'Belgilang = true (ishlab chiqish rejimi). Real saytda false bo‘lsin',S.debug,false,function(v){ S.debug=v; upd(); pane(); }));
-        add(item("<code>define( 'FORCE_SSL_ADMIN', true );</code>",'Turn it on only if HTTPS works',S.fsa,!https(),function(v){ S.fsa=v; upd(); }));
+        add(item("<code>define( 'DISALLOW_FILE_EDIT', true );</code>",'The admin panel file editor is disabled',S.fileEdit,false,function(v){ S.fileEdit=v; upd(); }));
+        add(item("<code>define( 'WP_DEBUG', "+(S.debug?'true':'false')+" );</code>",'Checked = true (development mode). On a live site it should be false',S.debug,false,function(v){ S.debug=v; upd(); pane(); }));
+        add(item("<code>define( 'FORCE_SSL_ADMIN', true );</code>",'Turn on only if HTTPS works',S.fsa,!https(),function(v){ S.fsa=v; upd(); }));
       }
       if(tab==='hta'){
         add(item('HTTP → HTTPS 301 redirect','<code>RewriteCond %{HTTPS} off</code> …',S.r301,!https(),function(v){ S.r301=v; upd(); }));
         add(item('<code>Options -Indexes</code>','The list of files inside a folder is not shown',S.idx,false,function(v){ S.idx=v; upd(); }));
-        add(item('uploads/.htaccess: PHP execution is forbidden','<code>&lt;FilesMatch "\\.(php|phtml)$"&gt; Require all denied</code>',S.upl,false,function(v){ S.upl=v; upd(); }));
-        add(item('<code>xmlrpc.php</code> yopilgan','Jetpack/the mobile app is not used',S.xmlrpc,false,function(v){ S.xmlrpc=v; upd(); }));
+        add(item('uploads/.htaccess: PHP execution forbidden','<code>&lt;FilesMatch "\\.(php|phtml)$"&gt; Require all denied</code>',S.upl,false,function(v){ S.upl=v; upd(); }));
+        add(item('<code>xmlrpc.php</code> is blocked','Jetpack/the mobile app is not used',S.xmlrpc,false,function(v){ S.xmlrpc=v; upd(); }));
       }
       if(tab==='bak'){
-        add(item('UpdraftPlus: daily, to a remote location (Google Drive)','Needed: UpdraftPlus active. The backup must not be inside the server!',S.backup,!S.p.updraft,function(v){ S.backup=v; upd(); }));
+        add(item('UpdraftPlus: daily, to a remote location (Google Drive)','Required: UpdraftPlus active. The backup is not kept on the server!',S.backup,!S.p.updraft,function(v){ S.backup=v; upd(); }));
       }
     }
     var tb=q('.a12-tabs'); TABS.forEach(function(t){ var b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.textContent=t[1]; b.dataset.t=t[0]; b.addEventListener('click',function(){ tab=t[0]; warn(''); tabs(); pane(); }); tb.appendChild(b); });
     function tabs(){ tb.querySelectorAll('button').forEach(function(b){ b.classList.toggle('on',b.dataset.t===tab); }); }
     function conflict(){ return S.p.wf&&S.p.solid; }
     function missions(){
-      return [['The site is on HTTPS: the certificate, the https addresses, the 301 and the mixed content are fixed',https()&&S.r301&&S.mixed],
-        ['The admin panel is forced onto HTTPS (FORCE_SSL_ADMIN)',https()&&S.fsa],
-        ['Login protection: attempts are limited and there is no “admin” login',limit()&&!S.admin],
-        ['2FA is mandatory for administrators',tfaOk()],
+      return [['The site runs on HTTPS: certificate, https addresses, 301, mixed content fixed',https()&&S.r301&&S.mixed],
+        ['HTTPS forced for the admin panel (FORCE_SSL_ADMIN)',https()&&S.fsa],
+        ['Login protection: attempts limited and no “admin” login',limit()&&!S.admin],
+        ['2FA mandatory for administrators',tfaOk()],
         ['wp-config: DISALLOW_FILE_EDIT = true, WP_DEBUG = false',S.fileEdit&&!S.debug],
-        ['Plugins: the vulnerable plugin is updated/removed, unneeded ones are removed, no conflicts',S.slider!=='old'&&!S.dolly&&!S.oldform&&!conflict()],
-        ['Server: Options -Indexes, PHP forbidden in uploads, the external backup is on',S.idx&&S.upl&&S.backup]];
+        ['Plugins: the vulnerable one updated/removed, unneeded ones removed, no conflicts',S.slider!=='old'&&!S.dolly&&!S.oldform&&!conflict()],
+        ['Server: Options -Indexes, PHP forbidden in uploads, external backup enabled',S.idx&&S.upl&&S.backup]];
     }
     function upd(){
-      var u=q('.a12-url'); u.innerHTML=https()?'<b class="s">● https://</b>andijon-news.local/wp-admin':(S.url&&!S.cert?'<b class="u">✕ Sertifikat xatosi</b> https://andijon-news.local':'<b class="u">Xavfsiz emas</b> http://andijon-news.local/wp-admin');
+      var u=q('.a12-url'); u.innerHTML=https()?'<b class="s">● https://</b>andijon-news.local/wp-admin':(S.url&&!S.cert?'<b class="u">✕ Certificate error</b> https://andijon-news.local':'<b class="u">Not secure</b> http://andijon-news.local/wp-admin');
       var M=missions(), ol=q('.a12-ml'), n=0; ol.innerHTML='';
       M.forEach(function(m){ var li=document.createElement('li'); li.className=m[1]?'done':''; li.textContent=m[0]; ol.appendChild(li); if(m[1]) n++; });
       q('.a12-sc').textContent=n+' / 7';
       var C=[https(),S.r301,S.mixed,S.fsa,limit(),!S.admin,tfaOk(),S.fileEdit,!S.debug,S.slider!=='old',!S.dolly&&!S.oldform,S.idx,S.upl,S.xmlrpc||limit(),S.backup], c=C.filter(Boolean).length;
       var pct=Math.round(c/C.length*100)-(conflict()?15:0); if(pct<0) pct=0;
       var g=pct>=90?'A':pct>=75?'B':pct>=60?'C':pct>=40?'D':'F', col={A:'#059669',B:'#65A30D',C:'#CA8A04',D:'#EA580C',F:'#DC2626'}[g];
-      var G=q('.a12-g1'); G.textContent=g; G.style.background=col; q('.a12-pct').textContent=pct+'%'+(conflict()?' (−15: plaginlar ziddiyati)':'');
+      var G=q('.a12-g1'); G.textContent=g; G.style.background=col; q('.a12-pct').textContent=pct+'%'+(conflict()?' (−15: plugin conflict)':'');
     }
     q('.a12-atk').addEventListener('click',function(){
       var L=q('.a12-log'); L.innerHTML='';
-      var A=[['Intercepting the password on open café Wi-Fi',https()&&S.r301&&S.fsa,'HTTPS + 301 + FORCE_SSL_ADMIN: the traffic is encrypted','the password went in plain text'],
-        ['Bot: wp-login.php ga 10 000 ta parol',limit()||tfaOk(),limit()?'the IP was blocked after the 4th attempt':'even if the password is found, there is no 2FA code','no limit — “admin / admin123” was found'],
-        ['Hundreds of passwords in a single request through XML-RPC',S.xmlrpc||limit(),S.xmlrpc?'xmlrpc.php yopiq (403)':'login protection also limits XML-RPC','xmlrpc.php ochiq va himoyasiz'],
-        ['Slider Revo 1.2 zaifligi (exploit)',S.slider!=='old','the plugin is updated or removed',S.p.wf?'The Wordfence WAF blocked it partly, but the vulnerable code remained on the site':'access was gained through the old plugin'],
-        ['uploads/ ga shell.php yuklash va ishga tushirish',S.upl,'PHP is not executed in uploads (403)','shell.php ishga tushdi — server qo‘lga olindi'],
-        ['A stolen admin password → planting code in the Theme File Editor',tfaOk()||S.fileEdit,tfaOk()?'2FA: the login was stopped':'the file editor is turned off','functions.php ga zararli kod qo‘shildi'],
-        ['Learning the server paths from an error message',!S.debug,'WP_DEBUG is false — errors are not visible','/var/www/… paths and versions appeared on the page'],
-        ['The site was broken — restoring it to yesterday’s state',S.backup,'restored from the external backup in 15 minutes','there is no backup — everything must be rebuilt by hand']];
+      var A=[['Sniffing the password on a café\'s open Wi-Fi',https()&&S.r301&&S.fsa,'HTTPS + 301 + FORCE_SSL_ADMIN: traffic is encrypted','the password went in plain text'],
+        ['Bot: 10,000 passwords against wp-login.php',limit()||tfaOk(),limit()?'the IP was blocked after the 4th attempt':'even if the password is found, there is no 2FA code','no limits — “admin / admin123” was found'],
+        ['Hundreds of passwords in one request via XML-RPC',S.xmlrpc||limit(),S.xmlrpc?'xmlrpc.php yopiq (403)':'login protection limits XML-RPC too','xmlrpc.php is open and unprotected'],
+        ['Slider Revo 1.2 zaifligi (exploit)',S.slider!=='old','the plugin has been updated or removed',S.p.wf?'the Wordfence WAF partly blocked it, but the vulnerable code remained on the site':'they got in through the old plugin'],
+        ['Uploading shell.php to uploads/ and running it',S.upl,'PHP does not execute in uploads (403)','shell.php ran — the server was taken over'],
+        ['A stolen admin password → injecting code in the Theme File Editor',tfaOk()||S.fileEdit,tfaOk()?'2FA: login stopped':'the file editor is disabled','malicious code was added to functions.php'],
+        ['Learning server paths from an error message',!S.debug,'WP_DEBUG false — errors are not shown','/var/www/… paths and versions appeared on the page'],
+        ['The site is broken — restore yesterday\'s state',S.backup,'restored from the external backup in 15 minutes','no backup — everything is rebuilt by hand']];
       var ok=0;
-      A.forEach(function(a,i){ setTimeout(function(){ if(a[1]) ok++; L.innerHTML+='<span class="'+(a[1]?'y':(a[3].indexOf('qisman')>-1?'w':'n'))+'">'+(a[1]?'✓ TO‘SILDI  ':'✕ MUVAFFAQIYATLI HUJUM  ')+'</span>'+a[0]+'\n   → '+(a[1]?a[2]:a[3])+'\n'; L.scrollTop=1e5;
-        if(i===A.length-1) L.innerHTML+='\n'+(ok===A.length?'<span class="y">All 8 attacks were blocked. The fortress is strong! +80 XP</span>':'<span class="n">'+(A.length-ok)+' attacks got through. Review the relevant sections.</span>'); }, 220*i); });
+      A.forEach(function(a,i){ setTimeout(function(){ if(a[1]) ok++; L.innerHTML+='<span class="'+(a[1]?'y':(a[3].indexOf('partly')>-1?'w':'n'))+'">'+(a[1]?'✓ BLOCKED  ':'✕ SUCCESSFUL ATTACK  ')+'</span>'+a[0]+'\n   → '+(a[1]?a[2]:a[3])+'\n'; L.scrollTop=1e5;
+        if(i===A.length-1) L.innerHTML+='\n'+(ok===A.length?'<span class="y">All 8 attacks blocked. The fortress is solid! +80 XP</span>':'<span class="n">'+(A.length-ok)+' attack(s) got through. Review the relevant sections again.</span>'); }, 220*i); });
     });
     init(); tabs(); pane(); upd();
   })();
@@ -930,10 +930,10 @@ $ wp search-replace 'http://andijon-news.local' 'https://andijon-news.local' --a
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Predict the result"><script type="application/json">
-  [{"t":"HTTPS address without a certificate","task":"<p>In the simulator, without touching the Server/SSL section, change the addresses to <code>https://</code> in Settings.</p>","predict":{"q":"Nima bo‘ladi?","o":["The site starts working on HTTPS","The browser shows a certificate error — the site won’t open","WordPress creates a certificate itself","Nothing changes"],"a":1},"result":"A “Certificate error” in the address bar.","why":"Changing the address does not turn on encryption — a server certificate is needed. On a real site you would also be unable to enter the admin panel.","more":"Tiklash: <code>wp-config.php</code> ga vaqtincha <code>define('WP_HOME','http://…'); define('WP_SITEURL','http://…');</code> yoki <code>wp option update home 'http://…'</code>."},
-   {"t":"Only 2FA, attempts not limited","task":"<p>Turn on WP 2FA and make 2FA mandatory, but turn off Limit Login, Wordfence and Solid. Start the attacks.</p>","predict":{"q":"«Bot: wp-login.php» hujumi natijasi?","o":["It gets through — the password is found and the bot logs in","It is blocked — even if the password is found, there is no 2FA code","The site goes down","The bot bypasses 2FA"],"a":1},"result":"To‘siladi.","why":"The password alone is not enough with 2FA. But bots still use up server resources — so limiting attempts is also needed (layered defence).","more":"Task 3 will not be completed anyway: it requires exactly login attempt limiting."},
-   {"t":"Two “all-in-one” plugins","task":"<p>In the Plugins section, turn on Wordfence and Solid Security together.</p>","predict":{"q":"How does the score change?","o":["It rises — double the protection","It falls — a penalty for the conflict","O‘zgarmaydi","The site automatically gets an A"],"a":1},"result":"−15 points, and task 6 is not completed.","why":"Two firewalls and two login limiters get in each other’s way: slowness and wrong lockouts.","more":"Bittasini qoldiring; yengil qo‘shimcha (WP 2FA, UpdraftPlus) — ziddiyat emas."},
-   {"t":"A backup inside the server","task":"<p>Imagine: UpdraftPlus keeps the backups in the <code>wp-content/updraft</code> folder, and no remote location is chosen. The server disk fails.</p>","predict":{"q":"Sayt tiklanadimi?","o":["Yes, there is a backup","No — the backup was on the same disk too","The hosting restores it automatically","WordPress.org tiklab beradi"],"a":1},"result":"Yo‘q.","why":"If the backup is in the same place as the original data, both are lost together. The “3-2-1” rule: 3 copies, 2 different media, 1 of them in another place.","more":"In UpdraftPlus you choose remote storage such as Google Drive, Dropbox or S3."}]
+  [{"t":"An HTTPS address without a certificate","task":"<p>In the simulator, without touching the Server/SSL section, change the addresses in Settings to <code>https://</code>.</p>","predict":{"q":"What happens?","o":["The site starts working over HTTPS","The browser shows a certificate error — the site does not open","WordPress creates a certificate itself","Nothing changes"],"a":1},"result":"“Certificate error” in the address bar.","why":"Changing the address does not enable encryption — the server needs a certificate. On a live site you would not even be able to get into the admin panel.","more":"Recovery: temporarily add <code>define('WP_HOME','http://…'); define('WP_SITEURL','http://…');</code> to <code>wp-config.php</code>, or run <code>wp option update home 'http://…'</code>."},
+   {"t":"2FA only, attempts not limited","task":"<p>Enable WP 2FA and make 2FA mandatory, but deactivate Limit Login, Wordfence and Solid. Start the attacks.</p>","predict":{"q":"What is the result of the “Bot: wp-login.php” attack?","o":["It succeeds — the password is found and they get in","It is blocked — even with the password there is no 2FA code","The site goes down","The bot bypasses 2FA"],"a":1},"result":"Blocked.","why":"With 2FA the password alone is not enough. But bots still consume server resources — so limiting attempts is needed too (layered protection).","more":"Task 3 will still not be completed: it specifically requires limiting attempts."},
+   {"t":"Two “all-in-one” plugins","task":"<p>In the Plugins section, activate Wordfence and Solid Security together.</p>","predict":{"q":"How does the grade change?","o":["It goes up — double protection","It goes down — a penalty for the conflict","Does not change","The site automatically gets an A"],"a":1},"result":"−15 points, and task 6 is not completed.","why":"Two firewalls and two login limiters interfere with each other: slowness, false blocks.","more":"Keep one; a light add-on (WP 2FA, UpdraftPlus) is not a conflict."},
+   {"t":"Backup kept on the server","task":"<p>Imagine: UpdraftPlus stores backups in the <code>wp-content/updraft</code> folder and no remote location is selected. The server disk fails.</p>","predict":{"q":"Will the site be restored?","o":["Yes, there is a backup","No — the backup was on that same disk","The hosting restores it automatically","WordPress.org will restore it"],"a":1},"result":"No.","why":"If the backup sits in the same place as the original data, both are lost together. The “3-2-1” rule: 3 copies, 2 types of media, 1 elsewhere.","more":"In UpdraftPlus you choose remote storage such as Google Drive, Dropbox or S3."}]
   </script></div>
 </section>
 
@@ -956,7 +956,7 @@ $ wp search-replace 'http://andijon-news.local' 'https://andijon-news.local' --a
   <button>Obuna bo‘lish</button>
 </form>
   </script>
-  <script type="application/json" class="talablar">[{"js":"return !Array.from(document.querySelectorAll('[src],[href],[action]')).some(function(e){var v=(e.getAttribute('src')||e.getAttribute('href')||e.getAttribute('action')||'').toLowerCase();return v.indexOf('http:')===0;})","nom":"No src/href/action starts with http:"},{"sel":"a[href^='https://']","min":3,"nom":"All three links are https://"},{"js":"return document.querySelector('img').getAttribute('src').indexOf('https://')===0","nom":"The logo is loaded over https://"},{"js":"var f=document.querySelector('form');return f.getAttribute('action').indexOf('https://')===0&&f.method==='post'","nom":"The form: https:// and POST"}]</script>
+  <script type="application/json" class="talablar">[{"js":"return !Array.from(document.querySelectorAll('[src],[href],[action]')).some(function(e){var v=(e.getAttribute('src')||e.getAttribute('href')||e.getAttribute('action')||'').toLowerCase();return v.indexOf('http:')===0;})","nom":"No src/href/action begins with http:"},{"sel":"a[href^='https://']","min":3,"nom":"All three links are https://"},{"js":"return document.querySelector('img').getAttribute('src').indexOf('https://')===0","nom":"The logo loads over https://"},{"js":"var f=document.querySelector('form');return f.getAttribute('action').indexOf('https://')===0&&f.method==='post'","nom":"The form: https:// and POST"}]</script>
   <script type="text/plain" class="yechim">
 <header>
   <img src="https://andijon-news.local/wp-content/uploads/logo.png" alt="Andijon Yangiliklari" width="140">
@@ -995,7 +995,7 @@ p.addEventListener('input', function () {
   // ballni hisoblang va k.textContent ga natijani yozing
 });
   </script>
-  <script type="application/json" class="talablar">[{"js":"return document.querySelector('form').method==='post'","nom":"The form uses POST (the password is not visible in the URL)"},{"js":"var i=document.getElementById('parol');return i.type==='password'&&i.getAttribute('autocomplete')==='current-password'&&i.required","nom":"Parol: type=password, autocomplete=current-password, required"},{"js":"var i=document.getElementById('login');return i.getAttribute('autocomplete')==='username'&&i.required","nom":"Login: autocomplete=username, required"},{"js":"var p=document.getElementById('parol');p.value='abc';p.dispatchEvent(new window.Event('input'));return document.getElementById('kuch').textContent.indexOf('kuchsiz')>-1","nom":"«abc» → kuchsiz"},{"js":"var p=document.getElementById('parol');p.value='Salom12345';p.dispatchEvent(new window.Event('input'));return document.getElementById('kuch').textContent.indexOf('rtacha')>-1","nom":"«Salom12345» → o‘rtacha"},{"js":"var p=document.getElementById('parol');p.value='T0g#ri-Kalit!2026';p.dispatchEvent(new window.Event('input'));var t=document.getElementById('kuch').textContent;return t.indexOf('kuchli')>-1&&t.indexOf('kuchsiz')<0","nom":"«T0g#ri-Kalit!2026» → kuchli"}]</script>
+  <script type="application/json" class="talablar">[{"js":"return document.querySelector('form').method==='post'","nom":"The form uses POST (the password is not visible in the URL)"},{"js":"var i=document.getElementById('parol');return i.type==='password'&&i.getAttribute('autocomplete')==='current-password'&&i.required","nom":"Password: type=password, autocomplete=current-password, required"},{"js":"var i=document.getElementById('login');return i.getAttribute('autocomplete')==='username'&&i.required","nom":"Login: autocomplete=username, required"},{"js":"var p=document.getElementById('parol');p.value='abc';p.dispatchEvent(new window.Event('input'));return document.getElementById('kuch').textContent.indexOf('kuchsiz')>-1","nom":"“abc” → kuchsiz"},{"js":"var p=document.getElementById('parol');p.value='Salom12345';p.dispatchEvent(new window.Event('input'));return document.getElementById('kuch').textContent.indexOf('rtacha')>-1","nom":"“Salom12345” → o‘rtacha"},{"js":"var p=document.getElementById('parol');p.value='T0g#ri-Kalit!2026';p.dispatchEvent(new window.Event('input'));var t=document.getElementById('kuch').textContent;return t.indexOf('kuchli')>-1&&t.indexOf('kuchsiz')<0","nom":"«T0g#ri-Kalit!2026» → strong"}]</script>
   <script type="text/plain" class="yechim-html">
 <form class="login" action="https://andijon-news.local/wp-login.php" method="post">
   <h3>Andijon Yangiliklari — kirish</h3>
@@ -1073,7 +1073,7 @@ p = input()
 xato = []
 # talablarni tekshirib, xato ro‘yxatiga qo‘shing
   </script>
-  <script type="application/json" class="testlar">[{"in":"admin\nadmin123","out":"Rad: kamida 12 belgi, katta harf yo‘q, maxsus belgi yo‘q, loginni o‘z ichiga oladi"},{"in":"malika\nBahor-Gul-2026","out":"Parol qabul qilindi"},{"in":"aziz\nAziz#2026-kuz","out":"Rad: loginni o‘z ichiga oladi","nom":"login katta harf bilan yashiringan"},{"in":"dilnoza\nkitobqalamdaftar","out":"Rad: katta harf yo‘q, raqam yo‘q, maxsus belgi yo‘q"},{"in":"bek\nQWERTY12345!","out":"Rad: kichik harf yo‘q"}]</script>
+  <script type="application/json" class="testlar">[{"in":"admin\nadmin123","out":"Rad: kamida 12 belgi, katta harf yo‘q, maxsus belgi yo‘q, loginni o‘z ichiga oladi"},{"in":"malika\nBahor-Gul-2026","out":"Parol qabul qilindi"},{"in":"aziz\nAziz#2026-kuz","out":"Rad: loginni o‘z ichiga oladi","nom":"login disguised with capital letters"},{"in":"dilnoza\nkitobqalamdaftar","out":"Rad: katta harf yo‘q, raqam yo‘q, maxsus belgi yo‘q"},{"in":"bek\nQWERTY12345!","out":"Rad: kichik harf yo‘q"}]</script>
   <script type="text/plain" class="yechim">
 login = input()
 p = input()
@@ -1127,7 +1127,7 @@ for _ in range(n):
     t = int(t)
     # mantiqni yozing
     </script>
-    <script type="application/json" class="testlar">[{"in":"6\n1 10.0.0.5 0\n2 10.0.0.5 0\n3 10.0.0.5 0\n4 10.0.0.5 1\n23 10.0.0.5 1\n24 10.0.0.9 0","out":"XATO\nXATO\nXATO\nBLOK\nOK\nXATO","nom":"blok, keyin kirish"},{"in":"5\n1 1.1.1.1 0\n2 1.1.1.1 0\n3 1.1.1.1 1\n4 1.1.1.1 0\n5 1.1.1.1 0","out":"XATO\nXATO\nOK\nXATO\nXATO","nom":"OK hisoblagichni tozalaydi"},{"in":"8\n0 a 0\n0 b 0\n1 a 0\n2 a 0\n5 b 0\n6 b 0\n21 a 0\n22 a 1","out":"XATO\nXATO\nXATO\nXATO\nXATO\nXATO\nBLOK\nOK","nom":"ikki IP alohida, chegara 22"},{"in":"4\n0 x 0\n1 x 0\n2 x 0\n22 x 0","out":"XATO\nXATO\nXATO\nXATO","nom":"blokdan keyin hisob yangidan"}]</script>
+    <script type="application/json" class="testlar">[{"in":"6\n1 10.0.0.5 0\n2 10.0.0.5 0\n3 10.0.0.5 0\n4 10.0.0.5 1\n23 10.0.0.5 1\n24 10.0.0.9 0","out":"XATO\nXATO\nXATO\nBLOK\nOK\nXATO","nom":"lockout, then login"},{"in":"5\n1 1.1.1.1 0\n2 1.1.1.1 0\n3 1.1.1.1 1\n4 1.1.1.1 0\n5 1.1.1.1 0","out":"XATO\nXATO\nOK\nXATO\nXATO","nom":"OK clears the counter"},{"in":"8\n0 a 0\n0 b 0\n1 a 0\n2 a 0\n5 b 0\n6 b 0\n21 a 0\n22 a 1","out":"XATO\nXATO\nXATO\nXATO\nXATO\nXATO\nBLOK\nOK","nom":"two IPs counted separately, boundary 22"},{"in":"4\n0 x 0\n1 x 0\n2 x 0\n22 x 0","out":"XATO\nXATO\nXATO\nXATO","nom":"counting starts over after the lockout"}]</script>
     <script type="text/plain" class="yechim">
 n = int(input())
 holat = {}   # ip -> [xatolar_soni, blok_tugash_vaqti]
@@ -1156,11 +1156,11 @@ for _ in range(n):
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"What is the first step in moving to HTTPS?","o":["Installing the SSL certificate on the server","Writing https in Settings → General","Turning on FORCE_SSL_ADMIN","Replacing all the links"],"a":0,"e":"The steps taken without a certificate make the site unopenable."},
-   {"q":"Where in .htaccess is the HTTP → HTTPS redirect rule written?","o":["# BEGIN WordPress blokidan yuqoriga","# BEGIN WordPress blokining ichiga","wp-config.php ga","In uploads/.htaccess"],"a":0,"e":"WordPress rewrites its own block."},
-   {"q":"Which tool creates a certificate that the browser trusts on a local XAMPP?","o":["mkcert","Duplicator","Yoast SEO","phpMyAdmin"],"a":0,"e":"mkcert installs a local certificate authority."},
-   {"q":"Forbidding PHP execution in the uploads folder protects against which attack?","o":["Yuklangan veb-shell (shell.php)","XSS izohlarda","CSRF","Trafikni tinglash"],"a":0,"e":"Even if a file-upload vulnerability is exploited, the code does not run."},
-   {"q":"What can a locked-out administrator do to get back in quickly on a local site?","o":["Turn off the protection plugin with <code>wp plugin deactivate</code>","Reinstall the site","Clear the browser cache","DNS’ni o‘zgartirish"],"a":0,"e":"Or temporarily rename the plugin folder."}]
+  [{"q":"What is the first step when moving to HTTPS?","o":["Installing an SSL certificate on the server","Writing https in Settings → General","Enabling FORCE_SSL_ADMIN","Replacing all the links"],"a":0,"e":"Without a certificate the remaining steps make the site impossible to open."},
+   {"q":"Where in .htaccess is the HTTP → HTTPS redirect rule written?","o":["Above the # BEGIN WordPress block","Inside the # BEGIN WordPress block","wp-config.php ga","In uploads/.htaccess"],"a":0,"e":"WordPress rewrites its own block."},
+   {"q":"The tool for creating a browser-trusted certificate in local XAMPP?","o":["mkcert","Duplicator","Yoast SEO","phpMyAdmin"],"a":0,"e":"mkcert installs a local certificate authority."},
+   {"q":"Forbidding PHP execution in the uploads folder counters which attack?","o":["Uploaded web shell (shell.php)","XSS in comments","CSRF","Traffic sniffing"],"a":0,"e":"Even if a file upload vulnerability is exploited, the code will not run."},
+   {"q":"What can a locked-out administrator do on a local site to get back in quickly?","o":["Deactivate the security plugin with <code>wp plugin deactivate</code>","Reinstall the site","Clear the browser cache","Changing DNS"],"a":0,"e":"Or temporarily rename the plugin folder."}]
   </script></div>
 </section>
 
@@ -1183,18 +1183,18 @@ for _ in range(n):
   <p>Independent study topic from the course syllabus: <b>“CMS security vulnerabilities and protection mechanisms (SQL injection, XSS)”</b> (6 hours).</p>
   <p>Prepare a <b>security policy document</b> (2–3 pages) for the site in your variant and implement it on a local site: a list of threats (at least 8, including SQL injection and XSS), a measure and tool for each, a justified set of chosen plugins, <code>wp-config.php</code>/<code>.htaccess</code> changes, a password and 2FA policy, a backup plan. Attach the security plugin's scan report.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["A news portal: many editors, open comments — XSS and brute force are the main threats.",
-   "A university faculty site: many department editors — 2FA and least privilege.",
-   "A WooCommerce shop: a checkout page, customer accounts — HTTPS, a WAF, a general understanding of PCI requirements.",
-   "A restaurant: an online booking form — CSRF, spam, form validation.",
-   "A travel agency: uploading résumés and documents — file upload security.",
-   "A school site: private pages for parents — login protection and a password policy.",
-   "A medical clinic: an appointment form — protecting personal data, HTTPS, backup.",
-   "An IT training centre: students register — open registration, the default role, bot protection (CAPTCHA).",
-   "A sports club: a site with many plugins — a plugin audit, an update policy.",
-   "A city administration information portal: high trust is required — a WAF, an activity log, a backup.",
-   "A personal portfolio: minimal resources — a set of lightweight plugins.",
-   "An online courses platform (with an LMS plugin): many users — brute force, sessions, 2FA."]
+  ["News portal: many editors, comments open — XSS and brute force are the main threats.",
+   "University faculty site: many department editors — 2FA and least privilege.",
+   "WooCommerce shop: payment page, customer accounts — HTTPS, WAF, a general idea of PCI requirements.",
+   "Restaurant: an online booking form — CSRF, spam, form validation.",
+   "Travel agency: résumé and document uploads — file upload security.",
+   "School site: private pages for parents — login protection and password policy.",
+   "Medical clinic: an appointment form — personal data protection, HTTPS, backups.",
+   "IT training centre: students sign up — open registration, default role, bot protection (CAPTCHA).",
+   "Sports club: a site with many plugins — plugin audit, update policy.",
+   "Mayor's office information portal: high trust required — WAF, activity log, backups.",
+   "Personal portfolio: minimal resources — a set of lightweight plugins.",
+   "Online course platform (with an LMS plugin): many users — brute force, sessions, 2FA."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1415,7 +1415,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1538,7 +1538,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

@@ -612,7 +612,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/cms-tizimlari/1_Maruza_darslari/12_Unumdorlikni_optimallashtirish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/cms-tizimlari/en/1_Maruza_darslari/12_Unumdorlikni_optimallashtirish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/cms-tizimlari/ru/1_Maruza_darslari/12_Unumdorlikni_optimallashtirish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/cms-tizimlari/zh/1_Maruza_darslari/12_Unumdorlikni_optimallashtirish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/cms-tizimlari/1_Maruza_darslari/12_Unumdorlikni_optimallashtirish.html">
 </head>
 <body data-prog="cms">
-<script type="application/json" id="lesson-meta">{"id": "M12", "kind": "maruza", "num": 12, "prog": "cms", "title": "性能优化", "lead": "一家网店在促销日投放了广告——访客蜂拥而至，网站却要 8 秒才能打开，顾客纷纷放弃购物车。是服务器太弱吗？多半不是：网站为每位访客重新“烘焙”同一个页面，未经压缩就发送 3 MB 的图片，并从法兰克福向塔什干的顾客作出响应。本课中，你将在模拟器里边测量边学习加速 WordPress 网站的三大支柱——<b>缓存</b>、<b>为加载减负</b>和 <b>CDN</b>。", "duration": "2 个学时（80 分钟）", "goals": ["解释 WordPress 页面是如何“拼装”出来的（PHP + MySQL + 主题），以及 TTFB 取决于什么", "区分页面缓存、对象缓存（Redis/Memcached、transient）和浏览器缓存，并判断各自的适用时机", "运用图片优化（WebP/AVIF、尺寸、srcset、懒加载）以及 CSS/JS 压缩精简、传输压缩（gzip/Brotli）和 defer 等方法", "读懂 Core Web Vitals 指标（LCP、INP、CLS）并计算页面体积", "解释 CDN 的工作原理（源站、边缘节点/PoP、HIT/MISS），并选择将其接入 WordPress 网站的方式", "用 Python 计算缓存命中率和延迟，并用数据论证优化效果"], "plan": ["缓存策略（页面缓存、对象缓存、浏览器缓存）", "加载时间优化（image optimization、minify）", "CDN integratsiyasi"], "file": "12_Unumdorlikni_optimallashtirish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M12", "kind": "maruza", "num": 12, "prog": "cms", "title": "性能优化", "lead": "一家网店在促销日投放了广告——访客蜂拥而至，网站却要 8 秒才能打开，顾客纷纷放弃购物车。是服务器太弱吗？多半不是：网站为每位访客重新“烘焙”同一个页面，未经压缩就发送 3 MB 的图片，并从法兰克福向塔什干的顾客作出响应。本课中，你将在模拟器里边测量边学习加速 WordPress 网站的三大支柱——<b>缓存</b>、<b>为加载减负</b>和 <b>CDN</b>。", "duration": "2课时（80分钟）", "goals": ["解释 WordPress 页面是如何“拼装”出来的（PHP + MySQL + 主题），以及 TTFB 取决于什么", "区分页面缓存、对象缓存（Redis/Memcached、transient）和浏览器缓存，并判断各自的适用时机", "运用图片优化（WebP/AVIF、尺寸、srcset、懒加载）以及 CSS/JS 压缩精简、传输压缩（gzip/Brotli）和 defer 等方法", "读懂 Core Web Vitals 指标（LCP、INP、CLS）并计算页面体积", "解释 CDN 的工作原理（源站、边缘节点/PoP、HIT/MISS），并选择将其接入 WordPress 网站的方式", "用 Python 计算缓存命中率和延迟，并用数据论证优化效果"], "plan": ["缓存策略（页面缓存、对象缓存、浏览器缓存）", "加载时间优化（image optimization、minify）", "CDN 集成"], "file": "12_Unumdorlikni_optimallashtirish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▦</span><span>CMS 系统</span></a>
@@ -651,16 +651,16 @@ code{color:var(--accent)}
   <p class="lead-p">先自己回想这个术语的含义，再点击卡片核对。</p>
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
-   {"t":"Kesh (cache)","d":"一次计算或下载的结果存储在快速获取位置上的副本. 对于下一个查询，该结果不会被重新计算."},
-   {"t":"时间到第一字节 （TTFB）","d":"请求发送到服务器接收第一个字节的时间.慢PHP和多SQL请求会增加TTFB."},
-   {"t":"页面缓存","d":"保存完整的HTML页面到文件或内存中，然后在没有PHP和MySQL的情况下向下一个访问者提供."},
-   {"t":"对象缓存","d":"SQL so‘rovlar natijalari va PHP obyektlarini xotirada (Redis, Memcached) saqlash. WordPress’da <code>wp_cache_get()</code> / <code>wp_cache_set()</code>."},
-   {"t":"浏览器缓存","d":"在用户浏览器中存储CSS，JS，图像和字体. 服务器 <code>Cache-Control</code>, <code>Expires</code> 它们的标题."},
-   {"t":"Hit / Miss","d":"HIT — so‘ralgan narsa keshda topildi (tez). MISS — keshda yo‘q, asl manbadan olinadi (sekin). Hit ratio = HIT / jami so‘rovlar."},
-   {"t":"Minify (kichraytirish)","d":"通过删除空格，注释和不必要的字符来减少CSS，JS和HTML文件的大小. 代码的运行不会改变."},
-   {"t":"缓慢加载","d":"Ekranda ko‘rinmayotgan rasm va iframe’larni foydalanuvchi ularga yaqinlashgandagina yuklash: <code>loading=\"lazy\"</code>."},
-   {"t":"CDN (Content Delivery Network)","d":"存储静态文件的副本在世界各地 （边缘/PoP） 的服务器上，提供最接近用户的网络."},
-   {"t":"Core Web Vitals","d":"谷歌的用户体验指标：LCP （主要内容加载），INP （响应速度），CLS （页面缩率）."}
+   {"t":"缓存（cache）","d":"把计算或下载过一次的结果副本存放在能快速读取的地方。下次请求时无需重新计算。"},
+   {"t":"TTFB（Time To First Byte，首字节时间）","d":"从发出请求到收到服务器返回的第一个字节所用的时间。PHP 运行慢和 SQL 查询多都会使 TTFB 变长。"},
+   {"t":"Page cache（页面缓存）","d":"把生成好的 HTML 页面保存在文件或内存中，不经过 PHP 和 MySQL 直接返回给后续访问者。收益最大的环节就在这里。"},
+   {"t":"Object cache（对象缓存）","d":"把 SQL 查询结果和 PHP 对象保存在内存中（Redis、Memcached）。在 WordPress 中使用 <code>wp_cache_get()</code> / <code>wp_cache_set()</code>。"},
+   {"t":"Browser cache（浏览器缓存）","d":"把 CSS、JS、图片和字体保存在用户的浏览器中。服务器通过 <code>Cache-Control</code>、<code>Expires</code> 响应头进行控制。"},
+   {"t":"命中 / 未命中（Hit / Miss）","d":"HIT：请求的内容在缓存中找到（快）。MISS：缓存中没有，需从源头获取（慢）。命中率 = HIT / 请求总数。"},
+   {"t":"Minify（压缩精简）","d":"删除 CSS、JS、HTML 代码中的空白、注释和多余字符，以减小文件体积。代码的运行效果不变。"},
+   {"t":"Lazy loading（懒加载）","d":"屏幕外的图片和 iframe 只在用户滚动接近时才加载：<code>loading=\"lazy\"</code>。"},
+   {"t":"内容分发网络（CDN，Content Delivery Network）","d":"在世界各地的边缘（edge/PoP）服务器上保存静态文件副本，并从离用户最近的节点提供服务的网络。"},
+   {"t":"Core Web Vitals","d":"Google 的用户体验指标：LCP（主要内容加载）、INP（响应速度）、CLS（页面“跳动”）。"}
   ]
   </script></div>
 </section>
@@ -782,7 +782,7 @@ code{color:var(--accent)}
       var kb=60+(ret&&bc.checked?0:1180);
       S.sum+=ttfb; S.tr+=kb;
       var tr=document.createElement('tr');
-      tr.innerHTML='<td>'+S.n+'</td><td>'+(ret?'qaytgan':'yangi')+'</td><td class="'+(page==='HIT'?'hit':page==='MISS'?'miss':'')+'">'+page+'</td><td class="'+(obj==='HIT'?'hit':obj==='MISS'?'miss':'')+'">'+obj+'</td><td>'+nq+'</td><td>'+ttfb+' ms</td><td>'+kb+' KB'+(ret&&bc.checked?' (304/kesh)':'')+'</td>';
+      tr.innerHTML='<td>'+S.n+'</td><td>'+(ret?'qaytgan':'yangi')+'</td><td class="'+(page==='HIT'?'hit':page==='MISS'?'miss':'')+'">'+page+'</td><td class="'+(obj==='HIT'?'hit':obj==='MISS'?'miss':'')+'">'+obj+'</td><td>'+nq+'</td><td>'+ttfb+' ms</td><td>'+kb+' KB'+(ret&&bc.checked?' (304/缓存)':'')+'</td>';
       tb.appendChild(tr); q('.m12-log').scrollTop=1e6;
       var tot=Math.max(ttfb,1), bar=q('.m12-bar');
       bar.innerHTML='<span style="width:'+(net*100/tot)+'%;background:#64748B">tarmoq</span><span style="width:'+(php*100/tot)+'%;background:#3858E9">PHP</span><span style="width:'+(sql*100/tot)+'%;background:#DC2626">SQL×'+nq+'</span><span style="width:'+(tpl*100/tot)+'%;background:#EA580C">mavzu</span>';
@@ -794,7 +794,7 @@ code{color:var(--accent)}
     }
     q('.m12-one').onclick=function(){ req(false); };
     q('.m12-many').onclick=function(){ var start=S.n, sum0=S.sum; for(var i=0;i<20;i++) req(true); if((S.sum-sum0)/20<150) mark(1); };
-    q('.m12-purge').onclick=function(){ S.pageWarm=false; S.afterPurge=true; var tr=document.createElement('tr'); tr.innerHTML='<td colspan="7" style="color:var(--warn)">产品价格发生了变化：页面缓存被清除 （purge）. 对象缓存中的相应密钥也会更新</td>'; tb.appendChild(tr); };
+    q('.m12-purge').onclick=function(){ S.pageWarm=false; S.afterPurge=true; var tr=document.createElement('tr'); tr.innerHTML='<td colspan="7" style="color:var(--warn)">— 商品价格已变更：页面缓存已清除（purge）。object cache 中的相关键也会同步更新 —</td>'; tb.appendChild(tr); };
     q('.m12-reset').onclick=reset;
     [pc,oc,bc].forEach(function(c){ c.onchange=function(){ if(!pc.checked) S.pageWarm=false; if(!oc.checked) S.objWarm=false; }; });
     reset();
@@ -869,7 +869,7 @@ for _ in range(n):
 
 # natijani chiqaring
   </script>
-  <script type="application/json" class="testlar">[{"in":"5\nHIT\nMISS\nHIT\nHIT\nHIT","out":"Hit ratio: 80.0%\nYaxshi","nom":"4/5 = 80%"},{"in":"4\nMISS\nMISS\nHIT\nMISS","out":"Hit ratio: 25.0%\nKeshni sozlang","nom":"1/4"},{"in":"3\nhit\nHit\nmiss","out":"Hit ratio: 66.7%\nKeshni sozlang","nom":"kichik harflar"},{"in":"2\nHIT\nHIT","out":"Hit ratio: 100.0%\nYaxshi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"5\nHIT\nMISS\nHIT\nHIT\nHIT","out":"Hit ratio: 80.0%\nYaxshi","nom":"4/5 = 80%"},{"in":"4\nMISS\nMISS\nHIT\nMISS","out":"Hit ratio: 25.0%\nKeshni sozlang","nom":"1/4"},{"in":"3\nhit\nHit\nmiss","out":"Hit ratio: 66.7%\nKeshni sozlang","nom":"小写字母"},{"in":"2\nHIT\nHIT","out":"Hit ratio: 100.0%\nYaxshi"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 hit = 0
@@ -886,10 +886,10 @@ else:
   </script></div>
 
   <div class="w-tf" data-title="快速检测：主题 12.1"><script type="application/json">
-  [{"s":"当页面缓存被启用时，登录的管理员也可以看到已缓存的页面.","a":false,"e":"登录的用户 （有管理员板，编辑按） 通常会被排除在缓存中，否则管理员板可能会显示给访问者."},
-   {"s":"Redis 和 Memcached  是用于对象缓存的内存数据库.","a":true,"e":"Ular kalit-qiymat juftliklarini operativ xotirada saqlaydi va WordPress’ga <code>object-cache.php</code> drop-in orqali ulanadi."},
-   {"s":"只有安装了 Redis 的服务器才能使用 Transient.","a":false,"e":"如果没有持久对象缓存，则暂时 <code>wp_options</code> 它们的API相同."},
-   {"s":"<code>style.css?ver=1.4.3</code> — brauzer keshini «aldab», yangi faylni yuklatishning usuli.","a":true,"e":"浏览器将其视为新的资源 ，因为URL已改变 （缓存破解）."}]
+  [{"s":"在启用了页面缓存的网站上，已登录的管理员通常看到的也是缓存页面。","a":false,"e":"已登录用户（带有管理工具栏和编辑按钮）通常会被排除在缓存之外，否则访客可能看到管理界面。"},
+   {"s":"Redis 和 Memcached 是用于对象缓存的内存数据存储。","a":true,"e":"它们在内存中保存键值对，并通过 <code>object-cache.php</code> drop-in 文件接入 WordPress。"},
+   {"s":"瞬态缓存（transient）只能在安装了 Redis 的服务器上使用。","a":false,"e":"如果没有持久化对象缓存，transient 会写入 <code>wp_options</code> 表。API 完全相同。"},
+   {"s":"<code>style.css?ver=1.4.3</code> 是“骗过”浏览器缓存、让它加载新文件的方法。","a":true,"e":"由于 URL 变了，浏览器会把它当作新资源（缓存刷新，cache busting）。"}]
   </script></div>
 </section>
 
@@ -906,7 +906,7 @@ else:
   <h3>Core Web Vitals——Google 在衡量什么？</h3>
   <div class="table-wrap"><div class="cap">表 12.3 Core Web Vitals 及其“良好”阈值</div>
   <table><thead><tr><th>指标</th><th>度量内容</th><th>好的写法</th><th>差</th><th>常见原因</th></tr></thead><tbody>
-    <tr><td><b>LCP</b>（Largest Contentful Paint，最大内容绘制）</td><td>屏幕上最大元素（横幅、标题）显示出来的时间</td><td>≤ 2.5 秒</td><td>&gt; 4 分钟</td><td>首屏大图过重、TTFB 慢、阻塞渲染的 CSS/JS</td></tr>
+    <tr><td><b>LCP</b>（Largest Contentful Paint，最大内容绘制）</td><td>屏幕上最大元素（横幅、标题）显示出来的时间</td><td>≤ 2.5 秒</td><td>&gt; 4 秒</td><td>首屏大图过重、TTFB 慢、阻塞渲染的 CSS/JS</td></tr>
     <tr><td><b>INP</b>（Interaction to Next Paint，交互到下一次绘制）</td><td>点击或轻触后页面响应有多快</td><td>≤ 200 毫秒</td><td>&gt; 500 毫秒</td><td>JavaScript 过重、插件脚本过多</td></tr>
     <tr><td><b>CLS</b>（Cumulative Layout Shift，累积布局偏移）</td><td>加载过程中内容“跳动”的程度</td><td>≤ 0,1</td><td>&gt; 0,25</td><td>未指定尺寸的图片、延迟出现的广告</td></tr>
   </tbody></table></div>
@@ -1008,7 +1008,7 @@ else:
       var nk=w.querySelector('.m12-net').value, c=calc(nk), max=0;
       c.list.forEach(function(x){ if(x.kb>max) max=x.kb; });
       w.querySelector('.m12-wf').innerHTML=c.list.map(function(x){
-        var lab=x.skip?'o‘chirildi':x.lazy?'lazy':x.kb+' KB';
+        var lab=x.skip?'已删除':x.lazy?'lazy':x.kb+' KB';
         return '<div class="m12-r'+(x.skip||x.lazy?' off':'')+'"><span class="nm">'+x.r.n+(x.blk&&!x.skip?' •':'')+'</span><span>'+lab+'</span><span><span class="b" style="display:block;width:'+Math.max(1,x.kb*100/max)+'%;background:'+col[x.r.t]+'"></span></span></div>';
       }).join('');
       w.querySelector('.m12-kb').textContent=c.tot>=1024?(c.tot/1024).toFixed(2)+' MB':c.tot+' KB';
@@ -1019,7 +1019,7 @@ else:
       var l4=calc('4g').lcp, l3=calc('3g').lcp;
       if(l4<=2.5) ok4=true; if(l3<=4) ok3=true;
       var m=w.querySelector('.m12-msg');
-      m.innerHTML=(ok4?'✓':'○')+' 在4G ， LCP ≤ 2.5 秒 （当前 '+l4.toFixed(2)+' s) &nbsp; '+(ok3?'✓':'○')+' 在缓慢的3G中LCP ≤ 4s （现在 '+l3.toFixed(2)+' s)'+(ok4&&ok3?'<br><b>非常好！请记下哪个方法最有效.</b>':'<br><small>•  是阻碍染的文件 （页面不会被画出来 ，除非它已加载）.</small>');
+      m.innerHTML=(ok4?'✓':'○')+' 4G 下 LCP ≤ 2.5 秒（当前 '+l4.toFixed(2)+' s) &nbsp; '+(ok3?'✓':'○')+' 慢速 3G 下 LCP ≤ 4 秒（当前 '+l3.toFixed(2)+' s)'+(ok4&&ok3?'<br><b>太棒了！请在笔记本上记下哪种方法收益最大。</b>':'<br><small>• 标记表示阻塞渲染的文件（它加载完之前页面不会绘制）。</small>');
     }
     w.querySelectorAll('input,select').forEach(function(e){ e.addEventListener('change',draw); });
     draw();
@@ -1047,7 +1047,7 @@ css = input()
 
 print(css)
   </script>
-  <script type="application/json" class="testlar">[{"in":"/* karta */ .card { padding : 16px ; color : red ; }","out":".card{padding:16px;color:red}","nom":"izoh + bo‘sh joylar"},{"in":"h1 , h2 { margin : 0 }","out":"h1,h2{margin:0}","nom":"vergul"},{"in":"a{color:blue;}   /* havola */   p { line-height : 1.6 ; }","out":"a{color:blue}p{line-height:1.6}","nom":"ikki qoida"},{"in":".btn   {   font-family :  Inter ,  sans-serif ; }","out":".btn{font-family:Inter,sans-serif}","nom":"ketma-ket bo‘sh joylar"}]</script>
+  <script type="application/json" class="testlar">[{"in":"/* karta */ .card { padding : 16px ; color : red ; }","out":".card{padding:16px;color:red}","nom":"注释 + 空格"},{"in":"h1 , h2 { margin : 0 }","out":"h1,h2{margin:0}","nom":"逗号"},{"in":"a{color:blue;}   /* havola */   p { line-height : 1.6 ; }","out":"a{color:blue}p{line-height:1.6}","nom":"两条规则"},{"in":".btn   {   font-family :  Inter ,  sans-serif ; }","out":".btn{font-family:Inter,sans-serif}","nom":"连续空格"}]</script>
   <script type="text/plain" class="yechim">
 import re
 css = input()
@@ -1067,7 +1067,7 @@ print(css.strip())
   </tbody></table></div>
 
   <div class="w-match" data-title="问题 → 解决办法"><script type="application/json">
-  [["英雄旗 2.4 MB JPEG","将其转换为 WebP / AVIF 并重新调整"],["30个产品的图片在页面底部立即加载","loading=\"lazy\""],["图片加载时的文本滑向下 （CLS）","&lt;img&gt; 给 width 和 height 的值"],["&lt;head&gt; 在 5 个 JS 文件中停止页面绘制","defer atributi"],["style.css izohlar va bo‘sh joylarga to‘la","Minify"],["无需压缩 HTML 的服务器","gzip 或 Brotly"]]
+  [["首屏横幅图，2.4 MB 的 JPEG","转为尺寸合适的 WebP/AVIF"],["页面底部的 30 张商品图片一打开就全部加载","loading=\"lazy\""],["图片加载时文字向下“跳动”（CLS）","为 &lt;img&gt; 设置 width 和 height"],["&lt;head&gt; 中的 5 个 JS 文件阻塞页面渲染","defer 属性"],["style.css 里满是注释和空白","Minify"],["服务器发送未压缩的 HTML","gzip 或 Brotli"]]
   </script></div>
 </section>
 
@@ -1107,8 +1107,8 @@ print(css.strip())
   <script>
   (function(){
     var w=document.getElementById('m12-cdn'); if(!w) return;
-    var C={nyu:{n:'Nyu-York',x:60,y:150,o:95,e:6,pop:'nyc'},fra:{n:'Frankfurt',x:250,y:110,o:4,e:3,pop:'fra'},mos:{n:'Moskva',x:350,y:80,o:45,e:5,pop:'mow'},tas:{n:'Toshkent',x:500,y:150,o:105,e:8,pop:'tas'},and:{n:'Andijon',x:575,y:135,o:115,e:14,pop:'tas'},sam:{n:'Samarqand',x:465,y:175,o:110,e:12,pop:'tas'}};
-    var P={nyc:{x:80,y:185,n:'PoP NY'},fra:{x:250,y:150,n:'PoP Frankfurt'},mow:{x:370,y:120,n:'PoP Moskva'},tas:{x:520,y:195,n:'最近的PoP （示例）'}};
+    var C={nyu:{n:'纽约',x:60,y:150,o:95,e:6,pop:'nyc'},fra:{n:'Frankfurt',x:250,y:110,o:4,e:3,pop:'fra'},mos:{n:'莫斯科',x:350,y:80,o:45,e:5,pop:'mow'},tas:{n:'塔什干',x:500,y:150,o:105,e:8,pop:'tas'},and:{n:'安集延',x:575,y:135,o:115,e:14,pop:'tas'},sam:{n:'撒马尔罕',x:465,y:175,o:110,e:12,pop:'tas'}};
+    var P={nyc:{x:80,y:185,n:'PoP NY'},fra:{x:250,y:150,n:'PoP Frankfurt'},mow:{x:370,y:120,n:'莫斯科 PoP'},tas:{x:520,y:195,n:'就近的 PoP（示例）'}};
     var O={x:230,y:60};
     var cur='and';
     var nodes=w.querySelector('.m12-nodes'), lines=w.querySelector('.m12-lines');
@@ -1124,13 +1124,13 @@ print(css.strip())
       if(!on){
         var t=c.o*trips+150;
         ln='<line class="m12-ln" x1="'+c.x+'" y1="'+c.y+'" x2="'+O.x+'" y2="'+O.y+'" stroke="#DC2626" stroke-width="3"/>';
-        out=c.n+' → Origin (CDN yo‘q)\nRTT ≈ '+c.o+' ms × '+trips+' marta (DNS, TCP, TLS, HTML, CSS, rasm…)\n+ server ishlovi ≈ 150 ms\nTaxminiy yuklanish: '+t+' ms';
+        out=c.n+' → 源站（无 CDN）\nRTT ≈ '+c.o+' ms × '+trips+' 次（DNS、TCP、TLS、HTML、CSS、图片……）\n+ 服务器处理 ≈ 150 ms\n预计加载时间： '+t+' ms';
       } else {
         var p=P[c.pop], eo=Math.max(4,c.o-c.e);
         var hitT=c.e*trips+20, missT=c.e*trips+eo*2+150, t=Math.round(h*hitT+(1-h)*missT);
         ln='<line class="m12-ln" x1="'+c.x+'" y1="'+c.y+'" x2="'+p.x+'" y2="'+p.y+'" stroke="#059669" stroke-width="3"/>';
         if(h<1) ln+='<line class="m12-ln" x1="'+p.x+'" y1="'+p.y+'" x2="'+O.x+'" y2="'+O.y+'" stroke="#EA580C" stroke-width="1.5" opacity="'+(0.3+0.7*(1-h))+'"/>';
-        out=c.n+' → '+p.n+' (CDN)\nHIT: RTT ≈ '+c.e+' ms × '+trips+' + 20 ms = '+hitT+' ms\nMISS: edge origin’ga boradi = '+missT+' ms\nHit ratio '+Math.round(h*100)+'% bo‘lganda o‘rtacha ≈ '+t+' ms\nCDN’siz: '+(c.o*trips+150)+' ms → tejash ≈ '+Math.max(0,Math.round(100-t*100/(c.o*trips+150)))+'%';
+        out=c.n+' → '+p.n+' (CDN)\nHIT: RTT ≈ '+c.e+' ms × '+trips+' + 20 ms = '+hitT+' ms\nMISS：边缘节点回源 = '+missT+' ms\nHit ratio '+Math.round(h*100)+'% 命中率时平均 ≈ '+t+' ms\n不用 CDN： '+(c.o*trips+150)+' 毫秒 → 节省 ≈ '+Math.max(0,Math.round(100-t*100/(c.o*trips+150)))+'%';
       }
       lines.innerHTML=ln; w.querySelector('.m12-out').textContent=out;
     };
@@ -1163,9 +1163,9 @@ print(css.strip())
   </tbody></table></div>
 
   <div class="w-trials" data-title="先预测，再检查"><script type="application/json">
-  [{"t":"CDN 和新标志","task":"<p>Siz <code>logo.png</code> faylini xuddi shu nom bilan yangisiga almashtirdingiz. CDN’da fayl 30 kunlik <code>max-age</code> bilan keshlangan.</p>","predict":{"q":"他们会看到什么？","o":["立即创建一个新标志","在缓存过期或被清除之前重复使用旧标志","没有显示标识","只有法兰克福的"],"a":1},"result":"大多数人 <b>旧的</b> 他看到了标志.","why":"Edge serverlar va brauzerlar faylni muddati tugaguncha qayta so‘ramaydi. Yechim: fayl nomini/versiyasini o‘zgartirish (<code>logo-v2.png</code>, <code>?ver=2</code>) yoki CDN panelidan purge.","more":"所以对于静态文件，长缓存+版本参数是最正确的对."},
-   {"t":"这是一个HTTPS网站，一个HTTP CDN","task":"<p>Sayt <code>https://</code> da, CDN manzili esa <code>http://cdn.uzbekshop.uz</code> deb kiritildi.</p>","predict":{"q":"浏览器会怎么做？","o":["Hammasi ishlaydi","屏蔽图像和CSS （混合内容）","Sayt tezlashadi","自动切换到 HTTPS"],"a":1},"result":"在主机上 <b>混合内容</b> 没有错误，无法加载 CSS/JS.","why":"安全页面中不安全的资源会在现代浏览器中被阻止或自动上传到HTTPS并返回错误.","more":"始终使用 CDN 地址 <code>https://</code> 您可以使用"},
-   {"t":"登录的用户","task":"<p>在DNS代理CDN中，除了例外情况外，Cache Everything规则适用于整个站点.</p>","predict":{"q":"有什么风险？","o":["Hech qanday","管理员面板或其他用户的页面可以被切割，让陌生人看到","Sayt sekinlashadi","SEO yaxshilanadi"],"a":1},"result":"个人页面可能会被截取.","why":"Keshlash qoidalariga albatta istisnolar qo‘shiladi: <code>/wp-admin/*</code>, <code>/wp-login.php</code>, savat, checkout va login cookie’lari bor so‘rovlar.","more":"许多CDN提供WordPress的预制策略或官方插件."}]
+  [{"t":"CDN 与新徽标","task":"<p>你用一个同名的新文件替换了 <code>logo.png</code>。该文件在 CDN 上以 30 天的 <code>max-age</code> 缓存。</p>","predict":{"q":"访问者会看到什么？","o":["立即看到新徽标","缓存过期或清除前一直是旧徽标","徽标完全不显示","只有法兰克福的访问者看到新的"],"a":1},"result":"大多数人看到的是<b>旧</b>徽标。","why":"边缘服务器和浏览器在文件过期前不会重新请求。解决办法：更改文件名或版本号（<code>logo-v2.png</code>、<code>?ver=2</code>），或在 CDN 面板中清除缓存。","more":"因此，静态文件长期缓存 + 版本参数是最合理的组合。"},
+   {"t":"HTTPS 网站，HTTP CDN","task":"<p>网站使用 <code>https://</code>，但 CDN 地址填成了 <code>http://cdn.uzbekshop.uz</code>。</p>","predict":{"q":"浏览器会怎么做？","o":["一切正常","图片和 CSS 被拦截（mixed content）","网站变快","CDN 自动切换到 HTTPS"],"a":1},"result":"控制台出现 <b>Mixed Content</b> 错误，CSS/JS 无法加载。","why":"现代浏览器会拦截安全页面中的不安全资源，或自动将其升级为 HTTPS，并报错。","more":"CDN 地址一定要带 <code>https://</code> 输入。"},
+   {"t":"已登录用户","task":"<p>在 DNS 代理型 CDN 上，对整个网站应用了“Cache Everything”规则，且没有任何例外。</p>","predict":{"q":"有什么风险？","o":["没有任何","管理后台或他人的页面可能被缓存并展示给陌生人","网站变慢","SEO 得到改善"],"a":1},"result":"存在私人页面被缓存的风险。","why":"缓存规则中必须添加例外：<code>/wp-admin/*</code>、<code>/wp-login.php</code>、购物车、结账页以及带登录 Cookie 的请求。","more":"许多 CDN 为 WordPress 提供现成规则或官方插件。"}]
   </script></div>
 </section>
 
@@ -1198,27 +1198,27 @@ print(css.strip())
     <div><span class="e">:ik-telefon:</span><b>手机用户</b>在地铁里用3G——每一兆流量都变成等待的秒数。WebP和懒加载帮的正是他。</div>
   </div>
   <div class="w-tf" data-title="对还是错？"><script type="application/json">
-  [{"s":"只有视频才需要CDN.","a":false,"e":"CDN可以提供图像，CSS，JS，字体甚至是HTML页面."},
-   {"s":"<code>defer</code> 这项属性可以缩小 JS 文件的大小.","a":false,"e":"Hajm o‘zgarmaydi; fayl parallel yuklanadi va HTML tahlilidan keyin bajariladi — sahifa tezroq chiziladi."},
-   {"s":"页面缓存大大降低了 TTFB.","a":true,"e":"这样可以跳过PHP和SQL的步骤，直接提供已成 HTML."},
-   {"s":"将图像的宽度和高度添加到图片中，可以提高 CLS 指数.","a":true,"e":"浏览器会预先配置空间，内容不会跳跃."},
-   {"s":"即使是有20%的点击率，CDN也会显著加快网站速度.","a":false,"e":"MISS’larda so‘rov edge → origin yo‘lini bosadi; past hit ratio’da foyda kam, ba’zan zarar."}]
+  [{"s":"CDN 只用于视频。","a":false,"e":"CDN 可以分发图片、CSS、JS、字体，甚至 HTML 页面。"},
+   {"s":"<code>defer</code> 属性会减小 JS 文件的体积。","a":false,"e":"体积不变；文件并行下载，在 HTML 解析完后执行，因此页面渲染更快。"},
+   {"s":"页面缓存能大幅降低 TTFB。","a":true,"e":"跳过 PHP 和 SQL 阶段，直接返回生成好的 HTML。"},
+   {"s":"为图片设置 width 和 height 可以改善 CLS 指标。","a":true,"e":"浏览器会预先留出空间，内容不会跳动。"},
+   {"s":"即使命中率只有 20%，CDN 也总能明显加快网站速度。","a":false,"e":"MISS 时请求要走 edge → origin 的路径；命中率低时收益很小，有时反而有害。"}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="总测验" data-sub="考核">
   <h2>总测验</h2>
   <div class="w-quiz" data-title="讲座 12 结业测试"><script type="application/json">
-  [{"q":"哪个缓存类型将保存已完成的 HTML 页面？","o":["页面缓存","Object cache","Browser cache","Opcode cache"],"a":0,"e":"页面缓存保存了整个页面，并绕过 PHP 和 SQL."},
-   {"q":"在WordPress中，常用的对象缓存是什么？","o":["在Redis或Memcached","wp-config.php","CDN",".htaccess"],"a":0,"e":"Xotiradagi kalit-qiymat omborlari <code>object-cache.php</code> drop-in orqali ulanadi."},
-   {"q":"<code>set_transient( 'kalit', $qiymat, HOUR_IN_SECONDS )</code> nimani bildiradi?","o":["减小时值","在 1 小时后删除并永远不保存值","每小时运行 cron","封锁页面1小时"],"a":0,"e":"过渡式时间缓存."},
-   {"q":"哪个页面是安全的？","o":["在WooCommerce上搜索","关于我们页面","Blog maqolasi","Kategoriya arxivi"],"a":0,"e":"每个用户都会使用一个单独的数据库."},
-   {"q":"文件在浏览器缓存中保存一年的标题？","o":["Cache-Control: public, max-age=31536000","Cache-Control: no-store","Content-Encoding: gzip","X-Cache: MISS"],"a":0,"e":"max-age soniyalarda: 365 × 24 × 3600 = 31 536 000."},
-   {"q":"这就是 LCP 的极限.","o":["2.5 秒或更短","0,1","200 ms","10 soniya"],"a":0,"e":"0.1  CLS， 200 ms  INP 的极限."},
-   {"q":"那么，我们该怎么办呢？","o":["loading=\"lazy\" qo‘yish","转移到 WebP","返回 width/height","srcset qo‘shish"],"a":0,"e":"缓慢加载会延迟一个 LCP 元素."},
-   {"q":"Minify 改变了什么？","o":["文件大小减小，性能不变","代码将变成更快执行的算法","Rasmlar siqiladi","Fayl shifrlanadi"],"a":0,"e":"删除注释和空格."},
-   {"q":"什么是CDN中的边缘服务器？","o":["用户最近的缓存服务器","本站服务器","DNS serveri","数据库服务器"],"a":0,"e":"Asl server — origin; edge/PoP — tarqatilgan kesh tugunlari."},
-   {"q":"<code>style.css?ver=2.1</code> dagi versiya parametri nima uchun?","o":["在更新文件时绕过浏览器/ CDN 缓存 （cache busting）","缩小CSS的使用","Faylni himoyalash","SEO uchun"],"a":0,"e":"如果URL改变了，缓存将其视为新资源."}]
+  [{"q":"哪种缓存保存生成好的 HTML 页面？","o":["页面缓存","Object cache","Browser cache","Opcode cache"],"a":0,"e":"页面缓存保存整个页面，绕过 PHP 和 SQL。"},
+   {"q":"WordPress 中的持久化对象缓存通常使用什么？","o":["Redis 或 Memcached","wp-config.php","CDN",".htaccess"],"a":0,"e":"内存键值存储通过 <code>object-cache.php</code> drop-in 文件接入。"},
+   {"q":"<code>set_transient( 'kalit', $qiymat, HOUR_IN_SECONDS )</code> 是什么意思？","o":["将值缓存 1 小时","1 小时后删除该值且永不保存","每小时运行一次 cron","将页面封锁 1 小时"],"a":0,"e":"transient 是带有效期的缓存条目。"},
+   {"q":"把哪个页面放进页面缓存是危险的？","o":["WooCommerce 购物车（/cart/）","“关于我们”页面","博客文章","分类目录归档"],"a":0,"e":"购物车对每个用户来说都是私人的。"},
+   {"q":"哪个响应头告诉浏览器将文件缓存 1 年？","o":["Cache-Control: public, max-age=31536000","Cache-Control: no-store","Content-Encoding: gzip","X-Cache: MISS"],"a":0,"e":"max-age 以秒为单位：365 × 24 × 3600 = 31536000。"},
+   {"q":"LCP 的“良好”阈值是多少？","o":["2.5 秒及以下","0,1","200 ms","10 秒"],"a":0,"e":"0.1 是 CLS 的阈值，200 ms 是 INP 的阈值。"},
+   {"q":"对首屏的主横幅图片不应该做什么？","o":["添加 loading=\"lazy\"","转换为 WebP","设置 width/height","添加 srcset"],"a":0,"e":"懒加载会延迟 LCP 元素的加载。"},
+   {"q":"压缩精简后会有什么变化？","o":["文件变小，运行效果不变","代码变成执行更快的算法","图片被压缩","文件会被加密"],"a":0,"e":"注释和空白被删除。"},
+   {"q":"CDN 中的“边缘服务器”是什么？","o":["位于用户附近的缓存服务器","网站的源服务器","DNS 服务器","数据库服务器"],"a":0,"e":"源服务器称为 origin；edge/PoP 是分布式缓存节点。"},
+   {"q":"<code>style.css?ver=2.1</code> 中的版本参数有什么用？","o":["文件更新时绕过浏览器/CDN 缓存（cache busting）","用于压缩 CSS","保护文件","用于 SEO"],"a":0,"e":"URL 变化后，缓存会把它当作新资源。"}]
   </script></div>
 </section>
 
@@ -1249,7 +1249,7 @@ print(css.strip())
     <li>提交“优化前 / 优化后”对比表和 1 页结论：哪种方法收益最大，为什么。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["在线服装商店 （WooCommerce）： 20 种产品，大图片目录，购物篮和结账例外.","新闻门户网站：每天30篇文章，主页的\"阅读量最多\"块 （有过渡）.","大学的网站：新闻，教师名单，PDF文件，课程表页面.","餐厅网站：菜单画廊 （40以上图片），预订表格 （请保留）.","旅行社：旅游套餐，大背景图片和视频，塔什干和莫斯科的客户 （CDN分析）.","摄影师组合：高清图片，有WebP/AVIF和慢加载的经验.","在线课程平台：许多登录的学生需要对象缓存 （Redis）.","汽车销售商网站：汽车卡片，360°图像和JS defer的信用计算器.","医疗诊所：医生网页，在线预约表格，80%的用户是移动用户.","书店：500多种产品，搜索页面 （难以确定），类别档案.","体育俱乐部：训练时间表 （经常更新清除策略），画廊.","个人博客：找出这3个沉重的插件 （幻灯片，社交按，表单） 哪一个让你慢下来."]
+  ["网上服装店（WooCommerce）：20 件商品、大图目录、购物车和结账页的缓存例外。","新闻门户：每天 30 篇文章，首页有“阅读最多”区块（使用 transient）。","大学院系网站：新闻、教师名单、PDF 文件、课程表页面。","餐厅网站：菜单图库（40 多张图片）、订桌表单（不得缓存）。","旅行社：旅游套餐、大幅背景图和视频、塔什干和莫斯科的客户（CDN 分析）。","摄影师作品集：高质量图片；对 WebP/AVIF 和懒加载做实验。","在线课程平台：大量已登录的学生；请论证为何需要对象缓存（Redis）。","汽车经销商网站：车辆卡片、360° 图片、贷款计算器（JS defer）。","医疗诊所：医生页面、在线预约表单、80% 为手机用户。","书店：500 多种商品、搜索页面（缓存难题）、分类归档页。","体育俱乐部：训练时间表（更新频繁，需要清缓存策略）、图库。","个人博客有 3 个重型插件（轮播图、社交按钮、表单），找出是哪一个拖慢了速度。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1447,7 +1447,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1461,7 +1461,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1470,7 +1470,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1593,7 +1593,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

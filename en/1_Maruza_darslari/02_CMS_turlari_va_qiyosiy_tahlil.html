@@ -650,16 +650,16 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
-   {"t":"Open-source software","d":"The source code is open to everyone: it can be read, modified and distributed (within the license terms). WordPress, Joomla and Drupal are open source."},
-   {"t":"GPL litsenziyasi","d":"GNU General Public License — a “free” license. If you modify the program and distribute it, the modified version must also be open under the GPL. All three popular PHP CMSs are under GPLv2 (or a later version)."},
-   {"t":"Proprietary (commercial) CMS","d":"The code is closed, and a license or subscription fee is charged for use. For example, Sitecore, Adobe Experience Manager."},
-   {"t":"SaaS (Software as a Service)","d":"“Software as a service”: no installation needed, you work through the browser with a subscription. Wix, Squarespace, Shopify, Tilda."},
-   {"t":"Monolithic (coupled) CMS","d":"The admin panel, database and site appearance (frontend) are combined in one system. Classic WordPress works this way."},
-   {"t":"Headless CMS","d":"Faqat kontent ombori va admin panel; frontend yo‘q. Kontent API (JSON) orqali istalgan kanalga beriladi: Strapi, Contentful, Sanity."},
+   {"t":"Open-source software","d":"The source code is open to everyone: it can be read, modified and distributed (within the licence terms). WordPress, Joomla and Drupal are open source."},
+   {"t":"GPL licence","d":"The GNU General Public License is a “free” licence. If you distribute a modified program, the modified version must also be open under the GPL. All three popular PHP CMSs are under GPLv2 (or a later version)."},
+   {"t":"Proprietary (commercial) CMS","d":"The code is closed, and a licence or subscription fee is charged for use. For example, Sitecore, Adobe Experience Manager."},
+   {"t":"SaaS (Software as a Service)","d":"“Software as a Service”: nothing to install, you work in a browser on a subscription. Wix, Squarespace, Shopify, Tilda."},
+   {"t":"Monolithic (coupled) CMS","d":"The admin panel, database and site presentation (frontend) are combined in one system. Classic WordPress works this way."},
+   {"t":"Headless CMS","d":"Only a content store and an admin panel; no frontend. Content is delivered to any channel through an API (JSON): Strapi, Contentful, Sanity."},
    {"t":"API (Application Programming Interface)","d":"A contract through which programs “talk” to each other. In a headless CMS: <code>GET /api/posts</code> → a JSON list."},
-   {"t":"Extension / module","d":"A part that adds a new feature to a CMS. WordPress — plugin, Joomla — extension (component, module, plugin…), Drupal — module."},
+   {"t":"Extension / module","d":"A part that adds a new feature to a CMS. WordPress calls it a plugin, Joomla an extension (component, module, plugin…), Drupal a module."},
    {"t":"ECM (Enterprise Content Management)","d":"Managing enterprise content: documents, contracts, archives, workflows. For example, Microsoft SharePoint, OpenText."},
-   {"t":"CCMS (Component CMS)","d":"Manages content not at page level but at the level of small reusable “components” (section, warning, step). Mainly for technical documentation."}
+   {"t":"CCMS (Component CMS)","d":"Manages content not as pages but as small reusable “components” (section, warning, step). Mainly for technical documentation."}
   ]
   </script></div>
 </section>
@@ -773,27 +773,27 @@ code{color:var(--accent)}
   <script>
   (function(){
     var w=document.getElementById('m02-hl'); if(!w) return;
-    var mode='h', pub={n:'Andijon palovi',p:45000,d:'Devzira rice, lamb, with quail eggs.',v:1}, chan={web:pub,app:pub,tg:pub}, msg=w.querySelector('.m02-msg'), done=false;
+    var mode='h', pub={n:'Andijan pilaf',p:45000,d:'Devzira rice, lamb, with quail eggs.',v:1}, chan={web:pub,app:pub,tg:pub}, msg=w.querySelector('.m02-msg'), done=false;
     function fmt(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' '); }
-    function json(){ return mode==='h'?'GET /api/kun-taomi\n\n'+JSON.stringify({data:{id:7,attributes:{nomi:pub.n,narxi:pub.p,tavsif:pub.d,versiya:pub.v}}},null,2):'An’anaviy rejim: API yo‘q.\nCMS kontentni faqat o‘z mavzusi orqali\ntayyor HTML qilib beradi.'; }
+    function json(){ return mode==='h'?'GET /api/kun-taomi\n\n'+JSON.stringify({data:{id:7,attributes:{nomi:pub.n,narxi:pub.p,tavsif:pub.d,versiya:pub.v}}},null,2):'Traditional mode: no API.\nThe CMS delivers content only as\nready HTML through its own theme.'; }
     function draw(){
       w.querySelector('.m02-json').textContent=json();
       var a=chan.web, b=chan.app, c=chan.tg;
-      w.querySelector('.web').innerHTML='<b>'+a.n+'</b> — '+fmt(a.p)+' so‘m<br><small>'+a.d+'</small>';
-      w.querySelector('.app').innerHTML='<small style="opacity:.7">Bog‘ishamol</small><br><b>'+b.n+'</b><br><span style="color:#fbbf24">'+fmt(b.p)+' so‘m</span>';
-      w.querySelector('.tg').innerHTML='Bugungi taom: <b>'+c.n+'</b>, '+fmt(c.p)+' soum. Order: /order';
+      w.querySelector('.web').innerHTML='<b>'+a.n+'</b> — '+fmt(a.p)+' soum<br><small>'+a.d+'</small>';
+      w.querySelector('.app').innerHTML='<small style="opacity:.7">Bog‘ishamol</small><br><b>'+b.n+'</b><br><span style="color:#fbbf24">'+fmt(b.p)+' soum</span>';
+      w.querySelector('.tg').innerHTML='Dish of the day: <b>'+c.n+'</b>, '+fmt(c.p)+' soum. Order: /order';
       ['app','tg'].forEach(function(k){ w.querySelector('[data-c='+k+']').classList.toggle('off',mode!=='h'); });
       [].forEach.call(w.querySelectorAll('button[data-m]'),function(x){ x.classList.toggle('primary',x.dataset.m===mode); });
     }
     function flash(k){ var e=w.querySelector('[data-c='+k+']'); e.classList.add('flash'); setTimeout(function(){e.classList.remove('flash');},700); }
     w.querySelector('[data-act=pub]').addEventListener('click',function(){
       var n=w.querySelector('.f-n').value.trim()||'—', p=parseInt(w.querySelector('.f-p').value,10)||0, d=w.querySelector('.f-d').value.trim();
-      var changed=p!==45000||n!=='Andijon palovi';
+      var changed=p!==45000||n!=='Andijan pilaf';
       pub={n:n,p:p,d:d,v:pub.v+1}; chan.web=pub; flash('web');
       if(mode==='h'){ chan.app=pub; chan.tg=pub; setTimeout(function(){flash('app');},180); setTimeout(function(){flash('tg');},360);
-        msg.innerHTML=changed?':ik-tabrik: Missiya bajarildi! Bitta «Nashr qilish» — uchta kanal. Ilova va bot kontentni <code>GET /api/kun-taomi</code> orqali o‘zi oldi.':'Published. Now change the price or name and publish again.';
-        if(changed&&!done){ done=true; if(window.KG&&window.KG.setScore) window.KG.setScore('m02-hl',1,1,'Headless simulyatori'); }
-      } else { msg.innerHTML=':ik-ogoh: Sayt yangilandi, lekin ilova va bot <b>eski narxni</b> ko‘rsatmoqda: an’anaviy CMS da ularga API yo‘q, kimdir qo‘lda ko‘chirishi kerak. Headless rejimini sinang.'; }
+        msg.innerHTML=changed?':ik-tabrik: Mission complete! One “Publish” click, three channels. The app and the bot fetched the content themselves through <code>GET /api/kun-taomi</code>.':'Published. Now change the price or name and publish again.';
+        if(changed&&!done){ done=true; if(window.KG&&window.KG.setScore) window.KG.setScore('m02-hl',1,1,'Headless simulator'); }
+      } else { msg.innerHTML=':ik-ogoh: The site was updated, but the app and the bot still show <b>the old price</b>: a traditional CMS has no API for them, so someone has to copy it by hand. Try headless mode.'; }
       draw();
     });
     [].forEach.call(w.querySelectorAll('button[data-m]'),function(b){ b.addEventListener('click',function(){ mode=b.dataset.m; draw(); }); });
@@ -833,7 +833,7 @@ var joy = document.getElementById("kurslar");
 // 2) har bir element uchun: <div class="kurs"><h3>nomi</h3><div class="narx">... so'm</div></div>
 // 3) bepul bo'lsa, <span class="belgi">Bepul</span> qo'shing
   </script>
-  <script type="application/json" class="talablar">[{"sel":"#kurslar .kurs","min":4,"nom":"#kurslar ichida 4 ta .kurs kartochka"},{"js":"var k=document.querySelectorAll('#kurslar .kurs'); if(k.length<4) return false; for(var i=0;i<k.length;i++){ var h=k[i].querySelector('h3'); if(!h||!h.textContent.trim()) return false; } return /WordPress/.test(k[0].textContent) && /SEO/.test(k[3].textContent);","nom":"Every card has h3 — the course name (in JSON order)"},{"js":"var n=document.querySelectorAll('#kurslar .kurs .narx'); return n.length>=4 && [].every.call(n,function(x){return /so.m/.test(x.textContent);});","nom":"Every card has .narx and “so‘m”"},{"js":"var k=document.querySelectorAll('#kurslar .kurs'); if(k.length<4) return false; var b=[0,1,2,3].map(function(i){var e=k[i].querySelector('.belgi'); return !!(e&&/Bepul/i.test(e.textContent));}); return b[0]&&!b[1]&&!b[2]&&b[3];","nom":"The “Bepul” badge only on free courses (1 and 4)"}]</script>
+  <script type="application/json" class="talablar">[{"sel":"#kurslar .kurs","min":4,"nom":"4 .kurs cards inside #kurslar"},{"js":"var k=document.querySelectorAll('#kurslar .kurs'); if(k.length<4) return false; for(var i=0;i<k.length;i++){ var h=k[i].querySelector('h3'); if(!h||!h.textContent.trim()) return false; } return /WordPress/.test(k[0].textContent) && /SEO/.test(k[3].textContent);","nom":"Each card has an h3 with the course name (in JSON order)"},{"js":"var n=document.querySelectorAll('#kurslar .kurs .narx'); return n.length>=4 && [].every.call(n,function(x){return /so.m/.test(x.textContent);});","nom":"Each card has a .narx and the word “so‘m”"},{"js":"var k=document.querySelectorAll('#kurslar .kurs'); if(k.length<4) return false; var b=[0,1,2,3].map(function(i){var e=k[i].querySelector('.belgi'); return !!(e&&/Bepul/i.test(e.textContent));}); return b[0]&&!b[1]&&!b[2]&&b[3];","nom":"The “Bepul” badge only on free courses (1 and 4)"}]</script>
   <script type="text/plain" class="yechim-js">
 var javob = {
   data: [
@@ -856,10 +856,10 @@ joy.innerHTML = javob.data.map(function (k) {
   <div class="callout info"><span class="ct">Did you know?</span><p>WordPress itself can also work in headless mode: since 2016 (version 4.7) the core has included a <b>REST API</b>. The address <code>https://sayt.uz/wp-json/wp/v2/posts</code> returns posts as JSON. Thanks to this, many teams keep the familiar WordPress admin panel for editors and write the site in React or Next.js. We will return to this topic in Lecture 14 and Lab work 15.</p></div>
 
   <div class="w-tf" data-title="Quick check: Topic 2.1"><script type="application/json">
-  [{"s":"A project made with an open-source CMS is always free.","a":false,"e":"The software is free, but hosting, domain, developer and maintenance cost money. You need to calculate the total cost (TCO)."},
-   {"s":"Strapi is both an open-source and a headless CMS at the same time.","a":true,"e":"License and architecture are two separate dimensions."},
-   {"s":"Moving from a SaaS platform to another hosting is usually the easiest.","a":false,"e":"On the contrary: there is no full access to the code and database, and export is limited — “vendor lock-in”."},
-   {"s":"A headless CMS delivers content as a ready HTML page.","a":false,"e":"A headless CMS delivers JSON, and the frontend application builds the HTML itself."}]
+  [{"s":"A project built with an open-source CMS is always free.","a":false,"e":"The software is free, but hosting, domain, developer and maintenance cost money. Calculate the total cost (TCO)."},
+   {"s":"Strapi is both an open-source and a headless CMS.","a":true,"e":"Licence and architecture are two separate dimensions."},
+   {"s":"Moving from a SaaS platform to another host is usually the easiest.","a":false,"e":"On the contrary: there is no full access to code and database, and export is limited — “vendor lock-in”."},
+   {"s":"A headless CMS delivers content as ready HTML pages.","a":false,"e":"Headless delivers JSON; the frontend application builds the HTML itself."}]
   </script></div>
 </section>
 
@@ -929,7 +929,7 @@ joy.innerHTML = javob.data.map(function (k) {
     var w=document.getElementById('m02-cmp'); if(!w) return;
     var C=[['Ease of learning and management',[5,3,2]],['Ecosystem of plugins and themes',[5,3,3]],['Complex content structure',[3,3,5]],['Multilingual support in the core',[2,4,5]],['Fine-grained access rights',[3,4,5]],['Ease of finding specialists',[5,3,2]]];
     var N=['WordPress','Joomla','Drupal'], COL=['#3858E9','#EA580C','#059669'];
-    var PR=[['Talaba blogi',[5,3,1,0,1,4]],['Regional administration portal (3 languages)',[2,2,4,5,5,2]],['Small online shop',[5,5,2,1,1,5]],['University site (50 departments)',[3,3,5,4,5,3]]];
+    var PR=[['Student blog',[5,3,1,0,1,4]],['City administration portal (3 languages)',[2,2,4,5,5,2]],['Small online shop',[5,5,2,1,1,5]],['University site (50 sections)',[3,3,5,4,5,3]]];
     var Wt=[3,3,3,3,3,3], tried={};
     var crs=w.querySelector('.m02-crs'), res=w.querySelector('.m02-res'), v=w.querySelector('.m02-v'), pre=w.querySelector('.m02-pre');
     C.forEach(function(c,i){ var r=document.createElement('div'); r.className='m02-cr';
@@ -942,7 +942,7 @@ joy.innerHTML = javob.data.map(function (k) {
       var max=Wt.reduce(function(a,b){return a+b*5;},0)||1, S=[0,1,2].map(function(k){ return C.reduce(function(a,c,i){ return a+Wt[i]*c[1][k]; },0); });
       res.innerHTML=S.map(function(s,k){ var pc=Math.round(s/max*100); return '<div class="m02-b"><span>'+N[k]+'</span><div class="tr"><div class="fl" style="width:'+pc+'%;background:'+COL[k]+'"></div></div><span class="pc">'+s+' b.</span></div>'; }).join('');
       var best=S.indexOf(Math.max.apply(null,S)), sorted=S.slice().sort(function(a,b){return b-a;}), close=sorted[0]-sorted[1]<=4;
-      v.innerHTML=(nom?'<b>'+nom+':</b> ':'')+'highest score — <b>'+N[best]+'</b>. '+(close?'The difference is small: try both options in a prototype and take the team’s experience into account.':'The difference is significant — the choice is well founded.')+' <br><small>Ball = Σ (vazn × baho). Eng muhim mezonga eng katta vaznni bering.</small>';
+      v.innerHTML=(nom?'<b>'+nom+':</b> ':'')+'highest score: <b>'+N[best]+'</b>. '+(close?'The difference is small: try both options in a prototype and take the team\'s experience into account.':'The difference is noticeable, so the choice is well-founded.')+' <br><small>Score = Σ (weight × rating). Give the largest weight to the most important criterion.</small>';
       var n=Object.keys(tried).length; if(window.KG&&window.KG.setScore) window.KG.setScore('m02-cmp',Math.min(n,3),3,'CMS selection matrix');
     }
     calc();
@@ -950,13 +950,13 @@ joy.innerHTML = javob.data.map(function (k) {
   </script>
 
   <div class="w-match" data-title="Term and its meaning"><script type="application/json">
-  [["Drupal’dagi «node»","Any unit of content (article, page, event)"],["Joomla’dagi «komponent»","A large extension that manages the main area of a page"],["Joomla’dagi «modul»","A small block placed in a template position"],["WordPress’dagi «Gutenberg»","An editor that assembles content from blocks"],["Drupal’dagi «Views»","A tool that builds content lists through a query"],["Drupal’dagi «Twig»","The template language in which theme templates are written"]]
+  [["A “node” in Drupal","Any unit of content (article, page, event)"],["A “component” in Joomla","A large extension that controls the main area of a page"],["A “module” in Joomla","A small block placed in a template position"],["“Gutenberg” in WordPress","An editor that builds content from blocks"],["“Views” in Drupal","A tool that builds content lists using queries"],["“Twig” in Drupal","The template language used to write theme templates"]]
   </script></div>
 
   <div class="w-quiz" data-title="Which CMS?"><script type="application/json">
-  [{"q":"Which CMS split off from the Mambo project?","o":["Joomla","WordPress","Drupal","Ghost"],"a":0,"e":"In 2005 the Mambo developers started Joomla."},
-   {"q":"Which CMS has content types, fields and Views in the core itself?","o":["Drupal","WordPress","Joomla","Wix"],"a":0,"e":"Drupal’s strength is building complex structures with core tools."},
-   {"q":"A student who cannot program wants to start a blog in one day. What is the easiest choice?","o":["WordPress","Drupal","A proprietary enterprise CMS","Headless CMS + React"],"a":0,"e":"WordPress is famous for being easy to learn and having ready-made themes."}]
+  [{"q":"Which CMS was forked from the Mambo project?","o":["Joomla","WordPress","Drupal","Ghost"],"a":0,"e":"In 2005 the Mambo developers started Joomla."},
+   {"q":"In which CMS are content types, fields and Views part of the core itself?","o":["Drupal","WordPress","Joomla","Wix"],"a":0,"e":"Drupal's strength is building complex structures with core tools."},
+   {"q":"A student who cannot program wants to open a blog in a day. The easiest choice?","o":["WordPress","Drupal","Proprietary enterprise CMS","Headless CMS + React"],"a":0,"e":"WordPress is known for being easy to learn and for its ready-made themes."}]
   </script></div>
 </section>
 
@@ -1003,8 +1003,8 @@ joy.innerHTML = javob.data.map(function (k) {
   (function(){
     var w=document.getElementById('m02-cc'); if(!w) return;
     var t=w.querySelector('textarea'), ws=w.querySelectorAll('.warn'), asl=t.value, n=0;
-    function upd(fl){ [].forEach.call(ws,function(x){ x.textContent='Diqqat! '+t.value; if(fl){ x.classList.add('fl'); setTimeout(function(){x.classList.remove('fl');},400);} }); }
-    t.addEventListener('input',function(){ upd(true); if(t.value!==asl&&!n){ n=1; if(window.KG&&window.KG.setScore) window.KG.setScore('m02-cc',1,1,'Reusing a component'); } });
+    function upd(fl){ [].forEach.call(ws,function(x){ x.textContent='Attention! '+t.value; if(fl){ x.classList.add('fl'); setTimeout(function(){x.classList.remove('fl');},400);} }); }
+    t.addEventListener('input',function(){ upd(true); if(t.value!==asl&&!n){ n=1; if(window.KG&&window.KG.setScore) window.KG.setScore('m02-cc',1,1,'Component reuse'); } });
     upd(false);
   })();
   </script>
@@ -1031,28 +1031,28 @@ joy.innerHTML = javob.data.map(function (k) {
     var w=document.getElementById('m02-cls'); if(!w) return;
     var O=['ECM','WCM','CCMS','Headless'];
     var Q=[
-      ['A bank wants to scan 20 years of loan contracts and archive them with retention periods and access rights.',0,'Internal documents, retention period, control — the classic task of an ECM.'],
-      ['A college wants to publish news, admission announcements and a photo gallery on its site.',1,'Web pages for an external audience — WCM (for example, WordPress).'],
-      ['An air-conditioner manufacturer issues 40 manuals in 8 languages, half of which consist of identical sections.',2,'Reusing identical sections and multilingual output — CCMS.'],
-      ['A fitness club wants its content shown identically on the site, in an iOS/Android app and in a Telegram bot.',3,'Multichannel delivery — the job of a headless CMS.'],
-      ['A ministry wants to run internal orders through an approval chain with leaders’ signatures.',0,'Internal document flow and approval workflow — ECM.'],
-      ['A restaurant wants a simple site with a menu and a booking form.',1,'A simple external site — a WCM is enough.'],
-      ['A software company wants to update a PDF guide and an online help center from a single source.',2,'“One source — many formats” (single-sourcing) — CCMS.'],
-      ['An online cinema wants to deliver its movie catalog to a Smart TV app, a site and a mobile app through JSON.',3,'Through an API to different devices — headless.']
+      ['A bank wants to scan 20-year loan contracts and archive them with retention periods and access rights.',0,'Internal documents, retention periods, control: the classic task of ECM.'],
+      ['A college wants to publish news, admission announcements and a photo gallery on its site.',1,'Web pages for an external audience mean WCM (for example, WordPress).'],
+      ['An air conditioner maker publishes 40 manuals in 8 languages, and half of them consist of identical sections.',2,'Reusing identical sections and publishing in many languages calls for CCMS.'],
+      ['A fitness club wants to show the same content on its site, iOS/Android app and Telegram bot.',3,'Multichannel delivery is the job of a headless CMS.'],
+      ['A ministry wants internal orders to pass an approval chain with managers\' signatures.',0,'Internal document flow and approval processes are ECM.'],
+      ['A restaurant wants a simple site with a menu and a booking form.',1,'For a simple external site WCM is enough.'],
+      ['A software company wants to update a PDF manual and an online help centre from a single source.',2,'“One source, many formats” (single-sourcing) means CCMS.'],
+      ['An online cinema wants to deliver its film catalogue as JSON to a Smart TV app, a website and a mobile app.',3,'Serving various devices through an API means headless.']
     ];
     var i, sc, ans;
     var q=w.querySelector('.m02-q'), op=w.querySelector('.m02-opts'), fb=w.querySelector('.m02-fb');
     function start(){ i=0; sc=0; ans=false; show(); }
     function show(){
-      if(i>=Q.length){ q.innerHTML='<b>The queue is over!</b> Result:'+sc+' / '+Q.length+'. '+(sc===Q.length?'Great — you are a real CMS consultant!':'Compare the cases you got wrong with the table again.'); op.innerHTML=''; fb.className='m02-fb';
-        if(window.KG&&window.KG.setScore) window.KG.setScore('m02-cls',sc,Q.length,'Mijozlar navbati'); upd(); return; }
+      if(i>=Q.length){ q.innerHTML='<b>The queue is over!</b> Result: '+sc+' / '+Q.length+'. '+(sc===Q.length?'Excellent: you are a real CMS consultant!':'Compare the cases you got wrong with the table again.'); op.innerHTML=''; fb.className='m02-fb';
+        if(window.KG&&window.KG.setScore) window.KG.setScore('m02-cls',sc,Q.length,'Client queue'); upd(); return; }
       ans=false; q.textContent=Q[i][0]; fb.className='m02-fb'; op.innerHTML='';
       O.forEach(function(o,k){ var b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.textContent=o;
         b.addEventListener('click',function(){ if(ans) return; ans=true; var ok=k===Q[i][1]; if(ok) sc++;
-          fb.className='m02-fb '+(ok?'ok':'no'); fb.textContent=(ok?'✓ To‘g‘ri! ':'✕ To‘g‘ri javob: '+O[Q[i][1]]+'. ')+Q[i][2]; upd(); }); op.appendChild(b); });
+          fb.className='m02-fb '+(ok?'ok':'no'); fb.textContent=(ok?'✓ Correct! ':'✕ Correct answer: '+O[Q[i][1]]+'. ')+Q[i][2]; upd(); }); op.appendChild(b); });
       upd();
     }
-    function upd(){ w.querySelector('.m02-i').textContent='Mijoz: '+Math.min(i+1,Q.length)+' / '+Q.length; w.querySelector('.m02-s').textContent='Ball: '+sc; }
+    function upd(){ w.querySelector('.m02-i').textContent='Client: '+Math.min(i+1,Q.length)+' / '+Q.length; w.querySelector('.m02-s').textContent='Score: '+sc; }
     w.querySelector('[data-act=next]').addEventListener('click',function(){ if(i<Q.length&&!ans) { fb.className='m02-fb no'; fb.textContent='Choose an answer first.'; return; } i++; show(); });
     w.querySelector('[data-act=reset]').addEventListener('click',start);
     start();
@@ -1089,27 +1089,27 @@ joy.innerHTML = javob.data.map(function (k) {
     <div><span class="e">:ik-kitob:</span><b>Household appliance manufacturer</b>Manuals are in a CCMS: one warning — in dozens of documents.</div>
   </div>
   <div class="w-tf" data-title="True or false?"><script type="application/json">
-  [{"s":"WordPress, Joomla and Drupal are all written in PHP and under the GPL license.","a":true,"e":"All three are open-source PHP CMSs."},
-   {"s":"In Drupal templates are written in the Twig language.","a":true,"e":"Since Drupal 8 themes use Twig templates."},
-   {"s":"In a weighted matrix the weight shows how popular a CMS is.","a":false,"e":"The weight is how important a criterion is for <b>your project</b>."},
-   {"s":"A CCMS manages content at the level of small components, not pages.","a":true,"e":"That is why components are reused in many documents."},
-   {"s":"In a SaaS CMS you can add any feature by modifying the source code.","a":false,"e":"In SaaS the code is closed — only the settings and apps the platform provides."}]
+  [{"s":"WordPress, Joomla and Drupal are all written in PHP and released under the GPL.","a":true,"e":"All three are open-source PHP CMSs."},
+   {"s":"Drupal templates are written in Twig.","a":true,"e":"Since Drupal 8, themes use Twig templates."},
+   {"s":"In a weighted matrix, the weight shows how popular a CMS is.","a":false,"e":"Weight is how important a criterion is for <b>your project</b>."},
+   {"s":"A CCMS manages content at the level of small components, not pages.","a":true,"e":"This is why components are reused in many documents."},
+   {"s":"In a SaaS CMS you can change the source code and add any function.","a":false,"e":"In SaaS the code is closed: you only get the settings and apps the platform offers."}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test on Lecture 2"><script type="application/json">
-  [{"q":"In what form does a headless CMS deliver content?","o":["JSON through an API (or a GraphQL response)","A ready HTML page","PDF fayl","RSS feed only"],"a":0,"e":"The frontend displays it itself."},
-   {"q":"Which of the following is a SaaS site builder?","o":["Wix","Drupal","Joomla","Strapi"],"a":0,"e":"Wix — a subscription-based platform."},
-   {"q":"What is the small block placed in a page position called in Joomla?","o":["Modul","Komponent","Node","Taxonomy"],"a":0,"e":"Modul — shablon pozitsiyasidagi blok; komponent — asosiy maydon."},
-   {"q":"What is any unit of content called in Drupal?","o":["Node","Article","Post","Widget"],"a":0,"e":"Article, page, event — all of them are nodes."},
-   {"q":"Which license do all three popular PHP CMSs use?","o":["GPL (v2 or later)","MIT","Proprietar","Creative Commons"],"a":0,"e":"WordPress, Joomla, Drupal — GPL."},
-   {"q":"What does “vendor lock-in” mean?","o":["Becoming tied to a platform and finding it hard to move to another","Plaginni bloklash","Forgetting the site password","Closing the admin panel"],"a":0,"e":"It shows up especially strongly in SaaS."},
-   {"q":"Which system suits internal documents, a contract archive and retention periods?","o":["ECM","WCM","CCMS","SaaS konstruktor"],"a":0,"e":"Enterprise Content Management."},
-   {"q":"Reusing a single warning text across 40 manuals is the strength of which system?","o":["CCMS","WCM","ECM","DNS"],"a":0,"e":"Management at the component level."},
-   {"q":"How is a CMS’s final score calculated in a weighted matrix?","o":["Σ (criterion weight × CMS rating)","The highest rating","The average of the ratings, without weights","Mezonlar soni × 5"],"a":0,"e":"Each criterion’s rating is multiplied by its importance for the project."},
-   {"q":"Which of these is not a WordPress core feature and is usually added through a plugin?","o":["Full multilingual support (several languages on one site)","Posts and pages","Mavzular","REST API"],"a":0,"e":"Plugins such as Polylang or WPML are used for multilingual WordPress (Lab work 20)."}]
+  [{"q":"In what form does a headless CMS deliver content?","o":["JSON (or a GraphQL response) through an API","A ready HTML page","PDF file","Only an RSS feed"],"a":0,"e":"The frontend displays it itself."},
+   {"q":"Which of the following is a SaaS site builder?","o":["Wix","Drupal","Joomla","Strapi"],"a":0,"e":"Wix is a subscription-based platform."},
+   {"q":"What is the small block placed in a page position called in Joomla?","o":["Module","Component","Node","Taxonomy"],"a":0,"e":"A module is a block in a template position; a component is the main area."},
+   {"q":"What is any unit of content called in Drupal?","o":["Node","Article","Post","Widget"],"a":0,"e":"Article, page, event: all are nodes."},
+   {"q":"What licence do all three popular PHP CMSs use?","o":["GPL (v2 or later)","MIT","Proprietary","Creative Commons"],"a":0,"e":"WordPress, Joomla and Drupal are GPL."},
+   {"q":"What does “vendor lock-in” mean?","o":["Being tied to a platform and finding it hard to move to another","Blocking the plugin","Forgetting the site password","Closing the admin panel"],"a":0,"e":"It is especially strong in SaaS."},
+   {"q":"Which system suits internal documents, contract archives and retention periods?","o":["ECM","WCM","CCMS","SaaS website builder"],"a":0,"e":"Enterprise Content Management."},
+   {"q":"Reusing one warning text in 40 manuals is the strength of which system?","o":["CCMS","WCM","ECM","DNS"],"a":0,"e":"Management at the component level."},
+   {"q":"How is a CMS's final score calculated in a weighted matrix?","o":["Σ (criterion weight × CMS rating)","The highest rating","Average rating, without weights","Number of criteria × 5"],"a":0,"e":"Each criterion rating is multiplied by its importance to the project."},
+   {"q":"Which is not a WordPress core feature and is usually added by a plugin?","o":["Full multilingual support (several languages on one site)","Posts and pages","Topics","REST API"],"a":0,"e":"Multilingual WordPress uses plugins such as Polylang or WPML (Lab work 20)."}]
   </script></div>
 </section>
 
@@ -1138,7 +1138,7 @@ joy.innerHTML = javob.data.map(function (k) {
     <li>Conclusion: which CMS do you choose and why? Risks and ways to reduce them.</li>
   </ol>
   <div class="w-variant" data-title="Individual task: the project"><script type="application/json">
-  ["An official three-language (Uzbek, Russian, English) portal of a regional administration.","A university faculty site: 6 departments, each maintaining its own page.","An online shop for a small clothing store in Andijan (Payme/Click payment).","A news portal: 40 articles a day, 15 journalists, editor approval.","An IT training center: course catalog, online registration, mobile app.","A photographer’s portfolio: large galleries, an order form.","A travel agency: tour catalog, multilingual, booking.","A private clinic: doctors, services, online appointment.","A school site: announcements, timetable, a section for parents.","A restaurant chain: the menu is identical on the site, in the app and in the Telegram bot.","A state library: electronic catalog and news.","A startup blog and landing page: small budget, fast launch."]
+  ["Official trilingual (Uzbek, Russian, English) portal of a regional administration.","University faculty site: 6 departments, each running its own page.","Online store of a small clothing shop in Andijan (Payme/Click payments).","News portal: 40 articles a day, 15 journalists, editor approval.","IT training centre: course catalogue, online sign-up, mobile app.","Photographer's portfolio: large galleries, order form.","Travel agency: tour catalogue, multilingual, booking.","Private clinic: doctors, services, online appointments.","School site: announcements, timetable, section for parents.","Restaurant chain: the same menu on the site, app and Telegram bot.","State library: electronic catalogue and news.","Startup blog and landing page: small budget, quick launch."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1359,7 +1359,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1482,7 +1482,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

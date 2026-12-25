@@ -612,7 +612,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/cms-tizimlari/2_Laboratoriya_ishlari/16_Uchinchi_tomon_xizmatini_integratsiya_qilish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/cms-tizimlari/en/2_Laboratoriya_ishlari/16_Uchinchi_tomon_xizmatini_integratsiya_qilish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/cms-tizimlari/ru/2_Laboratoriya_ishlari/16_Uchinchi_tomon_xizmatini_integratsiya_qilish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/cms-tizimlari/zh/2_Laboratoriya_ishlari/16_Uchinchi_tomon_xizmatini_integratsiya_qilish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/cms-tizimlari/2_Laboratoriya_ishlari/16_Uchinchi_tomon_xizmatini_integratsiya_qilish.html">
 </head>
 <body data-prog="cms">
-<script type="application/json" id="lesson-meta">{"id": "A16", "kind": "laboratoriya", "num": 16, "prog": "cms", "title": "集成第三方服务（例如电子邮件通知或短信）", "lead": "下了订单——3 秒后手机收到短信。注册账号——邮箱里出现一封漂亮的欢迎信。这不是“魔法”：网站捕捉到事件后，向<b>第三方服务</b>（短信网关、SMTP、Telegram）的 API 发送请求。在本实验课中，你将学习把电子邮件和短信通知接入 WordPress：钩子、wp_mail 与 SMTP、短信 API 请求、错误（401、422、429）、重试和防止重复发送——先在模拟器中，再在自己的电脑上。", "duration": "2 个学时（80 分钟）", "goals": ["基于 WordPress 事件（user_register、WooCommerce 订单状态、联系表单）设计通知发送方案", "用 wp_mail() 和 SMTP 插件配置电子邮件通知，并在 LocalWP 的邮件捕获工具中测试", "编写一个小插件，通过 wp_remote_post() 向短信网关 API 发送带授权的请求", "编写规范化电话号码、填充模板以及将短信适配为 GSM-7（转写）的程序", "区分 401、422、429 和 5xx 响应，运用重试（backoff）和队列策略", "遵守避免重复消息（幂等性）和安全存储密钥的规则"], "plan": ["集成第三方服务（例如电子邮件通知或短信）"], "file": "16_Uchinchi_tomon_xizmatini_integratsiya_qilish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A16", "kind": "laboratoriya", "num": 16, "prog": "cms", "title": "集成第三方服务（例如电子邮件通知或短信）", "lead": "下了订单——3 秒后手机收到短信。注册账号——邮箱里出现一封漂亮的欢迎信。这不是“魔法”：网站捕捉到事件后，向<b>第三方服务</b>（短信网关、SMTP、Telegram）的 API 发送请求。在本实验课中，你将学习把电子邮件和短信通知接入 WordPress：钩子、wp_mail 与 SMTP、短信 API 请求、错误（401、422、429）、重试和防止重复发送——先在模拟器中，再在自己的电脑上。", "duration": "2课时（80分钟）", "goals": ["基于 WordPress 事件（user_register、WooCommerce 订单状态、联系表单）设计通知发送方案", "用 wp_mail() 和 SMTP 插件配置电子邮件通知，并在 LocalWP 的邮件捕获工具中测试", "编写一个小插件，通过 wp_remote_post() 向短信网关 API 发送带授权的请求", "编写规范化电话号码、填充模板以及将短信适配为 GSM-7（转写）的程序", "区分 401、422、429 和 5xx 响应，运用重试（backoff）和队列策略", "遵守避免重复消息（幂等性）和安全存储密钥的规则"], "plan": ["集成第三方服务（例如电子邮件通知或短信）"], "file": "16_Uchinchi_tomon_xizmatini_integratsiya_qilish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▦</span><span>CMS 系统</span></a>
@@ -650,14 +650,14 @@ code{color:var(--accent)}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"一个SMS门户","d":"这是一个服务，可以将网站的请求传送给移动运营商. 乌兹别克斯坦有 Eskiz 和 Play Mobile 等提供者. 该站点会访问他们的 HTTP API."},
-   {"t":"Bearer token","d":"使用 API 授权的临时密钥： <code>Authorization: Bearer &lt;token&gt;</code>. 401到期后，必须更新代币."},
-   {"t":"wp_mail()","d":"WordPress’ning email yuborish funksiyasi: <code>wp_mail( $kimga, $mavzu, $matn, $sarlavhalar )</code>. Ichida PHPMailer ishlaydi."},
-   {"t":"SMTP","d":"邮件发送协议.网站通过真实邮件服务器 （Gmail，Yandex，企业） 使用 SMTP 来发送电子邮件以避免垃圾邮件."},
-   {"t":"Action hook","d":"WordPress hodisasi nuqtasi: <code>do_action('user_register', $user_id)</code>. Siz unga <code>add_action</code> bilan o‘z funksiyangizni ulaysiz."},
-   {"t":"Rate limit (429)","d":"提供商限制：如果超过允许的请求数量，则返回429 Too Many Requests."},
-   {"t":"Backoff","d":"每次增加重试间隔时间： 60 秒，120 秒，240 秒，以避免服务器被\"拖累\"."},
-   {"t":"Idempotentlik","d":"重复重复的操作不会改变结果： 单次已被接受短信只能发送一次."}
+   {"t":"短信网关（gateway）","d":"把来自网站的请求转发给移动运营商的服务。乌兹别克斯坦有 Eskiz、Play Mobile 等服务商。网站调用它们的 HTTP API。"},
+   {"t":"持有者令牌（Bearer token）","d":"API 授权用的临时密钥：<code>Authorization: Bearer &lt;token&gt;</code>。过期后返回 401，需要刷新令牌。"},
+   {"t":"wp_mail()","d":"WordPress 发送邮件的函数：<code>wp_mail( $kimga, $mavzu, $matn, $sarlavhalar )</code>。内部使用 PHPMailer。"},
+   {"t":"SMTP","d":"发送邮件的协议。为避免邮件进入垃圾箱，网站通过真正的邮件服务器（Gmail、Yandex、企业邮箱）用 SMTP 发送。"},
+   {"t":"动作钩子（Action hook）","d":"WordPress 的事件节点：<code>do_action('user_register', $user_id)</code>。你用 <code>add_action</code> 把自己的函数挂接上去。"},
+   {"t":"速率限制（Rate limit，429）","d":"服务商的限制：超过一定时间内允许的请求数时会返回“429 Too Many Requests”——需要稍后重试。"},
+   {"t":"退避重试（Backoff）","d":"每次重试之间的等待时间逐步加长：60 秒、120 秒、240 秒……以免把服务器“压垮”。"},
+   {"t":"幂等律","d":"重复同一操作不改变结果：同一订单的“已受理”短信只发送一次。"}
   ]
   </script></div>
 </section>
@@ -746,7 +746,7 @@ code{color:var(--accent)}
     <h4 style="margin-top:0">:ik-qongiroq: 通知中心 — adu-xabarnoma 插件</h4>
     <div class="a16-g">
       <div>
-        <label>事件 （）</label>
+        <label>事件（hook）</label>
         <select class="a16-ev"><option value="user_register">user_register：用户注册</option><option value="woocommerce_order_status_processing" selected>woocommerce_order_status_processing：新订单</option><option value="woocommerce_order_status_completed">woocommerce_order_status_completed：已送达</option><option value="wpcf7_mail_sent">wpcf7_mail_sent：联系表单</option></select>
         <label>渠道</label>
         <select class="a16-kn"><option value="sms" selected>短信（网关 API）</option><option value="email">Email（wp_mail + SMTP）</option><option value="tg">Telegram（Bot API）</option></select>
@@ -778,11 +778,11 @@ code{color:var(--accent)}
   (function(){
     var w=document.getElementById('a16-hub'); if(!w) return;
     var q=function(s){return w.querySelector(s);}, done={}, D={ism:'Aziza',buyurtma:'1045',summa:'250 000'};
-    function ms(n){ if(done[n]) return; done[n]=1; var li=w.querySelector('.a16-ms li[data-m="'+n+'"]'); if(li){li.className='ok'; li.textContent=':ik-ok: '+li.textContent;} var c=Object.keys(done).length; if(window.KG&&window.KG.setScore) window.KG.setScore('a16-hub',c,6,'通知中心的任务'); if(c===6&&window.KG&&window.KG.toast) window.KG.toast(':ik-kubok: Integratsiya ustasi — 6/6!'); }
+    function ms(n){ if(done[n]) return; done[n]=1; var li=w.querySelector('.a16-ms li[data-m="'+n+'"]'); if(li){li.className='ok'; li.textContent=':ik-ok: '+li.textContent;} var c=Object.keys(done).length; if(window.KG&&window.KG.setScore) window.KG.setScore('a16-hub',c,6,'通知中心任务'); if(c===6&&window.KG&&window.KG.toast) window.KG.toast(':ik-kubok: 集成大师——6/6！'); }
     function fill(t){ return t.replace(/\{ism\}/g,D.ism).replace(/\{buyurtma\}/g,D.buyurtma).replace(/\{summa\}/g,D.summa); }
     function seg(t){ var g=true; for(var i=0;i<t.length;i++){ if(t.charCodeAt(i)>127){g=false;break;} } var b=g?160:70,k=g?153:67,n=t.length; return {tur:g?'GSM-7':'UCS-2',n:n,s:n<=b?1:Math.ceil(n/k)}; }
     function norm(p){ var r=p.replace(/\D/g,''); if(r.length===9) r='998'+r; return (r.length===12&&r.indexOf('998')===0)?r:null; }
-    function info(){ var t=fill(q('.a16-tp').value), s=seg(t); q('.a16-info').textContent=q('.a16-kn').value==='sms'?('SMS: '+s.tur+', '+s.n+' belgi → '+s.s+' segment'):'Matn: '+t.length+' belgi'; }
+    function info(){ var t=fill(q('.a16-tp').value), s=seg(t); q('.a16-info').textContent=q('.a16-kn').value==='sms'?('SMS: '+s.tur+', '+s.n+' 个字符 → '+s.s+' segment'):'文本： '+t.length+' 个字符'; }
     q('.a16-tp').addEventListener('input',info); q('.a16-kn').addEventListener('change',function(){ var k=q('.a16-kn').value; q('.a16-to').value=k==='sms'?'+998 (90) 123-45-67':(k==='email'?'aziza@mail.uz':'@adu_yangiliklar'); info(); });
     function L(cls,t){ var d=document.createElement('div'); if(cls) d.className=cls; d.textContent=t; return d; }
     q('.a16-go').addEventListener('click',function(){
@@ -793,7 +793,7 @@ code{color:var(--accent)}
       var txt=fill(tpl); add('', '[shablon] '+txt);
       if(/\{\w+\}/.test(txt)) add('wr','[ogohlantirish] noma’lum o‘rinbosar qoldi: '+txt.match(/\{\w+\}/)[0]);
       if(kn==='email'){
-        if(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(to)){ add('no','[validatsiya] email noto‘g‘ri: «'+to+'» — wp_mail() chaqirilmadi'); return; }
+        if(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(to)){ add('no','[validatsiya] email noto‘g‘ri: «'+to+'”——未调用 wp_mail()'); return; }
         add('rq','wp_mail( \''+to+'\', \'ADU: xabarnoma\', \''+txt.slice(0,60)+(txt.length>60?'…':'')+'\' )');
         add('rq','[phpmailer_init] SMTP: smtp.gmail.com:587, TLS, login: no-reply@adu.uz');
         add('ok','[SMTP] 250 OK — xat navbatga qabul qilindi'); add('ok','[log] email yuborildi → '+to);
@@ -804,20 +804,20 @@ code{color:var(--accent)}
         add('ok','HTTP 200 {"ok":true,"result":{"message_id":512}}'); add('ok','[log] Telegram: yuborildi'); return;
       }
       var tel=norm(to);
-      if(!tel){ add('no','[validatsiya] telefon raqami noto‘g‘ri: «'+to+'无法请求 API （节省成本）'); ms(4); return; }
+      if(!tel){ add('no','[validatsiya] telefon raqami noto‘g‘ri: «'+to+'”——未向 API 发送请求（省下了费用）'); ms(4); return; }
       add('', '[validatsiya] telefon → '+tel);
-      var s=seg(txt); add(s.s>1?'wr':'', '[sms] '+s.tur+', '+s.n+' belgi → '+s.s+' segment'+(s.s>1?' (narx '+s.s+' barobar!)':''));
-      var req='POST https://sms-provayder.uz/api/v1/send   (namunaviy manzil)\nAuthorization: Bearer eyJhbGciOi…(yashirilgan)\n{"phone":"'+tel+'","text":"'+txt.slice(0,40)+'…","from":"ADU"}';
+      var s=seg(txt); add(s.s>1?'wr':'', '[sms] '+s.tur+', '+s.n+' 个字符 → '+s.s+' segment'+(s.s>1?' （价格 '+s.s+' 倍！)':''));
+      var req='POST https://sms-provayder.uz/api/v1/send   （示例地址）\nAuthorization: Bearer eyJhbGciOi…（已隐藏）\n{"phone":"'+tel+'","text":"'+txt.slice(0,40)+'…","from":"ADU"}';
       var ok=function(){ add('ok','HTTP 200 {"id":"msg_8f2a","status":"accepted"}'); add('ok','[log] SMS qabul qilindi, id=msg_8f2a — buyurtma meta: _sms_yuborildi = 1');
         if(ev==='woocommerce_order_status_processing' && /\{buyurtma\}/.test(tpl) && /\{summa\}/.test(tpl)) ms(2);
         if(s.tur==='GSM-7' && s.s===1) ms(3); };
       add('rq',req);
       if(pv==='401'){ add('no','HTTP 401 {"message":"Token expired"}');
         if(!rf){ add('no','[log] SMS yuborilmadi: token eskirgan. Xaridor xabar olmadi!'); return; }
-        add('', '[auth] POST /api/v1/auth/login → yangi token olindi, transient’ga 29 kunga saqlandi'); add('rq','转发 （第1次）...'); ok(); ms(5); return; }
+        add('', '[auth] POST /api/v1/auth/login → yangi token olindi, transient’ga 29 kunga saqlandi'); add('rq','重新发送（第 1 次）……'); ok(); ms(5); return; }
       if(pv==='429'){ add('wr','HTTP 429 {"message":"Too Many Requests"}');
         if(!qu){ add('no','[log] SMS yo‘qoldi: qayta urinish rejalashtirilmagan.'); return; }
-        add('', '[navbat] as_schedule_single_action( time() + 60, \'adu_sms_qayta\', … )'); add('', '... 60 秒之后 （WP-Cron / 动作调度器）'); add('rq','转发 （第二次）'); ok(); ms(6); return; }
+        add('', '[navbat] as_schedule_single_action( time() + 60, \'adu_sms_qayta\', … )'); add('', '……60 秒后（WP-Cron / Action Scheduler）'); add('rq','重新发送（第 2 次尝试）……'); ok(); ms(6); return; }
       ok();
     });
     info();
@@ -912,10 +912,10 @@ code{color:var(--accent)}
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="预测结果"><script type="application/json">
-  [{"t":"№ va ‘ belgilari","task":"<p>在模拟器中使用标准模板 （<code>№</code> 和第 <code>so‘m</code> 启动一个短信通道.</p>","predict":{"q":"它们有多少个？","o":["1 ta, GSM-7","2 ta, UCS-2","3 ta","SMS yuborilmaydi"],"a":1},"result":"UCS-2, 2 segment","why":"一个Unicode字符将整个信息转换为UCS-2：一个SMS只有70个字符，而这段文字是78个.","more":"<code>№</code> 取代了 <code>No</code>, <code>‘</code> 取代了 <code>'</code> 1段将是GSM-7 （任务3）."},
-   {"t":"Token eskirdi","task":"<p>提供者状态：令牌过期了，在401更新令牌被关闭.</p>","predict":{"q":"Natija?","o":["短信仍然会消失","401, SMS yuborilmaydi","429","网站失效"],"a":1},"result":"HTTP 401 没有收到客户端消息","why":"代币是暂存的，但在提供商端已经过期.如果没有更新意义的话，所有短信都会然消失.","more":"所以如果这个插件是401，我们可以更新代币， <b>只有一次</b> 重复发送 （没有无限周期）."},
-   {"t":"Qaysi hook?","task":"<p>发送同事的短信 <code>woocommerce_thankyou</code> 没有重复检查.</p>","predict":{"q":"如果客户更新了感谢页面3次？","o":["1 ta SMS","3 ta SMS","0 ta SMS","Xato chiqadi"],"a":1},"result":"3 ta SMS","why":"页面显示，而不是订单状态发生变化.","more":"正确路径： 状态 （<code>woocommerce_order_status_processing</code>) + <code>_adu_sms_yuborildi</code> 这是一个元标记."},
-   {"t":"422 再试一次","task":"<p>Provayder <code>422 {\"message\":\"Invalid phone\"}</code> qaytardi.</p>","predict":{"q":"插件应该做什么？","o":["在 60 秒后重新尝试","不再尝试，记录并要求修复号码","Tokenni yangilash","Saytni o‘chirish"],"a":1},"result":"Qayta urinilmaydi","why":"4xx （除429） 请求本身是错误的.无论你发送多少次，结果不会改变，只会花费钱和限制.","more":"重试只适用于临时错误： 429，5xx，时间过期."}]
+  [{"t":"№ 和 ‘ 字符","task":"<p>在模拟器中用默认模板（其中含 <code>№</code> 和 <code>so‘m</code>）运行短信渠道。</p>","predict":{"q":"会分成几段？","o":["1 段，GSM-7","2 段，UCS-2","3 ta","不发送短信"],"a":1},"result":"UCS-2, 2 segment","why":"一个 Unicode 字符就会使整条短信改用 UCS-2：一条短信只能容纳 70 个字符，而这段文字有 78 个字符。","more":"用 <code>No</code> 代替 <code>№</code>，用 <code>'</code> 代替 <code>‘</code>——即可变为 1 段 GSM-7（任务 3）。"},
+   {"t":"令牌已过期","task":"<p>服务商状态：“令牌已过期”，“遇 401 时刷新令牌”——已关闭。</p>","predict":{"q":"结果是什么？","o":["短信照样发出","401，短信不会发送","429","网站崩溃"],"a":1},"result":"HTTP 401——顾客没有收到短信","why":"令牌保存在 transient 中，但在服务商一侧已过期。没有刷新逻辑的话，所有短信都会悄无声息地丢失。","more":"因此插件遇到 401 时会刷新令牌，并<b>只重发一次</b>（避免死循环）。"},
+   {"t":"用哪个钩子？","task":"<p>同事把短信挂到了 <code>woocommerce_thankyou</code> 上，且没有查重。</p>","predict":{"q":"如果顾客把“感谢”页面刷新 3 次呢？","o":["1 条短信","3 条短信","0 条短信","会报错"],"a":1},"result":"3 条短信","why":"这个钩子在页面显示时运行，而不是在订单状态变化时运行。","more":"正确做法：使用状态钩子（<code>woocommerce_order_status_processing</code>）+ <code>_adu_sms_yuborildi</code> 元标记。"},
+   {"t":"422 与重试","task":"<p>服务商返回了 <code>422 {\"message\":\"Invalid phone\"}</code>。</p>","predict":{"q":"插件应该怎么做？","o":["60 秒后重试","不重试，记录日志并要求更正号码","刷新令牌","删除网站"],"a":1},"result":"不重试","why":"4xx（429 除外）表示请求本身有错。无论发送多少次结果都一样，只会浪费费用和限额。","more":"只对临时性错误重试：429、5xx、超时。"}]
   </script></div>
 </section>
 
@@ -927,7 +927,7 @@ code{color:var(--accent)}
   <script type="text/plain" class="kod">
 tel = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"+998 (90) 123-45-67","out":"998901234567"},{"in":"90 123 45 67","out":"998901234567","nom":"9 ta raqam"},{"in":"998 74 223 00 00","out":"998742230000"},{"in":"+7 900 123 45 67","out":"Noto‘g‘ri raqam","nom":"boshqa davlat"},{"in":"12345","out":"Noto‘g‘ri raqam","nom":"qisqa"}]</script>
+  <script type="application/json" class="testlar">[{"in":"+998 (90) 123-45-67","out":"998901234567"},{"in":"90 123 45 67","out":"998901234567","nom":"9 位数字"},{"in":"998 74 223 00 00","out":"998742230000"},{"in":"+7 900 123 45 67","out":"Noto‘g‘ri raqam","nom":"其他国家"},{"in":"12345","out":"Noto‘g‘ri raqam","nom":"过短"}]</script>
   <script type="text/plain" class="yechim">
 tel = input()
 raqam = "".join(c for c in tel if c.isdigit())
@@ -947,7 +947,7 @@ buyurtma = input()
 summa = int(input())
 # maslahat: f"{summa:,}" -> "250,000"
   </script>
-  <script type="application/json" class="testlar">[{"in":"Salom {ism}! #{buyurtma} buyurtma: {summa} so'm\nAziz\n1045\n250000","out":"Salom Aziz! #1045 buyurtma: 250 000 so'm"},{"in":"{ism}, {summa} so'm to'lov kutilmoqda. {sana}\nMalika\n77\n1500000","out":"Malika, 1 500 000 so'm to'lov kutilmoqda. {sana}","nom":"noma’lum {sana} qoladi"},{"in":"Kod: {buyurtma}\nX\n4821\n0","out":"Kod: 4821","nom":"faqat bitta o‘rinbosar"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Salom {ism}! #{buyurtma} buyurtma: {summa} so'm\nAziz\n1045\n250000","out":"Salom Aziz! #1045 buyurtma: 250 000 so'm"},{"in":"{ism}, {summa} so'm to'lov kutilmoqda. {sana}\nMalika\n77\n1500000","out":"Malika, 1 500 000 so'm to'lov kutilmoqda. {sana}","nom":"未知的 {sana} 保持原样"},{"in":"Kod: {buyurtma}\nX\n4821\n0","out":"Kod: 4821","nom":"只有一个占位符"}]</script>
   <script type="text/plain" class="yechim">
 shablon = input()
 ism = input()
@@ -962,7 +962,7 @@ print(matn)
   <script type="text/plain" class="kod">
 matn = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"Buyurtmangiz №1045 yo‘lga chiqdi — kuryer qo‘ng‘iroq qiladi.","out":"Buyurtmangiz No1045 yo'lga chiqdi - kuryer qo'ng'iroq qiladi.\nGSM-7: 61 belgi, 1 SMS"},{"in":"«ADU» kutubxonasi: kitobni qaytarish muddati ertaga.","out":"\"ADU\" kutubxonasi: kitobni qaytarish muddati ertaga.\nGSM-7: 52 belgi, 1 SMS"},{"in":"Привет","out":"Привет\nUCS-2: 6 belgi, 1 SMS","nom":"kirill — UCS-2 qoladi"},{"in":"Kod: 4821","out":"Kod: 4821\nGSM-7: 9 belgi, 1 SMS"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Buyurtmangiz №1045 yo‘lga chiqdi — kuryer qo‘ng‘iroq qiladi.","out":"Buyurtmangiz No1045 yo'lga chiqdi - kuryer qo'ng'iroq qiladi.\nGSM-7: 61 belgi, 1 SMS"},{"in":"«ADU» kutubxonasi: kitobni qaytarish muddati ertaga.","out":"\"ADU\" kutubxonasi: kitobni qaytarish muddati ertaga.\nGSM-7: 52 belgi, 1 SMS"},{"in":"Привет","out":"Привет\nUCS-2: 6 belgi, 1 SMS","nom":"西里尔字母——仍为 UCS-2"},{"in":"Kod: 4821","out":"Kod: 4821\nGSM-7: 9 belgi, 1 SMS"}]</script>
   <script type="text/plain" class="yechim">
 matn = input()
 for b in "‘’ʻʼ`":
@@ -984,7 +984,7 @@ print(f"{tur}: {n} belgi, {sms} SMS")
   <script type="text/plain" class="kod">
 javoblar = list(map(int, input().split()))
   </script>
-  <script type="application/json" class="testlar">[{"in":"200","out":"1-urinish: 200 — yuborildi"},{"in":"429 200","out":"1-urinish: 429 — 60 s dan keyin qayta\n2-urinish: 200 — yuborildi"},{"in":"500 429 503 200","out":"1-urinish: 500 — 60 s dan keyin qayta\n2-urinish: 429 — 120 s dan keyin qayta\n3-urinish: 503 — 240 s dan keyin qayta\n4-urinish: 200 — yuborildi"},{"in":"429 500 429 500 200","out":"1-urinish: 429 — 60 s dan keyin qayta\n2-urinish: 500 — 120 s dan keyin qayta\n3-urinish: 429 — 240 s dan keyin qayta\n4-urinish: 500 — urinishlar tugadi, administratorga xabar","nom":"limit tugadi"},{"in":"422","out":"1-urinish: 422 — qayta urinilmaydi (so‘rov xato)"},{"in":"429 401","out":"1-urinish: 429 — 60 s dan keyin qayta\n2-urinish: 401 — qayta urinilmaydi (so‘rov xato)"}]</script>
+  <script type="application/json" class="testlar">[{"in":"200","out":"1-urinish: 200 — yuborildi"},{"in":"429 200","out":"1-urinish: 429 — 60 s dan keyin qayta\n2-urinish: 200 — yuborildi"},{"in":"500 429 503 200","out":"1-urinish: 500 — 60 s dan keyin qayta\n2-urinish: 429 — 120 s dan keyin qayta\n3-urinish: 503 — 240 s dan keyin qayta\n4-urinish: 200 — yuborildi"},{"in":"429 500 429 500 200","out":"1-urinish: 429 — 60 s dan keyin qayta\n2-urinish: 500 — 120 s dan keyin qayta\n3-urinish: 429 — 240 s dan keyin qayta\n4-urinish: 500 — urinishlar tugadi, administratorga xabar","nom":"额度已用完"},{"in":"422","out":"1-urinish: 422 — qayta urinilmaydi (so‘rov xato)"},{"in":"429 401","out":"1-urinish: 429 — 60 s dan keyin qayta\n2-urinish: 401 — qayta urinilmaydi (so‘rov xato)"}]</script>
   <script type="text/plain" class="yechim">
 javoblar = list(map(int, input().split()))
 for k, s in enumerate(javoblar, 1):
@@ -1007,7 +1007,7 @@ for k, s in enumerate(javoblar, 1):
 n = int(input())
 yuborilgan = set()
   </script>
-  <script type="application/json" class="testlar">[{"in":"5\n1045;processing\n1045;processing\n1045;completed\n1046;processing\n1045;processing","out":"YUBORISH 1045 processing\nO‘TKAZILDI 1045 processing\nYUBORISH 1045 completed\nYUBORISH 1046 processing\nO‘TKAZILDI 1045 processing\nYuborildi: 3, o‘tkazildi: 2"},{"in":"2\n7;completed\n8;completed","out":"YUBORISH 7 completed\nYUBORISH 8 completed\nYuborildi: 2, o‘tkazildi: 0","nom":"takror yo‘q"},{"in":"3\n9;processing\n9;processing\n9;processing","out":"YUBORISH 9 processing\nO‘TKAZILDI 9 processing\nO‘TKAZILDI 9 processing\nYuborildi: 1, o‘tkazildi: 2","nom":"«Rahmat» sahifasi 3 marta"}]</script>
+  <script type="application/json" class="testlar">[{"in":"5\n1045;processing\n1045;processing\n1045;completed\n1046;processing\n1045;processing","out":"YUBORISH 1045 processing\nO‘TKAZILDI 1045 processing\nYUBORISH 1045 completed\nYUBORISH 1046 processing\nO‘TKAZILDI 1045 processing\nYuborildi: 3, o‘tkazildi: 2"},{"in":"2\n7;completed\n8;completed","out":"YUBORISH 7 completed\nYUBORISH 8 completed\nYuborildi: 2, o‘tkazildi: 0","nom":"没有重复"},{"in":"3\n9;processing\n9;processing\n9;processing","out":"YUBORISH 9 processing\nO‘TKAZILDI 9 processing\nO‘TKAZILDI 9 processing\nYuborildi: 1, o‘tkazildi: 2","nom":"“Rahmat”页面 3 次"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 yuborilgan = set()
@@ -1035,11 +1035,11 @@ print(f"Yuborildi: {a}, o‘tkazildi: {b}")
   <script type="text/plain" class="css">
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"return document.querySelectorAll('table.buyurtma tbody tr').length===3","nom":"table.buyurtma: tbody da 3 ta mahsulot qatori"},
-    {"js":"var f=document.querySelector('table.buyurtma tfoot'); return !!f && f.textContent.indexOf('Jami')>=0","nom":"在tfoot中全部"},
-    {"js":"return document.querySelectorAll('td[style]').length>=5","nom":"至少有 5 个 inline style 的 td"},
-    {"js":"var a=document.querySelector('a.tugma'); return !!a && /^https?:\\/\\//.test(a.getAttribute('href')||'') && !!a.getAttribute('style')","nom":"a.tugma: to‘liq URL va inline style"},
-    {"js":"var css=[].map.call(document.querySelectorAll('style'),function(s){return s.textContent;}).join(''); return css.replace(/body\\{font-family:system-ui,sans-serif;margin:12px\\}/,'').trim()===''","nom":"没有外部CSS （全线内）"}
+    {"js":"return document.querySelectorAll('table.buyurtma tbody tr').length===3","nom":"table.buyurtma：tbody 中有 3 个商品行"},
+    {"js":"var f=document.querySelector('table.buyurtma tfoot'); return !!f && f.textContent.indexOf('Jami')>=0","nom":"tfoot 中有“Jami”行"},
+    {"js":"return document.querySelectorAll('td[style]').length>=5","nom":"至少 5 个带内联样式的 td"},
+    {"js":"var a=document.querySelector('a.tugma'); return !!a && /^https?:\\/\\//.test(a.getAttribute('href')||'') && !!a.getAttribute('style')","nom":"a.tugma：完整 URL 和内联样式"},
+    {"js":"var css=[].map.call(document.querySelectorAll('style'),function(s){return s.textContent;}).join(''); return css.replace(/body\\{font-family:system-ui,sans-serif;margin:12px\\}/,'').trim()===''","nom":"没有外部 CSS（全部内联）"}
   ]</script>
   <script type="text/plain" class="yechim">
 <table width="100%" style="max-width:520px;font-family:Arial,sans-serif;border-collapse:collapse">
@@ -1097,7 +1097,7 @@ SHABLON = {
 }
 n = int(input())
     </script>
-    <script type="application/json" class="testlar">[{"in":"5\nbuyurtma;Aziz;+998 (90) 123-45-67;;250000\nbuyurtma;Malika;;Malika@Mail.uz;1500000\nyuborildi;Aziz;90 123 45 67;;\nbuyurtma;Aziz;998901234567;;250000\nbuyurtma;Jasur;12345;;99000","out":"SMS 998901234567: Hurmatli Aziz, buyurtmangiz qabul qilindi. Summa: 250 000 so'm.\nEMAIL malika@mail.uz: Hurmatli Malika, buyurtmangiz qabul qilindi. Summa: 1 500 000 so'm.\nSMS 998901234567: Hurmatli Aziz, buyurtmangiz yo'lga chiqdi.\nTAKROR Aziz\nXATO Jasur: aloqa ma'lumoti yo'q\nJami: 2 SMS, 1 email, 1 xato, 1 takror","nom":"aralash navbat"},{"in":"4\nyuborildi;Dilnoza;;dilnoza@adu.uz;\nyuborildi;Dilnoza;;DILNOZA@adu.uz ;\nqaytarildi;Sardor;+998 91 000 00 01;;\nbuyurtma;Sardor;+998 91 000 00 01;;45000","out":"EMAIL dilnoza@adu.uz: Hurmatli Dilnoza, buyurtmangiz yo'lga chiqdi.\nTAKROR Dilnoza\nXATO Sardor: noma'lum hodisa\nSMS 998910000001: Hurmatli Sardor, buyurtmangiz qabul qilindi. Summa: 45 000 so'm.\nJami: 1 SMS, 1 email, 1 xato, 1 takror","nom":"katta harfli email takrori, noma’lum hodisa"}]</script>
+    <script type="application/json" class="testlar">[{"in":"5\nbuyurtma;Aziz;+998 (90) 123-45-67;;250000\nbuyurtma;Malika;;Malika@Mail.uz;1500000\nyuborildi;Aziz;90 123 45 67;;\nbuyurtma;Aziz;998901234567;;250000\nbuyurtma;Jasur;12345;;99000","out":"SMS 998901234567: Hurmatli Aziz, buyurtmangiz qabul qilindi. Summa: 250 000 so'm.\nEMAIL malika@mail.uz: Hurmatli Malika, buyurtmangiz qabul qilindi. Summa: 1 500 000 so'm.\nSMS 998901234567: Hurmatli Aziz, buyurtmangiz yo'lga chiqdi.\nTAKROR Aziz\nXATO Jasur: aloqa ma'lumoti yo'q\nJami: 2 SMS, 1 email, 1 xato, 1 takror","nom":"混合队列"},{"in":"4\nyuborildi;Dilnoza;;dilnoza@adu.uz;\nyuborildi;Dilnoza;;DILNOZA@adu.uz ;\nqaytarildi;Sardor;+998 91 000 00 01;;\nbuyurtma;Sardor;+998 91 000 00 01;;45000","out":"EMAIL dilnoza@adu.uz: Hurmatli Dilnoza, buyurtmangiz yo'lga chiqdi.\nTAKROR Dilnoza\nXATO Sardor: noma'lum hodisa\nSMS 998910000001: Hurmatli Sardor, buyurtmangiz qabul qilindi. Summa: 45 000 so'm.\nJami: 1 SMS, 1 email, 1 xato, 1 takror","nom":"大写邮箱重复，未知事件"}]</script>
     <script type="text/plain" class="yechim">
 def norm(t):
     r = "".join(c for c in t if c.isdigit())
@@ -1149,11 +1149,11 @@ print(f"Jami: {sms} SMS, {email} email, {xato} xato, {takror} takror")
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"在新订单付款时发送短信的最佳子是什么？","o":["<code>woocommerce_order_status_processing</code>","<code>woocommerce_thankyou</code>","<code>wp_head</code>","<code>init</code>"],"a":0,"e":"Holat o‘zgarganda bir marta ishlaydi; «Rahmat» sahifasi esa har ochilganda."},
-   {"q":"短信提供商返回了401.","o":["更新代币并重新发送一次","无限制的转发","Raqamni o‘chirish","什么都不做"],"a":0,"e":"更新和一次重复，如果代币过时."},
-   {"q":"哪个答案是可以回复的？","o":["429 va 5xx","422","400","404"],"a":0,"e":"暂时错误：限制，服务器和网络."},
-   {"q":"在 LocalWP 中发送到正确邮箱的电子邮件，您可以在哪里查看？","o":["邮件 （在旧版本的 MailHog 中）","phpMyAdmin","wp-content/uploads","Brauzer cookie’lari"],"a":0,"e":"邮箱持有者会抓住所有出发的信件."},
-   {"q":"如果把\"付款\"改成\"付款\"，那么这会对短信有什么影响呢？","o":["留在GSM-7的消息包含更多符号","Hech narsani","Xabar yuborilmaydi","仅影响邮件"],"a":0,"e":"在GSM-7中没有 ʻ （U+2018） 转换为UCS-2 （70字符）."}]
+  [{"q":"新订单付款时发送短信，最合适的钩子是？","o":["<code>woocommerce_order_status_processing</code>","<code>woocommerce_thankyou</code>","<code>wp_head</code>","<code>init</code>"],"a":0,"e":"它在状态变化时运行一次，而“感谢”页面每次打开都会运行。"},
+   {"q":"短信服务商返回 401。正确的做法是？","o":["刷新令牌后重发一次","无限次重发","删除号码","什么也不做"],"a":0,"e":"令牌已过期——刷新后重试一次。"},
+   {"q":"哪种响应适合重试（退避）？","o":["429 和 5xx","422","400","404"],"a":0,"e":"临时性错误：限额、服务器、网络。"},
+   {"q":"在 LocalWP 中，不把邮件真正发出去的情况下在哪里查看？","o":["Mailpit（旧版本中为 MailHog）","phpMyAdmin","wp-content/uploads","浏览器 Cookie"],"a":0,"e":"邮件捕获工具会拦截所有外发邮件。"},
+   {"q":"把“to‘lov”写成“to'lov”，对短信有什么影响？","o":["短信保持 GSM-7 编码，每段可容纳更多字符","什么都不用","消息不会发送","只影响电子邮件"],"a":0,"e":"‘（U+2018）不在 GSM-7 中——会改用 UCS-2（70 个字符）。"}]
   </script></div>
 </section>
 
@@ -1180,7 +1180,7 @@ print(f"Jami: {sms} SMS, {email} email, {xato} xato, {takror} takror")
     <li>在 LocalWP 中编写一个挂接到题目所给事件的小插件：数据验证、请求、日志、防重复；密钥放在 <code>wp-config.php</code> 中。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["商店： 在订单已交付状态下发送短信 + 3 天后回复电子邮件 （WP-Cron）","大学： 在发布新帖子时通知 Telegram 频道 （Bot API sendMessage）.","诊所：接待时间提醒 SMS （预定任务） 在接待前24小时 .","图书馆： 明天的返回日期通知电子邮件 （HTML模板）","Fitnes zal: obuna tugashiga 3 kun qolganda SMS; GSM-7 da 160 belgidan oshmasin.","联系表格： 将来自 CF7 的邮件发送到 Telegram 群组 （wpcf7_mail_sent）.","餐厅：厨房发送电报给客户，而客户则收到短信.","在线课程： 报名者欢迎信 + 第一个课程链接 （user_register）","房地产：当新帖子被添加时，给订阅者发电子邮件 （排队50张）.","旅行社： 在付款时附加PDF电子邮件 （wp_mail attachments）.","电脑中心：通过OTP码进行电话验证 （6位数代码，有效时间为5分钟，暂时）.","博客： 在收到新评论时 ，发送给作者的电报 （comment_post hook）."]
+  ["商店：订单状态为“已送达”时发短信 + 3 天后发邮件征求评价（WP-Cron）。","大学：发布新公告时向 Telegram 频道发消息（Bot API sendMessage）。","诊所：就诊提醒——就诊前 24 小时发短信（计划任务）。","图书馆：发邮件提醒图书明天到期（HTML 模板）。","健身房：会员到期前 3 天发短信；GSM-7 编码下不超过 160 个字符。","联系表单：把 CF7 收到的留言发到 Telegram 群组（wpcf7_mail_sent）。","餐厅：下单时通知厨房的 Telegram 机器人，并给顾客发短信。","在线课程：给新注册者发欢迎邮件 + 第 1 课链接（user_register）。","房地产：新增房源时给订阅者发邮件（排队发送，每批 50 封）。","旅行社：付款成功后发送附带 PDF 凭证的邮件（wp_mail attachments）。","IT 中心：用 OTP 验证码验证手机号（6 位验证码，5 分钟内有效，transient）。","博客：有新评论时给作者发 Telegram 消息（comment_post 钩子）。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1377,7 +1377,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1391,7 +1391,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1400,7 +1400,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1523,7 +1523,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

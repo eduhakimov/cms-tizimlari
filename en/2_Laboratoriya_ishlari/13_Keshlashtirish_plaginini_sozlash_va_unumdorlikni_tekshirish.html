@@ -650,14 +650,14 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"W3 Total Cache (W3TC)","d":"A widely used free performance plugin for WordPress: page, database, object and browser cache, minify and CDN integration in one place. In the admin menu there is a “Performance” section."},
-   {"t":"Disk: Enhanced","d":"The W3TC page cache method: ready-made HTML files are stored on disk, and Apache serves them through .htaccess rules without starting PHP. The fastest file-based method on ordinary hosting."},
-   {"t":"Disk: Basic","d":"The cached page is on disk, but on every request PHP starts, reads the file and serves it. Slower than Enhanced, but does not depend on .htaccess."},
-   {"t":"Minify (W3TC)","d":"A module that shrinks and combines CSS, JS and HTML. In Auto mode it finds the files itself. The results are stored in a separate minify cache."},
-   {"t":"Purge (Empty cache)","d":"Clearing the cache. In W3TC: “Performance → Purge All Caches” in the admin panel, or purging each module separately."},
-   {"t":"Cache preload","d":"“Warming” the cache in advance: the plugin opens the pages from the sitemap itself, so even the first visitor gets a fast page."},
+   {"t":"W3 Total Cache (W3TC)","d":"A widely used free performance plugin for WordPress: page, database, object and browser cache, minify and CDN integration in one place. A “Performance” section in the admin menu."},
+   {"t":"Disk: Enhanced","d":"W3TC's page cache method: ready HTML files are stored on disk and Apache serves them through .htaccess rules without starting PHP. The fastest file method on ordinary hosting."},
+   {"t":"Disk: Basic","d":"The cached page is on disk, but PHP starts on every request and reads out the file. Slower than Enhanced, but does not depend on .htaccess."},
+   {"t":"Minify (W3TC)","d":"A module that minifies and combines CSS, JS and HTML. In Auto mode it finds the files itself. The results are stored in a separate minify cache."},
+   {"t":"Purge (Empty cache)","d":"Clearing the cache. In W3TC: “Performance → Purge All Caches” in the admin panel, or clearing module by module."},
+   {"t":"Cache preload","d":"“Warming up” the cache in advance: the plugin opens pages from the sitemap itself, so even the first visitor gets a fast page."},
    {"t":"Lighthouse","d":"An audit tool built into Chrome DevTools: the Performance score (0–100), LCP, TBT, CLS and recommendations. It measures localhost sites too."},
-   {"t":"TTFB","d":"Time To First Byte — the time until the first byte of the server’s response arrives. DevTools → Network → the document → Timing → “Waiting for server response”."}
+   {"t":"TTFB","d":"Time To First Byte — the time until the server's first response byte arrives. DevTools → Network → document → Timing → “Waiting for server response”."}
   ]
   </script></div>
 </section>
@@ -702,10 +702,10 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="callout warn"><span class="ct">Important</span><p>A site must have only <b>one</b> page cache plugin. If other cache plugins such as WP Super Cache, LiteSpeed Cache or WP Fastest Cache are active, deactivate them first. They all try to take over the same <code>wp-content/advanced-cache.php</code> file.</p></div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
-  [{"s":"To check that the cache works, it is enough to open the page while logged in as admin.","a":false,"e":"Logged-in users are excluded from the cache by default. Check as a guest in an incognito window or another browser."},
-   {"s":"The Disk: Enhanced method can serve a cached page without starting PHP.","a":true,"e":".htaccess qoidalari so‘rovni to‘g‘ridan-to‘g‘ri <code>wp-content/cache/page_enhanced/</code> dagi HTML faylga yo‘naltiradi."},
-   {"s":"After Minify is on, there is no need to test the site — it only removes whitespace.","a":false,"e":"Combining can change the order of scripts and break a slider or menu. Always test."},
-   {"s":"Lighthouse can measure a site on localhost too.","a":true,"e":"Lighthouse inside DevTools runs in the browser. PageSpeed Insights only measures sites that are open on the internet."}]
+  [{"s":"To check that the cache works, it is enough to open the page while logged in as an administrator.","a":false,"e":"By default logged-in users are excluded from the cache. Check as a guest in an incognito window or another browser."},
+   {"s":"The Disk: Enhanced method can serve a cached page without starting PHP.","a":true,"e":"The .htaccess rules route the request straight to the HTML file in <code>wp-content/cache/page_enhanced/</code>."},
+   {"s":"There is no need to check the site after enabling minify — it only removes spaces.","a":false,"e":"Combining can change the order of scripts and break a slider or menu. Always check."},
+   {"s":"Lighthouse can measure a site on localhost as well.","a":true,"e":"Lighthouse inside DevTools runs in the browser. PageSpeed Insights, however, measures only publicly accessible sites."}]
   </script></div>
 </section>
 
@@ -796,20 +796,20 @@ code{color:var(--accent)}
       who:'mehmon',url:'/',warm:{},css:'blue',cssServed:'blue',sawStale:false,ms:{},notice:null,best:0};
     var form=JSON.parse(JSON.stringify(S.cfg)), pform=JSON.parse(JSON.stringify(S.pcs));
     var MS=[
-      ['m1','WP Super Cache was deactivated, W3 Total Cache was activated'],
-      ['m2','Page Cache: turned on, Disk: Enhanced, saved'],
-      ['m3','Minify and Browser Cache were turned on and saved'],
-      ['m4','As a guest, “/” was served from cache (TTFB &lt; 100 ms)'],
-      ['m5','You saw that the page is not cached for admin'],
-      ['m6','/cart/, /checkout/, /my-account/ istisnoga qo‘shildi va /cart/ keshlanmagani tekshirildi'],
-      ['m7','You saw the stale CSS → Purge → the new color appeared'],
+      ['m1','WP Super Cache deactivated, W3 Total Cache activated'],
+      ['m2','Page Cache: enabled, Disk: Enhanced, saved'],
+      ['m3','Minify and Browser Cache enabled and saved'],
+      ['m4','As a guest “/” was served from the cache (TTFB &lt; 100 ms)'],
+      ['m5','Seen that the page is not cached for an admin'],
+      ['m6','/cart/, /checkout/, /my-account/ added to exclusions and /cart/ verified as not cached'],
+      ['m7','Saw the outdated CSS → Purge → the new colour appeared'],
       ['m8','Lighthouse (guest) Performance ≥ 90']
     ];
     function done(k){ if(S.ms[k]) return; S.ms[k]=true; drawMs(); }
-    function drawMs(){ $('.a13-ms').innerHTML='<b>Missiyalar ('+Object.keys(S.ms).length+'/8)</b>'+MS.map(function(m){ return '<div class="'+(S.ms[m[0]]?'ok':'')+'">'+(S.ms[m[0]]?'✓ ':'○ ')+m[1]+'</div>'; }).join('')+(Object.keys(S.ms).length===8?'<div class="ok" style="border:0">All missions completed! Now repeat the same in LocalWP.</div>':''); }
+    function drawMs(){ $('.a13-ms').innerHTML='<b>Missions ('+Object.keys(S.ms).length+'/8)</b>'+MS.map(function(m){ return '<div class="'+(S.ms[m[0]]?'ok':'')+'">'+(S.ms[m[0]]?'✓ ':'○ ')+m[1]+'</div>'; }).join('')+(Object.keys(S.ms).length===8?'<div class="ok" style="border:0">All missions completed! Now repeat the same in LocalWP.</div>':''); }
     var w3=function(){return S.pl.w3tc;}, conflict=function(){return S.pl.w3tc&&S.pl.wpsc;};
     function side(){
-      var it=[['dash','Boshqaruv paneli'],['plugins','Plaginlar'],['theme','Mavzu muharriri']];
+      var it=[['dash','Dashboard'],['plugins','Plaginlar'],['theme','Theme editor']];
       if(w3()){ it.push(['perf','Performance']); it.push(['perf','General Settings','sub']); it.push(['pagecache','Page Cache','sub']); }
       $('.a13-side').innerHTML=it.map(function(x){ return '<button type="button" data-v="'+x[0]+'" class="'+(x[2]||'')+(S.view===x[0]&&(x[2]||x[0]!=='perf')?' on':'')+'">'+x[1]+'</button>'; }).join('');
       $('.a13-pbar').innerHTML=w3()?'<button type="button" class="a13-purge">Performance ▾ Purge All Caches</button>':'';
@@ -817,14 +817,14 @@ code{color:var(--accent)}
     function notice(){ if(!S.notice) return ''; var n='<div class="a13-n '+(S.notice[0]||'')+'">'+S.notice[1]+'</div>'; return n; }
     function main(){
       var m=$('.a13-main'), h='';
-      if(conflict()) h+='<div class="a13-n er"><b>W3 Total Cache:</b> boshqa kesh plagini (WP Super Cache) faol. advanced-cache.php fayli unga tegishli — Page Cache ishlamaydi. Avval WP Super Cache’ni o‘chiring.</div>';
+      if(conflict()) h+='<div class="a13-n er"><b>W3 Total Cache:</b> another cache plugin (WP Super Cache) is active. The advanced-cache.php file belongs to it — Page Cache will not work. Deactivate WP Super Cache first.</div>';
       if(S.view==='dash'){
-        h+='<h3>Boshqaruv paneli</h3><div class="a13-box"><h4>Xush kelibsiz!</h4>Sayt: <b>uzbekshop.local</b> (LocalWP). Bugungi vazifa: keshni sozlash. Boshlash uchun <b>Plaginlar</b> bo‘limini oching.</div>';
+        h+='<h3>Dashboard</h3><div class="a13-box"><h4>Welcome!</h4>Site: <b>uzbekshop.local</b> (LocalWP). Today\'s task: configure caching. To begin, open the <b>Plugins</b> section.</div>';
       } else if(S.view==='plugins'){
-        var P=[['wpsc','WP Super Cache','The old cache plugin (installed by a previous student).'],['w3tc','W3 Total Cache','Search Engine (SEO) &amp; Performance optimization: page, minify, browser cache, CDN.'],['ewww','EWWW Image Optimizer','Compressing images and converting them to WebP.']];
-        h+='<h3>Plaginlar</h3>'+notice()+'<table class="pl">'+P.map(function(p){ var a=S.pl[p[0]]; return '<tr class="'+(a?'act':'')+'"><td style="width:42%"><b>'+p[1]+'</b><br>'+(a?'<a data-pl="'+p[0]+'" data-do="off">O‘chirish</a>':'<a data-pl="'+p[0]+'" data-do="on">Faollashtirish</a>')+'</td><td>'+p[2]+'</td></tr>'; }).join('')+'</table>';
+        var P=[['wpsc','WP Super Cache','An old cache plugin (installed by a previous student).'],['w3tc','W3 Total Cache','Search Engine (SEO) &amp; Performance optimization: page, minify, browser cache, CDN.'],['ewww','EWWW Image Optimizer','Compressing images and converting them to WebP.']];
+        h+='<h3>Plugins</h3>'+notice()+'<table class="pl">'+P.map(function(p){ var a=S.pl[p[0]]; return '<tr class="'+(a?'act':'')+'"><td style="width:42%"><b>'+p[1]+'</b><br>'+(a?'<a data-pl="'+p[0]+'" data-do="off">Deactivate</a>':'<a data-pl="'+p[0]+'" data-do="on">Activate</a>')+'</td><td>'+p[2]+'</td></tr>'; }).join('')+'</table>';
       } else if(S.view==='theme'){
-        h+='<h3>Mavzu fayllari muharriri — style.css</h3>'+notice()+'<div class="a13-box"><h4>«Savatga» tugmasi rangi</h4><div class="a13-row"><code>.btn-cart{ background: </code><select class="a13-col">'+Object.keys(COL).map(function(c){return '<option value="'+c+'"'+(c===S.css?' selected':'')+'>'+COL[c]+'</option>';}).join('')+'</select><code>; }</code></div><div class="a13-row"><button type="button" class="wpb a13-savecss">Faylni yangilash</button></div><small>Eslatma: haqiqiy saytda mavzu fayllarini child theme’da o‘zgartiring.</small></div>';
+        h+='<h3>Theme file editor — style.css</h3>'+notice()+'<div class="a13-box"><h4>«Savatga» tugmasi rangi</h4><div class="a13-row"><code>.btn-cart{ background: </code><select class="a13-col">'+Object.keys(COL).map(function(c){return '<option value="'+c+'"'+(c===S.css?' selected':'')+'>'+COL[c]+'</option>';}).join('')+'</select><code>; }</code></div><div class="a13-row"><button type="button" class="wpb a13-savecss">Update File</button></div><small>Note: on a real site, edit theme files in a child theme.</small></div>';
       } else if(S.view==='perf'){
         h+='<h3>Performance › General Settings</h3>'+notice();
         function sel(k,opts){ return '<select data-f="'+k+'">'+opts.map(function(o){ return '<option value="'+o[0]+'"'+(o[2]?' disabled':'')+(form[k]===o[0]?' selected':'')+'>'+o[1]+'</option>'; }).join('')+'</select>'; }
@@ -850,7 +850,7 @@ code{color:var(--accent)}
       if(t.dataset.v){ S.view=t.dataset.v; draw(); return; }
       if(t.dataset.pl){
         var k=t.dataset.pl; S.pl[k]=t.dataset.do==='on';
-        S.notice=['',(S.pl[k]?'Plagin faollashtirildi.':'Plagin o‘chirildi.')+(k==='w3tc'&&S.pl[k]?' A “Performance” section has appeared in the admin menu.':'')];
+        S.notice=['',(S.pl[k]?'Plugin activated.':'Plugin deactivated.')+(k==='w3tc'&&S.pl[k]?' A “Performance” section appeared in the admin menu.':'')];
         if(k==='wpsc'&&!S.pl[k]) S.warm={};
         if(!S.pl.wpsc&&S.pl.w3tc) done('m1');
         draw(); return;
@@ -859,8 +859,8 @@ code{color:var(--accent)}
         W.querySelectorAll('[data-f]').forEach(function(i){ form[i.dataset.f]=i.type==='checkbox'?i.checked:i.value; });
         var r=W.querySelector('input[name=a13mm]:checked'); if(r) form.mmode=r.value;
         var minOn=!S.cfg.min&&form.min; S.cfg=JSON.parse(JSON.stringify(form)); if(minOn) S.cssServed=S.css;
-        var warn=(S.cfg.db||S.cfg.oc)?' <b>Note:</b> You turned on Database/Object Cache with the Disk method — measure it; on ordinary hosting this sometimes slows things down.':'';
-        S.notice=[warn?'wa':'','Plugin configuration successfully updated. “Purge All Caches” is recommended for the cache to refresh.'+warn];
+        var warn=(S.cfg.db||S.cfg.oc)?' <b>Note:</b> you enabled Database/Object Cache with the Disk method — measure it; on ordinary hosting this sometimes slows things down.':'';
+        S.notice=[warn?'wa':'','Plugin configuration successfully updated. “Purge All Caches” is recommended to refresh the cache.'+warn];
         if(S.cfg.pc&&S.cfg.pcm==='enhanced') done('m2');
         if(S.cfg.min&&S.cfg.bc) done('m3');
         draw(); return;
@@ -868,11 +868,11 @@ code{color:var(--accent)}
       if(t.classList.contains('a13-psave')){
         W.querySelectorAll('[data-p]').forEach(function(i){ pform[i.dataset.p]=i.checked; });
         pform.never=$('.a13-never').value; S.pcs=JSON.parse(JSON.stringify(pform)); S.warm={};
-        S.notice=[S.pcs.nologged?'':'er',S.pcs.nologged?'Settings saved, the page cache was cleared.':'WARNING: pages of logged-in users are cached too! This is usually dangerous.'];
+        S.notice=[S.pcs.nologged?'':'er',S.pcs.nologged?'Settings saved, page cache cleared.':'WARNING: pages of logged-in users are cached too! This is usually dangerous.'];
         draw(); return;
       }
-      if(t.classList.contains('a13-purge')){ S.warm={}; S.cssServed=S.css; S.notice=['','All caches successfully emptied. (Page, Minify, Database, Object, the Browser cache version was updated)']; draw(); return; }
-      if(t.classList.contains('a13-savecss')){ S.css=$('.a13-col').value; if(!(w3()&&!conflict()&&S.cfg.min)) S.cssServed=S.css; S.notice=['','The file was edited successfully.']; draw(); return; }
+      if(t.classList.contains('a13-purge')){ S.warm={}; S.cssServed=S.css; S.notice=['','All caches successfully emptied. (Page, Minify, Database, Object, Browser cache version updated)']; draw(); return; }
+      if(t.classList.contains('a13-savecss')){ S.css=$('.a13-col').value; if(!(w3()&&!conflict()&&S.cfg.min)) S.cssServed=S.css; S.notice=['','File edited successfully.']; draw(); return; }
       if(t.dataset.who){ S.who=t.dataset.who; W.querySelectorAll('[data-who]').forEach(function(b){b.classList.toggle('on',b===t);}); return; }
       if(t.dataset.u){ S.url=t.dataset.u; W.querySelectorAll('[data-u]').forEach(function(b){b.classList.toggle('on',b===t);}); return; }
       if(t.classList.contains('a13-open')){ openPage(); return; }
@@ -899,7 +899,7 @@ code{color:var(--accent)}
       var served=(w3()&&!conflict()&&S.cfg.min)?S.cssServed:S.css;
       var stale=served!==S.css;
       var cart=u.indexOf('/cart/')===0;
-      $('.a13-page').innerHTML='<div style="font-weight:700;font-size:15px;margin-bottom:6px">Uzbekshop'+(S.who==='admin'?' <span style="font-size:11px;background:#1d2327;color:#fff;padding:2px 6px;border-radius:4px">admin bar</span>':'')+'</div>'+(cart?'<div>Your cart: 2 items</div>':'<div>Samsung Galaxy A55 — 4 800 000 soum</div>')+'<button type="button" style="margin-top:8px;border:0;border-radius:6px;padding:6px 12px;color:#fff;background:'+COL[served]+'">Savatga</button><div style="margin-top:8px;font-size:12px;color:#646970">TTFB: <b>'+ttfb+' ms</b> '+(hit?'(keshdan, PHP ishlamadi)':'(PHP + MySQL)')+'</div>'+(stale?'<div style="margin-top:6px;font-size:12px;color:#d63638">Tugma rangi eski! style.css yangilangan, lekin minify keshi eski faylni bermoqda.</div>':'');
+      $('.a13-page').innerHTML='<div style="font-weight:700;font-size:15px;margin-bottom:6px">Uzbekshop'+(S.who==='admin'?' <span style="font-size:11px;background:#1d2327;color:#fff;padding:2px 6px;border-radius:4px">admin bar</span>':'')+'</div>'+(cart?'<div>Your cart: 2 items</div>':'<div>Samsung Galaxy A55 — 4 800 000 soum</div>')+'<button type="button" style="margin-top:8px;border:0;border-radius:6px;padding:6px 12px;color:#fff;background:'+COL[served]+'">Add to cart</button><div style="margin-top:8px;font-size:12px;color:#646970">TTFB: <b>'+ttfb+' ms</b> '+(hit?'(from cache, PHP did not run)':'(PHP + MySQL)')+'</div>'+(stale?'<div style="margin-top:6px;font-size:12px;color:#d63638">The button colour is old! style.css has been updated, but the minify cache is still serving the old file.</div>':'');
       var src='&lt;/footer&gt;\n&lt;/body&gt;\n&lt;/html&gt;\n';
       if(w3()&&!conflict()){
         var lines=['Performance optimized by W3 Total Cache. Learn more: https://www.boldgrid.com/w3-total-cache/',''];
@@ -910,8 +910,8 @@ code{color:var(--accent)}
         lines.push('','Served from: uzbekshop.local @ 2026-11-28 10:15:'+(10+Math.floor(Math.random()*49))+' by W3 Total Cache');
         src+='&lt;!--\n'+lines.join('\n')+'\n--&gt;\n';
       } else if(S.pl.wpsc&&!S.pl.w3tc){ src+='&lt;!-- Dynamic page generated in 0.780 seconds. --&gt;\n'; }
-      src+='\n— Javob sarlavhalari (style.css) —\n'+(w3()&&!conflict()&&S.cfg.bc?'Cache-Control: max-age=31536000, public\nContent-Encoding: gzip\nETag: "8f2c-'+S.cssServed+'"':'(Cache-Control/Expires yo‘q)');
-      if(S.who==='admin'&&pcActive()&&!rj) src+='\n\n!!! Admin sahifasi keshdan berildi — mehmonlar admin panel elementlarini ko‘rishi mumkin!';
+      src+='\n— Response headers (style.css) —\n'+(w3()&&!conflict()&&S.cfg.bc?'Cache-Control: max-age=31536000, public\nContent-Encoding: gzip\nETag: "8f2c-'+S.cssServed+'"':'(no Cache-Control/Expires)');
+      if(S.who==='admin'&&pcActive()&&!rj) src+='\n\n!!! An admin page was served from the cache — guests may see admin panel elements!';
       $('.a13-src').innerHTML=src;
       if(hit&&S.who==='mehmon'&&u==='/'&&S.cfg.pcm==='enhanced'&&ttfb<100) done('m4');
       if(S.who==='admin'&&rj==='User is logged in') done('m5');
@@ -928,12 +928,12 @@ code{color:var(--accent)}
       var sc=Math.max(5,Math.min(100,Math.round(100-(lcp-1.5)*10-ttfb/50)));
       var col=sc>=90?'#0cce6b':sc>=50?'#ffa400':'#ff4e42';
       var tips=[];
-      if(!pc) tips.push(S.who==='admin'?'You are measuring as admin — the cache does not work. Measure in guest mode.':'Reduce initial server response time (TTFB '+ttfb+' ms) — turn on page cache.');
-      if(!(on&&S.cfg.min)) tips.push('Minify CSS / Minify JavaScript — turn on the Minify module.');
+      if(!pc) tips.push(S.who==='admin'?'You are measuring as admin — the cache does not work. Measure in guest mode.':'Reduce initial server response time (TTFB '+ttfb+' ms) — enable page cache.');
+      if(!(on&&S.cfg.min)) tips.push('Minify CSS / Minify JavaScript — enable the Minify module.');
       if(!(on&&S.cfg.bc)) tips.push('Serve static assets with an efficient cache policy — Browser Cache.');
-      if(!S.pl.ewww) tips.push('Serve images in next-gen formats; Properly size images — rasm optimallashtirish plagini (masalan, EWWW).');
+      if(!S.pl.ewww) tips.push('Serve images in next-gen formats; Properly size images — an image optimisation plugin (e.g. EWWW).');
       var lh=$('.a13-lh'); lh.style.display='block';
-      lh.innerHTML='<div class="row" style="gap:14px"><span class="a13-gauge" style="border-color:'+col+';color:'+col+'">'+sc+'</span><div style="font:13px/1.6 var(--f-mono)">Lighthouse · Mobile · '+(S.who==='admin'?'admin':'mehmon')+'<br>TTFB: '+ttfb+' ms · LCP: '+lcp.toFixed(1)+' s<br>Hajm: '+size.toFixed(1)+' MB · So‘rovlar: '+req+'</div></div>'+(tips.length?'<ul style="margin:8px 0 0;font-size:.88rem">'+tips.map(function(t){return '<li>'+t+'</li>';}).join('')+'</ul>':'<div style="margin-top:8px;color:var(--ok);font-weight:600">The main recommendations have been done.</div>');
+      lh.innerHTML='<div class="row" style="gap:14px"><span class="a13-gauge" style="border-color:'+col+';color:'+col+'">'+sc+'</span><div style="font:13px/1.6 var(--f-mono)">Lighthouse · Mobile · '+(S.who==='admin'?'admin':'mehmon')+'<br>TTFB: '+ttfb+' ms · LCP: '+lcp.toFixed(1)+' s<br>Size: '+size.toFixed(1)+' MB · Requests: '+req+'</div></div>'+(tips.length?'<ul style="margin:8px 0 0;font-size:.88rem">'+tips.map(function(t){return '<li>'+t+'</li>';}).join('')+'</ul>':'<div style="margin-top:8px;color:var(--ok);font-weight:600">The main recommendations are done.</div>');
       if(sc>=90&&S.who==='mehmon') done('m8');
     }
     draw();
@@ -969,10 +969,10 @@ TTFB: 0.794 s</pre></div></li>
 
   <h3>Trial exercises: predict first, then check on your site</h3>
   <div class="w-trials" data-title="Predict the result"><script type="application/json">
-  [{"t":"The first and second load","task":"<p>Page Cache was just turned on and the cache is empty. Open the home page twice in a row in incognito and write down the TTFB.</p>","predict":{"q":"Which will be faster?","o":["Both the same","The first is slow, the second is much faster","The first is fast, the second is slow","Both are slow"],"a":1},"result":"1st time: hundreds of ms (MISS), 2nd time: tens of ms (HIT).","why":"Birinchi so‘rov sahifani yaratib, keshga yozadi; ikkinchisi tayyor fayldan beriladi.","more":"If Cache Preload (Page Cache → Cache Preload) is on, even the first visitor gets a fast page."},
-   {"t":"Measuring as admin","task":"<p>Run Lighthouse in a window where you are logged in as admin.</p>","predict":{"q":"How is the result compared with a guest’s?","o":["Bir xil","Worse: the cache does not work, and the admin bar loads extra scripts","Better: admin is faster","Lighthouse cannot open the admin page"],"a":1},"result":"The Performance score is lower, the TTFB is higher.","why":"“Don’t cache pages for logged in users” and the admin panel resources.","more":"Measurements are compared only under guest conditions."},
-   {"t":"UTM havolasi","task":"<p>Inkognitoda <code>/?utm_source=telegram</code> manzilini 2 marta oching, sahifa kodi oxiriga qarang.</p>","predict":{"q":"What happens on the second load?","o":["Keshdan beriladi","It is not cached: the comment gives a reason such as “Requested URI contains query”","Sahifa 404","Sayt ishlamaydi"],"a":1},"result":"It is built dynamically every time.","why":"By default URLs with a query string are not cached (the parameters might change the page content).","more":"W3TC’da reklama parametrlarini e’tiborsiz qoldirish uchun maxsus sozlamalar bor; ularni ehtiyotkorlik bilan ishlating."},
-   {"t":"The CSS changed, the color did not","task":"<p>Minify yoqilgan. <code>style.css</code> da rangni o‘zgartirib, inkognitoda saytni oching.</p>","predict":{"q":"Nima ko‘rinadi?","o":["Yangi rang","Often the old color — the minify and browser cache serve the old file","The page goes blank","The CSS disappears completely"],"a":1},"result":"The old color (after Purge — the new one).","why":"The combined file in the minify cache was not updated.","more":"Purge All Caches clears the minify cache and updates the file version."}]
+  [{"t":"First and second load","task":"<p>Page Cache has just been enabled and the cache cleared. Open the home page twice in a row in incognito and note the TTFB.</p>","predict":{"q":"Which one will be faster?","o":["Both the same","The first is slow, the second much faster","The first is fast, the second slow","Both are slow"],"a":1},"result":"1st time: hundreds of ms (MISS), 2nd time: tens of ms (HIT).","why":"The first request builds the page and writes it to the cache; the second is served from the ready file.","more":"With Cache Preload (Page Cache → Cache Preload) enabled, even the first visitor gets a fast page."},
+   {"t":"Measuring as admin","task":"<p>Run Lighthouse in a window where you are logged in as admin.</p>","predict":{"q":"How does the result compare with the guest's?","o":["The same","Worse: the cache does not work and the admin bar loads extra scripts","Better: the admin is faster","Lighthouse cannot open an admin page"],"a":1},"result":"Lower Performance score, high TTFB.","why":"“Don’t cache pages for logged in users” and the admin panel resources.","more":"Measurements are compared only under guest conditions."},
+   {"t":"UTM link","task":"<p>In incognito mode, open <code>/?utm_source=telegram</code> twice and look at the end of the page code.</p>","predict":{"q":"What happens on the second load?","o":["It is served from the cache","Not cached: the comment gives a reason such as “Requested URI contains query”","404 page","The site does not work"],"a":1},"result":"It is generated dynamically every time.","why":"By default URLs with a query string are not cached (parameters may change the page content).","more":"W3TC has special settings for ignoring advertising parameters; use them with care."},
+   {"t":"The CSS changed, the colour did not","task":"<p>Minify is enabled. Change a colour in <code>style.css</code> and open the site in incognito.</p>","predict":{"q":"What is visible?","o":["The new colour","Often the old colour — the minify and browser caches serve the old file","The page stays blank","The CSS disappears completely"],"a":1},"result":"The old colour (after Purge — the new one).","why":"The combined file in the minify cache has not been updated.","more":"Purge All Caches clears the minify cache and updates the file version."}]
   </script></div>
 </section>
 
@@ -988,7 +988,7 @@ TTFB: 0.794 s</pre></div></li>
 oldin = list(map(int, input().split()))
 keyin = list(map(int, input().split()))
   </script>
-  <script type="application/json" class="testlar">[{"in":"812 794 830\n31 27 35","out":"Oldin: 812 ms\nKeyin: 31 ms\nYaxshilanish: 96.2%"},{"in":"400 420 410\n200 210 190","out":"Oldin: 410 ms\nKeyin: 200 ms\nYaxshilanish: 51.2%"},{"in":"100 100 100\n100 100 100","out":"Oldin: 100 ms\nKeyin: 100 ms\nYaxshilanish: 0.0%","nom":"o‘zgarish yo‘q"}]</script>
+  <script type="application/json" class="testlar">[{"in":"812 794 830\n31 27 35","out":"Oldin: 812 ms\nKeyin: 31 ms\nYaxshilanish: 96.2%"},{"in":"400 420 410\n200 210 190","out":"Oldin: 410 ms\nKeyin: 200 ms\nYaxshilanish: 51.2%"},{"in":"100 100 100\n100 100 100","out":"Oldin: 100 ms\nKeyin: 100 ms\nYaxshilanish: 0.0%","nom":"no change"}]</script>
   <script type="text/plain" class="yechim">
 oldin = list(map(int, input().split()))
 keyin = list(map(int, input().split()))
@@ -1005,7 +1005,7 @@ n = int(input())
 p = int(input())
 t = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"120\n10\n900","out":"Intervallar: 12\nVaqt: 180 daqiqa 0 soniya"},{"in":"45\n10\n60","out":"Intervallar: 5\nVaqt: 5 daqiqa 0 soniya","nom":"yuqoriga yaxlitlash"},{"in":"7\n3\n50","out":"Intervallar: 3\nVaqt: 2 daqiqa 30 soniya"},{"in":"10\n10\n30","out":"Intervallar: 1\nVaqt: 0 daqiqa 30 soniya"}]</script>
+  <script type="application/json" class="testlar">[{"in":"120\n10\n900","out":"Intervallar: 12\nVaqt: 180 daqiqa 0 soniya"},{"in":"45\n10\n60","out":"Intervallar: 5\nVaqt: 5 daqiqa 0 soniya","nom":"round up"},{"in":"7\n3\n50","out":"Intervallar: 3\nVaqt: 2 daqiqa 30 soniya"},{"in":"10\n10\n30","out":"Intervallar: 1\nVaqt: 0 daqiqa 30 soniya"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 p = int(input())
@@ -1024,7 +1024,7 @@ for _ in range(n):
     nom, qiymat = input().split(":", 1)
     sar[nom.strip().lower()] = qiymat.strip()
   </script>
-  <script type="application/json" class="testlar">[{"in":"3\nContent-Type: text/css\ncache-control: public, max-age=31536000\nContent-Encoding: br","out":"Kesh muddati: 365 kun\nSiqilgan: ha"},{"in":"2\nCache-Control: no-store, no-cache\nContent-Type: text/html","out":"Keshlanmaydi\nSiqilgan: yo‘q"},{"in":"1\nContent-Encoding: gzip","out":"Kesh siyosati yo‘q\nSiqilgan: ha"},{"in":"2\nCACHE-CONTROL: max-age=604800\ncontent-encoding: identity","out":"Kesh muddati: 7 kun\nSiqilgan: yo‘q","nom":"katta harflar"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3\nContent-Type: text/css\ncache-control: public, max-age=31536000\nContent-Encoding: br","out":"Kesh muddati: 365 kun\nSiqilgan: ha"},{"in":"2\nCache-Control: no-store, no-cache\nContent-Type: text/html","out":"Keshlanmaydi\nSiqilgan: yo‘q"},{"in":"1\nContent-Encoding: gzip","out":"Kesh siyosati yo‘q\nSiqilgan: ha"},{"in":"2\nCACHE-CONTROL: max-age=604800\ncontent-encoding: identity","out":"Kesh muddati: 7 kun\nSiqilgan: yo‘q","nom":"capital letters"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 sar = {}
@@ -1051,7 +1051,7 @@ else:
   <script type="text/plain" class="kod">
 n = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"3\nOldin 46\nPageCache 71\nHammasi 92","out":"Eng yaxshi: Hammasi (92)\nO‘sish: +46 ball"},{"in":"4\nOldin 60\nMinify 58\nPageCache 85\nDBCache 85","out":"Eng yaxshi: PageCache (85)\nO‘sish: +25 ball","nom":"teng ballar"},{"in":"2\nOldin 90\nMinify 88","out":"Eng yaxshi: Oldin (90)\nO‘sish: +0 ball","nom":"yaxshilanmadi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3\nOldin 46\nPageCache 71\nHammasi 92","out":"Eng yaxshi: Hammasi (92)\nO‘sish: +46 ball"},{"in":"4\nOldin 60\nMinify 58\nPageCache 85\nDBCache 85","out":"Eng yaxshi: PageCache (85)\nO‘sish: +25 ball","nom":"equal scores"},{"in":"2\nOldin 90\nMinify 88","out":"Eng yaxshi: Oldin (90)\nO‘sish: +0 ball","nom":"yaxshilanmadi"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 nomlar, ballar = [], []
@@ -1099,7 +1099,7 @@ yol = input().strip()
 cookie = input().strip()
 # qaror mantiqini yozing
     </script>
-    <script type="application/json" class="testlar">[{"in":"GET\n/telefonlar/\n-","out":"KESHLANADI"},{"in":"POST\n/aloqa/\n-","out":"KESHLANMAYDI: metod POST"},{"in":"get\n/wp-admin/edit.php\nwordpress_logged_in_abc","out":"KESHLANMAYDI: admin yoki login","nom":"admin (tartib!)"},{"in":"GET\n/wp-login.php?action=lostpassword\n-","out":"KESHLANMAYDI: admin yoki login"},{"in":"GET\n/cart/\nwoocommerce_items_in_cart","out":"KESHLANMAYDI: istisno ro‘yxatida"},{"in":"GET\n/?utm_source=telegram\n-","out":"KESHLANMAYDI: query string"},{"in":"GET\n/blog/\nwp-settings-1,wordpress_logged_in_9f2","out":"KESHLANMAYDI: foydalanuvchi login qilgan"},{"in":"HEAD\n/\n_ga","out":"KESHLANADI","nom":"HEAD va begona cookie"},{"in":"PUT\n/\n-","out":"KESHLANMAYDI: metod PUT"}]</script>
+    <script type="application/json" class="testlar">[{"in":"GET\n/telefonlar/\n-","out":"KESHLANADI"},{"in":"POST\n/aloqa/\n-","out":"KESHLANMAYDI: metod POST"},{"in":"get\n/wp-admin/edit.php\nwordpress_logged_in_abc","out":"KESHLANMAYDI: admin yoki login","nom":"admin (order!)"},{"in":"GET\n/wp-login.php?action=lostpassword\n-","out":"KESHLANMAYDI: admin yoki login"},{"in":"GET\n/cart/\nwoocommerce_items_in_cart","out":"KESHLANMAYDI: istisno ro‘yxatida"},{"in":"GET\n/?utm_source=telegram\n-","out":"KESHLANMAYDI: query string"},{"in":"GET\n/blog/\nwp-settings-1,wordpress_logged_in_9f2","out":"KESHLANMAYDI: foydalanuvchi login qilgan"},{"in":"HEAD\n/\n_ga","out":"KESHLANADI","nom":"HEAD and a foreign cookie"},{"in":"PUT\n/\n-","out":"KESHLANMAYDI: metod PUT"}]</script>
     <script type="text/plain" class="yechim">
 metod = input().strip().upper()
 yol = input().strip()
@@ -1124,11 +1124,11 @@ else:
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"Which method is recommended for W3TC page cache on ordinary Apache hosting?","o":["Disk: Enhanced","Disk: Basic","Memcached (even if there is no server)","CDN"],"a":0,"e":".htaccess orqali statik HTML PHP’siz beriladi."},
-   {"q":"How do you quickly check that a page is served from cache?","o":["The W3TC comment at the end of the page source in incognito, and the TTFB","That there is a “Performance” menu in the admin panel","Plagin faolligi","Sahifa sarlavhasi"],"a":0,"e":"The comment shows “Page Caching using Disk: Enhanced” and the rejection reason (if any)."},
-   {"q":"What does “(User is logged in)” in the admin page source mean?","o":["The cache was not used for the logged-in user","An error occurred","The cache is full","Admin bloklandi"],"a":0,"e":"The “Don’t cache pages for logged in users” setting took effect."},
-   {"q":"style.css o‘zgartirildi, lekin saytda eski ko‘rinish. Birinchi qadam?","o":["Performance → Purge All Caches","Deactivate and reinstall the plugin","Mavzuni almashtirish","Restore the database"],"a":0,"e":"The minify and browser caches get refreshed."},
-   {"q":"Which statement about turning on Database/Object Cache with the Disk method is correct?","o":["It doesn’t always help — decide by measuring","It always makes the site 10 times faster","It replaces Page Cache","It only works with a CDN"],"a":0,"e":"Disk I/O sekin bo‘lsa, foyda o‘rniga zarar bo‘lishi mumkin; Redis/Memcached afzal."}]
+  [{"q":"The recommended W3TC page cache method on ordinary Apache hosting?","o":["Disk: Enhanced","Disk: Basic","Memcached (even if there is no server)","CDN"],"a":0,"e":"Via .htaccess, static HTML is served without PHP."},
+   {"q":"How do you quickly check that a page was served from the cache?","o":["The W3TC comment at the end of the page source in incognito, and the TTFB","The presence of a “Performance” menu in the admin panel","Plugin activity","Page title"],"a":0,"e":"The comment shows “Page Caching using Disk: Enhanced” and the rejection reason (if any)."},
+   {"q":"What does the note “(User is logged in)” in an admin page's source mean?","o":["The cache was not used for a logged-in user","An error occurred","The cache is full","Admin bloklandi"],"a":0,"e":"The “Don’t cache pages for logged in users” setting did its job."},
+   {"q":"style.css was changed, but the site shows the old look. The first step?","o":["Performance → Purge All Caches","Delete the plugin and reinstall it","Change the theme","Restore the database"],"a":0,"e":"The minify and browser caches are refreshed."},
+   {"q":"Which is the correct view on enabling Database/Object Cache with the Disk method?","o":["It does not always help — decide by measuring","It always speeds up the site 10 times","It replaces Page Cache","It works only with a CDN"],"a":0,"e":"If disk I/O is slow, it may do harm instead of good; Redis/Memcached are preferable."}]
   </script></div>
 </section>
 
@@ -1156,7 +1156,7 @@ else:
     <li>Answer the extra question from your variant and write a 1-page conclusion.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["WP Super Cache: compare the Simple and Expert modes.","WP Fastest Cache: page cache + minify; W3TC bilan TTFB farqi.","LiteSpeed Cache: which of its features work without a LiteSpeed server? (an analysis)","The Cache Enabler + Autoptimize pair vs W3TC.","W3TC: measure the TTFB difference between Disk: Basic and Disk: Enhanced 10 times and compare them statistically.","W3TC: the admin panel TTFB with Database Cache on and off.","W3TC: Minify Auto and Manual modes — the number of requests and the stability of the site.","W3TC: Cache Preload settings — the warm-up time of a 50-page site.","A WooCommerce shop: a scenario for testing the cart/checkout exceptions.","A multilingual site (Polylang): check that the cache works correctly for each language.","An image optimization plugin (EWWW or Smush) + W3TC: the overall effect on Lighthouse.","Object Cache with Redis (Docker or hosting) — if possible, try it and compare the result with Disk."]
+  ["WP Super Cache: compare the Simple and Expert modes.","WP Fastest Cache: page cache + minify; the TTFB difference from W3TC.","LiteSpeed Cache: which functions work without a LiteSpeed server? (analysis)","The Cache Enabler + Autoptimize pair vs W3TC.","W3TC: measure the TTFB difference between Disk: Basic and Disk: Enhanced 10 times and compare statistically.","W3TC: admin panel TTFB with Database Cache on and off.","W3TC: Minify Auto and Manual modes — number of requests and site stability.","W3TC: Cache Preload settings — the time to warm up a 50-page site.","WooCommerce shop: a scenario for checking cart/checkout exclusions.","Multilingual site (Polylang): check that the cache works correctly for each language.","An image optimisation plugin (EWWW or Smush) + W3TC: the combined effect on Lighthouse.","Object Cache with Redis (Docker or hosting) — try it if possible and compare the result with Disk."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1376,7 +1376,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1499,7 +1499,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

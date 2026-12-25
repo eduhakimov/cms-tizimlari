@@ -650,14 +650,14 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Parent theme","d":"The main, complete theme: all the templates and styles are here. For example, <code>twentytwentyone</code>."},
-   {"t":"Child theme","d":"A small theme that inherits from the parent: only the changed files are stored. When the parent theme updates, the changes are kept."},
-   {"t":"Template: maydoni","d":"Child’ning <code>style.css</code> sarlavhasidagi qator: ota mavzu <b>papkasining nomi</b>. Noto‘g‘ri bo‘lsa — mavzu «buzilgan»."},
-   {"t":"get_stylesheet_uri()","d":"<b>Faol</b> mavzuning (child bo‘lsa — child’ning) <code>style.css</code> manzili."},
-   {"t":"get_template_directory()","d":"Doim <b>ota</b> mavzu papkasi yo‘li. Child uchun mos funksiya — <code>get_stylesheet_directory()</code>."},
-   {"t":"Overriding a template","d":"Ota mavzudagi faylni (masalan, <code>footer.php</code>) child papkasiga nusxalab o‘zgartirish: WordPress avval child’dagini oladi."},
-   {"t":"Pluggable funksiya","d":"Ota mavzuda <code>if ( ! function_exists( 'nom' ) )</code> bilan o‘ralgan funksiya — child uni o‘z versiyasi bilan almashtira oladi."},
-   {"t":"Selector specificity","d":"The “weight” that decides which CSS rule wins: id &gt; class &gt; tag. If equal — the one written later."}
+   {"t":"Parent theme","d":"The main, full theme: all templates and styles are here. For example, <code>twentytwentyone</code>."},
+   {"t":"Child theme","d":"A small theme that inherits from a parent theme: only the changed files are kept. Your changes survive parent theme updates."},
+   {"t":"The Template: field","d":"A line in the header of the child’s <code>style.css</code>: the <b>folder name</b> of the parent theme. If it is wrong, the theme is “broken”."},
+   {"t":"get_stylesheet_uri()","d":"The address of the <code>style.css</code> of the <b>active</b> theme (the child’s, if it is a child)."},
+   {"t":"get_template_directory()","d":"Always the path to the <b>parent</b> theme folder. The matching function for the child is <code>get_stylesheet_directory()</code>."},
+   {"t":"Template override","d":"Copying a parent theme file (for example, <code>footer.php</code>) into the child folder and changing it: WordPress takes the child’s version first."},
+   {"t":"Pluggable function","d":"A function wrapped in <code>if ( ! function_exists( 'nom' ) )</code> in the parent theme, so that a child can replace it with its own version."},
+   {"t":"Selector specificity","d":"The “weight” that decides which CSS rule wins: id &gt; class &gt; tag. If equal, the one written later wins."}
   ]
   </script></div>
 </section>
@@ -713,10 +713,10 @@ code{color:var(--accent)}
     <figcaption><b>Figure 7.1.</b> For each template name the child folder is checked first, then the parent theme folder</figcaption>
   </figure>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
-  [{"s":"Child theme’ning functions.php fayli ota mavzuning functions.php sini butunlay almashtiradi.","a":false,"e":"Both are loaded: first the child’s, then the parent’s."},
-   {"s":"Child’da <code>footer.php</code> bo‘lsa, ota mavzudagi <code>footer.php</code> ishlatilmaydi.","a":true,"e":"For template files, the child takes priority."},
-   {"s":"Child theme uchun <code>index.php</code> majburiy.","a":false,"e":"Child uchun yagona majburiy fayl — <code>style.css</code> (Template maydoni bilan). index.php ota’dan olinadi."},
-   {"s":"<code>get_template_directory_uri()</code> child faol bo‘lsa ham ota mavzu manzilini qaytaradi.","a":true,"e":"“template” is the parent, “stylesheet” is the active (child) one."}]
+  [{"s":"A child theme’s functions.php file completely replaces the parent theme’s functions.php.","a":false,"e":"Both are loaded: first the child’s, then the parent’s."},
+   {"s":"If the child has <code>footer.php</code>, the parent theme’s <code>footer.php</code> is not used.","a":true,"e":"For template files the child takes priority."},
+   {"s":"<code>index.php</code> is required for a child theme.","a":false,"e":"The only required file for a child is <code>style.css</code> (with the Template field). index.php is taken from the parent."},
+   {"s":"<code>get_template_directory_uri()</code> returns the parent theme’s address even when the child is active.","a":true,"e":"“template” is the parent, “stylesheet” is the active one (the child)."}]
   </script></div>
 </section>
 
@@ -792,18 +792,18 @@ code{color:var(--accent)}
       var pcss=css(P['style.css']), ccss=(useChild&&enq())?css(C['style.css']):'';
       var fsrc=(useChild&&C['footer.php']!=null)?C['footer.php']:P['footer.php'], ft=footerText(fsrc);
       ifr.srcdoc='<!doctype html><html><head><meta charset="utf-8"><style>*{box-sizing:border-box}body{margin:0;font-family:Georgia,serif}.site-header{display:flex;justify-content:space-between;align-items:center}.site-title{margin:0;font-size:22px}.site-title a{text-decoration:none}nav a{margin-left:12px;color:inherit}main{padding:6px 22px 14px}article h2{margin:6px 0}.site-footer{padding:12px 22px;border-top:2px solid rgba(0,0,0,.1);font:13px sans-serif}'+pcss+'</style><style>'+ccss+'</style></head><body>'+
-        '<header class="site-header"><p class="site-title"><a href="#">Faculty news</a></p><nav><a href="#">Home</a><a href="#">Contact</a></nav></header>'+
-        '<main><article><h2>An IT hackathon was held at the faculty</h2><p>12 teams took part in the 48-hour contest. The winners received a pass to the spring startup competition.</p></article></main>'+
-        '<footer class="site-footer"><div class="site-info">'+(ft.t||'&nbsp;').replace(/</g,'&lt;')+'</div></footer>'+(ft.wf?'':'<div style="background:#fcf0f1;color:#b32d2e;font:12px sans-serif;padding:6px 22px">Diqqat: wp_footer() chaqirilmagan — plagin skriptlari va admin panel yuklanmaydi!</div>')+'</body></html>';
+        '<header class="site-header"><p class="site-title"><a href="#">Faculty News</a></p><nav><a href="#">Home</a><a href="#">Contacts</a></nav></header>'+
+        '<main><article><h2>The faculty held an IT hackathon</h2><p>12 teams took part in the 48-hour contest. The winners earned a place in the spring startup competition.</p></article></main>'+
+        '<footer class="site-footer"><div class="site-info">'+(ft.t||'&nbsp;').replace(/</g,'&lt;')+'</div></footer>'+(ft.wf?'':'<div style="background:#fcf0f1;color:#b32d2e;font:12px sans-serif;padding:6px 22px">Warning: wp_footer() is not called, so plugin scripts and the admin bar will not load!</div>')+'</body></html>';
     }
     function drawThemes(){
       var st=childOk(), h=C['style.css']?hdr(C['style.css']):{};
-      var s='<div class="a07-card'+(active==='parent'?' act':'')+'"><div class="sh"></div><div class="nm"><span>Twenty Twenty-One</span>'+(active==='parent'?'<small>Faol</small>':'<button type="button" class="a07-b" data-act="p">Faollashtirish</button>')+'</div></div>';
-      if(st==='ok') s+='<div class="a07-card child'+(active==='child'?' act':'')+'"><div class="sh"></div><div class="nm"><span>'+h.name.replace(/</g,'&lt;')+'</span>'+(active==='child'?'<small>Faol</small>':'<button type="button" class="a07-b" data-act="c">Faollashtirish</button>')+'</div></div>';
-      else if(st==='tpl') s+='<div class="a07-broken"><b>Buzilgan mavzular:</b> «'+(h.name||dir)+'” — the parent theme was not found. The Template value: <code>'+(h.tpl||'(yo‘q)')+'</code>. Papka nomi aynan <code>twentytwentyone</code> bo‘lishi kerak.</div>';
-      else if(st==='nom') s+='<div class="a07-broken"><b>Buzilgan mavzular:</b> '+dir+' — style.css da <code>Theme Name</code> yo‘q.</div>';
-      else if(dir) s+='<div class="a07-broken"><b>Buzilgan mavzular:</b> '+dir+' — style.css fayli yo‘q.</div>';
-      if(active==='child'&&st==='ok'&&!enq()) s+='<div class="a07-warn">Child theme faol, lekin uning <b>style.css</b> i sahifaga ulanmagan: functions.php da <code>wp_enqueue_scripts</code> hook’ida <code>wp_enqueue_style( …, get_stylesheet_uri() … )</code> yo‘q.</div>';
+      var s='<div class="a07-card'+(active==='parent'?' act':'')+'"><div class="sh"></div><div class="nm"><span>Twenty Twenty-One</span>'+(active==='parent'?'<small>Active</small>':'<button type="button" class="a07-b" data-act="p">Activate</button>')+'</div></div>';
+      if(st==='ok') s+='<div class="a07-card child'+(active==='child'?' act':'')+'"><div class="sh"></div><div class="nm"><span>'+h.name.replace(/</g,'&lt;')+'</span>'+(active==='child'?'<small>Active</small>':'<button type="button" class="a07-b" data-act="c">Activate</button>')+'</div></div>';
+      else if(st==='tpl') s+='<div class="a07-broken"><b>Broken themes:</b> «'+(h.name||dir)+'»: the parent theme was not found. Template value: <code>'+(h.tpl||'(none)')+'</code>. The folder name must be exactly <code>twentytwentyone</code>.</div>';
+      else if(st==='nom') s+='<div class="a07-broken"><b>Broken themes:</b> '+dir+' : there is no <code>Theme Name</code> in style.css.</div>';
+      else if(dir) s+='<div class="a07-broken"><b>Broken themes:</b> '+dir+' : there is no style.css file.</div>';
+      if(active==='child'&&st==='ok'&&!enq()) s+='<div class="a07-warn">The child theme is active, but its <b>style.css</b> is not connected to the page: functions.php has no <code>wp_enqueue_style( …, get_stylesheet_uri() … )</code> in the <code>wp_enqueue_scripts</code> hook.</div>';
       th.innerHTML='<div style="flex:1 1 100%;font-weight:600">Appearance → Themes</div>'+s;
     }
     function drawTree(){
@@ -813,27 +813,27 @@ code{color:var(--accent)}
       else {
         s+='<div class="d">&nbsp;'+dir+'/ <small>(child)</small></div>';
         Object.keys(C).forEach(function(f){ s+='<div class="f'+(cur&&!cur.p&&cur.f===f?' sel':'')+'" data-c="'+f+'">'+f+'</div>'; });
-        ['style.css','functions.php','footer.php'].forEach(function(f){ if(C[f]==null) s+='<button type="button" class="sec2" data-new="'+f+'">+ '+f+(f==='footer.php'?' (ota’dan nusxa)':'')+'</button> '; });
+        ['style.css','functions.php','footer.php'].forEach(function(f){ if(C[f]==null) s+='<button type="button" class="sec2" data-new="'+f+'">+ '+f+(f==='footer.php'?' (copy from the parent)':'')+'</button> '; });
       }
       tree.innerHTML=s;
     }
     var M=[
-      {t:'Create the child folder: the name consists of lowercase letters, digits and “-”, and differs from the parent theme’s name (the conventional name: <code>twentytwentyone-child</code>).',f:function(){return !!dir;}},
-      {t:'<code>style.css</code> sarlavhasini yozing (Theme Name + Template) — child «Mavzular» ro‘yxatida buzilmagan holda paydo bo‘lsin.',f:function(){return childOk()==='ok';}},
+      {t:'Create the child folder: the name consists of lowercase letters, digits and “-” and differs from the parent theme name (traditional name: <code>twentytwentyone-child</code>).',f:function(){return !!dir;}},
+      {t:'Write the <code>style.css</code> header (Theme Name + Template) so that the child appears in the “Themes” list without being broken.',f:function(){return childOk()==='ok';}},
       {t:'<b>Activate</b> the child theme.',f:function(){return active==='child'&&childOk()==='ok';}},
-      {t:'functions.php da child uslubini ulang va style.css da sarlavha (<code>.site-header</code>) fonini <b>#3858E9</b>, sayt nomi havolasini oq qiling.',f:function(){try{var d=ifr.contentDocument;return getComputedStyle(d.querySelector('.site-header')).backgroundColor==='rgb(56, 88, 233)'&&getComputedStyle(d.querySelector('.site-title a')).color==='rgb(255, 255, 255)';}catch(e){return false;}}},
-      {t:'<code>footer.php</code> ni child’ga nusxalab, «Proudly powered…» o‘rniga <b>© 2026 ADU Kompyuter injiniringi kafedrasi</b> yozing (wp_footer() qolsin!).',f:function(){try{var d=ifr.contentDocument;var t=d.querySelector('.site-info').textContent;return active==='child'&&/ADU/.test(t)&&/2026/.test(t)&&!/Proudly/.test(t)&&/wp_footer\s*\(\s*\)/.test(C['footer.php']||'');}catch(e){return false;}}}
+      {t:'Connect the child style in functions.php, and in style.css make the header (<code>.site-header</code>) background <b>#3858E9</b> and the site name link white.',f:function(){try{var d=ifr.contentDocument;return getComputedStyle(d.querySelector('.site-header')).backgroundColor==='rgb(56, 88, 233)'&&getComputedStyle(d.querySelector('.site-title a')).color==='rgb(255, 255, 255)';}catch(e){return false;}}},
+      {t:'Copy <code>footer.php</code> to the child and write <b>© 2026 ADU Kompyuter injiniringi kafedrasi</b> instead of “Proudly powered…” (keep wp_footer()!).',f:function(){try{var d=ifr.contentDocument;var t=d.querySelector('.site-info').textContent;return active==='child'&&/ADU/.test(t)&&/2026/.test(t)&&!/Proudly/.test(t)&&/wp_footer\s*\(\s*\)/.test(C['footer.php']||'');}catch(e){return false;}}}
     ];
     var done=M.map(function(){return false;});
     function check(){ var ms=W.querySelector('.a07-ms'); ms.innerHTML=''; M.forEach(function(m,i){ if(!done[i]&&m.f()) done[i]=true; var e=document.createElement('div'); e.className='a07-m'+(done[i]?' ok':''); e.innerHTML=(done[i]?':ik-ok: ':':ik-maqsad: ')+(i+1)+'. '+m.t; ms.appendChild(e); }); var e2=document.createElement('div'); e2.className='a07-m'; e2.innerHTML='Done: <b>'+done.filter(Boolean).length+' / 5</b>'; ms.appendChild(e2); }
     function all(){ drawTree(); drawThemes(); render(); }
     ifr.addEventListener('load',check);
-    function open(f,par){ cur={f:f,p:par}; W.querySelector('.a07-cur').textContent=(par?'twentytwentyone/':dir+'/')+f+(par?'  (faqat o‘qish)':''); ta.readOnly=par; ta.value=par?P[f]:C[f]; drawTree(); }
+    function open(f,par){ cur={f:f,p:par}; W.querySelector('.a07-cur').textContent=(par?'twentytwentyone/':dir+'/')+f+(par?'  (read-only)':''); ta.readOnly=par; ta.value=par?P[f]:C[f]; drawTree(); }
     tree.addEventListener('click',function(e){
       var t=e.target.closest('[data-p],[data-c],[data-act],[data-new]'); if(!t) return;
       if(t.dataset.p) open(t.dataset.p,true);
       else if(t.dataset.c) open(t.dataset.c,false);
-      else if(t.dataset.act==='mk'){ var v=tree.querySelector('.a07-dir').value.trim(); if(!/^[a-z0-9-]+$/.test(v)||v==='twentytwentyone'){ alert('Papka nomi: faqat kichik lotin harflari, raqamlar va «-»; ota mavzu nomi bilan bir xil bo‘lmasin.'); return; } dir=v; all(); }
+      else if(t.dataset.act==='mk'){ var v=tree.querySelector('.a07-dir').value.trim(); if(!/^[a-z0-9-]+$/.test(v)||v==='twentytwentyone'){ alert('Folder name: only lowercase Latin letters, digits and “-”; it must not be the same as the parent theme name.'); return; } dir=v; all(); }
       else if(t.dataset.new){ var f=t.dataset.new; C[f]= f==='style.css' ? '/*\nTheme Name: \nTemplate: \n*/\n' : (f==='functions.php' ? '<?php\n' : P['footer.php']); open(f,false); all(); }
     });
     W.querySelector('.a07-save').onclick=function(){ if(!cur||cur.p){ return; } C[cur.f]=ta.value; saved++; all(); };
@@ -883,10 +883,10 @@ add_action( <span class="ts">'wp_enqueue_scripts'</span>, <span class="ts">'ki_c
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
-  [{"t":"A pretty name in Template","task":"<p>Child <code>style.css</code> ida: <code>Template: Twenty Twenty-One</code></p>","predict":{"q":"What happens in the Themes window?","o":["The child works as usual","It is in the “Broken themes” list: the parent theme was not found","The parent theme disappears","The site becomes a white screen"],"a":1},"result":"“Broken themes” — the parent theme was not found","why":"Template is the parent theme’s <b>folder name</b> (<code>twentytwentyone</code>), not the Theme Name.","more":"Try this in the simulator yourself: save a wrong value in Template."},
-   {"t":"A function with the same name","task":"<p>Child <code>functions.php</code> da <code>function kafe_sozla() {}</code> yozildi. Ota mavzuda ham xuddi shu nomli funksiya <code>function_exists</code> tekshiruvisiz e’lon qilingan.</p>","predict":{"q":"Nima bo‘ladi?","o":["The child’s function replaces the parent’s function","The parent’s function works, the child’s is ignored","Fatal error: Cannot redeclare","Hech narsa"],"a":2},"result":"<b>Fatal error: Cannot redeclare kafe_sozla()</b>","why":"Child’ning functions.php avval yuklanadi; ota fayli o‘sha nomni qayta e’lon qilganda PHP xato beradi.","more":"Faqat ota mavzuda <code>if ( ! function_exists( … ) )</code> bilan o‘ralgan (pluggable) funksiyalarni child’da qayta yozish mumkin. Boshqa hollarda o‘z prefiksingiz bilan yangi funksiya va hook ishlating."},
-   {"t":"Ulanmagan style.css","task":"<p>Twenty Twenty-One child’ida <code>style.css</code> ga <code>body{background:#fff}</code> yozildi, lekin <code>functions.php</code> yo‘q.</p>","predict":{"q":"Does the site background change?","o":["Ha, darhol","Yo‘q — child style.css sahifaga ulanmagan","Only in the admin panel","Only on mobile devices"],"a":1},"result":"Fon o‘zgarmaydi","why":"Twenty Twenty-One ota uslubini ulaydi, child’nikini emas. Child uslubi <code>wp_enqueue_style()</code> bilan ulanishi kerak.","more":"Tekshirish: F12 → Network → «css» filtri — child style.css ro‘yxatda yo‘q."},
-   {"t":"Footer’dan wp_footer() o‘chirildi","task":"<p>Child <code>footer.php</code> soddalashtirilib, <code>&lt;?php wp_footer(); ?&gt;</code> qatori o‘chirildi.</p>","predict":{"q":"Nima buziladi?","o":["Hech narsa","The footer text disappears","The admin bar and the plugins’ bottom scripts do not load","The database is deleted"],"a":2},"result":"The admin bar disappears, many plugins stop working","why":"JS files attached to the footer are output through the <code>wp_footer</code> hook.","more":"Shablonni almashtirganda <code>wp_head()</code>, <code>wp_body_open()</code>, <code>wp_footer()</code> chaqiruvlarini albatta saqlang."}]
+  [{"t":"A pretty name in the Template value","task":"<p>Child <code>style.css</code> ida: <code>Template: Twenty Twenty-One</code></p>","predict":{"q":"What happens in the Themes window?","o":["The child works as usual","In the “Broken themes” list: the parent theme is not found","The parent theme is deleted","The site shows a white screen"],"a":1},"result":"“Broken themes”: the parent theme is not found","why":"Template is the <b>folder name</b> of the parent theme (<code>twentytwentyone</code>), not its Theme Name.","more":"Try it yourself in the simulator: write a wrong value in Template and save."},
+   {"t":"A function with the same name","task":"<p>In the child <code>functions.php</code>, <code>function kafe_sozla() {}</code> is written. The parent theme also declares a function with exactly the same name without a <code>function_exists</code> check.</p>","predict":{"q":"What happens?","o":["The child function replaces the parent function","The parent function works and the child’s is ignored","Fatal error: Cannot redeclare","Nothing"],"a":2},"result":"<b>Fatal error: Cannot redeclare kafe_sozla()</b>","why":"The child’s functions.php loads first; when the parent file declares the same name again, PHP throws an error.","more":"Only functions wrapped in <code>if ( ! function_exists( … ) )</code> (pluggable) in the parent theme can be rewritten in the child. Otherwise use a new function with your own prefix and a hook."},
+   {"t":"style.css is not enqueued","task":"<p>In a Twenty Twenty-One child, <code>body{background:#fff}</code> was written into <code>style.css</code>, but there is no <code>functions.php</code>.</p>","predict":{"q":"Will the site background change?","o":["Yes, immediately","No, the child style.css is not connected to the page","Only in the admin panel","Only on a mobile device"],"a":1},"result":"The background does not change","why":"Twenty Twenty-One loads the parent style, not the child’s. The child style must be connected with <code>wp_enqueue_style()</code>.","more":"Check: F12 → Network → filter “css”: the child style.css is not in the list."},
+   {"t":"wp_footer() removed from the footer","task":"<p>The child <code>footer.php</code> was simplified and the <code>&lt;?php wp_footer(); ?&gt;</code> line was deleted.</p>","predict":{"q":"What breaks?","o":["Nothing","The footer text disappears","The admin bar and plugins’ footer scripts do not load","The database is deleted"],"a":2},"result":"The admin bar disappears and many plugins stop working","why":"JS files attached to the footer are output through the <code>wp_footer</code> hook.","more":"When replacing a template, be sure to keep the <code>wp_head()</code>, <code>wp_body_open()</code> and <code>wp_footer()</code> calls."}]
   </script></div>
 </section>
 
@@ -895,7 +895,7 @@ add_action( <span class="ts">'wp_enqueue_scripts'</span>, <span class="ts">'ki_c
   <p class="lead-p">7 tasks in order from easy to hard. In the web tasks the “parent theme style” is given at the top of the CSS tab — do not delete it; write the child rules <b>below</b> (just as the child style.css loads after the parent style). In each one the “Check” button measures the result.</p>
 
   <div class="w-order" data-title="1. The order of creating a child theme" data-desc="Put the steps in the correct order."><script type="application/json">
-  ["Install the parent theme (twentytwentyone)","Create the <code>wp-content/themes/twentytwentyone-child</code> folder","<code>style.css</code> ga Theme Name va Template yozish","<code>functions.php</code> da child uslubini wp_enqueue_style bilan ulash","Activate the child in Appearance → Themes","Kerakli shablonni (footer.php) ota’dan nusxalab o‘zgartirish"]
+  ["Install the parent theme (twentytwentyone)","Create the <code>wp-content/themes/twentytwentyone-child</code> folder","Write Theme Name and Template in <code>style.css</code>","Connect the child style in <code>functions.php</code> with wp_enqueue_style","Activate the child in Appearance → Themes","Copy the needed template (footer.php) from the parent and change it"]
   </script></div>
 
   <div class="w-web" data-title="2. Child style: color and font" data-height="220">
@@ -916,7 +916,7 @@ main{padding:0 20px}
    2) .site-header foni: #3858E9
    3) .entry-title shrifti: 22px va sans-serif */
   </script>
-  <script type="application/json" class="talablar">[{"js":"return getComputedStyle(document.body).backgroundColor==='rgb(255, 255, 255)';","nom":"The page background is white"},{"js":"return getComputedStyle(document.querySelector('.site-header')).backgroundColor==='rgb(56, 88, 233)';","nom":"Sarlavha foni #3858E9"},{"js":"var s=getComputedStyle(document.querySelector('.entry-title'));return s.fontSize==='22px'&&/sans-serif/.test(s.fontFamily)&&!/Georgia/.test(s.fontFamily);","nom":"The heading is 22px, sans-serif"},{"js":"var t=[...document.styleSheets].map(function(x){return [...x.cssRules].map(function(r){return r.cssText;}).join('\\n');}).join('\\n');return /#d1e4dd|209, 228, 221/.test(t);","nom":"The parent style is not deleted (only written over)"}]</script>
+  <script type="application/json" class="talablar">[{"js":"return getComputedStyle(document.body).backgroundColor==='rgb(255, 255, 255)';","nom":"The page background is white"},{"js":"return getComputedStyle(document.querySelector('.site-header')).backgroundColor==='rgb(56, 88, 233)';","nom":"Header background #3858E9"},{"js":"var s=getComputedStyle(document.querySelector('.entry-title'));return s.fontSize==='22px'&&/sans-serif/.test(s.fontFamily)&&!/Georgia/.test(s.fontFamily);","nom":"Heading 22px, sans-serif"},{"js":"var t=[...document.styleSheets].map(function(x){return [...x.cssRules].map(function(r){return r.cssText;}).join('\\n');}).join('\\n');return /#d1e4dd|209, 228, 221/.test(t);","nom":"The parent style is not removed (only overridden)"}]</script>
   <script type="text/plain" class="yechim-css">
 /* ===== OTA MAVZU (twentytwentyone/style.css) - o'zgartirmang ===== */
 body{background:#d1e4dd;color:#28303d;font-family:Georgia,serif;margin:0}
@@ -943,7 +943,7 @@ body{background:#ffffff}
 /* ===== CHILD: havola oq bo'lsin (!important ishlatmang) ===== */
 .site-title a{color:#fff}
   </script>
-  <script type="application/json" class="talablar">[{"js":"return getComputedStyle(document.querySelector('.site-title a')).color==='rgb(255, 255, 255)';","nom":"The link is white"},{"js":"var t=[...document.styleSheets].map(function(x){return [...x.cssRules].map(function(r){return r.cssText;}).join('\\n');}).join('\\n');return t.indexOf('!important')<0;","nom":"!important ishlatilmagan"}]</script>
+  <script type="application/json" class="talablar">[{"js":"return getComputedStyle(document.querySelector('.site-title a')).color==='rgb(255, 255, 255)';","nom":"The link is white"},{"js":"var t=[...document.styleSheets].map(function(x){return [...x.cssRules].map(function(r){return r.cssText;}).join('\\n');}).join('\\n');return t.indexOf('!important')<0;","nom":"!important not used"}]</script>
   <script type="text/plain" class="yechim-css">
 /* ===== OTA MAVZU ===== */
 .site-header{background:#6F4E37;padding:16px 20px;font-family:Georgia,serif}
@@ -965,7 +965,7 @@ body{background:#ffffff}
 .site-footer{background:#1d2327;color:#dcdcde;padding:14px 20px;font-family:system-ui}
 .site-footer a{color:#72aee6}
   </script>
-  <script type="application/json" class="talablar">[{"js":"var t=document.querySelector('.site-info').textContent;return /ADU/.test(t)&&/2026/.test(t)&&/kafedra/i.test(t);","nom":"The text © 2026 ADU … kafedrasi is present"},{"js":"return document.querySelector('.site-info').textContent.indexOf('Proudly')<0;","nom":"“Proudly powered” is removed"},{"js":"var a=document.querySelector('.site-info a[href^=\"tel:\"]');return !!a&&/^tel:\\+998\\d{9}$/.test(a.getAttribute('href'));","nom":"A link of the form tel:+998XXXXXXXXX"}]</script>
+  <script type="application/json" class="talablar">[{"js":"var t=document.querySelector('.site-info').textContent;return /ADU/.test(t)&&/2026/.test(t)&&/kafedra/i.test(t);","nom":"The text “© 2026 ADU … kafedrasi” is present"},{"js":"return document.querySelector('.site-info').textContent.indexOf('Proudly')<0;","nom":"“Proudly powered” is removed"},{"js":"var a=document.querySelector('.site-info a[href^=\"tel:\"]');return !!a&&/^tel:\\+998\\d{9}$/.test(a.getAttribute('href'));","nom":"A link in the form tel:+998XXXXXXXXX"}]</script>
   <script type="text/plain" class="yechim-html">
 <footer id="colophon" class="site-footer">
   <div class="site-info">
@@ -982,7 +982,7 @@ parent = input().split()
 ierarxiya = input().split()
 # har bir nomzod uchun: avval child, keyin parent
   </script>
-  <script type="application/json" class="testlar">[{"in":"style.css functions.php footer.php\nindex.php single.php footer.php\nsingle.php singular.php index.php","out":"parent/single.php","nom":"child’da single yo‘q"},{"in":"style.css single.php\nindex.php single.php\nsingle.php singular.php index.php","out":"child/single.php","nom":"child ustun"},{"in":"style.css index.php\nindex.php single.php\nsingle.php singular.php index.php","out":"parent/single.php","nom":"tuzoq: child index.php ota single.php ni yengmaydi"},{"in":"-\nindex.php\n404.php index.php","out":"parent/index.php","nom":"404 yo‘q"},{"in":"style.css 404.php\nindex.php\n404.php index.php","out":"child/404.php","nom":"child 404"}]</script>
+  <script type="application/json" class="testlar">[{"in":"style.css functions.php footer.php\nindex.php single.php footer.php\nsingle.php singular.php index.php","out":"parent/single.php","nom":"no single in child"},{"in":"style.css single.php\nindex.php single.php\nsingle.php singular.php index.php","out":"child/single.php","nom":"child takes precedence"},{"in":"style.css index.php\nindex.php single.php\nsingle.php singular.php index.php","out":"parent/single.php","nom":"trap: the child index.php does not beat the parent single.php"},{"in":"-\nindex.php\n404.php index.php","out":"parent/index.php","nom":"no 404"},{"in":"style.css 404.php\nindex.php\n404.php index.php","out":"child/404.php","nom":"child 404"}]</script>
   <script type="text/plain" class="yechim">
 child = input().split()
 parent = input().split()
@@ -1005,7 +1005,7 @@ for i in range(n):
     qator = input().strip().lstrip("*").strip()
     # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\n/*\nTheme Name: KI Child\nTemplate: twentytwentyone\n*/","out":"Child theme: KI Child → twentytwentyone"},{"in":"3\n/*\nTheme Name: Fakultet\n*/","out":"Oddiy mavzu: Fakultet"},{"in":"3\n/*\n * Template: astra\n */","out":"Xato: Theme Name yo‘q"},{"in":"5\n/*\n * Theme Name:   Kofe Child  \n * Description: test\n * Template:astra\n */","out":"Child theme: Kofe Child → astra","nom":"bo‘sh joylar va yulduzchalar"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\n/*\nTheme Name: KI Child\nTemplate: twentytwentyone\n*/","out":"Child theme: KI Child → twentytwentyone"},{"in":"3\n/*\nTheme Name: Fakultet\n*/","out":"Oddiy mavzu: Fakultet"},{"in":"3\n/*\n * Template: astra\n */","out":"Xato: Theme Name yo‘q"},{"in":"5\n/*\n * Theme Name:   Kofe Child  \n * Description: test\n * Template:astra\n */","out":"Child theme: Kofe Child → astra","nom":"spaces and asterisks"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 nom = None
@@ -1044,7 +1044,7 @@ document.querySelector(".entry-content").textContent = "hakaton ".repeat(450).tr
 // VAZIFA: so'zlarni sanang, Math.ceil(sozlar / 200) daqiqa,
 // .reading-time ga "O'qish vaqti: 3 daqiqa" ko'rinishida yozing
   </script>
-  <script type="application/json" class="talablar">[{"js":"return document.querySelector('.reading-time').textContent.trim().replace(/[‘’ʻ`]/g,\"'\")===\"O'qish vaqti: 3 daqiqa\";","nom":"450 words → «O‘qish vaqti: 3 daqiqa»"},{"js":"var c=document.querySelector('.entry-content').textContent.trim();return c.split(/\\s+/).length===450;","nom":"The article text is not changed"}]</script>
+  <script type="application/json" class="talablar">[{"js":"return document.querySelector('.reading-time').textContent.trim().replace(/[‘’ʻ`]/g,\"'\")===\"O'qish vaqti: 3 daqiqa\";","nom":"450 words → “O‘qish vaqti: 3 daqiqa”"},{"js":"var c=document.querySelector('.entry-content').textContent.trim();return c.split(/\\s+/).length===450;","nom":"The article text is unchanged"}]</script>
   <script type="text/plain" class="yechim-js">
 document.querySelector(".entry-content").textContent = "hakaton ".repeat(450).trim();
 const matn = document.querySelector(".entry-content").textContent.trim();
@@ -1103,7 +1103,7 @@ main{flex:1}
 document.querySelector(".entry-content").textContent = "ochiq eshiklar ".repeat(310).trim();
 // o'qish vaqtini hisoblang
     </script>
-    <script type="application/json" class="talablar">[{"js":"return getComputedStyle(document.querySelector('#masthead')).backgroundColor==='rgb(56, 88, 233)';","nom":"Sarlavha foni #3858E9"},{"js":"return getComputedStyle(document.querySelector('#masthead .site-title a')).color==='rgb(255, 255, 255)';","nom":"The site title is white"},{"js":"var a=document.querySelectorAll('.primary-navigation a');return a.length===3&&getComputedStyle(a[0]).textTransform==='uppercase';","nom":"The menu links are in capital letters"},{"js":"var t=document.querySelector('.site-info').textContent;return /2026/.test(t)&&/ADU/.test(t)&&t.indexOf('Proudly')<0;","nom":"Footer: © 2026 ADU"},{"js":"for(var i=0;i<document.styleSheets.length;i++){var r=document.styleSheets[i].cssRules;for(var j=0;j<r.length;j++){if(r[j].media&&/max-width:\\s*600px/.test(r[j].media.mediaText)&&/widget-area/.test(r[j].cssText)&&/display:\\s*none/.test(r[j].cssText))return true;}}return false;","nom":".widget-area is hidden in @media (max-width: 600px)"},{"js":"return document.querySelector('.reading-time').textContent.indexOf('4')>=0;","nom":"620 words → 4 minutes shown"}]</script>
+    <script type="application/json" class="talablar">[{"js":"return getComputedStyle(document.querySelector('#masthead')).backgroundColor==='rgb(56, 88, 233)';","nom":"Header background #3858E9"},{"js":"return getComputedStyle(document.querySelector('#masthead .site-title a')).color==='rgb(255, 255, 255)';","nom":"The site name is white"},{"js":"var a=document.querySelectorAll('.primary-navigation a');return a.length===3&&getComputedStyle(a[0]).textTransform==='uppercase';","nom":"Menu links are in capital letters"},{"js":"var t=document.querySelector('.site-info').textContent;return /2026/.test(t)&&/ADU/.test(t)&&t.indexOf('Proudly')<0;","nom":"Footer: © 2026 ADU"},{"js":"for(var i=0;i<document.styleSheets.length;i++){var r=document.styleSheets[i].cssRules;for(var j=0;j<r.length;j++){if(r[j].media&&/max-width:\\s*600px/.test(r[j].media.mediaText)&&/widget-area/.test(r[j].cssText)&&/display:\\s*none/.test(r[j].cssText))return true;}}return false;","nom":".widget-area hidden at @media (max-width: 600px)"},{"js":"return document.querySelector('.reading-time').textContent.indexOf('4')>=0;","nom":"620 words → 4 minutes shown"}]</script>
     <script type="text/plain" class="yechim-html">
 <header id="masthead" class="site-header">
   <p class="site-title"><a href="#">Fakultet</a></p>
@@ -1144,11 +1144,11 @@ document.querySelector(".reading-time").textContent = "O'qish vaqti: " + Math.ce
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"Which is the only required file for a child theme?","o":["style.css (Template maydoni bilan)","functions.php","index.php","screenshot.png"],"a":0,"e":"All the other files are taken from the parent theme."},
-   {"q":"The parent theme folder is <code>astra</code>, its name is “Astra”. What is the correct line in the child?","o":["<code>Template: astra</code>","<code>Template: Astra</code>","<code>Theme Name: astra</code>","<code>Parent: astra</code>"],"a":0,"e":"Template is the folder name, letter by letter."},
-   {"q":"Child va ota mavzularning functions.php fayllari qaysi tartibda yuklanadi?","o":["First the child, then the parent","First the parent, then the child","Faqat child","Faqat ota"],"a":0,"e":"That is why the child can declare pluggable functions in advance."},
-   {"q":"Which path function is right for outputting an image in the child?","o":["get_stylesheet_directory_uri()","get_template_directory_uri()","home_url()","plugins_url()"],"a":0,"e":"stylesheet — faol (child) mavzu; template — ota."},
-   {"q":"Child’da faqat <code>index.php</code> bor, ota’da <code>single.php</code> bor. Bitta yozuv ochilganda nima ishlaydi?","o":["Ota mavzuning single.php","Child’ning index.php","404 sahifa","Ikkalasi"],"a":0,"e":"Har bir nomzod nomi uchun avval child, keyin ota tekshiriladi: single.php ota’da topiladi, index.php gacha navbat kelmaydi."}]
+  [{"q":"What is the only required file for a child theme?","o":["style.css (with the Template field)","functions.php","index.php","screenshot.png"],"a":0,"e":"All other files are taken from the parent theme."},
+   {"q":"The parent theme folder is <code>astra</code>, its name is “Astra”. What is correct in the child?","o":["<code>Template: astra</code>","<code>Template: Astra</code>","<code>Theme Name: astra</code>","<code>Parent: astra</code>"],"a":0,"e":"Template is the folder name, letter for letter."},
+   {"q":"In what order are the functions.php files of the child and parent themes loaded?","o":["Child first, then parent","Parent first, then child","Only the child","Only the parent"],"a":0,"e":"That is why the child can declare pluggable functions in advance."},
+   {"q":"Which function gives the correct path for outputting an image from the child?","o":["get_stylesheet_directory_uri()","get_template_directory_uri()","home_url()","plugins_url()"],"a":0,"e":"stylesheet is the active (child) theme; template is the parent."},
+   {"q":"The child has only <code>index.php</code>, the parent has <code>single.php</code>. What runs when a single post is opened?","o":["The parent theme’s single.php","The child’s index.php","404 page","Both"],"a":0,"e":"For each candidate name the child is checked first, then the parent: single.php is found in the parent, so it never gets to index.php."}]
   </script></div>
 </section>
 
@@ -1176,7 +1176,7 @@ document.querySelector(".reading-time").textContent = "O'qish vaqti: " + Math.ce
     <li>Prove that the changes are preserved by updating (or reinstalling) the parent theme.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Twenty Twenty-One → footer.php: kafedra manzili va telefon; JS: «tepaga qaytish» tugmasi.","Twenty Twenty-One → single.php (yoki content-single): muallif bloki; JS: o‘qish vaqti.","Astra → footer: ijtimoiy tarmoq havolalari; CSS: brend rangi; JS: mobil menyu animatsiyasi.","Twenty Twenty-One → header.php: e’lon chizig‘i (top bar); JS: uni yopish tugmasi.","GeneratePress → 404 sahifa: hazil matn va qidiruv; JS: tasodifiy maslahat ko‘rsatish.","Twenty Twenty-One → archive.php: kartalar to‘ri (grid); JS: «ko‘proq yuklash» tugmasi (statik).","Twenty Twenty-Four (blokli) → theme.json da ranglar palitrasi; parts/footer.html almashtirish.","Twenty Twenty-One → page.php: chop etish (print) tugmasi; CSS: @media print uslubi.","Astra → single: ulashish tugmalari (Telegram, Facebook); JS: havolani nusxalash.","Twenty Twenty-One → footer.php: ish vaqti jadvali; JS: hozir ochiq/yopiq holatini ko‘rsatish.","Twenty Twenty-Four (blokli) → templates/single.html: sana va kategoriya bloklari tartibini o‘zgartirish.","Twenty Twenty-One → search.php: natijalar soni; JS: qidiruv so‘zini natijalarda ajratib ko‘rsatish."]
+  ["Twenty Twenty-One → footer.php: department address and phone; JS: a “back to top” button.","Twenty Twenty-One → single.php (or content-single): an author box; JS: reading time.","Astra → footer: social media links; CSS: brand colour; JS: mobile menu animation.","Twenty Twenty-One → header.php: an announcement bar (top bar); JS: a button to close it.","GeneratePress → 404 page: a humorous text and search; JS: show a random tip.","Twenty Twenty-One → archive.php: a card grid; JS: a “load more” button (static).","Twenty Twenty-Four (block) → a colour palette in theme.json; replace parts/footer.html.","Twenty Twenty-One → page.php: a print button; CSS: @media print styles.","Astra → single: share buttons (Telegram, Facebook); JS: copy the link.","Twenty Twenty-One → footer.php: a working hours table; JS: show whether it is open or closed now.","Twenty Twenty-Four (block) → templates/single.html: change the order of the date and category blocks.","Twenty Twenty-One → search.php: the number of results; JS: highlight the search word in results."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1396,7 +1396,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1519,7 +1519,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

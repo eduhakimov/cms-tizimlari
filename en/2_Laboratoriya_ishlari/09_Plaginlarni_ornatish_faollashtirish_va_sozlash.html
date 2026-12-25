@@ -650,14 +650,14 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Contact Form 7","d":"One of the most popular free form plugins for WordPress. A form is built from a text template and <b>form tags</b>, and placed on a page with a shortcode."},
-   {"t":"Form tag (form-tag)","d":"A field description in square brackets: <code>[email* your-email]</code> is a required email field. <code>*</code> is the “required” mark."},
-   {"t":"Mail-teg (mail-tag)","d":"A placeholder in the email template: in place of <code>[your-name]</code> the name entered by the user is inserted."},
-   {"t":"Shortcode","d":"Plagin beradigan teg: <code>[contact-form-7 id=\"…\" title=\"Aloqa\"]</code>. Sahifaga «Qisqa kod» bloki bilan qo‘yiladi."},
-   {"t":"SMTP","d":"Xat yuborish protokoli. Hostingda PHP <code>mail()</code> ishonchsiz bo‘lsa, WP Mail SMTP kabi plagin orqali haqiqiy pochta serveri ulanadi."},
-   {"t":"Acceptance (rozilik)","d":"An “I agree to the processing of my personal data” checkbox. The form is not submitted until it is checked."},
-   {"t":"Slider (slider, carousel)","d":"A block that shows several images or banners in turn. Its settings: effect, delay, arrows, dots, pause."},
-   {"t":"Alt matn","d":"A text description of an image (the <code>alt</code> attribute): for screen readers and search engines. It is a must-have habit for slides too."}
+   {"t":"Contact Form 7","d":"One of the most popular free form plugins for WordPress. A form is built from a text template and <b>form tags</b> and placed on a page with a shortcode."},
+   {"t":"Form tag (form-tag)","d":"A field description in square brackets: <code>[email* your-email]</code> is a required email field. <code>*</code> marks it as required."},
+   {"t":"Mail tag","d":"A placeholder in the message template: the name entered by the user replaces <code>[your-name]</code>."},
+   {"t":"Shortcode","d":"The tag the plugin gives you: <code>[contact-form-7 id=\"…\" title=\"Aloqa\"]</code>. It is placed on a page with the “Shortcode” block."},
+   {"t":"SMTP","d":"The protocol for sending email. If PHP <code>mail()</code> on the hosting is unreliable, a real mail server is connected through a plugin such as WP Mail SMTP."},
+   {"t":"Acceptance (consent)","d":"A checkbox saying “I agree to the processing of my personal data”. The form is not sent until it is ticked."},
+   {"t":"Slider (carousel)","d":"A block that shows several images or banners one after another. Settings: effect, delay, arrows, dots, pause."},
+   {"t":"Alt text","d":"A text description of an image (the <code>alt</code> attribute) for screen readers and search engines. A required habit for slides too."}
   ]
   </script></div>
 </section>
@@ -698,10 +698,10 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="callout info"><span class="ct">How are form emails sent?</span><p>WordPress sends email through the <code>wp_mail()</code> function, which by default relies on PHP's <code>mail()</code> function. A local computer has no mail server, so LocalWP redirects emails to its own mail catcher. On real hosting, connecting SMTP (Gmail, Yandex, corporate mail or a transactional email service) is recommended for reliable delivery.</p></div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
-  [{"s":"After Contact Form 7 is installed, the form is added to a page automatically.","a":false,"e":"You place the form yourself with a shortcode or a block."},
-   {"s":"<code>[text* your-name]</code> dagi yulduzcha maydonni majburiy qiladi.","a":true,"e":"If it is left empty, the message “The field is required” appears."},
-   {"s":"On a local server the form always delivers the email to a real mailbox on the internet.","a":false,"e":"Mahalliy kompyuterda pochta serveri yo‘q; LocalWP xatlarni ushlab, o‘zida ko‘rsatadi."},
-   {"s":"Slider images need alt text too.","a":true,"e":"For screen readers and for SEO."}]
+  [{"s":"Once Contact Form 7 is installed, the form is added to the page automatically.","a":false,"e":"You place the form yourself with a shortcode or a block."},
+   {"s":"The asterisk in <code>[text* your-name]</code> makes the field required.","a":true,"e":"If it is left empty, the message “Please fill out this field” appears."},
+   {"s":"On a local server a form is sure to deliver the email to mailboxes on the internet.","a":false,"e":"A local computer has no mail server; LocalWP catches the emails and shows them itself."},
+   {"s":"Slider images also need alt text.","a":true,"e":"For screen readers and SEO."}]
   </script></div>
 </section>
 
@@ -805,7 +805,7 @@ Mehmonlar: <span class="tk">[mehmon]</span>
   (function(){
     var W=document.getElementById('a09-cf'); if(!W) return;
     var $=function(s){return W.querySelector(s);};
-    var DEF='<label> Ismingiz\n    [text* your-name autocomplete:name] </label>\n\n<label> Email\n    [email* your-email autocomplete:email] </label>\n\n<label> Mavzu\n    [text* your-subject] </label>\n\n<label> Xabaringiz (ixtiyoriy)\n    [textarea your-message] </label>\n\n[submit "Yuborish"]';
+    var DEF='<label> Your name\n    [text* your-name autocomplete:name] </label>\n\n<label> Email\n    [email* your-email autocomplete:email] </label>\n\n<label> Subject\n    [text* your-subject] </label>\n\n<label> Your message (optional)\n    [textarea your-message] </label>\n\n[submit "Send"]';
     var cfg={tpl:DEF,to:'[_site_admin_email]',su:'[_site_title] "[your-subject]"',bo:'From: [your-name] [your-email]\nSubject: [your-subject]\n\nMessage Body:\n[your-message]'};
     var fields=[], sent=false, sentOk=false;
     $('.a09-tpl').value=cfg.tpl; $('#a09-to').value=cfg.to; $('#a09-su').value=cfg.su; $('#a09-bo').value=cfg.bo;
@@ -819,7 +819,7 @@ Mehmonlar: <span class="tk">[mehmon]</span>
         var req=st==='*', ops=q(o), ph=/\bplaceholder\b/.test(o)&&ops.length?ops[0]:''; fields.push({t:t,n:n,req:req,ops:ops});
         var tip='<span class="tip" data-for="'+n+'"></span>';
         if(t==='textarea') return '<textarea name="'+n+'" placeholder="'+esc(ph)+'"></textarea>'+tip;
-        if(t==='select') return '<select name="'+n+'">'+(/include_blank/.test(o)?'<option value="">—Tanlang—</option>':'')+ops.map(function(v){return '<option>'+esc(v)+'</option>';}).join('')+'</select>'+tip;
+        if(t==='select') return '<select name="'+n+'">'+(/include_blank/.test(o)?'<option value="">—Select—</option>':'')+ops.map(function(v){return '<option>'+esc(v)+'</option>';}).join('')+'</select>'+tip;
         if(t==='checkbox'||t==='radio') return ops.map(function(v){return '<label style="display:inline;margin-right:10px"><input type="'+t+'" name="'+n+'" value="'+esc(v)+'"> '+esc(v)+'</label>';}).join('')+tip;
         return '<input type="'+t+'" name="'+n+'" placeholder="'+esc(ph)+'">'+tip;
       });
@@ -830,14 +830,14 @@ Mehmonlar: <span class="tk">[mehmon]</span>
       if(f.t==='acceptance') return form.querySelector('[name="'+f.n+'"]').checked?'1':'';
       if(f.t==='checkbox'||f.t==='radio') return [].slice.call(form.querySelectorAll('[name="'+f.n+'"]:checked')).map(function(e){return e.value;}).join(', ');
       var e=form.querySelector('[name="'+f.n+'"]'); return e?e.value.trim():''; }
-    function mailTags(s,vals){ return s.replace(/\[([\w-]+)\]/g,function(m,n){ if(n==='_site_title') return 'Bahor oshxonasi'; if(n==='_site_admin_email') return 'admin@bahor.uz'; if(vals.hasOwnProperty(n)) return vals[n]; return m+' <-- noma’lum mail-teg!'; }); }
+    function mailTags(s,vals){ return s.replace(/\[([\w-]+)\]/g,function(m,n){ if(n==='_site_title') return 'Bahor restaurant kitchen'; if(n==='_site_admin_email') return 'admin@bahor.uz'; if(vals.hasOwnProperty(n)) return vals[n]; return m+' <-- unknown mail-tag!'; }); }
     $('.a09-form').addEventListener('submit',function(e){
       e.preventDefault(); var form=$('.a09-form'), err=0, vals={};
       form.querySelectorAll('.tip').forEach(function(t){t.textContent='';}); form.querySelectorAll('.bad').forEach(function(x){x.classList.remove('bad');});
       fields.forEach(function(f){ var v=val(f), msg=''; vals[f.n]=v;
-        if(f.t==='acceptance'&&!v) msg='Please agree to the terms before submitting.';
-        else if(f.req&&!v) msg='The field is required.';
-        else if(v&&f.t==='email'&&!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(v)) msg='The email address is invalid.';
+        if(f.t==='acceptance'&&!v) msg='Please accept the terms before sending.';
+        else if(f.req&&!v) msg='Please fill out this field.';
+        else if(v&&f.t==='email'&&!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(v)) msg='Invalid email address.';
         else if(v&&f.t==='tel'&&!/^[+0-9\s()-]{7,}$/.test(v)) msg='The phone number is invalid.';
         if(msg){ err++; var t=form.querySelector('.tip[data-for="'+f.n+'"]'); if(t) t.textContent=msg; var el=form.querySelector('[name="'+f.n+'"]'); if(el) el.classList.add('bad'); } });
       var r=$('.a09-resp');
@@ -851,9 +851,9 @@ Mehmonlar: <span class="tk">[mehmon]</span>
     var M=[
       {t:'Add a required phone field: <code>[tel* telefon]</code>.',f:function(){return has(/\[tel\*\s+telefon\b/);}},
       {t:'A branch selection list: <code>[select filial "Andijon" "Asaka" "Xonobod"]</code> (at least 3 options).',f:function(){var m=cfg.tpl.match(/\[select\*?\s+filial\b([^\]]*)\]/);return !!m&&q(m[1]).length>=3;}},
-      {t:'The consent checkbox: <code>[acceptance rozilik] … [/acceptance]</code>.',f:function(){return has(/\[acceptance\s+rozilik[^\]]*\][\s\S]*?\[\/acceptance\]/);}},
-      {t:'Mail yorlig‘i: To — <b>buyurtma@bahor.uz</b>, Subject’da <code>[your-name]</code>, Message body’da <code>[telefon]</code> va <code>[filial]</code>.',f:function(){return cfg.to.trim()==='buyurtma@bahor.uz'&&/\[your-name\]/.test(cfg.su)&&/\[telefon\]/.test(cfg.bo)&&/\[filial\]/.test(cfg.bo);}},
-      {t:'Save and, as a customer, <b>submit the form successfully</b> — all mail-tags in the email should be replaced with values.',f:function(){return sentOk&&$('.a09-out').textContent.indexOf('noma’lum')<0;}}
+      {t:'A consent checkbox: <code>[acceptance rozilik] … [/acceptance]</code>.',f:function(){return has(/\[acceptance\s+rozilik[^\]]*\][\s\S]*?\[\/acceptance\]/);}},
+      {t:'The Mail tab: To — <b>buyurtma@bahor.uz</b>, <code>[your-name]</code> in Subject, <code>[telefon]</code> and <code>[filial]</code> in Message body.',f:function(){return cfg.to.trim()==='buyurtma@bahor.uz'&&/\[your-name\]/.test(cfg.su)&&/\[telefon\]/.test(cfg.bo)&&/\[filial\]/.test(cfg.bo);}},
+      {t:'Save and <b>submit the form successfully</b> as a customer — every mail-tag in the email should be replaced with a value.',f:function(){return sentOk&&$('.a09-out').textContent.indexOf('<--')<0;}}
     ];
     var done=M.map(function(){return false;});
     function check(){ var ms=$('.a09-ms'); ms.innerHTML=''; M.forEach(function(m,i){ if(!done[i]&&m.f()) done[i]=true; var e=document.createElement('div'); e.className='a09-m'+(done[i]?' ok':''); e.innerHTML=(done[i]?':ik-ok: ':':ik-maqsad: ')+(i+1)+'. '+m.t; ms.appendChild(e); }); }
@@ -925,7 +925,7 @@ Mehmonlar: <span class="tk">[mehmon]</span>
       {t:'New autumn menu',c:'linear-gradient(135deg,#F59E0B,#B45309)',alt:''},
       {t:'Family dinner — 15% off',c:'linear-gradient(135deg,#EC4899,#7C3AED)',alt:''},
       {t:'A hall for weddings and banquets',c:'linear-gradient(135deg,#10B981,#065F46)',alt:''},
-      {t:'Delivery — all over Andijan',c:'linear-gradient(135deg,#3B82F6,#1E3A8A)',alt:''}
+      {t:'Delivery across Andijan',c:'linear-gradient(135deg,#3B82F6,#1E3A8A)',alt:''}
     ];
     var idx=0, timer=null, hover=false, saved=false;
     function opt(){ return {auto:$('.a09-auto').checked,eff:$('.a09-eff').value,del:+$('.a09-del').value,arr:$('.a09-arrows').checked,dots:$('.a09-dotsc').checked,pause:$('.a09-pause').checked}; }
@@ -944,33 +944,33 @@ Mehmonlar: <span class="tk">[mehmon]</span>
       st.innerHTML=S.map(function(s,i){ var tr=o.eff==='fade'?'opacity:'+(i===idx?1:0):'transform:translateX('+((i-idx)*100)+'%)'; return '<div class="a09-slide" role="img" aria-label="'+s.alt.replace(/"/g,'&quot;')+'" style="background:'+s.c+';'+tr+'">'+s.t+'</div>'; }).join('')+
         (o.arr?'<button type="button" class="a09-arr" style="left:8px" data-go="-1" aria-label="oldingi">◀</button><button type="button" class="a09-arr" style="right:8px" data-go="1" aria-label="keyingi">▶</button>':'')+
         (o.dots?'<div class="a09-dots">'+S.map(function(_,i){return '<span class="'+(i===idx?'on':'')+'" data-i="'+i+'"></span>';}).join('')+'</div>':'');
-      $('.a09-info').textContent='Slayd '+(idx+1)+' / '+S.length+(o.auto?' · avto: '+(o.del/1000)+' s':' · qo‘lda')+(hover&&o.pause?' · PAUZA':'');
+      $('.a09-info').textContent='Slide '+(idx+1)+' / '+S.length+(o.auto?' · auto: '+(o.del/1000)+' s':' · manual')+(hover&&o.pause?' · PAUSED':'');
       clearInterval(timer); if(o.auto) timer=setInterval(function(){ if(hover&&opt().pause) return; idx=(idx+1)%S.length; render(); }, o.del);
     }
     $('.a09-stage').addEventListener('click',function(e){ var g=e.target.closest('[data-go]'), d=e.target.closest('[data-i]'); if(g){ idx=(idx+(+g.dataset.go)+S.length)%S.length; render(); } else if(d){ idx=+d.dataset.i; render(); } });
-    $('.a09-stage').addEventListener('mouseenter',function(){ hover=true; $('.a09-info').textContent+=opt().pause?' · PAUZA':''; });
+    $('.a09-stage').addEventListener('mouseenter',function(){ hover=true; $('.a09-info').textContent+=opt().pause?' · PAUSED':''; });
     $('.a09-stage').addEventListener('mouseleave',function(){ hover=false; });
     W.querySelectorAll('.a09-set input,.a09-set select').forEach(function(e){ e.addEventListener('input',function(){ saved=false; render(); check(); }); e.addEventListener('change',function(){ saved=false; render(); check(); }); });
     var M=[
-      {t:'Write a meaningful <b>alt text</b> for every slide (at least 10 characters).',f:function(){return S.every(function(s){return s.alt.trim().length>=10;});}},
-      {t:'The most important message — the <b>“Delivery”</b> slide — should come first.',f:function(){return /Yetkazib/.test(S[0].t);}},
-      {t:'Automatic rotation is on, the delay is <b>at least 5000 ms</b>, and <b>pause</b> on hover is on.',f:function(){var o=opt();return o.auto&&o.del>=5000&&o.pause;}},
-      {t:'The user should be able to control it: <b>arrows</b> and <b>dots</b> are on, the effect is <b>fade</b>.',f:function(){var o=opt();return o.arr&&o.dots&&o.eff==='fade';}},
-      {t:'With all conditions met, <b>Save</b> and get the shortcode.',f:function(){return saved;}}
+      {t:'Write meaningful <b>alt text</b> for every slide (at least 10 characters).',f:function(){return S.every(function(s){return s.alt.trim().length>=10;});}},
+      {t:'The most important message, the <b>“Delivery”</b> slide, should come first.',f:function(){return /Yetkazib/.test(S[0].t);}},
+      {t:'Autoplay is on, the delay is <b>at least 5000 ms</b>, <b>pause</b> on mouse hover is on.',f:function(){var o=opt();return o.auto&&o.del>=5000&&o.pause;}},
+      {t:'Let users control it themselves: <b>arrows</b> and <b>dots</b> are on, the effect is <b>fade</b>.',f:function(){var o=opt();return o.arr&&o.dots&&o.eff==='fade';}},
+      {t:'When all the conditions are met, <b>Save</b> and get the shortcode.',f:function(){return saved;}}
     ];
     var done=M.map(function(){return false;});
     function check(){ var ms=$('.a09-ms'); ms.innerHTML=''; M.forEach(function(m,i){ if(!done[i]&&m.f()) done[i]=true; var e=document.createElement('div'); e.className='a09-m'+(done[i]?' ok':''); e.innerHTML=(done[i]?':ik-ok: ':':ik-maqsad: ')+(i+1)+'. '+m.t; ms.appendChild(e); }); }
-    $('.a09-save2').onclick=function(){ var ok=M[0].f()&&M[1].f()&&M[2].f()&&M[3].f(); saved=ok; $('.a09-code').textContent=ok?'Saqlandi. Qisqa kod: [metaslider id="42"]':'Saved, but conditions 1–4 are not fully met yet.'; check(); };
+    $('.a09-save2').onclick=function(){ var ok=M[0].f()&&M[1].f()&&M[2].f()&&M[3].f(); saved=ok; $('.a09-code').textContent=ok?'Saved. Shortcode: [metaslider id="42"]':'Saved, but conditions 1–4 are not fully met yet.'; check(); };
     list(); render(); check();
   })();
   </script>
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Predict the result"><script type="application/json">
-  [{"t":"The mail-tag name does not match","task":"<p>The form has <code>[tel* telefon]</code>, but the Mail body has <code>Telefon: [phone]</code>.</p>","predict":{"q":"What will be in the email in place of the phone?","o":["Kiritilgan raqam","The text “[phone]” unchanged, or a blank","Forma yuborilmaydi","Sayt buziladi"],"a":1},"result":"No number appears — the mail-tag matches no field","why":"The mail-tag name must be letter-for-letter the same as the form tag name: <code>[telefon]</code>.","more":"Contact Form 7 shows configuration error warnings when you save — don’t ignore them."},
-   {"t":"Rozilik belgilanmagan","task":"<p>The form has <code>[acceptance rozilik]…[/acceptance]</code>. The user filled in all the fields but did not tick the box.</p>","predict":{"q":"Nima bo‘ladi?","o":["Xat yuboriladi","The form is not submitted, consent is requested","Only the name is sent","Sahifa yangilanadi"],"a":1},"result":"Yuborilmaydi","why":"Submission is blocked until the acceptance field is checked.","more":"This is a practice that matches honesty and legal requirements when handling personal data."},
-   {"t":"Email on a local site","task":"<p>XAMPP’dagi sayt formasi «Xabaringiz yuborildi» demadi, xato xabari chiqdi; SMTP plagini o‘rnatilmagan.</p>","predict":{"q":"Ehtimoliy sabab?","o":["An error in the form tags","Mail sending is not configured on the local server","Internet sekin","Mavzu eskirgan"],"a":1},"result":"There is no way to send mail","why":"PHP <code>mail()</code> uchun serverda pochta agenti kerak. LocalWP xatlarni o‘zi ushlaydi, XAMPP’da esa SMTP sozlash kerak.","more":"The WP Mail SMTP plugin and its test email feature find the problem quickly."},
-   {"t":"Slider delay of 1.5 seconds","task":"<p>The slides contain text of 12–15 words, the delay is 1500 ms, and pause is off.</p>","predict":{"q":"How is the user experience?","o":["Ideal","The user can’t finish reading the text or even click","Sayt tezlashadi","SEO yaxshilanadi"],"a":1},"result":"O‘qib ulgurilmaydi","why":"Kechikish matn hajmiga yarasha bo‘lishi kerak; odatda bir necha soniya va hover’da pauza.","more":"Compare it with 5000 ms and pause in the simulator."}]
+  [{"t":"The mail-tag name does not match","task":"<p>The form has <code>[tel* telefon]</code>, but the Mail body has <code>Telefon: [phone]</code>.</p>","predict":{"q":"What will appear in the email in place of the phone number?","o":["The number entered","The text “[phone]” unchanged, or a blank","The form is not sent","The site breaks"],"a":1},"result":"The number does not appear: the mail-tag matches no field","why":"The mail-tag name must match the form tag name letter for letter: <code>[telefon]</code>.","more":"Contact Form 7 shows warnings about configuration errors when you save — do not ignore them."},
+   {"t":"Consent not ticked","task":"<p>The form has <code>[acceptance rozilik]…[/acceptance]</code>. The user filled in all the fields but did not tick the box.</p>","predict":{"q":"What happens?","o":["The email is sent","The form is not sent; consent is requested","Only the name is sent","The page reloads"],"a":1},"result":"It is not sent","why":"Submission is blocked until the acceptance field is ticked.","more":"This practice meets the requirements of honesty and law when handling personal data."},
+   {"t":"Email on a local site","task":"<p>A form on a site in XAMPP did not say “Your message has been sent” but showed an error; no SMTP plugin is installed.</p>","predict":{"q":"Likely cause?","o":["An error in the form tags","Mail sending is not set up on the local server","The internet is slow","The theme is outdated"],"a":1},"result":"Sending mail is impossible","why":"PHP <code>mail()</code> needs a mail agent on the server. LocalWP catches emails itself, while XAMPP requires SMTP to be configured.","more":"The WP Mail SMTP plugin and its test email feature help find the problem quickly."},
+   {"t":"A slider delay of 1.5 seconds","task":"<p>The slides contain 12–15 words of text, the delay is 1500 ms and pause is off.</p>","predict":{"q":"What is the user experience like?","o":["Ideal","There is no time to read the text or even to click","The site gets faster","SEO improves"],"a":1},"result":"There is no time to read it","why":"The delay should suit the amount of text: usually several seconds, with pause on hover.","more":"Compare it in the simulator with 5000 ms and pause on."}]
   </script></div>
 </section>
 
@@ -979,11 +979,11 @@ Mehmonlar: <span class="tk">[mehmon]</span>
   <p class="lead-p">7 tasks — from easy to hard. In the web tasks “Check” measures the result automatically; the Python tasks model the plugin's logic.</p>
 
   <div class="w-order" data-title="1. The order of putting a contact form into use"><script type="application/json">
-  ["Find Contact Form 7 in the directory and check its author and update date","Installing and activating","Contact → Add New: write the fields in the Form tab","Configure To, From, Subject and the mail-tags in the Mail tab","Save and place the shortcode on the “Contact” page","Test the form logged out and check the email in Mailpit"]
+  ["Find Contact Form 7 in the directory and check its author and last update date","Installing and activating","Contact → Add New: write the fields on the Form tab","Set To, From, Subject and the mail-tags on the Mail tab","Save and place the shortcode on the “Contact” page","While logged out, test the form and check the email in Mailpit"]
   </script></div>
 
   <div class="w-match" data-title="2. A form tag and the resulting HTML"><script type="application/json">
-  [["<code>[email* your-email]</code>","Majburiy &lt;input type=\"email\"&gt;"],["<code>[tel telefon]</code>","Ixtiyoriy &lt;input type=\"tel\"&gt;"],["<code>[textarea xabar]</code>","A multi-line &lt;textarea&gt;"],["<code>[select filial \"Andijon\" \"Asaka\"]</code>","A &lt;select&gt; with 2 options"],["<code>[acceptance rozilik]…[/acceptance]</code>","Rozilik checkbox’i"],["<code>[submit \"Yuborish\"]</code>","Yuborish tugmasi"]]
+  [["<code>[email* your-email]</code>","Required &lt;input type=\"email\"&gt;"],["<code>[tel telefon]</code>","Optional &lt;input type=\"tel\"&gt;"],["<code>[textarea xabar]</code>","A multi-line &lt;textarea&gt;"],["<code>[select filial \"Andijon\" \"Asaka\"]</code>","A &lt;select&gt; with 2 options"],["<code>[acceptance rozilik]…[/acceptance]</code>","Consent checkbox"],["<code>[submit \"Yuborish\"]</code>","Send button"]]
   </script></div>
 
   <div class="w-py" id="py-1" data-title="3. Parse a form tag" data-desc="One CF7 form tag is entered (for example, [email* your-email]). Print it in the form «tur: email, nom: your-email, majburiy: ha». If the tag contains quoted options, append «, variantlar: N» at the end." data-stdin="[email* your-email]">
@@ -993,7 +993,7 @@ ichki = teg[1:-1]          # kvadrat qavslarsiz
 qismlar = ichki.split()
 # qismlar[0] — tur (yulduzcha bo‘lishi mumkin), qismlar[1] — nom
   </script>
-  <script type="application/json" class="testlar">[{"in":"[email* your-email]","out":"tur: email, nom: your-email, majburiy: ha"},{"in":"[tel telefon]","out":"tur: tel, nom: telefon, majburiy: yo‘q"},{"in":"[select* filial \"Andijon\" \"Asaka\" \"Xonobod\"]","out":"tur: select, nom: filial, majburiy: ha, variantlar: 3"},{"in":"[text your-name autocomplete:name]","out":"tur: text, nom: your-name, majburiy: yo‘q","nom":"qo‘shimcha parametr"}]</script>
+  <script type="application/json" class="testlar">[{"in":"[email* your-email]","out":"tur: email, nom: your-email, majburiy: ha"},{"in":"[tel telefon]","out":"tur: tel, nom: telefon, majburiy: yo‘q"},{"in":"[select* filial \"Andijon\" \"Asaka\" \"Xonobod\"]","out":"tur: select, nom: filial, majburiy: ha, variantlar: 3"},{"in":"[text your-name autocomplete:name]","out":"tur: text, nom: your-name, majburiy: yo‘q","nom":"extra parameter"}]</script>
   <script type="text/plain" class="yechim">
 teg = input().strip()
 ichki = teg[1:-1]
@@ -1020,7 +1020,7 @@ shablon = input()
 # shablondagi [..] teglarni almashtiring
 print(shablon)
   </script>
-  <script type="application/json" class="testlar">[{"in":"2\nyour-name=Aziz\ntelefon=+998901234567\nYangi band: [your-name], tel: [telefon] ([_site_title])","out":"Yangi band: Aziz, tel: +998901234567 (Bahor oshxonasi)"},{"in":"1\nfilial=Asaka\nFilial: [filial], mehmon: [mehmon]","out":"Filial: Asaka, mehmon: [mehmon]","nom":"noma’lum teg qoladi"},{"in":"0\n[_site_title] saytidan xabar","out":"Bahor oshxonasi saytidan xabar"},{"in":"1\nism=Malika\n[ism]-[ism]","out":"Malika-Malika","nom":"bir teg ikki marta"}]</script>
+  <script type="application/json" class="testlar">[{"in":"2\nyour-name=Aziz\ntelefon=+998901234567\nYangi band: [your-name], tel: [telefon] ([_site_title])","out":"Yangi band: Aziz, tel: +998901234567 (Bahor oshxonasi)"},{"in":"1\nfilial=Asaka\nFilial: [filial], mehmon: [mehmon]","out":"Filial: Asaka, mehmon: [mehmon]","nom":"an unknown tag stays"},{"in":"0\n[_site_title] saytidan xabar","out":"Bahor oshxonasi saytidan xabar"},{"in":"1\nism=Malika\n[ism]-[ism]","out":"Malika-Malika","nom":"one tag twice"}]</script>
   <script type="text/plain" class="yechim">
 import re
 k = int(input())
@@ -1052,7 +1052,7 @@ body{font-family:system-ui;padding:10px;background:#fffaf3}
 .wpcf7{max-width:360px}
 /* shu yerga yozing */
   </script>
-  <script type="application/json" class="talablar">[{"js":"var i=document.querySelector('.wpcf7-text'),f=document.querySelector('.wpcf7-form');return Math.abs(i.getBoundingClientRect().width-f.getBoundingClientRect().width)<2;","nom":"The text field is the width of the form"},{"js":"var s=getComputedStyle(document.querySelector('.wpcf7-tel'));return s.paddingTop==='10px'&&s.borderTopLeftRadius==='8px';","nom":"padding 10px, border-radius 8px"},{"js":"var s=getComputedStyle(document.querySelector('.wpcf7-submit'));return s.backgroundColor==='rgb(111, 78, 55)'&&s.color==='rgb(255, 255, 255)';","nom":"Button: #6F4E37 background, white text"},{"js":"var t=[...document.styleSheets].map(function(x){return [...x.cssRules].map(function(r){return r.cssText;}).join('\\n');}).join('\\n');return /:focus[^{]*\\{[^}]*(111, 78, 55|6f4e37)/i.test(t);","nom":":focus holatida #6F4E37 chegara"}]</script>
+  <script type="application/json" class="talablar">[{"js":"var i=document.querySelector('.wpcf7-text'),f=document.querySelector('.wpcf7-form');return Math.abs(i.getBoundingClientRect().width-f.getBoundingClientRect().width)<2;","nom":"Text field as wide as the form"},{"js":"var s=getComputedStyle(document.querySelector('.wpcf7-tel'));return s.paddingTop==='10px'&&s.borderTopLeftRadius==='8px';","nom":"padding 10px, border-radius 8px"},{"js":"var s=getComputedStyle(document.querySelector('.wpcf7-submit'));return s.backgroundColor==='rgb(111, 78, 55)'&&s.color==='rgb(255, 255, 255)';","nom":"Button: #6F4E37 background, white text"},{"js":"var t=[...document.styleSheets].map(function(x){return [...x.cssRules].map(function(r){return r.cssText;}).join('\\n');}).join('\\n');return /:focus[^{]*\\{[^}]*(111, 78, 55|6f4e37)/i.test(t);","nom":"A #6F4E37 border in the :focus state"}]</script>
   <script type="text/plain" class="yechim-css">
 body{font-family:system-ui;padding:10px;background:#fffaf3}
 .wpcf7{max-width:360px}
@@ -1078,7 +1078,7 @@ document.getElementById("b").onclick = () => {
   document.getElementById("natija").textContent = telTekshir(document.getElementById("tel").value) ? "To'g'ri" : "Xato";
 };
   </script>
-  <script type="application/json" class="talablar">[{"js":"return window.telTekshir('+998 90 123-45-67')===true&&window.telTekshir('+998901234567')===true;","nom":"Correct numbers are accepted"},{"js":"return window.telTekshir('901234567')===false&&window.telTekshir('+99890123456')===false;","nom":"+998 siz yoki 8 raqamli — rad"},{"js":"return window.telTekshir('+998 90 123 45 678')===false&&window.telTekshir('+998 9a 123 45 67')===false;","nom":"An extra digit or a letter — rejected"}]</script>
+  <script type="application/json" class="talablar">[{"js":"return window.telTekshir('+998 90 123-45-67')===true&&window.telTekshir('+998901234567')===true;","nom":"Correct numbers are accepted"},{"js":"return window.telTekshir('901234567')===false&&window.telTekshir('+99890123456')===false;","nom":"Without +998 or with 8 digits — rejected"},{"js":"return window.telTekshir('+998 90 123 45 678')===false&&window.telTekshir('+998 9a 123 45 67')===false;","nom":"An extra digit or a letter — rejected"}]</script>
   <script type="text/plain" class="yechim-js">
 function telTekshir(s) {
   const t = String(s).replace(/[\s-]/g, "");
@@ -1114,7 +1114,7 @@ const slides = document.querySelectorAll(".slide");
 let i = 0;
 // show(n), next/prev tugmalari va dots ni yozing
   </script>
-  <script type="application/json" class="talablar">[{"js":"return document.querySelectorAll('.dots span').length===3&&document.querySelectorAll('.dots span.on').length===1;","nom":"3 dots, one of them .on"},{"js":"var n=document.querySelector('.next');n.click();var a=document.querySelectorAll('.slide.active');var ok=a.length===1&&a[0].textContent==='15% chegirma'&&document.querySelectorAll('.dots span')[1].classList.contains('on');document.querySelector('.prev').click();return ok;","nom":".next keyingi slaydga o‘tkazadi va nuqtani yangilaydi"},{"js":"document.querySelector('.prev').click();var a=document.querySelector('.slide.active');var ok=a&&a.textContent==='Yetkazib berish';document.querySelector('.next').click();return ok;","nom":"From the first, .prev goes to the last (wraps around)"}]</script>
+  <script type="application/json" class="talablar">[{"js":"return document.querySelectorAll('.dots span').length===3&&document.querySelectorAll('.dots span.on').length===1;","nom":"3 dots, one of them .on"},{"js":"var n=document.querySelector('.next');n.click();var a=document.querySelectorAll('.slide.active');var ok=a.length===1&&a[0].textContent==='15% chegirma'&&document.querySelectorAll('.dots span')[1].classList.contains('on');document.querySelector('.prev').click();return ok;","nom":".next moves to the next slide and updates the dot"},{"js":"document.querySelector('.prev').click();var a=document.querySelector('.slide.active');var ok=a&&a.textContent==='Yetkazib berish';document.querySelector('.next').click();return ok;","nom":".prev on the first slide goes to the last one (looping)"}]</script>
   <script type="text/plain" class="yechim-js">
 const slides = document.querySelectorAll(".slide");
 const dots = document.querySelector(".dots");
@@ -1174,7 +1174,7 @@ form.addEventListener("submit", (e) => {
   // tekshiruvlarni yozing
 });
     </script>
-    <script type="application/json" class="talablar">[{"js":"var f=document.querySelector('.wpcf7-form');f.ism.value='';f.telefon.value='+998901234567';f.mehmon.value='4';f.rozilik.checked=true;f.dispatchEvent(new Event('submit',{cancelable:true}));return /xato bor/.test(document.querySelector('.wpcf7-response-output').textContent)&&f.ism.classList.contains('wpcf7-not-valid');","nom":"An empty name — error and .wpcf7-not-valid"},{"js":"var f=document.querySelector('.wpcf7-form');f.ism.value='Aziz';f.telefon.value='90 123 45 67';f.mehmon.value='4';f.rozilik.checked=true;f.dispatchEvent(new Event('submit',{cancelable:true}));return /xato bor/.test(document.querySelector('.wpcf7-response-output').textContent)&&f.telefon.classList.contains('wpcf7-not-valid');","nom":"An invalid phone number is rejected"},{"js":"var f=document.querySelector('.wpcf7-form');f.ism.value='Aziz';f.telefon.value='+998901234567';f.mehmon.value='25';f.rozilik.checked=true;f.dispatchEvent(new Event('submit',{cancelable:true}));return /xato bor/.test(document.querySelector('.wpcf7-response-output').textContent);","nom":"25 guests — out of range"},{"js":"var f=document.querySelector('.wpcf7-form');f.ism.value='Aziz';f.telefon.value='+998901234567';f.mehmon.value='4';f.rozilik.checked=false;f.dispatchEvent(new Event('submit',{cancelable:true}));return /xato bor/.test(document.querySelector('.wpcf7-response-output').textContent);","nom":"Consent not checked — not submitted"},{"js":"var f=document.querySelector('.wpcf7-form');f.ism.value='Malika';f.telefon.value='+998 93 555-12-34';f.mehmon.value='6';f.rozilik.checked=true;f.dispatchEvent(new Event('submit',{cancelable:true}));return document.querySelector('.wpcf7-response-output').textContent.trim()==='Rahmat, Malika! Band qilish so‘rovingiz qabul qilindi.'&&document.querySelectorAll('.wpcf7-not-valid').length===0;","nom":"Correct data — the thank-you message, error classes cleared"},{"js":"return document.getElementById('xat').textContent.trim()==='Yangi band: Malika, +998935551234, 6 kishi';","nom":"Email: «Yangi band: Malika, +998935551234, 6 kishi»"}]</script>
+    <script type="application/json" class="talablar">[{"js":"var f=document.querySelector('.wpcf7-form');f.ism.value='';f.telefon.value='+998901234567';f.mehmon.value='4';f.rozilik.checked=true;f.dispatchEvent(new Event('submit',{cancelable:true}));return /xato bor/.test(document.querySelector('.wpcf7-response-output').textContent)&&f.ism.classList.contains('wpcf7-not-valid');","nom":"Empty name — an error and .wpcf7-not-valid"},{"js":"var f=document.querySelector('.wpcf7-form');f.ism.value='Aziz';f.telefon.value='90 123 45 67';f.mehmon.value='4';f.rozilik.checked=true;f.dispatchEvent(new Event('submit',{cancelable:true}));return /xato bor/.test(document.querySelector('.wpcf7-response-output').textContent)&&f.telefon.classList.contains('wpcf7-not-valid');","nom":"A wrong phone number is rejected"},{"js":"var f=document.querySelector('.wpcf7-form');f.ism.value='Aziz';f.telefon.value='+998901234567';f.mehmon.value='25';f.rozilik.checked=true;f.dispatchEvent(new Event('submit',{cancelable:true}));return /xato bor/.test(document.querySelector('.wpcf7-response-output').textContent);","nom":"25 guests — out of range"},{"js":"var f=document.querySelector('.wpcf7-form');f.ism.value='Aziz';f.telefon.value='+998901234567';f.mehmon.value='4';f.rozilik.checked=false;f.dispatchEvent(new Event('submit',{cancelable:true}));return /xato bor/.test(document.querySelector('.wpcf7-response-output').textContent);","nom":"Consent not ticked — not sent"},{"js":"var f=document.querySelector('.wpcf7-form');f.ism.value='Malika';f.telefon.value='+998 93 555-12-34';f.mehmon.value='6';f.rozilik.checked=true;f.dispatchEvent(new Event('submit',{cancelable:true}));return document.querySelector('.wpcf7-response-output').textContent.trim()==='Rahmat, Malika! Band qilish so‘rovingiz qabul qilindi.'&&document.querySelectorAll('.wpcf7-not-valid').length===0;","nom":"Correct data — a thank-you message, error classes cleared"},{"js":"return document.getElementById('xat').textContent.trim()==='Yangi band: Malika, +998935551234, 6 kishi';","nom":"Email: “Yangi band: Malika, +998935551234, 6 kishi”"}]</script>
     <script type="text/plain" class="yechim-js">
 const form = document.querySelector(".wpcf7-form");
 form.addEventListener("submit", (e) => {
@@ -1200,11 +1200,11 @@ form.addEventListener("submit", (e) => {
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"How do you place a Contact Form 7 form on a page?","o":["With the shortcode through the Shortcode block (or the plugin’s block)","It appears automatically when the plugin is activated","functions.php ga yozib","Mavzuni almashtirib"],"a":0,"e":"[contact-form-7 id=\"…\" title=\"…\"]."},
-   {"q":"<code>[text* your-name]</code> dagi <code>*</code> nimani bildiradi?","o":["Maydon majburiy","Maydon yashirin","Faqat raqam","Ko‘p qatorli"],"a":0,"e":"If it is submitted empty, an error message appears."},
-   {"q":"To show the user’s phone in the Mail body, when the form tag is <code>[tel* telefon]</code>, which mail-tag do you write?","o":["[telefon]","[tel]","[tel* telefon]","{telefon}"],"a":0,"e":"A mail-tag is the field name in square brackets."},
-   {"q":"What is recommended to write in the From field?","o":["An address on the site’s domain, with the user’s email in Reply-To","Always the user’s email","Gmail manzili","Bo‘sh qoldirish"],"a":0,"e":"Otherwise the email may be treated as spam."},
-   {"q":"Which slider setting is user-friendly?","o":["A delay of a few seconds, pause on hover, arrows and dots, alt texts","A 1-second delay, no controls","10 large, uncompressed images","Automatic only, with no pause"],"a":0,"e":"The user must have time to read and to control it."}]
+  [{"q":"How do you put a Contact Form 7 form on a page?","o":["With its shortcode in a Shortcode block (or with the plugin's block)","It appears automatically when the plugin is activated","By writing it into functions.php","By switching the theme"],"a":0,"e":"[contact-form-7 id=\"…\" title=\"…\"]."},
+   {"q":"What does <code>*</code> in <code>[text* your-name]</code> mean?","o":["The field is required","The field is hidden","Just a number","Multi-line"],"a":0,"e":"If it is submitted empty, an error message appears."},
+   {"q":"If the form tag is <code>[tel* telefon]</code>, which mail-tag do you write to output the user's phone in the Mail body?","o":["[telefon]","[tel]","[tel* telefon]","{telefon}"],"a":0,"e":"A mail-tag is the field name in square brackets."},
+   {"q":"What is it recommended to write in the From field?","o":["An address on the site's domain, with the user's email in Reply-To","Always the user's email","Gmail address","Leave it empty"],"a":0,"e":"Otherwise the email may be treated as spam."},
+   {"q":"Which slider setup is user-friendly?","o":["A delay of several seconds, pause on hover, arrows and dots, alt texts","A 1-second delay with no controls","10 large uncompressed images","Autoplay only, with no pause"],"a":0,"e":"The user should have time to read and to control it."}]
   </script></div>
 </section>
 
@@ -1232,7 +1232,7 @@ form.addEventListener("submit", (e) => {
     <li>Report: settings, code, the email in Mailpit and screenshots of the page.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Restoran: stol band qilish formasi (sana, vaqt, mehmonlar) + aksiyalar slayderi; plagin: yuborishlarni log’ga yozish.","Fakultet qabul bo‘limi: abituriyent savollari formasi (yo‘nalish select) + yangiliklar slayderi; [ish_vaqti] qisqa kodi.","Sayohat agentligi: tur buyurtma formasi (yo‘nalish, odamlar soni) + manzillar slayderi; mail-teglar bilan Reply-To.","Avtoservis: ta’mirga yozilish formasi (avto rusumi, sana) + xizmatlar slayderi; [telefon] qisqa kodi.","IT-kurslar: kursga yozilish formasi (kurs checkbox’lari) + kurslar slayderi; yuborishdan keyin log.","Kutubxona: kitob buyurtma formasi + yangi kitoblar slayderi; [kutubxona_manzili] qisqa kodi.","Gym: signing up for a trial session (radio: morning/evening) + a coaches slider.","Tibbiyot markazi: qabulga yozilish (shifokor select) + xizmatlar slayderi; acceptance majburiy.","Furniture store: an order form (a file upload field) + a products slider.","Student housing: a request form (room number) + an announcements slider.","To‘yxona: banket band qilish (sana, mehmonlar) + zallar slayderi; mehmon 50–300 oralig‘ida.","Computer repair: a problem description form (textarea, phone) + a work samples slider."]
+  ["Restaurant: a table booking form (date, time, guests) + a promotions slider; plugin: logging submissions.","Faculty admissions office: a form for applicants' questions (field of study select) + a news slider; a [ish_vaqti] shortcode.","Travel agency: a tour order form (destination, number of people) + a destinations slider; Reply-To with mail-tags.","Car service: a repair booking form (car model, date) + a services slider; a [telefon] shortcode.","IT courses: a course sign-up form (course checkboxes) + a courses slider; a log after submission.","Library: book request form + new books slider; the [kutubxona_manzili] shortcode.","Gym: sign-up for a trial session (radio: morning/evening) + a coaches slider.","Medical centre: appointment booking (doctor select) + a services slider; acceptance is required.","Furniture shop: an order form (file upload field) + a products slider.","Student dormitory: a request form (room number) + an announcements slider.","Wedding hall: banquet booking (date, guests) + a halls slider; guests in the range 50–300.","Computer repair: a problem description form (textarea, phone) + a slider of work examples."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1452,7 +1452,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1464,7 +1464,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Memorize the keyboard shortcuts');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>All keyboard shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>All keyboard shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' or ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1575,7 +1575,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

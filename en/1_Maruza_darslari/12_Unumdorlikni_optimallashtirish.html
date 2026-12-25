@@ -612,7 +612,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/cms-tizimlari/1_Maruza_darslari/12_Unumdorlikni_optimallashtirish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/cms-tizimlari/en/1_Maruza_darslari/12_Unumdorlikni_optimallashtirish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/cms-tizimlari/ru/1_Maruza_darslari/12_Unumdorlikni_optimallashtirish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/cms-tizimlari/zh/1_Maruza_darslari/12_Unumdorlikni_optimallashtirish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/cms-tizimlari/1_Maruza_darslari/12_Unumdorlikni_optimallashtirish.html">
 </head>
 <body data-prog="cms">
-<script type="application/json" id="lesson-meta">{"id": "M12", "kind": "maruza", "num": 12, "prog": "cms", "title": "Performance optimisation", "lead": "An online store advertised on a sale day — visitors poured in, but the site opens in 8 seconds and shoppers abandon their carts. Is the server weak? Often it is not: the site “bakes” the same page from scratch for every visitor, sends 3 MB images uncompressed, and answers a customer in Tashkent from Frankfurt. In this lesson you will learn, by measuring in simulators, the three pillars of speeding up a WordPress site — <b>caching</b>, <b>lightening the load</b> and <b>CDN</b>.", "duration": "2 academic hours (80 minutes)", "goals": ["explain how a WordPress page is “assembled” (PHP + MySQL + theme) and what TTFB depends on", "distinguish page cache, object cache (Redis/Memcached, transient) and browser cache and determine when each is needed", "apply image optimisation (WebP/AVIF, dimensions, srcset, lazy loading) and CSS/JS minification, compression (gzip/Brotli) and defer", "read the Core Web Vitals metrics (LCP, INP, CLS) and calculate page weight", "explain how a CDN works (origin, edge/PoP, HIT/MISS) and choose ways to connect it to a WordPress site", "calculate the cache hit ratio and latency in Python and justify optimisation results with figures"], "plan": ["Caching strategies (page cache, object cache, browser cache)", "Optimising load time (image optimization, minify)", "CDN integratsiyasi"], "file": "12_Unumdorlikni_optimallashtirish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M12", "kind": "maruza", "num": 12, "prog": "cms", "title": "Performance optimisation", "lead": "An online store advertised on a sale day — visitors poured in, but the site opens in 8 seconds and shoppers abandon their carts. Is the server weak? Often it is not: the site “bakes” the same page from scratch for every visitor, sends 3 MB images uncompressed, and answers a customer in Tashkent from Frankfurt. In this lesson you will learn, by measuring in simulators, the three pillars of speeding up a WordPress site — <b>caching</b>, <b>lightening the load</b> and <b>CDN</b>.", "duration": "2 academic hours (80 minutes)", "goals": ["explain how a WordPress page is “assembled” (PHP + MySQL + theme) and what TTFB depends on", "distinguish page cache, object cache (Redis/Memcached, transient) and browser cache and determine when each is needed", "apply image optimisation (WebP/AVIF, dimensions, srcset, lazy loading) and CSS/JS minification, compression (gzip/Brotli) and defer", "read the Core Web Vitals metrics (LCP, INP, CLS) and calculate page weight", "explain how a CDN works (origin, edge/PoP, HIT/MISS) and choose ways to connect it to a WordPress site", "calculate the cache hit ratio and latency in Python and justify optimisation results with figures"], "plan": ["Caching strategies (page cache, object cache, browser cache)", "Optimising load time (image optimization, minify)", "CDN integration"], "file": "12_Unumdorlikni_optimallashtirish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▦</span><span>CMS Systems</span></a>
@@ -651,16 +651,16 @@ code{color:var(--accent)}
   <p class="lead-p">First try to recall the meaning of the term yourself, then click the card to check.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
-   {"t":"Kesh (cache)","d":"A copy of a result that was computed or downloaded once, stored in a place where it can be fetched fast. On the next request the result is not computed again."},
+   {"t":"Cache","d":"A copy of a result, computed or downloaded once, kept in a fast-access place. On the next request the result is not computed again."},
    {"t":"TTFB (Time To First Byte)","d":"The time from sending a request until the first byte arrives from the server. Slow PHP and many SQL queries increase TTFB."},
-   {"t":"Page cache","d":"Storing a ready HTML page in a file or in memory and serving it to later visitors without PHP and MySQL. The biggest gain is here."},
-   {"t":"Object cache","d":"SQL so‘rovlar natijalari va PHP obyektlarini xotirada (Redis, Memcached) saqlash. WordPress’da <code>wp_cache_get()</code> / <code>wp_cache_set()</code>."},
+   {"t":"Page cache","d":"Saving a ready HTML page in a file or in memory and serving it to later visitors without PHP and MySQL. This brings the biggest gain."},
+   {"t":"Object cache","d":"Keeping SQL query results and PHP objects in memory (Redis, Memcached). In WordPress: <code>wp_cache_get()</code> / <code>wp_cache_set()</code>."},
    {"t":"Browser cache","d":"Storing CSS, JS, images and fonts in the user’s browser. The server controls it with the <code>Cache-Control</code> and <code>Expires</code> headers."},
-   {"t":"Hit / Miss","d":"HIT — so‘ralgan narsa keshda topildi (tez). MISS — keshda yo‘q, asl manbadan olinadi (sekin). Hit ratio = HIT / jami so‘rovlar."},
-   {"t":"Minify (kichraytirish)","d":"Reducing file size by removing spaces, comments and extra characters from CSS, JS and HTML code. The way the code works does not change."},
-   {"t":"Lazy loading","d":"Ekranda ko‘rinmayotgan rasm va iframe’larni foydalanuvchi ularga yaqinlashgandagina yuklash: <code>loading=\"lazy\"</code>."},
-   {"t":"CDN (Content Delivery Network)","d":"A network that stores copies of static files on servers in different points of the world (edge/PoP) and serves the user from the nearest one."},
-   {"t":"Core Web Vitals","d":"Google’s user-experience metrics: LCP (main content load), INP (responsiveness), CLS (page “jumping”)."}
+   {"t":"Hit / Miss","d":"HIT: the requested item was found in the cache (fast). MISS: it is not cached and is taken from the original source (slow). Hit ratio = HIT / total requests."},
+   {"t":"Minify","d":"Removing spaces, comments and unnecessary characters from CSS, JS and HTML code to reduce file size. The code works the same."},
+   {"t":"Lazy loading","d":"Loading off-screen images and iframes only when the user gets close to them: <code>loading=\"lazy\"</code>."},
+   {"t":"CDN (Content Delivery Network)","d":"A network that stores copies of static files on servers (edge/PoP) around the world and serves each user from the nearest one."},
+   {"t":"Core Web Vitals","d":"Google’s user experience metrics: LCP (loading of the main content), INP (responsiveness), CLS (page layout “jumping”)."}
   ]
   </script></div>
 </section>
@@ -782,7 +782,7 @@ code{color:var(--accent)}
       var kb=60+(ret&&bc.checked?0:1180);
       S.sum+=ttfb; S.tr+=kb;
       var tr=document.createElement('tr');
-      tr.innerHTML='<td>'+S.n+'</td><td>'+(ret?'qaytgan':'yangi')+'</td><td class="'+(page==='HIT'?'hit':page==='MISS'?'miss':'')+'">'+page+'</td><td class="'+(obj==='HIT'?'hit':obj==='MISS'?'miss':'')+'">'+obj+'</td><td>'+nq+'</td><td>'+ttfb+' ms</td><td>'+kb+' KB'+(ret&&bc.checked?' (304/kesh)':'')+'</td>';
+      tr.innerHTML='<td>'+S.n+'</td><td>'+(ret?'qaytgan':'yangi')+'</td><td class="'+(page==='HIT'?'hit':page==='MISS'?'miss':'')+'">'+page+'</td><td class="'+(obj==='HIT'?'hit':obj==='MISS'?'miss':'')+'">'+obj+'</td><td>'+nq+'</td><td>'+ttfb+' ms</td><td>'+kb+' KB'+(ret&&bc.checked?' (304/cache)':'')+'</td>';
       tb.appendChild(tr); q('.m12-log').scrollTop=1e6;
       var tot=Math.max(ttfb,1), bar=q('.m12-bar');
       bar.innerHTML='<span style="width:'+(net*100/tot)+'%;background:#64748B">tarmoq</span><span style="width:'+(php*100/tot)+'%;background:#3858E9">PHP</span><span style="width:'+(sql*100/tot)+'%;background:#DC2626">SQL×'+nq+'</span><span style="width:'+(tpl*100/tot)+'%;background:#EA580C">mavzu</span>';
@@ -794,7 +794,7 @@ code{color:var(--accent)}
     }
     q('.m12-one').onclick=function(){ req(false); };
     q('.m12-many').onclick=function(){ var start=S.n, sum0=S.sum; for(var i=0;i<20;i++) req(true); if((S.sum-sum0)/20<150) mark(1); };
-    q('.m12-purge').onclick=function(){ S.pageWarm=false; S.afterPurge=true; var tr=document.createElement('tr'); tr.innerHTML='<td colspan="7" style="color:var(--warn)">— The product price changed: the page cache was cleared (purge). The matching keys in the object cache are also refreshed —</td>'; tb.appendChild(tr); };
+    q('.m12-purge').onclick=function(){ S.pageWarm=false; S.afterPurge=true; var tr=document.createElement('tr'); tr.innerHTML='<td colspan="7" style="color:var(--warn)">— A product price changed: the page cache was purged. The related object cache keys are updated too —</td>'; tb.appendChild(tr); };
     q('.m12-reset').onclick=reset;
     [pc,oc,bc].forEach(function(c){ c.onchange=function(){ if(!pc.checked) S.pageWarm=false; if(!oc.checked) S.objWarm=false; }; });
     reset();
@@ -869,7 +869,7 @@ for _ in range(n):
 
 # natijani chiqaring
   </script>
-  <script type="application/json" class="testlar">[{"in":"5\nHIT\nMISS\nHIT\nHIT\nHIT","out":"Hit ratio: 80.0%\nYaxshi","nom":"4/5 = 80%"},{"in":"4\nMISS\nMISS\nHIT\nMISS","out":"Hit ratio: 25.0%\nKeshni sozlang","nom":"1/4"},{"in":"3\nhit\nHit\nmiss","out":"Hit ratio: 66.7%\nKeshni sozlang","nom":"kichik harflar"},{"in":"2\nHIT\nHIT","out":"Hit ratio: 100.0%\nYaxshi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"5\nHIT\nMISS\nHIT\nHIT\nHIT","out":"Hit ratio: 80.0%\nYaxshi","nom":"4/5 = 80%"},{"in":"4\nMISS\nMISS\nHIT\nMISS","out":"Hit ratio: 25.0%\nKeshni sozlang","nom":"1/4"},{"in":"3\nhit\nHit\nmiss","out":"Hit ratio: 66.7%\nKeshni sozlang","nom":"lowercase letters"},{"in":"2\nHIT\nHIT","out":"Hit ratio: 100.0%\nYaxshi"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 hit = 0
@@ -886,10 +886,10 @@ else:
   </script></div>
 
   <div class="w-tf" data-title="Quick check: Topic 12.1"><script type="application/json">
-  [{"s":"On a site with page cache enabled, a logged-in administrator also usually sees the cached page.","a":false,"e":"Logged-in users (with the admin bar and edit buttons) are usually excluded from the cache — otherwise the admin bar could become visible to guests."},
-   {"s":"Redis and Memcached are in-memory data stores used for the object cache.","a":true,"e":"Ular kalit-qiymat juftliklarini operativ xotirada saqlaydi va WordPress’ga <code>object-cache.php</code> drop-in orqali ulanadi."},
+  [{"s":"On a site with page cache enabled, a logged-in administrator usually sees the cached page too.","a":false,"e":"Logged-in users (with the admin bar and edit buttons) are usually excluded from the cache; otherwise guests might see the admin panel."},
+   {"s":"Redis and Memcached are in-memory data stores used for object caching.","a":true,"e":"They keep key-value pairs in RAM and connect to WordPress through the <code>object-cache.php</code> drop-in."},
    {"s":"Transients work only on a server with Redis installed.","a":false,"e":"Without a persistent object cache, transients are written to the <code>wp_options</code> table. The API is the same."},
-   {"s":"<code>style.css?ver=1.4.3</code> — brauzer keshini «aldab», yangi faylni yuklatishning usuli.","a":true,"e":"Because the URL changed, the browser takes it as a new resource (cache busting)."}]
+   {"s":"<code>style.css?ver=1.4.3</code> is a way to “trick” the browser cache and make it load the new file.","a":true,"e":"Because the URL changed, the browser treats it as a new resource (cache busting)."}]
   </script></div>
 </section>
 
@@ -1008,7 +1008,7 @@ else:
       var nk=w.querySelector('.m12-net').value, c=calc(nk), max=0;
       c.list.forEach(function(x){ if(x.kb>max) max=x.kb; });
       w.querySelector('.m12-wf').innerHTML=c.list.map(function(x){
-        var lab=x.skip?'o‘chirildi':x.lazy?'lazy':x.kb+' KB';
+        var lab=x.skip?'deleted':x.lazy?'lazy':x.kb+' KB';
         return '<div class="m12-r'+(x.skip||x.lazy?' off':'')+'"><span class="nm">'+x.r.n+(x.blk&&!x.skip?' •':'')+'</span><span>'+lab+'</span><span><span class="b" style="display:block;width:'+Math.max(1,x.kb*100/max)+'%;background:'+col[x.r.t]+'"></span></span></div>';
       }).join('');
       w.querySelector('.m12-kb').textContent=c.tot>=1024?(c.tot/1024).toFixed(2)+' MB':c.tot+' KB';
@@ -1019,7 +1019,7 @@ else:
       var l4=calc('4g').lcp, l3=calc('3g').lcp;
       if(l4<=2.5) ok4=true; if(l3<=4) ok3=true;
       var m=w.querySelector('.m12-msg');
-      m.innerHTML=(ok4?'✓':'○')+' LCP ≤ 2.5 s on 4G (now'+l4.toFixed(2)+' s) &nbsp; '+(ok3?'✓':'○')+' LCP ≤ 4 s on slow 3G (now'+l3.toFixed(2)+' s)'+(ok4&&ok3?'<br><b>Great! Write in your notebook which method gave the biggest gain.</b>':'<br><small>The • mark is a render-blocking file (the page is not drawn until it has loaded).</small>');
+      m.innerHTML=(ok4?'✓':'○')+' LCP ≤ 2.5 s on 4G (now '+l4.toFixed(2)+' s) &nbsp; '+(ok3?'✓':'○')+' LCP ≤ 4 s on slow 3G (now '+l3.toFixed(2)+' s)'+(ok4&&ok3?'<br><b>Great! Write down in your notebook which method gave the biggest gain.</b>':'<br><small>The • mark means a render-blocking file (the page is not drawn until it loads).</small>');
     }
     w.querySelectorAll('input,select').forEach(function(e){ e.addEventListener('change',draw); });
     draw();
@@ -1047,7 +1047,7 @@ css = input()
 
 print(css)
   </script>
-  <script type="application/json" class="testlar">[{"in":"/* karta */ .card { padding : 16px ; color : red ; }","out":".card{padding:16px;color:red}","nom":"izoh + bo‘sh joylar"},{"in":"h1 , h2 { margin : 0 }","out":"h1,h2{margin:0}","nom":"vergul"},{"in":"a{color:blue;}   /* havola */   p { line-height : 1.6 ; }","out":"a{color:blue}p{line-height:1.6}","nom":"ikki qoida"},{"in":".btn   {   font-family :  Inter ,  sans-serif ; }","out":".btn{font-family:Inter,sans-serif}","nom":"ketma-ket bo‘sh joylar"}]</script>
+  <script type="application/json" class="testlar">[{"in":"/* karta */ .card { padding : 16px ; color : red ; }","out":".card{padding:16px;color:red}","nom":"comment + spaces"},{"in":"h1 , h2 { margin : 0 }","out":"h1,h2{margin:0}","nom":"comma"},{"in":"a{color:blue;}   /* havola */   p { line-height : 1.6 ; }","out":"a{color:blue}p{line-height:1.6}","nom":"two rules"},{"in":".btn   {   font-family :  Inter ,  sans-serif ; }","out":".btn{font-family:Inter,sans-serif}","nom":"consecutive spaces"}]</script>
   <script type="text/plain" class="yechim">
 import re
 css = input()
@@ -1067,7 +1067,7 @@ print(css.strip())
   </tbody></table></div>
 
   <div class="w-match" data-title="Problem → solution"><script type="application/json">
-  [["A 2.4 MB JPEG hero banner","Convert to WebP/AVIF and the right size"],["30 product images at the bottom of the page load at once","loading=\"lazy\""],["When an image loads, the text “jumps” down (CLS)","Give the &lt;img&gt; a width and height"],["5 JS files in the &lt;head&gt; stop the page from being drawn","defer atributi"],["style.css izohlar va bo‘sh joylarga to‘la","Minify"],["The server sends HTML uncompressed","gzip or Brotli"]]
+  [["Hero banner, 2.4 MB JPEG","Convert to WebP/AVIF at the right size"],["30 product images at the bottom of the page load immediately","loading=\"lazy\""],["Text “jumps” down when an image loads (CLS)","Give &lt;img&gt; a width and height"],["5 JS files in &lt;head&gt; block page rendering","the defer attribute"],["style.css is full of comments and blank space","Minify"],["The server sends HTML uncompressed","gzip or Brotli"]]
   </script></div>
 </section>
 
@@ -1107,8 +1107,8 @@ print(css.strip())
   <script>
   (function(){
     var w=document.getElementById('m12-cdn'); if(!w) return;
-    var C={nyu:{n:'Nyu-York',x:60,y:150,o:95,e:6,pop:'nyc'},fra:{n:'Frankfurt',x:250,y:110,o:4,e:3,pop:'fra'},mos:{n:'Moskva',x:350,y:80,o:45,e:5,pop:'mow'},tas:{n:'Toshkent',x:500,y:150,o:105,e:8,pop:'tas'},and:{n:'Andijon',x:575,y:135,o:115,e:14,pop:'tas'},sam:{n:'Samarqand',x:465,y:175,o:110,e:12,pop:'tas'}};
-    var P={nyc:{x:80,y:185,n:'PoP NY'},fra:{x:250,y:150,n:'PoP Frankfurt'},mow:{x:370,y:120,n:'PoP Moskva'},tas:{x:520,y:195,n:'Nearest PoP (example)'}};
+    var C={nyu:{n:'New York',x:60,y:150,o:95,e:6,pop:'nyc'},fra:{n:'Frankfurt',x:250,y:110,o:4,e:3,pop:'fra'},mos:{n:'Moscow',x:350,y:80,o:45,e:5,pop:'mow'},tas:{n:'Tashkent',x:500,y:150,o:105,e:8,pop:'tas'},and:{n:'Andijan',x:575,y:135,o:115,e:14,pop:'tas'},sam:{n:'Samarkand',x:465,y:175,o:110,e:12,pop:'tas'}};
+    var P={nyc:{x:80,y:185,n:'PoP NY'},fra:{x:250,y:150,n:'PoP Frankfurt'},mow:{x:370,y:120,n:'PoP Moscow'},tas:{x:520,y:195,n:'Nearby PoP (example)'}};
     var O={x:230,y:60};
     var cur='and';
     var nodes=w.querySelector('.m12-nodes'), lines=w.querySelector('.m12-lines');
@@ -1124,13 +1124,13 @@ print(css.strip())
       if(!on){
         var t=c.o*trips+150;
         ln='<line class="m12-ln" x1="'+c.x+'" y1="'+c.y+'" x2="'+O.x+'" y2="'+O.y+'" stroke="#DC2626" stroke-width="3"/>';
-        out=c.n+' → Origin (CDN yo‘q)\nRTT ≈ '+c.o+' ms × '+trips+' marta (DNS, TCP, TLS, HTML, CSS, rasm…)\n+ server ishlovi ≈ 150 ms\nTaxminiy yuklanish: '+t+' ms';
+        out=c.n+' → Origin (no CDN)\nRTT ≈ '+c.o+' ms × '+trips+' times (DNS, TCP, TLS, HTML, CSS, images…)\n+ server processing ≈ 150 ms\nEstimated load time: '+t+' ms';
       } else {
         var p=P[c.pop], eo=Math.max(4,c.o-c.e);
         var hitT=c.e*trips+20, missT=c.e*trips+eo*2+150, t=Math.round(h*hitT+(1-h)*missT);
         ln='<line class="m12-ln" x1="'+c.x+'" y1="'+c.y+'" x2="'+p.x+'" y2="'+p.y+'" stroke="#059669" stroke-width="3"/>';
         if(h<1) ln+='<line class="m12-ln" x1="'+p.x+'" y1="'+p.y+'" x2="'+O.x+'" y2="'+O.y+'" stroke="#EA580C" stroke-width="1.5" opacity="'+(0.3+0.7*(1-h))+'"/>';
-        out=c.n+' → '+p.n+' (CDN)\nHIT: RTT ≈ '+c.e+' ms × '+trips+' + 20 ms = '+hitT+' ms\nMISS: edge origin’ga boradi = '+missT+' ms\nHit ratio '+Math.round(h*100)+'% bo‘lganda o‘rtacha ≈ '+t+' ms\nCDN’siz: '+(c.o*trips+150)+' ms → tejash ≈ '+Math.max(0,Math.round(100-t*100/(c.o*trips+150)))+'%';
+        out=c.n+' → '+p.n+' (CDN)\nHIT: RTT ≈ '+c.e+' ms × '+trips+' + 20 ms = '+hitT+' ms\nMISS: the edge goes to the origin = '+missT+' ms\nHit ratio '+Math.round(h*100)+'% hit ratio, the average ≈ '+t+' ms\nWithout CDN: '+(c.o*trips+150)+' ms → saving ≈ '+Math.max(0,Math.round(100-t*100/(c.o*trips+150)))+'%';
       }
       lines.innerHTML=ln; w.querySelector('.m12-out').textContent=out;
     };
@@ -1163,9 +1163,9 @@ print(css.strip())
   </tbody></table></div>
 
   <div class="w-trials" data-title="Predict, then check"><script type="application/json">
-  [{"t":"CDN and the new logo","task":"<p>Siz <code>logo.png</code> faylini xuddi shu nom bilan yangisiga almashtirdingiz. CDN’da fayl 30 kunlik <code>max-age</code> bilan keshlangan.</p>","predict":{"q":"What will visitors see?","o":["The new logo immediately","The old logo until the cache expires or a purge is done","No logo at all","Only people in Frankfurt see the new one"],"a":1},"result":"Most people will see the <b>old</b> logo.","why":"Edge serverlar va brauzerlar faylni muddati tugaguncha qayta so‘ramaydi. Yechim: fayl nomini/versiyasini o‘zgartirish (<code>logo-v2.png</code>, <code>?ver=2</code>) yoki CDN panelidan purge.","more":"So a long cache + a version parameter for static files is the right pairing."},
-   {"t":"HTTPS site, HTTP CDN","task":"<p>Sayt <code>https://</code> da, CDN manzili esa <code>http://cdn.uzbekshop.uz</code> deb kiritildi.</p>","predict":{"q":"What does the browser do?","o":["Hammasi ishlaydi","Images and CSS are blocked (mixed content)","Sayt tezlashadi","The CDN switches to HTTPS automatically"],"a":1},"result":"<b>Mixed Content</b> errors in the console, CSS/JS do not load.","why":"Non-secure resources inside a secure page are blocked in modern browsers, or are upgraded to HTTPS automatically and cause an error.","more":"Always enter the CDN address with <code>https://</code>."},
-   {"t":"A logged-in user","task":"<p>In a DNS-proxy CDN, the “Cache Everything” rule was applied to the whole site, without exceptions.</p>","predict":{"q":"What is the risk?","o":["Hech qanday","The admin panel or another user’s page may be cached and become visible to strangers","Sayt sekinlashadi","SEO yaxshilanadi"],"a":1},"result":"The risk of personal pages getting cached.","why":"Keshlash qoidalariga albatta istisnolar qo‘shiladi: <code>/wp-admin/*</code>, <code>/wp-login.php</code>, savat, checkout va login cookie’lari bor so‘rovlar.","more":"Many CDNs offer ready-made rules or an official plugin for WordPress."}]
+  [{"t":"CDN and a new logo","task":"<p>You replaced the <code>logo.png</code> file with a new one under the same name. On the CDN the file is cached with a 30-day <code>max-age</code>.</p>","predict":{"q":"What will visitors see?","o":["The new logo right away","The old logo until the cache expires or is purged","The logo does not appear at all","Only people in Frankfurt see the new one"],"a":1},"result":"Most people see the <b>old</b> logo.","why":"Edge servers and browsers do not request the file again until it expires. Solution: change the file name or version (<code>logo-v2.png</code>, <code>?ver=2</code>) or purge it from the CDN panel.","more":"That is why long caching of static files plus a version parameter is the ideal pair."},
+   {"t":"HTTPS site, HTTP CDN","task":"<p>The site is on <code>https://</code>, but the CDN address was entered as <code>http://cdn.uzbekshop.uz</code>.</p>","predict":{"q":"What does the browser do?","o":["Everything works","Images and CSS are blocked (mixed content)","The site gets faster","The CDN switches to HTTPS automatically"],"a":1},"result":"<b>Mixed Content</b> errors in the console; CSS/JS do not load.","why":"Modern browsers block insecure resources inside a secure page, or upgrade them to HTTPS automatically, and report errors.","more":"Always enter the CDN address with <code>https://</code>."},
+   {"t":"Logged-in user","task":"<p>On a DNS-proxy CDN, a “Cache Everything” rule was applied to the whole site with no exceptions.</p>","predict":{"q":"What is the risk?","o":["None","The admin panel or another user’s page may be cached and shown to strangers","The site gets slower","SEO improves"],"a":1},"result":"Risk of private pages being cached.","why":"Exceptions must be added to caching rules: <code>/wp-admin/*</code>, <code>/wp-login.php</code>, the cart, checkout and requests with login cookies.","more":"Many CDNs offer ready-made rules or an official plugin for WordPress."}]
   </script></div>
 </section>
 
@@ -1199,26 +1199,26 @@ print(css.strip())
   </div>
   <div class="w-tf" data-title="True or false?"><script type="application/json">
   [{"s":"A CDN is needed only for videos.","a":false,"e":"A CDN delivers images, CSS, JS, fonts and even HTML pages."},
-   {"s":"The <code>defer</code> attribute reduces the size of the JS file.","a":false,"e":"Hajm o‘zgarmaydi; fayl parallel yuklanadi va HTML tahlilidan keyin bajariladi — sahifa tezroq chiziladi."},
-   {"s":"Page cache sharply reduces TTFB.","a":true,"e":"The PHP and SQL stages are bypassed, and the ready HTML is served at once."},
-   {"s":"Giving images a width and height improves the CLS metric.","a":true,"e":"The browser reserves the space in advance, and the content does not jump."},
-   {"s":"A CDN with a 20% hit ratio always speeds up the site noticeably.","a":false,"e":"MISS’larda so‘rov edge → origin yo‘lini bosadi; past hit ratio’da foyda kam, ba’zan zarar."}]
+   {"s":"The <code>defer</code> attribute reduces the size of a JS file.","a":false,"e":"The size does not change; the file loads in parallel and runs after the HTML is parsed, so the page renders sooner."},
+   {"s":"Page cache cuts TTFB sharply.","a":true,"e":"The PHP and SQL stages are skipped and the ready HTML is served at once."},
+   {"s":"Giving images width and height improves CLS.","a":true,"e":"The browser reserves the space in advance, so content does not jump."},
+   {"s":"A CDN with a 20% hit ratio still always speeds up the site noticeably.","a":false,"e":"On a MISS the request travels edge → origin; with a low hit ratio there is little benefit, sometimes even harm."}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 12"><script type="application/json">
-  [{"q":"Which cache type stores a ready HTML page?","o":["Page cache","Object cache","Browser cache","Opcode cache"],"a":0,"e":"Page cache stores the whole page and bypasses PHP and SQL."},
-   {"q":"What is most often used for a persistent object cache in WordPress?","o":["Redis or Memcached","wp-config.php","CDN",".htaccess"],"a":0,"e":"Xotiradagi kalit-qiymat omborlari <code>object-cache.php</code> drop-in orqali ulanadi."},
-   {"q":"<code>set_transient( 'kalit', $qiymat, HOUR_IN_SECONDS )</code> nimani bildiradi?","o":["Cache the value for 1 hour","Delete the value after 1 hour and never store it","Run cron every hour","Block the page for 1 hour"],"a":0,"e":"A transient is a cache entry with an expiry time."},
-   {"q":"Which page is DANGEROUS to put into the page cache?","o":["The WooCommerce cart (/cart/)","The “About us” page","Blog maqolasi","Kategoriya arxivi"],"a":0,"e":"The cart is personal for each user."},
-   {"q":"Which header tells the browser cache to keep a file for 1 year?","o":["Cache-Control: public, max-age=31536000","Cache-Control: no-store","Content-Encoding: gzip","X-Cache: MISS"],"a":0,"e":"max-age soniyalarda: 365 × 24 × 3600 = 31 536 000."},
-   {"q":"What is the “good” threshold for LCP?","o":["2.5 seconds or less","0,1","200 ms","10 soniya"],"a":0,"e":"0.1 is the CLS threshold, 200 ms is the INP threshold."},
-   {"q":"What must you not do to the main banner image on the first screen?","o":["loading=\"lazy\" qo‘yish","Convert to WebP","Give width/height","srcset qo‘shish"],"a":0,"e":"Lazy loading delays the LCP element."},
-   {"q":"What changes as a result of minify?","o":["The file size decreases, the way it works does not change","The code turns into an algorithm that runs faster","Rasmlar siqiladi","Fayl shifrlanadi"],"a":0,"e":"Comments and spaces are removed."},
-   {"q":"What is an “edge server” in a CDN?","o":["A cache server located close to the user","The site’s original server","DNS serveri","The database server"],"a":0,"e":"Asl server — origin; edge/PoP — tarqatilgan kesh tugunlari."},
-   {"q":"<code>style.css?ver=2.1</code> dagi versiya parametri nima uchun?","o":["To bypass the browser/CDN cache when the file is updated (cache busting)","To minify the CSS","Faylni himoyalash","SEO uchun"],"a":0,"e":"If the URL changes, the cache takes it as a new resource."}]
+  [{"q":"Which type of cache stores a ready HTML page?","o":["Page cache","Object cache","Browser cache","Opcode cache"],"a":0,"e":"Page cache stores the whole page and bypasses PHP and SQL."},
+   {"q":"What is often used for a persistent object cache in WordPress?","o":["Redis or Memcached","wp-config.php","CDN",".htaccess"],"a":0,"e":"In-memory key-value stores are connected through the <code>object-cache.php</code> drop-in."},
+   {"q":"What does <code>set_transient( 'kalit', $qiymat, HOUR_IN_SECONDS )</code> mean?","o":["Cache the value for 1 hour","Delete the value after 1 hour and never store it","Run cron every hour","Block the page for 1 hour"],"a":0,"e":"A transient is a cache entry with an expiry time."},
+   {"q":"Which page is DANGEROUS to put in the page cache?","o":["The WooCommerce cart (/cart/)","The “About us” page","Blog article","Category archive"],"a":0,"e":"The cart is personal for each user."},
+   {"q":"Which header tells the browser to keep a file in its cache for 1 year?","o":["Cache-Control: public, max-age=31536000","Cache-Control: no-store","Content-Encoding: gzip","X-Cache: MISS"],"a":0,"e":"max-age is in seconds: 365 × 24 × 3600 = 31,536,000."},
+   {"q":"What is the “good” threshold for LCP?","o":["2.5 seconds or less","0,1","200 ms","10 seconds"],"a":0,"e":"0.1 is the CLS threshold and 200 ms is the INP threshold."},
+   {"q":"What should you not do to the main banner image on the first screen?","o":["Add loading=\"lazy\"","Convert it to WebP","Set width/height","Add srcset"],"a":0,"e":"Lazy loading delays the LCP element."},
+   {"q":"What changes as a result of minification?","o":["The file gets smaller and works the same","The code turns into a faster algorithm","Images are compressed","The file gets encrypted"],"a":0,"e":"Comments and whitespace are removed."},
+   {"q":"What is an “edge server” in a CDN?","o":["A cache server located close to the user","The site’s original server","The DNS server","The database server"],"a":0,"e":"The original server is the origin; edge/PoP are distributed cache nodes."},
+   {"q":"What is the version parameter in <code>style.css?ver=2.1</code> for?","o":["To bypass the browser/CDN cache when the file is updated (cache busting)","To minify the CSS","Protecting a file","For SEO"],"a":0,"e":"If the URL changes, the cache treats it as a new resource."}]
   </script></div>
 </section>
 
@@ -1249,7 +1249,7 @@ print(css.strip())
     <li>A “before / after” table and a 1-page conclusion: which method gave the biggest gain and why.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["An online clothing store (WooCommerce): 20 products, a catalog with large images, cart and checkout exceptions.","A news portal: 30 articles a day, a “most read” block on the home page (with a transient).","A university faculty site: news, a list of teachers, PDF files, a class schedule page.","A restaurant site: a menu gallery (40+ images), a table booking form (must not be cached).","A travel agency: tour packages, large background images and video, customers in Tashkent and Moscow (CDN analysis).","A photographer’s portfolio: experiments with high-quality images, WebP/AVIF and lazy loading.","An online courses platform: many logged-in students — justify why an object cache (Redis) is needed.","A car dealership site: car cards, 360° images, a loan calculator (JS defer).","A medical clinic: doctors’ pages, an online appointment form, 80% mobile users.","A bookstore: 500+ products, a search page (a caching problem), category archives.","A sports club: a training schedule (updated often — a purge strategy), a gallery.","A personal blog: 3 heavy plugins (a slider, social network buttons, a form) — find which one is slowing it down."]
+  ["Online clothing shop (WooCommerce): 20 products, a catalogue with large images, cart and checkout exceptions.","News portal: 30 articles a day, a “most read” block on the home page (using a transient).","University faculty site: news, a list of teachers, PDF files, a class timetable page.","Restaurant site: a menu gallery (40+ images) and a table booking form (must not be cached).","Travel agency: tour packages, large background images and video, clients in Tashkent and Moscow (CDN analysis).","Photographer’s portfolio: high-quality images; experiment with WebP/AVIF and lazy loading.","Online course platform: many logged-in students; justify the need for an object cache (Redis).","Car dealership site: car cards, 360° images, a loan calculator (JS defer).","Medical clinic: doctors’ pages, an online appointment form, 80% mobile users.","Bookshop: 500+ products, a search page (a caching problem), category archives.","Sports club: a training timetable (updated often, so plan a purge strategy) and a gallery.","Personal blog with 3 heavy plugins (slider, social buttons, form): find which one slows it down."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1470,7 +1470,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1593,7 +1593,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

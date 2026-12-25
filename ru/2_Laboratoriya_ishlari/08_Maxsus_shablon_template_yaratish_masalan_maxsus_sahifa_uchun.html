@@ -650,14 +650,14 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"Шаблон страницы (page template)","d":"Пользовательский файл шаблона, который выбирается в редакторе. В начале файла находится комментарий <code>Template Name:</code>."},
-   {"t":"Template Name","d":"Название шаблона, которое видно в списке редактора: <code>Template Name: O‘qituvchilar ro‘yxati</code>."},
-   {"t":"Template Post Type","d":"Shablon qaysi turlar uchun ochiq: <code>Template Post Type: post, page, oqituvchi</code>. Yozilmasa — faqat sahifalar uchun. WordPress 4.7 dan."},
-   {"t":"page-{slug}.php","d":"Ierarxiya bo‘yicha <b>avtomatik</b> ishlaydigan fayl: masalan, <code>page-aloqa.php</code> faqat slug’i «aloqa» bo‘lgan sahifaga. Muharrirda tanlanmaydi."},
-   {"t":"WP_Query","d":"Ma’lumotlar bazasidan istalgan yozuvlarni olish uchun sinf: <code>new WP_Query( [ 'post_type' =&gt; 'oqituvchi' ] )</code>."},
-   {"t":"wp_reset_postdata()","d":"Qo‘shimcha WP_Query siklidan keyin global <code>$post</code> ni asosiy so‘rovga qaytaradi. Unutilsa, sahifaning qolgan qismi «begona» yozuv ma’lumotini ko‘rsatadi."},
-   {"t":"get_post_meta()","d":"Yozuvning qo‘shimcha maydonini (meta) o‘qish: <code>get_post_meta( $id, 'lavozim', true )</code>."},
-   {"t":"customTemplates","d":"Blokli mavzularda <code>theme.json</code> dagi bo‘lim: <code>templates/</code> papkasidagi qo‘shimcha shablonlarni nomi va post turlari bilan e’lon qiladi."}
+   {"t":"Шаблон страницы (page template)","d":"Особый файл шаблона, выбираемый в редакторе. В начале файла — комментарий <code>Template Name:</code>."},
+   {"t":"Template Name","d":"Имя шаблона, видимое в списке редактора: <code>Template Name: O‘qituvchilar ro‘yxati</code>."},
+   {"t":"Template Post Type","d":"Для каких типов доступен шаблон: <code>Template Post Type: post, page, oqituvchi</code>. Если не указано — только для страниц. С WordPress 4.7."},
+   {"t":"page-{slug}.php","d":"Файл, работающий <b>автоматически</b> по иерархии: например, <code>page-aloqa.php</code> — только для страницы со slug «aloqa». В редакторе не выбирается."},
+   {"t":"WP_Query","d":"Класс для получения любых записей из базы: <code>new WP_Query( [ 'post_type' =&gt; 'oqituvchi' ] )</code>."},
+   {"t":"wp_reset_postdata()","d":"После дополнительного цикла WP_Query возвращает глобальную <code>$post</code> к основному запросу. Если забыть, остальная часть страницы покажет данные «чужой» записи."},
+   {"t":"get_post_meta()","d":"Чтение дополнительного поля (meta) записи: <code>get_post_meta( $id, 'lavozim', true )</code>."},
+   {"t":"customTemplates","d":"Раздел <code>theme.json</code> в блочных темах: объявляет дополнительные шаблоны из папки <code>templates/</code> с их названиями и типами записей."}
   ]
   </script></div>
 </section>
@@ -699,10 +699,10 @@ code{color:var(--accent)}
   <p>Полный порядок для страницы: <b>выбранный собственный шаблон</b> → <code>page-{slug}.php</code> → <code>page-{id}.php</code> → <code>page.php</code> → <code>singular.php</code> → <code>index.php</code>. Если файл выбранного шаблона удалён, WordPress переходит к следующей ступени иерархии.</p>
   <div class="callout warn"><span class="ct">Важно</span><p>Не начинайте имя файла с <code>page-</code> (например, <code>page-oqituvchilar-shablon.php</code>), иначе он может случайно стать файлом иерархии для страницы со slug «oqituvchilar-shablon». Рекомендуется: <code>page-templates/tpl-oqituvchilar.php</code> или <code>template-oqituvchilar.php</code>.</p></div>
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
-  [{"s":"Файл с заголовком Template Name появляется в списке шаблонов в редакторе.","a":true,"e":"WordPress сканирует файлы темы и читает этот комментарий."},
-   {"s":"<code>page-aloqa.php</code> ni muharrirda tanlash kerak.","a":false,"e":"Он работает автоматически по иерархии и в списке не виден."},
-   {"s":"Sahifaga maxsus shablon tanlangan bo‘lsa, u page-{slug}.php dan ustun turadi.","a":true,"e":"Выбранный шаблон в иерархии первый."},
-   {"s":"Если Template Post Type не указан, шаблон доступен и для записей (post).","a":false,"e":"По умолчанию — только для страниц."}]
+  [{"s":"Файл с заголовком Template Name появляется в списке шаблонов редактора.","a":true,"e":"WordPress сканирует файлы темы и читает этот комментарий."},
+   {"s":"<code>page-aloqa.php</code> нужно выбрать в редакторе.","a":false,"e":"Он работает автоматически по иерархии и в списке не показывается."},
+   {"s":"Если для страницы выбран особый шаблон, он имеет приоритет над page-{slug}.php.","a":true,"e":"Выбранный шаблон — первый в иерархии."},
+   {"s":"Без Template Post Type шаблон доступен и для записей (post).","a":false,"e":"По умолчанию — только для страниц."}]
   </script></div>
 </section>
 
@@ -775,10 +775,10 @@ code{color:var(--accent)}
       'single.php':{ro:true,s:'<?php\n// Ota mavzudagi yozuv shabloni\nget_header();\nwhile ( have_posts() ) : the_post(); the_title(); the_content(); endwhile;\nget_sidebar();\nget_footer();'}
     };
     var DOCS=[
-      {nom:'Sahifa: O‘qituvchilar',type:'page',slug:'oqituvchilar',id:12,title:'O‘qituvchilar',body:'Познакомьтесь с преподавателями нашей кафедры.',tpl:''},
-      {nom:'Страница: День открытых дверей',type:'page',slug:'ochiq-eshiklar',id:15,title:'День открытых дверей',body:'25-aprel, soat 10:00. Laboratoriyalar va startap-loyihalar ko‘rgazmasi.',tpl:''},
-      {nom:'Sahifa: Aloqa',type:'page',slug:'aloqa',id:18,title:'Aloqa',body:'Адрес: г. Андижан, ул. Университетская.',tpl:''},
-      {nom:'Yozuv: IT-hakaton',type:'post',slug:'it-hakaton',id:31,title:'IT-hakaton yakunlandi',body:'12 команд за 48 часов создали проекты.',tpl:''}
+      {nom:'Страница: Преподаватели',type:'page',slug:'oqituvchilar',id:12,title:'O‘qituvchilar',body:'Познакомьтесь с преподавателями нашей кафедры.',tpl:''},
+      {nom:'Страница: День открытых дверей',type:'page',slug:'ochiq-eshiklar',id:15,title:'День открытых дверей',body:'25 апреля, 10:00. Выставка лабораторий и стартап-проектов.',tpl:''},
+      {nom:'Страница: Контакты',type:'page',slug:'aloqa',id:18,title:'Aloqa',body:'Адрес: г. Андижан, ул. Университетская.',tpl:''},
+      {nom:'Запись: IT-хакатон',type:'post',slug:'it-hakaton',id:31,title:'IT-хакатон завершён',body:'12 команд за 48 часов создали проекты.',tpl:''}
     ];
     var STARTER='<?php\n/*\n * Template Name: \n */\nget_header();\n?>\n<main>\n<?php while ( have_posts() ) : the_post();\n    the_title( \'<h1>\', \'</h1>\' );\n    the_content();\nendwhile; ?>\n</main>\n<?php get_footer(); ?>';
     var cur='page.php', di=0, last={};
@@ -794,14 +794,14 @@ code{color:var(--accent)}
     function drawFiles(){
       var h='<div style="color:#72aee6;margin-bottom:4px">twentytwentyone-child/</div>';
       Object.keys(F).forEach(function(f){ h+='<span class="f'+(f===cur?' sel':'')+(F[f].ro?' ro':'')+'" data-f="'+f+'">'+f+(F[f].ro?' (ota)':'')+'</span>'; });
-      h+='<div style="margin-top:6px"><input class="a08-new" placeholder="page-templates/tpl-oqituvchilar.php"> <button type="button" class="a08-b ghost" data-mk="1">+ Fayl</button></div>';
+      h+='<div style="margin-top:6px"><input class="a08-new" placeholder="page-templates/tpl-oqituvchilar.php"> <button type="button" class="a08-b ghost" data-mk="1">+ Файл</button></div>';
       files.innerHTML=h;
-      W.querySelector('.a08-cur').textContent=cur+(F[cur].ro?' — faqat o‘qish':'');
+      W.querySelector('.a08-cur').textContent=cur+(F[cur].ro?' — только для чтения':'');
     }
     function openF(f){ cur=f; ta.value=F[f].s; ta.readOnly=!!F[f].ro; drawFiles(); }
     function drawDoc(){
       var d=DOCS[di]; var list=tpls(d.type);
-      ts.innerHTML='<option value="">Standart shablon</option>'+list.map(function(t){return '<option value="'+t.f+'"'+(d.tpl===t.f?' selected':'')+'>'+t.name.replace(/</g,'&lt;')+'</option>';}).join('');
+      ts.innerHTML='<option value="">Шаблон по умолчанию</option>'+list.map(function(t){return '<option value="'+t.f+'"'+(d.tpl===t.f?' selected':'')+'>'+t.name.replace(/</g,'&lt;')+'</option>';}).join('');
       if(d.tpl&&!list.some(function(t){return t.f===d.tpl;})) d.tpl='';
       W.querySelector('.a08-canvas').innerHTML='<h3>'+d.title+'</h3><p>'+d.body+'</p>';
       W.querySelector('.a08-slug').textContent='Slug: '+d.slug+' · ID: '+d.id+' · Tur: '+d.type;
@@ -810,27 +810,27 @@ code{color:var(--accent)}
       var d=DOCS[di], f=resolve(d), s=F[f].s;
       var hH=/get_header\s*\(/.test(s), hF=/get_footer\s*\(/.test(s), wh=hH||/wp_head\s*\(/.test(s), wf=hF||/wp_footer\s*\(/.test(s);
       var loop=/the_title\s*\(|the_content\s*\(/.test(s), q=/WP_Query/.test(s)&&/oqituvchi/.test(s), sb=/get_sidebar\s*\(/.test(s), reset=/wp_reset_postdata\s*\(/.test(s);
-      var o='<div class="bar">Ishlatilgan shablon: '+f+'</div><div class="a08-site">';
-      if(!wh) o+='<div class="w">wp_head() chaqirilmagan: mavzu CSS’i, plaginlar va admin bar yuklanmaydi!</div>';
-      if(hH) o+='<header><b>Каф. КИ</b><span>Главная · Кафедра · Контакты</span></header>';
+      var o='<div class="bar">Использованный шаблон: '+f+'</div><div class="a08-site">';
+      if(!wh) o+='<div class="w">wp_head() не вызвана: CSS темы, плагины и admin bar не загрузятся!</div>';
+      if(hH) o+='<header><b>Кафедра КИ</b><span>Главная · Кафедра · Контакты</span></header>';
       o+='<div class="lay"><div>';
       if(loop) o+='<h3 style="margin:4px 0">'+d.title+'</h3><p style="margin:0 0 6px">'+d.body+'</p>';
-      if(q){ o+='<div class="grid">'+[['Abdullayev A.','Kafedra mudiri'],['Karimova M.','Dotsent'],['Rahimov S.','Katta o‘qituvchi'],['Yusupova D.','Assistent']].map(function(t){return '<div class="t"><i></i><b>'+t[0]+'</b><br>'+t[1]+'</div>';}).join('')+'</div>'; if(!reset) o+='<p class="w" style="margin-top:8px">wp_reset_postdata() yo‘q: pastdagi qismlar oxirgi o‘qituvchi ma’lumotini ko‘rsatishi mumkin.</p>'; }
-      if(!loop&&!q) o+='<p class="w">Страница пуста: в шаблоне нет Loop (the_title / the_content) или запроса.</p>';
+      if(q){ o+='<div class="grid">'+[['Abdullayev A.','Заведующий кафедрой'],['Karimova M.','Dotsent'],['Rahimov S.','Старший преподаватель'],['Yusupova D.','Assistent']].map(function(t){return '<div class="t"><i></i><b>'+t[0]+'</b><br>'+t[1]+'</div>';}).join('')+'</div>'; if(!reset) o+='<p class="w" style="margin-top:8px">Нет wp_reset_postdata(): части ниже могут показывать данные последнего преподавателя.</p>'; }
+      if(!loop&&!q) o+='<p class="w">Страница пустая: в шаблоне нет Loop (the_title / the_content) или запроса.</p>';
       o+='</div>'+(sb?'<aside>Боковая панель: объявления</aside>':'')+'</div>';
-      if(hF) o+='<footer>© 2026 кафедра КИ ADU</footer>';
-      if(!wf) o+='<div class="w">wp_footer() chaqirilmagan: footer skriptlari yuklanmaydi!</div>';
+      if(hF) o+='<footer>© 2026 Кафедра КИ АГУ</footer>';
+      if(!wf) o+='<div class="w">wp_footer() не вызван: скрипты футера не загрузятся!</div>';
       o+='</div>';
       prev.innerHTML=o;
       last[di]={f:f,hH:hH,wh:wh,wf:wf,q:q,loop:loop,reset:reset};
       check();
     }
     var M=[
-      {t:'Создайте в child внутри <b>page-templates/</b> новый файл шаблона, впишите в заголовок <code>Template Name: O‘qituvchilar ro‘yxati</code> и сохраните — он должен появиться в списке «Шаблон» страницы «Преподаватели».',f:function(){return Object.keys(F).some(function(f){return /^page-templates\/.+\.php$/.test(f)&&/qituvchilar/i.test(hdr(F[f].s).name);});}},
-      {t:'Shablonga WP_Query qo‘shing (<code>\'post_type\' =&gt; \'oqituvchi\'</code>) va <code>wp_reset_postdata()</code> ni unutmang. «O‘qituvchilar» sahifasiga biriktirib, <b>Ko‘rish</b> — o‘qituvchilar to‘ri ogohlantirishsiz chiqsin.',f:function(){var r=last[0];return r&&r.q&&r.reset&&r.f!=='page.php';}},
-      {t:'Пусть этот шаблон доступен и для записей: добавьте <code>Template Post Type: post, page</code> и назначьте его записи «IT-хакатон».',f:function(){var r=last[3];return r&&r.f!=='single.php';}},
-      {t:'«Ochiq eshiklar kuni» uchun <b>landing</b> shabloni: get_header()/get_footer() yo‘q (menyusiz), lekin <code>wp_head()</code> va <code>wp_footer()</code> bor. Biriktirib, ko‘ring.',f:function(){var r=last[1];return r&&!r.hH&&r.wh&&r.wf&&r.loop;}},
-      {t:'Ierarxiya: «Aloqa» sahifasi <b>Standart shablon</b>da qolgan holda <code>page-aloqa.php</code> fayli ishlatilsin.',f:function(){var r=last[2];return r&&r.f==='page-aloqa.php'&&!DOCS[2].tpl;}}
+      {t:'В дочерней теме создайте в <b>page-templates/</b> новый файл шаблона, впишите в заголовок <code>Template Name: O‘qituvchilar ro‘yxati</code> и сохраните — он должен появиться в списке «Шаблон» страницы «Преподаватели».',f:function(){return Object.keys(F).some(function(f){return /^page-templates\/.+\.php$/.test(f)&&/qituvchilar/i.test(hdr(F[f].s).name);});}},
+      {t:'Добавьте в шаблон WP_Query (<code>\'post_type\' =&gt; \'oqituvchi\'</code>) и не забудьте <code>wp_reset_postdata()</code>. Прикрепите к странице «Преподаватели» и нажмите <b>Посмотреть</b> — сетка преподавателей должна вывестись без предупреждений.',f:function(){var r=last[0];return r&&r.q&&r.reset&&r.f!=='page.php';}},
+      {t:'Сделайте шаблон доступным и для записей: добавьте <code>Template Post Type: post, page</code> и попробуйте прикрепить его к записи «IT-хакатон».',f:function(){var r=last[3];return r&&r.f!=='single.php';}},
+      {t:'Шаблон <b>landing</b> для «Дня открытых дверей»: без get_header()/get_footer() (без меню), но с <code>wp_head()</code> и <code>wp_footer()</code>. Прикрепите и проверьте.',f:function(){var r=last[1];return r&&!r.hH&&r.wh&&r.wf&&r.loop;}},
+      {t:'Иерархия: страница «Контакты» остаётся на <b>Стандартном шаблоне</b>, а использоваться должен файл <code>page-aloqa.php</code>.',f:function(){var r=last[2];return r&&r.f==='page-aloqa.php'&&!DOCS[2].tpl;}}
     ];
     var done=M.map(function(){return false;});
     function check(){ var ms=W.querySelector('.a08-ms'); ms.innerHTML=''; M.forEach(function(m,i){ if(!done[i]&&m.f()) done[i]=true; var e=document.createElement('div'); e.className='a08-m'+(done[i]?' ok':''); e.innerHTML=(done[i]?':ik-ok: ':':ik-maqsad: ')+(i+1)+'. '+m.t; ms.appendChild(e); }); var e2=document.createElement('div'); e2.className='a08-m'; e2.innerHTML='Выполнено: <b>'+done.filter(Boolean).length+' / 5</b>'; ms.appendChild(e2); }
@@ -838,11 +838,11 @@ code{color:var(--accent)}
       var t=e.target.closest('[data-f],[data-mk]'); if(!t) return;
       if(t.dataset.f){ openF(t.dataset.f); return; }
       var n=files.querySelector('.a08-new').value.trim();
-      if(!/^([a-z0-9-]+\/)?[a-z0-9-]+\.php$/.test(n)){ alert('Fayl nomi: kichik lotin harflari, raqam va «-», .php bilan tugasin (masalan, page-templates/tpl-landing.php).'); return; }
+      if(!/^([a-z0-9-]+\/)?[a-z0-9-]+\.php$/.test(n)){ alert('Имя файла: строчные латинские буквы, цифры и «-», на конце .php (например, page-templates/tpl-landing.php).'); return; }
       if(F[n]){ openF(n); return; }
       F[n]={s:/^page-/.test(n.split('/').pop())?'<?php\nget_header();\nwhile ( have_posts() ) : the_post(); the_title( \'<h1>\', \'</h1>\' ); the_content(); endwhile;\nget_footer();':STARTER}; openF(n); drawDoc();
     });
-    W.querySelector('.a08-save').onclick=function(){ if(F[cur].ro) return; F[cur].s=ta.value; drawDoc(); prev.innerHTML='<div class="bar">Сохранено. Выберите документ и нажмите «Просмотр».</div>'; check(); };
+    W.querySelector('.a08-save').onclick=function(){ if(F[cur].ro) return; F[cur].s=ta.value; drawDoc(); prev.innerHTML='<div class="bar">Сохранено. Выберите документ и нажмите «Посмотреть».</div>'; check(); };
     ds.onchange=function(){ di=+ds.value; drawDoc(); };
     ts.onchange=function(){ DOCS[di].tpl=ts.value; };
     W.querySelector('.a08-view').onclick=view;
@@ -916,10 +916,10 @@ get_header(); <span class="tk">?&gt;</span>
 
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Предскажите результат"><script type="application/json">
-  [{"t":"Столкновение двух шаблонов","task":"<p>«Aloqa» (slug: aloqa) sahifasiga muharrirda «Landing» shabloni tanlangan. Mavzuda <code>page-aloqa.php</code> ham bor.</p>","predict":{"q":"Какой файл сработает?","o":["page-aloqa.php","Выбранный шаблон Landing","page.php","Xato chiqadi"],"a":1},"result":"Выбранный пользовательский шаблон (Landing)","why":"Sahifa ierarxiyasida tanlangan shablon <b>birinchi</b> tekshiriladi, page-{slug}.php — undan keyin.","more":"page-aloqa.php ishlashi uchun muharrirda «Standart shablon»ni qaytaring."},
-   {"t":"Шаблон не виден у записи","task":"<p>В заголовке шаблона есть только <code>Template Name: Keng maket</code>. Редактор ищет его при редактировании записи (post).</p>","predict":{"q":"Есть ли он в списке «Шаблон» записи?","o":["Ha","Нет — Template Post Type не указан","Его видит только администратор","Только в блочной теме"],"a":1},"result":"Yo‘q","why":"Без Template Post Type шаблон работает только для страниц.","more":"Добавьте <code>Template Post Type: post, page</code>."},
-   {"t":"Unutilgan wp_reset_postdata()","task":"<p>Shablonda o‘qituvchilar <code>WP_Query</code> sikli tugagach, pastda <code>the_title()</code> bilan sahifa nomi yana chiqariladi. <code>wp_reset_postdata()</code> yo‘q.</p>","predict":{"q":"Какой заголовок выведется внизу?","o":["Название страницы «O‘qituvchilar»","Имя последнего преподавателя","Bo‘sh","Ошибка"],"a":1},"result":"Имя последнего преподавателя","why":"<code>$q-&gt;the_post()</code> global <code>$post</code> ni o‘zgartiradi; tiklanmasa, shablon teglari oxirgi yozuvni ko‘rsatadi.","more":"Har bir qo‘shimcha WP_Query siklidan keyin — <code>wp_reset_postdata()</code>."},
-   {"t":"Ловушка с именем файла","task":"<p>Shablon fayli <code>page-oqituvchilar.php</code> deb nomlandi va unda <code>Template Name</code> ham bor. «O‘qituvchilar» sahifasi slug’i — <code>oqituvchilar</code>, muharrirda Standart shablon.</p>","predict":{"q":"Что сработает на странице?","o":["page.php","page-oqituvchilar.php — ierarxiya bo‘yicha avtomatik","Hech narsa","404"],"a":1},"result":"page-oqituvchilar.php","why":"Fayl nomi page-{slug}.php ga mos keldi — u tanlanmasa ham ierarxiya orqali ishladi.","more":"Поэтому давайте пользовательским шаблонам префикс <code>tpl-</code> или <code>template-</code>."}]
+  [{"t":"Столкновение двух шаблонов","task":"<p>Для страницы «Контакты» (slug: aloqa) в редакторе выбран шаблон «Landing». В теме есть и <code>page-aloqa.php</code>.</p>","predict":{"q":"Какой файл сработает?","o":["page-aloqa.php","Выбранный шаблон Landing","page.php","Возникнет ошибка"],"a":1},"result":"Выбранный особый шаблон (Landing)","why":"В иерархии страницы выбранный шаблон проверяется <b>первым</b>, page-{slug}.php — после него.","more":"Чтобы сработал page-aloqa.php, верните в редакторе «Стандартный шаблон»."},
+   {"t":"Шаблон не виден у записи","task":"<p>В заголовке шаблона есть только <code>Template Name: Keng maket</code>. Редактор ищет его при редактировании записи (post).</p>","predict":{"q":"Есть ли он в списке «Шаблон» записи?","o":["Ha","Нет — не указан Template Post Type","Видит только администратор","Только в блочной теме"],"a":1},"result":"Нет","why":"Без Template Post Type шаблон — только для страниц.","more":"Добавьте <code>Template Post Type: post, page</code>."},
+   {"t":"Забытый wp_reset_postdata()","task":"<p>В шаблоне после окончания цикла <code>WP_Query</code> по преподавателям ниже снова выводится название страницы через <code>the_title()</code>. <code>wp_reset_postdata()</code> нет.</p>","predict":{"q":"Какой заголовок выведется ниже?","o":["Название страницы «Преподаватели»","Имя последнего преподавателя","Пусто","Ошибка"],"a":1},"result":"Имя последнего преподавателя","why":"<code>$q-&gt;the_post()</code> меняет глобальную <code>$post</code>; если её не восстановить, теги шаблона покажут последнюю запись.","more":"После каждого дополнительного цикла WP_Query — <code>wp_reset_postdata()</code>."},
+   {"t":"Ловушка имени файла","task":"<p>Файл шаблона назвали <code>page-oqituvchilar.php</code>, и в нём есть <code>Template Name</code>. Slug страницы «Преподаватели» — <code>oqituvchilar</code>, в редакторе стоит Стандартный шаблон.</p>","predict":{"q":"Что сработает на странице?","o":["page.php","page-oqituvchilar.php — автоматически по иерархии","Ничего","404"],"a":1},"result":"page-oqituvchilar.php","why":"Имя файла совпало с page-{slug}.php — он сработал по иерархии, даже не будучи выбранным.","more":"Поэтому давайте особым шаблонам префикс <code>tpl-</code> или <code>template-</code>."}]
   </script></div>
 </section>
 
@@ -928,11 +928,11 @@ get_header(); <span class="tk">?&gt;</span>
   <p class="lead-p">7 заданий: порядок, логика (модель на Python) и результат шаблона (живой редактор). Кнопка «Проверить» оценивает результат автоматически.</p>
 
   <div class="w-order" data-title="1. Порядок ввода произвольного шаблона в работу"><script type="application/json">
-  ["Создать в child theme папку <code>page-templates/</code>","<code>tpl-oqituvchilar.php</code> ga Template Name sarlavhasini yozish","get_header(), Loop, WP_Query, wp_reset_postdata(), get_footer() ni yozish","Child style.css ga to‘r uslubini qo‘shish","Создать в редакторе страницу и выбрать шаблон из списка «Шаблон»","Опубликовать и проверить в ширине телефона и компьютера"]
+  ["Создать в child theme папку <code>page-templates/</code>","Написать заголовок Template Name в <code>tpl-oqituvchilar.php</code>","Написать get_header(), Loop, WP_Query, wp_reset_postdata(), get_footer()","Добавить стиль сетки в style.css дочерней темы","Создать страницу в редакторе и выбрать из списка «Шаблон»","Опубликовать и проверить на ширине телефона и компьютера"]
   </script></div>
 
   <div class="w-match" data-title="2. Функция и её назначение"><script type="application/json">
-  [["<code>get_post_meta( $id, 'lavozim', true )</code>","Читает дополнительное поле записи"],["<code>wp_reset_postdata()</code>","Asosiy so‘rovning $post ini tiklaydi"],["<code>is_page_template( 'page-templates/tpl-landing.php' )</code>","Проверяет, что текущая страница использует этот шаблон"],["<code>body_class( 'ki-landing' )</code>","Добавляет дополнительный класс в &lt;body&gt;"],["<code>get_template_part( 'parts/karta' )</code>","Подключает часть шаблона"],["<code>wp_head()</code>","Выводит стили и скрипты в &lt;head&gt;"]]
+  [["<code>get_post_meta( $id, 'lavozim', true )</code>","Читает дополнительное поле записи"],["<code>wp_reset_postdata()</code>","Восстанавливает $post основного запроса"],["<code>is_page_template( 'page-templates/tpl-landing.php' )</code>","Проверяет, что текущая страница на этом шаблоне"],["<code>body_class( 'ki-landing' )</code>","Добавляет &lt;body&gt; дополнительный класс"],["<code>get_template_part( 'parts/karta' )</code>","Подключает часть шаблона"],["<code>wp_head()</code>","Выводит стили и скрипты в &lt;head&gt;"]]
   </script></div>
 
   <div class="w-py" id="py-1" data-title="3. Чтение заголовка шаблона" data-desc="В 1-й строке — n, затем первые n строк файла. Если Template Name отсутствует, выведите «Oddiy fayl». Иначе — «NOM: tur1, tur2» (Template Post Type строчными буквами, через запятую с пробелом; если не указан — page). Пробелы и символы * в начале строки не учитывайте." data-stdin="4\n/**\n * Template Name: Landing\n * Template Post Type: Post, page\n */">
@@ -944,7 +944,7 @@ for i in range(n):
     q = input().strip().lstrip("*").strip()
     # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\n/**\n * Template Name: Landing\n * Template Post Type: Post, page\n */","out":"Landing: post, page"},{"in":"3\n/*\n * Template Name: O‘qituvchilar ro‘yxati\n */","out":"O‘qituvchilar ro‘yxati: page","nom":"tur yozilmagan"},{"in":"2\n<?php\nget_header();","out":"Oddiy fayl"},{"in":"4\n/*\nTemplate Post Type: oqituvchi,post\nTemplate Name:   Keng maket  \n*/","out":"Keng maket: oqituvchi, post","nom":"tartib boshqacha"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\n/**\n * Template Name: Landing\n * Template Post Type: Post, page\n */","out":"Landing: post, page"},{"in":"3\n/*\n * Template Name: O‘qituvchilar ro‘yxati\n */","out":"O‘qituvchilar ro‘yxati: page","nom":"тип не указан"},{"in":"2\n<?php\nget_header();","out":"Oddiy fayl"},{"in":"4\n/*\nTemplate Post Type: oqituvchi,post\nTemplate Name:   Keng maket  \n*/","out":"Keng maket: oqituvchi, post","nom":"другой порядок"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 nom = None
@@ -968,7 +968,7 @@ slug = input()
 pid = input()
 fayllar = input().split()
   </script>
-  <script type="application/json" class="testlar">[{"in":"-\naloqa\n18\nindex.php page.php page-aloqa.php","out":"page-aloqa.php"},{"in":"tpl-landing.php\naloqa\n18\nindex.php page.php page-aloqa.php tpl-landing.php","out":"tpl-landing.php","nom":"tanlangan shablon ustun"},{"in":"tpl-eski.php\nqabul\n22\nindex.php page.php page-22.php","out":"page-22.php","nom":"tanlangan fayl o‘chirilgan"},{"in":"-\nrektorat\n5\nindex.php singular.php","out":"singular.php"},{"in":"-\nyangi\n9\nindex.php","out":"index.php"}]</script>
+  <script type="application/json" class="testlar">[{"in":"-\naloqa\n18\nindex.php page.php page-aloqa.php","out":"page-aloqa.php"},{"in":"tpl-landing.php\naloqa\n18\nindex.php page.php page-aloqa.php tpl-landing.php","out":"tpl-landing.php","nom":"выбранный шаблон важнее"},{"in":"tpl-eski.php\nqabul\n22\nindex.php page.php page-22.php","out":"page-22.php","nom":"выбранный файл удалён"},{"in":"-\nrektorat\n5\nindex.php singular.php","out":"singular.php"},{"in":"-\nyangi\n9\nindex.php","out":"index.php"}]</script>
   <script type="text/plain" class="yechim">
 tanlangan = input()
 slug = input()
@@ -1008,7 +1008,7 @@ const posts = [
 ];
 // VAZIFA: title bo'yicha ASC saralang va .ki-grid ga kartalar chiqaring
   </script>
-  <script type="application/json" class="talablar">[{"sel":".ki-grid article.ki-karta","min":4,"nom":"4 ta article.ki-karta"},{"js":"var h=[...document.querySelectorAll('.ki-karta h3')].map(function(e){return e.textContent.trim();});return h.join('|')==='Abdullayev Anvar|Karimova Malika|Rahimov Sardor|Yusupova Dilnoza';","nom":"Имена в алфавитном порядке (orderby title ASC)"},{"js":"var p=document.querySelectorAll('.ki-karta p');return p.length===4&&p[0].textContent.trim()==='Kafedra mudiri';","nom":"В каждой карточке выведена должность (meta)"}]</script>
+  <script type="application/json" class="talablar">[{"sel":".ki-grid article.ki-karta","min":4,"nom":"4 элемента article.ki-karta"},{"js":"var h=[...document.querySelectorAll('.ki-karta h3')].map(function(e){return e.textContent.trim();});return h.join('|')==='Abdullayev Anvar|Karimova Malika|Rahimov Sardor|Yusupova Dilnoza';","nom":"Имена в алфавитном порядке (orderby title ASC)"},{"js":"var p=document.querySelectorAll('.ki-karta p');return p.length===4&&p[0].textContent.trim()==='Kafedra mudiri';","nom":"На каждой карточке выведена должность (meta)"}]</script>
   <script type="text/plain" class="yechim-js">
 const posts = [
   { title: "Rahimov Sardor", meta: { lavozim: "Katta o'qituvchi" } },
@@ -1066,7 +1066,7 @@ body{font-family:system-ui;padding:10px}
 table{border-collapse:collapse}
 td,th{border:1px solid #dcdcde;padding:4px 10px}
   </script>
-  <script type="application/json" class="talablar">[{"sel":"section.aloqa table tr","min":3,"nom":"В таблице не менее 3 строк"},{"js":"var e=document.querySelector('section.aloqa table');if(!e)return false;var t=e.textContent;return /Dushanba/.test(t)&&/Shanba/.test(t)&&/Yakshanba/.test(t);","nom":"Дни недели записаны"},{"sel":"section.aloqa a[href^='tel:']","min":1,"nom":"tel: havolasi"},{"sel":"section.aloqa a[href^='mailto:']","min":1,"nom":"mailto: havolasi"}]</script>
+  <script type="application/json" class="talablar">[{"sel":"section.aloqa table tr","min":3,"nom":"В таблице не менее 3 строк"},{"js":"var e=document.querySelector('section.aloqa table');if(!e)return false;var t=e.textContent;return /Dushanba/.test(t)&&/Shanba/.test(t)&&/Yakshanba/.test(t);","nom":"Указаны дни недели"},{"sel":"section.aloqa a[href^='tel:']","min":1,"nom":"ссылка tel:"},{"sel":"section.aloqa a[href^='mailto:']","min":1,"nom":"ссылка mailto:"}]</script>
   <script type="text/plain" class="yechim-html">
 <section class="aloqa">
   <h1>Aloqa</h1>
@@ -1117,7 +1117,7 @@ const dastur = [
 ];
 // vaqt bo'yicha saralab, ol.dastur ga chiqaring
     </script>
-    <script type="application/json" class="talablar">[{"js":"return !document.querySelector('nav');","nom":"Меню (nav) нет"},{"js":"var a=document.querySelector('section.hero a.cta');return !!a&&a.getAttribute('href')==='#royxat'&&!!document.querySelector('section.hero h1');","nom":"Hero: h1 va a.cta → #royxat"},{"js":"var l=[...document.querySelectorAll('ol.dastur li')].map(function(e){return e.textContent.trim();});return l.length===4&&l[0].indexOf('10:00')===0&&l[1].indexOf('10:30')===0&&l[3].indexOf('13:00')===0;","nom":"Программа отсортирована по времени (4 элемента li)"},{"js":"var l=document.querySelector('ol.dastur li');return !!l&&/10:00\\s*—\\s*Ochilish marosimi/.test(l.textContent);","nom":"Format: «10:00 — Ochilish marosimi»"},{"sel":"section#royxat","min":1,"nom":"Есть section#royxat"},{"js":"for(var i=0;i<document.styleSheets.length;i++){var r=document.styleSheets[i].cssRules;for(var j=0;j<r.length;j++){if(r[j].media&&/max-width:\\s*600px/.test(r[j].media.mediaText)&&/hero/.test(r[j].cssText)&&/h1/.test(r[j].cssText))return true;}}return false;","nom":"Правило .hero h1 в @media (max-width: 600px)"}]</script>
+    <script type="application/json" class="talablar">[{"js":"return !document.querySelector('nav');","nom":"Нет меню (nav)"},{"js":"var a=document.querySelector('section.hero a.cta');return !!a&&a.getAttribute('href')==='#royxat'&&!!document.querySelector('section.hero h1');","nom":"Hero: h1 и a.cta → #royxat"},{"js":"var l=[...document.querySelectorAll('ol.dastur li')].map(function(e){return e.textContent.trim();});return l.length===4&&l[0].indexOf('10:00')===0&&l[1].indexOf('10:30')===0&&l[3].indexOf('13:00')===0;","nom":"Программа отсортирована по времени (4 li)"},{"js":"var l=document.querySelector('ol.dastur li');return !!l&&/10:00\\s*—\\s*Ochilish marosimi/.test(l.textContent);","nom":"Формат: «10:00 — Церемония открытия»"},{"sel":"section#royxat","min":1,"nom":"есть section#royxat"},{"js":"for(var i=0;i<document.styleSheets.length;i++){var r=document.styleSheets[i].cssRules;for(var j=0;j<r.length;j++){if(r[j].media&&/max-width:\\s*600px/.test(r[j].media.mediaText)&&/hero/.test(r[j].cssText)&&/h1/.test(r[j].cssText))return true;}}return false;","nom":"правило .hero h1 внутри @media (max-width: 600px)"}]</script>
     <script type="text/plain" class="yechim-html">
 <main class="ki-landing">
   <section class="hero">
@@ -1157,11 +1157,11 @@ dastur.slice().sort((a, b) => a.vaqt.localeCompare(b.vaqt)).forEach(d => {
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"Что нужно, чтобы файл появился в списке «Шаблон» в редакторе?","o":["Комментарий Template Name: в начале файла","Имя файла начинается с page-","functions.php da register_template()","Положить файл в папку wp-admin"],"a":0,"e":"WordPress читает этот заголовок в файлах темы."},
-   {"q":"Как открыть шаблон и для записей?","o":["Template Post Type: post, page","Template Name: post","Fayl nomini single-page.php qilish","Никак нельзя"],"a":0,"e":"WordPress 4.7 dan beri qo‘llanadi."},
-   {"q":"Sahifaga «Landing» tanlangan va page-{slug}.php ham bor. Qaysi biri ishlaydi?","o":["Выбранный шаблон Landing","page-{slug}.php","page.php","Оба по очереди"],"a":0,"e":"Выбранный шаблон в иерархии первый."},
-   {"q":"Что нужно вызвать после цикла дополнительного WP_Query?","o":["wp_reset_postdata()","wp_reset_query_cache()","flush_rewrite_rules()","wp_die()"],"a":0,"e":"Global $post asosiy so‘rovga qaytadi."},
-   {"q":"Menyusiz landing shablonida get_header() yo‘q. Unda albatta nimani yozish kerak?","o":["HTML skeleti bilan wp_head() va wp_footer()","Faqat the_content()","register_nav_menus()","wp_enqueue_script()"],"a":0,"e":"Иначе стили, плагины и admin bar не заработают."}]
+  [{"q":"Что нужно, чтобы файл появился в списке «Шаблон» в редакторе?","o":["Комментарий Template Name: в начале файла","Имя файла, начинающееся с page-","functions.php da register_template()","Размещение файла в папке wp-admin"],"a":0,"e":"WordPress читает этот заголовок в файлах темы."},
+   {"q":"Как открыть шаблон и для записей?","o":["Template Post Type: post, page","Template Name: post","Назвать файл single-page.php","Это никак невозможно"],"a":0,"e":"Поддерживается начиная с WordPress 4.7."},
+   {"q":"Для страницы выбран «Landing», и есть ещё page-{slug}.php. Что сработает?","o":["Выбранный шаблон Landing","page-{slug}.php","page.php","Оба по очереди"],"a":0,"e":"Выбранный шаблон — первый в иерархии."},
+   {"q":"Что нужно вызвать после дополнительного цикла WP_Query?","o":["wp_reset_postdata()","wp_reset_query_cache()","flush_rewrite_rules()","wp_die()"],"a":0,"e":"Глобальный $post возвращается к основному запросу."},
+   {"q":"В лендинг-шаблоне без меню нет get_header(). Что в нём обязательно нужно написать?","o":["HTML-каркас с wp_head() и wp_footer()","Только the_content()","register_nav_menus()","wp_enqueue_script()"],"a":0,"e":"Иначе не работают стили, плагины и админ-панель."}]
   </script></div>
 </section>
 
@@ -1189,7 +1189,7 @@ dastur.slice().sort((a, b) => a.vaqt.localeCompare(b.vaqt)).forEach(d => {
     <li>Отчёт: код, выбор в редакторе и скриншоты результата (телефон и компьютер).</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Kafedra o‘qituvchilari: kartalar to‘ri, lavozim meta maydoni; JS — ism bo‘yicha filtr.","Restoran menyusi: «taom» yozuvlari narx bilan; JS — toifa tugmalari (salat, issiq, ichimlik).","Sayohat agentligi turlari: narx bo‘yicha arzonidan qimmatiga; JS — «sevimlilarga qo‘shish».","IT-kurslar markazi: kurslar ro‘yxati, boshlanish sanasi; JS — boshlanishigacha qolgan kunlar.","Fakultet yangiliklari arxivi: oxirgi 9 ta yozuv; JS — «ko‘proq ko‘rsatish» tugmasi.","Ochiq eshiklar kuni landing’i: menyusiz, dastur jadvali; JS — sanoq soati.","Sport klubi murabbiylari: mutaxassislik meta maydoni; JS — kartani bosganda batafsil oyna.","Kutubxona: yangi kitoblar ro‘yxati (muallif meta); JS — qidiruv maydoni.","Avtosalon: modellar jadvali; JS — narx bo‘yicha saralash tugmasi.","Talabalar tashkiloti: tadbirlar taqvimi; JS — o‘tgan tadbirlarni yashirish.","Tibbiyot markazi shifokorlari: qabul vaqti meta; JS — «hozir qabulda» belgisi.","Portfolio: loyihalar galereyasi (Template Post Type: page, loyiha); JS — lightbox."]
+  ["Преподаватели кафедры: сетка карточек, мета-поле должности; JS — фильтр по имени.","Меню ресторана: записи «taom» с ценами; JS — кнопки категорий (салаты, горячее, напитки).","Туры турагентства: по цене от дешёвых к дорогим; JS — «добавить в избранное».","Центр IT-курсов: список курсов, дата начала; JS — сколько дней осталось до начала.","Архив новостей факультета: последние 9 записей; JS — кнопка «показать ещё».","Лендинг дня открытых дверей: без меню, таблица программы; JS — таймер обратного отсчёта.","Тренеры спортклуба: мета-поле специализации; JS — окно с подробностями по клику на карточку.","Библиотека: список новых книг (мета-поле автора); JS — поле поиска.","Автосалон: таблица моделей; JS — кнопка сортировки по цене.","Студенческая организация: календарь мероприятий; JS — скрытие прошедших событий.","Врачи медцентра: meta с часами приёма; JS — значок «сейчас на приёме».","Портфолио: галерея проектов (Template Post Type: page, loyiha); JS — лайтбокс."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1409,7 +1409,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1532,7 +1532,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

@@ -650,14 +650,14 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Page template","d":"A custom template file that the editor can pick. The file starts with a <code>Template Name:</code> comment."},
-   {"t":"Template Name","d":"The name of the template as shown in the editor’s list: <code>Template Name: O‘qituvchilar ro‘yxati</code>."},
-   {"t":"Template Post Type","d":"Shablon qaysi turlar uchun ochiq: <code>Template Post Type: post, page, oqituvchi</code>. Yozilmasa — faqat sahifalar uchun. WordPress 4.7 dan."},
-   {"t":"page-{slug}.php","d":"Ierarxiya bo‘yicha <b>avtomatik</b> ishlaydigan fayl: masalan, <code>page-aloqa.php</code> faqat slug’i «aloqa» bo‘lgan sahifaga. Muharrirda tanlanmaydi."},
-   {"t":"WP_Query","d":"Ma’lumotlar bazasidan istalgan yozuvlarni olish uchun sinf: <code>new WP_Query( [ 'post_type' =&gt; 'oqituvchi' ] )</code>."},
-   {"t":"wp_reset_postdata()","d":"Qo‘shimcha WP_Query siklidan keyin global <code>$post</code> ni asosiy so‘rovga qaytaradi. Unutilsa, sahifaning qolgan qismi «begona» yozuv ma’lumotini ko‘rsatadi."},
-   {"t":"get_post_meta()","d":"Yozuvning qo‘shimcha maydonini (meta) o‘qish: <code>get_post_meta( $id, 'lavozim', true )</code>."},
-   {"t":"customTemplates","d":"Blokli mavzularda <code>theme.json</code> dagi bo‘lim: <code>templates/</code> papkasidagi qo‘shimcha shablonlarni nomi va post turlari bilan e’lon qiladi."}
+   {"t":"Page template","d":"A custom template file chosen in the editor. It has a <code>Template Name:</code> comment at the top."},
+   {"t":"Template Name","d":"The template’s name shown in the editor’s list: <code>Template Name: O‘qituvchilar ro‘yxati</code>."},
+   {"t":"Template Post Type","d":"For which types the template is available: <code>Template Post Type: post, page, oqituvchi</code>. If omitted, only for pages. Since WordPress 4.7."},
+   {"t":"page-{slug}.php","d":"A file that works <b>automatically</b> by the hierarchy: for example, <code>page-aloqa.php</code> only for the page with the slug “aloqa”. It is not chosen in the editor."},
+   {"t":"WP_Query","d":"A class for fetching any entries from the database: <code>new WP_Query( [ 'post_type' =&gt; 'oqituvchi' ] )</code>."},
+   {"t":"wp_reset_postdata()","d":"After an extra WP_Query loop it returns the global <code>$post</code> to the main query. If forgotten, the rest of the page shows data of a “foreign” entry."},
+   {"t":"get_post_meta()","d":"Reading an extra field (meta) of an entry: <code>get_post_meta( $id, 'lavozim', true )</code>."},
+   {"t":"customTemplates","d":"A section of <code>theme.json</code> in block themes: declares additional templates in the <code>templates/</code> folder with their names and post types."}
   ]
   </script></div>
 </section>
@@ -700,9 +700,9 @@ code{color:var(--accent)}
   <div class="callout warn"><span class="ct">Important</span><p>Do not start the file name with <code>page-</code> (for example, <code>page-oqituvchilar-shablon.php</code>), otherwise it may accidentally become the hierarchy file for a page with the slug “oqituvchilar-shablon”. Recommended: <code>page-templates/tpl-oqituvchilar.php</code> or <code>template-oqituvchilar.php</code>.</p></div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
   [{"s":"A file with a Template Name header appears in the editor’s list of templates.","a":true,"e":"WordPress scans the theme files and reads this comment."},
-   {"s":"<code>page-aloqa.php</code> ni muharrirda tanlash kerak.","a":false,"e":"It works automatically through the hierarchy and is not shown in the list."},
-   {"s":"Sahifaga maxsus shablon tanlangan bo‘lsa, u page-{slug}.php dan ustun turadi.","a":true,"e":"The chosen template comes first in the hierarchy."},
-   {"s":"If Template Post Type is not written, the template is also offered for posts.","a":false,"e":"By default it is for pages only."}]
+   {"s":"<code>page-aloqa.php</code> must be chosen in the editor.","a":false,"e":"It works automatically by the hierarchy and is not shown in the list."},
+   {"s":"If a custom template is selected for a page, it takes precedence over page-{slug}.php.","a":true,"e":"The selected template comes first in the hierarchy."},
+   {"s":"If Template Post Type is omitted, the template is offered for posts too.","a":false,"e":"By default only for pages."}]
   </script></div>
 </section>
 
@@ -775,10 +775,10 @@ code{color:var(--accent)}
       'single.php':{ro:true,s:'<?php\n// Ota mavzudagi yozuv shabloni\nget_header();\nwhile ( have_posts() ) : the_post(); the_title(); the_content(); endwhile;\nget_sidebar();\nget_footer();'}
     };
     var DOCS=[
-      {nom:'Sahifa: O‘qituvchilar',type:'page',slug:'oqituvchilar',id:12,title:'O‘qituvchilar',body:'Meet the faculty of our department.',tpl:''},
-      {nom:'Page: Open Day',type:'page',slug:'ochiq-eshiklar',id:15,title:'Open Day',body:'25-aprel, soat 10:00. Laboratoriyalar va startap-loyihalar ko‘rgazmasi.',tpl:''},
-      {nom:'Sahifa: Aloqa',type:'page',slug:'aloqa',id:18,title:'Aloqa',body:'Address: Andijan, Universitet street.',tpl:''},
-      {nom:'Yozuv: IT-hakaton',type:'post',slug:'it-hakaton',id:31,title:'IT-hakaton yakunlandi',body:'12 teams built projects over 48 hours.',tpl:''}
+      {nom:'Page: Teachers',type:'page',slug:'oqituvchilar',id:12,title:'O‘qituvchilar',body:'Meet the teaching staff of our department.',tpl:''},
+      {nom:'Page: Open Day',type:'page',slug:'ochiq-eshiklar',id:15,title:'Open day',body:'25 April, 10:00. An exhibition of laboratories and startup projects.',tpl:''},
+      {nom:'Page: Contact',type:'page',slug:'aloqa',id:18,title:'Aloqa',body:'Address: University Street, Andijan.',tpl:''},
+      {nom:'Post: IT hackathon',type:'post',slug:'it-hakaton',id:31,title:'The IT hackathon has ended',body:'12 teams built projects over 48 hours.',tpl:''}
     ];
     var STARTER='<?php\n/*\n * Template Name: \n */\nget_header();\n?>\n<main>\n<?php while ( have_posts() ) : the_post();\n    the_title( \'<h1>\', \'</h1>\' );\n    the_content();\nendwhile; ?>\n</main>\n<?php get_footer(); ?>';
     var cur='page.php', di=0, last={};
@@ -794,14 +794,14 @@ code{color:var(--accent)}
     function drawFiles(){
       var h='<div style="color:#72aee6;margin-bottom:4px">twentytwentyone-child/</div>';
       Object.keys(F).forEach(function(f){ h+='<span class="f'+(f===cur?' sel':'')+(F[f].ro?' ro':'')+'" data-f="'+f+'">'+f+(F[f].ro?' (ota)':'')+'</span>'; });
-      h+='<div style="margin-top:6px"><input class="a08-new" placeholder="page-templates/tpl-oqituvchilar.php"> <button type="button" class="a08-b ghost" data-mk="1">+ Fayl</button></div>';
+      h+='<div style="margin-top:6px"><input class="a08-new" placeholder="page-templates/tpl-oqituvchilar.php"> <button type="button" class="a08-b ghost" data-mk="1">+ File</button></div>';
       files.innerHTML=h;
-      W.querySelector('.a08-cur').textContent=cur+(F[cur].ro?' — faqat o‘qish':'');
+      W.querySelector('.a08-cur').textContent=cur+(F[cur].ro?' , read-only':'');
     }
     function openF(f){ cur=f; ta.value=F[f].s; ta.readOnly=!!F[f].ro; drawFiles(); }
     function drawDoc(){
       var d=DOCS[di]; var list=tpls(d.type);
-      ts.innerHTML='<option value="">Standart shablon</option>'+list.map(function(t){return '<option value="'+t.f+'"'+(d.tpl===t.f?' selected':'')+'>'+t.name.replace(/</g,'&lt;')+'</option>';}).join('');
+      ts.innerHTML='<option value="">Default template</option>'+list.map(function(t){return '<option value="'+t.f+'"'+(d.tpl===t.f?' selected':'')+'>'+t.name.replace(/</g,'&lt;')+'</option>';}).join('');
       if(d.tpl&&!list.some(function(t){return t.f===d.tpl;})) d.tpl='';
       W.querySelector('.a08-canvas').innerHTML='<h3>'+d.title+'</h3><p>'+d.body+'</p>';
       W.querySelector('.a08-slug').textContent='Slug: '+d.slug+' · ID: '+d.id+' · Tur: '+d.type;
@@ -810,27 +810,27 @@ code{color:var(--accent)}
       var d=DOCS[di], f=resolve(d), s=F[f].s;
       var hH=/get_header\s*\(/.test(s), hF=/get_footer\s*\(/.test(s), wh=hH||/wp_head\s*\(/.test(s), wf=hF||/wp_footer\s*\(/.test(s);
       var loop=/the_title\s*\(|the_content\s*\(/.test(s), q=/WP_Query/.test(s)&&/oqituvchi/.test(s), sb=/get_sidebar\s*\(/.test(s), reset=/wp_reset_postdata\s*\(/.test(s);
-      var o='<div class="bar">Ishlatilgan shablon: '+f+'</div><div class="a08-site">';
-      if(!wh) o+='<div class="w">wp_head() chaqirilmagan: mavzu CSS’i, plaginlar va admin bar yuklanmaydi!</div>';
-      if(hH) o+='<header><b>CS Dept.</b><span>Home · Department · Contact</span></header>';
+      var o='<div class="bar">Template used: '+f+'</div><div class="a08-site">';
+      if(!wh) o+='<div class="w">wp_head() is not called: theme CSS, plugins and the admin bar will not load!</div>';
+      if(hH) o+='<header><b>CE Department</b><span>Home · Department · Contacts</span></header>';
       o+='<div class="lay"><div>';
       if(loop) o+='<h3 style="margin:4px 0">'+d.title+'</h3><p style="margin:0 0 6px">'+d.body+'</p>';
-      if(q){ o+='<div class="grid">'+[['Abdullayev A.','Kafedra mudiri'],['Karimova M.','Dotsent'],['Rahimov S.','Katta o‘qituvchi'],['Yusupova D.','Assistent']].map(function(t){return '<div class="t"><i></i><b>'+t[0]+'</b><br>'+t[1]+'</div>';}).join('')+'</div>'; if(!reset) o+='<p class="w" style="margin-top:8px">wp_reset_postdata() yo‘q: pastdagi qismlar oxirgi o‘qituvchi ma’lumotini ko‘rsatishi mumkin.</p>'; }
+      if(q){ o+='<div class="grid">'+[['Abdullayev A.','Head of department'],['Karimova M.','Dotsent'],['Rahimov S.','Senior lecturer'],['Yusupova D.','Assistent']].map(function(t){return '<div class="t"><i></i><b>'+t[0]+'</b><br>'+t[1]+'</div>';}).join('')+'</div>'; if(!reset) o+='<p class="w" style="margin-top:8px">No wp_reset_postdata(): the parts below may show the last teacher’s data.</p>'; }
       if(!loop&&!q) o+='<p class="w">The page is empty: the template has no Loop (the_title / the_content) or query.</p>';
       o+='</div>'+(sb?'<aside>Sidebar: announcements</aside>':'')+'</div>';
-      if(hF) o+='<footer>© 2026 ADU CS Department</footer>';
-      if(!wf) o+='<div class="w">wp_footer() chaqirilmagan: footer skriptlari yuklanmaydi!</div>';
+      if(hF) o+='<footer>© 2026 ASU CE Department</footer>';
+      if(!wf) o+='<div class="w">wp_footer() was not called: the footer scripts will not load!</div>';
       o+='</div>';
       prev.innerHTML=o;
       last[di]={f:f,hH:hH,wh:wh,wf:wf,q:q,loop:loop,reset:reset};
       check();
     }
     var M=[
-      {t:'In the child theme, create a new template file inside <b>page-templates/</b>, write <code>Template Name: O‘qituvchilar ro‘yxati</code> in its header and save — it should appear in the Template list of the “Teachers” page.',f:function(){return Object.keys(F).some(function(f){return /^page-templates\/.+\.php$/.test(f)&&/qituvchilar/i.test(hdr(F[f].s).name);});}},
-      {t:'Shablonga WP_Query qo‘shing (<code>\'post_type\' =&gt; \'oqituvchi\'</code>) va <code>wp_reset_postdata()</code> ni unutmang. «O‘qituvchilar» sahifasiga biriktirib, <b>Ko‘rish</b> — o‘qituvchilar to‘ri ogohlantirishsiz chiqsin.',f:function(){var r=last[0];return r&&r.q&&r.reset&&r.f!=='page.php';}},
-      {t:'Make the same template available for posts too: add <code>Template Post Type: post, page</code> and try attaching it to the “IT hackathon” post.',f:function(){var r=last[3];return r&&r.f!=='single.php';}},
-      {t:'«Ochiq eshiklar kuni» uchun <b>landing</b> shabloni: get_header()/get_footer() yo‘q (menyusiz), lekin <code>wp_head()</code> va <code>wp_footer()</code> bor. Biriktirib, ko‘ring.',f:function(){var r=last[1];return r&&!r.hH&&r.wh&&r.wf&&r.loop;}},
-      {t:'Ierarxiya: «Aloqa» sahifasi <b>Standart shablon</b>da qolgan holda <code>page-aloqa.php</code> fayli ishlatilsin.',f:function(){var r=last[2];return r&&r.f==='page-aloqa.php'&&!DOCS[2].tpl;}}
+      {t:'In the child, create a new template file inside <b>page-templates/</b>, write <code>Template Name: O‘qituvchilar ro‘yxati</code> in its header and save, so that it appears in the Template list of the “Teachers” page.',f:function(){return Object.keys(F).some(function(f){return /^page-templates\/.+\.php$/.test(f)&&/qituvchilar/i.test(hdr(F[f].s).name);});}},
+      {t:'Add a WP_Query to the template (<code>\'post_type\' =&gt; \'oqituvchi\'</code>) and do not forget <code>wp_reset_postdata()</code>. Attach it to the “Teachers” page and <b>View</b>: the teacher grid must appear without warnings.',f:function(){var r=last[0];return r&&r.q&&r.reset&&r.f!=='page.php';}},
+      {t:'Make this template available for posts too: add <code>Template Post Type: post, page</code> and try attaching it to the “IT hackathon” post.',f:function(){var r=last[3];return r&&r.f!=='single.php';}},
+      {t:'A <b>landing</b> template for “Open Day”: no get_header()/get_footer() (no menu), but with <code>wp_head()</code> and <code>wp_footer()</code>. Attach it and try.',f:function(){var r=last[1];return r&&!r.hH&&r.wh&&r.wf&&r.loop;}},
+      {t:'Hierarchy: keep the “Contacts” page on the <b>Default template</b> and make the <code>page-aloqa.php</code> file be used.',f:function(){var r=last[2];return r&&r.f==='page-aloqa.php'&&!DOCS[2].tpl;}}
     ];
     var done=M.map(function(){return false;});
     function check(){ var ms=W.querySelector('.a08-ms'); ms.innerHTML=''; M.forEach(function(m,i){ if(!done[i]&&m.f()) done[i]=true; var e=document.createElement('div'); e.className='a08-m'+(done[i]?' ok':''); e.innerHTML=(done[i]?':ik-ok: ':':ik-maqsad: ')+(i+1)+'. '+m.t; ms.appendChild(e); }); var e2=document.createElement('div'); e2.className='a08-m'; e2.innerHTML='Done: <b>'+done.filter(Boolean).length+' / 5</b>'; ms.appendChild(e2); }
@@ -838,11 +838,11 @@ code{color:var(--accent)}
       var t=e.target.closest('[data-f],[data-mk]'); if(!t) return;
       if(t.dataset.f){ openF(t.dataset.f); return; }
       var n=files.querySelector('.a08-new').value.trim();
-      if(!/^([a-z0-9-]+\/)?[a-z0-9-]+\.php$/.test(n)){ alert('Fayl nomi: kichik lotin harflari, raqam va «-», .php bilan tugasin (masalan, page-templates/tpl-landing.php).'); return; }
+      if(!/^([a-z0-9-]+\/)?[a-z0-9-]+\.php$/.test(n)){ alert('File name: lowercase Latin letters, digits and “-”, ending in .php (for example, page-templates/tpl-landing.php).'); return; }
       if(F[n]){ openF(n); return; }
       F[n]={s:/^page-/.test(n.split('/').pop())?'<?php\nget_header();\nwhile ( have_posts() ) : the_post(); the_title( \'<h1>\', \'</h1>\' ); the_content(); endwhile;\nget_footer();':STARTER}; openF(n); drawDoc();
     });
-    W.querySelector('.a08-save').onclick=function(){ if(F[cur].ro) return; F[cur].s=ta.value; drawDoc(); prev.innerHTML='<div class="bar">Saved. Pick a document and click “Preview”.</div>'; check(); };
+    W.querySelector('.a08-save').onclick=function(){ if(F[cur].ro) return; F[cur].s=ta.value; drawDoc(); prev.innerHTML='<div class="bar">Saved. Select the document and click “View”.</div>'; check(); };
     ds.onchange=function(){ di=+ds.value; drawDoc(); };
     ts.onchange=function(){ DOCS[di].tpl=ts.value; };
     W.querySelector('.a08-view').onclick=view;
@@ -916,10 +916,10 @@ get_header(); <span class="tk">?&gt;</span>
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Predict the result"><script type="application/json">
-  [{"t":"Two templates collide","task":"<p>«Aloqa» (slug: aloqa) sahifasiga muharrirda «Landing» shabloni tanlangan. Mavzuda <code>page-aloqa.php</code> ham bor.</p>","predict":{"q":"Which file runs?","o":["page-aloqa.php","The chosen Landing template","page.php","Xato chiqadi"],"a":1},"result":"The chosen custom template (Landing)","why":"Sahifa ierarxiyasida tanlangan shablon <b>birinchi</b> tekshiriladi, page-{slug}.php — undan keyin.","more":"page-aloqa.php ishlashi uchun muharrirda «Standart shablon»ni qaytaring."},
-   {"t":"The template is not shown for a post","task":"<p>The template header contains only <code>Template Name: Keng maket</code>. The editor looks for it in the post (post) editing screen.</p>","predict":{"q":"Is it in the post’s Template list?","o":["Ha","No — Template Post Type is not written","Only the administrator sees it","Only in a block theme"],"a":1},"result":"Yo‘q","why":"Without Template Post Type, the template is for pages only.","more":"Add <code>Template Post Type: post, page</code>."},
-   {"t":"Unutilgan wp_reset_postdata()","task":"<p>Shablonda o‘qituvchilar <code>WP_Query</code> sikli tugagach, pastda <code>the_title()</code> bilan sahifa nomi yana chiqariladi. <code>wp_reset_postdata()</code> yo‘q.</p>","predict":{"q":"Which title appears below?","o":["The page name “O‘qituvchilar”","The last teacher’s name","Bo‘sh","Error"],"a":1},"result":"The last teacher’s name","why":"<code>$q-&gt;the_post()</code> global <code>$post</code> ni o‘zgartiradi; tiklanmasa, shablon teglari oxirgi yozuvni ko‘rsatadi.","more":"Har bir qo‘shimcha WP_Query siklidan keyin — <code>wp_reset_postdata()</code>."},
-   {"t":"The file name trap","task":"<p>Shablon fayli <code>page-oqituvchilar.php</code> deb nomlandi va unda <code>Template Name</code> ham bor. «O‘qituvchilar» sahifasi slug’i — <code>oqituvchilar</code>, muharrirda Standart shablon.</p>","predict":{"q":"What runs on the page?","o":["page.php","page-oqituvchilar.php — ierarxiya bo‘yicha avtomatik","Hech narsa","404"],"a":1},"result":"page-oqituvchilar.php","why":"Fayl nomi page-{slug}.php ga mos keldi — u tanlanmasa ham ierarxiya orqali ishladi.","more":"That is why you should give custom templates the <code>tpl-</code> or <code>template-</code> prefix."}]
+  [{"t":"A clash of two templates","task":"<p>The “Landing” template is selected in the editor for the “Contacts” page (slug: aloqa). The theme also has <code>page-aloqa.php</code>.</p>","predict":{"q":"Which file runs?","o":["page-aloqa.php","The selected Landing template","page.php","An error occurs"],"a":1},"result":"The selected custom template (Landing)","why":"In the page hierarchy the selected template is checked <b>first</b>, page-{slug}.php after it.","more":"For page-aloqa.php to work, set “Default template” back in the editor."},
+   {"t":"The template is not visible on a post","task":"<p>The template header has only <code>Template Name: Keng maket</code>. An editor looks for it while editing a post.</p>","predict":{"q":"Is it in the post’s Template list?","o":["Ha","No, Template Post Type is not written","Only an administrator sees it","Only in a block theme"],"a":1},"result":"No","why":"Without Template Post Type the template is for pages only.","more":"Add <code>Template Post Type: post, page</code>."},
+   {"t":"Forgotten wp_reset_postdata()","task":"<p>In a template, after the teachers’ <code>WP_Query</code> loop ends, the page name is output again below with <code>the_title()</code>. There is no <code>wp_reset_postdata()</code>.</p>","predict":{"q":"Which title appears below?","o":["The page name “Teachers”","The name of the last teacher","Empty","Error"],"a":1},"result":"The name of the last teacher","why":"<code>$q-&gt;the_post()</code> changes the global <code>$post</code>; unless it is restored, template tags show the last entry.","more":"After every extra WP_Query loop use <code>wp_reset_postdata()</code>."},
+   {"t":"The file name trap","task":"<p>A template file was named <code>page-oqituvchilar.php</code> and also has a <code>Template Name</code>. The slug of the “Teachers” page is <code>oqituvchilar</code>, with the Default template in the editor.</p>","predict":{"q":"What runs on the page?","o":["page.php","page-oqituvchilar.php, automatically by the hierarchy","Nothing","404"],"a":1},"result":"page-oqituvchilar.php","why":"The file name matched page-{slug}.php, so it ran through the hierarchy even without being selected.","more":"So give custom templates the <code>tpl-</code> or <code>template-</code> prefix."}]
   </script></div>
 </section>
 
@@ -928,11 +928,11 @@ get_header(); <span class="tk">?&gt;</span>
   <p class="lead-p">7 tasks: order, logic (a Python model) and template output (live editor). “Check” grades the result automatically.</p>
 
   <div class="w-order" data-title="1. The order of putting a custom template into use"><script type="application/json">
-  ["Create the <code>page-templates/</code> folder in the child theme","<code>tpl-oqituvchilar.php</code> ga Template Name sarlavhasini yozish","get_header(), Loop, WP_Query, wp_reset_postdata(), get_footer() ni yozish","Child style.css ga to‘r uslubini qo‘shish","Create a page in the editor and pick the template from the Template list","Publish it and check it at phone and desktop width"]
+  ["Create a <code>page-templates/</code> folder in the child theme","Write the Template Name header in <code>tpl-oqituvchilar.php</code>","Write get_header(), the Loop, WP_Query, wp_reset_postdata(), get_footer()","Add grid styles to the child style.css","Create a page in the editor and choose it from the Template list","Publish and check at phone and computer widths"]
   </script></div>
 
   <div class="w-match" data-title="2. Function and its purpose"><script type="application/json">
-  [["<code>get_post_meta( $id, 'lavozim', true )</code>","Reads a post’s custom field"],["<code>wp_reset_postdata()</code>","Asosiy so‘rovning $post ini tiklaydi"],["<code>is_page_template( 'page-templates/tpl-landing.php' )</code>","Checks that the current page uses this template"],["<code>body_class( 'ki-landing' )</code>","Adds an extra class to &lt;body&gt;"],["<code>get_template_part( 'parts/karta' )</code>","Includes a template part"],["<code>wp_head()</code>","Outputs styles and scripts into &lt;head&gt;"]]
+  [["<code>get_post_meta( $id, 'lavozim', true )</code>","Reads an extra field of an entry"],["<code>wp_reset_postdata()</code>","Restores $post of the main query"],["<code>is_page_template( 'page-templates/tpl-landing.php' )</code>","Checks that the current page uses this template"],["<code>body_class( 'ki-landing' )</code>","Adds an extra class to &lt;body&gt;"],["<code>get_template_part( 'parts/karta' )</code>","Includes a template part"],["<code>wp_head()</code>","Outputs styles and scripts into &lt;head&gt;"]]
   </script></div>
 
   <div class="w-py" id="py-1" data-title="3. Reading the template header" data-desc="Line 1 is n, followed by the first n lines of the file. If there is no Template Name, print «Oddiy fayl». Otherwise print «NOM: tur1, tur2» (the Template Post Type in lower case, separated by a comma and a space; if it is not written, page). Ignore spaces and * characters at the start of a line." data-stdin="4\n/**\n * Template Name: Landing\n * Template Post Type: Post, page\n */">
@@ -944,7 +944,7 @@ for i in range(n):
     q = input().strip().lstrip("*").strip()
     # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\n/**\n * Template Name: Landing\n * Template Post Type: Post, page\n */","out":"Landing: post, page"},{"in":"3\n/*\n * Template Name: O‘qituvchilar ro‘yxati\n */","out":"O‘qituvchilar ro‘yxati: page","nom":"tur yozilmagan"},{"in":"2\n<?php\nget_header();","out":"Oddiy fayl"},{"in":"4\n/*\nTemplate Post Type: oqituvchi,post\nTemplate Name:   Keng maket  \n*/","out":"Keng maket: oqituvchi, post","nom":"tartib boshqacha"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\n/**\n * Template Name: Landing\n * Template Post Type: Post, page\n */","out":"Landing: post, page"},{"in":"3\n/*\n * Template Name: O‘qituvchilar ro‘yxati\n */","out":"O‘qituvchilar ro‘yxati: page","nom":"type is not specified"},{"in":"2\n<?php\nget_header();","out":"Oddiy fayl"},{"in":"4\n/*\nTemplate Post Type: oqituvchi,post\nTemplate Name:   Keng maket  \n*/","out":"Keng maket: oqituvchi, post","nom":"different order"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 nom = None
@@ -968,7 +968,7 @@ slug = input()
 pid = input()
 fayllar = input().split()
   </script>
-  <script type="application/json" class="testlar">[{"in":"-\naloqa\n18\nindex.php page.php page-aloqa.php","out":"page-aloqa.php"},{"in":"tpl-landing.php\naloqa\n18\nindex.php page.php page-aloqa.php tpl-landing.php","out":"tpl-landing.php","nom":"tanlangan shablon ustun"},{"in":"tpl-eski.php\nqabul\n22\nindex.php page.php page-22.php","out":"page-22.php","nom":"tanlangan fayl o‘chirilgan"},{"in":"-\nrektorat\n5\nindex.php singular.php","out":"singular.php"},{"in":"-\nyangi\n9\nindex.php","out":"index.php"}]</script>
+  <script type="application/json" class="testlar">[{"in":"-\naloqa\n18\nindex.php page.php page-aloqa.php","out":"page-aloqa.php"},{"in":"tpl-landing.php\naloqa\n18\nindex.php page.php page-aloqa.php tpl-landing.php","out":"tpl-landing.php","nom":"the selected template takes precedence"},{"in":"tpl-eski.php\nqabul\n22\nindex.php page.php page-22.php","out":"page-22.php","nom":"the selected file was deleted"},{"in":"-\nrektorat\n5\nindex.php singular.php","out":"singular.php"},{"in":"-\nyangi\n9\nindex.php","out":"index.php"}]</script>
   <script type="text/plain" class="yechim">
 tanlangan = input()
 slug = input()
@@ -1008,7 +1008,7 @@ const posts = [
 ];
 // VAZIFA: title bo'yicha ASC saralang va .ki-grid ga kartalar chiqaring
   </script>
-  <script type="application/json" class="talablar">[{"sel":".ki-grid article.ki-karta","min":4,"nom":"4 ta article.ki-karta"},{"js":"var h=[...document.querySelectorAll('.ki-karta h3')].map(function(e){return e.textContent.trim();});return h.join('|')==='Abdullayev Anvar|Karimova Malika|Rahimov Sardor|Yusupova Dilnoza';","nom":"Names in alphabetical order (orderby title ASC)"},{"js":"var p=document.querySelectorAll('.ki-karta p');return p.length===4&&p[0].textContent.trim()==='Kafedra mudiri';","nom":"Each card shows the position (meta)"}]</script>
+  <script type="application/json" class="talablar">[{"sel":".ki-grid article.ki-karta","min":4,"nom":"4 article.ki-karta elements"},{"js":"var h=[...document.querySelectorAll('.ki-karta h3')].map(function(e){return e.textContent.trim();});return h.join('|')==='Abdullayev Anvar|Karimova Malika|Rahimov Sardor|Yusupova Dilnoza';","nom":"Names in alphabetical order (orderby title ASC)"},{"js":"var p=document.querySelectorAll('.ki-karta p');return p.length===4&&p[0].textContent.trim()==='Kafedra mudiri';","nom":"The position (meta) is shown on each card"}]</script>
   <script type="text/plain" class="yechim-js">
 const posts = [
   { title: "Rahimov Sardor", meta: { lavozim: "Katta o'qituvchi" } },
@@ -1044,7 +1044,7 @@ body{font-family:system-ui;margin:0;padding:8px}
 .widget-area{width:120px;background:#FFF7ED;padding:10px;border-radius:10px}
 /* faqat .page-template-tpl-keng uchun qoidalar yozing */
   </script>
-  <script type="application/json" class="talablar">[{"js":"return getComputedStyle(document.querySelector('.page-template-tpl-keng .widget-area')).display==='none';","nom":"The sidebar is hidden in the wide layout"},{"js":"return getComputedStyle(document.querySelector('.page-template-tpl-keng .content-area')).maxWidth==='none';","nom":"Content has max-width: none in the wide layout"},{"js":"var a=document.querySelector('.oddiy-sahifa .widget-area'),c=document.querySelector('.oddiy-sahifa .content-area');return getComputedStyle(a).display!=='none'&&getComputedStyle(c).maxWidth==='420px';","nom":"The ordinary page is unchanged"}]</script>
+  <script type="application/json" class="talablar">[{"js":"return getComputedStyle(document.querySelector('.page-template-tpl-keng .widget-area')).display==='none';","nom":"The sidebar is hidden in the wide layout"},{"js":"return getComputedStyle(document.querySelector('.page-template-tpl-keng .content-area')).maxWidth==='none';","nom":"In the wide layout the content has max-width: none"},{"js":"var a=document.querySelector('.oddiy-sahifa .widget-area'),c=document.querySelector('.oddiy-sahifa .content-area');return getComputedStyle(a).display!=='none'&&getComputedStyle(c).maxWidth==='420px';","nom":"The ordinary page is unchanged"}]</script>
   <script type="text/plain" class="yechim-css">
 body{font-family:system-ui;margin:0;padding:8px}
 .site-main{display:flex;gap:10px;margin-bottom:10px}
@@ -1066,7 +1066,7 @@ body{font-family:system-ui;padding:10px}
 table{border-collapse:collapse}
 td,th{border:1px solid #dcdcde;padding:4px 10px}
   </script>
-  <script type="application/json" class="talablar">[{"sel":"section.aloqa table tr","min":3,"nom":"The table has at least 3 rows"},{"js":"var e=document.querySelector('section.aloqa table');if(!e)return false;var t=e.textContent;return /Dushanba/.test(t)&&/Shanba/.test(t)&&/Yakshanba/.test(t);","nom":"The days of the week are written"},{"sel":"section.aloqa a[href^='tel:']","min":1,"nom":"tel: havolasi"},{"sel":"section.aloqa a[href^='mailto:']","min":1,"nom":"mailto: havolasi"}]</script>
+  <script type="application/json" class="talablar">[{"sel":"section.aloqa table tr","min":3,"nom":"At least 3 rows in the table"},{"js":"var e=document.querySelector('section.aloqa table');if(!e)return false;var t=e.textContent;return /Dushanba/.test(t)&&/Shanba/.test(t)&&/Yakshanba/.test(t);","nom":"The days of the week are written"},{"sel":"section.aloqa a[href^='tel:']","min":1,"nom":"a tel: link"},{"sel":"section.aloqa a[href^='mailto:']","min":1,"nom":"mailto: link"}]</script>
   <script type="text/plain" class="yechim-html">
 <section class="aloqa">
   <h1>Aloqa</h1>
@@ -1117,7 +1117,7 @@ const dastur = [
 ];
 // vaqt bo'yicha saralab, ol.dastur ga chiqaring
     </script>
-    <script type="application/json" class="talablar">[{"js":"return !document.querySelector('nav');","nom":"No menu (nav)"},{"js":"var a=document.querySelector('section.hero a.cta');return !!a&&a.getAttribute('href')==='#royxat'&&!!document.querySelector('section.hero h1');","nom":"Hero: h1 va a.cta → #royxat"},{"js":"var l=[...document.querySelectorAll('ol.dastur li')].map(function(e){return e.textContent.trim();});return l.length===4&&l[0].indexOf('10:00')===0&&l[1].indexOf('10:30')===0&&l[3].indexOf('13:00')===0;","nom":"The programme is sorted by time (4 li elements)"},{"js":"var l=document.querySelector('ol.dastur li');return !!l&&/10:00\\s*—\\s*Ochilish marosimi/.test(l.textContent);","nom":"Format: «10:00 — Ochilish marosimi»"},{"sel":"section#royxat","min":1,"nom":"section#royxat exists"},{"js":"for(var i=0;i<document.styleSheets.length;i++){var r=document.styleSheets[i].cssRules;for(var j=0;j<r.length;j++){if(r[j].media&&/max-width:\\s*600px/.test(r[j].media.mediaText)&&/hero/.test(r[j].cssText)&&/h1/.test(r[j].cssText))return true;}}return false;","nom":"A .hero h1 rule inside @media (max-width: 600px)"}]</script>
+    <script type="application/json" class="talablar">[{"js":"return !document.querySelector('nav');","nom":"No menu (nav)"},{"js":"var a=document.querySelector('section.hero a.cta');return !!a&&a.getAttribute('href')==='#royxat'&&!!document.querySelector('section.hero h1');","nom":"Hero: h1 and a.cta → #royxat"},{"js":"var l=[...document.querySelectorAll('ol.dastur li')].map(function(e){return e.textContent.trim();});return l.length===4&&l[0].indexOf('10:00')===0&&l[1].indexOf('10:30')===0&&l[3].indexOf('13:00')===0;","nom":"The programme is sorted by time (4 li)"},{"js":"var l=document.querySelector('ol.dastur li');return !!l&&/10:00\\s*—\\s*Ochilish marosimi/.test(l.textContent);","nom":"Format: “10:00 — Opening ceremony”"},{"sel":"section#royxat","min":1,"nom":"section#royxat is present"},{"js":"for(var i=0;i<document.styleSheets.length;i++){var r=document.styleSheets[i].cssRules;for(var j=0;j<r.length;j++){if(r[j].media&&/max-width:\\s*600px/.test(r[j].media.mediaText)&&/hero/.test(r[j].cssText)&&/h1/.test(r[j].cssText))return true;}}return false;","nom":"the .hero h1 rule inside @media (max-width: 600px)"}]</script>
     <script type="text/plain" class="yechim-html">
 <main class="ki-landing">
   <section class="hero">
@@ -1157,11 +1157,11 @@ dastur.slice().sort((a, b) => a.vaqt.localeCompare(b.vaqt)).forEach(d => {
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"What is needed for a file to appear in the editor’s Template list?","o":["A Template Name: comment at the top of the file","The file name starting with page-","functions.php da register_template()","Putting the file in the wp-admin folder"],"a":0,"e":"WordPress reads this header in the theme files."},
-   {"q":"How do you make a template available for posts too?","o":["Template Post Type: post, page","Template Name: post","Fayl nomini single-page.php qilish","There is no way"],"a":0,"e":"WordPress 4.7 dan beri qo‘llanadi."},
-   {"q":"Sahifaga «Landing» tanlangan va page-{slug}.php ham bor. Qaysi biri ishlaydi?","o":["The chosen Landing template","page-{slug}.php","page.php","Both, in turn"],"a":0,"e":"The chosen template comes first in the hierarchy."},
-   {"q":"What should be called after an extra WP_Query loop?","o":["wp_reset_postdata()","wp_reset_query_cache()","flush_rewrite_rules()","wp_die()"],"a":0,"e":"Global $post asosiy so‘rovga qaytadi."},
-   {"q":"Menyusiz landing shablonida get_header() yo‘q. Unda albatta nimani yozish kerak?","o":["HTML skeleti bilan wp_head() va wp_footer()","Faqat the_content()","register_nav_menus()","wp_enqueue_script()"],"a":0,"e":"Otherwise styles, plugins and the admin bar will not work."}]
+  [{"q":"What is needed for a file to appear in the Template list in the editor?","o":["A Template Name: comment at the top of the file","A file name that begins with page-","functions.php da register_template()","Placing the file in the wp-admin folder"],"a":0,"e":"WordPress reads this header in the theme files."},
+   {"q":"How do you make a template available for posts too?","o":["Template Post Type: post, page","Template Name: post","Rename the file to single-page.php","There is no way to do it"],"a":0,"e":"Supported since WordPress 4.7."},
+   {"q":"A page has “Landing” selected and page-{slug}.php also exists. Which one is used?","o":["The selected Landing template","page-{slug}.php","page.php","Both, one after the other"],"a":0,"e":"The selected template comes first in the hierarchy."},
+   {"q":"What must you call after an additional WP_Query loop?","o":["wp_reset_postdata()","wp_reset_query_cache()","flush_rewrite_rules()","wp_die()"],"a":0,"e":"The global $post goes back to the main query."},
+   {"q":"A menu-free landing template has no get_header(). What must you write in it without fail?","o":["The HTML skeleton with wp_head() and wp_footer()","Only the_content()","register_nav_menus()","wp_enqueue_script()"],"a":0,"e":"Otherwise styles, plugins and the admin bar do not work."}]
   </script></div>
 </section>
 
@@ -1189,7 +1189,7 @@ dastur.slice().sort((a, b) => a.vaqt.localeCompare(b.vaqt)).forEach(d => {
     <li>Report: the code, the choice made in the editor and screenshots of the result (phone and computer).</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Kafedra o‘qituvchilari: kartalar to‘ri, lavozim meta maydoni; JS — ism bo‘yicha filtr.","Restoran menyusi: «taom» yozuvlari narx bilan; JS — toifa tugmalari (salat, issiq, ichimlik).","Sayohat agentligi turlari: narx bo‘yicha arzonidan qimmatiga; JS — «sevimlilarga qo‘shish».","IT-kurslar markazi: kurslar ro‘yxati, boshlanish sanasi; JS — boshlanishigacha qolgan kunlar.","Fakultet yangiliklari arxivi: oxirgi 9 ta yozuv; JS — «ko‘proq ko‘rsatish» tugmasi.","Ochiq eshiklar kuni landing’i: menyusiz, dastur jadvali; JS — sanoq soati.","Sport klubi murabbiylari: mutaxassislik meta maydoni; JS — kartani bosganda batafsil oyna.","Kutubxona: yangi kitoblar ro‘yxati (muallif meta); JS — qidiruv maydoni.","Avtosalon: modellar jadvali; JS — narx bo‘yicha saralash tugmasi.","Talabalar tashkiloti: tadbirlar taqvimi; JS — o‘tgan tadbirlarni yashirish.","Tibbiyot markazi shifokorlari: qabul vaqti meta; JS — «hozir qabulda» belgisi.","Portfolio: loyihalar galereyasi (Template Post Type: page, loyiha); JS — lightbox."]
+  ["Department teachers: a grid of cards, a position meta field; JS — filter by name.","Restaurant menu: “taom” posts with prices; JS — category buttons (salads, hot dishes, drinks).","Travel agency tours: sorted by price from cheapest to most expensive; JS — “add to favourites”.","IT course centre: course list, start date; JS — days remaining until the start.","Faculty news archive: the latest 9 posts; JS — a “show more” button.","Open day landing page: no menu, a programme table; JS — a countdown timer.","Sports club coaches: a specialisation meta field; JS — a details window when a card is clicked.","Library: a list of new books (author meta); JS — a search field.","Car dealership: a table of models; JS — a sort-by-price button.","Student organisation: an events calendar; JS — hide past events.","Medical centre doctors: consultation hours meta; JS — a “seeing patients now” badge.","Portfolio: a project gallery (Template Post Type: page, loyiha); JS — lightbox."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1409,7 +1409,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1532,7 +1532,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

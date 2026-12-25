@@ -650,14 +650,14 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"Внешний сайт (потребитель)","d":"Другой сайт или приложение, получающее данные из WordPress через API. Оно не обращается к базе данных WordPress напрямую."},
-   {"t":"fetch()","d":"Brauzerda HTTP so‘rov yuboruvchi JS funksiyasi. Promise qaytaradi: <code>fetch(url).then(r =&gt; r.json())</code>."},
-   {"t":"Promise","d":"Kelajakda tayyor bo‘ladigan natija. <code>.then()</code> — tayyor bo‘lganda, <code>.catch()</code> — xato bo‘lganda bajariladi."},
-   {"t":"_embed","d":"Параметр, который добавляет связанные объекты (автор, главное изображение, термины) в ответ внутри ключа <code>_embedded</code>."},
+   {"t":"Внешний сайт (потребитель)","d":"Другой сайт или приложение, получающее данные из WordPress через API. Напрямую в базу WordPress оно не заходит."},
+   {"t":"fetch()","d":"JS-функция, отправляющая HTTP-запрос из браузера. Возвращает Promise: <code>fetch(url).then(r =&gt; r.json())</code>."},
+   {"t":"Промис (Promise)","d":"Результат, который будет готов в будущем. <code>.then()</code> выполняется при готовности, <code>.catch()</code> — при ошибке."},
+   {"t":"_embed","d":"Параметр, добавляющий связанные с ответом объекты (автор, изображение записи, термины) внутрь ключа <code>_embedded</code>."},
    {"t":"X-WP-TotalPages","d":"Заголовок ответа: сообщает, сколько всего страниц при текущем <code>per_page</code>."},
-   {"t":"CORS","d":"Cross-Origin Resource Sharing — заголовки, определяющие, разрешит ли браузер запрос к API на другом домене (<code>Access-Control-Allow-Origin</code>)."},
-   {"t":"Transient","d":"WordPress’ning muddatli kesh mexanizmi: <code>set_transient( kalit, qiymat, muddat )</code>. Tashqi API’ga har sahifada murojaat qilmaslik uchun."},
-   {"t":"Headless CMS","d":"Способ использования CMS, при котором она отдаёт только контент и API, а внешний вид (front-end) рисует другая технология."}
+   {"t":"CORS","d":"Cross-Origin Resource Sharing — заголовки, определяющие, разрешает ли браузер запрос к API на другом домене (<code>Access-Control-Allow-Origin</code>)."},
+   {"t":"Transient","d":"Механизм временного кеша WordPress: <code>set_transient( kalit, qiymat, muddat )</code>. Чтобы не обращаться к внешнему API на каждой странице."},
+   {"t":"Headless CMS","d":"Способ использования CMS, при котором она даёт только контент и API, а внешний вид (front-end) рисует другая технология."}
   ]
   </script></div>
 </section>
@@ -760,8 +760,8 @@ code{color:var(--accent)}
   (function(){
     var w=document.getElementById('a15-qb'); if(!w) return;
     var q=function(s){return w.querySelector(s);}, done={};
-    var CATS=[{id:1,name:"Yangiliklar",slug:"yangiliklar",count:2},{id:2,name:"E’lonlar",slug:"elonlar",count:2},{id:3,name:"Tadbirlar",slug:"tadbirlar",count:2}];
-    var POSTS=[[58,"2026-11-24","Qabul-2027: yangi yo‘nalishlar e’lon qilindi",2,"Matbuot xizmati","#3858E9"],[57,"2026-11-21","Kompyuter injiniringi talabalari xakatonda g‘olib",1,"Dilnoza Karimova","#059669"],[55,"2026-11-18","WordPress bo‘yicha ochiq master-klass",3,"Sardor Aliyev",""],[54,"2026-11-15","Kutubxonaga 500 ta yangi kitob keldi",1,"Matbuot xizmati","#EA580C"],[52,"2026-11-10","Stipendiya to‘lovi jadvali",2,"Buxgalteriya","#7C3AED"],[50,"2026-11-05","Talabalar sport spartakiadasi boshlandi",3,"Sport klubi","#DC2626"]];
+    var CATS=[{id:1,name:"Yangiliklar",slug:"yangiliklar",count:2},{id:2,name:"Объявления",slug:"elonlar",count:2},{id:3,name:"Tadbirlar",slug:"tadbirlar",count:2}];
+    var POSTS=[[58,"2026-11-24","Qabul-2027: yangi yo‘nalishlar e’lon qilindi",2,"Пресс-служба","#3858E9"],[57,"2026-11-21","Kompyuter injiniringi talabalari xakatonda g‘olib",1,"Dilnoza Karimova","#059669"],[55,"2026-11-18","WordPress bo‘yicha ochiq master-klass",3,"Sardor Aliyev",""],[54,"2026-11-15","Kutubxonaga 500 ta yangi kitob keldi",1,"Пресс-служба","#EA580C"],[52,"2026-11-10","Stipendiya to‘lovi jadvali",2,"Buxgalteriya","#7C3AED"],[50,"2026-11-05","Talabalar sport spartakiadasi boshlandi",3,"Спортивный клуб","#DC2626"]];
     function ms(n){ if(done[n]) return; done[n]=1; var li=w.querySelector('.a15-ms li[data-m="'+n+'"]'); if(li){li.className='ok'; li.textContent=':ik-ok: '+li.textContent;} var c=Object.keys(done).length; if(window.KG&&window.KG.setScore) window.KG.setScore('a15-qb',c,6,'Миссии конструктора запросов'); }
     function par(){ var p=[], ep=q('.a15-ep').value;
       if(ep==='posts'){ var pp=q('.a15-pp').value, pg=q('.a15-pg').value;
@@ -773,9 +773,9 @@ code{color:var(--accent)}
     w.querySelectorAll('input,select').forEach(function(e){ e.addEventListener('input',showUrl); e.addEventListener('change',showUrl); });
     q('.a15-go').addEventListener('click',function(){
       var r=par(), out=q('.a15-out'), cards=q('.a15-cards');
-      if(r.ep==='categories'){ out.textContent='HTTP/1.1 200 OK\nX-WP-Total: 3\nX-WP-TotalPages: 1\n\n'+JSON.stringify(CATS,null,2); cards.textContent='Kategoriyalar: '+CATS.map(function(c){return c.id+' = '+c.name;}).join(', '); return; }
+      if(r.ep==='categories'){ out.textContent='HTTP/1.1 200 OK\nX-WP-Total: 3\nX-WP-TotalPages: 1\n\n'+JSON.stringify(CATS,null,2); cards.textContent='Категории: '+CATS.map(function(c){return c.id+' = '+c.name;}).join(', '); return; }
       var pp=parseInt(q('.a15-pp').value,10)||10, pg=parseInt(q('.a15-pg').value,10)||1, cat=q('.a15-cat').value, s=q('.a15-s').value.trim().toLowerCase(), asc=q('.a15-or').value==='asc', em=q('.a15-em').checked, f=q('.a15-f').value.replace(/\s/g,'');
-      if(pp<1||pp>100){ out.textContent='HTTP/1.1 400 Bad Request\n\n{"code":"rest_invalid_param","message":"Invalid parameter(s): per_page"}'; cards.textContent='Ошибка: per_page должен быть в диапазоне 1–100.'; return; }
+      if(pp<1||pp>100){ out.textContent='HTTP/1.1 400 Bad Request\n\n{"code":"rest_invalid_param","message":"Invalid parameter(s): per_page"}'; cards.textContent='Ошибка: per_page должен быть в пределах 1–100.'; return; }
       var L=POSTS.filter(function(x){return (!cat||x[3]==+cat)&&(!s||x[2].toLowerCase().indexOf(s)>=0);}); if(asc) L=L.slice().reverse();
       var tot=L.length, pages=Math.ceil(tot/pp);
       if(pg>1&&pg>pages){ out.textContent='HTTP/1.1 400 Bad Request\n\n{"code":"rest_post_invalid_page_number"}'; cards.textContent='Такой страницы нет.'; return; }
@@ -785,7 +785,7 @@ code{color:var(--accent)}
         if(f){ var r2={}; f.split(',').forEach(function(k){ if(k in o) r2[k]=o[k]; }); return r2; } return o; });
       out.textContent='HTTP/1.1 200 OK\nX-WP-Total: '+tot+'\nX-WP-TotalPages: '+pages+'\nAccess-Control-Allow-Origin: http://127.0.0.1:5500\n\n'+JSON.stringify(json,null,2);
       cards.innerHTML=''; page.forEach(function(x){ var d=document.createElement('div'); d.className='a15-k'; var i=document.createElement('i'); if(em&&x[5]) i.style.background=x[5]; d.appendChild(i);
-        var t=document.createElement('div'); t.textContent=(f&&f.split(',').indexOf('title')<0)?'(title so‘ralmagan)':x[2]; var sm=document.createElement('small'); sm.textContent=x[1].split('-').reverse().join('.')+(em?' · '+x[4]:''); t.appendChild(sm); d.appendChild(t); cards.appendChild(d); });
+        var t=document.createElement('div'); t.textContent=(f&&f.split(',').indexOf('title')<0)?'(title не запрошен)':x[2]; var sm=document.createElement('small'); sm.textContent=x[1].split('-').reverse().join('.')+(em?' · '+x[4]:''); t.appendChild(sm); d.appendChild(t); cards.appendChild(d); });
       if(!page.length) cards.textContent='Ничего не найдено.';
       var clean=!cat&&!s&&!asc&&!f;
       if(pp===4&&pg===1&&clean) ms(1); if(cat==='2') ms(2); if(em) ms(3);
@@ -894,10 +894,10 @@ wpFetch("/wp-json/wp/v2/posts?_embed&per_page=4")
 
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Предскажите результат"><script type="application/json">
-  [{"t":"_embed’siz rasm","task":"<p>В образце редактора удалите часть <code>_embed&amp;</code> из адреса.</p>","predict":{"q":"Nima bo‘ladi?","o":["Изображения всё равно появятся","Вместо карточек появится JS-ошибка","Пропадёт только автор","Страница пустая, без ошибки"],"a":1},"result":"«JS xato: Cannot read properties of undefined (reading 'wp:featuredmedia')»","why":"<code>_embed</code> bo‘lmasa javobda <code>_embedded</code> kaliti umuman yo‘q, demak <code>p._embedded[…]</code> — undefined’dan xossa o‘qish.","more":"Himoyalangan yozuv: <code>p._embedded?.author?.[0]?.name ?? \"Noma’lum\"</code> (optional chaining)."},
-   {"t":"Фильтр по названию категории","task":"<p>Simulyatorda «search» bo‘sh, manzilni qo‘lda <code>posts?categories=E’lonlar</code> deb yozdingiz deb tasavvur qiling.</p>","predict":{"q":"Что вернёт настоящий WordPress?","o":["E’lonlar postlari","Ошибка 400: categories должен быть списком целых чисел","Barcha postlar","404"],"a":1},"result":"<code>400 rest_invalid_param</code>","why":"<code>categories</code> parametri faqat ID’lar ro‘yxatini qabul qiladi. Nom/slug bo‘yicha avval <code>/categories?slug=elonlar</code> dan ID olinadi.","more":"Такой двухэтапный запрос очень часто встречается на внешних сайтах."},
-   {"t":"Sahifalar soni","task":"<p>Simulyatorda per_page = 4, boshqa filtrlar yo‘q. Jami 6 ta post.</p>","predict":{"q":"X-WP-TotalPages qancha?","o":["1","2","4","6"],"a":1},"result":"<code>X-WP-TotalPages: 2</code>","why":"6 / 4 = 1.5 → yuqoriga yaxlitlanadi: 2 sahifa (4 + 2).","more":"Кнопка «Загрузить ещё» скрывается, когда текущая страница достигает X-WP-TotalPages."},
-   {"t":"Sarlavhadagi belgi","task":"<p>Автор написал в WordPress заголовок <code>Qabul - 2027</code> (обычный дефис с пробелами вокруг).</p>","predict":{"q":"title.rendered ichida nima bo‘lishi mumkin?","o":["Aynan Qabul - 2027","Qabul &amp;#8211; 2027 (HTML belgi kodi)","Bo‘sh satr","Ошибка"],"a":1},"result":"<code>Qabul &amp;#8211; 2027</code>","why":"WordPress через <code>wptexturize</code> превращает типографские символы (тире, кавычки) в HTML-сущности. <code>rendered</code> — это HTML.","more":"Если источник надёжный, выводите через <code>innerHTML</code>, иначе декодируйте сущности и используйте <code>textContent</code>."}]
+  [{"t":"Картинка без _embed","task":"<p>В редакторе примера удалите из адреса часть <code>_embed&amp;</code>.</p>","predict":{"q":"Что произойдёт?","o":["Картинки всё равно выведутся","Вместо карточек появится ошибка JS","Пропадёт только автор","Страница пустая, без ошибки"],"a":1},"result":"«Ошибка JS: Cannot read properties of undefined (reading 'wp:featuredmedia')»","why":"Без <code>_embed</code> в ответе вообще нет ключа <code>_embedded</code>, значит <code>p._embedded[…]</code> — чтение свойства у undefined.","more":"Защищённая запись: <code>p._embedded?.author?.[0]?.name ?? \"Noma’lum\"</code> (optional chaining)."},
+   {"t":"Фильтр по названию категории","task":"<p>Представьте: в симуляторе «search» пуст, а адрес вы вручную написали как <code>posts?categories=E’lonlar</code>.</p>","predict":{"q":"Что вернёт настоящий WordPress?","o":["Записи объявлений","Ошибка 400: categories должен быть списком целых чисел","Все записи","404"],"a":1},"result":"<code>400 rest_invalid_param</code>","why":"Параметр <code>categories</code> принимает только список ID. Для названия/slug сначала получают ID из <code>/categories?slug=elonlar</code>.","more":"Такой двухшаговый запрос очень часто встречается на внешних сайтах."},
+   {"t":"Количество страниц","task":"<p>В симуляторе per_page = 4, других фильтров нет. Всего 6 записей.</p>","predict":{"q":"Чему равно X-WP-TotalPages?","o":["1","2","4","6"],"a":1},"result":"<code>X-WP-TotalPages: 2</code>","why":"6 / 4 = 1.5 → округляется вверх: 2 страницы (4 + 2).","more":"Кнопка «Загрузить ещё» скрывается, когда текущая страница достигает X-WP-TotalPages."},
+   {"t":"Символ в заголовке","task":"<p>Автор в WordPress написал заголовок <code>Qabul - 2027</code> (обычный дефис с пробелами вокруг).</p>","predict":{"q":"Что может оказаться внутри title.rendered?","o":["Именно Qabul - 2027","Qabul &amp;#8211; 2027 (код HTML-символа)","Пустая строка","Ошибка"],"a":1},"result":"<code>Qabul &amp;#8211; 2027</code>","why":"Через <code>wptexturize</code> WordPress превращает типографские знаки (тире, кавычки) в HTML-сущности. <code>rendered</code> — это HTML.","more":"Если источник надёжный, выводите через <code>innerHTML</code>, иначе декодируйте сущности и используйте <code>textContent</code>."}]
   </script></div>
 </section>
 
@@ -935,8 +935,8 @@ wpFetch("/wp-json/wp/v2/posts")
   });
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"return document.querySelectorAll('#lenta li').length===5","nom":"Aynan 5 ta li (per_page=5)"},
-    {"js":"var l=document.querySelector('#lenta li'); return !!l && l.textContent.indexOf('Qabul-2027')>=0","nom":"Первый — заголовок самого нового поста"}
+    {"js":"return document.querySelectorAll('#lenta li').length===5","nom":"Ровно 5 li (per_page=5)"},
+    {"js":"var l=document.querySelector('#lenta li'); return !!l && l.textContent.indexOf('Qabul-2027')>=0","nom":"Первым идёт заголовок самой новой записи"}
   ]</script>
   <script type="text/plain" class="yechim-js">
 // ===== O‘quv REST API: adu.test (o‘zgartirmang; javob tuzilishi — WordPress bilan bir xil) =====
@@ -1007,8 +1007,8 @@ wpFetch("/wp-json/wp/v2/posts")
   </script>
   <script type="application/json" class="talablar">[
     {"js":"return typeof window.sana==='function' && window.sana('2026-11-05T07:10:00')==='05.11.2026'","nom":"sana('2026-11-05T07:10:00') === '05.11.2026'"},
-    {"js":"var l=document.querySelector('#lenta li'); return !!l && l.textContent.indexOf('24.11.2026 — ')===0","nom":"li «24.11.2026 — …» bilan boshlanadi"},
-    {"js":"return document.querySelectorAll('#lenta li').length===6","nom":"Выведены все 6 постов"}
+    {"js":"var l=document.querySelector('#lenta li'); return !!l && l.textContent.indexOf('24.11.2026 — ')===0","nom":"li начинается с «24.11.2026 — …»"},
+    {"js":"return document.querySelectorAll('#lenta li').length===6","nom":"Выведены все 6 записей"}
   ]</script>
   <script type="text/plain" class="yechim-js">
 // ===== O‘quv REST API: adu.test (o‘zgartirmang; javob tuzilishi — WordPress bilan bir xil) =====
@@ -1076,7 +1076,7 @@ Promise.all([
 });
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"var l=document.querySelectorAll('#lenta li'); return l.length===6 && l[0].textContent.indexOf('[E’lonlar]')===0","nom":"1-li: [E’lonlar] …"},
+    {"js":"var l=document.querySelectorAll('#lenta li'); return l.length===6 && l[0].textContent.indexOf('[E’lonlar]')===0","nom":"1-й li: [E’lonlar] …"},
     {"js":"var l=document.querySelectorAll('#lenta li'); return l.length===6 && l[2].textContent.indexOf('[Tadbirlar] WordPress')===0","nom":"3-й li: [Tadbirlar] WordPress …"}
   ]</script>
   <script type="text/plain" class="yechim-js">
@@ -1150,8 +1150,8 @@ wpFetch("/wp-json/wp/v2/posts?per_page=3")
   });
   </script>
   <script type="application/json" class="talablar">[
-    {"sel":"#lenta article.karta","min":3,"nom":"3 ta article.karta"},
-    {"js":"return document.querySelectorAll('#lenta article.karta img').length===2 && document.querySelectorAll('#lenta article.karta .rasmsiz').length===1","nom":"2 изображения + 1 .rasmsiz (у поста про мастер-класс изображения нет)"},
+    {"sel":"#lenta article.karta","min":3,"nom":"3 article.karta"},
+    {"js":"return document.querySelectorAll('#lenta article.karta img').length===2 && document.querySelectorAll('#lenta article.karta .rasmsiz').length===1","nom":"2 картинки + 1 .rasmsiz (у записи о мастер-классе нет картинки)"},
     {"js":"var m=document.querySelector('.karta .muallif'); return !!m && m.textContent.indexOf('Matbuot xizmati')>=0","nom":"Имя автора внутри .muallif"}
   ]</script>
   <script type="text/plain" class="yechim-js">
@@ -1227,9 +1227,9 @@ function yukla(sahifa) {
 yukla(1);
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"return document.querySelectorAll('#sahifalar button').length===3","nom":"3 кнопки (6 постов / 2)"},
-    {"js":"var b=document.querySelectorAll('#sahifalar button'); return b.length===3 && b[0].textContent.trim()==='1' && b[2].textContent.trim()==='3'","nom":"Tugmalar matni: 1, 2, 3"},
-    {"js":"var l=document.querySelectorAll('#lenta li'); return l.length===2 && l[0].textContent.indexOf('Qabul')>=0","nom":"На 1-й странице 2 поста"}
+    {"js":"return document.querySelectorAll('#sahifalar button').length===3","nom":"3 кнопки (6 записей / 2)"},
+    {"js":"var b=document.querySelectorAll('#sahifalar button'); return b.length===3 && b[0].textContent.trim()==='1' && b[2].textContent.trim()==='3'","nom":"Текст кнопок: 1, 2, 3"},
+    {"js":"var l=document.querySelectorAll('#lenta li'); return l.length===2 && l[0].textContent.indexOf('Qabul')>=0","nom":"2 записи на 1-й странице"}
   ]</script>
   <script type="text/plain" class="yechim-js">
 // ===== O‘quv REST API: adu.test (o‘zgartirmang; javob tuzilishi — WordPress bilan bir xil) =====
@@ -1317,7 +1317,7 @@ document.getElementById("qidir").addEventListener("input", e => {
 });
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"var i=document.querySelector('#qidir'); i.value='KITOB'; i.dispatchEvent(new Event('input')); var v=[].filter.call(document.querySelectorAll('#lenta li'),function(l){return !l.hidden && l.style.display!=='none';}); return v.length===1 && v[0].textContent.indexOf('Kutubxona')>=0","nom":"«KITOB» → только 1 пост (библиотека)"},
+    {"js":"var i=document.querySelector('#qidir'); i.value='KITOB'; i.dispatchEvent(new Event('input')); var v=[].filter.call(document.querySelectorAll('#lenta li'),function(l){return !l.hidden && l.style.display!=='none';}); return v.length===1 && v[0].textContent.indexOf('Kutubxona')>=0","nom":"«KITOB» → только 1 запись (о библиотеке)"},
     {"js":"var i=document.querySelector('#qidir'); i.value=''; i.dispatchEvent(new Event('input')); var v=[].filter.call(document.querySelectorAll('#lenta li'),function(l){return !l.hidden && l.style.display!=='none';}); return v.length===6","nom":"Пустой поиск → все 6"}
   ]</script>
   <script type="text/plain" class="yechim-js">
@@ -1391,7 +1391,7 @@ wpFetch("/wp-json/wp/v2/yangiliklar")
   </script>
   <script type="application/json" class="talablar">[
     {"js":"return document.getElementById('xato').textContent.indexOf('Yangiliklarni yuklab bo‘lmadi (404)')>=0","nom":"#xato: «Yangiliklarni yuklab bo‘lmadi (404)»"},
-    {"js":"return !document.querySelector('pre') ","nom":"На странице нет JS-ошибки"}
+    {"js":"return !document.querySelector('pre') ","nom":"Нет ошибок JS на странице"}
   ]</script>
   <script type="text/plain" class="yechim-js">
 // ===== O‘quv REST API: adu.test (o‘zgartirmang; javob tuzilishi — WordPress bilan bir xil) =====
@@ -1497,10 +1497,10 @@ yukla();
     <script type="application/json" class="talablar">[
       {"sel":"#lenta article.karta","min":4,"nom":"Не менее 4 карточек"},
       {"js":"var k=document.querySelector('.karta .kategoriya'); return !!k && k.textContent.trim()==='E’lonlar'","nom":"В 1-й карточке название категории «E’lonlar»"},
-      {"js":"var t=document.querySelector('.karta time'); return !!t && t.textContent.trim()==='24.11.2026'","nom":"Sana 24.11.2026 formatida"},
-      {"js":"var p=document.querySelector('.karta p'); return !!p && p.textContent.indexOf('3 ta yangi')>=0 && p.innerHTML.indexOf('&lt;p')<0 && !p.querySelector('p')","nom":"Короткий текст без HTML-тегов"},
-      {"js":"var a=document.querySelector('.karta a.batafsil'); return !!a && a.getAttribute('href')==='https://adu.test/qabul-2027/'","nom":"a.batafsil — post havolasi"},
-      {"js":"return document.querySelectorAll('.karta .rasmsiz').length===1 && document.querySelectorAll('.karta img').length===3","nom":".rasmsiz для поста без изображения"}
+      {"js":"var t=document.querySelector('.karta time'); return !!t && t.textContent.trim()==='24.11.2026'","nom":"Дата в формате 24.11.2026"},
+      {"js":"var p=document.querySelector('.karta p'); return !!p && p.textContent.indexOf('3 ta yangi')>=0 && p.innerHTML.indexOf('&lt;p')<0 && !p.querySelector('p')","nom":"Краткий текст без HTML-тегов"},
+      {"js":"var a=document.querySelector('.karta a.batafsil'); return !!a && a.getAttribute('href')==='https://adu.test/qabul-2027/'","nom":"a.batafsil — ссылка на запись"},
+      {"js":"return document.querySelectorAll('.karta .rasmsiz').length===1 && document.querySelectorAll('.karta img').length===3","nom":".rasmsiz для записи без картинки"}
     ]</script>
     <script type="text/plain" class="yechim-js">
 // ===== O‘quv REST API: adu.test (o‘zgartirmang; javob tuzilishi — WordPress bilan bir xil) =====
@@ -1570,11 +1570,11 @@ yukla();
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"Какой параметр нужен, чтобы вместе с постами получить URL главного изображения?","o":["<code>_embed</code>","<code>_fields=image</code>","<code>with=media</code>","<code>include=media</code>"],"a":0,"e":"Rasm <code>_embedded['wp:featuredmedia'][0].source_url</code> da keladi."},
-   {"q":"per_page=4 va jami 10 ta post. X-WP-TotalPages = ?","o":["3","2","4","10"],"a":0,"e":"10/4 = 2.5 → 3."},
-   {"q":"Как правильно показать название категории на внешнем сайте?","o":["<code>/categories</code> dan id→nom lug‘atini olib, post.categories bo‘yicha topish","Выделить из заголовка поста","<code>?categories=nom</code> yozish","Показывать только ID"],"a":0,"e":"Ikkinchi so‘rov (yoki _embed’dagi <code>wp:term</code>)."},
-   {"q":"404 javobida <code>javob.json()</code> nima qaytaradi?","o":["Xato obyekti <code>{code, message, data}</code>","Bo‘sh massiv","Postlar ro‘yxati","null"],"a":0,"e":"Shuning uchun avval <code>javob.ok</code> tekshiriladi."},
-   {"q":"Что используют на сайте факультета (PHP), чтобы не загружать внешние новости заново при каждом открытии?","o":["<code>set_transient()</code> / <code>get_transient()</code>","<code>wp_mail()</code>","<code>add_menu_page()</code>","<code>flush_rewrite_rules()</code>"],"a":0,"e":"Кеш с ограниченным сроком: например, 10 минут."}]
+  [{"q":"Какой параметр нужен, чтобы вместе с записями получить и URL главного изображения?","o":["<code>_embed</code>","<code>_fields=image</code>","<code>with=media</code>","<code>include=media</code>"],"a":0,"e":"Изображение приходит в <code>_embedded['wp:featuredmedia'][0].source_url</code>."},
+   {"q":"per_page=4, всего 10 записей. X-WP-TotalPages = ?","o":["3","2","4","10"],"a":0,"e":"10/4 = 2.5 → 3."},
+   {"q":"Как правильно показать название категории на внешнем сайте?","o":["Получить из <code>/categories</code> словарь id→название и искать по post.categories","Вырезать из заголовка записи","Написать <code>?categories=nom</code>","Показывать только ID"],"a":0,"e":"Второй запрос (или <code>wp:term</code> в _embed)."},
+   {"q":"Что вернёт <code>javob.json()</code> при ответе 404?","o":["Объект ошибки <code>{code, message, data}</code>","Пустой массив","Список записей","null"],"a":0,"e":"Поэтому сначала проверяют <code>javob.ok</code>."},
+   {"q":"Что используют на сайте факультета (PHP), чтобы не загружать внешние новости заново при каждом открытии?","o":["<code>set_transient()</code> / <code>get_transient()</code>","<code>wp_mail()</code>","<code>add_menu_page()</code>","<code>flush_rewrite_rules()</code>"],"a":0,"e":"Временный кеш: например, 10 минут."}]
   </script></div>
 </section>
 
@@ -1601,7 +1601,7 @@ yukla();
     <li>Сравните headless и традиционный (тема WordPress) подходы по 5 критериям: скорость, SEO, безопасность, сложность разработки, хостинг.</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Портал абитуриентов: посты категории «E’lonlar», сортировка по дате, «Загрузить ещё».","Сайт факультета: фильтр по кафедрам (кнопки категорий), карточки для каждой.","Экран библиотеки: новые книги (изображение + автор), автообновление каждые 60 секунд.","Студенческая газета: поле поиска (поиск на сервере через параметр search).","Спортивный клуб: список мероприятий, разделение прошедших и предстоящих мероприятий по дате.","Restoran: menyu postlari (kategoriya = taom turi), narx custom field sifatida (meta ni REST’da ko‘rsatish g‘oyasi).","Турагентство: карточки туристических пакетов, запасное изображение для постов без изображения.","Центр IT-курсов: список курсов лёгким запросом с _fields, постраничная загрузка.","Городские новости: 5 последних новостей в виде «тикера» (бегущей строки).","Музыкальная школа: анонсы концертов, имя автора (преподавателя) через _embed.","Клиника: статьи врачей, название категории + короткий текст (без HTML-тегов).","Ko‘chmas mulk: e’lonlar ro‘yxati, order=asc/desc almashtirish tugmasi."]
+  ["Портал абитуриента: записи категории «Объявления», сортировка по дате, «Загрузить ещё».","Сайт факультета: фильтр по кафедрам (кнопки категорий), карточки для каждой.","Экран библиотеки: новые книги (картинка + автор), автообновление каждые 60 секунд.","Студенческая газета: поле поиска (поиск на сервере с параметром search).","Спортклуб: список мероприятий, разделение прошедших и предстоящих по дате.","Ресторан: записи меню (категория = тип блюда), цена как custom field (идея показать meta в REST).","Турагентство: карточки турпакетов, запасная картинка для записей без изображения.","Центр IT-курсов: список курсов лёгким запросом с _fields, пагинация.","Городские новости: последние 5 новостей в виде «ticker» (бегущей строки).","Музыкальная школа: анонсы концертов, имя автора (преподавателя) через _embed.","Клиника: статьи врачей, название категории + краткий текст (без HTML-тегов).","Недвижимость: список объявлений, кнопка переключения order=asc/desc."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1821,7 +1821,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1833,7 +1833,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Запомните горячие клавиши');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>Все горячие клавиши</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Действие</th><th>Клавиша</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>Все горячие клавиши</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Действие</th><th>Клавиша</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' или ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1944,7 +1944,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

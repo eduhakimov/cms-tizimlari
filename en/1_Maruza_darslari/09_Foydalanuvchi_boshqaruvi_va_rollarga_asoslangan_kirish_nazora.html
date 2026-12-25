@@ -612,7 +612,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/cms-tizimlari/1_Maruza_darslari/09_Foydalanuvchi_boshqaruvi_va_rollarga_asoslangan_kirish_nazora.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/cms-tizimlari/en/1_Maruza_darslari/09_Foydalanuvchi_boshqaruvi_va_rollarga_asoslangan_kirish_nazora.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/cms-tizimlari/ru/1_Maruza_darslari/09_Foydalanuvchi_boshqaruvi_va_rollarga_asoslangan_kirish_nazora.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/cms-tizimlari/zh/1_Maruza_darslari/09_Foydalanuvchi_boshqaruvi_va_rollarga_asoslangan_kirish_nazora.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/cms-tizimlari/1_Maruza_darslari/09_Foydalanuvchi_boshqaruvi_va_rollarga_asoslangan_kirish_nazora.html">
 </head>
 <body data-prog="cms">
-<script type="application/json" id="lesson-meta">{"id": "M09", "kind": "maruza", "num": 9, "prog": "cms", "title": "User management and role-based access control", "lead": "A news portal like Kun.uz employs dozens of journalists, editors, SEO specialists and developers. If all of them are made “administrators”, one day someone will accidentally delete a plugin or change the whole home page. In this lesson you will study WordPress’s system of <b>roles</b> and <b>capabilities</b>, its equivalents in Joomla and Drupal, and the concept of <b>IAM</b> used by large organisations. In an admin panel simulator you will see each role “through its own eyes”.", "duration": "2 academic hours (80 minutes)", "goals": ["explain WordPress's default roles (administrator, editor, author, contributor, subscriber) and how they differ", "choose the lowest role that is sufficient for an employee's tasks (the principle of least privilege)", "distinguish a role from a capability, and primitive capabilities from meta capabilities", "explain the purpose of the add_role(), add_cap(), remove_cap() and current_user_can() functions", "use SQL to check how roles and user rights are stored in the database (wp_options, wp_usermeta)", "explain the concept of IAM (identification, authentication, authorization, audit), RBAC and SSO", "compare Joomla ACL and Drupal's permission system with WordPress"], "plan": ["User roles (administrator, editor, author, subscriber)", "Managing permissions and capabilities", "IAM tushunchasi"], "file": "09_Foydalanuvchi_boshqaruvi_va_rollarga_asoslangan_kirish_nazora.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M09", "kind": "maruza", "num": 9, "prog": "cms", "title": "User management and role-based access control", "lead": "A news portal like Kun.uz employs dozens of journalists, editors, SEO specialists and developers. If all of them are made “administrators”, one day someone will accidentally delete a plugin or change the whole home page. In this lesson you will study WordPress’s system of <b>roles</b> and <b>capabilities</b>, its equivalents in Joomla and Drupal, and the concept of <b>IAM</b> used by large organisations. In an admin panel simulator you will see each role “through its own eyes”.", "duration": "2 academic hours (80 minutes)", "goals": ["explain WordPress's default roles (administrator, editor, author, contributor, subscriber) and how they differ", "choose the lowest role that is sufficient for an employee's tasks (the principle of least privilege)", "distinguish a role from a capability, and primitive capabilities from meta capabilities", "explain the purpose of the add_role(), add_cap(), remove_cap() and current_user_can() functions", "use SQL to check how roles and user rights are stored in the database (wp_options, wp_usermeta)", "explain the concept of IAM (identification, authentication, authorization, audit), RBAC and SSO", "compare Joomla ACL and Drupal's permission system with WordPress"], "plan": ["User roles (administrator, editor, author, subscriber)", "Managing permissions and capabilities", "The concept of IAM"], "file": "09_Foydalanuvchi_boshqaruvi_va_rollarga_asoslangan_kirish_nazora.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▦</span><span>CMS Systems</span></a>
@@ -651,16 +651,16 @@ code{color:var(--accent)}
   <p class="lead-p">First recall the meaning of the term yourself, then click the card to check.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
-   {"t":"Foydalanuvchi (user)","d":"A person who enters the site with a login and password. In WordPress, stored in the <code>wp_users</code> table."},
-   {"t":"Rol (role)","d":"A name given to a set of capabilities: Administrator, Editor, Author, Contributor, Subscriber."},
-   {"t":"Imkoniyat (capability)","d":"One specific permission: <code>publish_posts</code> — publish an article, <code>upload_files</code> — upload files, <code>manage_options</code> — change settings."},
-   {"t":"Meta imkoniyat","d":"Aniq obyektga bog‘liq ruxsat: <code>edit_post</code> (123-maqolani tahrirlash). WordPress uni <code>map_meta_cap()</code> orqali primitiv imkoniyatlarga aylantiradi."},
-   {"t":"current_user_can()","d":"A function that checks whether the current user has a capability. It is called before every protected action."},
-   {"t":"Least privilege","d":"A security principle: each user is given only the minimum rights their work requires."},
-   {"t":"RBAC","d":"Role-Based Access Control: rights are given not to a person but to a role, and the person is assigned to a role."},
-   {"t":"IAM","d":"Identity and Access Management: a system for determining who someone is, verifying them, granting permissions and recording their actions."},
-   {"t":"Autentifikatsiya / avtorizatsiya","d":"Authentication — “Who are you?” (login, password, 2FA). Authorization — “What are you allowed to do?” (roles and capabilities)."},
-   {"t":"SSO","d":"Single Sign-On: signing in once — entering several systems with one account (for example, government services through OneID)."}
+   {"t":"User","d":"A person who signs in to the site with a login and password. In WordPress stored in the <code>wp_users</code> table."},
+   {"t":"Role","d":"A name given to a set of capabilities: Administrator, Editor, Author, Contributor, Subscriber."},
+   {"t":"Capability","d":"One specific permission: <code>publish_posts</code> to publish an article, <code>upload_files</code> to upload a file, <code>manage_options</code> to change settings."},
+   {"t":"Meta capability","d":"A permission tied to a specific object: <code>edit_post</code> (editing article 123). WordPress turns it into primitive capabilities through <code>map_meta_cap()</code>."},
+   {"t":"current_user_can()","d":"A function that checks whether the current user has a capability. Called before every protected action."},
+   {"t":"Least privilege","d":"A security principle: every user gets only the minimum rights needed for their work."},
+   {"t":"RBAC","d":"Role-Based Access Control: rights are given to a role, not to a person, and the person is assigned a role."},
+   {"t":"IAM","d":"Identity and Access Management: a system for identifying who someone is, verifying it, granting permission and logging actions."},
+   {"t":"Authentication / authorization","d":"Authentication is “Who are you?” (login, password, 2FA). Authorisation is “What are you allowed to do?” (role and capabilities)."},
+   {"t":"SSO","d":"Single Sign-On: one account gives access to several systems (for example, government services via OneID)."}
   ]
   </script></div>
 </section>
@@ -678,9 +678,9 @@ code{color:var(--accent)}
       <defs><linearGradient id="m09zg" x1="0" x2="1"><stop offset="0" stop-color="#3858E9" stop-opacity=".18"/><stop offset="1" stop-color="#3858E9" stop-opacity=".05"/></linearGradient></defs>
       <g font-family="Inter, sans-serif" font-size="13">
         <rect x="20" y="230" width="640" height="50" rx="10" fill="url(#m09zg)" stroke="#94A3B8"/>
-        <text x="36" y="252" font-weight="700" fill="#334155">Obunachi (Subscriber)</text><text x="36" y="270" fill="#64748B">reads, edits own profile — read</text>
+        <text x="36" y="252" font-weight="700" fill="#334155">Subscriber</text><text x="36" y="270" fill="#64748B">reads, edits own profile — read</text>
         <rect x="80" y="178" width="580" height="50" rx="10" fill="url(#m09zg)" stroke="#60A5FA"/>
-        <text x="96" y="200" font-weight="700" fill="#1E3A8A">Ishtirokchi (Contributor)</text><text x="96" y="218" fill="#64748B">writes articles but cannot publish them — edit_posts</text>
+        <text x="96" y="200" font-weight="700" fill="#1E3A8A">Contributor</text><text x="96" y="218" fill="#64748B">writes articles but cannot publish them — edit_posts</text>
         <rect x="140" y="126" width="520" height="50" rx="10" fill="url(#m09zg)" stroke="#3B82F6"/>
         <text x="156" y="148" font-weight="700" fill="#1E3A8A">Author</text><text x="156" y="166" fill="#64748B">publishes own articles, uploads images — publish_posts</text>
         <rect x="200" y="74" width="460" height="50" rx="10" fill="url(#m09zg)" stroke="#3858E9"/>
@@ -776,14 +776,14 @@ code{color:var(--accent)}
     var CONTRIB=['read','edit_posts','delete_posts'];
     var EDITOR=AUTHOR.concat(['moderate_comments','manage_categories','manage_links','unfiltered_html','edit_others_posts','delete_others_posts','edit_private_posts','read_private_posts','delete_private_posts','edit_pages','edit_others_pages','edit_published_pages','publish_pages','delete_pages','delete_others_pages','delete_published_pages','edit_private_pages','read_private_pages','delete_private_pages']);
     var ADMIN=EDITOR.concat(['manage_options','install_plugins','activate_plugins','edit_plugins','delete_plugins','switch_themes','edit_theme_options','edit_themes','install_themes','list_users','create_users','edit_users','delete_users','promote_users','update_core','import','export','edit_files']);
-    var R={administrator:{n:'Administrator',c:ADMIN},editor:{n:'Muharrir',c:EDITOR},author:{n:'Muallif',c:AUTHOR},contributor:{n:'Ishtirokchi',c:CONTRIB},subscriber:{n:'Obunachi',c:['read']}};
-    var U=[{id:'aziz',n:'Aziz (site owner)',v:'The site’s technical owner',r:'administrator',k:'administrator'},
+    var R={administrator:{n:'Administrator',c:ADMIN},editor:{n:'Editor',c:EDITOR},author:{n:'Author',c:AUTHOR},contributor:{n:'Participant',c:CONTRIB},subscriber:{n:'Subscriber',c:['read']}};
+    var U=[{id:'aziz',n:'Aziz (site owner)',v:'The technical owner of the site',r:'administrator',k:'administrator'},
            {id:'malika',n:'Malika',v:'Editor-in-chief: all articles, pages, comments',r:'administrator',k:'editor'},
-           {id:'dilnoza',n:'Dilnoza',v:'Journalist: publishes their own article with an image',r:'administrator',k:'author'},
+           {id:'dilnoza',n:'Dilnoza',v:'Journalist: publishes their own article with images',r:'administrator',k:'author'},
            {id:'bekzod',n:'Bekzod',v:'Intern: writes but does not publish',r:'administrator',k:'contributor'},
-           {id:'javohir',n:'Javohir',v:'Reader: writes comments, manages their profile',r:'administrator',k:'subscriber'}];
-    var MENU=[['Dashboard','read'],['Maqolalar (Posts)','edit_posts'],['Media','upload_files'],['Sahifalar (Pages)','edit_pages'],['Izohlar (Comments)','edit_posts'],['Appearance','edit_theme_options'],['Plaginlar (Plugins)','activate_plugins'],['Foydalanuvchilar (Users)','list_users'],['Profil (Profile)','read'],['Asboblar (Tools)','edit_posts'],['Sozlamalar (Settings)','manage_options']];
-    var ACT=[['Write an article draft','edit_posts'],['Publish an article','publish_posts'],['Rasm yuklash','upload_files'],['Edit someone else’s article','edit_others_posts'],['Izohni tasdiqlash','moderate_comments'],['Plagin o‘rnatish','install_plugins'],['Change the site settings','manage_options'],['Add a new user','create_users']];
+           {id:'javohir',n:'Javohir',v:'Reader: writes comments and manages their profile',r:'administrator',k:'subscriber'}];
+    var MENU=[['Dashboard','read'],['Posts','edit_posts'],['Media','upload_files'],['Pages','edit_pages'],['Comments','edit_posts'],['Appearance','edit_theme_options'],['Plugins','activate_plugins'],['Users','list_users'],['Profile','read'],['Tools','edit_posts'],['Settings','manage_options']];
+    var ACT=[['Writing an article draft','edit_posts'],['Publishing an article','publish_posts'],['Uploading an image','upload_files'],['Editing someone else\'s article','edit_others_posts'],['Approving a comment','moderate_comments'],['Installing a plugin','install_plugins'],['Changing site settings','manage_options'],['Adding a new user','create_users']];
     var cur=0, tb=w.querySelector('.m09-tb'), log=w.querySelector('.m09-log');
     function has(u,c){ return R[u.r].c.indexOf(c)>-1; }
     function rows(){
@@ -793,7 +793,7 @@ code{color:var(--accent)}
         var opts=''; Object.keys(R).forEach(function(k){ opts+='<option value="'+k+'"'+(u.r===k?' selected':'')+'>'+R[k].n+'</option>'; });
         tr.innerHTML='<td><b>'+u.n+'</b></td><td style="font-size:.8rem;color:var(--text-2)">'+u.v+'</td><td><select aria-label="rol">'+opts+'</select></td>';
         tr.addEventListener('click',function(e){ if(e.target.tagName==='SELECT') return; cur=i; draw(); });
-        tr.querySelector('select').addEventListener('change',function(e){ u.r=e.target.value; cur=i; draw(); log.innerHTML='<span class="y">'+u.n+' roli → '+R[u.r].n+'</span>'; });
+        tr.querySelector('select').addEventListener('change',function(e){ u.r=e.target.value; cur=i; draw(); log.innerHTML='<span class="y">'+u.n+' role → '+R[u.r].n+'</span>'; });
         tb.appendChild(tr);
       });
     }
@@ -802,7 +802,7 @@ code{color:var(--accent)}
       MENU.forEach(function(m){
         var d=document.createElement('div'); var ok=has(u,m[1]);
         if(m[0].indexOf('Profil')===0 && has(u,'list_users')) ok=false;
-        d.className=ok?'ok':'no'; d.textContent=m[0]; d.title='kerak: '+m[1]; s.appendChild(d);
+        d.className=ok?'ok':'no'; d.textContent=m[0]; d.title='required: '+m[1]; s.appendChild(d);
       });
       w.querySelector('.m09-who').textContent=u.n.split(' ')[0]+' ('+R[u.r].n+')';
     }
@@ -818,14 +818,14 @@ code{color:var(--accent)}
       });
     }
     function mis(){
-      var M=[['Bekzod — contributor (writes, does not publish, does not upload images)',function(){return U[3].r==='contributor';}],
-             ['Dilnoza — author (publishes their own article and uploads images)',function(){return U[2].r==='author';}],
-             ['Malika — editor (everyone’s content, but not plugins/settings)',function(){return U[1].r==='editor';}],
-             ['Javohir — subscriber (only reads and manages their profile)',function(){return U[4].r==='subscriber';}],
-             ['Only one administrator should remain on the site — Aziz',function(){var n=U.filter(function(u){return u.r==='administrator';}).length;return n===1&&U[0].r==='administrator';}]];
+      var M=[['Bekzod: contributor (writes, does not publish, does not upload images)',function(){return U[3].r==='contributor';}],
+             ['Dilnoza: author (publishes her own article and uploads images)',function(){return U[2].r==='author';}],
+             ['Malika: editor (everyone\'s content, but no plugins/settings)',function(){return U[1].r==='editor';}],
+             ['Javohir: subscriber (only reads and manages his profile)',function(){return U[4].r==='subscriber';}],
+             ['Leave only one administrator on the site: Aziz',function(){var n=U.filter(function(u){return u.r==='administrator';}).length;return n===1&&U[0].r==='administrator';}]];
       var ol=w.querySelector('.m09-ml'), d=0; ol.innerHTML='';
       M.forEach(function(m){ var ok=m[1](); if(ok) d++; var li=document.createElement('li'); li.className=ok?'done':'todo'; li.textContent=m[0]; ol.appendChild(li); });
-      w.querySelector('.m09-score').textContent=d+' / 5'+(d===5?'  — The principle of least privilege is achieved! +50 XP':'');
+      w.querySelector('.m09-score').textContent=d+' / 5'+(d===5?'  — Principle of least privilege applied! +50 XP':'');
     }
     function draw(){ rows(); side(); mis(); }
     acts(); draw();
@@ -833,11 +833,11 @@ code{color:var(--accent)}
   </script>
 
   <div class="w-tf" data-title="Quick check: Topic 9.1"><script type="application/json">
-  [{"s":"A Contributor can publish their own article.","a":false,"e":"A Contributor does not have <code>publish_posts</code> — the article goes to an editor with the “Pending Review” status."},
-   {"s":"An Author can edit articles by other authors.","a":false,"e":"This needs <code>edit_others_posts</code> — only the Editor and Administrator have it."},
-   {"s":"An Editor cannot install plugins.","a":true,"e":"<code>install_plugins</code> and <code>activate_plugins</code> belong only to the Administrator (in multisite, the Super Admin)."},
+  [{"s":"A Contributor can publish their own article.","a":false,"e":"A Contributor lacks <code>publish_posts</code>: the article goes to an editor as “Pending Review”."},
+   {"s":"An Author can edit other authors' articles.","a":false,"e":"That needs <code>edit_others_posts</code>, which only Editor and Administrator have."},
+   {"s":"An Editor cannot install plugins.","a":true,"e":"<code>install_plugins</code> and <code>activate_plugins</code> belong only to the Administrator (Super Admin in multisite)."},
    {"s":"The safest value for “New User Default Role” is Subscriber.","a":true,"e":"With open registration, a new user should only be able to read."},
-   {"s":"The Super Admin role exists on every ordinary WordPress site.","a":false,"e":"Super Admin appears only in a multi-site (Multisite) network and manages all the sites in the network."}]
+   {"s":"The Super Admin role exists on every ordinary WordPress site.","a":false,"e":"Super Admin appears only in a Multisite network and manages all sites in it."}]
   </script></div>
 </section>
 
@@ -893,7 +893,7 @@ code{color:var(--accent)}
     var w=document.getElementById('m09-meta'); if(!w) return;
     var A=['read','upload_files','edit_posts','edit_published_posts','publish_posts','delete_posts','delete_published_posts'];
     var C={subscriber:['read'],contributor:['read','edit_posts','delete_posts'],author:A,editor:A.concat(['edit_others_posts','delete_others_posts','edit_private_posts','delete_private_posts','moderate_comments','manage_categories','edit_pages','publish_pages'])};
-    var N={subscriber:'Obunachi',contributor:'Ishtirokchi',author:'Muallif',editor:'Muharrir'};
+    var N={subscriber:'Obunachi',contributor:'Ishtirokchi',author:'Author',editor:'Editor'};
     function need(a,p){
       var own=p.indexOf('own')===0, pub=p.indexOf('pub')>-1, r=[];
       if(a==='edit_post'){ r.push('edit_posts'); if(!own) r.push('edit_others_posts'); if(pub) r.push('edit_published_posts'); }
@@ -905,11 +905,11 @@ code{color:var(--accent)}
       var u=w.querySelector('.m09m-u').value, a=w.querySelector('.m09m-a').value, p=w.querySelector('.m09m-p').value;
       var st=w.querySelector('.m09m-steps'), r=need(a,p), all=true, h='';
       h+='<div class="m09m-s">1. Chaqiruv: <code>current_user_can( \''+a+'\', $post_id )</code> — bu <b>meta</b> imkoniyat.</div>';
-      h+='<div class="m09m-s">2. <code>map_meta_cap()</code>: maqola '+(p.indexOf('own')===0?'<b>o‘ziniki</b>':'<b>boshqaniki</b>')+', holati '+(p.indexOf('pub')>-1?'<b>publish</b>':'<b>draft</b>')+' → kerak: <code>'+r.join('</code> + <code>')+'</code></div>';
-      r.forEach(function(c,i){ var ok=C[u].indexOf(c)>-1; if(!ok) all=false; h+='<div class="m09m-s '+(ok?'y':'n')+'">'+(3+i)+'. «'+N[u]+'» rolida <code>'+c+'</code> '+(ok?'bor ✓':'yo‘q ✗')+'</div>'; });
+      h+='<div class="m09m-s">2. <code>map_meta_cap()</code>: maqola '+(p.indexOf('own')===0?'<b>own</b>':'<b>someone else’s</b>')+', status '+(p.indexOf('pub')>-1?'<b>publish</b>':'<b>draft</b>')+' → required: <code>'+r.join('</code> + <code>')+'</code></div>';
+      r.forEach(function(c,i){ var ok=C[u].indexOf(c)>-1; if(!ok) all=false; h+='<div class="m09m-s '+(ok?'y':'n')+'">'+(3+i)+'. «'+N[u]+'” role <code>'+c+'</code> '+(ok?'bor ✓':'no ✗')+'</div>'; });
       st.innerHTML=h;
       var res=w.querySelector('.m09m-res'); res.style.color=all?'var(--ok)':'var(--bad)';
-      res.textContent='Natija: '+(all?'true — the action is performed':'false — WordPress denies the action');
+      res.textContent='Result: '+(all?'true: the action is performed':'false: WordPress refuses the action');
     }
     w.querySelectorAll('select').forEach(function(s){ s.addEventListener('change',upd); }); upd();
   })();
@@ -1018,7 +1018,7 @@ rol = input()
 cap = input()
 # shu yerdan davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"author\npublish_posts","out":"ruxsat","nom":"muallif nashr qiladi"},{"in":"contributor\npublish_posts","out":"rad","nom":"ishtirokchi nashr qilmaydi"},{"in":"editor\nedit_others_posts","out":"ruxsat"},{"in":"author\nedit_others_posts","out":"rad"},{"in":"contributor\nupload_files","out":"rad","nom":"ishtirokchi rasm yuklamaydi"},{"in":"manager\nread","out":"rol topilmadi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"author\npublish_posts","out":"ruxsat","nom":"an author publishes"},{"in":"contributor\npublish_posts","out":"rad","nom":"a contributor does not publish"},{"in":"editor\nedit_others_posts","out":"ruxsat"},{"in":"author\nedit_others_posts","out":"rad"},{"in":"contributor\nupload_files","out":"rad","nom":"a contributor does not upload images"},{"in":"manager\nread","out":"rol topilmadi"}]</script>
   <script type="text/plain" class="yechim">
 ROLLAR = {
     "subscriber":  {"read"},
@@ -1040,7 +1040,7 @@ else:
   </script></div>
 
   <div class="w-match" data-title="Action and the required capability"><script type="application/json">
-  [["Publish an article","<code>publish_posts</code>"],["Uploading an image to the media library","<code>upload_files</code>"],["Approving a comment or marking it as spam","<code>moderate_comments</code>"],["Plagin o‘rnatish","<code>install_plugins</code>"],["Changing the Settings section","<code>manage_options</code>"],["Editing menus and widgets","<code>edit_theme_options</code>"]]
+  [["Publishing an article","<code>publish_posts</code>"],["Uploading an image to the media library","<code>upload_files</code>"],["Approving a comment or marking it as spam","<code>moderate_comments</code>"],["Installing a plugin","<code>install_plugins</code>"],["Changing the Settings section","<code>manage_options</code>"],["Editing menus and widgets","<code>edit_theme_options</code>"]]
   </script></div>
 </section>
 
@@ -1105,7 +1105,7 @@ else:
       res.forEach(function(r,i){ setTimeout(function(){ st[i].classList.add(r?'y':'n'); }, 350*i); });
       setTimeout(function(){ st[3].classList.add('y'); }, 350*res.length);
       var ip='185.74.5.'+(10+t%50), e;
-      if(!ok1) e='LOGIN_FAIL user='+l+' ip='+ip+' sabab=noma’lum_login';
+      if(!ok1) e='LOGIN_FAIL user='+l+' ip='+ip+' reason=unknown_login';
       else if(pw!=='1') e='LOGIN_FAIL user='+l+' ip='+ip+' sabab=parol_xato';
       else if(f==='0') e='2FA_FAIL user='+l+' ip='+ip+' sabab=kod_eskirgan';
       else if(!ok3) e='ACCESS_DENIED user=malika role=editor cap='+a;
@@ -1113,7 +1113,7 @@ else:
       if(ok2&&f==='x') e+='  [ogohlantirish: 2FA o‘chirilgan hisob]';
       lines.unshift(now()+'  '+e); q('.m09i-log').textContent=lines.slice(0,12).join('\n');
       msg.style.color=ok3?'var(--ok)':'var(--bad)';
-      msg.textContent=ok3?'Amal bajarildi':(ok2?'Signed in, but this action is not permitted (authorization)':'Sign-in denied (authentication)');
+      msg.textContent=ok3?'Action performed':(ok2?'Signed in, but this action is not permitted (authorisation)':'Sign-in refused (authentication)');
     });
   })();
   </script>
@@ -1156,7 +1156,7 @@ else:
   <div class="callout info"><span class="ct">Summary</span><p>Joomla's ACL system is the most fine-grained (permissions at the level of each article and category) but harder to learn. WordPress is the simplest, extended through plugins and code. Drupal is a table of roles and hundreds of permissions; it is valued on large corporate and government sites.</p></div>
 
   <div class="w-order" data-title="An employee has left: the right procedure" data-desc="The journalist Dilnoza has left the editorial office. Put the steps in the right order from the IAM point of view."><script type="application/json">
-  ["Plan the account as soon as the HR notice about the departure date arrives","End active sessions and change the password (or block the account)","Transfer their articles to another author (for example, “Editorial office”)","Delete the account or lower it to the lowest role","Record the actions taken in the audit log and review them"]
+  ["Scheduling the account as soon as HR reports the leaving date","Ending active sessions and changing the password (or blocking the account)","Transferring their articles to another author (for example, “Editorial team”)","Deleting the account or lowering it to the lowest role","Recording and checking the actions performed in the audit log"]
   </script></div>
 </section>
 
@@ -1188,27 +1188,27 @@ else:
     <div><span class="e">:ik-kalit:</span><b>Hotel key card</b>Each card opens only its own room and works until a certain date — least privilege and life cycle.</div>
   </div>
   <div class="w-tf" data-title="True or false?"><script type="application/json">
-  [{"s":"Authentication answers the question “What are you allowed to do?”.","a":false,"e":"That is authorization. Authentication is: “Are you really that person?”."},
-   {"s":"In WordPress, giving one user several roles is technically possible.","a":true,"e":"<code>$user-&gt;add_role()</code> bilan; standart admin interfeysi esa bitta rol ko‘rsatadi (plaginlar bir nechtasini boshqarishga imkon beradi)."},
-   {"s":"In Joomla, the “Denied” value wins over “Allowed”.","a":true,"e":"If it is Denied in the parent group or in this group, permission cannot be granted through inheritance."},
-   {"s":"An Author can create a Page.","a":false,"e":"For pages <code>edit_pages</code> is needed — the Editor and Administrator have it."},
-   {"s":"SSO lets a user enter several systems with one account.","a":true,"e":"Single Sign-On — OneID and “Sign in with Google” are examples."}]
+  [{"s":"Authentication answers the question “What are you allowed to do?”","a":false,"e":"That is authorisation. Authentication asks: “Are you really that person?”"},
+   {"s":"Technically, one user in WordPress can be given several roles.","a":true,"e":"With <code>$user-&gt;add_role()</code>; the standard admin interface shows only one role (plugins let you manage several)."},
+   {"s":"In Joomla the value “Denied” overrides “Allowed”.","a":true,"e":"If it is Denied in a parent group or in this group, permission cannot be granted through inheritance."},
+   {"s":"An Author can create a Page.","a":false,"e":"Pages need <code>edit_pages</code>, which Editors and Administrators have."},
+   {"s":"SSO lets a user sign in to several systems with one account.","a":true,"e":"Single Sign-On: OneID and “Sign in with Google” are examples."}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 9"><script type="application/json">
-  [{"q":"An intern should write articles but not publish them without an editor’s review. Which role fits?","o":["Ishtirokchi (Contributor)","Author","Editor","Obunachi (Subscriber)"],"a":0,"e":"Contributor has edit_posts but not publish_posts."},
-   {"q":"Which capability belongs only to the Administrator?","o":["<code>manage_options</code>","<code>edit_others_posts</code>","<code>publish_posts</code>","<code>moderate_comments</code>"],"a":0,"e":"The others are also in the Editor."},
-   {"q":"What is the correct way to check a right in code?","o":["<code>current_user_can( 'publish_posts' )</code>","<code>current_user_can( 'author' )</code>","<code>$user-&gt;role == 'author'</code>","<code>is_admin()</code>"],"a":0,"e":"Rol nomi emas, imkoniyat tekshiriladi. is_admin() esa faqat admin panel sahifasidamizmi — shuni bildiradi."},
-   {"q":"<code>add_role()</code> ni chaqirish uchun eng to‘g‘ri joy?","o":["<code>register_activation_hook</code>","<code>wp_head</code>","the <code>the_content</code> filter","on every <code>init</code>"],"a":0,"e":"The role is written to the database — once, on activation."},
-   {"q":"Where is a user’s role stored in the database?","o":["<code>wp_usermeta</code>, meta_key = wp_capabilities","<code>wp_users.user_role</code> ustunida","In the <code>wp_posts</code> table","<code>wp-config.php</code> faylida"],"a":0,"e":"wp_users jadvalida rol ustuni yo‘q; meta jadvalda serializatsiya qilingan massiv."},
-   {"q":"What kind of capability is <code>edit_post</code>?","o":["A meta capability — per specific object, converted into primitives","A primitive capability — given directly to a role","A capability that works only in Multisite","Outdated, no longer used"],"a":0,"e":"map_meta_cap() uni edit_posts, edit_others_posts va h.k. ga tarjima qiladi."},
-   {"q":"What is the correct order of the IAM stages?","o":["Identification → authentication → authorization → audit","Authorization → identification → audit → authentication","Authentication → audit → identification → authorization","Audit → authorization → authentication → identification"],"a":0,"e":"First you state who you are, you prove it, then the permission is checked and recorded."},
-   {"q":"In which model are rights given to roles and users assigned to roles?","o":["RBAC","ACL","ABAC","DAC"],"a":0,"e":"Role-Based Access Control."},
-   {"q":"What are permissions in Joomla mainly given to?","o":["To user groups (User Groups)","Only to the Super User","Separately to article authors","Shablonlarga"],"a":0,"e":"A tree of groups and Inherited / Allowed / Denied values."},
-   {"q":"A Contributor cannot add an image to an article. Why?","o":["They do not have the <code>upload_files</code> capability","They do not have <code>read</code>","The media library is turned off","The image is too large"],"a":0,"e":"By default, a Contributor cannot upload files."}]
+  [{"q":"An intern must write articles but not publish them without an editor's review. Which role fits?","o":["Contributor","Author","Editor","Subscriber"],"a":0,"e":"Contributor has edit_posts but no publish_posts."},
+   {"q":"Which capability does only the Administrator have?","o":["<code>manage_options</code>","<code>edit_others_posts</code>","<code>publish_posts</code>","<code>moderate_comments</code>"],"a":0,"e":"The others are also available to the Editor."},
+   {"q":"Which is the correct way to check permission in code?","o":["<code>current_user_can( 'publish_posts' )</code>","<code>current_user_can( 'author' )</code>","<code>$user-&gt;role == 'author'</code>","<code>is_admin()</code>"],"a":0,"e":"Check the capability, not the role name. is_admin() only tells you whether you are on an admin panel page."},
+   {"q":"The most suitable place to call <code>add_role()</code>?","o":["<code>register_activation_hook</code>","<code>wp_head</code>","The <code>the_content</code> filter","every <code>init</code>"],"a":0,"e":"A role is written to the database once, on activation."},
+   {"q":"Where is a user's role stored in the database?","o":["<code>wp_usermeta</code>, meta_key = wp_capabilities","In the <code>wp_users.user_role</code> column","In the <code>wp_posts</code> table","In the <code>wp-config.php</code> file"],"a":0,"e":"The wp_users table has no role column; it is a serialised array in the meta table."},
+   {"q":"What kind of capability is <code>edit_post</code>?","o":["A meta capability: for a specific object, mapped to primitives","A primitive capability: granted to a role directly","A capability that works only in Multisite","Obsolete, no longer used"],"a":0,"e":"map_meta_cap() translates it into edit_posts, edit_others_posts and so on."},
+   {"q":"The correct order of IAM stages?","o":["Identification → authentication → authorisation → audit","Authorisation → identification → audit → authentication","Authentication → audit → identification → authorisation","Audit → authorisation → authentication → identification"],"a":0,"e":"First you say who you are and prove it; then permission is checked and logged."},
+   {"q":"Which model gives rights to roles and assigns users to roles?","o":["RBAC","ACL","ABAC","DAC"],"a":0,"e":"Role-Based Access Control."},
+   {"q":"What are permissions mainly given to in Joomla?","o":["User groups (User Groups)","Only the Super User","Article authors individually","To templates"],"a":0,"e":"A tree of groups with Inherited / Allowed / Denied values."},
+   {"q":"A Contributor cannot add an image to an article. Why?","o":["They lack the <code>upload_files</code> capability","They lack <code>read</code>","The media library is deleted","The image is too large"],"a":0,"e":"By default a Contributor cannot upload files."}]
   </script></div>
 </section>
 
@@ -1238,18 +1238,18 @@ else:
     <li>Briefly describe the equivalent setup in Joomla or Drupal (1 page).</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["A regional news portal: editor-in-chief, section editors (sport, economy), journalists, interns, a photo correspondent, an SEO specialist.",
-   "A university faculty site: the dean’s office, heads of departments, teachers, the student council, applicants (subscribers).",
-   "An Uzum-style online store: the store owner, the store manager, a content manager, a warehouse worker, a customer.",
-   "A restaurant site: the owner, a menu manager, a booking administrator, a blog author, a customer.",
-   "A travel agency: the director, tour managers, guide-bloggers, a marketer, customers.",
-   "A school site: the principal, deputies, class teachers, subject teachers, parents.",
-   "A medical clinic: the chief physician, heads of departments, doctors (write articles), the reception desk, patients.",
-   "An IT training center: the head, a methodologist, mentors, a course content author, students.",
-   "A sports club: the president, coaches, a press secretary, a photographer, fans.",
-   "A city administration information service: the press secretary, department specialists, a translator, general users.",
-   "A book publisher: the editor-in-chief, editors, authors, a proofreader, reader-subscribers.",
-   "A startup blog and documentation portal: the CTO, technical writers, developers (guest authors), the support team, customers."]
+  ["Regional news portal: editor-in-chief, section editors (sport, economy), journalists, interns, photo reporter, SEO specialist.",
+   "University faculty site: dean's office, heads of department, teachers, student council, applicants (subscribers).",
+   "Uzum-style online shop: shop owner, shop manager, content manager, warehouse keeper, buyer.",
+   "Restaurant site: owner, menu manager, booking administrator, blog author, customer.",
+   "Travel agency: director, tour managers, guide-bloggers, marketer, clients.",
+   "School site: principal, deputies, form teachers, subject teachers, parents.",
+   "Medical clinic: chief doctor, heads of department, doctors (write articles), reception desk, patients.",
+   "IT training centre: manager, methodologist, mentors, course content author, students.",
+   "Sports club: president, coaches, press secretary, photographer, fans.",
+   "City administration press service: press secretary, department specialists, translator, general public users.",
+   "Book publisher: editor-in-chief, editors, authors, proofreader, reader-subscribers.",
+   "Startup blog and documentation portal: CTO, technical writers, developers (guest authors), support service, customers."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1470,7 +1470,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1593,7 +1593,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

@@ -650,13 +650,13 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"W3 Total Cache (W3TC)","d":"Распространённый бесплатный плагин производительности для WordPress: page, database, object, browser cache, minify и интеграция CDN в одном месте. В админ-меню — раздел «Performance»."},
-   {"t":"Disk: Enhanced","d":"Способ page cache в W3TC: готовые HTML-файлы хранятся на диске, и Apache отдаёт их по правилам .htaccess, не запуская PHP. Самый быстрый файловый способ на обычном хостинге."},
-   {"t":"Disk: Basic","d":"Кешированная страница лежит на диске, но при каждом запросе запускается PHP, читает файл и отдаёт его. Медленнее Enhanced, но не зависит от .htaccess."},
-   {"t":"Minify (W3TC)","d":"Модуль уменьшения и объединения CSS, JS и HTML. В режиме Auto сам находит файлы. Результаты хранятся в отдельном кеше minify."},
-   {"t":"Purge (Empty cache)","d":"Очистка кеша. В W3TC: «Performance → Purge All Caches» в админ-панели или отдельная очистка по модулю."},
-   {"t":"Cache preload","d":"Предварительный «прогрев» кеша: плагин сам открывает страницы по sitemap, чтобы даже первый посетитель получил быструю страницу."},
-   {"t":"Lighthouse","d":"Встроенный в Chrome DevTools инструмент аудита: оценка Performance (0–100), LCP, TBT, CLS и рекомендации. Измеряет и сайты на localhost."},
+   {"t":"W3 Total Cache (W3TC)","d":"Распространённый бесплатный плагин производительности для WordPress: page, database, object, browser cache, minify и интеграция с CDN в одном месте. Раздел «Performance» в меню админки."},
+   {"t":"Disk: Enhanced","d":"Метод page cache в W3TC: готовые HTML-файлы хранятся на диске, и Apache по правилам .htaccess отдаёт их без запуска PHP. Самый быстрый файловый способ на обычном хостинге."},
+   {"t":"Disk: Basic","d":"Кешированная страница лежит на диске, но при каждом запросе запускается PHP и читает файл. Медленнее Enhanced, зато не зависит от .htaccess."},
+   {"t":"Minify (W3TC)","d":"Модуль сжатия и объединения CSS, JS и HTML. В режиме Auto сам находит файлы. Результаты хранятся в отдельном minify-кеше."},
+   {"t":"Purge (Empty cache)","d":"Очистка кеша. В W3TC: «Performance → Purge All Caches» в админ-панели или отдельная очистка по модулям."},
+   {"t":"Предзагрузка кэша (Cache preload)","d":"Предварительный «прогрев» кеша: плагин сам обходит страницы по sitemap, и даже первый посетитель получает страницу быстро."},
+   {"t":"Lighthouse","d":"Встроенный в Chrome DevTools инструмент аудита: балл Performance (0–100), LCP, TBT, CLS и рекомендации. Измеряет и сайты на localhost."},
    {"t":"TTFB","d":"Time To First Byte — время до получения первого байта ответа сервера. DevTools → Network → документ → Timing → «Waiting for server response»."}
   ]
   </script></div>
@@ -702,10 +702,10 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="callout warn"><span class="ct">Важно</span><p>На сайте должен быть только <b>один</b> плагин страничного кэша. Если активны другие — WP Super Cache, LiteSpeed Cache, WP Fastest Cache, — сначала отключите их. Они пытаются занять один и тот же файл <code>wp-content/advanced-cache.php</code>.</p></div>
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
-  [{"s":"Чтобы проверить работу кеша, достаточно открыть страницу, будучи вошедшим как администратор.","a":false,"e":"Вошедшие пользователи по умолчанию исключены из кеша. Проверяйте в окне инкогнито или в другом браузере как гость."},
-   {"s":"Способ Disk: Enhanced может отдать кешированную страницу, не запуская PHP.","a":true,"e":".htaccess qoidalari so‘rovni to‘g‘ridan-to‘g‘ri <code>wp-content/cache/page_enhanced/</code> dagi HTML faylga yo‘naltiradi."},
-   {"s":"После включения Minify проверять сайт не нужно — он лишь убирает пробелы.","a":false,"e":"Объединение (combine) может изменить порядок скриптов и сломать слайдер или меню. Всегда проверяйте."},
-   {"s":"Lighthouse может измерять и сайт на localhost.","a":true,"e":"Lighthouse в DevTools работает в браузере. А PageSpeed Insights измеряет только открытый в интернете сайт."}]
+  [{"s":"Чтобы проверить работу кеша, достаточно открыть страницу, войдя под администратором.","a":false,"e":"По умолчанию вошедшие пользователи исключаются из кеша. Проверяйте как гость в режиме инкогнито или в другом браузере."},
+   {"s":"Метод Disk: Enhanced может отдать кешированную страницу без запуска PHP.","a":true,"e":"Правила .htaccess направляют запрос прямо к HTML-файлу в <code>wp-content/cache/page_enhanced/</code>."},
+   {"s":"После включения minify проверять сайт не нужно — он лишь удаляет пробелы.","a":false,"e":"Объединение (combine) может изменить порядок скриптов и сломать слайдер или меню. Всегда проверяйте."},
+   {"s":"Lighthouse может измерить и сайт на localhost.","a":true,"e":"Lighthouse в DevTools работает в браузере. А PageSpeed Insights измеряет только сайты, открытые в интернете."}]
   </script></div>
 </section>
 
@@ -799,17 +799,17 @@ code{color:var(--accent)}
       ['m1','WP Super Cache отключён, W3 Total Cache активирован'],
       ['m2','Page Cache: включён, Disk: Enhanced, сохранено'],
       ['m3','Minify и Browser Cache включены и сохранены'],
-      ['m4','Как гость «/» отдан из кеша (TTFB &lt; 100 ms)'],
-      ['m5','Видно, что для администратора страница не кешируется'],
-      ['m6','/cart/, /checkout/, /my-account/ istisnoga qo‘shildi va /cart/ keshlanmagani tekshirildi'],
-      ['m7','Увидели устаревший CSS → Purge → виден новый цвет'],
+      ['m4','Гостю «/» отдана из кеша (TTFB &lt; 100 мс)'],
+      ['m5','Увидено, что для админа страница не кешируется'],
+      ['m6','/cart/, /checkout/, /my-account/ добавлены в исключения и проверено, что /cart/ не кешируется'],
+      ['m7','Увидел устаревший CSS → Purge → появился новый цвет'],
       ['m8','Lighthouse (гость) Performance ≥ 90']
     ];
     function done(k){ if(S.ms[k]) return; S.ms[k]=true; drawMs(); }
-    function drawMs(){ $('.a13-ms').innerHTML='<b>Missiyalar ('+Object.keys(S.ms).length+'/8)</b>'+MS.map(function(m){ return '<div class="'+(S.ms[m[0]]?'ok':'')+'">'+(S.ms[m[0]]?'✓ ':'○ ')+m[1]+'</div>'; }).join('')+(Object.keys(S.ms).length===8?'<div class="ok" style="border:0">Все миссии выполнены! Теперь повторите то же в LocalWP.</div>':''); }
+    function drawMs(){ $('.a13-ms').innerHTML='<b>Миссии ('+Object.keys(S.ms).length+'/8)</b>'+MS.map(function(m){ return '<div class="'+(S.ms[m[0]]?'ok':'')+'">'+(S.ms[m[0]]?'✓ ':'○ ')+m[1]+'</div>'; }).join('')+(Object.keys(S.ms).length===8?'<div class="ok" style="border:0">Все миссии выполнены! Теперь повторите то же самое в LocalWP.</div>':''); }
     var w3=function(){return S.pl.w3tc;}, conflict=function(){return S.pl.w3tc&&S.pl.wpsc;};
     function side(){
-      var it=[['dash','Boshqaruv paneli'],['plugins','Plaginlar'],['theme','Mavzu muharriri']];
+      var it=[['dash','Консоль'],['plugins','Plaginlar'],['theme','Редактор темы']];
       if(w3()){ it.push(['perf','Performance']); it.push(['perf','General Settings','sub']); it.push(['pagecache','Page Cache','sub']); }
       $('.a13-side').innerHTML=it.map(function(x){ return '<button type="button" data-v="'+x[0]+'" class="'+(x[2]||'')+(S.view===x[0]&&(x[2]||x[0]!=='perf')?' on':'')+'">'+x[1]+'</button>'; }).join('');
       $('.a13-pbar').innerHTML=w3()?'<button type="button" class="a13-purge">Performance ▾ Purge All Caches</button>':'';
@@ -817,22 +817,22 @@ code{color:var(--accent)}
     function notice(){ if(!S.notice) return ''; var n='<div class="a13-n '+(S.notice[0]||'')+'">'+S.notice[1]+'</div>'; return n; }
     function main(){
       var m=$('.a13-main'), h='';
-      if(conflict()) h+='<div class="a13-n er"><b>W3 Total Cache:</b> boshqa kesh plagini (WP Super Cache) faol. advanced-cache.php fayli unga tegishli — Page Cache ishlamaydi. Avval WP Super Cache’ni o‘chiring.</div>';
+      if(conflict()) h+='<div class="a13-n er"><b>W3 Total Cache:</b> активен другой плагин кеша (WP Super Cache). Файл advanced-cache.php принадлежит ему — Page Cache не работает. Сначала отключите WP Super Cache.</div>';
       if(S.view==='dash'){
-        h+='<h3>Boshqaruv paneli</h3><div class="a13-box"><h4>Xush kelibsiz!</h4>Sayt: <b>uzbekshop.local</b> (LocalWP). Bugungi vazifa: keshni sozlash. Boshlash uchun <b>Plaginlar</b> bo‘limini oching.</div>';
+        h+='<h3>Консоль</h3><div class="a13-box"><h4>Добро пожаловать!</h4>Сайт: <b>uzbekshop.local</b> (LocalWP). Задача на сегодня: настроить кеш. Для начала откройте раздел <b>Плагины</b>.</div>';
       } else if(S.view==='plugins'){
-        var P=[['wpsc','WP Super Cache','Старый плагин кеширования (установлен прошлым студентом).'],['w3tc','W3 Total Cache','Search Engine (SEO) &amp; Performance optimization: page, minify, browser cache, CDN.'],['ewww','EWWW Image Optimizer','Сжатие изображений и перевод в WebP.']];
-        h+='<h3>Plaginlar</h3>'+notice()+'<table class="pl">'+P.map(function(p){ var a=S.pl[p[0]]; return '<tr class="'+(a?'act':'')+'"><td style="width:42%"><b>'+p[1]+'</b><br>'+(a?'<a data-pl="'+p[0]+'" data-do="off">O‘chirish</a>':'<a data-pl="'+p[0]+'" data-do="on">Faollashtirish</a>')+'</td><td>'+p[2]+'</td></tr>'; }).join('')+'</table>';
+        var P=[['wpsc','WP Super Cache','Старый плагин кеша (установил предыдущий студент).'],['w3tc','W3 Total Cache','Search Engine (SEO) &amp; Performance optimization: page, minify, browser cache, CDN.'],['ewww','EWWW Image Optimizer','Сжатие изображений и перевод в WebP.']];
+        h+='<h3>Плагины</h3>'+notice()+'<table class="pl">'+P.map(function(p){ var a=S.pl[p[0]]; return '<tr class="'+(a?'act':'')+'"><td style="width:42%"><b>'+p[1]+'</b><br>'+(a?'<a data-pl="'+p[0]+'" data-do="off">Деактивировать</a>':'<a data-pl="'+p[0]+'" data-do="on">Активировать</a>')+'</td><td>'+p[2]+'</td></tr>'; }).join('')+'</table>';
       } else if(S.view==='theme'){
-        h+='<h3>Mavzu fayllari muharriri — style.css</h3>'+notice()+'<div class="a13-box"><h4>«Savatga» tugmasi rangi</h4><div class="a13-row"><code>.btn-cart{ background: </code><select class="a13-col">'+Object.keys(COL).map(function(c){return '<option value="'+c+'"'+(c===S.css?' selected':'')+'>'+COL[c]+'</option>';}).join('')+'</select><code>; }</code></div><div class="a13-row"><button type="button" class="wpb a13-savecss">Faylni yangilash</button></div><small>Eslatma: haqiqiy saytda mavzu fayllarini child theme’da o‘zgartiring.</small></div>';
+        h+='<h3>Редактор файлов темы — style.css</h3>'+notice()+'<div class="a13-box"><h4>«Savatga» tugmasi rangi</h4><div class="a13-row"><code>.btn-cart{ background: </code><select class="a13-col">'+Object.keys(COL).map(function(c){return '<option value="'+c+'"'+(c===S.css?' selected':'')+'>'+COL[c]+'</option>';}).join('')+'</select><code>; }</code></div><div class="a13-row"><button type="button" class="wpb a13-savecss">Обновить файл</button></div><small>Примечание: на настоящем сайте файлы темы меняйте в дочерней теме.</small></div>';
       } else if(S.view==='perf'){
         h+='<h3>Performance › General Settings</h3>'+notice();
         function sel(k,opts){ return '<select data-f="'+k+'">'+opts.map(function(o){ return '<option value="'+o[0]+'"'+(o[2]?' disabled':'')+(form[k]===o[0]?' selected':'')+'>'+o[1]+'</option>'; }).join('')+'</select>'; }
         function cb(k,t){ return '<label><input type="checkbox" data-f="'+k+'"'+(form[k]?' checked':'')+'> '+t+'</label>'; }
         h+='<div class="a13-box"><h4>Page Cache</h4><div class="a13-row">'+cb('pc','Enable')+' Page Cache Method: '+sel('pcm',[['basic','Disk: Basic'],['enhanced','Disk: Enhanced'],['memcached','Memcached (недоступен)',1],['redis','Redis (недоступен)',1]])+'</div></div>';
         h+='<div class="a13-box"><h4>Minify</h4><div class="a13-row">'+cb('min','Enable')+' Minify mode: <label><input type="radio" name="a13mm" value="auto"'+(form.mmode==='auto'?' checked':'')+'> Auto</label><label><input type="radio" name="a13mm" value="manual"'+(form.mmode==='manual'?' checked':'')+'> Manual</label></div></div>';
-        h+='<div class="a13-box"><h4>Database Cache</h4><div class="a13-row">'+cb('db','Enable')+' Method: '+sel('dbm',[['disk','Disk'],['redis','Redis (недоступен)',1]])+'</div></div>';
-        h+='<div class="a13-box"><h4>Object Cache</h4><div class="a13-row">'+cb('oc','Enable')+' Method: '+sel('ocm',[['disk','Disk'],['redis','Redis (недоступен)',1]])+'</div></div>';
+        h+='<div class="a13-box"><h4>Database Cache</h4><div class="a13-row">'+cb('db','Enable')+' Method: '+sel('dbm',[['disk','Диск'],['redis','Redis (недоступен)',1]])+'</div></div>';
+        h+='<div class="a13-box"><h4>Object Cache</h4><div class="a13-row">'+cb('oc','Enable')+' Method: '+sel('ocm',[['disk','Диск'],['redis','Redis (недоступен)',1]])+'</div></div>';
         h+='<div class="a13-box"><h4>Browser Cache</h4><div class="a13-row">'+cb('bc','Enable')+' <small>Expires, Cache-Control, ETag, gzip</small></div></div>';
         h+='<div class="a13-box"><h4>CDN</h4><div class="a13-row">'+cb('cdn','Enable')+' <small>CDN Type: — (на localhost не нужен)</small></div></div>';
         h+='<button type="button" class="wpb a13-save">Save all settings</button>';
@@ -850,7 +850,7 @@ code{color:var(--accent)}
       if(t.dataset.v){ S.view=t.dataset.v; draw(); return; }
       if(t.dataset.pl){
         var k=t.dataset.pl; S.pl[k]=t.dataset.do==='on';
-        S.notice=['',(S.pl[k]?'Plagin faollashtirildi.':'Plagin o‘chirildi.')+(k==='w3tc'&&S.pl[k]?' В админ-меню появился раздел «Performance».':'')];
+        S.notice=['',(S.pl[k]?'Плагин активирован.':'Плагин отключён.')+(k==='w3tc'&&S.pl[k]?' В меню админки появился раздел «Performance».':'')];
         if(k==='wpsc'&&!S.pl[k]) S.warm={};
         if(!S.pl.wpsc&&S.pl.w3tc) done('m1');
         draw(); return;
@@ -859,7 +859,7 @@ code{color:var(--accent)}
         W.querySelectorAll('[data-f]').forEach(function(i){ form[i.dataset.f]=i.type==='checkbox'?i.checked:i.value; });
         var r=W.querySelector('input[name=a13mm]:checked'); if(r) form.mmode=r.value;
         var minOn=!S.cfg.min&&form.min; S.cfg=JSON.parse(JSON.stringify(form)); if(minOn) S.cssServed=S.css;
-        var warn=(S.cfg.db||S.cfg.oc)?' <b>Примечание:</b> Вы включили Database/Object Cache способом Disk — измерьте; на обычном хостинге это иногда замедляет.':'';
+        var warn=(S.cfg.db||S.cfg.oc)?' <b>Примечание:</b> вы включили Database/Object Cache методом Disk — измерьте: на обычном хостинге это иногда замедляет.':'';
         S.notice=[warn?'wa':'','Plugin configuration successfully updated. Для обновления кеша рекомендуется «Purge All Caches».'+warn];
         if(S.cfg.pc&&S.cfg.pcm==='enhanced') done('m2');
         if(S.cfg.min&&S.cfg.bc) done('m3');
@@ -868,11 +868,11 @@ code{color:var(--accent)}
       if(t.classList.contains('a13-psave')){
         W.querySelectorAll('[data-p]').forEach(function(i){ pform[i.dataset.p]=i.checked; });
         pform.never=$('.a13-never').value; S.pcs=JSON.parse(JSON.stringify(pform)); S.warm={};
-        S.notice=[S.pcs.nologged?'':'er',S.pcs.nologged?'Настройки сохранены, page cache очищен.':'ВНИМАНИЕ: страницы вошедших пользователей тоже кешируются! Это обычно опасно.'];
+        S.notice=[S.pcs.nologged?'':'er',S.pcs.nologged?'Настройки сохранены, page cache очищен.':'ВНИМАНИЕ: страницы вошедших пользователей тоже кешируются! Обычно это опасно.'];
         draw(); return;
       }
-      if(t.classList.contains('a13-purge')){ S.warm={}; S.cssServed=S.css; S.notice=['','All caches successfully emptied. (Page, Minify, Database, Object, версия Browser cache обновлена)']; draw(); return; }
-      if(t.classList.contains('a13-savecss')){ S.css=$('.a13-col').value; if(!(w3()&&!conflict()&&S.cfg.min)) S.cssServed=S.css; S.notice=['','Файл успешно изменён.']; draw(); return; }
+      if(t.classList.contains('a13-purge')){ S.warm={}; S.cssServed=S.css; S.notice=['','All caches successfully emptied. (Page, Minify, Database, Object, версия Browser cache обновлены)']; draw(); return; }
+      if(t.classList.contains('a13-savecss')){ S.css=$('.a13-col').value; if(!(w3()&&!conflict()&&S.cfg.min)) S.cssServed=S.css; S.notice=['','Файл успешно отредактирован.']; draw(); return; }
       if(t.dataset.who){ S.who=t.dataset.who; W.querySelectorAll('[data-who]').forEach(function(b){b.classList.toggle('on',b===t);}); return; }
       if(t.dataset.u){ S.url=t.dataset.u; W.querySelectorAll('[data-u]').forEach(function(b){b.classList.toggle('on',b===t);}); return; }
       if(t.classList.contains('a13-open')){ openPage(); return; }
@@ -899,7 +899,7 @@ code{color:var(--accent)}
       var served=(w3()&&!conflict()&&S.cfg.min)?S.cssServed:S.css;
       var stale=served!==S.css;
       var cart=u.indexOf('/cart/')===0;
-      $('.a13-page').innerHTML='<div style="font-weight:700;font-size:15px;margin-bottom:6px">Uzbekshop'+(S.who==='admin'?' <span style="font-size:11px;background:#1d2327;color:#fff;padding:2px 6px;border-radius:4px">admin bar</span>':'')+'</div>'+(cart?'<div>Ваша корзина: 2 товара</div>':'<div>Samsung Galaxy A55 — 4 800 000 сум</div>')+'<button type="button" style="margin-top:8px;border:0;border-radius:6px;padding:6px 12px;color:#fff;background:'+COL[served]+'">Savatga</button><div style="margin-top:8px;font-size:12px;color:#646970">TTFB: <b>'+ttfb+' ms</b> '+(hit?'(keshdan, PHP ishlamadi)':'(PHP + MySQL)')+'</div>'+(stale?'<div style="margin-top:6px;font-size:12px;color:#d63638">Tugma rangi eski! style.css yangilangan, lekin minify keshi eski faylni bermoqda.</div>':'');
+      $('.a13-page').innerHTML='<div style="font-weight:700;font-size:15px;margin-bottom:6px">Uzbekshop'+(S.who==='admin'?' <span style="font-size:11px;background:#1d2327;color:#fff;padding:2px 6px;border-radius:4px">admin bar</span>':'')+'</div>'+(cart?'<div>Ваша корзина: 2 товара</div>':'<div>Samsung Galaxy A55 — 4 800 000 сум</div>')+'<button type="button" style="margin-top:8px;border:0;border-radius:6px;padding:6px 12px;color:#fff;background:'+COL[served]+'">В корзину</button><div style="margin-top:8px;font-size:12px;color:#646970">TTFB: <b>'+ttfb+' ms</b> '+(hit?'(из кеша, PHP не запускался)':'(PHP + MySQL)')+'</div>'+(stale?'<div style="margin-top:6px;font-size:12px;color:#d63638">Цвет кнопки старый! style.css обновлён, но minify-кеш отдаёт старый файл.</div>':'');
       var src='&lt;/footer&gt;\n&lt;/body&gt;\n&lt;/html&gt;\n';
       if(w3()&&!conflict()){
         var lines=['Performance optimized by W3 Total Cache. Learn more: https://www.boldgrid.com/w3-total-cache/',''];
@@ -910,8 +910,8 @@ code{color:var(--accent)}
         lines.push('','Served from: uzbekshop.local @ 2026-11-28 10:15:'+(10+Math.floor(Math.random()*49))+' by W3 Total Cache');
         src+='&lt;!--\n'+lines.join('\n')+'\n--&gt;\n';
       } else if(S.pl.wpsc&&!S.pl.w3tc){ src+='&lt;!-- Dynamic page generated in 0.780 seconds. --&gt;\n'; }
-      src+='\n— Javob sarlavhalari (style.css) —\n'+(w3()&&!conflict()&&S.cfg.bc?'Cache-Control: max-age=31536000, public\nContent-Encoding: gzip\nETag: "8f2c-'+S.cssServed+'"':'(Cache-Control/Expires yo‘q)');
-      if(S.who==='admin'&&pcActive()&&!rj) src+='\n\n!!! Admin sahifasi keshdan berildi — mehmonlar admin panel elementlarini ko‘rishi mumkin!';
+      src+='\n— Заголовки ответа (style.css) —\n'+(w3()&&!conflict()&&S.cfg.bc?'Cache-Control: max-age=31536000, public\nContent-Encoding: gzip\nETag: "8f2c-'+S.cssServed+'"':'(нет Cache-Control/Expires)');
+      if(S.who==='admin'&&pcActive()&&!rj) src+='\n\n!!! Страница админа отдана из кеша — гости могут увидеть элементы админ-панели!';
       $('.a13-src').innerHTML=src;
       if(hit&&S.who==='mehmon'&&u==='/'&&S.cfg.pcm==='enhanced'&&ttfb<100) done('m4');
       if(S.who==='admin'&&rj==='User is logged in') done('m5');
@@ -928,12 +928,12 @@ code{color:var(--accent)}
       var sc=Math.max(5,Math.min(100,Math.round(100-(lcp-1.5)*10-ttfb/50)));
       var col=sc>=90?'#0cce6b':sc>=50?'#ffa400':'#ff4e42';
       var tips=[];
-      if(!pc) tips.push(S.who==='admin'?'Вы измеряете как администратор — кеш не работает. Измеряйте в гостевом режиме.':'Reduce initial server response time (TTFB '+ttfb+' ms) — включите page cache.');
+      if(!pc) tips.push(S.who==='admin'?'Вы измеряете под админом — кеш не работает. Измеряйте в режиме гостя.':'Reduce initial server response time (TTFB '+ttfb+' мс) — включите page cache.');
       if(!(on&&S.cfg.min)) tips.push('Minify CSS / Minify JavaScript — включите модуль Minify.');
       if(!(on&&S.cfg.bc)) tips.push('Serve static assets with an efficient cache policy — Browser Cache.');
-      if(!S.pl.ewww) tips.push('Serve images in next-gen formats; Properly size images — rasm optimallashtirish plagini (masalan, EWWW).');
+      if(!S.pl.ewww) tips.push('Serve images in next-gen formats; Properly size images — плагин оптимизации изображений (например, EWWW).');
       var lh=$('.a13-lh'); lh.style.display='block';
-      lh.innerHTML='<div class="row" style="gap:14px"><span class="a13-gauge" style="border-color:'+col+';color:'+col+'">'+sc+'</span><div style="font:13px/1.6 var(--f-mono)">Lighthouse · Mobile · '+(S.who==='admin'?'admin':'mehmon')+'<br>TTFB: '+ttfb+' ms · LCP: '+lcp.toFixed(1)+' s<br>Hajm: '+size.toFixed(1)+' MB · So‘rovlar: '+req+'</div></div>'+(tips.length?'<ul style="margin:8px 0 0;font-size:.88rem">'+tips.map(function(t){return '<li>'+t+'</li>';}).join('')+'</ul>':'<div style="margin-top:8px;color:var(--ok);font-weight:600">Основные рекомендации выполнены.</div>');
+      lh.innerHTML='<div class="row" style="gap:14px"><span class="a13-gauge" style="border-color:'+col+';color:'+col+'">'+sc+'</span><div style="font:13px/1.6 var(--f-mono)">Lighthouse · Mobile · '+(S.who==='admin'?'admin':'mehmon')+'<br>TTFB: '+ttfb+' ms · LCP: '+lcp.toFixed(1)+' с<br>Размер: '+size.toFixed(1)+' МБ · Запросы: '+req+'</div></div>'+(tips.length?'<ul style="margin:8px 0 0;font-size:.88rem">'+tips.map(function(t){return '<li>'+t+'</li>';}).join('')+'</ul>':'<div style="margin-top:8px;color:var(--ok);font-weight:600">Основные рекомендации выполнены.</div>');
       if(sc>=90&&S.who==='mehmon') done('m8');
     }
     draw();
@@ -969,10 +969,10 @@ TTFB: 0.794 s</pre></div></li>
 
   <h3>Пробные задания: сначала прогноз, затем проверка на своём сайте</h3>
   <div class="w-trials" data-title="Предскажите результат"><script type="application/json">
-  [{"t":"Первое и второе открытие","task":"<p>Page Cache только что включён, кеш очищен. В инкогнито дважды подряд откройте главную страницу и запишите TTFB.</p>","predict":{"q":"Какое открытие быстрее?","o":["Оба одинаковы","Первое медленное, второе заметно быстрее","Первое быстрое, второе медленное","Оба медленные"],"a":1},"result":"1-й раз: сотни мс (MISS), 2-й раз: десятки мс (HIT).","why":"Birinchi so‘rov sahifani yaratib, keshga yozadi; ikkinchisi tayyor fayldan beriladi.","more":"Если включить Cache Preload (Page Cache → Cache Preload), даже первый посетитель получит быструю страницу."},
-   {"t":"Измерение от имени администратора","task":"<p>Проведите Lighthouse в окне, где вы вошли как администратор.</p>","predict":{"q":"Каков результат по сравнению с гостевым?","o":["Bir xil","Хуже: кеш не работает, admin bar загружает дополнительные скрипты","Лучше: у админа быстрее","Lighthouse не может открыть страницу администратора"],"a":1},"result":"Оценка Performance ниже, TTFB выше.","why":"«Don’t cache pages for logged in users» и ресурсы админ-панели.","more":"Измерения сравниваются только в гостевых условиях."},
-   {"t":"UTM havolasi","task":"<p>Inkognitoda <code>/?utm_source=telegram</code> manzilini 2 marta oching, sahifa kodi oxiriga qarang.</p>","predict":{"q":"Что будет при втором открытии?","o":["Keshdan beriladi","Не кешируется: в комментарии причина вроде «Requested URI contains query»","Sahifa 404","Sayt ishlamaydi"],"a":1},"result":"Каждый раз создаётся динамически.","why":"По умолчанию URL с query string не кешируются (параметры могут менять содержимое страницы).","more":"W3TC’da reklama parametrlarini e’tiborsiz qoldirish uchun maxsus sozlamalar bor; ularni ehtiyotkorlik bilan ishlating."},
-   {"t":"CSS изменился, цвет не изменился","task":"<p>Minify yoqilgan. <code>style.css</code> da rangni o‘zgartirib, inkognitoda saytni oching.</p>","predict":{"q":"Nima ko‘rinadi?","o":["Yangi rang","Часто старый цвет — minify и кеш браузера отдают старый файл","Страница станет белой","CSS полностью пропадёт"],"a":1},"result":"Старый цвет (после Purge — новый).","why":"Объединённый файл в кеше minify не обновился.","more":"Purge All Caches очищает кеш minify и обновляет версию файла."}]
+  [{"t":"Первое и второе открытие","task":"<p>Page Cache только что включён, кеш очищен. Откройте главную страницу в режиме инкогнито 2 раза подряд и запишите TTFB.</p>","predict":{"q":"Какое будет быстрее?","o":["Оба одинаковы","Первое медленное, второе намного быстрее","Первое быстрое, второе медленное","Оба медленные"],"a":1},"result":"1-й раз: сотни мс (MISS), 2-й раз: десятки мс (HIT).","why":"Первый запрос создаёт страницу и записывает в кеш; второй получает готовый файл.","more":"Если включить Cache Preload (Page Cache → Cache Preload), даже первый посетитель получит страницу быстро."},
+   {"t":"Измерение под админом","task":"<p>Запустите Lighthouse в окне, где вы вошли как администратор.</p>","predict":{"q":"Каков результат по сравнению с гостевым?","o":["Такой же","Хуже: кеш не работает, а админ-панель грузит лишние скрипты","Лучше: у админа быстрее","Lighthouse не сможет открыть страницу админа"],"a":1},"result":"Балл Performance ниже, TTFB высокий.","why":"«Don’t cache pages for logged in users» и ресурсы админ-панели.","more":"Измерения сравнивают только в гостевых условиях."},
+   {"t":"Ссылка с UTM","task":"<p>В режиме инкогнито откройте <code>/?utm_source=telegram</code> 2 раза и посмотрите в конец кода страницы.</p>","predict":{"q":"Что будет при втором открытии?","o":["Отдаётся из кеша","Не кешируется: в комментарии причина вроде «Requested URI contains query»","Страница 404","Сайт не работает"],"a":1},"result":"Каждый раз создаётся динамически.","why":"По умолчанию URL со строкой запроса не кешируются (параметры могут менять содержимое страницы).","more":"В W3TC есть особые настройки для игнорирования рекламных параметров; пользуйтесь ими осторожно."},
+   {"t":"CSS изменился, а цвет нет","task":"<p>Minify включён. Измените цвет в <code>style.css</code> и откройте сайт в режиме инкогнито.</p>","predict":{"q":"Что видно?","o":["Новый цвет","Часто старый цвет — minify и кеш браузера отдают старый файл","Страница останется белой","CSS полностью исчезнет"],"a":1},"result":"Старый цвет (после Purge — новый).","why":"Объединённый файл в minify-кеше не обновился.","more":"Purge All Caches очищает minify-кеш и обновляет версию файла."}]
   </script></div>
 </section>
 
@@ -988,7 +988,7 @@ TTFB: 0.794 s</pre></div></li>
 oldin = list(map(int, input().split()))
 keyin = list(map(int, input().split()))
   </script>
-  <script type="application/json" class="testlar">[{"in":"812 794 830\n31 27 35","out":"Oldin: 812 ms\nKeyin: 31 ms\nYaxshilanish: 96.2%"},{"in":"400 420 410\n200 210 190","out":"Oldin: 410 ms\nKeyin: 200 ms\nYaxshilanish: 51.2%"},{"in":"100 100 100\n100 100 100","out":"Oldin: 100 ms\nKeyin: 100 ms\nYaxshilanish: 0.0%","nom":"o‘zgarish yo‘q"}]</script>
+  <script type="application/json" class="testlar">[{"in":"812 794 830\n31 27 35","out":"Oldin: 812 ms\nKeyin: 31 ms\nYaxshilanish: 96.2%"},{"in":"400 420 410\n200 210 190","out":"Oldin: 410 ms\nKeyin: 200 ms\nYaxshilanish: 51.2%"},{"in":"100 100 100\n100 100 100","out":"Oldin: 100 ms\nKeyin: 100 ms\nYaxshilanish: 0.0%","nom":"изменений нет"}]</script>
   <script type="text/plain" class="yechim">
 oldin = list(map(int, input().split()))
 keyin = list(map(int, input().split()))
@@ -1005,7 +1005,7 @@ n = int(input())
 p = int(input())
 t = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"120\n10\n900","out":"Intervallar: 12\nVaqt: 180 daqiqa 0 soniya"},{"in":"45\n10\n60","out":"Intervallar: 5\nVaqt: 5 daqiqa 0 soniya","nom":"yuqoriga yaxlitlash"},{"in":"7\n3\n50","out":"Intervallar: 3\nVaqt: 2 daqiqa 30 soniya"},{"in":"10\n10\n30","out":"Intervallar: 1\nVaqt: 0 daqiqa 30 soniya"}]</script>
+  <script type="application/json" class="testlar">[{"in":"120\n10\n900","out":"Intervallar: 12\nVaqt: 180 daqiqa 0 soniya"},{"in":"45\n10\n60","out":"Intervallar: 5\nVaqt: 5 daqiqa 0 soniya","nom":"округление вверх"},{"in":"7\n3\n50","out":"Intervallar: 3\nVaqt: 2 daqiqa 30 soniya"},{"in":"10\n10\n30","out":"Intervallar: 1\nVaqt: 0 daqiqa 30 soniya"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 p = int(input())
@@ -1024,7 +1024,7 @@ for _ in range(n):
     nom, qiymat = input().split(":", 1)
     sar[nom.strip().lower()] = qiymat.strip()
   </script>
-  <script type="application/json" class="testlar">[{"in":"3\nContent-Type: text/css\ncache-control: public, max-age=31536000\nContent-Encoding: br","out":"Kesh muddati: 365 kun\nSiqilgan: ha"},{"in":"2\nCache-Control: no-store, no-cache\nContent-Type: text/html","out":"Keshlanmaydi\nSiqilgan: yo‘q"},{"in":"1\nContent-Encoding: gzip","out":"Kesh siyosati yo‘q\nSiqilgan: ha"},{"in":"2\nCACHE-CONTROL: max-age=604800\ncontent-encoding: identity","out":"Kesh muddati: 7 kun\nSiqilgan: yo‘q","nom":"katta harflar"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3\nContent-Type: text/css\ncache-control: public, max-age=31536000\nContent-Encoding: br","out":"Kesh muddati: 365 kun\nSiqilgan: ha"},{"in":"2\nCache-Control: no-store, no-cache\nContent-Type: text/html","out":"Keshlanmaydi\nSiqilgan: yo‘q"},{"in":"1\nContent-Encoding: gzip","out":"Kesh siyosati yo‘q\nSiqilgan: ha"},{"in":"2\nCACHE-CONTROL: max-age=604800\ncontent-encoding: identity","out":"Kesh muddati: 7 kun\nSiqilgan: yo‘q","nom":"заглавные буквы"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 sar = {}
@@ -1051,7 +1051,7 @@ else:
   <script type="text/plain" class="kod">
 n = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"3\nOldin 46\nPageCache 71\nHammasi 92","out":"Eng yaxshi: Hammasi (92)\nO‘sish: +46 ball"},{"in":"4\nOldin 60\nMinify 58\nPageCache 85\nDBCache 85","out":"Eng yaxshi: PageCache (85)\nO‘sish: +25 ball","nom":"teng ballar"},{"in":"2\nOldin 90\nMinify 88","out":"Eng yaxshi: Oldin (90)\nO‘sish: +0 ball","nom":"yaxshilanmadi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3\nOldin 46\nPageCache 71\nHammasi 92","out":"Eng yaxshi: Hammasi (92)\nO‘sish: +46 ball"},{"in":"4\nOldin 60\nMinify 58\nPageCache 85\nDBCache 85","out":"Eng yaxshi: PageCache (85)\nO‘sish: +25 ball","nom":"равные баллы"},{"in":"2\nOldin 90\nMinify 88","out":"Eng yaxshi: Oldin (90)\nO‘sish: +0 ball","nom":"yaxshilanmadi"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 nomlar, ballar = [], []
@@ -1099,7 +1099,7 @@ yol = input().strip()
 cookie = input().strip()
 # qaror mantiqini yozing
     </script>
-    <script type="application/json" class="testlar">[{"in":"GET\n/telefonlar/\n-","out":"KESHLANADI"},{"in":"POST\n/aloqa/\n-","out":"KESHLANMAYDI: metod POST"},{"in":"get\n/wp-admin/edit.php\nwordpress_logged_in_abc","out":"KESHLANMAYDI: admin yoki login","nom":"admin (tartib!)"},{"in":"GET\n/wp-login.php?action=lostpassword\n-","out":"KESHLANMAYDI: admin yoki login"},{"in":"GET\n/cart/\nwoocommerce_items_in_cart","out":"KESHLANMAYDI: istisno ro‘yxatida"},{"in":"GET\n/?utm_source=telegram\n-","out":"KESHLANMAYDI: query string"},{"in":"GET\n/blog/\nwp-settings-1,wordpress_logged_in_9f2","out":"KESHLANMAYDI: foydalanuvchi login qilgan"},{"in":"HEAD\n/\n_ga","out":"KESHLANADI","nom":"HEAD va begona cookie"},{"in":"PUT\n/\n-","out":"KESHLANMAYDI: metod PUT"}]</script>
+    <script type="application/json" class="testlar">[{"in":"GET\n/telefonlar/\n-","out":"KESHLANADI"},{"in":"POST\n/aloqa/\n-","out":"KESHLANMAYDI: metod POST"},{"in":"get\n/wp-admin/edit.php\nwordpress_logged_in_abc","out":"KESHLANMAYDI: admin yoki login","nom":"admin (порядок!)"},{"in":"GET\n/wp-login.php?action=lostpassword\n-","out":"KESHLANMAYDI: admin yoki login"},{"in":"GET\n/cart/\nwoocommerce_items_in_cart","out":"KESHLANMAYDI: istisno ro‘yxatida"},{"in":"GET\n/?utm_source=telegram\n-","out":"KESHLANMAYDI: query string"},{"in":"GET\n/blog/\nwp-settings-1,wordpress_logged_in_9f2","out":"KESHLANMAYDI: foydalanuvchi login qilgan"},{"in":"HEAD\n/\n_ga","out":"KESHLANADI","nom":"HEAD и посторонний cookie"},{"in":"PUT\n/\n-","out":"KESHLANMAYDI: metod PUT"}]</script>
     <script type="text/plain" class="yechim">
 metod = input().strip().upper()
 yol = input().strip()
@@ -1124,11 +1124,11 @@ else:
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"Какой способ рекомендуется для page cache W3TC на обычном хостинге Apache?","o":["Disk: Enhanced","Disk: Basic","Memcached (даже если сервера нет)","CDN"],"a":0,"e":".htaccess orqali statik HTML PHP’siz beriladi."},
-   {"q":"Как быстро проверить, что страница отдана из кеша?","o":["Комментарий W3TC в конце кода страницы в инкогнито и TTFB","Наличие меню «Performance» в админ-панели","Plagin faolligi","Sahifa sarlavhasi"],"a":0,"e":"В комментарии видны «Page Caching using Disk: Enhanced» и причина отказа (если есть)."},
-   {"q":"Что означает запись «(User is logged in)» в коде страницы администратора?","o":["Для вошедшего пользователя кеш не использовался","Произошла ошибка","Кеш переполнился","Admin bloklandi"],"a":0,"e":"Сработала настройка «Don’t cache pages for logged in users»."},
-   {"q":"style.css o‘zgartirildi, lekin saytda eski ko‘rinish. Birinchi qadam?","o":["Performance → Purge All Caches","Отключить и заново установить плагин","Mavzuni almashtirish","Восстановить базу данных"],"a":0,"e":"Кеши minify и браузера обновляются."},
-   {"q":"Какое утверждение верно о включении Database/Object Cache способом Disk?","o":["Не всегда даёт выигрыш — решают по измерениям","Всегда ускоряет сайт в 10 раз","Заменяет Page Cache","Работает только с CDN"],"a":0,"e":"Disk I/O sekin bo‘lsa, foyda o‘rniga zarar bo‘lishi mumkin; Redis/Memcached afzal."}]
+  [{"q":"Рекомендуемый метод page cache в W3TC на обычном Apache-хостинге?","o":["Disk: Enhanced","Disk: Basic","Memcached (даже если сервера нет)","CDN"],"a":0,"e":"Через .htaccess статический HTML отдаётся без PHP."},
+   {"q":"Как быстро проверить, что страница отдана из кеша?","o":["Комментарий W3TC в конце кода страницы в инкогнито и TTFB","Наличие меню «Performance» в админ-панели","Активность плагина","Заголовок страницы"],"a":0,"e":"В комментарии видны «Page Caching using Disk: Enhanced» и причина отказа (если есть)."},
+   {"q":"Что означает надпись «(User is logged in)» в коде страницы админа?","o":["Для вошедшего пользователя кеш не применялся","Произошла ошибка","Кеш переполнился","Admin bloklandi"],"a":0,"e":"Сработала настройка «Don’t cache pages for logged in users»."},
+   {"q":"style.css изменён, но на сайте старый вид. Первый шаг?","o":["Performance → Purge All Caches","Удалить плагин и установить заново","Сменить тему","Восстановить базу данных"],"a":0,"e":"Обновляются minify-кеш и кеш браузера."},
+   {"q":"Какое мнение о включении Database/Object Cache методом Disk верно?","o":["Помогает не всегда — решают по замерам","Всегда ускоряет сайт в 10 раз","Заменяет Page Cache","Работает только с CDN"],"a":0,"e":"Если дисковый ввод-вывод медленный, вместо пользы может быть вред; лучше Redis/Memcached."}]
   </script></div>
 </section>
 
@@ -1156,7 +1156,7 @@ else:
     <li>Ответьте на дополнительный вопрос из варианта и напишите вывод на 1 страницу.</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["WP Super Cache: сравните режимы Simple и Expert.","WP Fastest Cache: page cache + minify; W3TC bilan TTFB farqi.","LiteSpeed Cache: какие функции работают без сервера LiteSpeed? (анализ)","Пара Cache Enabler + Autoptimize против W3TC.","W3TC: измерьте разницу TTFB между Disk: Basic и Disk: Enhanced 10 раз и сравните статистически.","W3TC: TTFB админ-панели при включённом и отключённом Database Cache.","W3TC: режимы Minify Auto и Manual — число запросов и стабильность сайта.","W3TC: настройки Cache Preload — время прогрева сайта из 50 страниц.","Магазин WooCommerce: сценарий проверки исключений корзины/checkout.","Многоязычный сайт (Polylang): проверьте, что кеш правильно работает для каждого языка.","Плагин оптимизации изображений (EWWW или Smush) + W3TC: общее влияние на Lighthouse.","Object Cache с Redis (Docker или хостинг) — по возможности испытайте и сравните результат с Disk."]
+  ["WP Super Cache: сравните режимы Simple и Expert.","WP Fastest Cache: page cache + minify; разница TTFB с W3TC.","LiteSpeed Cache: какие функции работают без сервера LiteSpeed? (анализ)","Связка Cache Enabler + Autoptimize против W3TC.","W3TC: измерьте 10 раз разницу TTFB между Disk: Basic и Disk: Enhanced и сравните статистически.","W3TC: TTFB админ-панели при включённом и выключенном Database Cache.","W3TC: режимы Minify Auto и Manual — число запросов и стабильность сайта.","W3TC: настройки Cache Preload — время прогрева сайта из 50 страниц.","Магазин на WooCommerce: сценарий проверки исключений для корзины и оформления заказа.","Многоязычный сайт (Polylang): проверить корректность кеша для каждого языка.","Плагин оптимизации изображений (EWWW или Smush) + W3TC: суммарное влияние на Lighthouse.","Object Cache с Redis (Docker или хостинг) — по возможности попробуйте и сравните результат с Disk."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1376,7 +1376,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1499,7 +1499,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

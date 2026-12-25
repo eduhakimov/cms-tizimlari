@@ -612,7 +612,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/cms-tizimlari/2_Laboratoriya_ishlari/05_Navigatsiya_menyulari_va_kontakt_formalarini_loyihalash_va_so.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/cms-tizimlari/en/2_Laboratoriya_ishlari/05_Navigatsiya_menyulari_va_kontakt_formalarini_loyihalash_va_so.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/cms-tizimlari/ru/2_Laboratoriya_ishlari/05_Navigatsiya_menyulari_va_kontakt_formalarini_loyihalash_va_so.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/cms-tizimlari/zh/2_Laboratoriya_ishlari/05_Navigatsiya_menyulari_va_kontakt_formalarini_loyihalash_va_so.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/cms-tizimlari/2_Laboratoriya_ishlari/05_Navigatsiya_menyulari_va_kontakt_formalarini_loyihalash_va_so.html">
 </head>
 <body data-prog="cms">
-<script type="application/json" id="lesson-meta">{"id": "A05", "kind": "laboratoriya", "num": 5, "prog": "cms", "title": "导航菜单与联系表单的设计和配置", "lead": "旅行社 «Andijon Tour» 网站的页面已经做好，但访客找不到“撒马尔罕之旅”页面，“联系我们”页面上也只有一个电话号码。今天我们给网站装上两扇“门”：<b>导航菜单</b>（包括子菜单、自定义链接、header 和 footer 位置）和<b>联系表单</b>（Contact Form 7：字段、必填验证、邮件模板）。先在模拟器中练习，再在自己的 WordPress 上完成，然后在实时编辑器中亲手编写菜单和表单的 HTML/CSS/JS。", "duration": "2 个学时（80 分钟）", "goals": ["通过 Appearance → Menus（区块主题中使用 Navigation 区块）创建多级菜单", "向菜单添加页面、分类和自定义链接（Custom Link），并将其指定到主题位置（Primary、Footer）", "说明register_nav_menus()和wp_nav_menu()的工作原理以及菜单HTML中的WordPress类名", "用 Contact Form 7 的表单标签构建表单，并正确设置必填字段和邮件（Mail）模板", "解释本地服务器为何发不出邮件，以及 SMTP/邮件捕获工具的解决方案", "编写菜单和表单的 CSS、响应式“汉堡”按钮和 JS 验证"], "plan": ["导航菜单与联系表单的设计和配置"], "file": "05_Navigatsiya_menyulari_va_kontakt_formalarini_loyihalash_va_so.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A05", "kind": "laboratoriya", "num": 5, "prog": "cms", "title": "导航菜单与联系表单的设计和配置", "lead": "旅行社 «Andijon Tour» 网站的页面已经做好，但访客找不到“撒马尔罕之旅”页面，“联系我们”页面上也只有一个电话号码。今天我们给网站装上两扇“门”：<b>导航菜单</b>（包括子菜单、自定义链接、header 和 footer 位置）和<b>联系表单</b>（Contact Form 7：字段、必填验证、邮件模板）。先在模拟器中练习，再在自己的 WordPress 上完成，然后在实时编辑器中亲手编写菜单和表单的 HTML/CSS/JS。", "duration": "2课时（80分钟）", "goals": ["通过 Appearance → Menus（区块主题中使用 Navigation 区块）创建多级菜单", "向菜单添加页面、分类和自定义链接（Custom Link），并将其指定到主题位置（Primary、Footer）", "说明register_nav_menus()和wp_nav_menu()的工作原理以及菜单HTML中的WordPress类名", "用 Contact Form 7 的表单标签构建表单，并正确设置必填字段和邮件（Mail）模板", "解释本地服务器为何发不出邮件，以及 SMTP/邮件捕获工具的解决方案", "编写菜单和表单的 CSS、响应式“汉堡”按钮和 JS 验证"], "plan": ["导航菜单与联系表单的设计和配置"], "file": "05_Navigatsiya_menyulari_va_kontakt_formalarini_loyihalash_va_so.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▦</span><span>CMS 系统</span></a>
@@ -650,14 +650,14 @@ code{color:var(--accent)}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"导航菜单","d":"这是一个链接到网站部分的列表. 在WordPress中，菜单项被存储为类型为nav_menu_item的记录."},
-   {"t":"菜单位置 （主题位置）","d":"选择主题位置：Primary （头条），Footer，Social... 这样会创建一个菜单，然后将其粘贴到您的位置."},
-   {"t":"下一个菜单 （子菜单）","d":"项目中的项目：旅游 → 萨马尔坎德，布哈拉. 在菜单页面上通过向右滑动创建项目."},
-   {"t":"Custom Link","d":"添加任意的URL到菜单中：电报频道，Instagram，外部网站或页面中的#部分."},
-   {"t":"Navigation bloki","d":"区块主题 （Twenty Twenty-Four， Twenty Twenty - Five） 中的菜单可以在网站编辑器中通过导航区块进行编辑."},
-   {"t":"Contact Form 7","d":"最受欢迎的免费联系表单插件. 形式是用特殊的表单标签编写，并通过短码将其嵌入到页面中."},
-   {"t":"表单标签和邮件标签","d":"在Form-tag 形式的字段： <code>[email* your-email]</code>. 在邮件标签字样中 ，该字段的值为： <code>[your-email]</code>."},
-   {"t":"SMTP","d":"Xat yuborish protokoli. WordPress standart holatda PHP mail() orqali yuboradi; ishonchli yetkazish uchun SMTP plagini (masalan, WP Mail SMTP) sozlanadi."}
+   {"t":"导航菜单（nav menu）","d":"指向网站各栏目的链接列表。在 WordPress 中，菜单项以 nav_menu_item 类型的条目存储。"},
+   {"t":"菜单位置（theme location）","d":"由主题定义的位置：Primary（页眉）、Footer、Social……先创建菜单，再将其分配到某个位置。"},
+   {"t":"子菜单（submenu）","d":"菜单项内部的子项：旅游线路 → 撒马尔罕、布哈拉。在 Menus 页面把菜单项向右拖即可生成。"},
+   {"t":"Custom Link","d":"向菜单添加任意 URL：Telegram 频道、Instagram、外部网站或页面内的 #锚点。"},
+   {"t":"Navigation 区块","d":"在区块主题（Twenty Twenty-Four、Twenty Twenty-Five）中，菜单在站点编辑器里通过 Navigation 区块编辑。"},
+   {"t":"Contact Form 7","d":"最流行的免费联系表单插件。表单用专门的 form-tag 编写，并通过短代码（shortcode）插入页面。"},
+   {"t":"Form-tag 与 mail-tag","d":"form-tag 是表单中的字段：<code>[email* your-email]</code>。mail-tag 是邮件模板中该字段的值：<code>[your-email]</code>。"},
+   {"t":"SMTP","d":"发送邮件的协议。WordPress 默认通过 PHP mail() 发送；为保证可靠投递，需配置 SMTP 插件（如 WP Mail SMTP）。"}
   ]
   </script></div>
 </section>
@@ -730,10 +730,10 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="callout warn"><span class="ct">为什么本地网站发不出邮件？</span><p>WordPress 通过 <code>wp_mail()</code> 发送邮件，而它默认使用 PHP 的 <code>mail()</code> 函数。XAMPP 中没有配置邮件服务器——即使表单显示“已发送”，邮件也发不到任何地方。解决办法：使用 <b>Local</b> 内置的邮件捕获工具（拦截所有邮件并在浏览器中显示），或通过 <b>WP Mail SMTP</b> 插件连接真实的 SMTP 服务器。在主机上，为避免邮件进入垃圾箱，也建议配置 SMTP 和域名的 SPF/DKIM 记录（第4讲）。</p></div>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
-  [{"s":"主题决定菜单位置 （Primary， Footer），而不是管理员.","a":true,"e":"Mavzu register_nav_menus() bilan e’lon qiladi; administrator faqat menyuni biriktiradi."},
-   {"s":"您可以同时将两个不同的菜单连接到一个位置.","a":false,"e":"每个位置都有一个菜单.如果您选择其他菜单，则会取消前面的菜单."},
-   {"s":"在CF7中 <code>[email your-email]</code> 这个字段是强制性的.","a":false,"e":"必须在类型后面使用星号： <code>[email* your-email]</code>."},
-   {"s":"如果邮件标签使用非形式的邮件标签，CF7会在设置中发出警告.","a":true,"e":"CF7 konfiguratsiya tekshiruvchisi mavjud bo‘lmagan mail-tag’larni xato deb ko‘rsatadi; ular xatda matn sifatida qoladi."}]
+  [{"s":"菜单位置（Primary、Footer）由主题定义，而不是管理员。","a":true,"e":"主题用 register_nav_menus() 声明它们；管理员只负责分配菜单。"},
+   {"s":"一个位置可以同时分配两个不同的菜单。","a":false,"e":"每个位置只有一个菜单。选择另一个后，原来的就让出位置。"},
+   {"s":"在 CF7 中，<code>[email your-email]</code> 字段是必填的。","a":false,"e":"要设为必填，需在类型后加星号：<code>[email* your-email]</code>。"},
+   {"s":"如果 Mail 选项卡使用了表单中不存在的 mail-tag，CF7 会在设置中给出警告。","a":true,"e":"CF7 的配置校验器会把不存在的 mail-tag 标为错误；它们在邮件中保留为纯文本。"}]
   </script></div>
 </section>
 
@@ -745,12 +745,12 @@ code{color:var(--accent)}
       <g font-family="Inter, sans-serif" font-size="12" text-anchor="middle">
         <rect x="10" y="10" width="660" height="40" rx="10" fill="#3858E9" fill-opacity=".1" stroke="#3858E9"/>
         <text x="40" y="35" fill="#3858E9" font-weight="700" text-anchor="start">主要：</text>
-        <text x="160" y="35" fill="#1d2327">首页</text><text x="265" y="35" fill="#1d2327" font-weight="700">类型：</text><text x="375" y="35" fill="#1d2327">Biz haqimizda</text><text x="480" y="35" fill="#1d2327">联系</text><text x="590" y="35" fill="#1d2327">Telegram ↗</text>
+        <text x="160" y="35" fill="#1d2327">首页</text><text x="265" y="35" fill="#1d2327" font-weight="700">路线 ▾</text><text x="375" y="35" fill="#1d2327">关于我们</text><text x="480" y="35" fill="#1d2327">联系</text><text x="590" y="35" fill="#1d2327">Telegram ↗</text>
         <g fill="#EA580C" fill-opacity=".1" stroke="#EA580C"><rect x="220" y="62" width="90" height="26" rx="6"/><rect x="220" y="94" width="90" height="26" rx="6"/><rect x="220" y="126" width="90" height="26" rx="6"/></g>
-        <text x="265" y="80" fill="#EA580C">撒马尔罕</text><text x="265" y="112" fill="#EA580C">Buxoro</text><text x="265" y="144" fill="#EA580C">Xiva</text>
+        <text x="265" y="80" fill="#EA580C">撒马尔罕</text><text x="265" y="112" fill="#EA580C">布哈拉</text><text x="265" y="144" fill="#EA580C">Xiva</text>
         <path d="M265 50 V60" stroke="#EA580C"/>
         <rect x="10" y="165" width="660" height="36" rx="10" fill="#059669" fill-opacity=".1" stroke="#059669"/>
-        <text x="40" y="188" fill="#059669" font-weight="700" text-anchor="start">脚：</text>
+        <text x="40" y="188" fill="#059669" font-weight="700" text-anchor="start">Footer：</text>
         <text x="200" y="188" fill="#1d2327">隐私政策</text><text x="350" y="188" fill="#1d2327">公开要约</text><text x="480" y="188" fill="#1d2327">联系</text>
         <text x="520" y="118" fill="#64748B">子菜单（depth 2）</text>
       </g>
@@ -760,7 +760,7 @@ code{color:var(--accent)}
 
   <h3>示范任务 A 部分：菜单</h3>
   <ol class="steps">
-    <li><div class="st-title">创建菜单</div><p><b>Appearance → Menus → create a new menu</b>。Menu Name：<code>Asosiy menyu</code> → <b>Create Menu</b>。</p></li>
+    <li><div class="st-title">创建菜单</div><p><b>Appearance → Menus → create a new menu</b>。Menu Name：<code>主菜单</code> → <b>Create Menu</b>。</p></li>
     <li><div class="st-title">添加菜单项</div><p>在左侧面板的 <b>Pages</b> 中勾选首页、旅游线路、撒马尔罕、布哈拉、希瓦、关于我们、联系我们，然后点击 <b>Add to Menu</b>。<b>Custom Links</b>：URL <code>https://t.me/…</code>（旅行社频道），Link Text <code>Telegram</code>。</p></li>
     <li><div class="st-title">子菜单</div><p>用鼠标把撒马尔罕、布哈拉和希瓦稍向右拖，放到“旅游线路”下面——它们旁边会出现“sub item”字样。</p></li>
     <li><div class="st-title">指定位置并保存</div><p>在下方 <b>Menu Settings → Display location</b> 中选 <b>Primary</b>（名称因主题而异）→ <b>Save Menu</b>。</p></li>
@@ -815,7 +815,7 @@ code{color:var(--accent)}
         </div>
         <div>
           <div class="a05-box"><b>Menu structure: <span class="a05-mn"></span></b><small>→ 将菜单项放入上一项内（子菜单），← 移到外层</small><div class="a05-list"></div></div>
-          <div class="a05-box"><b>Menu Settings → Display location</b><label><input type="checkbox" class="a05-lp"> Primary (header) <small class="a05-lpi"></small></label><label><input type="checkbox" class="a05-lf"> 脚： <small class="a05-lfi"></small></label><button class="wb a05-save" type="button">Save Menu</button> <span class="a05-dirty" style="color:#d63638;font-size:12px"></span><div class="a05-msg"></div></div>
+          <div class="a05-box"><b>Menu Settings → Display location</b><label><input type="checkbox" class="a05-lp"> Primary (header) <small class="a05-lpi"></small></label><label><input type="checkbox" class="a05-lf"> Footer <small class="a05-lfi"></small></label><button class="wb a05-save" type="button">Save Menu</button> <span class="a05-dirty" style="color:#d63638;font-size:12px"></span><div class="a05-msg"></div></div>
         </div>
       </div>
     </div>
@@ -832,7 +832,7 @@ code{color:var(--accent)}
   <script>
   (function(){
     var w=document.getElementById('a05-menu'); if(!w) return;
-    var PAGES=['首页','Turlar','撒马尔罕','Buxoro','Xiva','Biz haqimizda','Aloqa','隐私政策','公开要约'];
+    var PAGES=['首页','Turlar','撒马尔罕','Buxoro','Xiva','关于我们','Aloqa','隐私政策','公开要约'];
     var menus=[], cur=-1, saved=[], loc={primary:-1,footer:-1}, savedLoc={primary:-1,footer:-1}, nid=1, M={};
     function q(s){ return w.querySelector(s); }
     function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
@@ -841,13 +841,13 @@ code{color:var(--accent)}
     function clone(o){ return JSON.parse(JSON.stringify(o)); }
     function isDirty(){ return JSON.stringify(menus)!==JSON.stringify(saved)||JSON.stringify(loc)!==JSON.stringify(savedLoc); }
     function draw(){
-      var s=q('.a05-sel'); s.innerHTML=menus.length?menus.map(function(m,i){return '<option value="'+i+'"'+(i===cur?' selected':'')+'>'+esc(m.name)+'</option>';}).join(''):'<option>— menyu yo‘q —</option>';
-      q('.a05-mn').textContent=cur>=0?menus[cur].name:'(avval menyu yarating)';
+      var s=q('.a05-sel'); s.innerHTML=menus.length?menus.map(function(m,i){return '<option value="'+i+'"'+(i===cur?' selected':'')+'>'+esc(m.name)+'</option>';}).join(''):'<option value="— menyu yo‘q —">— 没有菜单 —</option>';
+      q('.a05-mn').textContent=cur>=0?menus[cur].name:'（请先创建菜单）';
       var L=q('.a05-list');
-      if(cur<0){ L.innerHTML='<p style="color:#646970">在顶部输入菜单名称，然后点击创建菜单.</p>'; }
+      if(cur<0){ L.innerHTML='<p style="color:#646970">在上方填写菜单名称，然后点击 Create Menu。</p>'; }
       else {
         var it=menus[cur].items;
-        L.innerHTML=it.length?'':'<p style="color:#646970">从左边添加一个项目.</p>';
+        L.innerHTML=it.length?'':'<p style="color:#646970">请从左侧添加菜单项。</p>';
         it.forEach(function(x,i){
           var d=document.createElement('div'); d.className='a05-it'; d.style.marginLeft=(x.depth*22)+'px';
           d.innerHTML='<span>'+esc(x.label)+' <small>'+x.type+(x.depth?' · sub item':'')+'</small></span><button type="button" data-a="up" title="Yuqoriga">↑</button><button type="button" data-a="dn" title="Pastga">↓</button><button type="button" data-a="in" title="Ichkariga">→</button><button type="button" data-a="out" title="Tashqariga">←</button><button type="button" data-a="rm" title="O‘chirish">✕</button>';
@@ -856,9 +856,9 @@ code{color:var(--accent)}
         });
       }
       q('.a05-lp').checked=cur>=0&&loc.primary===cur; q('.a05-lf').checked=cur>=0&&loc.footer===cur;
-      q('.a05-lpi').textContent=loc.primary>=0&&loc.primary!==cur?'(hozir: '+menus[loc.primary].name+')':'';
-      q('.a05-lfi').textContent=loc.footer>=0&&loc.footer!==cur?'(hozir: '+menus[loc.footer].name+')':'';
-      q('.a05-dirty').textContent=isDirty()?'包含未保存的更改':'';
+      q('.a05-lpi').textContent=loc.primary>=0&&loc.primary!==cur?'（当前： '+menus[loc.primary].name+')':'';
+      q('.a05-lfi').textContent=loc.footer>=0&&loc.footer!==cur?'（当前： '+menus[loc.footer].name+')':'';
+      q('.a05-dirty').textContent=isDirty()?'有未保存的改动':'';
       preview(); check();
     }
     function fix(it){ for(var i=0;i<it.length;i++){ var mx=i===0?0:it[i-1].depth+1; if(it[i].depth>mx) it[i].depth=mx; if(it[i].depth<0) it[i].depth=0; } }
@@ -866,20 +866,20 @@ code{color:var(--accent)}
       var it=menus[cur].items, x=it[i];
       if(a==='up'&&i>0){ it.splice(i,1); it.splice(i-1,0,x); }
       if(a==='dn'&&i<it.length-1){ it.splice(i,1); it.splice(i+1,0,x); }
-      if(a==='in'){ if(i===0){ msg('你不能把第一个元素推到内面，它必须在上面才能进入某个人的内部.','e'); return; } if(x.depth>=it[i-1].depth+1){ msg('这项已经在前面的项目中.','e'); return; } x.depth++; }
+      if(a==='in'){ if(i===0){ msg('第一个菜单项无法缩进：要成为子项，它上面必须有一个菜单项。','e'); return; } if(x.depth>=it[i-1].depth+1){ msg('该菜单项已经在上一项之内了。','e'); return; } x.depth++; }
       if(a==='out'&&x.depth>0){ x.depth--; }
       if(a==='rm'){ it.splice(i,1); }
       fix(it); msg(''); draw();
     }
-    function add(items){ if(cur<0){ msg('首先创建一个菜单.','e'); return; } items.forEach(function(x){ x.id=nid++; x.depth=0; menus[cur].items.push(x); }); msg(items.length+' 现在已经增加了.','o'); draw(); }
-    q('.a05-create').addEventListener('click',function(){ var n=q('.a05-new').value.trim(); if(!n){ msg('输入菜单名称','e'); return; } if(menus.some(function(m){return m.name.toLowerCase()===n.toLowerCase();})){ msg('有一个名为"菜单".','e'); return; } menus.push({name:n,items:[]}); cur=menus.length-1; q('.a05-new').value=''; msg('«'+n+'已创建.现在添加项目并点击"保存菜单".','o'); draw(); });
+    function add(items){ if(cur<0){ msg('请先创建菜单。','e'); return; } items.forEach(function(x){ x.id=nid++; x.depth=0; menus[cur].items.push(x); }); msg(items.length+' 个菜单项已添加。','o'); draw(); }
+    q('.a05-create').addEventListener('click',function(){ var n=q('.a05-new').value.trim(); if(!n){ msg('请输入菜单名称。','e'); return; } if(menus.some(function(m){return m.name.toLowerCase()===n.toLowerCase();})){ msg('已存在同名菜单。','e'); return; } menus.push({name:n,items:[]}); cur=menus.length-1; q('.a05-new').value=''; msg('«'+n+'»已创建。现在添加菜单项并点击 Save Menu。','o'); draw(); });
     q('.a05-sel').addEventListener('change',function(){ cur=+q('.a05-sel').value; draw(); });
     q('.a05-addp').addEventListener('click',function(){ var c=[].filter.call(q('.a05-pages').querySelectorAll('input'),function(x){return x.checked;}); add(c.map(function(x){ x.checked=false; return {label:x.value,type:'Page',url:'/'+x.value.toLowerCase().replace(/[‘’']/g,'').replace(/[^a-z0-9]+/g,'-')+'/'}; })); });
     q('.a05-addc').addEventListener('click',function(){ var c=[].filter.call(w.querySelectorAll('.a05-box:nth-child(3) input'),function(x){return x.checked;}); add(c.map(function(x){ x.checked=false; return {label:x.value,type:'Category',url:'/category/'+x.value.toLowerCase()+'/'}; })); });
-    q('.a05-addl').addEventListener('click',function(){ var u=q('.a05-url').value.trim(), t=q('.a05-lt').value.trim(); if(!/^(https?:\/\/[^\s]+\.[^\s]+|#[\w-]+|\/[^\s]*)$/.test(u)){ msg('错误的URL：应该是https：//... ，/way/或#partition','e'); return; } if(!t){ msg('链接文本空菜单中写的是什么？','e'); return; } add([{label:t,type:'Custom Link',url:u}]); q('.a05-url').value='https://'; q('.a05-lt').value=''; });
+    q('.a05-addl').addEventListener('click',function(){ var u=q('.a05-url').value.trim(), t=q('.a05-lt').value.trim(); if(!/^(https?:\/\/[^\s]+\.[^\s]+|#[\w-]+|\/[^\s]*)$/.test(u)){ msg('URL 无效：应为 https://…、/路径/ 或 #锚点。','e'); return; } if(!t){ msg('Link Text 为空：菜单里要显示什么？','e'); return; } add([{label:t,type:'Custom Link',url:u}]); q('.a05-url').value='https://'; q('.a05-lt').value=''; });
     q('.a05-lp').addEventListener('change',function(){ if(cur<0) return; loc.primary=q('.a05-lp').checked?cur:-1; draw(); });
     q('.a05-lf').addEventListener('change',function(){ if(cur<0) return; loc.footer=q('.a05-lf').checked?cur:-1; draw(); });
-    q('.a05-save').addEventListener('click',function(){ if(cur<0) return; saved=clone(menus); savedLoc=clone(loc); msg('«'+menus[cur].name+'已经更新了.','o'); draw(); });
+    q('.a05-save').addEventListener('click',function(){ if(cur<0) return; saved=clone(menus); savedLoc=clone(loc); msg('«'+menus[cur].name+'» has been updated.','o'); draw(); });
     function tree(items){
       var h='', open=0;
       items.forEach(function(x,i){ var nx=items[i+1]; h+='<li><a href="#" onclick="return false"'+(x.type==='Custom Link'&&/^https?:/.test(x.url)?' title="'+esc(x.url)+'"':'')+'>'+esc(x.label)+(nx&&nx.depth>x.depth?' ▾':'')+(x.type==='Custom Link'&&/^https?:/.test(x.url)?' ↗':'')+'</a>';
@@ -888,11 +888,11 @@ code{color:var(--accent)}
     }
     function preview(){
       var p=savedLoc.primary, f=savedLoc.footer;
-      q('.a05-nav').innerHTML=p>=0&&saved[p]?tree(saved[p].items):'<span style="font-size:12px;opacity:.8">主要设置没有菜单 主题可能会显示页面列表或是什么都不显示.</span>';
-      q('.a05-ft').innerHTML=f>=0&&saved[f]?saved[f].items.map(function(x){return '<a href="#" onclick="return false">'+esc(x.label)+'</a>';}).join(''):'<span>没有添加脚菜单</span>';
+      q('.a05-nav').innerHTML=p>=0&&saved[p]?tree(saved[p].items):'<span style="font-size:12px;opacity:.8">Primary 位置没有菜单，主题可能输出页面列表，也可能什么都不显示。</span>';
+      q('.a05-ft').innerHTML=f>=0&&saved[f]?saved[f].items.map(function(x){return '<a href="#" onclick="return false">'+esc(x.label)+'</a>';}).join(''):'<span>页脚菜单尚未分配。</span>';
     }
     function check(){
-      var ai=-1; saved.forEach(function(m,i){ if(m.name.toLowerCase()==='asosiy menyu') ai=i; });
+      var ai=-1; saved.forEach(function(m,i){ if(m.name.toLowerCase()==='主菜单') ai=i; });
       var A=ai>=0?saved[ai].items:[];
       var top=A.filter(function(x){return x.depth===0;}).length;
       var ti=-1; A.forEach(function(x,i){ if(x.label==='Turlar') ti=i; });
@@ -941,7 +941,7 @@ code{color:var(--accent)}
     <h4 style="margin-top:0">:ik-xat: Contact Form 7模拟器：“预订旅游线路”</h4>
     <div class="a05-g">
       <div>
-        <div class="a05-tabs"><button class="btn sm primary" type="button" data-t="form">形式</button><button class="btn sm" type="button" data-t="mail">Mail</button></div>
+        <div class="a05-tabs"><button class="btn sm primary" type="button" data-t="form">表单</button><button class="btn sm" type="button" data-t="mail">Mail</button></div>
         <div data-p="form"><textarea class="a05-src" rows="16" spellcheck="false" aria-label="表单代码">&lt;label&gt; Your name
     [text* your-name autocomplete:name] &lt;/label&gt;
 
@@ -956,8 +956,8 @@ code{color:var(--accent)}
 
 [submit "Submit"]</textarea></div>
         <div data-p="mail" hidden>
-          <label class="f">在</label><input type="text" class="a05-to" value="[_site_admin_email]" aria-label="在">
-          <label class="f">从：</label><input type="text" class="a05-from" value="[_site_title] &lt;wordpress@gmail.com&gt;" aria-label="从：">
+          <label class="f">收件人</label><input type="text" class="a05-to" value="[_site_admin_email]" aria-label="收件人">
+          <label class="f">发件人：</label><input type="text" class="a05-from" value="[_site_title] &lt;wordpress@gmail.com&gt;" aria-label="发件人：">
           <label class="f">Subject</label><input type="text" class="a05-subj" value="[_site_title] &quot;[your-subject]&quot;" aria-label="Subject">
           <label class="f">Additional headers</label><input type="text" class="a05-hdr" value="" aria-label="Additional headers">
           <label class="f">Message body</label><textarea class="a05-body" rows="7" spellcheck="false" aria-label="Message body">From: [your-name] &lt;[your-email]&gt;
@@ -1005,7 +1005,7 @@ Message Body:
       tags.forEach(function(t){
         var e, nm=' name="'+esc(t.name)+'" data-req="'+(t.req?1:0)+'" data-type="'+t.type+'"';
         if(t.type==='textarea') e='<textarea rows="3"'+nm+'></textarea>';
-        else if(t.type==='select') e='<select'+nm+'>'+(t.opts.indexOf('include_blank')>=0||t.req?'<option value="">—Tanlang—</option>':'')+t.vals.map(function(x){return '<option>'+esc(x)+'</option>';}).join('')+'</select>';
+        else if(t.type==='select') e='<select'+nm+'>'+(t.opts.indexOf('include_blank')>=0||t.req?'<option value="">—请选择—</option>':'')+t.vals.map(function(x){return '<option>'+esc(x)+'</option>';}).join('')+'</select>';
         else if(t.type==='checkbox'||t.type==='radio') e=t.vals.map(function(x){return '<label style="display:inline-flex;gap:4px;margin-right:10px"><input type="'+t.type+'"'+nm+' value="'+esc(x)+'"> '+esc(x)+'</label>';}).join('');
         else if(t.type==='acceptance') e='<input type="checkbox"'+nm+'>';
         else if(t.type==='submit') e='<button type="button" class="sbt">'+esc(t.vals[0]||'Send')+'</button>';
@@ -1018,11 +1018,11 @@ Message Body:
       var src=q('.a05-src').value, tags=parse(src), names=tags.map(function(t){return t.name;}).filter(Boolean), out=[];
       var mail=[q('.a05-to').value,q('.a05-from').value,q('.a05-subj').value,q('.a05-hdr').value,q('.a05-body').value].join('\n');
       var used=[], r=/\[([\w-]+)\]/g, m; while((m=r.exec(mail))) used.push(m[1]);
-      used.forEach(function(u){ if(names.indexOf(u)<0&&SPECIAL.indexOf(u)<0) out.push('Mail’da «['+u+']被使用了，但在表格中没有这样的字段. 会留在信中的文本.'); });
-      var from=q('.a05-from').value; if(!/@andijontour\.uz>?\s*$/i.test(from)) out.push('From manzili sayt domeniga (andijontour.uz) tegishli emas — xat spamga tushishi yoki rad etilishi mumkin.');
-      if(!/^\s*(\[_site_admin_email\]|[^@\s]+@[^@\s]+\.[a-z]{2,})\s*$/i.test(q('.a05-to').value)) out.push('错误的到字段是电子邮件');
-      if(!/reply-to:\s*\[your-email\]/i.test(q('.a05-hdr').value)) out.push('建议： 在 Additional header中添加"Reply-To： [your-email]".');
-      var dup={}; names.forEach(function(n){ if(dup[n]) out.push('«'+n+'的名称被使用了两次.'); dup[n]=1; });
+      used.forEach(function(u){ if(names.indexOf(u)<0&&SPECIAL.indexOf(u)<0) out.push('Mail 中使用了 «['+u+']»，但表单中没有这个字段，它会在邮件中保留为文本。'); });
+      var from=q('.a05-from').value; if(!/@andijontour\.uz>?\s*$/i.test(from)) out.push('From 地址不属于本站域名（andijontour.uz），邮件可能进垃圾箱或被拒收。');
+      if(!/^\s*(\[_site_admin_email\]|[^@\s]+@[^@\s]+\.[a-z]{2,})\s*$/i.test(q('.a05-to').value)) out.push('To 字段中的电子邮件无效。');
+      if(!/reply-to:\s*\[your-email\]/i.test(q('.a05-hdr').value)) out.push('建议：在 Additional headers 中添加“Reply-To: [your-email]”，这样点“回复”时邮件会发给客户。');
+      var dup={}; names.forEach(function(n){ if(dup[n]) out.push('«'+n+'»这个名称使用了两次。'); dup[n]=1; });
       return {tags:tags,names:names,used:used,out:out};
     }
     function preview(){
@@ -1038,18 +1038,18 @@ Message Body:
         else if(t==='acceptance') val=el.checked?'1':'';
         else val=el.value.trim();
         var err='';
-        if(el.dataset.req==='1'&&!val) err=t==='acceptance'?'请同意提交表格的条款.':'Maydonni to‘ldiring.';
-        else if(val&&t==='email'&&!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(val)) err='电子邮件地址是不正确的';
-        else if(val&&t==='tel'&&!/^[+0-9()\-\s]{7,}$/.test(val)) err='这是一个错误的电话号码.';
+        if(el.dataset.req==='1'&&!val) err=t==='acceptance'?'请同意相关条款后再提交表单。':'请填写该字段。';
+        else if(val&&t==='email'&&!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(val)) err='电子邮箱地址无效。';
+        else if(val&&t==='tel'&&!/^[+0-9()\-\s]{7,}$/.test(val)) err='电话号码无效。';
         if(tip&&t!=='checkbox'&&t!=='radio') tip.textContent=err; else if(tip&&err) tip.textContent=err;
         if(err) ok=false; data[nm]=val;
       });
       var r=q('.resp'); r.style.display='block';
-      if(!ok){ r.className='resp'; r.textContent='有一个或多个字段出现错误.请检查并重新发送.'; return; }
-      if(!saved){ r.className='resp'; r.textContent='首先需要保存表单.'; return; }
+      if(!ok){ r.className='resp'; r.textContent='一个或多个字段有误。请检查后重新提交。'; return; }
+      if(!saved){ r.className='resp'; r.textContent='请先保存（Save）表单。'; return; }
       var site={_site_title:'Andijon Tour',_site_admin_email:'info@andijontour.uz',_site_url:'https://andijontour.uz',_date:new Date().toLocaleDateString('uz'),_remote_ip:'203.0.113.77'};
       function fill(s){ return s.replace(/\[([\w-]+)\]/g,function(a,k){ return k in data?data[k]:(k in site?site[k]:a); }); }
-      r.className='resp ok'; r.textContent='谢谢！您的邮件已被发送.';
+      r.className='resp ok'; r.textContent='谢谢！你的信息已发送。';
       var mo=q('.a05-mailout'); mo.hidden=false;
       mo.textContent='To: '+fill(saved.to)+'\nFrom: '+fill(saved.from)+'\nSubject: '+fill(saved.subj)+(saved.hdr?'\n'+fill(saved.hdr):'')+'\n\n'+fill(saved.body);
       M[6]=M[1]&&M[2]&&M[3]&&M[4]&&M[5]; check(true);
@@ -1071,7 +1071,7 @@ Message Body:
       q('.a05-issues').innerHTML=I.out.map(function(x){return '<div>'+esc(x)+'</div>';}).join('');
     }
     function cur(){ return {src:q('.a05-src').value,to:q('.a05-to').value,from:q('.a05-from').value,subj:q('.a05-subj').value,hdr:q('.a05-hdr').value,body:q('.a05-body').value}; }
-    q('.a05-save').addEventListener('click',function(){ saved=cur(); preview(); check(); q('.a05-issues').insertAdjacentHTML('afterbegin','<div style="border-left-color:var(--ok)">联系表格已保存.现在请填写右边的表单并进行测试.</div>'); });
+    q('.a05-save').addEventListener('click',function(){ saved=cur(); preview(); check(); q('.a05-issues').insertAdjacentHTML('afterbegin','<div style="border-left-color:var(--ok)">Contact form saved. 现在填写右侧的表单进行测试。</div>'); });
     [].forEach.call(w.querySelectorAll('[data-t]'),function(b){ b.addEventListener('click',function(){ [].forEach.call(w.querySelectorAll('[data-t]'),function(x){x.classList.toggle('primary',x===b);}); [].forEach.call(w.querySelectorAll('[data-p]'),function(p){ p.hidden=p.dataset.p!==b.dataset.t; }); }); });
     [].forEach.call(w.querySelectorAll('textarea,input[type=text]'),function(x){ x.addEventListener('input',function(){ check(); }); });
     preview(); check();
@@ -1081,10 +1081,10 @@ Message Body:
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
-  [{"t":"Menyu saqlanmadi","task":"<p>管理员在主菜单中添加了两个项目，选择了Primary，但 <b>保存菜单</b> 没有点击，就转到另一个页面.</p>","predict":{"q":"页面上会显示什么？","o":["新项目菜单","旧状态 （没有更改）","Bo‘sh header","Xato sahifa"],"a":1},"result":"一切都不会改变.","why":"在菜单页面上，只有在点击\"保存菜单\"时，项目和位置才会被保存. 模拟器中，网站只显示已保存的状态.","more":"在Customizer → 菜单中，您的更改将首先显示在实时状态下并通过Publish保存."},
-   {"t":"Mavzu almashdi","task":"<p>在经典主题中，菜单位于Primary位置. 管理员已经激活了一个新的经典主题，它有不同的位置名称.</p>","predict":{"q":"我会怎么样呢？","o":["O‘chib ketadi","保存，但可能需要重新粘贴到新的主题位置","自动转到底部","Sahifalarga aylanadi"],"a":1},"result":"Menyu bazada qoladi; joylashuvni qayta tanlash kerak bo‘lishi mumkin.","why":"菜单 （nav_menu），位置 （location） 是主题的.WordPress试图自行定制相应的名字，但并不总是能找到."},
-   {"t":"Mail-tag xatosi","task":"<p>在表格中 <code>[tel* telefon]</code>在 Mail 模板中 <code>Telefon: [your-phone]</code> 没有.</p>","predict":{"q":"这封信怎么回事？","o":["Kiritilgan raqam","电话： [your-phone]   原文","Bo‘sh joy","Forma yuborilmaydi"],"a":1},"result":"标签是不可替换的，作为文本.","why":"邮件标签必须与表单标签中的NOM完全匹配： [电话]. CF7会在邮件标签中显示此类错误的警告."},
-   {"t":"在本地XAMPP上发送","task":"<p>没有在 XAMPP 上配置 SMTP. 表格已被正确填写并发送.</p>","predict":{"q":"最可能发生什么？","o":["电子邮件到达Gmail","无法发送邮件： CF7 报告传递邮件时出现错误或丢失邮件","这封邮件会被丢弃","Sayt to‘xtaydi"],"a":1},"result":"Xat jo‘natilmaydi.","why":"PHP mail() ishlashi uchun serverda pochta jo‘natuvchi sozlangan bo‘lishi kerak. Lokalda SMTP plagini yoki pochta ushlagichdan foydalaning."}]
+  [{"t":"菜单没有保存","task":"<p>管理员向“主菜单”添加了两个菜单项并勾选了 Primary，但没有点 <b>Save Menu</b> 就转到了别的页面。</p>","predict":{"q":"网站上显示什么？","o":["带有新菜单项的菜单","原来的状态（没有变化）","空的页眉","错误页面"],"a":1},"result":"什么都不会改变。","why":"在 Menus 页面，菜单项和位置只有点击 Save Menu 才会保存。模拟器中的网站同样只显示已保存的状态。","more":"而在 Customizer → Menus 中，更改会先出现在实时预览里，点 Publish 后保存。"},
+   {"t":"主题已更换","task":"<p>在经典主题中，菜单位于“Primary”位置。管理员启用了一个位置名称不同的新经典主题。</p>","predict":{"q":"菜单会怎样？","o":["会被删除","菜单保留，但可能需要重新分配到新主题的位置","自动移到页脚","变成页面"],"a":1},"result":"菜单仍在数据库中；可能需要重新选择位置。","why":"菜单是内容（nav_menu），位置则由主题决定。WordPress 会尝试自动匹配相近的名称，但并不总能成功。"},
+   {"t":"邮件标签错误","task":"<p>表单中写的是 <code>[tel* telefon]</code>，而 Mail 模板中写的是 <code>Telefon: [your-phone]</code>。</p>","predict":{"q":"邮件中会出现什么？","o":["填写的号码","“Telefon: [your-phone]”，原样文本","空白","表单无法发送"],"a":1},"result":"标签不会被替换，保留为文本。","why":"mail-tag 必须与 form-tag 中的名称完全一致：[telefon]。CF7 会在 Mail 选项卡中对这类错误给出警告。"},
+   {"t":"在本地 XAMPP 上发送","task":"<p>XAMPP 中没有配置任何 SMTP。表单已正确填写并提交。</p>","predict":{"q":"最可能发生什么？","o":["邮件送达 Gmail","邮件发不出去：CF7 提示发送错误，或邮件丢失","邮件进入垃圾箱","网站停止运行"],"a":1},"result":"邮件没有发出。","why":"要让 PHP mail() 工作，服务器上必须配置好邮件发送程序。本地环境请使用 SMTP 插件或邮件捕获工具。"}]
   </script></div>
 </section>
 
@@ -1103,7 +1103,7 @@ for _ in range(n):
 shablon = input()
 # [nom] larni almashtiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"2\nyour-name=Aziz\nyour-email=aziz@mail.uz\nYangi so‘rov: [your-name] <[your-email]>","out":"Yangi so‘rov: Aziz <aziz@mail.uz>","nom":"oddiy"},{"in":"1\nyour-name=Malika\n[your-name] — [telefon]","out":"Malika — [telefon]","nom":"formada yo‘q teg qoladi"},{"in":"2\ntur=Samarqand\nizoh=a=b\n[tur]: [izoh] [tur]","out":"Samarqand: a=b Samarqand","nom":"qiymatda = va takroriy teg"},{"in":"0\nSalom, [your-name]!","out":"Salom, [your-name]!","nom":"maydonsiz"}]</script>
+  <script type="application/json" class="testlar">[{"in":"2\nyour-name=Aziz\nyour-email=aziz@mail.uz\nYangi so‘rov: [your-name] <[your-email]>","out":"Yangi so‘rov: Aziz <aziz@mail.uz>","nom":"普通"},{"in":"1\nyour-name=Malika\n[your-name] — [telefon]","out":"Malika — [telefon]","nom":"表单中没有的标签保持原样"},{"in":"2\ntur=Samarqand\nizoh=a=b\n[tur]: [izoh] [tur]","out":"Samarqand: a=b Samarqand","nom":"值中含 = 且标签重复"},{"in":"0\nSalom, [your-name]!","out":"Salom, [your-name]!","nom":"maydonsiz"}]</script>
   <script type="text/plain" class="yechim">
 import re
 n = int(input())
@@ -1139,11 +1139,11 @@ print(natija)
 /* shu yerdan davom ettiring */
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"var s=window.getComputedStyle(document.getElementById('primary-menu'));return s.display==='flex'&&s.listStyleType==='none'","nom":"#primary-menu: display flex va list-style none"},
-    {"js":"var s=window.getComputedStyle(document.querySelector('.sub-menu'));return s.display==='none'&&s.position==='absolute'","nom":".sub-menu: standart holatda yashirin va absolute"},
+    {"js":"var s=window.getComputedStyle(document.getElementById('primary-menu'));return s.display==='flex'&&s.listStyleType==='none'","nom":"#primary-menu：display flex 且 list-style none"},
+    {"js":"var s=window.getComputedStyle(document.querySelector('.sub-menu'));return s.display==='none'&&s.position==='absolute'","nom":".sub-menu：默认隐藏且为 absolute"},
     {"js":"return window.getComputedStyle(document.querySelector('.menu-item-has-children')).position==='relative'","nom":".menu-item-has-children: position relative"},
-    {"js":"var ok=false;[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){if(r.selectorText&&/(:hover|:focus-within)/.test(r.selectorText)&&/sub-menu/.test(r.selectorText)&&/block|flex/.test(r.style.display))ok=true})});return ok","nom":":hover yoki :focus-within da .sub-menu ko‘rinadi"},
-    {"js":"return window.getComputedStyle(document.querySelector('.current-menu-item > a')).color==='rgb(217, 119, 6)'","nom":"当前页面链接 # D97706"}
+    {"js":"var ok=false;[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){if(r.selectorText&&/(:hover|:focus-within)/.test(r.selectorText)&&/sub-menu/.test(r.selectorText)&&/block|flex/.test(r.style.display))ok=true})});return ok","nom":":hover 或 :focus-within 时显示 .sub-menu"},
+    {"js":"return window.getComputedStyle(document.querySelector('.current-menu-item > a')).color==='rgb(217, 119, 6)'","nom":"当前页面链接颜色为 #D97706"}
   ]</script>
   <script type="text/plain" class="yechim-css">
 .main-navigation a { display: block; padding: 8px 12px; color: #0F3D5E; text-decoration: none; }
@@ -1177,9 +1177,9 @@ const nav = document.querySelector(".main-navigation");
 // tugma bosilganda…
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"var b=document.querySelector('.menu-toggle'),n=document.querySelector('.main-navigation');if(n.classList.contains('toggled'))b.click();b.click();return n.classList.contains('toggled')&&b.getAttribute('aria-expanded')==='true'","nom":"Yopiq menyuda bosish: nav.toggled va aria-expanded=\"true\""},
-    {"js":"var b=document.querySelector('.menu-toggle'),n=document.querySelector('.main-navigation');if(!n.classList.contains('toggled'))b.click();if(!n.classList.contains('toggled'))return false;b.click();return !n.classList.contains('toggled')&&b.getAttribute('aria-expanded')==='false'","nom":"Ochiq menyuda bosish: yopiladi, aria-expanded=\"false\""},
-    {"js":"var b=document.querySelector('.menu-toggle'),n=document.querySelector('.main-navigation');if(n.classList.contains('toggled'))b.click();b.click();return window.getComputedStyle(document.querySelector('#primary-menu')).display!=='none'","nom":"在打开时显示真实菜单"}
+    {"js":"var b=document.querySelector('.menu-toggle'),n=document.querySelector('.main-navigation');if(n.classList.contains('toggled'))b.click();b.click();return n.classList.contains('toggled')&&b.getAttribute('aria-expanded')==='true'","nom":"菜单关闭时点击：nav.toggled 且 aria-expanded=\"true\""},
+    {"js":"var b=document.querySelector('.menu-toggle'),n=document.querySelector('.main-navigation');if(!n.classList.contains('toggled'))b.click();if(!n.classList.contains('toggled'))return false;b.click();return !n.classList.contains('toggled')&&b.getAttribute('aria-expanded')==='false'","nom":"菜单打开时点击：菜单关闭，aria-expanded=\"false\""},
+    {"js":"var b=document.querySelector('.menu-toggle'),n=document.querySelector('.main-navigation');if(n.classList.contains('toggled'))b.click();b.click();return window.getComputedStyle(document.querySelector('#primary-menu')).display!=='none'","nom":"打开后菜单确实可见"}
   ]</script>
   <script type="text/plain" class="yechim-js">
 const tugma = document.querySelector(".menu-toggle");
@@ -1202,13 +1202,13 @@ tugma.addEventListener("click", function () {
 .bron input:not([type=checkbox]), .bron select, .bron textarea { width: 100%; padding: 6px; box-sizing: border-box; }
   </script>
   <script type="application/json" class="talablar">[
-    {"sel":"form.bron input[name=ism][required]","nom":"强制名称字段"},
-    {"sel":"form.bron input[type=email][required]","nom":"强制使用电子邮件"},
-    {"js":"var t=document.querySelector('form.bron input[type=tel][required][pattern]');if(!t)return false;var r=new RegExp('^(?:'+t.getAttribute('pattern')+')$','u');return r.test('+998901234567')&&!r.test('901234567')&&!r.test('+99890123456')&&!r.test('+998 90 123')","nom":"电话：required ，并且 pattern 只能接收 + 998XXXXXXX"},
-    {"js":"var s=document.querySelector('form.bron select[name=tur]');return !!s&&[].filter.call(s.options,function(o){return o.value!=='';}).length>=3","nom":"select[name=tur] — kamida 3 variant"},
-    {"sel":"form.bron textarea","nom":"标注的文字区域"},
-    {"sel":"form.bron input[type=checkbox][required]","nom":"强制同意的单元格"},
-    {"js":"var f=[].slice.call(document.querySelectorAll('form.bron input:not([type=submit]),form.bron select,form.bron textarea'));return f.length>=6&&f.every(function(e){return e.id&&document.querySelector('label[for=\"'+e.id+'\"]');})","nom":"每个字段都有一个label[for]"},
+    {"sel":"form.bron input[name=ism][required]","nom":"必填的姓名字段"},
+    {"sel":"form.bron input[type=email][required]","nom":"必填的电子邮件字段"},
+    {"js":"var t=document.querySelector('form.bron input[type=tel][required][pattern]');if(!t)return false;var r=new RegExp('^(?:'+t.getAttribute('pattern')+')$','u');return r.test('+998901234567')&&!r.test('901234567')&&!r.test('+99890123456')&&!r.test('+998 90 123')","nom":"电话：required，且 pattern 只接受 +998XXXXXXXXX"},
+    {"js":"var s=document.querySelector('form.bron select[name=tur]');return !!s&&[].filter.call(s.options,function(o){return o.value!=='';}).length>=3","nom":"select[name=tur]——至少 3 个选项"},
+    {"sel":"form.bron textarea","nom":"用于备注的 textarea"},
+    {"sel":"form.bron input[type=checkbox][required]","nom":"必选的同意复选框"},
+    {"js":"var f=[].slice.call(document.querySelectorAll('form.bron input:not([type=submit]),form.bron select,form.bron textarea'));return f.length>=6&&f.every(function(e){return e.id&&document.querySelector('label[for=\"'+e.id+'\"]');})","nom":"每个字段都有 label[for]"},
     {"sel":"form.bron button[type=submit], form.bron input[type=submit]","nom":"提交按钮"}
   ]</script>
   <script type="text/plain" class="yechim">
@@ -1253,9 +1253,9 @@ const xabar = document.querySelector(".xabar");
 // submit hodisasini ushlang
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"var f=document.querySelector('form.bron');document.getElementById('tel').value='90 123';var e=new Event('submit',{cancelable:true});f.dispatchEvent(e);var x=document.querySelector('.xabar');return e.defaultPrevented&&x.classList.contains('xato')&&!x.classList.contains('ok')&&/Telefon/.test(x.textContent)","nom":"不正确的数字： preventDefault， .error 和 Telephone 的文字"},
-    {"js":"var f=document.querySelector('form.bron');document.getElementById('tel').value='+998901234567';var e=new Event('submit',{cancelable:true});f.dispatchEvent(e);var x=document.querySelector('.xabar');return e.defaultPrevented&&x.classList.contains('ok')&&!x.classList.contains('xato')&&/Rahmat/.test(x.textContent)","nom":"正确的数字是： .ok， 谢谢你和错误类被删除"},
-    {"js":"var f=document.querySelector('form.bron');document.getElementById('tel').value='+9989012345678';var e=new Event('submit',{cancelable:true});f.dispatchEvent(e);return document.querySelector('.xabar').classList.contains('xato')","nom":"过多的数字也是错误的"}
+    {"js":"var f=document.querySelector('form.bron');document.getElementById('tel').value='90 123';var e=new Event('submit',{cancelable:true});f.dispatchEvent(e);var x=document.querySelector('.xabar');return e.defaultPrevented&&x.classList.contains('xato')&&!x.classList.contains('ok')&&/Telefon/.test(x.textContent)","nom":"号码错误：preventDefault、.xato 和文本“Telefon”"},
+    {"js":"var f=document.querySelector('form.bron');document.getElementById('tel').value='+998901234567';var e=new Event('submit',{cancelable:true});f.dispatchEvent(e);var x=document.querySelector('.xabar');return e.defaultPrevented&&x.classList.contains('ok')&&!x.classList.contains('xato')&&/Rahmat/.test(x.textContent)","nom":"号码正确：.ok、“Rahmat”且移除错误类"},
+    {"js":"var f=document.querySelector('form.bron');document.getElementById('tel').value='+9989012345678';var e=new Event('submit',{cancelable:true});f.dispatchEvent(e);return document.querySelector('.xabar').classList.contains('xato')","nom":"多余的数字同样报错"}
   ]</script>
   <script type="text/plain" class="yechim-js">
 const forma = document.querySelector("form.bron");
@@ -1318,15 +1318,15 @@ forma.addEventListener("submit", function (e) {
 /* style.css */
     </script>
     <script type="application/json" class="talablar">[
-      {"js":"var m=document.querySelector('header nav ul#primary-menu');return !!m&&m.children.length>=4","nom":"header 类型 ul#primary-menu 至少有4个项目"},
-      {"js":"var s=document.querySelector('#primary-menu > .menu-item-has-children > ul.sub-menu');return !!s&&s.children.length>=2","nom":".menu-item-has-children ichida kamida 2 bandli ul.sub-menu"},
-      {"js":"var c=document.querySelector('#primary-menu .current-menu-item');return !!c&&/Aloqa/.test(c.textContent)","nom":"在\" 联系人 \"中 . current-menu-item"},
-      {"js":"var s=document.querySelector('.sub-menu');if(!s||window.getComputedStyle(s).display!=='none')return false;var ok=false;[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){if(r.selectorText&&/(:hover|:focus-within)/.test(r.selectorText)&&/sub-menu/.test(r.selectorText)&&/block|flex/.test(r.style.display))ok=true})});return ok","nom":"Pastki menyu yashirin, :hover/:focus-within’da ko‘rinadi"},
-      {"js":"return !!(document.querySelector('a[href^=\"tel:+998\"]')&&document.querySelector('a[href^=\"mailto:\"]')&&document.querySelector('a[href^=\"https://t.me/\"]'))","nom":"tel：， mailto： 和 Telegram 的链接"},
-      {"js":"var f=document.querySelector('main form');if(!f)return false;var t=f.querySelector('input[type=tel][required][pattern]');if(!t)return false;var r=new RegExp('^(?:'+t.getAttribute('pattern')+')$','u');return !!(f.querySelector('input[type=email][required]')&&f.querySelector('input[type=text][required],input:not([type])[required]')&&r.test('+998931112233')&&!r.test('931112233'))","nom":"形式：必须姓名，电子邮件和电话号码 + 998"},
-      {"js":"var f=document.querySelector('main form');if(!f)return false;var s=f.querySelector('select');return !!s&&[].filter.call(s.options,function(o){return o.value!=='';}).length>=3&&!!f.querySelector('input[type=checkbox][required]')&&!!f.querySelector('[type=submit]')","nom":"形式：类型 （3+选项），强制同意，提交"},
-      {"js":"var e=[].slice.call(document.querySelectorAll('main form input:not([type=submit]),main form select,main form textarea'));return e.length>=5&&e.every(function(x){return x.id&&document.querySelector('label[for=\"'+x.id+'\"]');})","nom":"在每个格子里 label[for]"},
-      {"js":"var f=document.querySelector('footer');return !!f&&[].some.call(f.querySelectorAll('a'),function(a){return /Maxfiylik/.test(a.textContent);})","nom":"在脚下链接 隐私政策"}
+      {"js":"var m=document.querySelector('header nav ul#primary-menu');return !!m&&m.children.length>=4","nom":"header nav ul#primary-menu 至少有 4 个菜单项"},
+      {"js":"var s=document.querySelector('#primary-menu > .menu-item-has-children > ul.sub-menu');return !!s&&s.children.length>=2","nom":".menu-item-has-children 内有至少含 2 项的 ul.sub-menu"},
+      {"js":"var c=document.querySelector('#primary-menu .current-menu-item');return !!c&&/Aloqa/.test(c.textContent)","nom":"“Aloqa”项带有 .current-menu-item"},
+      {"js":"var s=document.querySelector('.sub-menu');if(!s||window.getComputedStyle(s).display!=='none')return false;var ok=false;[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){if(r.selectorText&&/(:hover|:focus-within)/.test(r.selectorText)&&/sub-menu/.test(r.selectorText)&&/block|flex/.test(r.style.display))ok=true})});return ok","nom":"子菜单隐藏，在 :hover/:focus-within 时显示"},
+      {"js":"return !!(document.querySelector('a[href^=\"tel:+998\"]')&&document.querySelector('a[href^=\"mailto:\"]')&&document.querySelector('a[href^=\"https://t.me/\"]'))","nom":"tel:、mailto: 和 Telegram 链接"},
+      {"js":"var f=document.querySelector('main form');if(!f)return false;var t=f.querySelector('input[type=tel][required][pattern]');if(!t)return false;var r=new RegExp('^(?:'+t.getAttribute('pattern')+')$','u');return !!(f.querySelector('input[type=email][required]')&&f.querySelector('input[type=text][required],input:not([type])[required]')&&r.test('+998931112233')&&!r.test('931112233'))","nom":"表单：必填的姓名、电子邮件和带 +998 pattern 的电话"},
+      {"js":"var f=document.querySelector('main form');if(!f)return false;var s=f.querySelector('select');return !!s&&[].filter.call(s.options,function(o){return o.value!=='';}).length>=3&&!!f.querySelector('input[type=checkbox][required]')&&!!f.querySelector('[type=submit]')","nom":"表单：类型（3 个以上选项）、必选同意框、submit"},
+      {"js":"var e=[].slice.call(document.querySelectorAll('main form input:not([type=submit]),main form select,main form textarea'));return e.length>=5&&e.every(function(x){return x.id&&document.querySelector('label[for=\"'+x.id+'\"]');})","nom":"每个表单字段都有 label[for]"},
+      {"js":"var f=document.querySelector('footer');return !!f&&[].some.call(f.querySelectorAll('a'),function(a){return /Maxfiylik/.test(a.textContent);})","nom":"页脚中有“Maxfiylik siyosati”链接"}
     ]</script>
     <script type="text/plain" class="yechim">
 <style>
@@ -1382,11 +1382,11 @@ footer { padding: 12px 16px; background: #f1f5f9; }
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"如果是经典主题，下面的菜单怎么样？","o":["将项目移动到右下方","创建一个新的菜单","Sahifani o‘chirib","Kategoriya qo‘shib"],"a":0,"e":"在菜单页面上拖动，将sub item置于状态."},
-   {"q":"什么函数来声明主题菜单的位置？","o":["register_nav_menus()","wp_nav_menu()","add_menu_page()","register_post_type()"],"a":0,"e":"wp_nav_menu() — chiqaradi, register_nav_menus() — e’lon qiladi."},
-   {"q":"wp_nav_menu() joriy sahifa bandiga qaysi klassni qo‘yadi?","o":["current-menu-item","active","selected","is-current"],"a":0,"e":"Shuningdek aria-current=\"page\" atributi."},
-   {"q":"如何在 CF7 中编写强制电子邮件字段？","o":["[email* your-email]","[email your-email required]","[*email your-email]","[email! your-email]"],"a":0,"e":"品种名称后面是一个星号."},
-   {"q":"当邮件中按下\"回复\"， Mail 如何对用户进行回复？","o":["其他标题： 回复至： [您的电子邮件]","From: [your-email]","To: [your-email]","Subject: [your-email]"],"a":0,"e":"From’ni mijoz manziliga qo‘yish xatni spamga tushiradi; to‘g‘ri yo‘l — Reply-To."}]
+  [{"q":"在经典主题中如何制作子菜单？","o":["把菜单项向右拖到上一项之下","新建一个菜单","删除一个页面","添加一个分类"],"a":0,"e":"在 Menus 页面把它拖成“sub item”状态。"},
+   {"q":"主题用哪个函数声明菜单位置？","o":["register_nav_menus()","wp_nav_menu()","add_menu_page()","register_post_type()"],"a":0,"e":"wp_nav_menu() 负责输出，register_nav_menus() 负责声明。"},
+   {"q":"wp_nav_menu() 给当前页面的菜单项添加哪个类？","o":["current-menu-item","active","selected","is-current"],"a":0,"e":"还有 aria-current=\"page\" 属性。"},
+   {"q":"在 CF7 中如何编写必填的电子邮件字段？","o":["[email* your-email]","[email your-email required]","[*email your-email]","[email! your-email]"],"a":0,"e":"在类型名后加星号。"},
+   {"q":"Mail 中应如何设置，才能在点“回复”时发给客户？","o":["Additional headers: Reply-To: [your-email]","From: [your-email]","To: [your-email]","Subject: [your-email]"],"a":0,"e":"把客户地址填在 From 会让邮件进垃圾箱；正确做法是用 Reply-To。"}]
   </script></div>
 </section>
 
@@ -1420,7 +1420,7 @@ footer { padding: 12px 16px; background: #f1f5f9; }
     <span class="tk">return</span> $items;
 }, <span class="tn">10</span>, <span class="tn">2</span> );</pre>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["Sayohat agentligi: «Turlar» pastki menyusi; forma — tur bron qilish (sana, odamlar soni).","Restoran: «Menyu» pastki menyusi (taom turlari); forma — stol band qilish (sana, vaqt, mehmonlar).","Universitet fakulteti: «Kafedralar» pastki menyusi; forma — abituriyent savoli (yo‘nalish tanlash).","IT o‘quv markazi: «Kurslar» pastki menyusi; forma — kursga yozilish (kurs, qulay vaqt).","Avtosalon: «Modellar» pastki menyusi; forma — test-drayvga yozilish.","Shifoxona: «Bo‘limlar» pastki menyusi; forma — qabulga yozilish (shifokor, sana).","Mehmonxona: «Xonalar» pastki menyusi; forma — xona band qilish (kelish/ketish sanasi).","Sport klubi: «Mashg‘ulotlar» pastki menyusi; forma — sinov mashg‘ulotiga yozilish.","Kitob do‘koni: «Janrlar» pastki menyusi; forma — kitob buyurtma qilish.","Ko‘chmas mulk agentligi: «E’lonlar» pastki menyusi; forma — ko‘rishga yozilish.","Foto studiya: «Xizmatlar» pastki menyusi; forma — fotosessiya band qilish (fayl yuklash bilan).","Tadbir tashkilotchisi: «Tadbirlar» pastki menyusi; forma — ro‘yxatdan o‘tish (checkbox bilan seksiyalar)."]
+  ["旅行社：“旅游线路”子菜单；表单：预订行程（日期、人数）。","餐厅：“菜单”子菜单（菜品类别）；表单：订桌（日期、时间、人数）。","大学院系：“教研室”子菜单；表单：考生提问（选择专业方向）。","IT 培训中心：“课程”子菜单；表单：报名课程（课程、方便的时间）。","汽车经销商：“车型”子菜单；表单：预约试驾。","医院：“科室”子菜单；表单：预约挂号（医生、日期）。","酒店：“客房”子菜单；表单：订房（入住/退房日期）。","体育俱乐部：“训练项目”子菜单；表单：报名体验课。","书店：“体裁”子菜单；表单：订购图书。","房地产中介：“房源”子菜单；表单：预约看房。","摄影工作室：“服务”子菜单；表单：预订拍摄（含文件上传）。","活动策划公司：“活动”子菜单；表单：注册报名（用复选框选择分会场）。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1617,7 +1617,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1631,7 +1631,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1640,7 +1640,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1763,7 +1763,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

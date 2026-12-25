@@ -612,7 +612,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/cms-tizimlari/1_Maruza_darslari/10_CMS_uchun_PHP_va_SQL.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/cms-tizimlari/en/1_Maruza_darslari/10_CMS_uchun_PHP_va_SQL.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/cms-tizimlari/ru/1_Maruza_darslari/10_CMS_uchun_PHP_va_SQL.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/cms-tizimlari/zh/1_Maruza_darslari/10_CMS_uchun_PHP_va_SQL.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/cms-tizimlari/1_Maruza_darslari/10_CMS_uchun_PHP_va_SQL.html">
 </head>
 <body data-prog="cms">
-<script type="application/json" id="lesson-meta">{"id": "M10", "kind": "maruza", "num": 10, "prog": "cms", "title": "面向 CMS 的 PHP 与 SQL", "lead": "管理后台用按钮就能完成很多事。但要在首页显示“阅读最多的5条体育新闻”区块、在每篇文章末尾加上“阅读时间：3分钟”，或者把网站与其他系统对接，就需要<b>代码</b>。本课我们进入WordPress内部的“发动机”：用<b>WP_Query</b>和<b>$wpdb</b>做查询，对数据进行<b>CRUD</b>操作，使用<b>钩子</b>（actions和filters），以及Joomla和Drupal中类似的API。SQL查询就在本页的真实SQLite数据库中执行。", "duration": "2 个学时（80 分钟）", "goals": ["使用 WP_Query 参数（post_type、category_name、posts_per_page、orderby、meta_key、tax_query）构造自定义查询", "说明The Loop循环和wp_reset_postdata()的作用", "通过$wpdb对象和prepare()编写安全的SQL查询", "对 WordPress 数据表（wp_posts、wp_postmeta、wp_terms、wp_term_taxonomy、wp_term_relationships）执行 SELECT、INSERT、UPDATE、DELETE", "选择与 CRUD 操作对应的 WordPress 函数（wp_insert_post、wp_update_post、update_post_meta、wp_delete_post）", "解释 action 与 filter 钩子的区别、优先级（priority）和执行顺序", "将 Joomla Database API 和 Drupal Entity/Database API 与 WordPress 进行比较"], "plan": ["自定义查询（WP_Query、$wpdb）", "数据操作（CRUD）", "WordPress 钩子（actions 与 filters）", "Joomla 和 Drupal 中的 API"], "file": "10_CMS_uchun_PHP_va_SQL.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M10", "kind": "maruza", "num": 10, "prog": "cms", "title": "面向 CMS 的 PHP 与 SQL", "lead": "管理后台用按钮就能完成很多事。但要在首页显示“阅读最多的5条体育新闻”区块、在每篇文章末尾加上“阅读时间：3分钟”，或者把网站与其他系统对接，就需要<b>代码</b>。本课我们进入WordPress内部的“发动机”：用<b>WP_Query</b>和<b>$wpdb</b>做查询，对数据进行<b>CRUD</b>操作，使用<b>钩子</b>（actions和filters），以及Joomla和Drupal中类似的API。SQL查询就在本页的真实SQLite数据库中执行。", "duration": "2课时（80分钟）", "goals": ["使用 WP_Query 参数（post_type、category_name、posts_per_page、orderby、meta_key、tax_query）构造自定义查询", "说明The Loop循环和wp_reset_postdata()的作用", "通过$wpdb对象和prepare()编写安全的SQL查询", "对 WordPress 数据表（wp_posts、wp_postmeta、wp_terms、wp_term_taxonomy、wp_term_relationships）执行 SELECT、INSERT、UPDATE、DELETE", "选择与 CRUD 操作对应的 WordPress 函数（wp_insert_post、wp_update_post、update_post_meta、wp_delete_post）", "解释 action 与 filter 钩子的区别、优先级（priority）和执行顺序", "将 Joomla Database API 和 Drupal Entity/Database API 与 WordPress 进行比较"], "plan": ["自定义查询（WP_Query、$wpdb）", "数据操作（CRUD）", "WordPress 钩子（actions 与 filters）", "Joomla 和 Drupal 中的 API"], "file": "10_CMS_uchun_PHP_va_SQL.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▦</span><span>CMS 系统</span></a>
@@ -651,16 +651,16 @@ code{color:var(--accent)}
   <p class="lead-p">请记住术语，然后点击卡片。</p>
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
-   {"t":"WP_Query","d":"WordPress 的查询类：它获取一个参数组，自行生成 SQL 并将结果输入到 <code>WP_Post</code> 返回一个对象."},
-   {"t":"循环 （循环）","d":"Postlarni birma-bir chiqaruvchi sikl: <code>while ( have_posts() ) : the_post(); … endwhile;</code>"},
-   {"t":"$wpdb","d":"直接使用数据库的全球对象 （<code>wpdb</code> 类型： <code>get_results</code>, <code>get_var</code>, <code>insert</code>, <code>prepare</code>…"},
-   {"t":"prepare()","d":"在SQL查询中安全插入值： <code>%s</code> 行， <code>%d</code> 是一个整数， <code>%f</code> 分数. 这可以防止SQL注入."},
-   {"t":"CRUD","d":"创建，阅读，更新和删除数据的四个基本操作. 在SQL中：INSERT，SELECT，UPDATE，DELETE"},
-   {"t":"Post meta","d":"附加到帖子中的额外的关键 →值信息 （<code>wp_postmeta</code>内容包括：观看次数，价格和活动日期."},
-   {"t":"Hook (ilmoq)","d":"在WordPress代码中， 接点是您的函数被调用的地方. 有两种类型：action和filter."},
-   {"t":"Action","d":"Ma’lum voqea sodir bo‘lganda biror ish bajaradi: <code>add_action( 'init', 'funksiya' )</code>. Qiymat qaytarmaydi."},
-   {"t":"Filter","d":"Qiymatni qabul qilib, o‘zgartirib, <b>qaytaradi</b>: <code>add_filter( 'the_content', 'funksiya' )</code>."},
-   {"t":"Priority (ustuvorlik)","d":"Bir hook’dagi funksiyalar tartibi. Sukut bo‘yicha 10; <b>kichik son — oldinroq</b> bajariladi."}
+   {"t":"WP_Query","d":"WordPress 的查询类：接收参数数组，自行生成 SQL，并以 <code>WP_Post</code> 对象返回结果。"},
+   {"t":"The Loop（循环）","d":"逐条输出文章的循环：<code>while ( have_posts() ) : the_post(); … endwhile;</code>"},
+   {"t":"$wpdb","d":"直接操作数据库的全局对象（<code>wpdb</code> 类）：<code>get_results</code>、<code>get_var</code>、<code>insert</code>、<code>prepare</code>……"},
+   {"t":"prepare()","d":"向 SQL 查询安全传值的方法：<code>%s</code> 为字符串，<code>%d</code> 为整数，<code>%f</code> 为小数。可防 SQL 注入。"},
+   {"t":"CRUD","d":"Create、Read、Update、Delete——对数据的 4 种基本操作。在 SQL 中：INSERT、SELECT、UPDATE、DELETE。"},
+   {"t":"文章元数据（Post meta）","d":"附加在文章上的“键 → 值”数据（<code>wp_postmeta</code>）：浏览量、价格、活动日期。"},
+   {"t":"钩子（hook）","d":"WordPress 代码中的“挂接点”：在此调用你的函数。分为 action 和 filter 两种。"},
+   {"t":"Action","d":"在某事件发生时执行任务：<code>add_action( 'init', 'funksiya' )</code>。不返回值。"},
+   {"t":"过滤器（Filter）","d":"接收值，修改后<b>返回</b>：<code>add_filter( 'the_content', 'funksiya' )</code>。"},
+   {"t":"Priority（优先级）","d":"同一钩子上函数的顺序。默认 10；<b>数字越小越早</b>执行。"}
   ]
   </script></div>
 </section>
@@ -712,7 +712,7 @@ code{color:var(--accent)}
     <tr><td><code>post_type</code></td><td>内容类型</td><td><code>'post'</code>, <code>'page'</code>, <code>'event'</code>, <code>['post','event']</code></td></tr>
     <tr><td><code>post_status</code></td><td>状态（默认 publish）</td><td><code>'publish'</code>, <code>'draft'</code>, <code>'any'</code></td></tr>
     <tr><td><code>posts_per_page</code></td><td>文章数量；<code>-1</code> 表示全部</td><td><code>5</code></td></tr>
-    <tr><td><code>category_name</code>, <code>tag</code></td><td>分类 / 标签的 slug</td><td><code>'sport'</code>, <code>'andijon'</code></td></tr>
+    <tr><td><code>category_name</code>, <code>tag</code></td><td>分类 / 标签的 slug</td><td><code>'sport'</code>、<code>'andijon'</code></td></tr>
     <tr><td><code>tax_query</code></td><td>针对任意分类法的复杂条件</td><td><code>[['taxonomy'=&gt;'genre','field'=&gt;'slug','terms'=&gt;'drama']]</code></td></tr>
     <tr><td><code>meta_key</code> + <code>orderby =&gt; 'meta_value_num'</code></td><td>按元字段排序</td><td>按浏览量</td></tr>
     <tr><td><code>meta_query</code></td><td>按元字段设条件</td><td><code>[['key'=&gt;'narx','value'=&gt;100000,'compare'=&gt;'&lt;','type'=&gt;'NUMERIC']]</code></td></tr>
@@ -741,7 +741,7 @@ code{color:var(--accent)}
     <h4 style="margin-top:0">:ik-qidiruv: WP_Query构造器</h4>
     <div class="m10q-g">
       <div><label>post_type</label><select data-k="pt"><option>post</option><option>page</option><option>event</option></select></div>
-      <div><label>category_name</label><select data-k="cat"><option value="">（全部）</option><option>sport</option><option>iqtisod</option><option>talim</option></select></div>
+      <div><label>category_name</label><select data-k="cat"><option value="">（全部）</option><option>sport</option><option value="iqtisod">经济</option><option>talim</option></select></div>
       <div><label>posts_per_page</label><select data-k="ppp"><option>-1</option><option>3</option><option selected>5</option><option>10</option></select></div>
       <div><label>orderby</label><select data-k="ob"><option>date</option><option>title</option><option value="views">meta_value_num (views)</option><option>comment_count</option></select></div>
       <div><label>order</label><select data-k="or"><option>DESC</option><option>ASC</option></select></div>
@@ -758,21 +758,21 @@ code{color:var(--accent)}
   (function(){
     var w=document.getElementById('m10-wpq'); if(!w) return;
     var P=[
-      {id:101,t:'安迪日队击败了巴哈尔',ty:'post',c:'sport',d:'2026-04-10',v:5400,cc:34,s:'publish'},
-      {id:102,t:'美元汇率：每周评论',ty:'post',c:'iqtisod',d:'2026-04-11',v:8800,cc:12,s:'publish'},
-      {id:103,t:'Universitetda IT-hakaton',ty:'post',c:'talim',d:'2026-04-09',v:2300,cc:8,s:'publish'},
-      {id:104,t:'富扎尔：地区锦标赛开始',ty:'post',c:'sport',d:'2026-04-12 18',v:1900,cc:5,s:'publish'},
-      {id:105,t:'通过Payme支付的公共服务费',ty:'post',c:'iqtisod',d:'2026-04-08',v:12100,cc:41,s:'publish'},
-      {id:106,t:'国际格斗比赛',ty:'post',c:'sport',d:'2026-04-07',v:3100,cc:9,s:'publish'},
-      {id:107,t:'补助项目：学生',ty:'post',c:'talim',d:'2026-04-12 09',v:6700,cc:22,s:'publish'},
-      {id:108,t:'拳击：年轻人才',ty:'post',c:'sport',d:'2026-04-05',v:4200,cc:15,s:'publish'},
-      {id:109,t:'球场开始进行维修',ty:'post',c:'sport',d:'2026-04-13',v:0,cc:0,s:'draft'},
-      {id:110,t:'Bahorgi yarmarka',ty:'post',c:'iqtisod',d:'2026-04-06',v:950,cc:2,s:'publish'},
-      {id:201,t:'Biz haqimizda',ty:'page',c:'',d:'2025-09-01',v:0,cc:0,s:'publish'},
-      {id:202,t:'Aloqa',ty:'page',c:'',d:'2025-09-02',v:0,cc:0,s:'publish'},
-      {id:301,t:'Navro‘z konserti',ty:'event',c:'',d:'2026-03-01',v:0,cc:0,s:'publish'},
+      {id:101,t:'安集延队击败“Navbahor”',ty:'post',c:'sport',d:'2026-04-10',v:5400,cc:34,s:'publish'},
+      {id:102,t:'美元汇率：每周评述',ty:'post',c:'iqtisod',d:'2026-04-11',v:8800,cc:12,s:'publish'},
+      {id:103,t:'大学 IT 黑客松',ty:'post',c:'talim',d:'2026-04-09',v:2300,cc:8,s:'publish'},
+      {id:104,t:'五人制足球：州锦标赛开幕',ty:'post',c:'sport',d:'2026-04-12 18',v:1900,cc:5,s:'publish'},
+      {id:105,t:'通过 Payme 缴纳水电费',ty:'post',c:'iqtisod',d:'2026-04-08',v:12100,cc:41,s:'publish'},
+      {id:106,t:'克拉什摔跤国际锦标赛',ty:'post',c:'sport',d:'2026-04-07',v:3100,cc:9,s:'publish'},
+      {id:107,t:'面向学生的资助项目',ty:'post',c:'talim',d:'2026-04-12 09',v:6700,cc:22,s:'publish'},
+      {id:108,t:'拳击：青年才俊',ty:'post',c:'sport',d:'2026-04-05',v:4200,cc:15,s:'publish'},
+      {id:109,t:'体育场即将翻修',ty:'post',c:'sport',d:'2026-04-13',v:0,cc:0,s:'draft'},
+      {id:110,t:'春季集市',ty:'post',c:'iqtisod',d:'2026-04-06',v:950,cc:2,s:'publish'},
+      {id:201,t:'关于我们',ty:'page',c:'',d:'2025-09-01',v:0,cc:0,s:'publish'},
+      {id:202,t:'联系方式',ty:'page',c:'',d:'2025-09-02',v:0,cc:0,s:'publish'},
+      {id:301,t:'纳吾鲁孜节音乐会',ty:'event',c:'',d:'2026-03-01',v:0,cc:0,s:'publish'},
       {id:302,t:'Kitob festivali',ty:'event',c:'',d:'2026-03-05',v:0,cc:0,s:'publish'},
-      {id:303,t:'开放大门日',ty:'event',c:'',d:'2026-03-10',v:0,cc:0,s:'publish'}];
+      {id:303,t:'开放日',ty:'event',c:'',d:'2026-03-10',v:0,cc:0,s:'publish'}];
     var TT={sport:1,iqtisod:2,talim:3}, M=[[104,101,106],[105,102,107,101,108],[302,301,303]], done=[0,0,0];
     function g(k){ return w.querySelector('[data-k="'+k+'"]').value; }
     function run(){
@@ -788,12 +788,12 @@ code{color:var(--accent)}
       var sql="SELECT p.* FROM wp_posts p\n"+(cat?"INNER JOIN wp_term_relationships tr\n  ON tr.object_id = p.ID\n":"")+(ob==='views'?"INNER JOIN wp_postmeta pm\n  ON pm.post_id = p.ID AND pm.meta_key = 'views'\n":"")+"WHERE p.post_type = '"+pt+"'\n  AND p.post_status = 'publish'\n"+(cat?"  AND tr.term_taxonomy_id = "+TT[cat]+"\n":"")+"ORDER BY "+col+" "+or+(ppp>0?"\nLIMIT 0, "+ppp:"");
       w.querySelector('.m10q-php').textContent=php; w.querySelector('.m10q-sql').textContent=sql;
       var box=w.querySelector('.m10q-res'); box.innerHTML='';
-      if(!r.length){ box.innerHTML='<div>Hech narsa topilmadi — have_posts() false qaytaradi.</div>'; }
-      r.forEach(function(p){ var d=document.createElement('div'); d.innerHTML='<b>#'+p.id+'</b> <span></span><small>'+(ob==='views'?p.v+' ko‘rish':ob==='comment_count'?p.cc+' izoh':p.d.slice(0,10))+'</small>'; d.querySelector('span').textContent=p.t; box.appendChild(d); });
+      if(!r.length){ box.innerHTML='<div>什么也没找到——have_posts() 返回 false。</div>'; }
+      r.forEach(function(p){ var d=document.createElement('div'); d.innerHTML='<b>#'+p.id+'</b> <span></span><small>'+(ob==='views'?p.v+' 次浏览':ob==='comment_count'?p.cc+' 条评论':p.d.slice(0,10))+'</small>'; d.querySelector('span').textContent=p.t; box.appendChild(d); });
       var ids=r.map(function(p){return p.id;}).join(',');
       M.forEach(function(m,i){ if(m.join(',')===ids) done[i]=1; });
       var n=0; w.querySelectorAll('.m10q-mis li').forEach(function(li,i){ li.className=done[i]?'done':''; n+=done[i]; });
-      w.querySelector('.m10q-sc').textContent=n+' / 3'+(n===3?' ，很棒的，你是一個問題的主人！':'');
+      w.querySelector('.m10q-sc').textContent=n+' / 3'+(n===3?' ——太棒了，你是查询高手！':'');
     }
     w.querySelectorAll('select').forEach(function(s){ s.addEventListener('change',run); }); run();
   })();
@@ -958,7 +958,7 @@ LIMIT 5;
   <div class="table-wrap"><div class="cap">表 10.3 CRUD：SQL 与 WordPress 函数</div>
   <table><thead><tr><th>操作</th><th>SQL</th><th>用于文章</th><th>用于元数据</th><th>用于设置</th></tr></thead><tbody>
     <tr><td><b>C</b>reate</td><td><code>INSERT</code></td><td><code>wp_insert_post()</code></td><td><code>add_post_meta()</code></td><td><code>add_option()</code></td></tr>
-    <tr><td><b>时间：</b>标签：</td><td><code>SELECT</code></td><td><code>get_post()</code>, <code>WP_Query</code></td><td><code>get_post_meta()</code></td><td><code>get_option()</code></td></tr>
+    <tr><td><b>R</b>ead</td><td><code>SELECT</code></td><td><code>get_post()</code>, <code>WP_Query</code></td><td><code>get_post_meta()</code></td><td><code>get_option()</code></td></tr>
     <tr><td><b>U</b>pdate</td><td><code>UPDATE</code></td><td><code>wp_update_post()</code></td><td><code>update_post_meta()</code></td><td><code>update_option()</code></td></tr>
     <tr><td><b>D</b>elete</td><td><code>DELETE</code></td><td><code>wp_trash_post()</code>, <code>wp_delete_post( $id, true )</code></td><td><code>delete_post_meta()</code></td><td><code>delete_option()</code></td></tr>
   </tbody></table></div>
@@ -1073,7 +1073,7 @@ SELECT * FROM wp_posts;
   </script></div>
 
   <div class="w-match" data-title="任务 → WordPress 函数"><script type="application/json">
-  [["创建新文章","<code>wp_insert_post()</code>"],["添加或更新文章的价格","<code>update_post_meta()</code>"],["读取页面名称","<code>get_option( 'blogname' )</code>"],["将文章寄到垃圾桶","<code>wp_trash_post()</code>"],["将行添加到自定义表","<code>$wpdb-&gt;insert()</code>"],["创建/更新自定义表","<code>dbDelta()</code>"]]
+  [["创建新文章","<code>wp_insert_post()</code>"],["写入或更新文章的“价格”字段","<code>update_post_meta()</code>"],["读取网站名称","<code>get_option( 'blogname' )</code>"],["把文章移入回收站","<code>wp_trash_post()</code>"],["向自定义表添加一行","<code>$wpdb-&gt;insert()</code>"],["创建/更新自定义表","<code>dbDelta()</code>"]]
   </script></div>
 </section>
 
@@ -1112,7 +1112,7 @@ SELECT * FROM wp_posts;
   <h3>页面加载时钩子的执行顺序</h3>
   <p>浏览器请求页面时，WordPress 按严格的顺序“触发”钩子。把函数挂到正确的钩子上很重要：例如内容类型必须在 <code>init</code> 上注册；到 <code>wp_head</code> 时为时已晚（请求早已解析完毕，<code>/tadbir/</code> 地址会返回 404）。</p>
   <div class="w-order" data-title="按执行顺序排列钩子" data-desc="请求普通（前台）页面时，主要的 action 按什么顺序执行？"><script type="application/json">
-  ["<code>plugins_loaded</code> 所有插件已下载","<code>after_setup_theme</code> — mavzu functions.php yuklandi","<code>init</code> CPT，分类学，短码列表","<code>wp_loaded</code> 完全使用WordPress","<code>template_redirect</code> 在选择模板之前","<code>wp_head</code> — &lt;head&gt; 进入","<code>wp_footer</code> — &lt;/body （一个）&gt; 在前面","<code>shutdown</code> 在 PHP 运行结束之前"]
+  ["<code>plugins_loaded</code>——所有插件已加载","<code>after_setup_theme</code>——主题的 functions.php 已加载","<code>init</code>——注册 CPT、分类法、短代码","<code>wp_loaded</code>——WordPress 完全就绪","<code>template_redirect</code>——选择模板之前","<code>wp_head</code>——输出到 &lt;head&gt; 内","<code>wp_footer</code>——在 &lt;/body&gt; 之前","<code>shutdown</code>——PHP 结束运行之前"]
   </script></div>
 
   <h3>模拟器：钩子工坊</h3>
@@ -1166,7 +1166,7 @@ SELECT * FROM wp_posts;
     CB.forEach(function(c){
       var tr=document.createElement('tr'), list=c.t==='action'?ACT:FIL, o='';
       list.forEach(function(h){ o+='<option'+(h===c.h?' selected':'')+'>'+h+'</option>'; });
-      tr.innerHTML='<td><input type="checkbox"'+(c.on?' checked':'')+' aria-label="yoqish"></td><td><code>'+c.n+'()</code></td><td>'+c.t+'</td><td><select aria-label="hook">'+o+'</select></td><td><input type="number" min="1" max="999" value="'+c.p+'" aria-label="priority"></td>';
+      tr.innerHTML='<td><input type="checkbox"'+(c.on?' checked':'')+' aria-label="启用"></td><td><code>'+c.n+'()</code></td><td>'+c.t+'</td><td><select aria-label="hook">'+o+'</select></td><td><input type="number" min="1" max="999" value="'+c.p+'" aria-label="priority"></td>';
       tr.querySelector('input[type=checkbox]').addEventListener('change',function(e){ c.on=e.target.checked; });
       tr.querySelector('select').addEventListener('change',function(e){ c.h=e.target.value; });
       tr.querySelector('input[type=number]').addEventListener('input',function(e){ c.p=parseInt(e.target.value,10)||10; });
@@ -1175,35 +1175,35 @@ SELECT * FROM wp_posts;
     function L(s,cls){ log.innerHTML+=(cls?'<span class="'+cls+'">':'')+s.replace(/</g,'&lt;')+(cls?'</span>':'')+'\n'; log.scrollTop=1e5; }
     w.querySelector('.m10h-go').addEventListener('click',function(){
       log.innerHTML=''; var chips=tl.querySelectorAll('span'); chips.forEach(function(s){ s.classList.remove('on'); });
-      var st={cpt:false,cptLate:false,css:false,title:'纳乌鲁兹音乐会：门票已售出',content:'<p>音乐会将于3月21日在巴布尔广场举行...</p>',footer:''};
+      var st={cpt:false,cptLate:false,css:false,title:'纳吾鲁孜节音乐会：门票开售',content:'<p>音乐会将于 3 月 21 日在巴布尔广场举行……</p>',footer:''};
       ORDER.forEach(function(h,i){
         setTimeout(function(){
           chips[i].classList.add('on');
           var cbs=CB.filter(function(c){ return c.on&&c.h===h; }).map(function(c,k){ return {c:c,k:CB.indexOf(c)}; });
           cbs.sort(function(a,b){ return a.c.p-b.c.p||a.k-b.k; });
-          L((FIL.indexOf(h)>-1?'apply_filters':'do_action')+"( '"+h+"' )"+(cbs.length?'':'  没有连接的函数'));
+          L((FIL.indexOf(h)>-1?'apply_filters':'do_action')+"( '"+h+"' )"+(cbs.length?'':'  ——没有挂接的函数'));
           cbs.forEach(function(x){
             var c=x.c; L('   → '+c.n+'()  [priority '+c.p+']','g');
-            if(c.n==='tadbir_cpt'){ if(h==='init'){ st.cpt=true; } else if(ACT.indexOf(h)>ACT.indexOf('init')){ st.cptLate=true; L('     ！ 迟：请求已经被解析了  /action/ 404，不会显示菜单','w'); } else { L('     ! juda erta: register_post_type() init yoki undan keyin chaqirilishi kerak','w'); } }
-            if(c.n==='oqish_vaqti'){ if(h==='the_content') st.content+='<p class="rt">阅读时间： 1 分钟</p>'; }
-            if(c.n==='ulashish_tugmalari'){ if(h==='the_content') st.content+='<span class="sh">Telegram’da ulashish</span>'; }
+            if(c.n==='tadbir_cpt'){ if(h==='init'){ st.cpt=true; } else if(ACT.indexOf(h)>ACT.indexOf('init')){ st.cptLate=true; L('     ! 太晚：请求已解析完——/tadbir/ 404，菜单不出现','w'); } else { L('     ! 太早：register_post_type() 应在 init 或之后调用','w'); } }
+            if(c.n==='oqish_vaqti'){ if(h==='the_content') st.content+='<p class="rt">阅读时间：1 分钟</p>'; }
+            if(c.n==='ulashish_tugmalari'){ if(h==='the_content') st.content+='<span class="sh">分享到 Telegram</span>'; }
             if(c.n==='sarlavha_katta'){ if(h==='the_title') st.title=st.title.toUpperCase(); }
-            if(c.n==='uslublarni_ulash'){ if(h==='wp_enqueue_scripts') { st.css=true; L('     wp_enqueue_style( \'andijon\', …/style.css ) — wp_head’da chiqadi'); } else { L('     ！ 文件在 wp_enqueue_scripts 外的 <head>没有','w'); } }
-            if(c.n==='futer_matni'){ st.footer='© 2026 Andijon Yangiliklari'; }
+            if(c.n==='uslublarni_ulash'){ if(h==='wp_enqueue_scripts') { st.css=true; L('     wp_enqueue_style( \'andijon\', …/style.css )——在 wp_head 中输出'); } else { L('     ! 在 wp_enqueue_scripts 之外——文件进不了 <head>','w'); } }
+            if(c.n==='futer_matni'){ st.footer='© 2026 安集延新闻'; }
           });
           if(i===ORDER.length-1) finish(st);
         }, 160*i);
       });
     });
     function finish(s){
-      page.innerHTML='<div style="font-size:.75rem;color:var(--muted)">'+(s.css?'style.css ulangan ✓':'style.css yo‘q — sahifa «yalang‘och»')+' · menyu: '+(s.cpt?'文章，页面 <b>活动</b>':'Maqolalar, Sahifalar')+'</div><h3></h3>'+s.content+'<div style="margin-top:10px;font-size:.75rem;color:var(--muted)">'+s.footer+'</div>';
+      page.innerHTML='<div style="font-size:.75rem;color:var(--muted)">'+(s.css?'style.css 已引入 ✓':'没有 style.css——页面“光秃秃”')+' · 菜单： '+(s.cpt?'文章、页面、<b>活动</b>':'文章、页面')+'</div><h3></h3>'+s.content+'<div style="margin-top:10px;font-size:.75rem;color:var(--muted)">'+s.footer+'</div>';
       page.querySelector('h3').textContent=s.title;
-      if(!s.css){ page.style.fontFamily='泰士新浪，警长'; } else { page.style.fontFamily=''; }
-      var c=s.content, a=c.indexOf('O‘qish vaqti'), b=c.indexOf('Telegram');
+      if(!s.css){ page.style.fontFamily='Times New Roman,serif'; } else { page.style.fontFamily=''; }
+      var c=s.content, a=c.indexOf('阅读时间'), b=c.indexOf('Telegram');
       done=[s.cpt?1:0,(a>-1&&b>-1&&a<b)?1:0,s.title===s.title.toUpperCase()?1:0,s.css?1:0];
       var n=0; w.querySelectorAll('.m10h-mis li').forEach(function(li,i){ li.className=done[i]?'done':''; n+=done[i]; });
-      w.querySelector('.m10h-sc').textContent=n+' / 4'+(n===4?' ，这些子都服从你了！':'');
-      L('— sahifa tayyor —','g');
+      w.querySelector('.m10h-sc').textContent=n+' / 4'+(n===4?' ——钩子听你指挥！':'');
+      L('— 页面已就绪 —','g');
     }
   })();
   </script>
@@ -1281,10 +1281,10 @@ print(apply_filters("the_title", matn))
   <div class="callout warn"><span class="ct">过滤器中代价最大的错误</span><p>如果过滤器函数<b>没有返回</b>值（忘了写 <code>return</code>），PHP 就返回 <code>null</code>，网站上所有文章的正文都会变成空白。在过滤器里用 <code>echo</code> 同样是错误的：文字会出现在页面上错误的位置。</p></div>
 
   <div class="w-tf" data-title="快速检查：钩子"><script type="application/json">
-  [{"s":"一个优先级是5的函数在优先级是10之前被执行.","a":true,"e":"在小数之前."},
-   {"s":"函数action必须返回一个值.","a":false,"e":"返回的值必须在清器中. 将会忽略返回的动作值"},
-   {"s":"<code>register_post_type()</code> ni <code>init</code> hook’iga ulash tavsiya etiladi.","a":true,"e":"这正是文件所显示的."},
-   {"s":"要使函数得到 2 个参数，add_filter 的第 4 个参数必须是 2.","a":true,"e":"$accepted_args sukut bo‘yicha 1."}]
+  [{"s":"priority 5 的函数在 priority 10 的函数之前执行。","a":true,"e":"数字小的在先。"},
+   {"s":"action 函数必须返回值。","a":false,"e":"过滤器中必须返回值。action 返回的值会被忽略。"},
+   {"s":"建议把 <code>register_post_type()</code> 挂到 <code>init</code> 钩子上。","a":true,"e":"官方文档正是这样说明的。"},
+   {"s":"要让函数接收 2 个参数，add_filter 的第 4 个参数必须为 2。","a":true,"e":"$accepted_args 默认为 1。"}]
   </script></div>
 </section>
 
@@ -1341,7 +1341,7 @@ print(apply_filters("the_title", matn))
   </tbody></table></div>
 
   <div class="w-match" data-title="这段代码来自哪个 CMS？"><script type="application/json">
-  [["<code>$wpdb-&gt;get_results()</code>","WordPress"],["<code>$db-&gt;getQuery(true)-&gt;from('#__content')</code>","Joomla"],["<code>\\Drupal::entityQuery('node')</code>","Drupal"],["<code>add_filter('the_content', …)</code>","WordPress (filter)"],["<code>onContentPrepare</code> voqeasi","Joomla (plagin)"],["<code>mymodule_form_alter()</code>","Drupal (hook)"]]
+  [["<code>$wpdb-&gt;get_results()</code>","WordPress"],["<code>$db-&gt;getQuery(true)-&gt;from('#__content')</code>","Joomla"],["<code>\\Drupal::entityQuery('node')</code>","Drupal"],["<code>add_filter('the_content', …)</code>","WordPress (filter)"],["<code>onContentPrepare</code> 事件","Joomla（插件）"],["<code>mymodule_form_alter()</code>","Drupal (hook)"]]
   </script></div>
 </section>
 
@@ -1374,27 +1374,27 @@ print(apply_filters("the_title", matn))
     <div><span class="e">:ik-grafik:</span><b>院系办公室报表</b><code>$wpdb</code>加GROUP BY查询——“每个教研室发布了多少条新闻”。</div>
   </div>
   <div class="w-tf" data-title="对还是错？"><script type="application/json">
-  [{"s":"<code>posts_per_page =&gt; -1</code> barcha postlarni qaytaradi.","a":true,"e":"但要小心，在一个大网站上，会有几千个帖子占用你的内存."},
-   {"s":"帖子类别 <code>wp_posts</code> 存储在一个单独的列.","a":false,"e":"通过 wp_term_relationships → wp_term_taxonomy → wp_terms 的方式."},
-   {"s":"<code>wp_delete_post( $id )</code> ikkinchi parametrsiz postni darhol butunlay o‘chiradi.","a":false,"e":"Savat yoqilgan bo‘lsa, sukut bo‘yicha postlar avval savatga tushadi; butunlay o‘chirish — ikkinchi parametr true."},
-   {"s":"<code>$wpdb-&gt;prepare()</code> da <code>%d</code> butun son uchun ishlatiladi.","a":true,"e":"%s是行，%f是一个小数."},
-   {"s":"在 Joomla <code>#__</code> 这是一个表格前.","a":true,"e":"例如#__content → jos_content，或者网站设置中的前."}]
+  [{"s":"<code>posts_per_page =&gt; -1</code> 返回所有文章。","a":true,"e":"但在大型网站上要小心——成千上万的文章会占满内存。"},
+   {"s":"文章的分类保存在 <code>wp_posts</code> 表的单独一列中。","a":false,"e":"通过 wp_term_relationships → wp_term_taxonomy → wp_terms。"},
+   {"s":"不带第二个参数的 <code>wp_delete_post( $id )</code> 会立即永久删除文章。","a":false,"e":"启用回收站时，文章默认先进回收站；要永久删除，第二个参数须为 true。"},
+   {"s":"在 <code>$wpdb-&gt;prepare()</code> 中，<code>%d</code> 用于整数。","a":true,"e":"%s 为字符串，%f 为小数。"},
+   {"s":"Joomla 中 <code>#__</code> 表示表前缀。","a":true,"e":"例如 #__content → jos_content 或网站配置中的前缀。"}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="总测验" data-sub="考核">
   <h2>总测验</h2>
   <div class="w-quiz" data-title="讲座 10 结业测试"><script type="application/json">
-  [{"q":"在 WP_Query 循环结束后，应调用哪个函数？","o":["<code>wp_reset_postdata()</code>","<code>wp_reset_query_all()</code>","<code>the_post()</code>","<code>rewind_posts_now()</code>"],"a":0,"e":"Global $post asosiy so‘rovnikiga qaytadi."},
-   {"q":"数字分类的参数是正确的吗？","o":["<code>'meta_key' =&gt; 'views', 'orderby' =&gt; 'meta_value_num'</code>","<code>'orderby' =&gt; 'views'</code>","<code>'meta_value' =&gt; 'DESC'</code>","<code>'order' =&gt; 'views'</code>"],"a":0,"e":"选择一个值作为数字."},
-   {"q":"如何将用户输入的 ID 安装到 SQL 中？","o":["<code>$wpdb-&gt;prepare( '… WHERE ID = %d', $id )</code>","<code>\"… WHERE ID = $id\"</code>","<code>'… WHERE ID = ' . $_GET['id']</code>","<code>addslashes()</code> bilan yopishtirish"],"a":0,"e":"prepare() qiymatni turga moslab, qochiradi."},
-   {"q":"创建新文章的推方式？","o":["<code>wp_insert_post()</code>","<code>$wpdb-&gt;insert( 'wp_posts', … )</code>","<code>INSERT INTO wp_posts</code> 在phpMyAdmin中使用","<code>add_option( 'post' )</code>"],"a":0,"e":"自动加上 Slug，日期，类别和 save_post 链接."},
-   {"q":"过器和动作的主要区别？","o":["过器返回值，没有action","动作速度更快","过器只能在管理板中运行","没有区别，名称不同"],"a":0,"e":"应用_过器等待结果."},
-   {"q":"在同一子中，如果函数的优先级是5，10和20，那么它们会以何种顺序执行？","o":["5 → 10 → 20","20 → 10 → 5","Tasodifiy","顺序增加，优先级不重要"],"a":0,"e":"在小数之前."},
-   {"q":"在哪个子上注册特定类型的内容？","o":["<code>init</code>","<code>wp_footer</code>","<code>shutdown</code>","<code>the_content</code>"],"a":0,"e":"在调查分析之前，但已经太晚了."},
-   {"q":"链接文章及其类别的表格？","o":["<code>wp_term_relationships</code>","<code>wp_postmeta</code>","<code>wp_options</code>","<code>wp_usermeta</code>"],"a":0,"e":"object_id  term_taxonomy_id 这是一个字符."},
-   {"q":"在Joomla创建查询时，调用哪个方法？","o":["<code>$db-&gt;getQuery( true )</code>","<code>new WP_Query()</code>","<code>\\Drupal::database()</code>","<code>mysql_query()</code>"],"a":0,"e":"true 是一个新的，空的查询对象."},
-   {"q":"在Drupal中推的条件式节点查找工具？","o":["<code>\\Drupal::entityQuery( 'node' )</code>","<code>$wpdb-&gt;get_col()</code>","<code>#__content</code> jadvaliga SELECT","<code>query_posts()</code>"],"a":0,"e":"实体API可以考虑缓存和权限."}]
+  [{"q":"自定义 WP_Query 循环之后应调用哪个函数？","o":["<code>wp_reset_postdata()</code>","<code>wp_reset_query_all()</code>","<code>the_post()</code>","<code>rewind_posts_now()</code>"],"a":0,"e":"全局 $post 恢复为主查询的值。"},
+   {"q":"按浏览量（meta）做数值排序的正确参数是？","o":["<code>'meta_key' =&gt; 'views', 'orderby' =&gt; 'meta_value_num'</code>","<code>'orderby' =&gt; 'views'</code>","<code>'meta_value' =&gt; 'DESC'</code>","<code>'order' =&gt; 'views'</code>"],"a":0,"e":"meta_value_num 把值当作数字排序。"},
+   {"q":"把用户输入的 ID 安全放入 SQL 的方法是？","o":["<code>$wpdb-&gt;prepare( '… WHERE ID = %d', $id )</code>","<code>\"… WHERE ID = $id\"</code>","<code>'… WHERE ID = ' . $_GET['id']</code>","用 <code>addslashes()</code> 拼接"],"a":0,"e":"prepare() 会按类型处理并转义值。"},
+   {"q":"创建新文章的推荐方法是？","o":["<code>wp_insert_post()</code>","<code>$wpdb-&gt;insert( 'wp_posts', … )</code>","在 phpMyAdmin 中 <code>INSERT INTO wp_posts</code>","<code>add_option( 'post' )</code>"],"a":0,"e":"slug、日期、分类以及 save_post 钩子都自动处理。"},
+   {"q":"filter 和 action 的主要区别？","o":["filter 返回值，action 不返回","action 运行更快","filter 只在管理面板中工作","没有区别，只是名称不同"],"a":0,"e":"apply_filters 需要结果。"},
+   {"q":"同一钩子上 priority 为 5、10、20 的函数按什么顺序执行？","o":["5 → 10 → 20","20 → 10 → 5","随机","按添加顺序，priority 无关紧要"],"a":0,"e":"数字小的在先。"},
+   {"q":"自定义内容类型应在哪个钩子中注册？","o":["<code>init</code>","<code>wp_footer</code>","<code>shutdown</code>","<code>the_content</code>"],"a":0,"e":"在解析请求之前，但又要足够晚。"},
+   {"q":"关联文章与其分类的表是？","o":["<code>wp_term_relationships</code>","<code>wp_postmeta</code>","<code>wp_options</code>","<code>wp_usermeta</code>"],"a":0,"e":"object_id ↔ term_taxonomy_id。"},
+   {"q":"Joomla 中创建查询调用哪个方法？","o":["<code>$db-&gt;getQuery( true )</code>","<code>new WP_Query()</code>","<code>\\Drupal::database()</code>","<code>mysql_query()</code>"],"a":0,"e":"true 返回全新的空查询对象。"},
+   {"q":"在 Drupal 中按条件查找 node 的推荐工具是？","o":["<code>\\Drupal::entityQuery( 'node' )</code>","<code>$wpdb-&gt;get_col()</code>","对 <code>#__content</code> 表执行 SELECT","<code>query_posts()</code>"],"a":0,"e":"Entity API 会考虑缓存和权限。"}]
   </script></div>
 </section>
 
@@ -1424,18 +1424,18 @@ print(apply_filters("the_title", matn))
     <li>简要描述同一任务在 Joomla 或 Drupal 中的对应实现（写明 API 名称）。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["新闻门户网站： 今天的体育块 （今日日期，体育类别） + 每篇文章末尾的作者区块 （the_content过器）.",
-   "大学网站： 即将到来的活动 （event CPT，元事件_日期≥今天，日数增长） + init中的CPT列表.",
-   "在线商店： 100 000元以下的区块 （meta价格，NUMERIC） + 如果产品存储时价格为负值，则将其调整为0 （save_post）.",
-   "Restoran: maxsus wp_bron jadvali (dbDelta) + bron qo‘shish ($wpdb-&gt;insert) va admin panelda ro‘yxat (admin_menu).",
-   "旅行社： 最便宜的3种类型 （ASC） + 在旅游标题中添加国家名称 （the_title过器）.",
-   "博客： 最受关注的文章 （每条评论数量为5） + 阅读时间选项.",
-   "书店：作者分类 （tax_query） 的图书列表 + 如果有出版的电子邮件给管理员 （transition_post_status）.",
-   "Maktab sayti: har bir sinf (kategoriya) bo‘yicha e’lonlar soni — $wpdb GROUP BY hisobot + excerpt_length filtri (20 so‘z).",
-   "Sport klubi: «O‘yinlar jadvali» CPT (match), meta raqib va sana; kelgusi 5 o‘yin + wp_footer’da klub manzili.",
-   "Klinika: shifokorlar CPT, bo‘lim taksonomiyasi; «Kardiologiya» shifokorlari + login_redirect filtri (shifokor kirganda o‘z kabinetiga).",
-   "IT o‘quv markazi: kurslar CPT, meta boshlanish_sanasi; yaqin 3 kurs + kurs sahifasiga «Ro‘yxatdan o‘tish» tugmasi (the_content).",
-   "管理站点：每页档案中 20 个帖子，每个月的日期查询+ pre_get_posts."]
+  ["新闻门户：“今日体育”区块（今天日期、体育分类）+ 每篇文章末尾的作者介绍区块（the_content 过滤器）。",
+   "大学网站：“即将举行的活动”（event CPT，meta tadbir_sanasi ≥ 今天，按日期升序）+ 在 init 中注册 CPT。",
+   "网店：“10 万苏姆以内”区块（价格 meta，NUMERIC）+ 保存商品时把负价格改为 0（save_post）。",
+   "餐厅：自定义 wp_bron 表（dbDelta）+ 添加预订（$wpdb-&gt;insert）以及后台列表（admin_menu）。",
+   "旅行社：“最便宜的 3 条线路”（按价格 meta 升序）+ 在线路标题中加入国家名（the_title 过滤器）。",
+   "博客：“热议文章”（按 comment_count 取 5 篇）+ 文末“阅读时间”过滤器。",
+   "书店：按作者分类法（tax_query）列出图书 + 图书发布时给管理员发邮件（transition_post_status）。",
+   "学校网站：各班级（分类）的公告数量——$wpdb GROUP BY 报表 + excerpt_length 过滤器（20 词）。",
+   "体育俱乐部：“比赛日程”CPT（match），对手和日期 meta；未来 5 场比赛 + 在 wp_footer 显示俱乐部地址。",
+   "诊所：医生 CPT、科室分类法；“Kardiologiya”科医生 + login_redirect 过滤器（医生登录后进入自己的工作台）。",
+   "IT 培训中心：课程 CPT，meta boshlanish_sanasi；最近 3 门课程 + 课程页的“报名”按钮（the_content）。",
+   "政府网站：公告归档（按月，date_query）+ 用 pre_get_posts 让归档页每页显示 20 条。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1633,7 +1633,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1647,7 +1647,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1656,7 +1656,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1779,7 +1779,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

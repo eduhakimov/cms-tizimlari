@@ -650,14 +650,14 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Mavzu (theme)","d":"Sayt ko‘rinishini belgilovchi fayllar to‘plami: shablonlar, style.css, functions.php, rasmlar. <code>wp-content/themes/</code> papkasida."},
-   {"t":"Classic theme","d":"PHP shablonlar (header.php, single.php…) asosidagi mavzu. Ko‘rinish Appearance → Customize (Customizer) orqali sozlanadi."},
-   {"t":"Block theme","d":"HTML blok shablonlari va theme.json asosidagi mavzu (Twenty Twenty-Four, Twenty Twenty-Five). Sayt muharriri (Appearance → Editor) orqali tahrirlanadi."},
-   {"t":"Customizer","d":"Appearance → Customize: a settings panel with a live preview of changes. The changes are published when Publish is clicked."},
-   {"t":"Live Preview","d":"Checking how your site’s content looks in a theme before activating it."},
-   {"t":"Additional CSS","d":"A Customizer section: adding your own CSS rules without touching the theme files. It is stored separately for each theme."},
-   {"t":"theme.json","d":"Block theme settings: color palette, fonts, sizes. CSS variables are generated from them: <code>--wp--preset--color--primary</code>."},
-   {"t":"Kontrast (WCAG)","d":"Matn va fon yorqinligi nisbati. Oddiy matn uchun kamida 4.5:1 (AA), katta matn uchun 3:1 tavsiya etiladi."}
+   {"t":"Theme","d":"A set of files that determines how the site looks: templates, style.css, functions.php, images. In the <code>wp-content/themes/</code> folder."},
+   {"t":"Classic theme","d":"A theme based on PHP templates (header.php, single.php…). The look is configured in Appearance → Customize (Customizer)."},
+   {"t":"Block theme","d":"A theme based on HTML block templates and theme.json (Twenty Twenty-Four, Twenty Twenty-Five). Edited in the Site Editor (Appearance → Editor)."},
+   {"t":"Customizer","d":"Appearance → Customize: a settings panel with a live preview of changes. Changes are published when you click Publish."},
+   {"t":"Live Preview","d":"Checking how a theme will look with your site’s content before activating it."},
+   {"t":"Additional CSS","d":"A Customizer section: add your own CSS rules without touching theme files. Stored separately for each theme."},
+   {"t":"theme.json","d":"Block theme settings: colour palette, fonts, sizes. CSS variables are generated from them: <code>--wp--preset--color--primary</code>."},
+   {"t":"Contrast (WCAG)","d":"The ratio of text and background luminance. At least 4.5:1 (AA) is recommended for normal text and 3:1 for large text."}
   ]
   </script></div>
 </section>
@@ -710,10 +710,10 @@ code{color:var(--accent)}
   <p>The sections in the Customizer <b>depend on the theme</b>: the WordPress core provides Site Identity, Menus, Widgets, Homepage Settings and Additional CSS, the rest (colors, typography, header settings) are added by the theme. That is why Twenty Twenty-One has only a background color, while Astra has dozens of color and font settings.</p>
   <div class="callout info"><span class="ct">Where are the settings stored?</span><p>Theme settings from the Customizer are stored in the <code>theme_mods_{mavzu-papkasi}</code> row of the <code>wp_options</code> table — separately for each theme. The site title and tagline are general settings (<code>blogname</code>, <code>blogdescription</code>), and Additional CSS is an entry of the <code>custom_css</code> type. So when you change the theme, the site title stays, but colors and additional CSS do not “move” to the new theme.</p></div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
-  [{"s":"When the theme changes, all posts and pages are deleted.","a":false,"e":"Kontent bazada qoladi; faqat ko‘rinish o‘zgaradi (va mavzuga xos sozlamalar)."},
-   {"s":"A color changed in the Customizer is immediately visible to visitors.","a":false,"e":"Until Publish is clicked it is only a preview (a draft)."},
-   {"s":"In block themes, colors and fonts are configured in Appearance → Editor → Styles.","a":true,"e":"Global Styles theme.json asosida ishlaydi."},
-   {"s":"If Additional CSS is written in one theme, it also works when you switch to another theme.","a":false,"e":"It is stored separately for each theme."}]
+  [{"s":"When the theme is changed, all posts and pages are deleted.","a":false,"e":"The content stays in the database; only the look changes (and theme-specific settings)."},
+   {"s":"A colour changed in the Customizer is immediately visible to visitors.","a":false,"e":"Until Publish is clicked, it is only a preview (a draft)."},
+   {"s":"In block themes colours and fonts are set in Appearance → Editor → Styles.","a":true,"e":"Global Styles works from theme.json."},
+   {"s":"Additional CSS written in one theme also works after switching to another.","a":false,"e":"It is stored separately for each theme."}]
   </script></div>
 </section>
 
@@ -729,7 +729,7 @@ code{color:var(--accent)}
   </ol>
   <h3>Sample task. Part B: the Customizer</h3>
   <ol class="steps">
-    <li><div class="st-title">Site Identity</div><p><b>Appearance → Customize → Site Identity</b>: Site Title — <code>Andijon Tour</code>, Tagline — <code>Vodiy bo‘ylab unutilmas sayohatlar</code>, Logo, <b>Site Icon</b> (square, at least 512×512 pixels — the icon on the browser tab and the phone screen).</p></li>
+    <li><div class="st-title">Site Identity</div><p><b>Appearance → Customize → Site Identity</b>: Site Title — <code>Andijon Tour</code>, Tagline — <code>Unforgettable trips across the valley</code>, Logo, <b>Site Icon</b> (square, at least 512×512 pixels — the icon on the browser tab and the phone screen).</p></li>
     <li><div class="st-title">Colors</div><p>In the theme's colors section choose the brand color. If the button text is white, the contrast between the color and white must be at least <b>4.5:1</b> (the calculator below helps).</p></li>
     <li><div class="st-title">Homepage Settings</div><p><b>Your homepage displays: A static page</b> → Homepage: “Home”, Posts page: “News” (both may be empty pages created in advance). They must not be the same.</p></li>
     <li><div class="st-title">Additional CSS</div><p>For example, making the buttons rounder: <code>.wp-block-button__link { border-radius: 12px; }</code> (class names vary with the theme — check in DevTools).</p></li>
@@ -807,7 +807,7 @@ code{color:var(--accent)}
   (function(){
     var w=document.getElementById('a06-cz'); if(!w) return;
     var TH=[{k:'tt21',n:'Twenty Twenty-One',t:'klassik',inst:true,c:'#D1E4DD',fg:'#28303D'},{k:'astra',n:'Astra',t:'klassik',inst:false,c:'#046BD2',fg:'#fff'},{k:'tt25',n:'Twenty Twenty-Five',t:'blok',inst:true,c:'#111111',fg:'#fff'}];
-    var DEF={title:'Mening saytim',tag:'',icon:false,acc:'#F59E0B',bg:'#FFFFFF',tx:'#1F2937',font:'system-ui',home:'posts',front:'',pp:'',css:''};
+    var DEF={title:'My site',tag:'',icon:false,acc:'#F59E0B',bg:'#FFFFFF',tx:'#1F2937',font:'system-ui',home:'posts',front:'',pp:'',css:''};
     var active='tt21', prevTh=null, pub=JSON.parse(JSON.stringify(DEF)), draft=JSON.parse(JSON.stringify(DEF)), dev='d', M={}, sawMob=false, astraPrev=false, blkPrev=false;
     function q(s){ return w.querySelector(s); }
     function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
@@ -819,11 +819,11 @@ code{color:var(--accent)}
       q('.a06-czbtn').textContent=th(active).t==='blok'?'Appearance → Editor':'Appearance → Customize';
       q('.a06-themes').innerHTML=TH.map(function(t){
         var a=t.k===active;
-        return '<div class="a06-th'+(a?' act':'')+'"><div class="a06-shot" style="background:'+t.c+';color:'+t.fg+'">'+esc(t.n)+'</div><div class="b"><b>'+esc(t.n)+'</b><small>'+t.t+' mavzu'+(a?' · Faol':'')+'</small>'+(t.inst?(a?'<button class="wb sec" type="button" data-a="cz" data-k="'+t.k+'">Customize</button>':'<button class="wb" type="button" data-a="act" data-k="'+t.k+'">Activate</button> <button class="wb sec" type="button" data-a="lp" data-k="'+t.k+'">Live Preview</button>'):'<button class="wb" type="button" data-a="inst" data-k="'+t.k+'">Install</button>')+'</div></div>';
+        return '<div class="a06-th'+(a?' act':'')+'"><div class="a06-shot" style="background:'+t.c+';color:'+t.fg+'">'+esc(t.n)+'</div><div class="b"><b>'+esc(t.n)+'</b><small>'+t.t+' mavzu'+(a?' · Active':'')+'</small>'+(t.inst?(a?'<button class="wb sec" type="button" data-a="cz" data-k="'+t.k+'">Customize</button>':'<button class="wb" type="button" data-a="act" data-k="'+t.k+'">Activate</button> <button class="wb sec" type="button" data-a="lp" data-k="'+t.k+'">Live Preview</button>'):'<button class="wb" type="button" data-a="inst" data-k="'+t.k+'">Install</button>')+'</div></div>';
       }).join('');
       [].forEach.call(q('.a06-themes').querySelectorAll('button'),function(b){ b.addEventListener('click',function(){ var t=th(b.dataset.k), m=q('.a06-tmsg');
-        if(b.dataset.a==='inst'){ t.inst=true; m.textContent='«'+t.n+'” installed. Now Live Preview or Activate.'; drawThemes(); }
-        else if(b.dataset.a==='act'){ active=t.k; prevTh=null; m.textContent='The new theme was activated.'; check(); drawThemes(); }
+        if(b.dataset.a==='inst'){ t.inst=true; m.textContent='«'+t.n+'» installed. Now use Live Preview or Activate.'; drawThemes(); }
+        else if(b.dataset.a==='act'){ active=t.k; prevTh=null; m.textContent='A new theme is activated.'; check(); drawThemes(); }
         else if(b.dataset.a==='lp'){ prevTh=t.k; if(t.k==='astra') astraPrev=true; if(t.k==='tt25') blkPrev=true; check(); view('cz'); }
         else { prevTh=null; view('cz'); }
       }); });
@@ -833,20 +833,20 @@ code{color:var(--accent)}
     function drawCz(){
       var t=th(curTh()), P=q('.a06-pan');
       if(t.t==='blok'){
-        P.innerHTML='<div class="a06-pub"><b>'+esc(t.n)+'</b>'+(prevTh?'<button class="wb a06-actp" type="button">Activate</button>':'')+'</div><p>Bu <b>blok mavzu</b>. Uning ko‘rinishi Customizer’da emas, <b>Appearance → Editor → Styles</b> (Sayt muharriri)da sozlanadi: ranglar palitrasi, tipografiya, bloklar uslublari — theme.json asosida.</p><p>Sayt nomi va shiori umumiy sozlamalar bo‘lgani uchun saqlanib qoladi. Menyu esa Navigation blokida.</p><button class="wb sec a06-back" type="button">← Mavzular</button>';
-        q('.a06-site').innerHTML='<div class="a06-blk" style="font-family:Georgia,serif;background:#FFFFFF;color:#111"><div style="display:flex;justify-content:space-between;border-bottom:1px solid #ddd;padding-bottom:8px"><b>'+esc(pub.title)+'</b><span>Tours · Contact</span></div><h2 style="font-size:34px;font-weight:400;margin:24px 0 8px">Journeys across the valley</h2><p>Twenty Twenty-Five: large typography, a black-and-white style. You change the colors in the Styles panel.</p></div>';
+        P.innerHTML='<div class="a06-pub"><b>'+esc(t.n)+'</b>'+(prevTh?'<button class="wb a06-actp" type="button">Activate</button>':'')+'</div><p>This is a <b>block theme</b>. Its look is set not in the Customizer but in <b>Appearance → Editor → Styles</b> (the Site Editor): colour palette, typography, block styles, all based on theme.json.</p><p>The site title and tagline are kept because they are general settings. The menu lives in the Navigation block.</p><button class="wb sec a06-back" type="button">← Themes</button>';
+        q('.a06-site').innerHTML='<div class="a06-blk" style="font-family:Georgia,serif;background:#FFFFFF;color:#111"><div style="display:flex;justify-content:space-between;border-bottom:1px solid #ddd;padding-bottom:8px"><b>'+esc(pub.title)+'</b><span>Tours · Contacts</span></div><h2 style="font-size:34px;font-weight:400;margin:24px 0 8px">Trips across the Valley</h2><p>Twenty Twenty-Five: large typography, a black-and-white style. You change colours in the Styles panel.</p></div>';
         q('.a06-tabt').textContent=pub.title;
         P.querySelector('.a06-back').addEventListener('click',function(){ prevTh=null; view('themes'); });
         var ap=P.querySelector('.a06-actp'); if(ap) ap.addEventListener('click',function(){ active=prevTh; prevTh=null; check(); view('themes'); });
         return;
       }
       var astra=t.k==='astra';
-      P.innerHTML='<div class="a06-pub"><span>Siz sozlayapsiz: <b>'+esc(t.n)+'</b>'+(prevTh?' (Live Preview)':'')+'</span><button class="wb a06-pb" type="button">'+(prevTh?'Activate &amp; Publish':'Publish')+'</button></div>'+
+      P.innerHTML='<div class="a06-pub"><span>You are customizing: <b>'+esc(t.n)+'</b>'+(prevTh?' (Live Preview)':'')+'</span><button class="wb a06-pb" type="button">'+(prevTh?'Activate &amp; Publish':'Publish')+'</button></div>'+
         '<details open><summary>Site Identity</summary><div class="in"><label>Site Title</label><input type="text" data-f="title" value="'+esc(draft.title)+'"><label>Tagline</label><input type="text" data-f="tag" value="'+esc(draft.tag)+'"><label>Site Icon</label><button class="wb sec a06-ic" type="button">'+(draft.icon?'Change Site Icon':'Select site icon')+'</button>'+(draft.icon?' <button class="wb sec a06-icr" type="button">Remove</button>':'')+'</div></details>'+
-        '<details><summary>'+(astra?'Global → Colors':'Colors &amp; Dark Mode')+'</summary><div class="in">'+(astra?'<label>Brend (accent) rangi</label><input type="color" data-f="acc" value="'+draft.acc+'"> <code>'+draft.acc+'</code><div class="a06-cr"></div><label>Matn rangi</label><input type="color" data-f="tx" value="'+draft.tx+'">':'<p style="margin:4px 0">Twenty Twenty-One gives only a background color here (no brand color).</p>')+'<label>Fon rangi</label><input type="color" data-f="bg" value="'+draft.bg+'"></div></details>'+
-        (astra?'<details><summary>Global → Typography</summary><div class="in"><label>Main font</label><select data-f="font"><option value="system-ui">System font</option><option value="Georgia, serif">Georgia (serif)</option><option value="Verdana, sans-serif">Verdana</option><option value="Trebuchet MS, sans-serif">Trebuchet MS</option></select></div></details>':'')+
+        '<details><summary>'+(astra?'Global → Colors':'Colors &amp; Dark Mode')+'</summary><div class="in">'+(astra?'<label>Brend (accent) rangi</label><input type="color" data-f="acc" value="'+draft.acc+'"> <code>'+draft.acc+'</code><div class="a06-cr"></div><label>Matn rangi</label><input type="color" data-f="tx" value="'+draft.tx+'">':'<p style="margin:4px 0">Twenty Twenty-One offers only a background colour here (no brand colour).</p>')+'<label>Fon rangi</label><input type="color" data-f="bg" value="'+draft.bg+'"></div></details>'+
+        (astra?'<details><summary>Global → Typography</summary><div class="in"><label>Body font</label><select data-f="font"><option value="system-ui">System font</option><option value="Georgia, serif">Georgia (serif)</option><option value="Verdana, sans-serif">Verdana</option><option value="Trebuchet MS, sans-serif">Trebuchet MS</option></select></div></details>':'')+
         '<details><summary>Homepage Settings</summary><div class="in"><label><input type="radio" name="a06h" value="posts"'+(draft.home==='posts'?' checked':'')+'> Your latest posts</label><label><input type="radio" name="a06h" value="page"'+(draft.home==='page'?' checked':'')+'> A static page</label>'+(draft.home==='page'?'<label>Homepage</label><select data-f="front">'+pageOpts(draft.front)+'</select><label>Posts page</label><select data-f="pp">'+pageOpts(draft.pp)+'</select>'+(draft.front&&draft.front===draft.pp?'<p style="color:#d63638;margin:6px 0 0">Warning: these pages should not be the same!</p>':''):'')+'</div></details>'+
-        '<details><summary>Additional CSS</summary><div class="in"><textarea rows="6" data-f="css" spellcheck="false" placeholder=".btn { border-radius: 12px; }">'+esc(draft.css)+'</textarea><small>Simple rules work in the simulator (no @media).</small></div></details>'+
+        '<details><summary>Additional CSS</summary><div class="in"><textarea rows="6" data-f="css" spellcheck="false" placeholder=".btn { border-radius: 12px; }">'+esc(draft.css)+'</textarea><small>The simulator supports simple rules (no @media).</small></div></details>'+
         '<div class="a06-dev"><button type="button" data-d="d">Computer</button><button type="button" data-d="t">Tablet</button><button type="button" data-d="m">Phone</button></div><div class="a06-msg a06-cmsg"></div>';
       if(astra) P.querySelector('[data-f="font"]').value=draft.font;
       [].forEach.call(P.querySelectorAll('[data-f]'),function(el){ el.addEventListener('input',function(){ draft[el.dataset.f]=el.value; if(el.type==='color'&&el.nextElementSibling&&el.nextElementSibling.tagName==='CODE') el.nextElementSibling.textContent=el.value; if(el.tagName==='SELECT'&&el.dataset.f!=='font') drawCz(); else render(); }); });
@@ -858,7 +858,7 @@ code{color:var(--accent)}
       render(); drawCzBtn();
     }
     function drawCzBtn(){ var b=q('.a06-pb'); if(!b) return; var d=dirty(); b.disabled=!d; if(!prevTh) b.textContent=d?'Publish':'Published'; }
-    function pageOpts(sel){ return '<option value="">— Select —</option>'+['Home','Yangiliklar','Biz haqimizda','Aloqa'].map(function(p){return '<option'+(p===sel?' selected':'')+'>'+p+'</option>';}).join(''); }
+    function pageOpts(sel){ return '<option value="">— Select —</option>'+['Home','Yangiliklar','About us','Contact'].map(function(p){return '<option'+(p===sel?' selected':'')+'>'+p+'</option>';}).join(''); }
     function scope(css){ return css.replace(/\/\*[\s\S]*?\*\//g,'').replace(/(^|\})\s*([^{}@]+)\{/g,function(m,a,sel){ return a+sel.split(',').map(function(s){ return '#a06-cz .a06-site '+s.trim(); }).join(', ')+'{'; }); }
     function render(){
       var S=q('.a06-site'), d=draft, astra=th(curTh()).k==='astra';
@@ -866,12 +866,12 @@ code{color:var(--accent)}
       S.className='a06-site'+(dev==='m'?' mob':'');
       S.style.setProperty('--acc',astra?d.acc:'#28303D'); S.style.setProperty('--bg',d.bg); S.style.setProperty('--tx',astra?d.tx:'#28303D'); S.style.fontFamily=astra?d.font:'system-ui,sans-serif';
       var body;
-      if(d.home==='page'&&d.front) body='<div class="hero"><h2>'+esc(d.front==='Home'?'Journeys across the valley':d.front)+'</h2><p>Samarkand, Bukhara, Khiva — tours from 2 to 7 days.</p><a class="btn" href="#" onclick="return false">Book now</a></div>';
-      else body='<div class="posts"><div><b>Navruz tours</b><p>Special prices for the holiday days.</p><a class="btn" href="#" onclick="return false">Details</a></div><div><b>Khiva: in the lap of history</b><p>A walk around the Ichan-Qala.</p><a class="btn" href="#" onclick="return false">Details</a></div><div><b>Charvak getaway</b><p>A family break.</p><a class="btn" href="#" onclick="return false">Details</a></div></div>';
-      S.innerHTML='<style>'+scope(d.css||'')+'</style><header>'+(d.icon?'<div class="logo">AT</div>':'')+'<div><div class="ttl">'+esc(d.title||'')+'</div><div class="tg">'+esc(d.tag||'')+'</div></div><nav><a href="#" onclick="return false">Tours</a><a href="#" onclick="return false">News</a><a href="#" onclick="return false">Contact</a></nav></header>'+body+'<footer>© 2026 '+esc(d.title||'')+'</footer>';
+      if(d.home==='page'&&d.front) body='<div class="hero"><h2>'+esc(d.front==='Home'?'Trips across the Valley':d.front)+'</h2><p>Samarkand, Bukhara, Khiva: tours from 2 to 7 days.</p><a class="btn" href="#" onclick="return false">Book</a></div>';
+      else body='<div class="posts"><div><b>Navruz tours</b><p>Special prices for the holidays.</p><a class="btn" href="#" onclick="return false">Details</a></div><div><b>Khiva: in the heart of history</b><p>A walk through Ichan-Kala.</p><a class="btn" href="#" onclick="return false">Details</a></div><div><b>Charvak getaway</b><p>Family relaxation.</p><a class="btn" href="#" onclick="return false">Details</a></div></div>';
+      S.innerHTML='<style>'+scope(d.css||'')+'</style><header>'+(d.icon?'<div class="logo">AT</div>':'')+'<div><div class="ttl">'+esc(d.title||'')+'</div><div class="tg">'+esc(d.tag||'')+'</div></div><nav><a href="#" onclick="return false">Tours</a><a href="#" onclick="return false">News</a><a href="#" onclick="return false">Contacts</a></nav></header>'+body+'<footer>© 2026 '+esc(d.title||'')+'</footer>';
       q('.a06-tabt').textContent=(d.title||'')+(d.tag?' – '+d.tag:'');
       var fv=q('.a06-fav'); fv.textContent=d.icon?'AT':'W'; fv.style.background=d.icon?(astra?d.acc:'#28303D'):'#999';
-      var cr=q('.a06-cr'); if(cr){ var r=ratio(d.acc,'#FFFFFF'); cr.textContent='Contrast with white text:'+r.toFixed(2)+':1 '+(r>=4.5?'✓ AA':'✗ 4.5 dan kam'); cr.style.color=r>=4.5?'#00a32a':'#d63638'; }
+      var cr=q('.a06-cr'); if(cr){ var r=ratio(d.acc,'#FFFFFF'); cr.textContent='Contrast with white text: '+r.toFixed(2)+':1 '+(r>=4.5?'✓ AA':'✗ below 4.5'); cr.style.color=r>=4.5?'#00a32a':'#d63638'; }
       drawCzBtn(); check();
     }
     function check(){
@@ -892,10 +892,10 @@ code{color:var(--accent)}
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
-  [{"t":"Publish’siz chiqish","task":"<p>A student changed the title and color in the Customizer, and the result looked nice on the right. Then they closed the browser tab.</p>","predict":{"q":"What do visitors see?","o":["The new title and color","Eski holat","Bo‘sh sayt","Xato sahifa"],"a":1},"result":"Eski holat.","why":"Customizer changes are only in the preview until you Publish (or Save Draft). When you close, the browser warns about “unsaved changes”.","more":"Save Draft saves a draft, Schedule publishes automatically at the set time."},
-   {"t":"The theme changed — where is the CSS?","task":"<p>40 lines were written in Additional CSS in Astra. The administrator switched to the Kadence theme.</p>","predict":{"q":"What happens to the written CSS?","o":["It also works in Kadence","It does not work in the new theme, but reappears if you go back to Astra","It is deleted completely","Kontentga aylanadi"],"a":1},"result":"Each theme has its own Additional CSS.","why":"Additional CSS is stored as a custom_css record tied to the theme. It is more reliable to move important CSS into a child theme (Lab 7) or a plugin."},
-   {"t":"A deep-orange button","task":"<p>The brand color is <code>#EA580C</code> (deep orange), the button text is white.</p>","predict":{"q":"WCAG AA (oddiy matn, 4.5:1) talabiga mos keladimi?","o":["Ha, 7:1 dan yuqori","Ha, aynan 4.5:1","Yo‘q, taxminan 3.6:1","Yo‘q, 1.5:1 dan kam"],"a":2},"result":"≈ 3.56:1 — oddiy matn uchun yetarli emas.","why":"Yorqin to‘q sariq ustida oq matn o‘qilishi qiyin. Yechim: rangni biroz to‘qroq qilish (masalan, #C2410C ≈ 5.18:1) yoki matnni katta va qalin qilish (katta matn uchun 3:1 yetarli).","more":"Calculate it yourself in the contrast calculator below."},
-   {"t":"The same page","task":"<p>In Homepage Settings the same “Bosh sahifa” was chosen for both Homepage and Posts page.</p>","predict":{"q":"Nima bo‘ladi?","o":["Hammasi normal","WordPress warns: the pages must not be the same","Sayt o‘chadi","Postlar o‘chadi"],"a":1},"result":"The Customizer warns “these pages should not be the same”.","why":"One page cannot be both the static homepage and the posts archive at the same time — the result will be unexpected."}]
+  [{"t":"Leaving without Publish","task":"<p>A student changed the heading and colour in the Customizer, and the result on the right looked nice. Then they closed the browser tab.</p>","predict":{"q":"What do visitors see?","o":["The new heading and colour","Old state","An empty site","Error page"],"a":1},"result":"The old state.","why":"Customizer changes exist only in the preview until Publish (or Save Draft). On closing, the browser warns about “unsaved changes”.","more":"Save Draft saves a draft; Schedule publishes automatically at the set time."},
+   {"t":"The theme changed: where is the CSS?","task":"<p>40 lines were written in Additional CSS in Astra. The administrator switched to the Kadence theme.</p>","predict":{"q":"What happens to that CSS?","o":["It works in Kadence too","It does not work in the new theme but reappears if you return to Astra","It is deleted for good","It turns into content"],"a":1},"result":"Each theme has its own Additional CSS.","why":"Additional CSS is saved as a custom_css entry linked to the theme. It is safer to move important CSS into a child theme (Lab work 7) or a plugin."},
+   {"t":"An orange button","task":"<p>The brand colour is <code>#EA580C</code> (orange), and the button text is white.</p>","predict":{"q":"Does it meet the WCAG AA requirement (normal text, 4.5:1)?","o":["Yes, higher than 7:1","Yes, exactly 4.5:1","No, about 3.6:1","No, below 1.5:1"],"a":2},"result":"≈ 3.56:1, not enough for normal text.","why":"White text on bright orange is hard to read. Solution: darken the colour a little (e.g. #C2410C ≈ 5.18:1) or make the text large and bold (3:1 is enough for large text).","more":"Calculate it yourself in the contrast calculator below."},
+   {"t":"The same page","task":"<p>In Homepage Settings, “Home” was chosen as both the Homepage and the Posts page.</p>","predict":{"q":"What happens?","o":["Everything is normal","WordPress warns that the pages must not be the same","The site is deleted","The posts are deleted"],"a":1},"result":"The Customizer warns “these pages should not be the same”.","why":"One page cannot be both the static homepage and the posts archive at once: the result will be unexpected."}]
   </script></div>
 </section>
 
@@ -914,7 +914,7 @@ def yorqinlik(hex_rang):
 
 # nisbat va bahoni chiqaring
   </script>
-  <script type="application/json" class="testlar">[{"in":"#FFFFFF #000000","out":"21.00 AAA","nom":"oq va qora"},{"in":"#3858E9 #FFFFFF","out":"5.61 AA","nom":"WordPress ko‘ki"},{"in":"#EA580C #FFFFFF","out":"3.56 katta matn","nom":"to‘q sariq"},{"in":"#FBBF24 #FFFFFF","out":"1.67 yaroqsiz","nom":"sariq"},{"in":"#777777 #ffffff","out":"4.48 katta matn","nom":"kulrang (chegarada!)"},{"in":"#FFFFFF #0F3D5E","out":"11.35 AAA","nom":"tartib teskari"}]</script>
+  <script type="application/json" class="testlar">[{"in":"#FFFFFF #000000","out":"21.00 AAA","nom":"white and black"},{"in":"#3858E9 #FFFFFF","out":"5.61 AA","nom":"WordPress blue"},{"in":"#EA580C #FFFFFF","out":"3.56 katta matn","nom":"orange"},{"in":"#FBBF24 #FFFFFF","out":"1.67 yaroqsiz","nom":"yellow"},{"in":"#777777 #ffffff","out":"4.48 katta matn","nom":"gray (on the boundary!)"},{"in":"#FFFFFF #0F3D5E","out":"11.35 AAA","nom":"reverse order"}]</script>
   <script type="text/plain" class="yechim">
 a, b = input().split()
 
@@ -947,7 +947,7 @@ t = json.loads(input())
 s = t.get("settings", {})
 # palitra va shrift o‘lchamlarini chiqaring
   </script>
-  <script type="application/json" class="testlar">[{"in":"{\"version\": 3, \"settings\": {\"color\": {\"palette\": [{\"slug\": \"primary\", \"color\": \"#0F3D5E\", \"name\": \"Asosiy\"}, {\"slug\": \"accent\", \"color\": \"#C2410C\", \"name\": \"Urg‘u\"}]}, \"typography\": {\"fontSizes\": [{\"slug\": \"small\", \"size\": \"14px\", \"name\": \"Kichik\"}]}}}","out":"--wp--preset--color--primary: #0F3D5E;\n--wp--preset--color--accent: #C2410C;\n--wp--preset--font-size--small: 14px;","nom":"ranglar va o‘lcham"},{"in":"{\"version\": 3, \"settings\": {\"color\": {\"palette\": [{\"slug\": \"base\", \"color\": \"#FFFFFF\", \"name\": \"Fon\"}]}}}","out":"--wp--preset--color--base: #FFFFFF;","nom":"faqat ranglar"},{"in":"{\"version\": 3, \"settings\": {\"typography\": {\"fontSizes\": [{\"slug\": \"medium\", \"size\": \"18px\"}, {\"slug\": \"x-large\", \"size\": \"clamp(28px, 4vw, 42px)\"}]}}}","out":"--wp--preset--font-size--medium: 18px;\n--wp--preset--font-size--x-large: clamp(28px, 4vw, 42px);","nom":"faqat o‘lchamlar"},{"in":"{\"version\": 3}","out":"","nom":"bo‘sh sozlamalar"}]</script>
+  <script type="application/json" class="testlar">[{"in":"{\"version\": 3, \"settings\": {\"color\": {\"palette\": [{\"slug\": \"primary\", \"color\": \"#0F3D5E\", \"name\": \"Asosiy\"}, {\"slug\": \"accent\", \"color\": \"#C2410C\", \"name\": \"Urg‘u\"}]}, \"typography\": {\"fontSizes\": [{\"slug\": \"small\", \"size\": \"14px\", \"name\": \"Kichik\"}]}}}","out":"--wp--preset--color--primary: #0F3D5E;\n--wp--preset--color--accent: #C2410C;\n--wp--preset--font-size--small: 14px;","nom":"colours and size"},{"in":"{\"version\": 3, \"settings\": {\"color\": {\"palette\": [{\"slug\": \"base\", \"color\": \"#FFFFFF\", \"name\": \"Fon\"}]}}}","out":"--wp--preset--color--base: #FFFFFF;","nom":"colours only"},{"in":"{\"version\": 3, \"settings\": {\"typography\": {\"fontSizes\": [{\"slug\": \"medium\", \"size\": \"18px\"}, {\"slug\": \"x-large\", \"size\": \"clamp(28px, 4vw, 42px)\"}]}}}","out":"--wp--preset--font-size--medium: 18px;\n--wp--preset--font-size--x-large: clamp(28px, 4vw, 42px);","nom":"sizes only"},{"in":"{\"version\": 3}","out":"","nom":"empty settings"}]</script>
   <script type="text/plain" class="yechim">
 import json
 t = json.loads(input())
@@ -981,12 +981,12 @@ for f in s.get("typography", {}).get("fontSizes", []):
 /* Additional CSS */
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"return window.getComputedStyle(document.querySelector('.site-header')).backgroundColor==='rgb(15, 61, 94)'","nom":".site-header foni #0F3D5E"},
-    {"js":"var s=window.getComputedStyle(document.querySelector('.site-title a'));return s.color==='rgb(255, 255, 255)'&&s.textDecorationLine==='none'","nom":".site-title a — oq va tagchiziqsiz"},
-    {"js":"return window.getComputedStyle(document.querySelector('.site-description')).color==='rgb(203, 213, 225)'","nom":".site-description rangi #CBD5E1"},
+    {"js":"return window.getComputedStyle(document.querySelector('.site-header')).backgroundColor==='rgb(15, 61, 94)'","nom":".site-header background #0F3D5E"},
+    {"js":"var s=window.getComputedStyle(document.querySelector('.site-title a'));return s.color==='rgb(255, 255, 255)'&&s.textDecorationLine==='none'","nom":".site-title a — white and not underlined"},
+    {"js":"return window.getComputedStyle(document.querySelector('.site-description')).color==='rgb(203, 213, 225)'","nom":".site-description colour #CBD5E1"},
     {"js":"var s=window.getComputedStyle(document.querySelector('.wp-block-button__link'));return s.backgroundColor==='rgb(194, 65, 12)'&&s.color==='rgb(255, 255, 255)'&&parseFloat(s.borderTopLeftRadius)>=8","nom":"Button: background #C2410C, white text, radius ≥ 8px"},
     {"js":"var f=window.getComputedStyle(document.querySelector('.entry-title')).fontFamily;return /georgia/i.test(f)&&/serif/.test(f)","nom":".entry-title — Georgia, serif"},
-    {"js":"var ok=false;[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){if(r.media&&/max-width:\\s*600px/.test(r.conditionText||r.media.mediaText)){[].forEach.call(r.cssRules,function(x){if(/site-description/.test(x.selectorText)&&x.style.display==='none')ok=true})}})});return ok","nom":".site-description is hidden in @media (max-width: 600px)"}
+    {"js":"var ok=false;[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){if(r.media&&/max-width:\\s*600px/.test(r.conditionText||r.media.mediaText)){[].forEach.call(r.cssRules,function(x){if(/site-description/.test(x.selectorText)&&x.style.display==='none')ok=true})}})});return ok","nom":".site-description hidden at @media (max-width: 600px)"}
   ]</script>
   <script type="text/plain" class="yechim-css">
 /* Additional CSS */
@@ -1024,10 +1024,10 @@ for f in s.get("typography", {}).get("fontSizes", []):
 .has-accent-background-color { background-color: var(--wp--preset--color--accent) !important; }
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"return window.getComputedStyle(document.querySelector('h2.has-primary-color')).color==='rgb(15, 61, 94)'","nom":"Sarlavha (primary) — #0F3D5E"},
-    {"js":"return window.getComputedStyle(document.querySelector('a.has-accent-background-color')).backgroundColor==='rgb(194, 65, 12)'","nom":"Button background (accent) — #C2410C"},
-    {"js":"return window.getComputedStyle(document.querySelector('div.has-base-background-color')).backgroundColor==='rgb(255, 251, 245)'","nom":"Background (base) — #FFFBF5"},
-    {"js":"var t='';[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){t+=r.cssText})});return /\\.has-primary-color\\s*\\{[^}]*var\\(--wp--preset--color--primary\\)/.test(t)&&/\\.has-accent-background-color\\s*\\{[^}]*var\\(--wp--preset--color--accent\\)/.test(t)","nom":"Klass qoidalari hamon var(--wp--preset--…) dan foydalanadi"}
+    {"js":"return window.getComputedStyle(document.querySelector('h2.has-primary-color')).color==='rgb(15, 61, 94)'","nom":"Heading (primary) — #0F3D5E"},
+    {"js":"return window.getComputedStyle(document.querySelector('a.has-accent-background-color')).backgroundColor==='rgb(194, 65, 12)'","nom":"Button background (accent): #C2410C"},
+    {"js":"return window.getComputedStyle(document.querySelector('div.has-base-background-color')).backgroundColor==='rgb(255, 251, 245)'","nom":"Background (base): #FFFBF5"},
+    {"js":"var t='';[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){t+=r.cssText})});return /\\.has-primary-color\\s*\\{[^}]*var\\(--wp--preset--color--primary\\)/.test(t)&&/\\.has-accent-background-color\\s*\\{[^}]*var\\(--wp--preset--color--accent\\)/.test(t)","nom":"Class rules still use var(--wp--preset--…)"}
   ]</script>
   <script type="text/plain" class="yechim-css">
 :root {
@@ -1111,12 +1111,12 @@ for f in s.get("typography", {}).get("fontSizes", []):
 /* Additional CSS — rebrending */
     </script>
     <script type="application/json" class="talablar">[
-      {"js":"var b=window.getComputedStyle(document.documentElement).getPropertyValue('--brand').trim();var t='';[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){t+=r.cssText})});return b.length>0&&(t.match(/var\\(--brand\\)/g)||[]).length>=2","nom":":root da --brand va kamida 2 marta var(--brand)"},
-      {"js":"var b=window.getComputedStyle(document.documentElement).getPropertyValue('--brand').trim();var d=document.createElement('div');d.style.color=b;document.body.appendChild(d);var c=window.getComputedStyle(d).color;d.remove();return !!b&&window.getComputedStyle(document.querySelector('.site-header')).backgroundColor===c","nom":"The header background is the --brand color"},
-      {"js":"function L(s){var m=s.match(/\\d+(\\.\\d+)?/g).slice(0,3).map(function(v){v=v/255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)});return 0.2126*m[0]+0.7152*m[1]+0.0722*m[2]}var s=window.getComputedStyle(document.querySelector('.wp-block-button__link'));if(/rgba\\(0, 0, 0, 0\\)|transparent/.test(s.backgroundColor))return false;var a=L(s.color),b=L(s.backgroundColor);var r=(Math.max(a,b)+0.05)/(Math.min(a,b)+0.05);return r>=4.5","nom":"Tugma kontrasti ≥ 4.5:1 (hisoblanadi)"},
-      {"js":"var m=document.querySelector('.site-main'),s=window.getComputedStyle(m);return parseFloat(s.maxWidth)<=960&&s.marginLeft===s.marginRight&&(s.marginLeft!=='0px'||document.body.clientWidth<=960)","nom":".site-main ≤ 960px va markazda"},
-      {"js":"var u=document.querySelector('.primary-navigation ul');if(window.getComputedStyle(u).display!=='flex')return false;var ok=false;[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){if(r.media&&/max-width:\\s*768px/.test(r.conditionText||r.media.mediaText)){[].forEach.call(r.cssRules,function(x){if(/primary-navigation/.test(x.selectorText)&&x.style.flexDirection==='column')ok=true})}})});return ok","nom":"The menu is flex, a column on a screen narrower than 768px"},
-      {"js":"var a=[].every.call(document.querySelectorAll('a'),function(e){return window.getComputedStyle(e).textDecorationLine==='none'});var ok=false;[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){if(r.selectorText&&/:focus-visible/.test(r.selectorText)&&/(solid|dashed|dotted|auto)/.test(r.style.outline+r.style.outlineStyle))ok=true})});return a&&ok","nom":"Havolalar tagchiziqsiz, :focus-visible da outline"}
+      {"js":"var b=window.getComputedStyle(document.documentElement).getPropertyValue('--brand').trim();var t='';[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){t+=r.cssText})});return b.length>0&&(t.match(/var\\(--brand\\)/g)||[]).length>=2","nom":"--brand in :root and var(--brand) at least 2 times"},
+      {"js":"var b=window.getComputedStyle(document.documentElement).getPropertyValue('--brand').trim();var d=document.createElement('div');d.style.color=b;document.body.appendChild(d);var c=window.getComputedStyle(d).color;d.remove();return !!b&&window.getComputedStyle(document.querySelector('.site-header')).backgroundColor===c","nom":"The header background is the --brand colour"},
+      {"js":"function L(s){var m=s.match(/\\d+(\\.\\d+)?/g).slice(0,3).map(function(v){v=v/255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)});return 0.2126*m[0]+0.7152*m[1]+0.0722*m[2]}var s=window.getComputedStyle(document.querySelector('.wp-block-button__link'));if(/rgba\\(0, 0, 0, 0\\)|transparent/.test(s.backgroundColor))return false;var a=L(s.color),b=L(s.backgroundColor);var r=(Math.max(a,b)+0.05)/(Math.min(a,b)+0.05);return r>=4.5","nom":"Button contrast ≥ 4.5:1 (calculated)"},
+      {"js":"var m=document.querySelector('.site-main'),s=window.getComputedStyle(m);return parseFloat(s.maxWidth)<=960&&s.marginLeft===s.marginRight&&(s.marginLeft!=='0px'||document.body.clientWidth<=960)","nom":".site-main ≤ 960px and centred"},
+      {"js":"var u=document.querySelector('.primary-navigation ul');if(window.getComputedStyle(u).display!=='flex')return false;var ok=false;[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){if(r.media&&/max-width:\\s*768px/.test(r.conditionText||r.media.mediaText)){[].forEach.call(r.cssRules,function(x){if(/primary-navigation/.test(x.selectorText)&&x.style.flexDirection==='column')ok=true})}})});return ok","nom":"Flex menu, a column on screens narrower than 768px"},
+      {"js":"var a=[].every.call(document.querySelectorAll('a'),function(e){return window.getComputedStyle(e).textDecorationLine==='none'});var ok=false;[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){if(r.selectorText&&/:focus-visible/.test(r.selectorText)&&/(solid|dashed|dotted|auto)/.test(r.style.outline+r.style.outlineStyle))ok=true})});return a&&ok","nom":"Links without underline, outline on :focus-visible"}
     ]</script>
     <script type="text/plain" class="yechim-css">
 /* Additional CSS — rebrending */
@@ -1139,11 +1139,11 @@ a:focus-visible { outline: 3px solid #F59E0B; outline-offset: 2px; }
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"How do you check how your site’s content looks in a theme without activating it?","o":["Live Preview","Activate","Delete","Theme File Editor"],"a":0,"e":"Live Preview shows the theme in the Customizer beforehand."},
-   {"q":"Where are colors and typography configured in a block theme?","o":["Appearance → Editor → Styles","Appearance → Customize → Colors","Settings → General","Plugins"],"a":0,"e":"Blok mavzularda Global Styles (theme.json)."},
-   {"q":"When are Customizer changes visible to visitors?","o":["Publish bosilganda","Rang tanlanganda","Brauzer yopilganda","Hech qachon"],"a":0,"e":"Before that — only a preview."},
-   {"q":"Which background fits the WCAG AA (normal text) requirement for white button text?","o":["#C2410C (≈ 5.2:1)","#FBBF24 (≈ 1.7:1)","#EA580C (≈ 3.6:1)","#777777 (≈ 4.48:1)"],"a":0,"e":"Kamida 4.5:1 kerak."},
-   {"q":"What happens to Additional CSS when the theme changes?","o":["Each theme has its own Additional CSS — it does not work in the new theme","It works in all themes","It disappears and cannot be recovered","style.css ga yoziladi"],"a":0,"e":"custom_css is stored tied to the theme."}]
+  [{"q":"How do you check how a theme looks with your site’s content without activating it?","o":["Live Preview","Activate","Delete","Theme File Editor"],"a":0,"e":"Live Preview shows the theme in the Customizer beforehand."},
+   {"q":"Where are colours and typography set in a block theme?","o":["Appearance → Editor → Styles","Appearance → Customize → Colors","Settings → General","Plugins"],"a":0,"e":"In block themes, Global Styles (theme.json)."},
+   {"q":"When do changes made in the Customizer become visible to visitors?","o":["When Publish is clicked","When a colour is chosen","When the browser is closed","Never"],"a":0,"e":"Before that it is only a preview."},
+   {"q":"Which background meets WCAG AA (normal text) for white button text?","o":["#C2410C (≈ 5.2:1)","#FBBF24 (≈ 1.7:1)","#EA580C (≈ 3.6:1)","#777777 (≈ 4.48:1)"],"a":0,"e":"At least 4.5:1 is needed."},
+   {"q":"What happens to Additional CSS when the theme is changed?","o":["Each theme has its own Additional CSS, so it does not work in the new theme","It works in all themes","It is deleted and cannot be restored","It is written into style.css"],"a":0,"e":"custom_css is saved linked to the theme."}]
   </script></div>
 </section>
 
@@ -1171,7 +1171,7 @@ a:focus-visible { outline: 3px solid #F59E0B; outline-offset: 2px; }
     <li>Write at least 5 rules in Additional CSS (including one @media) and a short note on how <code>wp_enqueue_script</code> works (how JS is connected to a theme).</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Sayohat agentligi: dengiz ko‘ki va qum rangi palitrasi; Astra vs Twenty Twenty-Five.","Milliy taomlar restorani: to‘q qizil va oltin; Kadence vs Twenty Twenty-Four.","Universitet kafedrasi: rasmiy to‘q ko‘k va oq; Twenty Twenty-One vs Twenty Twenty-Five.","IT o‘quv markazi: binafsha va yashil neon; Astra vs Twenty Twenty-Four.","Bolalar bog‘chasi: yumshoq pastel ranglar (kontrastga alohida e’tibor!); Kadence vs Twenty Twenty-Five.","Yuridik firma: qora, oq va oltin; GeneratePress vs Twenty Twenty-Four.","Fitnes klub: qora va yorqin yashil; Astra vs Twenty Twenty-Five.","Gul do‘koni: pushti va yashil; Kadence vs Twenty Twenty-Four.","Yangiliklar portali: oq fon, qizil urg‘u; Twenty Twenty-One vs Twenty Twenty-Five.","Ekologik loyiha: yashil tonlar; GeneratePress vs Twenty Twenty-Four.","Kofe-shop: jigarrang va krem; Astra vs Twenty Twenty-Five.","Kiberxavfsizlik startapi: to‘q fon (dark mode) va moviy urg‘u; Kadence vs Twenty Twenty-Four."]
+  ["Travel agency: a sea blue and sand palette; Astra vs Twenty Twenty-Five.","National cuisine restaurant: dark red and gold; Kadence vs Twenty Twenty-Four.","University department: official dark blue and white; Twenty Twenty-One vs Twenty Twenty-Five.","IT training centre: purple and neon green; Astra vs Twenty Twenty-Four.","Kindergarten: soft pastel colours (pay special attention to contrast!); Kadence vs Twenty Twenty-Five.","Law firm: black, white and gold; GeneratePress vs Twenty Twenty-Four.","Fitness club: black and bright green; Astra vs Twenty Twenty-Five.","Flower shop: pink and green; Kadence vs Twenty Twenty-Four.","News portal: white background, red accent; Twenty Twenty-One vs Twenty Twenty-Five.","Environmental project: shades of green; GeneratePress vs Twenty Twenty-Four.","Coffee shop: brown and cream; Astra vs Twenty Twenty-Five.","Cybersecurity startup: dark background (dark mode) and a blue accent; Kadence vs Twenty Twenty-Four."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1391,7 +1391,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1514,7 +1514,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

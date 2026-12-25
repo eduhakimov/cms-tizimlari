@@ -650,14 +650,14 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Lokal (locale)","d":"A language and region code: <code>uz_UZ</code> (Uzbek), <code>ru_RU</code>, <code>en_US</code>. The WordPress interface and the translation files are chosen by this code."},
-   {"t":"Tarjima guruhi","d":"A linked set of copies of the same content in different languages. In Polylang — the <code>post_translations</code> taxonomy, in WPML — the <code>trid</code> number."},
-   {"t":"Default language","d":"The language the site opens in by default. Usually its URL hides the language code: <code>/qabul-2027/</code>."},
-   {"t":"Til almashtirgich","d":"Joriy sahifaning boshqa tillardagi tarjimalariga havolalar (menyu, vidjet yoki <code>pll_the_languages()</code>)."},
-   {"t":"String translation","d":"Translation of texts that are not posts: the site title, the tagline, widget titles, plugin texts."},
-   {"t":".po / .mo","d":"Translation files for theme and plugin interface texts: .po — editable text, .mo — the compiled file that WordPress reads."},
-   {"t":"hreflang","d":"<code>&lt;link rel=\"alternate\" hreflang=\"ru\" href=\"…\"&gt;</code> — qidiruv tizimiga sahifaning boshqa tillardagi versiyalarini ko‘rsatuvchi teg."},
-   {"t":"Accept-Language","d":"Brauzer yuboradigan sarlavha: foydalanuvchi afzal ko‘rgan tillar ustuvorlik (q) bilan, masalan <code>ru-RU,ru;q=0.9,en;q=0.8</code>."}
+   {"t":"Locale","d":"A language and region code: <code>uz_UZ</code> (Uzbek), <code>ru_RU</code>, <code>en_US</code>. The WordPress interface and translation files are chosen by this code."},
+   {"t":"Translation group","d":"A linked set of versions of the same content in different languages. In Polylang it is the <code>post_translations</code> taxonomy, in WPML the <code>trid</code> number."},
+   {"t":"Default language","d":"The language the site opens in by default. Its language code is usually hidden in the URL: <code>/qabul-2027/</code>."},
+   {"t":"Language switcher","d":"Links to the current page's translations in other languages (menu, widget or <code>pll_the_languages()</code>)."},
+   {"t":"String translation","d":"Translating texts that are not posts: site title, tagline, widget titles, plugin texts."},
+   {"t":".po / .mo","d":"Translation files for theme and plugin interface texts: .po is the editable text, .mo the compiled file WordPress reads."},
+   {"t":"hreflang","d":"<code>&lt;link rel=\"alternate\" hreflang=\"ru\" href=\"…\"&gt;</code> — a tag that shows search engines the versions of the page in other languages."},
+   {"t":"Accept-Language","d":"A header sent by the browser: the user's preferred languages with priority (q), for example <code>ru-RU,ru;q=0.9,en;q=0.8</code>."}
   ]
   </script></div>
 </section>
@@ -690,7 +690,7 @@ code{color:var(--accent)}
   <h2>Theory notes</h2>
   <div class="table-wrap"><div class="cap">Table 20.1. Polylang and WPML</div>
   <table><thead><tr><th>Criterion</th><th>Polylang</th><th>WPML</th></tr></thead><tbody>
-    <tr><td>Price</td><td>Free (the extended Polylang Pro is paid)</td><td>Paid (annual licence)</td></tr>
+    <tr><td>Cost</td><td>Free (the extended Polylang Pro is paid)</td><td>Paid (annual licence)</td></tr>
     <tr><td>Storing translations</td><td>WordPress taxonomies: <code>language</code>, <code>post_translations</code>, <code>term_translations</code></td><td>Separate tables: <code>icl_translations</code> (<code>trid</code>, <code>language_code</code>, <code>source_language_code</code>) and others</td></tr>
     <tr><td>URL modes</td><td>From content (?lang=), directory (/ru/), subdomain, separate domains</td><td>Directory, subdomain or domain, parameter (?lang=)</td></tr>
     <tr><td>String translation</td><td>“Languages → String translations”</td><td>The WPML String Translation module</td></tr>
@@ -779,49 +779,49 @@ $til = <span class="tb">pll_current_language</span>();                 <span cla
   (function(){
     var w=document.getElementById('a20-pl'); if(!w) return;
     var q=function(s){return w.querySelector(s);}, done={};
-    var ALL={uz:{nom:'O‘zbekcha',loc:'uz_UZ'},ru:{nom:'Русский',loc:'ru_RU'},en:{nom:'English',loc:'en_US'},kk:{nom:'Қазақ тілі',loc:'kk'}};
+    var ALL={uz:{nom:'Uzbek',loc:'uz_UZ'},ru:{nom:'Русский',loc:'ru_RU'},en:{nom:'English',loc:'en_US'},kk:{nom:'Қазақ тілі',loc:'kk'}};
     var L=[], def=null;
-    var P={1:{uz:{t:'Qabul-2027: yangi yo‘nalishlar',s:'qabul-2027'}},2:{uz:{t:'Kafedralar',s:'kafedralar'}}};
+    var P={1:{uz:{t:'Qabul-2027: yangi yo‘nalishlar',s:'qabul-2027'}},2:{uz:{t:'Departments',s:'kafedralar'}}};
     var S={blogname:{uz:'ADU yangiliklari'},tagline:{uz:'Andijan State University'}};
     var TR={'а':'a','б':'b','в':'v','г':'g','д':'d','е':'e','ё':'yo','ж':'zh','з':'z','и':'i','й':'y','к':'k','л':'l','м':'m','н':'n','о':'o','п':'p','р':'r','с':'s','т':'t','у':'u','ф':'f','х':'kh','ц':'ts','ч':'ch','ш':'sh','щ':'shch','ъ':'','ы':'y','ь':'','э':'e','ю':'yu','я':'ya'};
     function slug(t){ var r=''; t.toLowerCase().split('').forEach(function(c){ r+= (c in TR)?TR[c]:(/[a-z0-9]/.test(c)?c:'-'); }); return r.replace(/-+/g,'-').replace(/^-|-$/g,''); }
-    function ms(n){ if(done[n]) return; done[n]=1; var li=w.querySelector('.a20-ms li[data-m="'+n+'"]'); if(li){li.className='ok'; li.textContent=':ik-ok: '+li.textContent;} var c=Object.keys(done).length; if(window.KG&&window.KG.setScore) window.KG.setScore('a20-pl',c,6,'Polylang simulyatori'); if(c===6&&window.KG&&window.KG.toast) window.KG.toast(':ik-kubok: Sayt uch tilda gapiradi — 6/6!'); }
+    function ms(n){ if(done[n]) return; done[n]=1; var li=w.querySelector('.a20-ms li[data-m="'+n+'"]'); if(li){li.className='ok'; li.textContent=':ik-ok: '+li.textContent;} var c=Object.keys(done).length; if(window.KG&&window.KG.setScore) window.KG.setScore('a20-pl',c,6,'Polylang simulator'); if(c===6&&window.KG&&window.KG.toast) window.KG.toast(':ik-kubok: The site speaks three languages — 6/6!'); }
     function mode(){ var r=w.querySelector('input[name="a20-url"]:checked'); return r?r.value:'param'; }
     function url(code,s){ var hide=q('.a20-hide').checked&&code===def, m=mode(), base='https://adu.uz';
       var tail=s?s+'/':''; if(m==='dir') return base+(hide?'':'/'+code)+'/'+tail; if(m==='sub') return 'https://'+(hide?'':code+'.')+'adu.uz/'+tail; return base+'/'+tail+(hide?'':'?lang='+code); }
     w.querySelectorAll('.a20-tabs button').forEach(function(b){ b.addEventListener('click',function(){ w.querySelectorAll('.a20-tabs button').forEach(function(x){x.classList.toggle('on',x===b);}); w.querySelectorAll('.a20-p').forEach(function(p){p.classList.toggle('on',p.getAttribute('data-p')===b.getAttribute('data-t'));}); render(); }); });
     function chk(){ if(def==='uz'&&L.indexOf('ru')>=0&&L.indexOf('en')>=0) ms(1); if(mode()==='dir'&&q('.a20-hide').checked&&def) ms(2); if(P[1].ru&&P[1].en) ms(3); if(S.blogname.ru&&S.blogname.en) ms(4); }
     function render(){
-      var h=''; L.forEach(function(c){ h+='<div class="a20-row"><b>'+ALL[c].nom+'</b><span class="a20-tag">'+ALL[c].loc+'</span>'+(c===def?'<span class="a20-tag">asosiy til</span>':'<button class="btn sm" type="button" data-def="'+c+'">Asosiy qilish</button>')+'<button class="btn sm" type="button" data-del="'+c+'">O‘chirish</button></div>'; });
-      q('.a20-langs').innerHTML=h||'<p style="color:var(--muted);margin:6px 0">No languages yet. The first language you add becomes the default.</p>';
+      var h=''; L.forEach(function(c){ h+='<div class="a20-row"><b>'+ALL[c].nom+'</b><span class="a20-tag">'+ALL[c].loc+'</span>'+(c===def?'<span class="a20-tag">default language</span>':'<button class="btn sm" type="button" data-def="'+c+'">Make default</button>')+'<button class="btn sm" type="button" data-del="'+c+'">Remove</button></div>'; });
+      q('.a20-langs').innerHTML=h||'<p style="color:var(--muted);margin:6px 0">No languages yet. The first language added becomes the default.</p>';
       var ph=''; Object.keys(P).forEach(function(id){ ph+='<div class="a20-row"><b>#'+id+' '+P[id][def||'uz'].t+'</b>'; L.forEach(function(c){ if(P[id][c]) ph+='<span class="a20-tag">'+c+' ✓ '+P[id][c].s+'</span>'; else if(c!=='uz') ph+='<button class="btn sm" type="button" data-tr="'+id+'|'+c+'">+ '+c+'</button>'; else ph+='<span class="a20-tag no">'+c+' ✗</span>'; }); ph+='</div>'; });
       q('.a20-posts').innerHTML=L.length?ph:'<p style="color:var(--muted)">Add the languages first.</p>';
-      var sh=''; Object.keys(S).forEach(function(k){ sh+='<div class="a20-row"><b>'+(k==='blogname'?'Sayt nomi':'Shior')+'</b><span>'+S[k].uz+'</span>'; L.forEach(function(c){ if(c!=='uz') sh+='<input type="text" data-s="'+k+'|'+c+'" value="'+(S[k][c]||'').replace(/"/g,'&quot;')+'" placeholder="'+c+'">'; }); sh+='</div>'; });
+      var sh=''; Object.keys(S).forEach(function(k){ sh+='<div class="a20-row"><b>'+(k==='blogname'?'Site title':'Shior')+'</b><span>'+S[k].uz+'</span>'; L.forEach(function(c){ if(c!=='uz') sh+='<input type="text" data-s="'+k+'|'+c+'" value="'+(S[k][c]||'').replace(/"/g,'&quot;')+'" placeholder="'+c+'">'; }); sh+='</div>'; });
       q('.a20-strs').innerHTML=sh;
       var vl=q('.a20-vl'), cur=vl.value; vl.innerHTML=L.map(function(c){return '<option value="'+c+'">'+c+'</option>';}).join(''); if(L.indexOf(cur)>=0) vl.value=cur;
       view(); chk();
     }
     function view(){
-      var code=q('.a20-vl').value, pid=q('.a20-vp').value; if(!code){ q('.a20-bar').textContent='Tillar qo‘shilmagan'; q('.a20-hd').innerHTML=''; q('.a20-body').textContent=''; q('.a20-head').textContent=''; return; }
+      var code=q('.a20-vl').value, pid=q('.a20-vp').value; if(!code){ q('.a20-bar').textContent='No languages added'; q('.a20-hd').innerHTML=''; q('.a20-body').textContent=''; q('.a20-head').textContent=''; return; }
       var post=P[pid][code], hm=q('.a20-hm').checked;
-      q('.a20-bar').textContent=post?url(code,post.s):url(code,'')+'  (tarjima yo‘q — bosh sahifa)';
+      q('.a20-bar').textContent=post?url(code,post.s):url(code,'')+'  (no translation — home page)';
       var nm=S.blogname[code]||S.blogname.uz, sw='';
-      L.forEach(function(c){ var t=P[pid][c]; if(!t&&hm) return; sw+='<a data-go="'+c+'"'+(c===code?' class="cur"':'')+' title="'+(t?url(c,t.s):'bosh sahifa: '+url(c,''))+'">'+ALL[c].nom+'</a>'; });
+      L.forEach(function(c){ var t=P[pid][c]; if(!t&&hm) return; sw+='<a data-go="'+c+'"'+(c===code?' class="cur"':'')+' title="'+(t?url(c,t.s):'home page: '+url(c,''))+'">'+ALL[c].nom+'</a>'; });
       q('.a20-hd').innerHTML='<b>'+nm+'</b><span>'+sw+'</span>';
-      q('.a20-body').innerHTML=post?'<h3 style="margin:0 0 4px">'+post.t+'</h3><p style="margin:0;color:#64748B">&lt;html lang="'+ALL[code].loc.replace('_','-')+'"&gt;</p>':'<p style="margin:0">Bu sahifaning '+code+' translation.</p>';
+      q('.a20-body').innerHTML=post?'<h3 style="margin:0 0 4px">'+post.t+'</h3><p style="margin:0;color:#64748B">&lt;html lang="'+ALL[code].loc.replace('_','-')+'"&gt;</p>':'<p style="margin:0">This page has no translation in this language: '+code+' .</p>';
       var tags=[]; L.forEach(function(c){ if(P[pid][c]) tags.push('<link rel="alternate" hreflang="'+c+'" href="'+url(c,P[pid][c].s)+'">'); });
-      q('.a20-head').textContent='<head> …\n'+(post?tags.join('\n'):'(tarjima yo‘q sahifa)')+'\n… </head>';
+      q('.a20-head').textContent='<head> …\n'+(post?tags.join('\n'):'(untranslated page)')+'\n… </head>';
       if(post&&tags.length>=3) ms(6);
       var missing=L.some(function(c){return !P[pid][c];}); if(hm&&missing&&post&&L.length>=3) ms(5);
     }
     q('.a20-ladd').addEventListener('click',function(){ var c=q('.a20-ls').value, m=q('.a20-lm'); if(L.indexOf(c)>=0){ m.style.color='var(--bad)'; m.textContent='This language has already been added.'; return; } L.push(c); if(!def) def=c; m.style.color='var(--ok)'; m.textContent=ALL[c].nom+' added. WordPress downloads the translation pack for this language.'; render(); });
     q('.a20-langs').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; if(b.dataset.def){ def=b.dataset.def; } if(b.dataset.del){ var c=b.dataset.del; L=L.filter(function(x){return x!==c;}); if(def===c) def=L[0]||null; } render(); });
     q('.a20-posts').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b||!b.dataset.tr) return; var a=b.dataset.tr.split('|'), id=a[0], c=a[1];
-      var t=prompt(c+' tilidagi sarlavha:', c==='ru'?(id==='1'?'Приём-2027: новые направления':'Кафедры'):(id==='1'?'Admission 2027: new programmes':'Departments')); if(!t) return;
-      P[id][c]={t:t,s:slug(t)}; q('.a20-pm').style.color='var(--ok)'; q('.a20-pm').textContent='A new post was created and linked to translation group #'+id+'. Slug: '+slug(t); render(); });
+      var t=prompt(c+' — title in this language:', c==='ru'?(id==='1'?'Приём-2027: новые направления':'Кафедры'):(id==='1'?'Admission 2027: new programmes':'Departments')); if(!t) return;
+      P[id][c]={t:t,s:slug(t)}; q('.a20-pm').style.color='var(--ok)'; q('.a20-pm').textContent='A new post was created and linked to #'+id+' translation group. Slug: '+slug(t); render(); });
     q('.a20-strs').addEventListener('input',function(e){ var k=e.target.getAttribute('data-s'); if(!k) return; var a=k.split('|'); S[a[0]][a[1]]=e.target.value.trim(); chk(); });
     q('.a20-strs').addEventListener('change',function(){ view(); });
-    w.querySelectorAll('input[name="a20-url"],.a20-hide,.a20-hm').forEach(function(e){ e.addEventListener('change',function(){ q('.a20-sm').textContent='Namuna: '+(def?url(def,'qabul-2027'):'—')+'   ·   '+(L.indexOf('ru')>=0?url('ru','priyom-2027'):''); render(); }); });
+    w.querySelectorAll('input[name="a20-url"],.a20-hide,.a20-hm').forEach(function(e){ e.addEventListener('change',function(){ q('.a20-sm').textContent='Sample: '+(def?url(def,'qabul-2027'):'—')+'   ·   '+(L.indexOf('ru')>=0?url('ru','priyom-2027'):''); render(); }); });
     q('.a20-vl').addEventListener('change',view); q('.a20-vp').addEventListener('change',view);
     q('.a20-hd').addEventListener('click',function(e){ var a=e.target.closest('a'); if(!a) return; q('.a20-vl').value=a.dataset.go; view(); });
     render();
@@ -853,7 +853,7 @@ $til = <span class="tb">pll_current_language</span>();                 <span cla
   <h3>Sample task 3. Menu, language switcher and strings</h3>
   <ol class="steps">
     <li><div class="st-title">A menu for each language</div><p><b>Appearance → Menus</b>: create “Main menu (uz)”, “Main menu (ru)” and “Main menu (en)”, and in “Menu locations” assign each to its language (Polylang multiplies the locations by language). Block themes use the language switcher block.</p></li>
-    <li><div class="st-title">Til almashtirgich</div><p>In the menu editor, add the “Language switcher” item from the left side to the menu: show names, do not hide the current language, and “hide languages with no translation” depending on the project.</p></li>
+    <li><div class="st-title">Language switcher</div><p>In the menu editor, add the “Language switcher” item from the left side to the menu: show names, do not hide the current language, and “hide languages with no translation” depending on the project.</p></li>
     <li><div class="st-title">String translations</div><p><b>Languages → String translations</b>: the site name and tagline (ADU yangiliklari → Новости АГУ → ASU News) and widget titles. For the texts of your own theme use <code>pll_register_string()</code> (the code is in the theory notes).</p></li>
     <li><div class="st-title">Theme texts (.po/.mo)</div><p>Theme texts such as “Read more” and “Leave a comment” come from the WordPress translation pack; if something is missing, edit the <code>ru_RU.po</code> file with <b>Loco Translate</b>. In the theme code the texts must be written as <code>__( 'Batafsil', 'adu' )</code>.</p></li>
     <li><div class="st-title">Check hreflang</div><p>Open the Russian post → right-click → “View page source” → search for <code>hreflang</code>. There should be <code>&lt;link rel="alternate"&gt;</code> tags for all three languages.</p></li>
@@ -861,10 +861,10 @@ $til = <span class="tb">pll_current_language</span>();                 <span cla
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Predict the result"><script type="application/json">
-  [{"t":"A page with no translation","task":"<p>In the simulator, “Kafedralar” exists only in Uzbek. In the Russian view click the “English” link in the language switcher (“hide languages with no translation” is off).</p>","predict":{"q":"Where does the user land?","o":["On the English Kafedralar page","On the English home page","404 sahifaga","O‘zbekcha Kafedralarga"],"a":1},"result":"The English home page","why":"There is no <code>en</code> in the translation group. In such a case Polylang sends the link in the language switcher to that language’s home page.","more":"To avoid confusing the user, you must either turn on “hide languages with no translation” or write the translation."},
-   {"t":"The default language is hidden","task":"<p>URL mode — directory, the default language (uz) hidden.</p>","predict":{"q":"The address of the Uzbek “Qabul-2027”?","o":["/uz/qabul-2027/","/qabul-2027/","/qabul-2027/?lang=uz","uz.adu.uz/qabul-2027/"],"a":1},"result":"<code>https://adu.uz/qabul-2027/</code>","why":"The language code is hidden in the URL of the default language, while the others are in the <code>/ru/</code> and <code>/en/</code> directories.","more":"When multilingual support is added to an existing site, this option does not break the old links — important for SEO."},
-   {"t":"Bog‘lanmagan tarjima","task":"<p>The editor created the Russian post separately through “Posts → Add New” and set its language to “Русский”, but did not choose the Uzbek post in the “Translations” block.</p>","predict":{"q":"If you click “Русский” in the language switcher on the Uzbek post?","o":["It goes to the Russian post","It goes to the Russian home page","Xato chiqadi","The two posts merge"],"a":1},"result":"The Russian home page","why":"The posts are not in one translation group — the plugin does not know they are translations.","more":"You have to link them in the editor’s “Languages” block (or through the “+” in the posts list)."},
-   {"t":"Brauzer tili","task":"<p>Polylang’da «Brauzer tilini aniqlash» yoqilgan. Moskvadagi hamkor brauzeri <code>Accept-Language: ru-RU,ru;q=0.9,en;q=0.8</code> yuboradi va bosh sahifani ochadi.</p>","predict":{"q":"Which language’s home page opens?","o":["O‘zbekcha","Ruscha","Inglizcha","A choice window appears"],"a":1},"result":"Ruscha","why":"Eng yuqori ustuvorlikdagi mavjud til — <code>ru</code> (q=1 va 0.9).","more":"Bu faqat bosh sahifaga birinchi kirishda ishlaydi; foydalanuvchi tanlovi cookie’da saqlanadi va keyin hurmat qilinadi."}]
+  [{"t":"A page with no translation","task":"<p>In the simulator “Departments” exists only in Uzbek. In the Russian view, click the “English” link in the language switcher (“hide untranslated” is off).</p>","predict":{"q":"Where does the user land?","o":["The English Departments page","The English home page","To a 404 page","The Uzbek Departments page"],"a":1},"result":"The English home page","why":"The translation group has no <code>en</code>. In this case Polylang points the switcher link to that language's home page.","more":"So as not to confuse users, enable “hide languages with no translation” or write the translation."},
+   {"t":"The default language is hidden","task":"<p>URL mode — directory, the default language (uz) is hidden.</p>","predict":{"q":"The address of the Uzbek “Qabul-2027”?","o":["/uz/qabul-2027/","/qabul-2027/","/qabul-2027/?lang=uz","uz.adu.uz/qabul-2027/"],"a":1},"result":"<code>https://adu.uz/qabul-2027/</code>","why":"The language code is hidden in the default language's URL, while the others are under the <code>/ru/</code> and <code>/en/</code> directories.","more":"When adding multilingual support to an existing site, this option does not break old links — important for SEO."},
+   {"t":"An unlinked translation","task":"<p>The editor created a Russian post separately via “Posts → Add New” and set its language to “Русский”, but did not select the Uzbek post in the “Translations” box.</p>","predict":{"q":"What if “Русский” is clicked in the language switcher on the Uzbek post?","o":["It goes to the Russian post","It goes to the Russian home page","An error occurs","The two posts merge"],"a":1},"result":"The Russian home page","why":"The posts are not in one translation group — the plugin does not know they are translations.","more":"They must be linked in the editor's “Languages” box (or with the “+” in the post list)."},
+   {"t":"Browser language","task":"<p>“Detect browser language” is on in Polylang. A partner's browser in Moscow sends <code>Accept-Language: ru-RU,ru;q=0.9,en;q=0.8</code> and opens the home page.</p>","predict":{"q":"In which language will the home page open?","o":["Uzbek","Russian","English","A choice dialog appears"],"a":1},"result":"Russian","why":"The available language with the highest priority — <code>ru</code> (q=1 and 0.9).","more":"This works only on the first visit to the home page; the user's choice is saved in a cookie and respected afterwards."}]
   </script></div>
 </section>
 
@@ -877,7 +877,7 @@ $til = <span class="tb">pll_current_language</span>();                 <span cla
 TILLAR = ["uz", "ru", "en"]
 yol = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"/ru/priyom-2027/","out":"ru"},{"in":"/qabul-2027/","out":"uz","nom":"asosiy til"},{"in":"/en/","out":"en"},{"in":"/","out":"uz","nom":"bosh sahifa"},{"in":"/de/qabul/","out":"uz","nom":"de — til emas, slug"},{"in":"/ru","out":"ru","nom":"oxirida / yo‘q"}]</script>
+  <script type="application/json" class="testlar">[{"in":"/ru/priyom-2027/","out":"ru"},{"in":"/qabul-2027/","out":"uz","nom":"main language"},{"in":"/en/","out":"en"},{"in":"/","out":"uz","nom":"home page"},{"in":"/de/qabul/","out":"uz","nom":"de is not a language but a slug"},{"in":"/ru","out":"ru","nom":"no / at the end"}]</script>
   <script type="text/plain" class="yechim">
 TILLAR = ["uz", "ru", "en"]
 yol = input()
@@ -893,7 +893,7 @@ else:
 MAVJUD = ["uz", "ru", "en"]
 sarlavha = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"ru-RU,ru;q=0.9,en;q=0.8","out":"ru"},{"in":"en-US,en;q=0.9","out":"en"},{"in":"de-DE,de;q=0.9,fr;q=0.8","out":"uz","nom":"mos til yo‘q"},{"in":"fr;q=0.9,en;q=0.95,ru;q=0.5","out":"en","nom":"q bo‘yicha saralash"},{"in":"uz-UZ,ru;q=0.5","out":"uz"},{"in":"de,ru;q=0","out":"uz","nom":"q=0 — qabul qilinmaydi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"ru-RU,ru;q=0.9,en;q=0.8","out":"ru"},{"in":"en-US,en;q=0.9","out":"en"},{"in":"de-DE,de;q=0.9,fr;q=0.8","out":"uz","nom":"no matching language"},{"in":"fr;q=0.9,en;q=0.95,ru;q=0.5","out":"en","nom":"sorting by q"},{"in":"uz-UZ,ru;q=0.5","out":"uz"},{"in":"de,ru;q=0","out":"uz","nom":"q=0 — not accepted"}]</script>
   <script type="text/plain" class="yechim">
 MAVJUD = ["uz", "ru", "en"]
 sarlavha = input()
@@ -919,7 +919,7 @@ print(tanlov)
 JADVAL = {"а":"a","б":"b","в":"v","г":"g","д":"d","е":"e","ё":"yo","ж":"zh","з":"z","и":"i","й":"y","к":"k","л":"l","м":"m","н":"n","о":"o","п":"p","р":"r","с":"s","т":"t","у":"u","ф":"f","х":"kh","ц":"ts","ч":"ch","ш":"sh","щ":"shch","ъ":"","ы":"y","ь":"","э":"e","ю":"yu","я":"ya"}
 sarlavha = input().lower()
   </script>
-  <script type="application/json" class="testlar">[{"in":"Приём-2027: новые направления","out":"priyom-2027-novye-napravleniya"},{"in":"Кафедра компьютерного инжиниринга","out":"kafedra-kompyuternogo-inzhiniringa"},{"in":"Объявления и события!","out":"obyavleniya-i-sobytiya","nom":"ъ va ! belgisi"},{"in":"Мастер-класс по WordPress","out":"master-klass-po-wordpress","nom":"lotin so‘z aralash"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Приём-2027: новые направления","out":"priyom-2027-novye-napravleniya"},{"in":"Кафедра компьютерного инжиниринга","out":"kafedra-kompyuternogo-inzhiniringa"},{"in":"Объявления и события!","out":"obyavleniya-i-sobytiya","nom":"the ъ and ! characters"},{"in":"Мастер-класс по WordPress","out":"master-klass-po-wordpress","nom":"mixed with a Latin word"}]</script>
   <script type="text/plain" class="yechim">
 JADVAL = {"а":"a","б":"b","в":"v","г":"g","д":"d","е":"e","ё":"yo","ж":"zh","з":"z","и":"i","й":"y","к":"k","л":"l","м":"m","н":"n","о":"o","п":"p","р":"r","с":"s","т":"t","у":"u","ф":"f","х":"kh","ц":"ts","ч":"ch","ш":"sh","щ":"shch","ъ":"","ы":"y","ь":"","э":"e","ю":"yu","я":"ya"}
 sarlavha = input().lower()
@@ -991,7 +991,7 @@ ORDER BY language_code;
 asosiy = input()
 n = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"uz\n3\nuz https://adu.uz/qabul-2027/\nru https://adu.uz/ru/priyom-2027/\nen https://adu.uz/en/admission-2027/","out":"<link rel=\"alternate\" hreflang=\"uz\" href=\"https://adu.uz/qabul-2027/\">\n<link rel=\"alternate\" hreflang=\"ru\" href=\"https://adu.uz/ru/priyom-2027/\">\n<link rel=\"alternate\" hreflang=\"en\" href=\"https://adu.uz/en/admission-2027/\">\n<link rel=\"alternate\" hreflang=\"x-default\" href=\"https://adu.uz/qabul-2027/\">"},{"in":"uz\n2\nru https://adu.uz/ru/kafedry/\nen https://adu.uz/en/departments/","out":"<link rel=\"alternate\" hreflang=\"ru\" href=\"https://adu.uz/ru/kafedry/\">\n<link rel=\"alternate\" hreflang=\"en\" href=\"https://adu.uz/en/departments/\">","nom":"asosiy tarjima yo‘q"}]</script>
+  <script type="application/json" class="testlar">[{"in":"uz\n3\nuz https://adu.uz/qabul-2027/\nru https://adu.uz/ru/priyom-2027/\nen https://adu.uz/en/admission-2027/","out":"<link rel=\"alternate\" hreflang=\"uz\" href=\"https://adu.uz/qabul-2027/\">\n<link rel=\"alternate\" hreflang=\"ru\" href=\"https://adu.uz/ru/priyom-2027/\">\n<link rel=\"alternate\" hreflang=\"en\" href=\"https://adu.uz/en/admission-2027/\">\n<link rel=\"alternate\" hreflang=\"x-default\" href=\"https://adu.uz/qabul-2027/\">"},{"in":"uz\n2\nru https://adu.uz/ru/kafedry/\nen https://adu.uz/en/departments/","out":"<link rel=\"alternate\" hreflang=\"ru\" href=\"https://adu.uz/ru/kafedry/\">\n<link rel=\"alternate\" hreflang=\"en\" href=\"https://adu.uz/en/departments/\">","nom":"no main translation"}]</script>
   <script type="text/plain" class="yechim">
 asosiy = input()
 n = int(input())
@@ -1033,8 +1033,8 @@ const JORIY = "ru";
   <script type="application/json" class="talablar">[
     {"js":"return document.querySelectorAll('#tillar li a').length===2 && !document.querySelector('#tillar a[hreflang=\"en\"]')","nom":"Only the 2 languages that have a translation"},
     {"js":"var a=document.querySelector('#tillar a[hreflang=\"uz\"]'); return !!a && a.getAttribute('href')==='/qabul-2027/' && a.getAttribute('lang')==='uz' && a.textContent.trim()==='O‘zbekcha'","nom":"uz link: href, hreflang, lang, name"},
-    {"js":"var a=document.querySelector('#tillar a[aria-current=\"page\"]'); return !!a && a.getAttribute('hreflang')==='ru' && a.parentElement.classList.contains('joriy')","nom":"Joriy til: li.joriy + aria-current"},
-    {"js":"return document.documentElement.lang==='ru'","nom":"html elementining lang atributi = ru"}
+    {"js":"var a=document.querySelector('#tillar a[aria-current=\"page\"]'); return !!a && a.getAttribute('hreflang')==='ru' && a.parentElement.classList.contains('joriy')","nom":"Current language: li.joriy + aria-current"},
+    {"js":"return document.documentElement.lang==='ru'","nom":"the lang attribute of the html element = ru"}
   ]</script>
   <script type="text/plain" class="yechim-js">
 const TILLAR = [
@@ -1094,7 +1094,7 @@ tillar = input().split()
 n = int(input())
 guruhlar = {}   # {trid: {til: sarlavha}}
     </script>
-    <script type="application/json" class="testlar">[{"in":"uz ru en\n6\n10;uz;Qabul-2027\n10;ru;Приём-2027\n10;en;Admission 2027\n11;uz;Kafedralar\n11;ru;Кафедры\n12;uz;Kontaktlar","out":"#10: uz ✓ ru ✓ en ✓\n#11: uz ✓ ru ✓ en ✗\n#12: uz ✓ ru ✗ en ✗\nuz: 100%\nru: 67%\nen: 33%\nTarjima kerak: 3 ta"},{"in":"uz ru\n3\n7;uz;Yangiliklar\n5;ru;Новости\n7;ru;Новости","out":"#5: uz ✗ ru ✓\n#7: uz ✓ ru ✓\nuz: 50%\nru: 100%\nTarjima kerak: 1 ta","nom":"tartibsiz trid, asosiy til yo‘q guruh"}]</script>
+    <script type="application/json" class="testlar">[{"in":"uz ru en\n6\n10;uz;Qabul-2027\n10;ru;Приём-2027\n10;en;Admission 2027\n11;uz;Kafedralar\n11;ru;Кафедры\n12;uz;Kontaktlar","out":"#10: uz ✓ ru ✓ en ✓\n#11: uz ✓ ru ✓ en ✗\n#12: uz ✓ ru ✗ en ✗\nuz: 100%\nru: 67%\nen: 33%\nTarjima kerak: 3 ta"},{"in":"uz ru\n3\n7;uz;Yangiliklar\n5;ru;Новости\n7;ru;Новости","out":"#5: uz ✗ ru ✓\n#7: uz ✓ ru ✓\nuz: 50%\nru: 100%\nTarjima kerak: 1 ta","nom":"unordered trid, a group without the main language"}]</script>
     <script type="text/plain" class="yechim">
 tillar = input().split()
 n = int(input())
@@ -1120,11 +1120,11 @@ print(f"Tarjima kerak: {kerak} ta")
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"One of the main differences between Polylang and WPML?","o":["Polylang bepul (Pro pullik), WPML pullik; WPML tarjimalarni alohida jadvallarda saqlaydi","Polylang supports only English","WPML does not work in WordPress","They are the same plugin"],"a":0,"e":"Polylang uses taxonomies, WPML uses tables such as icl_translations."},
-   {"q":"Which setting is convenient so that old links do not break when multilingual support is added to an existing site?","o":["Directory mode + the default language hidden in the URL","A separate domain for each language","?lang= parametri barcha tillar uchun","Not changing the URL and storing the language in a cookie"],"a":0,"e":"The Uzbek addresses stay as before, the new languages are under /ru/ and /en/."},
-   {"q":"Where do you translate the site title and tagline (Polylang)?","o":["Languages → String translations","Posts → Add New","Settings → General (separately for each language)","Mavzu fayllari"],"a":0,"e":"Non-post texts are string translations."},
-   {"q":"Why are hreflang tags needed?","o":["To show search engines the versions of the page in other languages","Sahifani tezlashtirish","To perform the translation automatically","Parolni himoyalash"],"a":0,"e":"The page in the user’s language appears in the search results."},
-   {"q":"How do you write the code so that the text of the theme’s “Batafsil” button becomes translatable?","o":["<code>esc_html_e( 'Batafsil', 'adu' )</code>","<code>echo 'Batafsil';</code>","<code>print_r('Batafsil')</code>","<code>&lt;!-- Batafsil --&gt;</code>"],"a":0,"e":"A translation function + a text domain → translation through .po/.mo."}]
+  [{"q":"One of the main differences between Polylang and WPML?","o":["Polylang is free (Pro is paid), WPML is paid; WPML stores translations in separate tables","Polylang supports only English","WPML does not work in WordPress","They are the same plugin"],"a":0,"e":"Polylang uses taxonomies, WPML uses tables such as icl_translations."},
+   {"q":"Which setting is convenient so that old links do not break when multilingual support is added to an existing site?","o":["Directory mode + the default language hidden in the URL","A separate domain for each language","A ?lang= parameter for all languages","Leave the URL unchanged and store the language in a cookie"],"a":0,"e":"The Uzbek addresses stay as before; the new languages are at /ru/ and /en/."},
+   {"q":"Where do you translate the site title and tagline (Polylang)?","o":["Languages → String translations","Posts → Add New","Settings → General (separately for each language)","Theme files"],"a":0,"e":"Texts that are not posts — string translations."},
+   {"q":"What are hreflang tags for?","o":["To show search engines the versions of a page in other languages","To speed up the page","To translate automatically","Password-protecting it"],"a":0,"e":"The page in the user's language appears in search results."},
+   {"q":"How is the code written to make the text of the theme's “Read more” button translatable?","o":["<code>esc_html_e( 'Batafsil', 'adu' )</code>","<code>echo 'Batafsil';</code>","<code>print_r('Batafsil')</code>","<code>&lt;!-- Batafsil --&gt;</code>"],"a":0,"e":"A translation function + text domain → translation through .po/.mo."}]
   </script></div>
 </section>
 
@@ -1151,7 +1151,7 @@ print(f"Tarjima kerak: {kerak} ta")
     <li>Using the WPML documentation, write the steps for doing the same job in WPML and compare it with Polylang on 6 criteria; add brief information on multilingual support (core capabilities) in Joomla and Drupal.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Universitet sayti: uz (asosiy), ru, en; katalog rejimi; «Qabul» bo‘limi to‘liq uch tilda.","Mehmonxona sayti: uz, ru, en; xona turlari sahifalari; brauzer tilini aniqlash yoqilgan.","Turistik agentlik: en (asosiy), uz, ru; xorijiy mijozlar uchun; hreflang va x-default tahlili.","Restoran: uz, ru; menyu postlari va kategoriyalari tarjimasi; til almashtirgich — bayroqsiz, nomlar bilan.","Onlayn do‘kon (ma’lumot sahifalari): uz, ru; yetkazib berish va to‘lov shartlari sahifalari, satr tarjimalari.","Tibbiyot klinikasi: uz, ru, en; shifokorlar sahifalari; subdomen rejimi tahlili (ru.klinika.local).","IT-kurslar markazi: uz, en; kurs sahifalari, mavzu matnlarini Loco Translate bilan tarjima qilish.","A museum site: uz, ru, en, + a 4th language (for example, Korean or Turkish) — a language switcher with 4 languages.","A government service page (for learning): Uzbek Latin and Uzbek Cyrillic variants — problems of setting them up as two “languages”.","Sport klubi: uz, ru; yangiliklar arxivi, tarjimasi yo‘q postlar uchun almashtirgich sozlamasi.","Kutubxona: uz, ru, en; elektron katalog sahifalari, ruscha sluglarni lotinlashtirish.","Kafedra sayti: uz, en; ilmiy maqolalar ro‘yxati, inglizcha versiya xorijiy hamkorlar uchun."]
+  ["University site: uz (default), ru, en; directory mode; the “Admissions” section fully in three languages.","Hotel site: uz, ru, en; room type pages; browser language detection enabled.","Tourist agency: en (default), uz, ru; for foreign clients; analysis of hreflang and x-default.","Restaurant: uz, ru; translation of menu posts and categories; a language switcher with names, no flags.","Online shop (information pages): uz, ru; delivery and payment terms pages, string translations.","Medical clinic: uz, ru, en; doctors' pages; analysis of the subdomain mode (ru.klinika.local).","IT course centre: uz, en; course pages, translating theme texts with Loco Translate.","Museum site: uz, ru, en + a 4th language (e.g. Korean or Turkish) — a switcher for 4 languages.","A public service page (training): Uzbek Latin and Uzbek Cyrillic versions — problems of setting them up as two “languages”.","Sports club: uz, ru; a news archive, switcher settings for untranslated posts.","Library: uz, ru, en; electronic catalogue pages, romanising Russian slugs.","Department site: uz, en; a list of research papers, the English version for foreign partners."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1371,7 +1371,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1383,7 +1383,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Memorize the keyboard shortcuts');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>All keyboard shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>All keyboard shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' or ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1494,7 +1494,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

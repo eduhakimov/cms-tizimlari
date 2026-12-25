@@ -650,14 +650,14 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"SMS gateway","d":"A service that passes a request from the site to the mobile operators. In Uzbekistan there are providers such as Eskiz and Play Mobile. The site calls their HTTP API."},
-   {"t":"Bearer token","d":"A temporary key for API authorization: <code>Authorization: Bearer &lt;token&gt;</code>. When it expires you get 401 and have to refresh the token."},
-   {"t":"wp_mail()","d":"WordPress’ning email yuborish funksiyasi: <code>wp_mail( $kimga, $mavzu, $matn, $sarlavhalar )</code>. Ichida PHPMailer ishlaydi."},
-   {"t":"SMTP","d":"The mail-sending protocol. So that emails do not land in spam, the site sends through a real mail server (Gmail, Yandex, corporate) with SMTP."},
-   {"t":"Action hook","d":"WordPress hodisasi nuqtasi: <code>do_action('user_register', $user_id)</code>. Siz unga <code>add_action</code> bilan o‘z funksiyangizni ulaysiz."},
-   {"t":"Rate limit (429)","d":"A provider’s restriction: if you exceed the allowed requests in a given time, it returns “429 Too Many Requests” — you must retry later."},
-   {"t":"Backoff","d":"Increasing the wait between retries each time: 60 s, 120 s, 240 s… so as not to “choke” the server."},
-   {"t":"Idempotentlik","d":"Repeating the same action does not change the result: the “accepted” SMS for one order is sent only once."}
+   {"t":"SMS gateway","d":"A service that passes requests from a site on to mobile operators. In Uzbekistan there are providers such as Eskiz and Play Mobile. The site calls their HTTP API."},
+   {"t":"Bearer token","d":"A temporary key for API authorisation: <code>Authorization: Bearer &lt;token&gt;</code>. When it expires you get 401 and must renew the token."},
+   {"t":"wp_mail()","d":"WordPress's function for sending email: <code>wp_mail( $kimga, $mavzu, $matn, $sarlavhalar )</code>. It uses PHPMailer internally."},
+   {"t":"SMTP","d":"A mail sending protocol. So that messages do not land in spam, the site sends them by SMTP through a real mail server (Gmail, Yandex, corporate)."},
+   {"t":"Action hook","d":"A WordPress event point: <code>do_action('user_register', $user_id)</code>. You attach your own function to it with <code>add_action</code>."},
+   {"t":"Rate limit (429)","d":"The provider's limit: if you exceed the number of requests allowed in a given time, “429 Too Many Requests” is returned — you need to try again later."},
+   {"t":"Backoff","d":"Increasing the wait between retries each time: 60 s, 120 s, 240 s… So as not to “choke” the server."},
+   {"t":"Idempotence","d":"Repeating the same action does not change the result: the “accepted” SMS for one order is sent only once."}
   ]
   </script></div>
 </section>
@@ -778,11 +778,11 @@ code{color:var(--accent)}
   (function(){
     var w=document.getElementById('a16-hub'); if(!w) return;
     var q=function(s){return w.querySelector(s);}, done={}, D={ism:'Aziza',buyurtma:'1045',summa:'250 000'};
-    function ms(n){ if(done[n]) return; done[n]=1; var li=w.querySelector('.a16-ms li[data-m="'+n+'"]'); if(li){li.className='ok'; li.textContent=':ik-ok: '+li.textContent;} var c=Object.keys(done).length; if(window.KG&&window.KG.setScore) window.KG.setScore('a16-hub',c,6,'Notification center missions'); if(c===6&&window.KG&&window.KG.toast) window.KG.toast(':ik-kubok: Integratsiya ustasi — 6/6!'); }
+    function ms(n){ if(done[n]) return; done[n]=1; var li=w.querySelector('.a16-ms li[data-m="'+n+'"]'); if(li){li.className='ok'; li.textContent=':ik-ok: '+li.textContent;} var c=Object.keys(done).length; if(window.KG&&window.KG.setScore) window.KG.setScore('a16-hub',c,6,'Notification centre missions'); if(c===6&&window.KG&&window.KG.toast) window.KG.toast(':ik-kubok: Integration master — 6/6!'); }
     function fill(t){ return t.replace(/\{ism\}/g,D.ism).replace(/\{buyurtma\}/g,D.buyurtma).replace(/\{summa\}/g,D.summa); }
     function seg(t){ var g=true; for(var i=0;i<t.length;i++){ if(t.charCodeAt(i)>127){g=false;break;} } var b=g?160:70,k=g?153:67,n=t.length; return {tur:g?'GSM-7':'UCS-2',n:n,s:n<=b?1:Math.ceil(n/k)}; }
     function norm(p){ var r=p.replace(/\D/g,''); if(r.length===9) r='998'+r; return (r.length===12&&r.indexOf('998')===0)?r:null; }
-    function info(){ var t=fill(q('.a16-tp').value), s=seg(t); q('.a16-info').textContent=q('.a16-kn').value==='sms'?('SMS: '+s.tur+', '+s.n+' belgi → '+s.s+' segment'):'Matn: '+t.length+' belgi'; }
+    function info(){ var t=fill(q('.a16-tp').value), s=seg(t); q('.a16-info').textContent=q('.a16-kn').value==='sms'?('SMS: '+s.tur+', '+s.n+' characters → '+s.s+' segment'):'Text: '+t.length+' characters'; }
     q('.a16-tp').addEventListener('input',info); q('.a16-kn').addEventListener('change',function(){ var k=q('.a16-kn').value; q('.a16-to').value=k==='sms'?'+998 (90) 123-45-67':(k==='email'?'aziza@mail.uz':'@adu_yangiliklar'); info(); });
     function L(cls,t){ var d=document.createElement('div'); if(cls) d.className=cls; d.textContent=t; return d; }
     q('.a16-go').addEventListener('click',function(){
@@ -793,7 +793,7 @@ code{color:var(--accent)}
       var txt=fill(tpl); add('', '[shablon] '+txt);
       if(/\{\w+\}/.test(txt)) add('wr','[ogohlantirish] noma’lum o‘rinbosar qoldi: '+txt.match(/\{\w+\}/)[0]);
       if(kn==='email'){
-        if(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(to)){ add('no','[validatsiya] email noto‘g‘ri: «'+to+'» — wp_mail() chaqirilmadi'); return; }
+        if(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(to)){ add('no','[validatsiya] email noto‘g‘ri: «'+to+'” — wp_mail() was not called'); return; }
         add('rq','wp_mail( \''+to+'\', \'ADU: xabarnoma\', \''+txt.slice(0,60)+(txt.length>60?'…':'')+'\' )');
         add('rq','[phpmailer_init] SMTP: smtp.gmail.com:587, TLS, login: no-reply@adu.uz');
         add('ok','[SMTP] 250 OK — xat navbatga qabul qilindi'); add('ok','[log] email yuborildi → '+to);
@@ -804,10 +804,10 @@ code{color:var(--accent)}
         add('ok','HTTP 200 {"ok":true,"result":{"message_id":512}}'); add('ok','[log] Telegram: yuborildi'); return;
       }
       var tel=norm(to);
-      if(!tel){ add('no','[validatsiya] telefon raqami noto‘g‘ri: «'+to+'» — no request was sent to the API (money saved)'); ms(4); return; }
+      if(!tel){ add('no','[validatsiya] telefon raqami noto‘g‘ri: «'+to+'” — no request was sent to the API (money saved)'); ms(4); return; }
       add('', '[validatsiya] telefon → '+tel);
-      var s=seg(txt); add(s.s>1?'wr':'', '[sms] '+s.tur+', '+s.n+' belgi → '+s.s+' segment'+(s.s>1?' (narx '+s.s+' barobar!)':''));
-      var req='POST https://sms-provayder.uz/api/v1/send   (namunaviy manzil)\nAuthorization: Bearer eyJhbGciOi…(yashirilgan)\n{"phone":"'+tel+'","text":"'+txt.slice(0,40)+'…","from":"ADU"}';
+      var s=seg(txt); add(s.s>1?'wr':'', '[sms] '+s.tur+', '+s.n+' characters → '+s.s+' segment'+(s.s>1?' (price '+s.s+' times!)':''));
+      var req='POST https://sms-provayder.uz/api/v1/send   (sample address)\nAuthorization: Bearer eyJhbGciOi…(hidden)\n{"phone":"'+tel+'","text":"'+txt.slice(0,40)+'…","from":"ADU"}';
       var ok=function(){ add('ok','HTTP 200 {"id":"msg_8f2a","status":"accepted"}'); add('ok','[log] SMS qabul qilindi, id=msg_8f2a — buyurtma meta: _sms_yuborildi = 1');
         if(ev==='woocommerce_order_status_processing' && /\{buyurtma\}/.test(tpl) && /\{summa\}/.test(tpl)) ms(2);
         if(s.tur==='GSM-7' && s.s===1) ms(3); };
@@ -912,10 +912,10 @@ code{color:var(--accent)}
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Predict the result"><script type="application/json">
-  [{"t":"№ va ‘ belgilari","task":"<p>In the simulator, trigger the SMS channel with the default template (it contains <code>№</code> and <code>so‘m</code>).</p>","predict":{"q":"How many segments will it be?","o":["1 ta, GSM-7","2 ta, UCS-2","3 ta","SMS yuborilmaydi"],"a":1},"result":"UCS-2, 2 segment","why":"A single Unicode character switches the whole message to UCS-2: only 70 characters fit in one SMS, and this text is 78 characters.","more":"Write <code>No</code> instead of <code>№</code> and <code>'</code> instead of <code>‘</code> — it becomes 1 GSM-7 segment (mission 3)."},
-   {"t":"Token eskirdi","task":"<p>Provider status: “Token expired”, “Refresh the token on 401” — turned off.</p>","predict":{"q":"Natija?","o":["The SMS is sent anyway","401, SMS yuborilmaydi","429","The site goes down"],"a":1},"result":"HTTP 401 — the customer did not get the message","why":"The token is stored in a transient, but it has expired on the provider’s side. Without refresh logic, all SMS messages are silently lost.","more":"That is why in the plugin, on a 401, the token is refreshed and the SMS is resent <b>only once</b> (so there is no infinite loop)."},
-   {"t":"Qaysi hook?","task":"<p>Your colleague attaches the SMS to <code>woocommerce_thankyou</code>, with no duplicate check.</p>","predict":{"q":"What if the customer refreshes the “Thank you” page 3 times?","o":["1 ta SMS","3 ta SMS","0 ta SMS","Xato chiqadi"],"a":1},"result":"3 ta SMS","why":"This hook runs when the page is shown, not when the order status changes.","more":"The right way: a status hook (<code>woocommerce_order_status_processing</code>) + the <code>_adu_sms_yuborildi</code> meta flag."},
-   {"t":"422 and retrying","task":"<p>Provayder <code>422 {\"message\":\"Invalid phone\"}</code> qaytardi.</p>","predict":{"q":"What should the plugin do?","o":["Retry after 60 s","Do not retry, write a log and ask to fix the number","Tokenni yangilash","Saytni o‘chirish"],"a":1},"result":"Qayta urinilmaydi","why":"4xx (except 429) means the request itself is wrong. No matter how many times you send it, the result will not change; only money and the limit are spent.","more":"Retry only for temporary errors: 429, 5xx, timeout."}]
+  [{"t":"The № and ‘ characters","task":"<p>In the simulator, run the SMS channel with the default template (containing <code>№</code> and <code>so‘m</code>).</p>","predict":{"q":"How many segments will there be?","o":["1, GSM-7","2, UCS-2","3 ta","No SMS is sent"],"a":1},"result":"UCS-2, 2 segment","why":"One Unicode character switches the whole message to UCS-2: only 70 characters fit in one SMS, and this text is 78 characters.","more":"Write <code>No</code> instead of <code>№</code> and <code>'</code> instead of <code>‘</code> — you get 1 segment in GSM-7 (mission 3)."},
+   {"t":"Token expired","task":"<p>Provider status: “Token expired”, “renew the token on 401” — turned off.</p>","predict":{"q":"Result?","o":["The SMS is sent anyway","401, the SMS is not sent","429","The site crashes"],"a":1},"result":"HTTP 401 — the customer received no message","why":"The token is stored in a transient, but it has expired on the provider's side. Without renewal logic, all SMS messages are silently lost.","more":"That is why on a 401 the plugin renews the token and resends <b>only once</b> (to avoid an endless loop)."},
+   {"t":"Which hook?","task":"<p>A colleague attaches the SMS to <code>woocommerce_thankyou</code> with no duplicate check.</p>","predict":{"q":"What if the customer reloads the “Thank you” page 3 times?","o":["1 SMS","3 SMS messages","0 SMS messages","An error occurs"],"a":1},"result":"3 SMS messages","why":"This hook runs when the page is displayed, not when the order status changes.","more":"The right way: a status hook (<code>woocommerce_order_status_processing</code>) + an <code>_adu_sms_yuborildi</code> meta flag."},
+   {"t":"422 and retrying","task":"<p>The provider returned <code>422 {\"message\":\"Invalid phone\"}</code>.</p>","predict":{"q":"What should the plugin do?","o":["Retry after 60 s","Do not retry; write a log and ask for the number to be corrected","Refreshing the token","Delete the site"],"a":1},"result":"No retry","why":"4xx (except 429) means the request itself is wrong. However many times you send it, the result is the same; only money and the limit are spent.","more":"Retry only for temporary errors: 429, 5xx, timeout."}]
   </script></div>
 </section>
 
@@ -927,7 +927,7 @@ code{color:var(--accent)}
   <script type="text/plain" class="kod">
 tel = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"+998 (90) 123-45-67","out":"998901234567"},{"in":"90 123 45 67","out":"998901234567","nom":"9 ta raqam"},{"in":"998 74 223 00 00","out":"998742230000"},{"in":"+7 900 123 45 67","out":"Noto‘g‘ri raqam","nom":"boshqa davlat"},{"in":"12345","out":"Noto‘g‘ri raqam","nom":"qisqa"}]</script>
+  <script type="application/json" class="testlar">[{"in":"+998 (90) 123-45-67","out":"998901234567"},{"in":"90 123 45 67","out":"998901234567","nom":"9 digits"},{"in":"998 74 223 00 00","out":"998742230000"},{"in":"+7 900 123 45 67","out":"Noto‘g‘ri raqam","nom":"another country"},{"in":"12345","out":"Noto‘g‘ri raqam","nom":"short"}]</script>
   <script type="text/plain" class="yechim">
 tel = input()
 raqam = "".join(c for c in tel if c.isdigit())
@@ -947,7 +947,7 @@ buyurtma = input()
 summa = int(input())
 # maslahat: f"{summa:,}" -> "250,000"
   </script>
-  <script type="application/json" class="testlar">[{"in":"Salom {ism}! #{buyurtma} buyurtma: {summa} so'm\nAziz\n1045\n250000","out":"Salom Aziz! #1045 buyurtma: 250 000 so'm"},{"in":"{ism}, {summa} so'm to'lov kutilmoqda. {sana}\nMalika\n77\n1500000","out":"Malika, 1 500 000 so'm to'lov kutilmoqda. {sana}","nom":"noma’lum {sana} qoladi"},{"in":"Kod: {buyurtma}\nX\n4821\n0","out":"Kod: 4821","nom":"faqat bitta o‘rinbosar"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Salom {ism}! #{buyurtma} buyurtma: {summa} so'm\nAziz\n1045\n250000","out":"Salom Aziz! #1045 buyurtma: 250 000 so'm"},{"in":"{ism}, {summa} so'm to'lov kutilmoqda. {sana}\nMalika\n77\n1500000","out":"Malika, 1 500 000 so'm to'lov kutilmoqda. {sana}","nom":"unknown {sana} stays"},{"in":"Kod: {buyurtma}\nX\n4821\n0","out":"Kod: 4821","nom":"only one substitute"}]</script>
   <script type="text/plain" class="yechim">
 shablon = input()
 ism = input()
@@ -962,7 +962,7 @@ print(matn)
   <script type="text/plain" class="kod">
 matn = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"Buyurtmangiz №1045 yo‘lga chiqdi — kuryer qo‘ng‘iroq qiladi.","out":"Buyurtmangiz No1045 yo'lga chiqdi - kuryer qo'ng'iroq qiladi.\nGSM-7: 61 belgi, 1 SMS"},{"in":"«ADU» kutubxonasi: kitobni qaytarish muddati ertaga.","out":"\"ADU\" kutubxonasi: kitobni qaytarish muddati ertaga.\nGSM-7: 52 belgi, 1 SMS"},{"in":"Привет","out":"Привет\nUCS-2: 6 belgi, 1 SMS","nom":"kirill — UCS-2 qoladi"},{"in":"Kod: 4821","out":"Kod: 4821\nGSM-7: 9 belgi, 1 SMS"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Buyurtmangiz №1045 yo‘lga chiqdi — kuryer qo‘ng‘iroq qiladi.","out":"Buyurtmangiz No1045 yo'lga chiqdi - kuryer qo'ng'iroq qiladi.\nGSM-7: 61 belgi, 1 SMS"},{"in":"«ADU» kutubxonasi: kitobni qaytarish muddati ertaga.","out":"\"ADU\" kutubxonasi: kitobni qaytarish muddati ertaga.\nGSM-7: 52 belgi, 1 SMS"},{"in":"Привет","out":"Привет\nUCS-2: 6 belgi, 1 SMS","nom":"Cyrillic — stays UCS-2"},{"in":"Kod: 4821","out":"Kod: 4821\nGSM-7: 9 belgi, 1 SMS"}]</script>
   <script type="text/plain" class="yechim">
 matn = input()
 for b in "‘’ʻʼ`":
@@ -984,7 +984,7 @@ print(f"{tur}: {n} belgi, {sms} SMS")
   <script type="text/plain" class="kod">
 javoblar = list(map(int, input().split()))
   </script>
-  <script type="application/json" class="testlar">[{"in":"200","out":"1-urinish: 200 — yuborildi"},{"in":"429 200","out":"1-urinish: 429 — 60 s dan keyin qayta\n2-urinish: 200 — yuborildi"},{"in":"500 429 503 200","out":"1-urinish: 500 — 60 s dan keyin qayta\n2-urinish: 429 — 120 s dan keyin qayta\n3-urinish: 503 — 240 s dan keyin qayta\n4-urinish: 200 — yuborildi"},{"in":"429 500 429 500 200","out":"1-urinish: 429 — 60 s dan keyin qayta\n2-urinish: 500 — 120 s dan keyin qayta\n3-urinish: 429 — 240 s dan keyin qayta\n4-urinish: 500 — urinishlar tugadi, administratorga xabar","nom":"limit tugadi"},{"in":"422","out":"1-urinish: 422 — qayta urinilmaydi (so‘rov xato)"},{"in":"429 401","out":"1-urinish: 429 — 60 s dan keyin qayta\n2-urinish: 401 — qayta urinilmaydi (so‘rov xato)"}]</script>
+  <script type="application/json" class="testlar">[{"in":"200","out":"1-urinish: 200 — yuborildi"},{"in":"429 200","out":"1-urinish: 429 — 60 s dan keyin qayta\n2-urinish: 200 — yuborildi"},{"in":"500 429 503 200","out":"1-urinish: 500 — 60 s dan keyin qayta\n2-urinish: 429 — 120 s dan keyin qayta\n3-urinish: 503 — 240 s dan keyin qayta\n4-urinish: 200 — yuborildi"},{"in":"429 500 429 500 200","out":"1-urinish: 429 — 60 s dan keyin qayta\n2-urinish: 500 — 120 s dan keyin qayta\n3-urinish: 429 — 240 s dan keyin qayta\n4-urinish: 500 — urinishlar tugadi, administratorga xabar","nom":"the limit is used up"},{"in":"422","out":"1-urinish: 422 — qayta urinilmaydi (so‘rov xato)"},{"in":"429 401","out":"1-urinish: 429 — 60 s dan keyin qayta\n2-urinish: 401 — qayta urinilmaydi (so‘rov xato)"}]</script>
   <script type="text/plain" class="yechim">
 javoblar = list(map(int, input().split()))
 for k, s in enumerate(javoblar, 1):
@@ -1007,7 +1007,7 @@ for k, s in enumerate(javoblar, 1):
 n = int(input())
 yuborilgan = set()
   </script>
-  <script type="application/json" class="testlar">[{"in":"5\n1045;processing\n1045;processing\n1045;completed\n1046;processing\n1045;processing","out":"YUBORISH 1045 processing\nO‘TKAZILDI 1045 processing\nYUBORISH 1045 completed\nYUBORISH 1046 processing\nO‘TKAZILDI 1045 processing\nYuborildi: 3, o‘tkazildi: 2"},{"in":"2\n7;completed\n8;completed","out":"YUBORISH 7 completed\nYUBORISH 8 completed\nYuborildi: 2, o‘tkazildi: 0","nom":"takror yo‘q"},{"in":"3\n9;processing\n9;processing\n9;processing","out":"YUBORISH 9 processing\nO‘TKAZILDI 9 processing\nO‘TKAZILDI 9 processing\nYuborildi: 1, o‘tkazildi: 2","nom":"«Rahmat» sahifasi 3 marta"}]</script>
+  <script type="application/json" class="testlar">[{"in":"5\n1045;processing\n1045;processing\n1045;completed\n1046;processing\n1045;processing","out":"YUBORISH 1045 processing\nO‘TKAZILDI 1045 processing\nYUBORISH 1045 completed\nYUBORISH 1046 processing\nO‘TKAZILDI 1045 processing\nYuborildi: 3, o‘tkazildi: 2"},{"in":"2\n7;completed\n8;completed","out":"YUBORISH 7 completed\nYUBORISH 8 completed\nYuborildi: 2, o‘tkazildi: 0","nom":"no repeats"},{"in":"3\n9;processing\n9;processing\n9;processing","out":"YUBORISH 9 processing\nO‘TKAZILDI 9 processing\nO‘TKAZILDI 9 processing\nYuborildi: 1, o‘tkazildi: 2","nom":"the “Rahmat” page 3 times"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 yuborilgan = set()
@@ -1035,10 +1035,10 @@ print(f"Yuborildi: {a}, o‘tkazildi: {b}")
   <script type="text/plain" class="css">
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"return document.querySelectorAll('table.buyurtma tbody tr').length===3","nom":"table.buyurtma: tbody da 3 ta mahsulot qatori"},
-    {"js":"var f=document.querySelector('table.buyurtma tfoot'); return !!f && f.textContent.indexOf('Jami')>=0","nom":"A “Jami” row in tfoot"},
-    {"js":"return document.querySelectorAll('td[style]').length>=5","nom":"At least 5 td with inline style"},
-    {"js":"var a=document.querySelector('a.tugma'); return !!a && /^https?:\\/\\//.test(a.getAttribute('href')||'') && !!a.getAttribute('style')","nom":"a.tugma: to‘liq URL va inline style"},
+    {"js":"return document.querySelectorAll('table.buyurtma tbody tr').length===3","nom":"table.buyurtma: 3 product rows in tbody"},
+    {"js":"var f=document.querySelector('table.buyurtma tfoot'); return !!f && f.textContent.indexOf('Jami')>=0","nom":"a “Jami” row in tfoot"},
+    {"js":"return document.querySelectorAll('td[style]').length>=5","nom":"At least 5 td elements with inline style"},
+    {"js":"var a=document.querySelector('a.tugma'); return !!a && /^https?:\\/\\//.test(a.getAttribute('href')||'') && !!a.getAttribute('style')","nom":"a.tugma: full URL and inline style"},
     {"js":"var css=[].map.call(document.querySelectorAll('style'),function(s){return s.textContent;}).join(''); return css.replace(/body\\{font-family:system-ui,sans-serif;margin:12px\\}/,'').trim()===''","nom":"No external CSS (everything inline)"}
   ]</script>
   <script type="text/plain" class="yechim">
@@ -1097,7 +1097,7 @@ SHABLON = {
 }
 n = int(input())
     </script>
-    <script type="application/json" class="testlar">[{"in":"5\nbuyurtma;Aziz;+998 (90) 123-45-67;;250000\nbuyurtma;Malika;;Malika@Mail.uz;1500000\nyuborildi;Aziz;90 123 45 67;;\nbuyurtma;Aziz;998901234567;;250000\nbuyurtma;Jasur;12345;;99000","out":"SMS 998901234567: Hurmatli Aziz, buyurtmangiz qabul qilindi. Summa: 250 000 so'm.\nEMAIL malika@mail.uz: Hurmatli Malika, buyurtmangiz qabul qilindi. Summa: 1 500 000 so'm.\nSMS 998901234567: Hurmatli Aziz, buyurtmangiz yo'lga chiqdi.\nTAKROR Aziz\nXATO Jasur: aloqa ma'lumoti yo'q\nJami: 2 SMS, 1 email, 1 xato, 1 takror","nom":"aralash navbat"},{"in":"4\nyuborildi;Dilnoza;;dilnoza@adu.uz;\nyuborildi;Dilnoza;;DILNOZA@adu.uz ;\nqaytarildi;Sardor;+998 91 000 00 01;;\nbuyurtma;Sardor;+998 91 000 00 01;;45000","out":"EMAIL dilnoza@adu.uz: Hurmatli Dilnoza, buyurtmangiz yo'lga chiqdi.\nTAKROR Dilnoza\nXATO Sardor: noma'lum hodisa\nSMS 998910000001: Hurmatli Sardor, buyurtmangiz qabul qilindi. Summa: 45 000 so'm.\nJami: 1 SMS, 1 email, 1 xato, 1 takror","nom":"katta harfli email takrori, noma’lum hodisa"}]</script>
+    <script type="application/json" class="testlar">[{"in":"5\nbuyurtma;Aziz;+998 (90) 123-45-67;;250000\nbuyurtma;Malika;;Malika@Mail.uz;1500000\nyuborildi;Aziz;90 123 45 67;;\nbuyurtma;Aziz;998901234567;;250000\nbuyurtma;Jasur;12345;;99000","out":"SMS 998901234567: Hurmatli Aziz, buyurtmangiz qabul qilindi. Summa: 250 000 so'm.\nEMAIL malika@mail.uz: Hurmatli Malika, buyurtmangiz qabul qilindi. Summa: 1 500 000 so'm.\nSMS 998901234567: Hurmatli Aziz, buyurtmangiz yo'lga chiqdi.\nTAKROR Aziz\nXATO Jasur: aloqa ma'lumoti yo'q\nJami: 2 SMS, 1 email, 1 xato, 1 takror","nom":"mixed queue"},{"in":"4\nyuborildi;Dilnoza;;dilnoza@adu.uz;\nyuborildi;Dilnoza;;DILNOZA@adu.uz ;\nqaytarildi;Sardor;+998 91 000 00 01;;\nbuyurtma;Sardor;+998 91 000 00 01;;45000","out":"EMAIL dilnoza@adu.uz: Hurmatli Dilnoza, buyurtmangiz yo'lga chiqdi.\nTAKROR Dilnoza\nXATO Sardor: noma'lum hodisa\nSMS 998910000001: Hurmatli Sardor, buyurtmangiz qabul qilindi. Summa: 45 000 so'm.\nJami: 1 SMS, 1 email, 1 xato, 1 takror","nom":"duplicate email in capital letters, unknown event"}]</script>
     <script type="text/plain" class="yechim">
 def norm(t):
     r = "".join(c for c in t if c.isdigit())
@@ -1149,11 +1149,11 @@ print(f"Jami: {sms} SMS, {email} email, {xato} xato, {takror} takror")
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"Which hook is the best for sending an SMS when a new order is paid?","o":["<code>woocommerce_order_status_processing</code>","<code>woocommerce_thankyou</code>","<code>wp_head</code>","<code>init</code>"],"a":0,"e":"Holat o‘zgarganda bir marta ishlaydi; «Rahmat» sahifasi esa har ochilganda."},
-   {"q":"The SMS provider returned 401. What is the right action?","o":["Refresh the token and resend once","Resend endlessly","Raqamni o‘chirish","Do nothing"],"a":0,"e":"The token has expired — refresh it and repeat once."},
-   {"q":"In which response is a retry (backoff) appropriate?","o":["429 va 5xx","422","400","404"],"a":0,"e":"Temporary errors: a limit, the server, the network."},
-   {"q":"Where do you see emails sent from LocalWP without them reaching real mail?","o":["Mailpit (MailHog in older versions)","phpMyAdmin","wp-content/uploads","Brauzer cookie’lari"],"a":0,"e":"The mail catcher intercepts all outgoing emails."},
-   {"q":"What does writing the word “to‘lov” as “to'lov” change in an SMS?","o":["The message stays in GSM-7, and more characters fit in a segment","Hech narsani","Xabar yuborilmaydi","It only affects email"],"a":0,"e":"‘ (U+2018) is not in GSM-7 — it switches the message to UCS-2 (70 characters)."}]
+  [{"q":"The most suitable hook for sending an SMS when a new order is paid?","o":["<code>woocommerce_order_status_processing</code>","<code>woocommerce_thankyou</code>","<code>wp_head</code>","<code>init</code>"],"a":0,"e":"It runs once when the status changes, whereas the “Thank you” page runs every time it is opened."},
+   {"q":"The SMS provider returned 401. The correct action?","o":["Renew the token and resend once","Resend endlessly","Delete the number","Do nothing"],"a":0,"e":"The token has expired — renew it and repeat once."},
+   {"q":"For which response is a retry (backoff) appropriate?","o":["429 and 5xx","422","400","404"],"a":0,"e":"Temporary errors: limit, server, network."},
+   {"q":"Where in LocalWP can you see sent messages without releasing them to real mail?","o":["Mailpit (MailHog in older versions)","phpMyAdmin","wp-content/uploads","Browser cookies"],"a":0,"e":"The mail catcher intercepts all outgoing messages."},
+   {"q":"What changes in an SMS if the word “to‘lov” is written as “to'lov”?","o":["The message stays in GSM-7 and more characters fit in a segment","Nothing","The message is not sent","It affects only email"],"a":0,"e":"‘ (U+2018) is not in GSM-7 — it switches to UCS-2 (70 characters)."}]
   </script></div>
 </section>
 
@@ -1180,7 +1180,7 @@ print(f"Jami: {sms} SMS, {email} email, {xato} xato, {takror} takror")
     <li>In LocalWP, write a small plugin attached to the event in your variant: validation, request, logging, duplicate protection; keys in <code>wp-config.php</code>.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Shop: an SMS when an order is “delivered” + a feedback-request email 3 days later (WP-Cron).","University: a message to a Telegram channel when a new announcement is published (Bot API sendMessage).","Clinic: an appointment reminder — an SMS 24 hours before the visit (a scheduled task).","Library: an email that a book’s return deadline ends tomorrow (an HTML template).","Fitnes zal: obuna tugashiga 3 kun qolganda SMS; GSM-7 da 160 belgidan oshmasin.","Contact form: send a CF7 submission to a Telegram group (wpcf7_mail_sent).","Restaurant: when an order arrives, a message to the kitchen’s Telegram bot and an SMS to the customer.","Online course: a welcome email on sign-up + a link to lesson 1 (user_register).","Real estate: an email to subscribers when a new listing is added (through a queue, 50 at a time).","Travel agency: an email with a PDF voucher attached when payment goes through (wp_mail attachments).","IT center: phone verification with an OTP code (a 6-digit code valid for 5 minutes, a transient).","Blog: a Telegram message to the author when a new comment arrives (the comment_post hook)."]
+  ["Shop: an SMS when the order is “delivered” + an email asking for a review 3 days later (WP-Cron).","University: a message to a Telegram channel when a new announcement is published (Bot API sendMessage).","Clinic: an appointment reminder — an SMS 24 hours before the visit (scheduled task).","Library: an email that the book return date is tomorrow (HTML template).","Fitness gym: an SMS 3 days before the subscription ends; no more than 160 characters in GSM-7.","Contact form: send the enquiry from CF7 to a Telegram group (wpcf7_mail_sent).","Restaurant: when an order arrives, a message to the kitchen Telegram bot and an SMS to the customer.","Online course: a welcome email to new registrants + a link to lesson 1 (user_register).","Real estate: an email to subscribers when a new listing is added (queued, 50 at a time).","Travel agency: an email with a PDF voucher attached once payment goes through (wp_mail attachments).","IT centre: phone verification with an OTP code (6-digit code, valid for 5 minutes, transient).","Blog: a Telegram message to the author when a new comment arrives (comment_post hook)."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1400,7 +1400,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1523,7 +1523,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

@@ -612,7 +612,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/cms-tizimlari/1_Maruza_darslari/07_Shablonlar_va_mavzular.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/cms-tizimlari/en/1_Maruza_darslari/07_Shablonlar_va_mavzular.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/cms-tizimlari/ru/1_Maruza_darslari/07_Shablonlar_va_mavzular.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/cms-tizimlari/zh/1_Maruza_darslari/07_Shablonlar_va_mavzular.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/cms-tizimlari/1_Maruza_darslari/07_Shablonlar_va_mavzular.html">
 </head>
 <body data-prog="cms">
-<script type="application/json" id="lesson-meta">{"id": "M07", "kind": "maruza", "num": 7, "prog": "cms", "title": "模板与主题", "lead": "同一个 WordPress 网站今天看起来是 «Andijon Kofe» 咖啡馆，明天换个主题就变成新闻门户，而文章、页面和用户都原样保留。秘密在于<b>主题（theme）</b>：一组给内容“穿衣服”的模板文件。本课中，你将学习 WordPress 如何根据请求选择模板文件（模板层级），如何用 Customizer 和 CSS 定制现有主题、从零创建主题，并让网站在手机和电脑上同样美观。", "duration": "2 个学时（80 分钟）", "goals": ["根据 WordPress 模板层级，判断任意请求（文章、页面、分类、归档、404）由哪个文件处理", "借助 Customizer 和“额外 CSS”，以无代码和写代码两种方式定制现有主题", "说明经典主题的最小组成（style.css、index.php、functions.php）和主要模板标签", "说出Loop（循环）以及get_header()、wp_head()、wp_enqueue_style()等函数的作用", "说明区块（block）主题与经典主题的区别，以及theme.json的作用", "区分响应式设计与自适应设计，并使用媒体查询构建灵活布局"], "plan": ["模板层级", "定制现有主题（Customizer、CSS）", "创建新主题（template files、functions.php）", "响应式与自适应设计"], "file": "07_Shablonlar_va_mavzular.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M07", "kind": "maruza", "num": 7, "prog": "cms", "title": "模板与主题", "lead": "同一个 WordPress 网站今天看起来是 «Andijon Kofe» 咖啡馆，明天换个主题就变成新闻门户，而文章、页面和用户都原样保留。秘密在于<b>主题（theme）</b>：一组给内容“穿衣服”的模板文件。本课中，你将学习 WordPress 如何根据请求选择模板文件（模板层级），如何用 Customizer 和 CSS 定制现有主题、从零创建主题，并让网站在手机和电脑上同样美观。", "duration": "2课时（80分钟）", "goals": ["根据 WordPress 模板层级，判断任意请求（文章、页面、分类、归档、404）由哪个文件处理", "借助 Customizer 和“额外 CSS”，以无代码和写代码两种方式定制现有主题", "说明经典主题的最小组成（style.css、index.php、functions.php）和主要模板标签", "说出Loop（循环）以及get_header()、wp_head()、wp_enqueue_style()等函数的作用", "说明区块（block）主题与经典主题的区别，以及theme.json的作用", "区分响应式设计与自适应设计，并使用媒体查询构建灵活布局"], "plan": ["模板层级", "定制现有主题（Customizer、CSS）", "创建新主题（template files、functions.php）", "响应式与自适应设计"], "file": "07_Shablonlar_va_mavzular.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▦</span><span>CMS 系统</span></a>
@@ -651,16 +651,16 @@ code{color:var(--accent)}
   <p class="lead-p">先自己回想术语的含义，再点击卡片核对。</p>
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
-   {"t":"Mavzu (theme)","d":"定义网站外观的文件集：模板 （PHP或HTML），CSS，JS，图像. <code>wp-content/themes/</code> 在文件中存储."},
-   {"t":"模板文件","d":"Muayyan turdagi sahifani chiqaruvchi fayl: <code>single.php</code> — bitta yozuv, <code>page.php</code> — sahifa, <code>archive.php</code> — ro‘yxat."},
-   {"t":"模板层次结构","d":"WordPress so‘rovga mos shablonni qidirish tartibi: eng aniq fayldan umumiyroqqa, oxiri — <code>index.php</code>."},
-   {"t":"模板部分","d":"Qayta ishlatiladigan bo‘lak: <code>header.php</code>, <code>footer.php</code>, <code>sidebar.php</code> yoki <code>get_template_part()</code> bilan chaqiriladigan fayl."},
-   {"t":"Loop (tsikl)","d":"Joriy so‘rov topgan yozuvlarni birma-bir chiqaruvchi PHP sikl: <code>while ( have_posts() ) : the_post(); … endwhile;</code>"},
-   {"t":"functions.php","d":"题目内容：启用 （<code>add_theme_support</code>），注册菜单位置，CSS/JS连接. 主题在活动时会自动加载."},
-   {"t":"Customizer (Moslash)","d":"<b>外观 → 配置</b> 窗口：网站名称，标志，颜色，菜单， 额外的CSS 发布之前进行实时预览."},
-   {"t":"区块主题","d":"Shablonlari HTML va bloklardan iborat mavzu (<code>templates/index.html</code>). Sayt muharriri (Site Editor) orqali vizual tahrirlanadi."},
-   {"t":"theme.json","d":"Mavzuning global sozlamalari va uslublari fayli: ranglar palitrasi, shriftlar, kenglik, bloklar uslubi. WordPress 5.8 dan beri qo‘llanadi."},
-   {"t":"媒体查询（media query）","d":"Ekran kengligiga qarab CSS qoidalarini yoqish: <code>@media (max-width: 600px) { … }</code>. Responsive dizaynning asosiy quroli."}
+   {"t":"主题（theme）","d":"决定网站外观的一组文件：模板（PHP 或 HTML）、CSS、JS、图片。保存在 <code>wp-content/themes/</code> 文件夹。"},
+   {"t":"模板文件（template file）","d":"输出特定类型页面的文件：<code>single.php</code> 为单篇文章，<code>page.php</code> 为页面，<code>archive.php</code> 为列表。"},
+   {"t":"模板层级（template hierarchy）","d":"WordPress 为请求查找模板的顺序：从最具体的文件到更通用的，最后是 <code>index.php</code>。"},
+   {"t":"模板部件（template part）","d":"可复用的片段：<code>header.php</code>、<code>footer.php</code>、<code>sidebar.php</code>，或用 <code>get_template_part()</code> 调用的文件。"},
+   {"t":"循环（loop）","d":"逐条输出当前查询所得记录的 PHP 循环：<code>while ( have_posts() ) : the_post(); … endwhile;</code>"},
+   {"t":"functions.php","d":"主题的“大脑”：启用功能（<code>add_theme_support</code>）、注册菜单位置、引入 CSS/JS。主题启用时自动加载。"},
+   {"t":"自定义器（Customizer）","d":"<b>外观 → 自定义</b>窗口：站点标题、logo、颜色、菜单、“额外 CSS”——发布前实时预览改动。"},
+   {"t":"区块主题（block theme）","d":"模板由 HTML 和区块组成的主题（<code>templates/index.html</code>）。用站点编辑器（Site Editor）可视化编辑。"},
+   {"t":"theme.json","d":"主题全局设置与样式文件：调色板、字体、宽度、区块样式。自 WordPress 5.8 起使用。"},
+   {"t":"媒体查询（media query）","d":"根据屏幕宽度启用 CSS 规则：<code>@media (max-width: 600px) { … }</code>。这是响应式设计的主要工具。"}
   ]
   </script></div>
 </section>
@@ -692,8 +692,8 @@ code{color:var(--accent)}
         <rect x="210" y="130" width="170" height="40" rx="10" fill="#DCFCE7" stroke="#059669" stroke-width="2"/><text x="295" y="155" text-anchor="middle" fill="#065F46">category.php</text>
         <text x="390" y="155" fill="#059669" font-weight="700">已找到 → 使用</text>
         <rect x="210" y="185" width="80" height="34" rx="9" fill="#fff" stroke="#CBD5E1"/><text x="250" y="207" text-anchor="middle" fill="#94A3B8" font-size="12">archive.php</text>
-        <rect x="300" y="185" width="80" height="34" rx="9" fill="#fff" stroke="#CBD5E1"/><text x="340" y="207" text-anchor="middle" fill="#94A3B8" font-size="12">在index.php</text>
-        <text x="390" y="207" fill="#94A3B8" font-size="12">tekshirilmaydi</text>
+        <rect x="300" y="185" width="80" height="34" rx="9" fill="#fff" stroke="#CBD5E1"/><text x="340" y="207" text-anchor="middle" fill="#94A3B8" font-size="12">index.php</text>
+        <text x="390" y="207" fill="#94A3B8" font-size="12">不做检查</text>
         <line x1="295" y1="60" x2="295" y2="73" stroke="#3858E9" stroke-width="2" marker-end="url(#m07ar)"/>
         <line x1="295" y1="115" x2="295" y2="128" stroke="#3858E9" stroke-width="2" marker-end="url(#m07ar)"/>
         <text x="560" y="40" text-anchor="middle" fill="#424A66" font-family="Inter, sans-serif" font-size="13">具体</text>
@@ -762,16 +762,16 @@ code{color:var(--accent)}
     var W=document.getElementById('m07-th'); if(!W) return;
     var R=[
       {nom:'首页（最新文章）',url:'/',ch:['front-page.php','home.php','index.php']},
-      {nom:'标签：  新的教学楼',url:'/yangi-oquv-binosi/',ch:['single-post-yangi-oquv-binosi.php','single-post.php','single.php','singular.php','index.php']},
-      {nom:'页面：联系人 （ID 42）',url:'/aloqa/',ch:['page-aloqa.php','page-42.php','page.php','singular.php','index.php']},
-      {nom:'类别： 体育 （ID 5）',url:'/category/sport/',ch:['category-sport.php','category-5.php','category.php','archive.php','index.php']},
-      {nom:'标签： 足球 （ID 12）',url:'/tag/futbol/',ch:['tag-futbol.php','tag-12.php','tag.php','archive.php','index.php']},
-      {nom:'食物 （特殊类型）：',url:'/taom/osh/',ch:['single-taom-osh.php','single-taom.php','single.php','singular.php','index.php']},
-      {nom:'Taomlar arxivi',url:'/taom/',ch:['archive-taom.php','archive.php','index.php']},
+      {nom:'文章：“新教学楼”',url:'/yangi-oquv-binosi/',ch:['single-post-yangi-oquv-binosi.php','single-post.php','single.php','singular.php','index.php']},
+      {nom:'页面：联系方式（ID 42）',url:'/aloqa/',ch:['page-aloqa.php','page-42.php','page.php','singular.php','index.php']},
+      {nom:'分类：体育（ID 5）',url:'/category/sport/',ch:['category-sport.php','category-5.php','category.php','archive.php','index.php']},
+      {nom:'标签：足球（ID 12）',url:'/tag/futbol/',ch:['tag-futbol.php','tag-12.php','tag.php','archive.php','index.php']},
+      {nom:'菜品（自定义类型）：抓饭',url:'/taom/osh/',ch:['single-taom-osh.php','single-taom.php','single.php','singular.php','index.php']},
+      {nom:'菜品归档',url:'/taom/',ch:['archive-taom.php','archive.php','index.php']},
       {nom:'Taksonomiya: oshxona = milliy',url:'/oshxona/milliy/',ch:['taxonomy-oshxona-milliy.php','taxonomy-oshxona.php','taxonomy.php','archive.php','index.php']},
-      {nom:'作者： 圣 （ID 3）',url:'/author/aziz/',ch:['author-aziz.php','author-3.php','author.php','archive.php','index.php']},
-      {nom:'Qidiruv: «osh»',url:'/?s=osh',ch:['search.php','index.php']},
-      {nom:'不存在的地址 （404）',url:'/eski-sahifa/',ch:['404.php','index.php']}
+      {nom:'作者：aziz（ID 3）',url:'/author/aziz/',ch:['author-aziz.php','author-3.php','author.php','archive.php','index.php']},
+      {nom:'搜索：“osh”',url:'/?s=osh',ch:['search.php','index.php']},
+      {nom:'不存在的地址（404）',url:'/eski-sahifa/',ch:['404.php','index.php']}
     ];
     var LOCK=['style.css','index.php','functions.php'];
     var all=LOCK.slice(); R.forEach(function(r){r.ch.forEach(function(f){ if(all.indexOf(f)<0) all.push(f); });});
@@ -782,23 +782,23 @@ code{color:var(--accent)}
     function pick(r){ for(var i=0;i<r.ch.length;i++){ if(have[r.ch[i]]) return r.ch[i]; } return null; }
     function pickN(n){ return pick(R[n]); }
     var M=[
-      {t:'«Sport» rubrikasi o‘z dizayniga ega bo‘lsin: <b>/category/sport/</b> uchun aynan <b>category-sport.php</b> tanlansin.',f:function(){return pickN(3)==='category-sport.php';}},
-      {t:'Yo‘qolgan sahifalar uchun chiroyli xabar: 404 so‘rovi <b>index.php</b> ga tushmasin.',f:function(){return pickN(10)==='404.php';}},
-      {t:'Taomlar oddiy yozuvlardan farqli ko‘rinsin: <b>/taom/osh/</b> uchun <b>single-taom.php</b> ishlasin (boshqa barcha yozuvlar esa single.php da qolsin).',f:function(){return pickN(5)==='single-taom.php'&&pickN(1)==='single.php';}},
-      {t:'Teg arxivi kategoriya bilan umumiy dizaynda: <b>/tag/futbol/</b> <b>archive.php</b> ni ishlatsin.',f:function(){return pickN(4)==='archive.php';}},
-      {t:'Minimal mavzu sinovi: faqat <b>index.php</b> qolsin — barcha 11 so‘rov index.php ga tushganini ko‘ring.',f:function(){for(var i=0;i<R.length;i++){ if(pickN(i)!=='index.php') return false;} return true;}}
+      {t:'让“体育”栏目拥有专属设计：<b>/category/sport/</b> 必须恰好选用 <b>category-sport.php</b>。',f:function(){return pickN(3)==='category-sport.php';}},
+      {t:'为缺失页面显示友好提示：404 请求不应落到 <b>index.php</b>。',f:function(){return pickN(10)==='404.php';}},
+      {t:'菜品应与普通文章外观不同：<b>/taom/osh/</b> 要使用 <b>single-taom.php</b>（其他文章仍用 single.php）。',f:function(){return pickN(5)==='single-taom.php'&&pickN(1)==='single.php';}},
+      {t:'标签归档与分类共用设计：让 <b>/tag/futbol/</b> 使用 <b>archive.php</b>。',f:function(){return pickN(4)==='archive.php';}},
+      {t:'最小主题测试：只保留 <b>index.php</b>，观察全部 11 个请求都落到 index.php。',f:function(){for(var i=0;i<R.length;i++){ if(pickN(i)!=='index.php') return false;} return true;}}
     ];
     var done=M.map(function(){return false;});
     function draw(){
       fl.innerHTML='';
-      all.forEach(function(f){ var b=document.createElement('button'); b.type='button'; b.className='m07-f'+(have[f]?' on':'')+(LOCK.indexOf(f)>=0?' lock':''); b.textContent=f; b.title=LOCK.indexOf(f)>=0?'Majburiy fayl':'添加/删除';
+      all.forEach(function(f){ var b=document.createElement('button'); b.type='button'; b.className='m07-f'+(have[f]?' on':'')+(LOCK.indexOf(f)>=0?' lock':''); b.textContent=f; b.title=LOCK.indexOf(f)>=0?'必需文件':'添加 / 移除';
         b.onclick=function(){ if(LOCK.indexOf(f)>=0) return; if(have[f]) delete have[f]; else have[f]=1; draw(); }; fl.appendChild(b); });
       var r=R[+sel.value]; W.querySelector('.m07-url').textContent=r.url;
       var p=pick(r), past=false; ch.innerHTML='';
       r.ch.forEach(function(f){ var li=document.createElement('li'); var s=document.createElement('span');
         if(past){ li.className='skip'; s.textContent='tekshirilmaydi'; }
-        else if(f===p){ li.className='hit'; s.textContent='✓ ishlatiladi'; past=true; }
-        else { li.className='miss'; s.textContent='✗ yo‘q'; }
+        else if(f===p){ li.className='hit'; s.textContent='✓ 使用中'; past=true; }
+        else { li.className='miss'; s.textContent='✗ 否'; }
         li.textContent=f; li.appendChild(s); ch.appendChild(li); });
       ms.innerHTML='';
       M.forEach(function(m,i){ if(!done[i]&&m.f()) done[i]=true; var d=document.createElement('div'); d.className='m07-m'+(done[i]?' ok':''); d.innerHTML=(done[i]?':ik-ok: ':':ik-maqsad: ')+(i+1)+'-missiya. '+m.t; ms.appendChild(d); });
@@ -837,7 +837,7 @@ cid = input()
 fayllar = input().split()
 # nomzodlar ro‘yxatini ierarxiya tartibida tuzing va birinchi mavjudini chiqaring
   </script>
-  <script type="application/json" class="testlar">[{"in":"sport\n5\nindex.php archive.php category.php","out":"category.php","nom":"category.php bor"},{"in":"sport\n5\nindex.php category-5.php category-sport.php","out":"category-sport.php","nom":"slug ID’dan oldin"},{"in":"iqtisod\n7\nindex.php archive.php","out":"archive.php","nom":"faqat archive"},{"in":"iqtisod\n7\nindex.php","out":"index.php","nom":"minimal mavzu"},{"in":"talim\n9\nindex.php category-9.php category.php","out":"category-9.php","nom":"ID bo‘yicha"}]</script>
+  <script type="application/json" class="testlar">[{"in":"sport\n5\nindex.php archive.php category.php","out":"category.php","nom":"有 category.php"},{"in":"sport\n5\nindex.php category-5.php category-sport.php","out":"category-sport.php","nom":"slug 优先于 ID"},{"in":"iqtisod\n7\nindex.php archive.php","out":"archive.php","nom":"只有 archive"},{"in":"iqtisod\n7\nindex.php","out":"index.php","nom":"最小化主题"},{"in":"talim\n9\nindex.php category-9.php category.php","out":"category-9.php","nom":"按 ID"}]</script>
   <script type="text/plain" class="yechim">
 slug = input()
 cid = input()
@@ -850,10 +850,10 @@ for f in nomzodlar:
   </script></div>
 
   <div class="w-tf" data-title="快速检测：主题 7.1"><script type="application/json">
-  [{"s":"Klassik mavzuda <code>index.php</code> bo‘lmasa, WordPress mavzuni buzilgan (broken) deb hisoblaydi.","a":true,"e":"Klassik mavzu uchun <code>style.css</code> va <code>index.php</code> majburiy. <code>index.php</code> — barcha ierarxiyalarning oxirgi zaxirasi."},
-   {"s":"Kategoriya uchun <code>category-5.php</code> fayli <code>category-sport.php</code> dan oldin tekshiriladi.","a":false,"e":"Tartib: slug → ID. Avval <code>category-sport.php</code>, keyin <code>category-5.php</code>."},
-   {"s":"<code>singular.php</code> ham yozuvlar, ham sahifalar uchun umumiy zaxira bo‘la oladi.","a":true,"e":"U <code>single.php</code> va <code>page.php</code> dan keyin, <code>index.php</code> dan oldin tekshiriladi."},
-   {"s":"区块链主题的层次规则完全不同.","a":false,"e":"规则是一样的，但文件 <code>templates/*.html</code> ko‘rinishida."}]
+  [{"s":"经典主题若没有 <code>index.php</code>，WordPress 会认为该主题已损坏（broken）。","a":true,"e":"经典主题必须有 <code>style.css</code> 和 <code>index.php</code>。<code>index.php</code> 是所有层级的最后兜底。"},
+   {"s":"对分类而言，<code>category-5.php</code> 在 <code>category-sport.php</code> 之前检查。","a":false,"e":"顺序：slug → ID。先是 <code>category-sport.php</code>，然后是 <code>category-5.php</code>。"},
+   {"s":"<code>singular.php</code> 可以同时作为文章和页面的通用兜底。","a":true,"e":"它在 <code>single.php</code> 和 <code>page.php</code> 之后、<code>index.php</code> 之前检查。"},
+   {"s":"区块主题的层级规则完全不同。","a":false,"e":"规则相同，只是文件形式为 <code>templates/*.html</code>。"}]
   </script></div>
 </section>
 
@@ -946,17 +946,17 @@ for f in nomzodlar:
         '.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:16px 22px}.card{background:#fff;border:1px solid #eadfce;border-radius:10px;padding:12px;font-size:13px}.card b{display:block;font-size:15px;margin-bottom:4px}'+
         'footer{padding:14px 22px;font:12px sans-serif;color:#7a6a58;border-top:1px solid #eadfce}';
       return '<!doctype html><html><head><meta charset="utf-8"><style>'+base+'</style><style>'+s.css+'</style></head><body>'+
-        '<header><div><p class="logo">'+esc(s.t)+'</p><p class="tag">'+esc(s.d)+'</p></div><nav class="menu"><a href="#">主页</a><a href="#">在菜单中</a><a href="#">联系人</a></nav></header>'+
-        '<section class="hero"><h2>早餐咖啡是每天最好的开始</h2><a class="btn" href="#">放弃桌面</a></section>'+
-        '<div class="cards"><div class="card"><b>卡普奇诺</b>18000 苏姆 （人民币）</div><div class="card"><b>拉提 （英语）</b>20000 苏姆</div><div class="card"><b>索姆萨</b>8000 苏姆</div></div>'+
-        '<footer>© '+esc(s.t)+' · 安地，巴布尔国王街</footer></body></html>';
+        '<header><div><p class="logo">'+esc(s.t)+'</p><p class="tag">'+esc(s.d)+'</p></div><nav class="menu"><a href="#">首页</a><a href="#">菜单</a><a href="#">联系方式</a></nav></header>'+
+        '<section class="hero"><h2>清晨咖啡——一天最好的开始</h2><a class="btn" href="#">预订座位</a></section>'+
+        '<div class="cards"><div class="card"><b>卡布奇诺</b>18 000 苏姆</div><div class="card"><b>拿铁</b>20 000 苏姆</div><div class="card"><b>烤包子</b>8 000 苏姆</div></div>'+
+        '<footer>© '+esc(s.t)+' · 安集延市巴布尔沙阿街</footer></body></html>';
     }
     var M=[
-      {t:'页面名称 <b>铜咖啡</b> 在 WordPress 网站中，请将标语改为您喜欢的句子 （默认是"不要再创建一个WordPress站点"）.',f:function(s){return s.t.trim()==='Bobur Kofe'&&s.d.trim()!==''&&s.d.trim()!=='另一个WordPress网站';}},
-      {t:'Aksent rangini shunday tanlangki, oq matn bilan kontrast kamida <b>4.5 : 1</b> bo‘lsin (WCAG AA talabi).',f:function(s){return kontrast(s.c)>=4.5;}},
-      {t:'标题 <b>在中心</b> 不低于点和按的角 <b>16px 的</b> 让我们来看.',f:function(s){return s.l==='markaz'&&+s.r>=16;}},
-      {t:'使用额外的CSS进行菜单链接 <b>大字母</b> 转换 （text-transform）',f:function(){try{var a=ifr.contentDocument.querySelector('.menu a');return getComputedStyle(a).textTransform==='uppercase';}catch(e){return false;}}},
-      {t:'删除所有更改 <b>发布时间：</b>： 没有保存的更改.',f:function(){return birOzgardi&&JSON.stringify(holat())===nashr;}}
+      {t:'把站点标题改为 <b>Bobur Kofe</b>，标语改成你喜欢的句子（不要保留默认的“又一个 WordPress 站点”）。',f:function(s){return s.t.trim()==='Bobur Kofe'&&s.d.trim()!==''&&s.d.trim()!=='又一个 WordPress 站点';}},
+      {t:'选择强调色，使其与白色文字的对比度至少为 <b>4.5 : 1</b>（WCAG AA 要求）。',f:function(s){return kontrast(s.c)>=4.5;}},
+      {t:'把标题<b>居中</b>，按钮圆角至少 <b>16px</b>。',f:function(s){return s.l==='markaz'&&+s.r>=16;}},
+      {t:'用额外 CSS 把菜单链接设为<b>大写</b>（text-transform）。',f:function(){try{var a=ifr.contentDocument.querySelector('.menu a');return getComputedStyle(a).textTransform==='uppercase';}catch(e){return false;}}},
+      {t:'<b>发布</b>所有改动：不能留下未保存的修改。',f:function(){return birOzgardi&&JSON.stringify(holat())===nashr;}}
     ];
     var done=M.map(function(){return false;});
     function check(){
@@ -965,9 +965,9 @@ for f in nomzodlar:
     }
     function upd(){
       var s=holat(); $('.m07-rv').textContent=s.r;
-      var k=kontrast(s.c); $('.m07-cr').textContent=k.toFixed(2)+' : 1 '+(k>=4.5?'✓ AA':'✗ yetarli emas');
+      var k=kontrast(s.c); $('.m07-cr').textContent=k.toFixed(2)+' : 1 '+(k>=4.5?'✓ AA':'✗ 不够');
       ifr.srcdoc=doc(s);
-      var dirty=JSON.stringify(s)!==nashr; pub.disabled=!dirty; st.textContent=dirty?'包含未保存的更改':'Nashr qilingan'; st.className='m07-st'+(dirty?' dirty':'');
+      var dirty=JSON.stringify(s)!==nashr; pub.disabled=!dirty; st.textContent=dirty?'有未保存的改动':'已发布'; st.className='m07-st'+(dirty?' dirty':'');
     }
     ifr.addEventListener('load',check);
     [t,d,c,l,r,css].forEach(function(e){ e.addEventListener('input',upd); e.addEventListener('change',upd); });
@@ -1013,7 +1013,7 @@ body{font-family:Georgia,serif;margin:0;background:#fff}
 
 /* === Qo'shimcha CSS: shu yerdan pastga yozing === */
   </script>
-  <script type="application/json" class="talablar">[{"js":"return getComputedStyle(document.querySelector('.site-header')).backgroundColor==='rgb(111, 78, 55)';","nom":"标题背景为咖啡色： # 6F4E37"},{"js":"return getComputedStyle(document.querySelector('.site-title')).color==='rgb(255, 255, 255)';","nom":"页面名称为白色"},{"js":"return getComputedStyle(document.querySelector('.main-navigation a')).color==='rgb(255, 255, 255)'&&getComputedStyle(document.querySelector('.main-navigation a')).textDecorationLine==='none';","nom":"菜单链接是白色的 ，没有底线"},{"js":"var s=getComputedStyle(document.querySelector('.more-link'));return s.display==='inline-block'&&parseFloat(s.borderTopLeftRadius)>=8&&s.backgroundColor==='rgb(111, 78, 55)';","nom":"详情按 （线块，角≥8px，咖啡色背景）"}]</script>
+  <script type="application/json" class="talablar">[{"js":"return getComputedStyle(document.querySelector('.site-header')).backgroundColor==='rgb(111, 78, 55)';","nom":"页头背景为咖啡色：#6F4E37"},{"js":"return getComputedStyle(document.querySelector('.site-title')).color==='rgb(255, 255, 255)';","nom":"站点名称为白色"},{"js":"return getComputedStyle(document.querySelector('.main-navigation a')).color==='rgb(255, 255, 255)'&&getComputedStyle(document.querySelector('.main-navigation a')).textDecorationLine==='none';","nom":"菜单链接为白色且无下划线"},{"js":"var s=getComputedStyle(document.querySelector('.more-link'));return s.display==='inline-block'&&parseFloat(s.borderTopLeftRadius)>=8&&s.backgroundColor==='rgb(111, 78, 55)';","nom":"“详情”呈按钮样式（inline-block，圆角 ≥ 8px，咖啡色背景）"}]</script>
   <script type="text/plain" class="yechim-css">
 /* Mavzu uslubi (asl) */
 body{font-family:Georgia,serif;margin:0;background:#fff}
@@ -1138,7 +1138,7 @@ const main = document.getElementById("loop");
 //  ichida <h2><a href="/slug/">sarlavha</a></h2>, <p class="sana">sana</p> va <p>parcha</p>
 // Agar posts bo'sh bo'lsa - "Hozircha yozuvlar yo'q." deb chiqaring.
   </script>
-  <script type="application/json" class="talablar">[{"sel":"main#loop article.post","min":3,"nom":"3 ta article.post chiqarilgan"},{"js":"var a=document.querySelector('#post-102');return !!a&&a.querySelector('h2 a').getAttribute('href')==='/yangi-sinf/';","nom":"id=\"post-102\" va havola /yangi-sinf/"},{"js":"var s=document.querySelectorAll('article .sana');return s.length===3&&s[0].textContent.indexOf('2026-11-20')>=0;","nom":"Har birida p.sana bilan sana"},{"js":"var a=document.querySelectorAll('article');return a.length===3&&a[2].textContent.indexOf('G\\'oliblar')>=0;","nom":"摘录也已删除"}]</script>
+  <script type="application/json" class="talablar">[{"sel":"main#loop article.post","min":3,"nom":"输出了 3 个 article.post"},{"js":"var a=document.querySelector('#post-102');return !!a&&a.querySelector('h2 a').getAttribute('href')==='/yangi-sinf/';","nom":"id=\"post-102\" 且链接为 /yangi-sinf/"},{"js":"var s=document.querySelectorAll('article .sana');return s.length===3&&s[0].textContent.indexOf('2026-11-20')>=0;","nom":"每个都在 p.sana 中带日期"},{"js":"var a=document.querySelectorAll('article');return a.length===3&&a[2].textContent.indexOf('G\\'oliblar')>=0;","nom":"摘要（excerpt）也已输出"}]</script>
   <script type="text/plain" class="yechim-js">
 const posts = [
   { id: 101, title: "Fakultetda IT-hakaton", slug: "it-hakaton", date: "2026-11-20", excerpt: "48 soatlik musobaqada 12 jamoa qatnashdi." },
@@ -1175,7 +1175,7 @@ if (posts.length) {
   <div class="callout info"><span class="ct">你知道吗？</span><p><code>theme.json</code> 中的 <code>version</code> 值是文件结构（schema）的版本，而不是 WordPress 版本。新主题中常见的是 2 或 3；它们分别从哪个 WordPress 版本开始适用，请查阅官方文档（developer.wordpress.org）。</p></div>
 
   <div class="w-order" data-title="从零创建经典主题的顺序" data-desc="请将步骤按正确顺序排列。"><script type="application/json">
-  ["<code>wp-content/themes/</code> 在里面 <code>fakultet</code> 创建一个新文件","<code>style.css</code> ga Theme Name bilan header yozish","Loop’li <code>index.php</code> yozish","<code>header.php</code> (wp_head) va <code>footer.php</code> (wp_footer) ga ajratish","<code>functions.php</code> da add_theme_support va wp_enqueue_style","在主题中激活和测试外观"]
+  ["在 <code>wp-content/themes/</code> 中创建 <code>fakultet</code> 文件夹","在 <code>style.css</code> 中写带 Theme Name 的头部","编写带循环（Loop）的 <code>index.php</code>","拆分出 <code>header.php</code>（wp_head）和 <code>footer.php</code>（wp_footer）","在 <code>functions.php</code> 中使用 add_theme_support 和 wp_enqueue_style","在外观 → 主题中启用并测试"]
   </script></div>
 </section>
 
@@ -1235,17 +1235,17 @@ if (posts.length) {
     var adap=common+'.wrap{width:340px}.posts{grid-template-columns:1fr}aside{display:none}nav{display:none}.burger{display:block}'+
       '@media (min-width:768px){.wrap{width:740px}.posts{grid-template-columns:1fr 1fr}nav{display:block}.burger{display:none}}'+
       '@media (min-width:1200px){.wrap{width:1160px;grid-template-columns:1fr 260px}.posts{grid-template-columns:repeat(3,1fr)}aside{display:block}}';
-    var body='<header><b>专科 的</b><nav><a href="#">新闻内容</a><a href="#">其他部门</a><a href="#">联系人</a></nav><span class="burger">≡</span></header>'+
-      '<div class="wrap"><div class="posts">'+[1,2,3,4,5,6].map(function(i){return '<div class="post"><i></i><b>'+i+'- 新的</b><br><small>2026 年 11 月</small></div>';}).join('')+'</div>'+
-      '<aside><b>侧面板</b><br>公告，日历和链接</aside></div>';
+    var body='<header><b>院系</b><nav><a href="#">新闻</a><a href="#">教研室</a><a href="#">联系方式</a></nav><span class="burger">≡</span></header>'+
+      '<div class="wrap"><div class="posts">'+[1,2,3,4,5,6].map(function(i){return '<div class="post"><i></i><b>'+i+'号新闻</b><br><small>2026年11月</small></div>';}).join('')+'</div>'+
+      '<aside><b>侧边栏</b><br>公告、日历、链接</aside></div>';
     function render(){
       var w=+sl.value; W.querySelector('.m07-w').textContent=w+'px';
       ifr.srcdoc='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>'+(mode==='r'?resp:adap)+'</style></head><body>'+body+'</body></html>';
       size();
       var info;
-      if(mode==='r') info = w<600 ? '1 列，汉堡包菜单 （最大宽度为 599px）' : (w<960 ? '2 列，全菜单 （最小宽度： 600px）' : '3 列 + 侧面板 （最小宽度：960px）');
-      else info = w<768 ? '电话模型： 固定的空间为340px' : (w<1200 ? '平板模型： 固定的740px' : '计算机模型： 固态 1160px');
-      W.querySelector('.m07-info').textContent=(mode==='r'?'Responsive → ':'Adaptiv → ')+info;
+      if(mode==='r') info = w<600 ? '1 栏，汉堡菜单（max-width: 599px）' : (w<960 ? '2 栏，完整菜单（min-width: 600px）' : '3 栏 + 侧边栏（min-width: 960px）');
+      else info = w<768 ? '手机版式：固定 340px——四周留白' : (w<1200 ? '平板版式：固定 740px' : '电脑版式：固定 1160px');
+      W.querySelector('.m07-info').textContent=(mode==='r'?'Responsive → ':'自适应 → ')+info;
     }
     function size(){
       var w=+sl.value, avail=stage.clientWidth||700, k=Math.min(1,avail/w), h=480;
@@ -1284,7 +1284,7 @@ img{max-width:100%}
    2) @media (min-width: 600px) - 2 ustun
    3) @media (min-width: 960px) - 3 ustun */
   </script>
-  <script type="application/json" class="talablar">[{"js":"var s=getComputedStyle(document.querySelector('.posts'));return s.display==='grid'&&s.rowGap==='12px';","nom":".posts — grid, gap 12px"},{"js":"var n=0;for(var i=0;i<document.styleSheets.length;i++){var r=document.styleSheets[i].cssRules;for(var j=0;j<r.length;j++){if(r[j].media&&/min-width:\\s*600px/.test(r[j].media.mediaText))n++;}}return n>0;","nom":"有 @ media （最小宽度： 600px） 的规则"},{"js":"var n=0;for(var i=0;i<document.styleSheets.length;i++){var r=document.styleSheets[i].cssRules;for(var j=0;j<r.length;j++){if(r[j].media&&/min-width:\\s*960px/.test(r[j].media.mediaText))n++;}}return n>0;","nom":"已有 @ media （最小宽度：960px） 的规则"},{"js":"var w=document.documentElement.clientWidth,c=getComputedStyle(document.querySelector('.posts')).gridTemplateColumns.trim().split(/\\s+/).length;return w>=960?c===3:(w>=600?c===2:c===1);","nom":"当前宽度下的列数正确"}]</script>
+  <script type="application/json" class="talablar">[{"js":"var s=getComputedStyle(document.querySelector('.posts'));return s.display==='grid'&&s.rowGap==='12px';","nom":".posts — grid, gap 12px"},{"js":"var n=0;for(var i=0;i<document.styleSheets.length;i++){var r=document.styleSheets[i].cssRules;for(var j=0;j<r.length;j++){if(r[j].media&&/min-width:\\s*600px/.test(r[j].media.mediaText))n++;}}return n>0;","nom":"有 @media (min-width: 600px) 规则"},{"js":"var n=0;for(var i=0;i<document.styleSheets.length;i++){var r=document.styleSheets[i].cssRules;for(var j=0;j<r.length;j++){if(r[j].media&&/min-width:\\s*960px/.test(r[j].media.mediaText))n++;}}return n>0;","nom":"有 @media (min-width: 960px) 规则"},{"js":"var w=document.documentElement.clientWidth,c=getComputedStyle(document.querySelector('.posts')).gridTemplateColumns.trim().split(/\\s+/).length;return w>=960?c===3:(w>=600?c===2:c===1);","nom":"当前宽度下的列数正确"}]</script>
   <script type="text/plain" class="yechim-css">
 body{font-family:system-ui;margin:0;padding:10px}
 article{background:#EEF2FF;border-radius:10px;padding:18px;text-align:center}
@@ -1295,9 +1295,9 @@ img{max-width:100%}
   </script></div>
 
   <div class="w-quiz" data-title="7.4 节快速测验"><script type="application/json">
-  [{"q":"如果没有Viewport元标签，手机会怎么样？","o":["将页面缩小到计算机宽度","无法打开页面","Rasmlar yuklanmaydi","关闭CSS"],"a":0,"e":"移动浏览器将\"虚拟\"视为宽屏 （通常大约980像素） 并缩小页面."},
-   {"q":"在移动第一模式中，哪些媒体查询最常被使用？","o":["min-width","max-width","orientation","print"],"a":0,"e":"首先是小屏幕，然后随着min-width的增加而变大."},
-   {"q":"适应性设计的主要特征是什么？","o":["多个固定的宽度模型","只有百分比","在没有媒体请求的情况下工作","仅在块主题上运行"],"a":0,"e":"适应性是一套完整的模拟模型."}]
+  [{"q":"缺少 viewport meta 标签时手机上会怎样？","o":["页面按电脑宽度绘制后缩小显示","网站根本打不开","图片无法加载","CSS 失效"],"a":0,"e":"手机浏览器假定有一个“虚拟”宽屏（通常约 980 px），并把页面缩小。"},
+   {"q":"“移动优先”（mobile-first）方法中更常用哪种媒体查询？","o":["min-width","max-width","orientation","print"],"a":0,"e":"先写小屏样式，再用 min-width 逐步扩大。"},
+   {"q":"自适应（adaptive）设计的主要特征是什么？","o":["多套固定宽度版式","只用百分比尺寸","不使用媒体查询","只在区块主题中有效"],"a":0,"e":"自适应是一组现成的固定版式。"}]
   </script></div>
 </section>
 
@@ -1305,7 +1305,7 @@ img{max-width:100%}
   <h2>常见错误</h2>
   <div class="table-wrap"><table><thead><tr><th>错误</th><th>后果</th><th>正确答案</th></tr></thead><tbody>
     <tr><td>直接修改现成主题的 <code>style.css</code> 或 <code>footer.php</code></td><td>主题更新后改动丢失</td><td>使用额外 CSS 或子主题</td></tr>
-    <tr><td><code>header.php</code> 在 <code>wp_head()</code> 没有</td><td>插件无法添加 CSS/JS 和 meta 标签，admin bar 不显示</td><td>在 <code>&lt;/head&gt;</code> 之前调用 <code>wp_head()</code>，在 <code>&lt;/body&gt;</code> 之前调用 <code>wp_footer()</code></td></tr>
+    <tr><td><code>header.php</code> 中没有 <code>wp_head()</code></td><td>插件无法添加 CSS/JS 和 meta 标签，admin bar 不显示</td><td>在 <code>&lt;/head&gt;</code> 之前调用 <code>wp_head()</code>，在 <code>&lt;/body&gt;</code> 之前调用 <code>wp_footer()</code></td></tr>
     <tr><td>用 <code>&lt;link href="style.css"&gt;</code> 手动引入 CSS</td><td>相对路径出错、重复加载、缓存不更新</td><td><code>wp_enqueue_style()</code> + <code>get_stylesheet_uri()</code></td></tr>
     <tr><td>使用 <code>category-5.php</code> 后迁移网站</td><td>新数据库中 ID 不同，模板就“消失”了</td><td>按 slug 命名：<code>category-sport.php</code></td></tr>
     <tr><td>把内容（电话、地址）写死在模板文件里</td><td>每次改动都需要开发者</td><td>使用 Customizer 设置、小工具或页面</td></tr>
@@ -1330,30 +1330,30 @@ img{max-width:100%}
     <div><span class="e">:ik-telefon:</span><b>手机</b>大多数考生用智能手机打开网站——先做移动端版式。</div>
   </div>
   <div class="w-match" data-title="请求以及最先检查的文件"><script type="application/json">
-  [["<code>/category/iqtisod/</code>","<code>category-iqtisod.php</code>"],["<code>/tag/hakaton/</code>","<code>tag-hakaton.php</code>"],["<code>/author/malika/</code>","<code>author-malika.php</code>"],["Qidiruv natijalari","<code>search.php</code>"],["Topilmagan manzil","<code>404.php</code>"],["<code>/taom/</code> arxivi","<code>archive-taom.php</code>"]]
+  [["<code>/category/iqtisod/</code>","<code>category-iqtisod.php</code>"],["<code>/tag/hakaton/</code>","<code>tag-hakaton.php</code>"],["<code>/author/malika/</code>","<code>author-malika.php</code>"],["搜索结果","<code>search.php</code>"],["未找到的地址","<code>404.php</code>"],["<code>/taom/</code> 归档页","<code>archive-taom.php</code>"]]
   </script></div>
   <div class="w-tf" data-title="对还是错？"><script type="application/json">
-  [{"s":"访问者在点击\"发布\"之前，无法看到自定义器的更改.","a":true,"e":"Customizer — jonli ko‘rinish; saytga faqat nashrdan keyin chiqadi."},
-   {"s":"<code>the_title()</code> sarlavhani qaytaradi, uni o‘zgaruvchiga yozish mumkin.","a":false,"e":"<code>the_title()</code> chiqaradi (echo). Qaytarish uchun <code>get_the_title()</code>."},
-   {"s":"更新时会删除额外的CSS主题.","a":false,"e":"它将单独存储在数据库中，而不依赖于主题文件."},
-   {"s":"区块主题主要使用网站编辑器，而不是自定义程序.","a":true,"e":"外观 → 网站编辑器和风格板"},
-   {"s":"响应式设计为每个设备编写一个单独的HTML文件.","a":false,"e":"响应式，使用单一的HTML和CSS以及媒体请求."}]
+  [{"s":"在点击“发布”之前，访问者看不到 Customizer 中的改动。","a":true,"e":"Customizer 是实时预览，发布后改动才出现在网站上。"},
+   {"s":"<code>the_title()</code> 返回标题，可以赋给变量。","a":false,"e":"<code>the_title()</code> 是直接输出（echo）。要返回值请用 <code>get_the_title()</code>。"},
+   {"s":"主题更新时额外 CSS 会被删除。","a":false,"e":"它单独保存在数据库中，与主题文件无关。"},
+   {"s":"区块主题主要使用站点编辑器，而不是 Customizer。","a":true,"e":"外观 → 编辑器（Site Editor）及“样式”面板。"},
+   {"s":"响应式设计为每种设备编写单独的 HTML 文件。","a":false,"e":"响应式是一套 HTML 和 CSS 加媒体查询。"}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="总测验" data-sub="控制">
   <h2>总测验</h2>
   <div class="w-quiz" data-title="讲座 7 结业测试"><script type="application/json">
-  [{"q":"Mavzuda <code>single.php</code>, <code>singular.php</code> va <code>index.php</code> bor. Oddiy yozuv ochilganda qaysi fayl ishlaydi?","o":["single.php","singular.php","index.php","page.php"],"a":0,"e":"single-post-{slug}.php va single-post.php yo‘q, keyingisi — single.php."},
-   {"q":"<code>/aloqa/</code> sahifasi (ID 42) uchun <code>page-42.php</code> va <code>page-aloqa.php</code> bor. Qaysi biri tanlanadi?","o":["page-aloqa.php","page-42.php","page.php","Ikkalasi birga"],"a":0,"e":"在使用 Slug ID 之前进行检查"},
-   {"q":"为了让经典主题运行，最少的文件是什么？","o":["style.css va index.php","functions.php va index.php","header.php va footer.php","theme.json va index.html"],"a":0,"e":"style.css (Theme Name bilan) va index.php."},
-   {"q":"<code>wp_head()</code> nima uchun kerak?","o":["插件和WordPress &lt;head&gt; 这是一个可以添加CSS，JS和元标签的点","Sarlavhani chiqaradi","Menyuni chiqaradi","Mavzuni faollashtiradi"],"a":0,"e":"这会触发\"wp_head\"动作."},
-   {"q":"连接CSS文件到主题的正确方法是什么？","o":["wp_enqueue_style() ni wp_enqueue_scripts hook’ida chaqirish","header.php ga &lt;link&gt; yozish","style.css ga @import yozish","将文件路径写入自定义程序"],"a":0,"e":"链接，版本和重复都由WordPress管理."},
-   {"q":"准备好修改主题. 最安全最快的方法是？","o":["自定义 → 附加CSS","Mavzuning style.css ini tahrirlash","编写一个新主题","编辑 wp-includes 的文件"],"a":0,"e":"即使这个主题更新了，它也会被保存."},
-   {"q":"Loop’dagi <code>the_post()</code> nima qiladi?","o":["Navbatdagi yozuvni joriy (global $post) qilib o‘rnatadi","将记录存储到数据库","Yozuvni o‘chiradi","创建一个新记录"],"a":0,"e":"Shundan so‘ng the_title() kabi teglar shu yozuv ma’lumotini chiqaradi."},
-   {"q":"在块主题中，模板存储在哪里？","o":["在templates/ 文件中存储 . html","Faqat functions.php ichida","在 wp-content/uploads 中","在数据库的 wp_users 表中"],"a":0,"e":"templates/*.html va parts/*.html; foydalanuvchi o‘zgartirgan nusxalar bazada ham saqlanishi mumkin."},
-   {"q":"为了让媒体查询正常工作，HTML必须包含什么？","o":["&lt;meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"&gt;","&lt;meta charset=\"utf-8\"&gt;","&lt;base href=\"/\"&gt;","&lt;link rel=\"icon\"&gt;"],"a":0,"e":"没有Viewport元标签的移动浏览器使用虚拟宽屏."},
-   {"q":"Muallif sahifasi uchun <code>author.php</code> yo‘q, <code>archive.php</code> bor. Natija?","o":["archive.php ishlatiladi","404 xatosi","index.php ishlatiladi","页面将空白"],"a":0,"e":"author-… → author.php → archive.php → index.php."}]
+  [{"q":"主题中有 <code>single.php</code>、<code>singular.php</code> 和 <code>index.php</code>。打开普通文章时执行哪个文件？","o":["single.php","singular.php","index.php","page.php"],"a":0,"e":"没有 single-post-{slug}.php 和 single-post.php，下一个就是 single.php。"},
+   {"q":"页面 <code>/aloqa/</code>（ID 42）有 <code>page-42.php</code> 和 <code>page-aloqa.php</code>。会选哪个？","o":["page-aloqa.php","page-42.php","page.php","两者同时"],"a":0,"e":"slug 在 ID 之前检查。"},
+   {"q":"经典主题能运行的最少文件是哪些？","o":["style.css 和 index.php","functions.php 和 index.php","header.php 和 footer.php","theme.json 和 index.html"],"a":0,"e":"style.css（含 Theme Name）和 index.php。"},
+   {"q":"<code>wp_head()</code> 有什么用？","o":["插件和 WordPress 向 &lt;head&gt; 添加 CSS、JS、meta 标签的钩子点","输出标题","输出菜单","启用主题"],"a":0,"e":"它触发 ‘wp_head’ 动作钩子。"},
+   {"q":"主题中引入 CSS 文件的正确方法是？","o":["在 wp_enqueue_scripts 钩子中调用 wp_enqueue_style()","在 header.php 里写 &lt;link&gt;","在 style.css 里写 @import","在 Customizer 中填写文件路径"],"a":0,"e":"依赖、版本和重复加载由 WordPress 管理。"},
+   {"q":"现成主题需要小幅样式调整。最安全、最快的方法是？","o":["Customizer → 额外 CSS","直接编辑主题的 style.css","重新编写一个主题","编辑 wp-includes 文件夹"],"a":0,"e":"主题更新后依然保留。"},
+   {"q":"循环（Loop）中的 <code>the_post()</code> 做什么？","o":["把下一条记录设为当前记录（global $post）","把记录保存到数据库","删除记录","创建新记录"],"a":0,"e":"之后 the_title() 等标签输出的就是这条记录的数据。"},
+   {"q":"区块主题的模板存放在哪里？","o":["templates/ 文件夹中的 .html 文件","只在 functions.php 中","在 wp-content/uploads 中","在数据库的 wp_users 表中"],"a":0,"e":"templates/*.html 和 parts/*.html；用户修改过的副本也可能保存在数据库中。"},
+   {"q":"要让媒体查询正确工作，HTML 中必须有什么？","o":["&lt;meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"&gt;","&lt;meta charset=\"utf-8\"&gt;","&lt;base href=\"/\"&gt;","&lt;link rel=\"icon\"&gt;"],"a":0,"e":"没有 viewport meta 标签时，手机浏览器使用虚拟宽屏。"},
+   {"q":"作者页面没有 <code>author.php</code>，但有 <code>archive.php</code>。结果如何？","o":["使用 archive.php","404 错误","使用 index.php","页面空白"],"a":0,"e":"author-… → author.php → archive.php → index.php."}]
   </script></div>
 </section>
 
@@ -1383,7 +1383,7 @@ img{max-width:100%}
     <li>报告：文件树、主要代码片段、三种尺寸下的截图。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["«Andijon Kofe» kofexonasi: menyu yozuvlari uchun category-menyu.php va mobil gamburger menyu.","Fakultet yangiliklari portali: single.php da muallif va sana bloki, 3 ustunli bosh sahifa.","Sayohat agentligi: page-turlar.php sahifa shabloni, katta hero-rasm va responsive kartalar.","Restoran: archive-taom.php (taom maxsus turi uchun) va narxlar jadvali, telefonda 1 ustun.","Kitob do‘koni bloglari: tag.php orqali teg sahifalari va yon panel (sidebar.php).","Sport klubi: category-futbol.php va category-kurash.php — ikki xil rangli sarlavha.","IT-kurslar markazi: front-page.php da kurslar ro‘yxati va «Ro‘yxatdan o‘tish» tugmasi.","Shaxsiy portfolio: single.php da loyiha galereyasi, 404.php da hazil xabar va qidiruv formasi.","Kutubxona sayti: search.php da natijalar soni va «hech narsa topilmadi» holati.","Mahalliy yangiliklar (kun.uz uslubida): home.php da so‘nggi 10 yangilik va pagination.","Avtosalon: page-aloqa.php da xarita joyi va ish vaqti jadvali, responsive.","Talabalar turar joyi: author.php da tarbiyachi profili va uning e’lonlari ro‘yxati."]
+  ["“Andijon Kofe”咖啡馆：用于菜单文章的 category-menyu.php 和手机汉堡菜单。","院系新闻门户：single.php 中的作者和日期区块，3 栏首页。","旅行社：page-turlar.php 页面模板、大幅首屏图片和响应式卡片。","餐厅：archive-taom.php（用于自定义“菜品”类型）和价格表，手机上单栏。","书店博客：用 tag.php 做标签页，并带侧边栏（sidebar.php）。","体育俱乐部：category-futbol.php 和 category-kurash.php——两种颜色的页头。","IT 课程中心：front-page.php 中的课程列表和“报名”按钮。","个人作品集：single.php 中的项目图库，404.php 中的幽默提示和搜索框。","图书馆网站：search.php 中的结果数量和“未找到任何内容”状态。","本地新闻（类似 kun.uz）：home.php 中最新 10 条新闻及分页。","汽车经销店：page-aloqa.php 中的地图位置和营业时间表，响应式。","学生宿舍：author.php 中的辅导员资料及其公告列表。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1581,7 +1581,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1595,7 +1595,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1604,7 +1604,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1727,7 +1727,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

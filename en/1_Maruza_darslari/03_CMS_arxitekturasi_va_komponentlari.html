@@ -650,16 +650,16 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
-   {"t":"Front-end","d":"1) The public part of a site that the visitor sees. 2) In the technical sense — the part that runs in the browser: HTML, CSS, JavaScript."},
-   {"t":"Back-end","d":"1) The admin panel of a CMS (back-office, in WordPress <code>/wp-admin</code>). 2) In the technical sense — the part that runs on the server: PHP, the database."},
-   {"t":"Core (kernel)","d":"The main code of a CMS: working with users, content, URLs, the database, and the API. You never change it by hand — it gets wiped out on update."},
-   {"t":"Plagin / modul","d":"A code package that adds a new feature without touching the core. In WordPress it lives in the <code>wp-content/plugins/</code> folder."},
-   {"t":"Mavzu / shablon","d":"A set of files that defines the look of the site (PHP templates, CSS, JS, images). In the <code>wp-content/themes/</code> folder."},
-   {"t":"Hook (ilgak)","d":"A “connection point” in the core code. Plugins and themes hang their own functions on it. There are two kinds: action and filter."},
-   {"t":"Action and filter","d":"An action does a job when some event happens (<code>add_action</code>). A filter takes data, changes it and returns it (<code>add_filter</code>)."},
-   {"t":"wp-config.php","d":"WordPress’s main settings file: database name, user, password, host, table prefix, security keys."},
-   {"t":"Metama’lumot (meta)","d":"Extra “key — value” data attached to the main record: a post’s view count, an image’s alt text. In the <code>wp_postmeta</code> and <code>wp_usermeta</code> tables."},
-   {"t":"Post status (post_status)","d":"A stage in the content life cycle: <code>draft</code>, <code>pending</code>, <code>future</code>, <code>publish</code>, <code>private</code>, <code>trash</code>."}
+   {"t":"Front-end","d":"1) The public part of a site that visitors see. 2) Technically, the part that runs in the browser: HTML, CSS, JavaScript."},
+   {"t":"Back-end","d":"1) The CMS admin panel (back office, <code>/wp-admin</code> in WordPress). 2) Technically, the part that runs on the server: PHP, database."},
+   {"t":"Core (kernel)","d":"The main code of a CMS: users, content, URLs, database access, API. Never edit it by hand: updates will wipe your changes."},
+   {"t":"Plugin / module","d":"A code package that adds a new feature without touching the core. In WordPress, in the <code>wp-content/plugins/</code> folder."},
+   {"t":"Theme / template","d":"A set of files that defines the look of a site (PHP templates, CSS, JS, images). In the <code>wp-content/themes/</code> folder."},
+   {"t":"Hook","d":"A “connection point” in the core code. Plugins and themes attach their functions to it. There are two kinds: action and filter."},
+   {"t":"Action and filter","d":"An action does some work when an event occurs (<code>add_action</code>). A filter receives data, changes it and returns it (<code>add_filter</code>)."},
+   {"t":"wp-config.php","d":"WordPress's main configuration file: database name, user, password, host, table prefix, security keys."},
+   {"t":"Metadata (meta)","d":"Extra “key — value” data for a main record: a post's view count, an image's alt text. Stored in the <code>wp_postmeta</code> and <code>wp_usermeta</code> tables."},
+   {"t":"Post status (post_status)","d":"A stage in the life cycle of content: <code>draft</code>, <code>pending</code>, <code>future</code>, <code>publish</code>, <code>private</code>, <code>trash</code>."}
   ]
   </script></div>
 </section>
@@ -703,27 +703,27 @@ code{color:var(--accent)}
   (function(){
     var w=document.getElementById('m03-rq'); if(!w) return;
     var F=[
-      ['b','The browser sends a <code>GET /yangiliklar/xakaton/</code> request.','Avval DNS orqali domen IP manzili topiladi, so‘ng HTTP(S) so‘rov serverga ketadi.'],
-      ['s','Veb-server (Apache yoki Nginx) bunday fayl yo‘qligini ko‘radi va so‘rovni <code>index.php</code> ga yo‘naltiradi.','In Apache this is done by the rewrite rules in <code>.htaccess</code> — this is why “pretty URLs” work.'],
-      ['c','<code>index.php</code> → <code>wp-blog-header.php</code> → <code>wp-load.php</code> → <code>wp-config.php</code>.','wp-config.php dan baza nomi, foydalanuvchi, parol, xost va jadval prefiksi o‘qiladi; bazaga ulanish o‘rnatiladi.'],
-      ['d','<code>wp-settings.php</code> yadro funksiyalarini yuklaydi va <code>wp_options</code> jadvalidan avtomatik yuklanadigan sozlamalarni oladi.','For example: the site title, URL, the list of active plugins (<code>active_plugins</code>), the active theme.'],
-      ['p','The active plugins are loaded, then the <code>plugins_loaded</code> action fires.','Each plugin hangs its functions on hooks: “add a meta tag to the page head”, “add a button at the end of the content”…'],
-      ['t','Mavzuning <code>functions.php</code> fayli yuklanadi; <code>after_setup_theme</code>, keyin <code>init</code> action’lari ishlaydi.','Menus, image sizes and custom content types are registered here.'],
-      ['c','<code>wp()</code> URL’ni tahlil qiladi: «/yangiliklar/xakaton/» — bu <b>post</b>, nomi (slug) <code>xakaton</code>.','Rewrite rules turn the URL into query variables.'],
-      ['d','Asosiy so‘rov (<code>WP_Query</code>) bazaga SQL yuboradi: <code>SELECT … FROM wp_posts WHERE post_name = \'xakaton\' AND post_type = \'post\' …</code>','If needed, the author (wp_users), category (wp_terms…) and metadata (wp_postmeta) are fetched too.'],
-      ['t','<code>template-loader.php</code> shablon ierarxiyasi bo‘yicha fayl tanlaydi: <code>single-post.php</code> → <code>single.php</code> → <code>singular.php</code> → <code>index.php</code>.','In block themes the <code>templates/*.html</code> templates are searched in this order.'],
-      ['t','The template assembles the HTML: <code>wp_head</code>, the title, the text passed through the <code>the_content</code> filter, <code>wp_footer</code>.','Plugins add their own part (meta tag, script, button) to the page through exactly these hooks.'],
-      ['b','Tayyor HTML brauzerga yuboriladi; brauzer CSS, JS va rasmlarni yuklab, sahifani chizadi.','From this moment the work continues in the “technical front-end”: animations, forms, JS.']
+      ['b','The browser sends a <code>GET /yangiliklar/xakaton/</code> request.','First the domain\'s IP address is found through DNS, then the HTTP(S) request goes to the server.'],
+      ['s','The web server (Apache or Nginx) sees that there is no such file and routes the request to <code>index.php</code>.','In Apache this is done by the rewrite rules in <code>.htaccess</code>, which is why “pretty URLs” work.'],
+      ['c','<code>index.php</code> → <code>wp-blog-header.php</code> → <code>wp-load.php</code> → <code>wp-config.php</code>.','The database name, user, password, host and table prefix are read from wp-config.php, and the database connection is opened.'],
+      ['d','<code>wp-settings.php</code> loads the core functions and takes the autoloaded settings from the <code>wp_options</code> table.','For example: site name, URL, the list of active plugins (<code>active_plugins</code>), the active theme.'],
+      ['p','Active plugins are loaded, then the <code>plugins_loaded</code> action fires.','Each plugin attaches its functions to hooks: “add a meta tag to the page head”, “add a button after the content”…'],
+      ['t','The theme\'s <code>functions.php</code> file is loaded; the <code>after_setup_theme</code> and then <code>init</code> actions run.','Menus, image sizes and custom content types are registered here.'],
+      ['c','<code>wp()</code> analyses the URL: “/yangiliklar/xakaton/” is a <b>post</b> with the name (slug) <code>xakaton</code>.','Rewrite rules turn the URL into query variables.'],
+      ['d','The main query (<code>WP_Query</code>) sends SQL to the database: <code>SELECT … FROM wp_posts WHERE post_name = \'xakaton\' AND post_type = \'post\' …</code>','If needed, the author (wp_users), category (wp_terms…) and metadata (wp_postmeta) are fetched too.'],
+      ['t','<code>template-loader.php</code> picks a file by the template hierarchy: <code>single-post.php</code> → <code>single.php</code> → <code>singular.php</code> → <code>index.php</code>.','In block themes the <code>templates/*.html</code> templates are searched in the same order.'],
+      ['t','The template assembles the HTML: <code>wp_head</code>, title, the text passed through the <code>the_content</code> filter, <code>wp_footer</code>.','It is through these hooks that plugins add their parts (meta tag, script, button) to the page.'],
+      ['b','The finished HTML is sent to the browser, which loads CSS, JS and images and renders the page.','From this point the work continues on the “technical front-end”: animations, forms, JS.']
     ];
     var A=[
-      ['b','The browser sends a <code>GET /wp-admin/</code> request and sends the login cookie along with it.','A cookie is an “electronic pass” issued at the earlier login.'],
-      ['s','Veb-server <code>wp-admin/index.php</code> faylini ishga tushiradi.','The admin panel is also a set of PHP files: in the <code>wp-admin/</code> folder.'],
-      ['c','<code>wp-load.php</code> → <code>wp-config.php</code> → <code>wp-settings.php</code>: yadro, plaginlar va mavzu xuddi ommaviy sahifadagidek yuklanadi.','Only now the “admin” mode is on, and special hooks for the admin run (<code>admin_init</code>, <code>admin_menu</code>).'],
-      ['d','The cookie is checked: does the user exist in the database, is the session valid? <code>wp_users</code>, <code>wp_usermeta</code>.','Cookie yo‘q yoki eskirgan bo‘lsa — <code>wp-login.php</code> sahifasiga yo‘naltiriladi.'],
-      ['c','The user’s role and capabilities are determined: for example, <code>edit_posts</code>, <code>manage_options</code>.','An Author does not see the “Settings” menu at all — they lack the <code>manage_options</code> capability.'],
+      ['b','The browser sends a <code>GET /wp-admin/</code> request along with the login cookie.','A cookie is an “electronic pass” issued at the previous login.'],
+      ['s','The web server runs the <code>wp-admin/index.php</code> file.','The admin panel is also a set of PHP files, in the <code>wp-admin/</code> folder.'],
+      ['c','<code>wp-load.php</code> → <code>wp-config.php</code> → <code>wp-settings.php</code>: the core, plugins and theme are loaded just as for a public page.','Only now is “admin” mode on, and admin-specific hooks run (<code>admin_init</code>, <code>admin_menu</code>).'],
+      ['d','The cookie is checked: is the user in the database, is the session genuine? <code>wp_users</code>, <code>wp_usermeta</code>.','If there is no cookie or it has expired, you are redirected to <code>wp-login.php</code>.'],
+      ['c','The user\'s role and capabilities are determined: for example, <code>edit_posts</code>, <code>manage_options</code>.','An Author does not see the “Settings” menu at all: they lack the <code>manage_options</code> capability.'],
       ['p','Plugins add their own sections to the admin menu (the <code>admin_menu</code> action).','For example, an SEO plugin adds its own item to the left menu.'],
-      ['d','Data for the Dashboard widgets is fetched: number of posts, latest comments, site health.','The “At a Glance” widget counts the records in the <code>wp_posts</code> table.'],
-      ['b','The admin panel’s HTML, CSS and JS are sent to the browser.','The theme does not affect the look of the admin panel — it is the core’s own design.']
+      ['d','Data for the dashboard widgets is fetched: post count, recent comments, site health.','The “At a Glance” widget counts the records in the <code>wp_posts</code> table.'],
+      ['b','The admin panel HTML, CSS and JS are sent to the browser.','The theme does not affect how the admin panel looks: it is the core\'s own design.']
     ];
     var mode='f', i=0, seen={f:0,a:0};
     var st=w.querySelector('.m03-st'), pg=w.querySelector('.m03-pg i'), dn=w.querySelector('.m03-done');
@@ -731,12 +731,12 @@ code{color:var(--accent)}
     function draw(){
       var s=L()[i];
       [].forEach.call(w.querySelectorAll('.m03-ly div'),function(d){ d.classList.toggle('on',d.dataset.l===s[0]); });
-      st.innerHTML='<div class="n">'+(i+1)+' / '+L().length+'-qadam</div><p style="margin:.3em 0">'+s[1]+'</p><p style="margin:0;color:var(--text-2);font-size:.92rem">'+s[2]+'</p>';
+      st.innerHTML='<div class="n">'+(i+1)+' / '+L().length+'(step)</div><p style="margin:.3em 0">'+s[1]+'</p><p style="margin:0;color:var(--text-2);font-size:.92rem">'+s[2]+'</p>';
       pg.style.width=((i+1)/L().length*100)+'%';
       if(i===L().length-1) seen[mode]=1;
-      dn.textContent=(seen.f?'✓ Ommaviy  ':'')+(seen.a?'✓ Admin':'');
+      dn.textContent=(seen.f?'✓ Public  ':'')+(seen.a?'✓ Admin':'');
       [].forEach.call(w.querySelectorAll('button[data-m]'),function(b){ b.classList.toggle('primary',b.dataset.m===mode); });
-      if(window.KG&&window.KG.setScore) window.KG.setScore('m03-rq',seen.f+seen.a,2,'So‘rovning sayohati');
+      if(window.KG&&window.KG.setScore) window.KG.setScore('m03-rq',seen.f+seen.a,2,'The journey of a request');
     }
     w.querySelector('[data-act=next]').addEventListener('click',function(){ if(i<L().length-1){i++;draw();} });
     w.querySelector('[data-act=prev]').addEventListener('click',function(){ if(i>0){i--;draw();} });
@@ -746,10 +746,10 @@ code{color:var(--accent)}
   </script>
 
   <div class="w-tf" data-title="Quick check: Topic 3.1"><script type="application/json">
-  [{"s":"For the user, “back-end” is WordPress’s admin panel (/wp-admin).","a":true,"e":"Back-office — the closed part where content is managed."},
-   {"s":"For pretty URLs (/yangiliklar/xakaton/) a folder with that name must exist on the server.","a":false,"e":"Bunday papka yo‘q: rewrite qoidalari so‘rovni index.php ga yo‘naltiradi, CMS esa URL’ni o‘zi tahlil qiladi."},
-   {"s":"Har bir sahifa so‘rovida wp-config.php o‘qiladi.","a":true,"e":"The database connection details are in exactly this file."},
-   {"s":"The theme also defines the look of the admin panel.","a":false,"e":"Mavzu faqat ommaviy sayt ko‘rinishi uchun; admin panel — yadroning o‘z interfeysi."}]
+  [{"s":"For a user, the “back-end” is the WordPress admin panel (/wp-admin).","a":true,"e":"The back office is the closed part where content is managed."},
+   {"s":"For pretty URLs (/yangiliklar/xakaton/) the server must have a folder with that name.","a":false,"e":"There is no such folder: rewrite rules route the request to index.php, and the CMS parses the URL itself."},
+   {"s":"wp-config.php is read on every page request.","a":true,"e":"The database connection details are in this very file."},
+   {"s":"The theme also defines how the admin panel looks.","a":false,"e":"The theme only shapes the public site; the admin panel is the core's own interface."}]
   </script></div>
 </section>
 
@@ -833,14 +833,14 @@ code{color:var(--accent)}
     function ms(){ var t=620; if(on('slider')) t+=480; if(on('form')) t+=90; if(on('seo')) t+=60; if(th==='th2') t+=120; if(on('cache')) t=Math.round(t*0.35); return t; }
     function draw(){
       site.className='m03-site '+th;
-      bd.innerHTML=(on('slider')?'<div class="sl">Slider: today’s specials</div>':'')+'<b>Kun taomi:</b> Andijon palovi — 45 000 so‘m.<br>Ish vaqti: 10:00 – 23:00.'+(on('form')?'<div class="fm"><b>Bog‘lanish</b><input placeholder="Ismingiz" aria-label="Ism"><input placeholder="Telefon" aria-label="Telefon"></div>':'');
-      var head='&lt;head&gt;\n  &lt;title&gt;Bog‘ishamol restorani&lt;/title&gt;\n';
-      if(on('seo')) head+='  &lt;meta name="description" content="Andijondagi milliy taomlar restorani"&gt;  &lt;!-- Yoast SEO --&gt;\n  &lt;link rel="canonical" href="https://bogishamol.uz/"&gt;\n';
+      bd.innerHTML=(on('slider')?'<div class="sl">Slider: today\'s offers</div>':'')+'<b>Dish of the day:</b> Andijan plov — 45 000 soum.<br>Opening hours: 10:00 – 23:00.'+(on('form')?'<div class="fm"><b>Contacts</b><input placeholder="Ismingiz" aria-label="Ism"><input placeholder="Telefon" aria-label="Telefon"></div>':'');
+      var head='&lt;head&gt;\n  &lt;title&gt;Bog‘ishamol restaurant&lt;/title&gt;\n';
+      if(on('seo')) head+='  &lt;meta name="description" content="National cuisine restaurant in Andijan"&gt;  &lt;!-- Yoast SEO --&gt;\n  &lt;link rel="canonical" href="https://bogishamol.uz/"&gt;\n';
       if(on('slider')) head+='  &lt;script src="…/smart-slider/slider.min.js"&gt;&lt;/script&gt;\n';
       if(on('form')) head+='  &lt;link rel="stylesheet" href="…/contact-form-7/styles.css"&gt;\n';
-      src.innerHTML=head+'&lt;/head&gt;'+(on('cache')?'\n&lt;!-- W3 Total Cache: sahifa keshdan berildi --&gt;':'');
+      src.innerHTML=head+'&lt;/head&gt;'+(on('cache')?'\n&lt;!-- W3 Total Cache: page served from cache --&gt;':'');
       var t=ms(), n=['form','seo','slider','cache'].filter(on).length;
-      met.innerHTML='<span>Faol plaginlar: '+n+'</span><span>Yuklanish: ~'+t+' ms</span><span>Mavzu: '+(th==='th1'?'Klassik':'Bright')+'</span>';
+      met.innerHTML='<span>Active plugins: '+n+'</span><span>Load time: ~'+t+' ms</span><span>Theme: '+(th==='th1'?'Klassik':'Bright')+'</span>';
       [].forEach.call(w.querySelectorAll('button[data-t]'),function(b){ b.classList.toggle('primary',b.dataset.t===th); });
     }
     [].forEach.call(w.querySelectorAll('input[data-p]'),function(c){ c.addEventListener('change',draw); });
@@ -848,12 +848,12 @@ code{color:var(--accent)}
     w.querySelector('[data-act=check]').addEventListener('click',function(){
       var e=[];
       if(th!=='th2') e.push('the theme must be “Bright”');
-      if(!on('form')) e.push('there is no contact form');
+      if(!on('form')) e.push('no contact form');
       if(!on('seo')) e.push('the SEO plugin is not enabled');
-      if(on('slider')) e.push('no slider is needed — it makes the page heavier');
-      if(ms()>=1000) e.push('the page opens slower than 1 second (turn on the cache)');
-      if(!e.length){ msg.innerHTML=':ik-tabrik: Mijoz mamnun! E’tibor bering: biz <b>yadroga bir marta ham tegmadik</b> — hamma narsa plagin va mavzu orqali.'; if(window.KG&&window.KG.setScore) window.KG.setScore('m03-kit',1,1,'Sayt konstruktori'); }
-      else msg.innerHTML=':ik-ogoh: Hali emas: '+e.join('; ')+'.';
+      if(on('slider')) e.push('no slider is needed: it makes the page heavy');
+      if(ms()>=1000) e.push('the page opens slower than 1 second (turn caching on)');
+      if(!e.length){ msg.innerHTML=':ik-tabrik: The client is happy! Note that we <b>never touched the core</b>: everything was done with plugins and a theme.'; if(window.KG&&window.KG.setScore) window.KG.setScore('m03-kit',1,1,'Site builder'); }
+      else msg.innerHTML=':ik-ogoh: Not yet: '+e.join('; ')+'.';
     });
     draw();
   })();
@@ -897,22 +897,22 @@ code{color:var(--accent)}
   <script>
   (function(){
     var w=document.getElementById('m03-hk'); if(!w) return;
-    var F=[{n:'reklama_qosh',pl:'Reklama plagini',p:20,f:function(s){return '[Reklama] '+s;}},
-           {n:'ulashish_tugmasi',pl:'Social networks plugin',p:5,f:function(s){return s+' | Ulashish: Telegram';}},
-           {n:'imzo_qosh',pl:'Kafedra plagini',p:10,f:function(s){return s+' | — Kafedra matbuot xizmati';}}];
-    var fs=w.querySelector('.m03-fs'), ch=w.querySelector('.m03-chain'), out=w.querySelector('.m03-out'), msg=w.querySelector('.m03-msg'), BASE='Students won the hackathon.';
-    var TARGET='[Reklama] '+BASE+' | Ulashish: Telegram | — Kafedra matbuot xizmati';
+    var F=[{n:'reklama_qosh',pl:'Advertising plugin',p:20,f:function(s){return '[Reklama] '+s;}},
+           {n:'ulashish_tugmasi',pl:'Social media plugin',p:5,f:function(s){return s+' | Share: Telegram';}},
+           {n:'imzo_qosh',pl:'Department plugin',p:10,f:function(s){return s+' | — Department press service';}}];
+    var fs=w.querySelector('.m03-fs'), ch=w.querySelector('.m03-chain'), out=w.querySelector('.m03-out'), msg=w.querySelector('.m03-msg'), BASE='Students won a hackathon.';
+    var TARGET='[Reklama] '+BASE+' | Share: Telegram | — Department press service';
     F.forEach(function(f,i){ var r=document.createElement('div'); r.className='m03-f';
-      r.innerHTML='<b>'+(i+1)+'</b><span>'+f.pl+'<br><code>add_filter(\'the_content\', \''+f.n+'\', <b class="pv">'+f.p+'</b>)</code></span><input type="number" min="1" max="99" value="'+f.p+'" aria-label="ustuvorlik">';
+      r.innerHTML='<b>'+(i+1)+'</b><span>'+f.pl+'<br><code>add_filter(\'the_content\', \''+f.n+'\', <b class="pv">'+f.p+'</b>)</code></span><input type="number" min="1" max="99" value="'+f.p+'" aria-label="priority">';
       var inp=r.querySelector('input'); inp.addEventListener('input',function(){ f.p=parseInt(inp.value,10)||10; r.querySelector('.pv').textContent=f.p; run(); }); fs.appendChild(r); });
     function run(){
       var ord=F.map(function(f,i){return {f:f,i:i};}).sort(function(a,b){ return a.f.p-b.f.p||a.i-b.i; });
       var s=BASE, log='$matn = "'+BASE+'"\n';
       ord.forEach(function(o){ s=o.f.f(s); log+='→ ['+o.f.p+'] '+o.f.n+'()  =>  "'+s+'"\n'; });
       ch.textContent=log; out.textContent=s;
-      var ok=s===TARGET; msg.innerHTML=ok?':ik-tabrik: Aynan namunadagidek! Kichik ustuvorlik — avval ishlaydi.':'It does not match the sample yet. Think about which filter must run <b>first</b> and which <b>last</b>.';
+      var ok=s===TARGET; msg.innerHTML=ok?':ik-tabrik: Exactly like the sample! A lower priority number runs first.':'It does not match the sample yet. Think about which filter must run <b>first</b> and which <b>last</b>.';
       msg.style.color=ok?'var(--ok)':'var(--text-2)';
-      if(ok&&window.KG&&window.KG.setScore) window.KG.setScore('m03-hk',1,1,'Filtr zanjiri');
+      if(ok&&window.KG&&window.KG.setScore) window.KG.setScore('m03-hk',1,1,'Filter chain');
     }
     run();
   })();
@@ -965,34 +965,34 @@ code{color:var(--accent)}
   (function(){
     var w=document.getElementById('m03-ft'); if(!w) return;
     var T=[
-      ['kafedra/','0','d','Sayt ildizi (masalan, XAMPP’da <code>C:\\xampp\\htdocs\\kafedra\\</code>).','e'],
+      ['kafedra/','0','d','The site root (for example, <code>C:\\xampp\\htdocs\\kafedra\\</code> in XAMPP).','e'],
       ['wp-admin/','1','d','Admin panel files (dashboard, post editor, settings pages). Part of the core.','n'],
-      ['wp-includes/','1','d','Core libraries: WP_Query, the hook system, formatting, REST API and others. The site’s “engine”.','n'],
-      ['wp-content/','1','d','<b>Your</b> territory: themes, plugins, uploaded files. Not touched by updates — it must definitely be in the backup.','y'],
-      ['themes/','2','d','O‘rnatilgan mavzular. Har biri alohida papka: style.css, functions.php, shablonlar.','y'],
-      ['twentytwentyfive/','3','d','Standart blokli mavzulardan biri. To‘g‘ridan-to‘g‘ri tahrirlamang — yangilanishda o‘zgarishlar yo‘qoladi; buning uchun child theme yaratiladi (7-laboratoriya ishi).','e'],
+      ['wp-includes/','1','d','Core libraries: WP_Query, the hook system, formatting, REST API and more. The “engine” of the site.','n'],
+      ['wp-content/','1','d','<b>Your</b> territory: themes, plugins, uploaded files. Updates do not touch it, and it must be included in backups.','y'],
+      ['themes/','2','d','Installed themes. Each is a separate folder: style.css, functions.php, templates.','y'],
+      ['twentytwentyfive/','3','d','One of the default block themes. Do not edit it directly: changes are lost on update; create a child theme instead (Lab work 7).','e'],
       ['plugins/','2','d','Installed plugins. Each plugin is a separate folder.','y'],
-      ['contact-form-7/','3','d','The contact form plugin folder.','e'],
-      ['uploads/','2','d','Media kutubxonaga yuklangan fayllar: <code>uploads/2026/03/xakaton.jpg</code> — yil/oy bo‘yicha. Har rasmning bir nechta o‘lchamdagi nusxalari ham shu yerda.','y'],
-      ['mu-plugins/','2','d','“Must-use” plugins: loaded automatically, cannot be switched off from the admin panel. An optional folder.','e'],
-      ['index.php','1','f','Barcha ommaviy so‘rovlarning kirish nuqtasi. Ichida bir necha qator: <code>wp-blog-header.php</code> ni chaqiradi.','n'],
-      ['wp-config.php','1','f','Baza ulanishi (DB_NAME, DB_USER, DB_PASSWORD, DB_HOST), jadval prefiksi, xavfsizlik kalitlari, WP_DEBUG. O‘rnatishda yaratiladi; tahrirlash mumkin, lekin juda ehtiyotkorlik bilan va zaxira bilan.','e'],
-      ['.htaccess','1','f','Apache settings: rewrite rules for “pretty URLs”. The Permalinks setting updates it.','e'],
-      ['wp-login.php','1','f','The login page. Attackers often target exactly this address to guess passwords (brute force).','n'],
-      ['wp-settings.php','1','f','The file that loads the core, plugins and theme in turn.','n'],
-      ['xmlrpc.php','1','f','The old remote-control interface (XML-RPC). If unused, it is often disabled for security.','n']
+      ['contact-form-7/','3','d','The folder of the contact form plugin.','e'],
+      ['uploads/','2','d','Files uploaded to the media library: <code>uploads/2026/03/xakaton.jpg</code>, sorted by year/month. Several size copies of each image are here too.','y'],
+      ['mu-plugins/','2','d','“Must-use” plugins: loaded automatically and cannot be disabled from the admin panel. An optional folder.','e'],
+      ['index.php','1','f','The entry point for all public requests. Just a few lines inside: it calls <code>wp-blog-header.php</code>.','n'],
+      ['wp-config.php','1','f','Database connection (DB_NAME, DB_USER, DB_PASSWORD, DB_HOST), table prefix, security keys, WP_DEBUG. Created during installation; may be edited, but very carefully and with a backup.','e'],
+      ['.htaccess','1','f','Apache settings: rewrite rules for “pretty URLs”. The permalink settings update it.','e'],
+      ['wp-login.php','1','f','The login page. Attackers often target this very address to guess passwords (brute force).','n'],
+      ['wp-settings.php','1','f','The file that loads the core, plugins and theme one after another.','n'],
+      ['xmlrpc.php','1','f','The old remote management interface (XML-RPC). If unused, it is often disabled for security.','n']
     ];
-    var TAG={y:'Your territory — can be edited',n:'Yadro — tegmang!',e:'Ehtiyotkorlik bilan'};
-    var Q=[['A student uploaded a hackathon picture. Where does the file go?','uploads/'],['In which file is the database password stored?','wp-config.php'],['Which file provides “pretty URLs” for Apache?','.htaccess'],['Into which folder is a new plugin installed?','plugins/'],['Which core folder contains the WP_Query class?','wp-includes/']];
+    var TAG={y:'Your territory: may be edited',n:'The core — do not touch!',e:'Handle with care'};
+    var Q=[['A student uploaded a photo from the hackathon. Where does the file go?','uploads/'],['Which file stores the database password?','wp-config.php'],['Which file provides “pretty URLs” for Apache?','.htaccess'],['Which folder is a new plugin installed into?','plugins/'],['Which core folder contains the WP_Query class?','wp-includes/']];
     var tree=w.querySelector('.m03-tree'), info=w.querySelector('.m03-info'), qb=w.querySelector('.m03-q'), qi=0, sc=0;
     T.forEach(function(t,i){ var d=document.createElement('div'); d.style.paddingLeft=(6+16*(+t[1]))+'px';
       d.innerHTML=(t[2]==='d'?'<span class="d">▸ '+t[0]+'</span>':'  '+t[0]);
       d.addEventListener('click',function(){ [].forEach.call(tree.children,function(x){x.classList.remove('on');}); d.classList.add('on');
         info.innerHTML='<b style="font-family:var(--f-mono)">'+t[0]+'</b><p style="margin:.3em 0">'+t[3]+'</p><span class="tag '+t[4]+'">'+TAG[t[4]]+'</span>';
-        if(qi<Q.length){ if(t[0]===Q[qi][1]){ sc++; qi++; ask(':ik-ok: To‘g‘ri! '); } else ask(':ik-xato: Bu emas, yana urinib ko‘ring. '); } });
+        if(qi<Q.length){ if(t[0]===Q[qi][1]){ sc++; qi++; ask(':ik-ok: Correct! '); } else ask(':ik-xato: Not this one, try again. '); } });
       tree.appendChild(d); });
-    function ask(p){ if(qi>=Q.length){ qb.innerHTML=(p||'')+'<b>Kvest yakunlandi: '+sc+' / '+Q.length+'</b>'; if(window.KG&&window.KG.setScore) window.KG.setScore('m03-ft',sc,Q.length,'File map quest'); return; }
-      qb.innerHTML=(p||'')+'<b>Kvest '+(qi+1)+'/'+Q.length+':</b> '+Q[qi][0]+' <i>(daraxtdan bosing)</i>'; }
+    function ask(p){ if(qi>=Q.length){ qb.innerHTML=(p||'')+'<b>Quest completed: '+sc+' / '+Q.length+'</b>'; if(window.KG&&window.KG.setScore) window.KG.setScore('m03-ft',sc,Q.length,'File map quest'); return; }
+      qb.innerHTML=(p||'')+'<b>Quest '+(qi+1)+'/'+Q.length+':</b> '+Q[qi][0]+' <i>(click in the tree)</i>'; }
     ask('');
   })();
   </script>
@@ -1000,7 +1000,7 @@ code{color:var(--accent)}
   <h3>Database: 12 main tables</h3>
   <p>When an ordinary (single-site) WordPress is installed, <b>12 tables</b> are created in the database. Their names begin with the <code>wp_</code> prefix (the prefix can be changed during installation). It is easy to learn the tables by dividing them into “families”:</p>
   <div class="table-wrap"><div class="cap">Table 3.4. The main tables of the WordPress database</div>
-  <table><thead><tr><th>Family</th><th>Table</th><th>What is stored</th></tr></thead><tbody>
+  <table><thead><tr><th>Family</th><th>Schedule</th><th>What is stored</th></tr></thead><tbody>
     <tr><td rowspan="2">Content</td><td><code>wp_posts</code></td><td>Posts, pages, media (attachment), revisions, menu items, custom types — told apart by the <code>post_type</code> column</td></tr>
     <tr><td><code>wp_postmeta</code></td><td>Extra “key — value” data for posts: the featured image (<code>_thumbnail_id</code>), image alt text, custom fields</td></tr>
     <tr><td rowspan="2">Users</td><td><code>wp_users</code></td><td>Login, hashed password, email, display name</td></tr>
@@ -1232,27 +1232,27 @@ ORDER BY p.ID;
     var w=document.getElementById('m03-wf'); if(!w) return;
     var role, P, M, log;
     var ac=w.querySelector('.m03-ac'), ti=w.querySelector('.t'), co=w.querySelector('.c');
-    function reset(){ role='c'; P={status:'draft',rev:0,author:'aziz',date:'2026-04-21 11:00:00',prev:'draft',lastText:co.value}; M={1:0,2:0,3:0,sub:0,edit:0,trash:0}; log=[]; L('Aziz clicked “Add New” → auto-draft, then saved the draft: draft'); draw(); }
+    function reset(){ role='c'; P={status:'draft',rev:0,author:'aziz',date:'2026-04-21 11:00:00',prev:'draft',lastText:co.value}; M={1:0,2:0,3:0,sub:0,edit:0,trash:0}; log=[]; L('Aziz clicked “Add New” → auto-draft, then the draft was saved: draft'); draw(); }
     function L(s){ log.unshift(s); }
     function A(n,f){ var b=document.createElement('button'); b.type='button'; b.className='btn sm'+(/Nashr|Yuborish|Rejalash/.test(n)?' primary':''); b.textContent=n; b.addEventListener('click',function(){ f(); draw(); }); ac.appendChild(b); }
-    function rev(){ if(co.value!==P.lastText||ti.value){ if(co.value!==P.lastText){ P.rev++; P.lastText=co.value; L('Yangi revisiya saqlandi (wp_posts, post_type = revision). Jami: '+P.rev); return true; } } return false; }
+    function rev(){ if(co.value!==P.lastText||ti.value){ if(co.value!==P.lastText){ P.rev++; P.lastText=co.value; L('A new revision was saved (wp_posts, post_type = revision). Total: '+P.rev); return true; } } return false; }
     function draw(){
       ac.innerHTML='';
       w.querySelector('.who').textContent=role==='c'?'Aziz Tursunov · Contributor':'Dilnoza Rahimova · Editor';
       w.querySelector('.st').textContent=P.status;
       var s=P.status;
-      if(s==='trash'){ A('Savatdan tiklash',function(){ P.status='draft'; if(M.trash) M[3]=1; L('Restored → draft (WordPress returns a post restored from the Trash to the draft status)'); }); }
+      if(s==='trash'){ A('Restore from Trash',function(){ P.status='draft'; if(M.trash) M[3]=1; L('Restored → draft (WordPress returns a post restored from Trash to draft status)'); }); }
       else if(role==='c'){
-        if(s==='draft'){ A('Qoralamani saqlash',function(){ rev(); L('Aziz saved the draft: draft'); }); A('Submit for review',function(){ rev(); P.status='pending'; M.sub=1; M[1]=1; L('Aziz clicked “Submit for Review” → pending'); }); }
-        else if(s==='pending'){ A('Matnni yangilash',function(){ rev(); L('Aziz updated the pending post (the status did not change)'); }); }
-        else { ac.innerHTML='<span style="font-size:.85rem;color:#50575e">A Contributor cannot edit a published or scheduled post (they lack the <code>edit_published_posts</code> capability).</span>'; }
-        if(s==='draft') A('Savatga tashlash',function(){ P.prev=P.status; P.status='trash'; M.trash=1; L('Aziz moved his own draft to the Trash → trash'); });
+        if(s==='draft'){ A('Saving a draft',function(){ rev(); L('Aziz saved the draft: draft'); }); A('Submit for review',function(){ rev(); P.status='pending'; M.sub=1; M[1]=1; L('Aziz clicked “Submit for review” → pending'); }); }
+        else if(s==='pending'){ A('Updating the text',function(){ rev(); L('Aziz updated the pending post (status unchanged)'); }); }
+        else { ac.innerHTML='<span style="font-size:.85rem;color:#50575e">A Contributor cannot edit a published or scheduled post (no <code>edit_published_posts</code> capability).</span>'; }
+        if(s==='draft') A('Moving to Trash',function(){ P.prev=P.status; P.status='trash'; M.trash=1; L('Aziz moved his own draft to Trash → trash'); });
       } else {
-        A('Yangilash (saqlash)',function(){ if(rev()) M.edit=1; L('Dilnoza clicked the save button'); });
-        if(s!=='publish') A('Nashr qilish',function(){ if(rev()) M.edit=1; P.status='publish'; L('Dilnoza published → publish'); });
-        if(s!=='future') A('Rejalashtirish: 2026-06-15 09:00',function(){ if(rev()) M.edit=1; P.status='future'; P.date='2026-06-15 09:00:00'; if(M.sub&&M.edit) M[2]=1; L('Dilnoza scheduled it → future ('+P.date+')'+(M.edit?'':' — but the text was not edited, no revision!')); });
-        if(s==='pending') A('Qoralamaga qaytarish',function(){ P.status='draft'; L('Dilnoza sent it back for fixes → draft'); });
-        A('Savatga tashlash',function(){ P.prev=P.status; P.status='trash'; M.trash=1; L('Dilnoza moved it to the Trash → trash'); });
+        A('Update (save)',function(){ if(rev()) M.edit=1; L('Dilnoza clicked the save button'); });
+        if(s!=='publish') A('Publish',function(){ if(rev()) M.edit=1; P.status='publish'; L('Dilnoza published → publish'); });
+        if(s!=='future') A('Schedule: 2026-06-15 09:00',function(){ if(rev()) M.edit=1; P.status='future'; P.date='2026-06-15 09:00:00'; if(M.sub&&M.edit) M[2]=1; L('Dilnoza scheduled it → future ('+P.date+')'+(M.edit?'':' — but the text was not edited, so no revision!')); });
+        if(s==='pending') A('Return to draft',function(){ P.status='draft'; L('Dilnoza sent it back for corrections → draft'); });
+        A('Moving to Trash',function(){ P.prev=P.status; P.status='trash'; M.trash=1; L('Dilnoza moved it to Trash → trash'); });
       }
       w.querySelector('.m03-row').innerHTML='<table><tr><th>ID</th><th>post_author</th><th>post_title</th><th>post_status</th><th>post_date</th><th>revisions</th></tr><tr><td>7</td><td>3 (aziz)</td><td>'+ti.value.replace(/</g,'&lt;')+'</td><td><b>'+P.status+'</b></td><td>'+P.date+'</td><td>'+P.rev+'</td></tr></table>';
       w.querySelector('.m03-log').innerHTML=log.map(function(x){return '• '+x;}).join('<br>');
@@ -1260,7 +1260,7 @@ ORDER BY p.ID;
       var n=0; ['1','2','3'].forEach(function(k){ var d=w.querySelector('.m03-ms [data-m="'+k+'"]'); d.classList.toggle('ok',!!M[k]); if(M[k]) n++; });
       if(window.KG&&window.KG.setScore) window.KG.setScore('m03-wf',n,3,'Editorial workflow');
     }
-    [].forEach.call(w.querySelectorAll('button[data-r]'),function(b){ b.addEventListener('click',function(){ role=b.dataset.r; L('Rol almashdi: '+(role==='c'?'Aziz (Contributor)':'Dilnoza (Editor)')); draw(); }); });
+    [].forEach.call(w.querySelectorAll('button[data-r]'),function(b){ b.addEventListener('click',function(){ role=b.dataset.r; L('Role changed: '+(role==='c'?'Aziz (Contributor)':'Dilnoza (Editor)')); draw(); }); });
     w.querySelector('[data-act=reset]').addEventListener('click',function(){ co.value='A student research conference will be held at the department.'; reset(); });
     reset();
   })();
@@ -1306,7 +1306,7 @@ UPDATE wp_posts SET post_status = 'publish' WHERE ID = 3;
   </script></div>
 
   <div class="w-order" data-title="Put the life cycle stages in order" data-desc="The path of an article written by a Contributor until it appears on the site."><script type="application/json">
-  ["“Add New” — an auto-draft is created","The author writes the text and saves a draft — draft","“Submit for Review” — pending","The editor edits — a new revision","The editor sets the date — future","At the set time WordPress publishes it — publish"]
+  ["“Add New”: an auto-draft is created","The author writes the text and saves a draft: draft","“Submit for review”: pending","The editor edits it: a new revision","The editor sets a date: future","At the set time WordPress publishes it: publish"]
   </script></div>
 </section>
 
@@ -1338,30 +1338,30 @@ UPDATE wp_posts SET post_status = 'publish' WHERE ID = 3;
     <div><span class="e">:ik-sozlama:</span><b>Plugin developer</b>Connects not to the core code but to the <code>the_content</code>, <code>wp_head</code>, <code>init</code> hooks.</div>
   </div>
   <div class="w-tf" data-title="True or false?"><script type="application/json">
-  [{"s":"Records about media files are also stored in the wp_posts table.","a":true,"e":"post_type = 'attachment'; faylning o‘zi esa wp-content/uploads da."},
-   {"s":"If a filter’s priority is 5, it runs after a filter with priority 20.","a":false,"e":"The smaller number first: 5 → 10 → 20."},
-   {"s":"The Contributor role can publish its own post directly.","a":false,"e":"Only “Submit for Review” — pending."},
+  [{"s":"Records about media files are also stored in the wp_posts table.","a":true,"e":"post_type = 'attachment'; the file itself is in wp-content/uploads."},
+   {"s":"A filter with priority 5 runs after a filter with priority 20.","a":false,"e":"The smaller number goes first: 5 → 10 → 20."},
+   {"s":"A Contributor can publish their own post directly.","a":false,"e":"Only “Submit for review”: pending."},
    {"s":"Theme files are located in the wp-content/themes/ folder.","a":true,"e":"Each theme is a separate folder."},
-   {"s":"A post’s categories are stored in the wp_postmeta table.","a":false,"e":"Categories and tags — through wp_terms, wp_term_taxonomy and wp_term_relationships."}]
+   {"s":"A post's categories are stored in the wp_postmeta table.","a":false,"e":"Categories and tags go through wp_terms, wp_term_taxonomy and wp_term_relationships."}]
   </script></div>
   <div class="w-match" data-title="A table and the data stored in it"><script type="application/json">
-  [["wp_options","Site title, URL, active plugins"],["wp_usermeta","User role and first/last name"],["wp_postmeta","Featured image ID, image alt text"],["wp_term_relationships","Which post is linked to which term"],["wp_posts","Post, page, media, revision records"]]
+  [["wp_options","Site name, URL, active plugins"],["wp_usermeta","A user's role and full name"],["wp_postmeta","Featured image ID, image alt text"],["wp_term_relationships","Which post is linked to which term"],["wp_posts","Records of posts, pages, media, revisions"]]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test on Lecture 3"><script type="application/json">
-  [{"q":"In which file are the database connection details stored in WordPress?","o":["wp-config.php","index.php","functions.php",".htaccess"],"a":0,"e":"DB_NAME, DB_USER, DB_PASSWORD, DB_HOST."},
-   {"q":"Which folder is not touched by updates and holds your themes, plugins and images?","o":["wp-content","wp-includes","wp-admin","wp-json"],"a":0,"e":"wp-content — the user’s territory."},
-   {"q":"Filters were added with priorities 15, 5 and 10. In what order will they run?","o":["5 → 10 → 15","15 → 10 → 5","qo‘shilish tartibida","tasodifiy"],"a":0,"e":"Smaller number — first."},
-   {"q":"add_filter() ga ulangan funksiya nima qilishi shart?","o":["Return the (changed) value","Return nothing","Print with echo","Bazaga yozishi"],"a":0,"e":"Otherwise the value is lost."},
+  [{"q":"Which file stores the database connection details in WordPress?","o":["wp-config.php","index.php","functions.php",".htaccess"],"a":0,"e":"DB_NAME, DB_USER, DB_PASSWORD, DB_HOST."},
+   {"q":"Which folder is untouched by updates and holds your theme, plugins and images?","o":["wp-content","wp-includes","wp-admin","wp-json"],"a":0,"e":"wp-content is the user's territory."},
+   {"q":"Filters are added with priorities 15, 5 and 10. In what order do they run?","o":["5 → 10 → 15","15 → 10 → 5","in the order added","random"],"a":0,"e":"The smaller number goes first."},
+   {"q":"What must a function attached to add_filter() do?","o":["Return the value (possibly changed)","Return nothing","Print it with echo","Writing to the database"],"a":0,"e":"Otherwise the value is lost."},
    {"q":"What is the status of a post written by a Contributor after it is submitted?","o":["pending","publish","future","private"],"a":0,"e":"Pending review."},
-   {"q":"By which column are posts, pages and media files distinguished?","o":["post_type","post_status","post_name","post_parent"],"a":0,"e":"post, page, attachment, revision…"},
-   {"q":"Which action runs after the URL is parsed and before the theme is chosen?","o":["template_redirect","plugins_loaded","after_setup_theme","shutdown"],"a":0,"e":"A convenient place for redirects and access restrictions."},
-   {"q":"Which tables are needed to get a post’s categories?","o":["wp_term_relationships, wp_term_taxonomy, wp_terms","wp_postmeta, wp_options","wp_users, wp_usermeta","only wp_terms"],"a":0,"e":"A three-table relationship."},
-   {"q":"What does “front-end” mean for a user?","o":["The public site that visitors see","Admin panel","Database","PHP kodi"],"a":0,"e":"Back-end — the admin panel."},
-   {"q":"When is a post in the Trash permanently deleted with the default settings?","o":["30 kundan keyin","Darhol","Hech qachon","1 yildan keyin"],"a":0,"e":"The default value of EMPTY_TRASH_DAYS is 30."}]
+   {"q":"Which column distinguishes posts, pages and media files?","o":["post_type","post_status","post_name","post_parent"],"a":0,"e":"post, page, attachment, revision…"},
+   {"q":"Which action runs after the URL is analysed but before the theme is chosen?","o":["template_redirect","plugins_loaded","after_setup_theme","shutdown"],"a":0,"e":"A convenient place for redirects and access restrictions."},
+   {"q":"Which tables are needed to get a post's categories?","o":["wp_term_relationships, wp_term_taxonomy, wp_terms","wp_postmeta, wp_options","wp_users, wp_usermeta","only wp_terms"],"a":0,"e":"A three-table relationship."},
+   {"q":"What does “front-end” mean to a user?","o":["The public site that visitors see","Admin panel","Database","PHP code"],"a":0,"e":"The back-end is the admin panel."},
+   {"q":"With default settings, when is a post in Trash permanently deleted?","o":["After 30 days","Immediately","Never","After 1 year"],"a":0,"e":"The default value of EMPTY_TRASH_DAYS is 30."}]
   </script></div>
 </section>
 
@@ -1391,7 +1391,7 @@ UPDATE wp_posts SET post_status = 'publish' WHERE ID = 3;
     <li>Depict the content life cycle (statuses and permissions) as a state diagram.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["WordPress: sahifa yuklanish jarayoni (index.php’dan HTML’gacha) va asosiy action’lar.","WordPress: the hook system — actions and filters, priority, 5 examples of popular hooks.","WordPress: the database — 12 tables, an ER diagram and 5 examples of SQL queries.","WordPress: REST API architecture — routes, endpoints, authentication.","Joomla: MVC architecture, extension types (component, module, plugin, template).","Joomla: database tables (#__content, #__categories, #__users) and the prefix.","Drupal: core and modules, the node — entity — field concepts.","Drupal: Twig themes and render arrays.","Drupal: the hook system and Symfony events.","Headless CMS (Strapi): content types, API generation, choice of database.","WordPress: the content life cycle, post statuses and the roles matrix.","WordPress: wp-config.php ning barcha muhim konstantalari va xavfsizlik sozlamalari."]
+  ["WordPress: the page loading process (from index.php to HTML) and the main actions.","WordPress: the hook system — actions and filters, priority, 5 popular hook examples.","WordPress: the database — 12 tables, an ER diagram and 5 SQL query examples.","WordPress: REST API architecture — routes, endpoints, authentication.","Joomla: MVC architecture, extension types (component, module, plugin, template).","Joomla: database tables (#__content, #__categories, #__users) and the prefix.","Drupal: core and modules, the node — entity — field concepts.","Drupal: Twig themes and render arrays.","Drupal: the hook system and Symfony events.","Headless CMS (Strapi): content types, API generation, choosing a database.","WordPress: the content life cycle, post statuses and the roles matrix.","WordPress: all the important wp-config.php constants and security settings."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1612,7 +1612,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1735,7 +1735,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

@@ -612,7 +612,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/cms-tizimlari/2_Laboratoriya_ishlari/12_Xavfsizlik_choralarini_joriy_qilish_SSL_ornatish_login_himoya.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/cms-tizimlari/en/2_Laboratoriya_ishlari/12_Xavfsizlik_choralarini_joriy_qilish_SSL_ornatish_login_himoya.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/cms-tizimlari/ru/2_Laboratoriya_ishlari/12_Xavfsizlik_choralarini_joriy_qilish_SSL_ornatish_login_himoya.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/cms-tizimlari/zh/2_Laboratoriya_ishlari/12_Xavfsizlik_choralarini_joriy_qilish_SSL_ornatish_login_himoya.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/cms-tizimlari/2_Laboratoriya_ishlari/12_Xavfsizlik_choralarini_joriy_qilish_SSL_ornatish_login_himoya.html">
 </head>
 <body data-prog="cms">
-<script type="application/json" id="lesson-meta">{"id": "A12", "kind": "laboratoriya", "num": 12, "prog": "cms", "title": "实施安全措施：安装 SSL、登录保护、安全插件", "lead": "在讲座中你已经看到攻击是如何进行的。今天你扮演防御者：把教学网站 «Andijon Yangiliklari» 迁移到 <b>HTTPS</b>，保护<b>登录页面</b>免受暴力破解，为管理员启用<b>双因素认证</b>，配置<b>安全插件</b>，扫描网站，并加固 <code>wp-config.php</code> 和 <code>.htaccess</code>。在浏览器中的“安全审计”模拟器里，你将通过模拟攻击检验每项措施的效果。", "duration": "2 个学时（80 分钟）", "goals": ["在本地站点（LocalWP 或 XAMPP）上安装 SSL 证书，并把 WordPress 切换到 HTTPS", "配置从 HTTP 到 HTTPS 的 301 重定向，并修复混合内容（mixed content）", "使用 Limit Login Attempts Reloaded 和 WP 2FA（或 Wordfence Login Security）保护登录页面", "安装安全插件（Wordfence 或 Solid Security）并配置防火墙和扫描器", "通过 wp-config.php 和 .htaccess 加固网站", "评估安全审计结果并在报告中加以论证"], "plan": ["实施安全措施：安装 SSL、登录保护、安全插件"], "file": "12_Xavfsizlik_choralarini_joriy_qilish_SSL_ornatish_login_himoya.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A12", "kind": "laboratoriya", "num": 12, "prog": "cms", "title": "实施安全措施：安装 SSL、登录保护、安全插件", "lead": "在讲座中你已经看到攻击是如何进行的。今天你扮演防御者：把教学网站 «Andijon Yangiliklari» 迁移到 <b>HTTPS</b>，保护<b>登录页面</b>免受暴力破解，为管理员启用<b>双因素认证</b>，配置<b>安全插件</b>，扫描网站，并加固 <code>wp-config.php</code> 和 <code>.htaccess</code>。在浏览器中的“安全审计”模拟器里，你将通过模拟攻击检验每项措施的效果。", "duration": "2课时（80分钟）", "goals": ["在本地站点（LocalWP 或 XAMPP）上安装 SSL 证书，并把 WordPress 切换到 HTTPS", "配置从 HTTP 到 HTTPS 的 301 重定向，并修复混合内容（mixed content）", "使用 Limit Login Attempts Reloaded 和 WP 2FA（或 Wordfence Login Security）保护登录页面", "安装安全插件（Wordfence 或 Solid Security）并配置防火墙和扫描器", "通过 wp-config.php 和 .htaccess 加固网站", "评估安全审计结果并在报告中加以论证"], "plan": ["实施安全措施：安装 SSL、登录保护、安全插件"], "file": "12_Xavfsizlik_choralarini_joriy_qilish_SSL_ornatish_login_himoya.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▦</span><span>CMS 系统</span></a>
@@ -650,14 +650,14 @@ code{color:var(--accent)}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"SSL sertifikati","d":"这是一个数字文件，可以验证域名所有者并启用TLS加密. Let's Encrypt 免费，自动更新90天."},
-   {"t":"301 yo‘naltirish","d":"永久迁移的解答：浏览器和搜索引擎会记住新的 （HTTPS） 地址，而不是旧的 （HTTP）."},
-   {"t":"混合内容 （mixed content）","d":"在一个 HTTPS 页面中，HTTP 来源 （如图像或脚本）.浏览器会阻止它们或将其锁定为\"不安全\"."},
-   {"t":"mkcert","d":"在本地计算机上，它会安装一个由浏览器信任的证书生成工具：本地证书中心."},
-   {"t":"Lockout (bloklash)","d":"在设定数次错误后，暂时禁止该 IP 地址登录."},
-   {"t":"备份代码","d":"丢失手机时使用的二进制密码. 将其存储在安全的地方."},
-   {"t":"防火墙 （WAF） 和扫描仪","d":"WAF — zararli so‘rovlarni to‘sadi; skaner — fayllarni zararli kod va o‘zgarishlar bo‘yicha tekshiradi."},
-   {"t":"Hardening","d":"Qattiqlashtirish: fayl muharririni o‘chirish, debug’ni o‘chirish, papka ro‘yxatini yopish, uploads’da PHP’ni taqiqlash va h.k."}
+   {"t":"SSL 证书","d":"确认域名所有者并启用 TLS 加密的数字文件。Let’s Encrypt 免费、有效期 90 天、自动续期。"},
+   {"t":"301 重定向","d":"“永久移动”响应：浏览器和搜索引擎会记住新地址（HTTPS）以取代旧地址（HTTP）。"},
+   {"t":"混合内容（mixed content）","d":"HTTPS 页面上的 HTTP 资源（图片、脚本）。浏览器会拦截它们，或把锁形图标标为“不安全”。"},
+   {"t":"mkcert","d":"在本地电脑上生成浏览器信任的证书的工具：它会安装自己的“本地证书颁发机构”。"},
+   {"t":"锁定（lockout）","d":"在达到指定次数的失败尝试后，在一段时间内禁止该 IP 地址登录。"},
+   {"t":"备用代码（backup codes）","d":"手机丢失时用于通过 2FA 的一次性代码。应妥善保管。"},
+   {"t":"防火墙（WAF）与扫描器","d":"WAF 拦截恶意请求；扫描器检查文件中的恶意代码和改动。"},
+   {"t":"安全加固（Hardening）","d":"安全加固：关闭文件编辑器和调试、禁止目录列表、禁止在 uploads 中执行 PHP 等。"}
   ]
   </script></div>
 </section>
@@ -701,10 +701,10 @@ code{color:var(--accent)}
     <tr><td>任何一次成功的攻击</td><td>快速恢复</td><td>UpdraftPlus：异地（云端）备份</td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
-  [{"s":"您也可以在本地主机上尝试使用 HTTPS.","a":true,"e":"在 LocalWP 中，一个按;在 XAMPP 中，  是自动签名的证书或mcert."},
-   {"s":"我们加密的证书有效期为一年，并可以手动更新.","a":false,"e":"90 kun; odatda avtomatik yangilanadi (Certbot yoki hosting paneli)."},
-   {"s":"在 2FA 启动时，不需要保存备份代码.","a":false,"e":"如果您的手机丢失了，那么如果没有备份代码，您就无法访问您的网站."},
-   {"s":"建议同时启用两个完整的安全插件 （Wordfence和Solid Security）.","a":false,"e":"函数的重复会产生矛盾和缓慢."}]
+  [{"s":"在本地网站（localhost）上也可以试用 HTTPS。","a":true,"e":"在 LocalWP 中点一个按钮即可；在 XAMPP 中使用自签名证书或 mkcert。"},
+   {"s":"Let’s Encrypt 证书有效期一年，需手动续期。","a":false,"e":"90 天；通常自动续期（Certbot 或主机面板）。"},
+   {"s":"启用 2FA 后没有必要保存备用代码。","a":false,"e":"一旦手机丢失，没有备用代码就无法登录自己的网站。"},
+   {"s":"建议同时启用两个完整的安全插件（Wordfence 和 Solid Security）。","a":false,"e":"功能重复，会造成冲突和变慢。"}]
   </script></div>
 </section>
 
@@ -825,7 +825,7 @@ $ wp search-replace 'http://andijon-news.local' 'https://andijon-news.local' --a
         <div class="a12-warn"></div>
       </div>
       <div class="a12-right">
-        <div class="a12-grade"><div class="a12-g1">在F</div><div><b class="a12-pct">0%</b><br><small style="color:var(--muted)">安全评分</small></div></div>
+        <div class="a12-grade"><div class="a12-g1">F</div><div><b class="a12-pct">0%</b><br><small style="color:var(--muted)">安全评分</small></div></div>
         <div class="a12-mis" style="margin-top:8px"><b>:ik-maqsad: 任务 1–7</b> <span class="a12-sc" style="font-family:var(--f-mono);color:var(--accent)"></span><ol class="a12-ml" style="margin:4px 0 0;padding-left:1.2em"></ol></div>
         <button type="button" class="btn sm primary a12-atk">开始攻击（8 种）</button>
         <div class="a12-log">攻击日志</div>
@@ -837,8 +837,8 @@ $ wp search-replace 'http://andijon-news.local' 'https://andijon-news.local' --a
     var w=document.getElementById('a12-audit'); if(!w) return;
     var S, tab='ssl';
     function init(){ S={cert:false,url:false,r301:false,mixed:false,fsa:false,fileEdit:false,debug:true,admin:true,tfa:false,idx:false,upl:false,xmlrpc:false,backup:false,slider:'old',dolly:true,oldform:true,p:{wf:false,solid:false,llar:false,wp2fa:false,rss:false,updraft:false}}; }
-    var PL=[['wf','Wordfence Security','WAF，扫描器，登录保护，2FA'],['solid','Solid Security','硬化，残酷的力量，2FA'],['llar','Limit Login Attempts Reloaded','仅限尝试'],['wp2fa','WP 2FA','只有双因素身份验证'],['rss','真正简单的安全','混合内容的 HTTPS'],['updraft','UpdraftPlus','备份和恢复']];
-    var TABS=[['ssl','Server / SSL'],['set','Sozlamalar'],['usr','Foydalanuvchilar'],['plg','Plaginlar'],['cfg','wp-config.php'],['hta','.htaccess'],['bak','Zaxira']];
+    var PL=[['wf','Wordfence Security','WAF、扫描器、登录保护、2FA'],['solid','Solid Security','安全加固、暴力破解防护、2FA'],['llar','Limit Login Attempts Reloaded','仅限制尝试次数'],['wp2fa','WP 2FA','仅双因素认证'],['rss','Really Simple Security','HTTPS、混合内容'],['updraft','UpdraftPlus','备份与恢复']];
+    var TABS=[['ssl','Server / SSL'],['set','配置'],['usr','用户'],['plg','Plaginlar'],['cfg','wp-config.php'],['hta','.htaccess'],['bak','储备']];
     function q(s){ return w.querySelector(s); }
     function warn(t){ q('.a12-warn').textContent=t||''; }
     function limit(){ return S.p.llar||S.p.wf||S.p.solid; }
@@ -854,75 +854,75 @@ $ wp search-replace 'http://andijon-news.local' 'https://andijon-news.local' --a
       var p=q('.a12-pane'); p.innerHTML='';
       function add(x){ p.appendChild(x); }
       if(tab==='ssl'){
-        add(item('安装了 SSL 证书 （LocalWP Trust / mkcert / Letʼs Encrypt）','没有证书的 HTTPS 不能工作',S.cert,false,function(v){ S.cert=v; if(!v&&S.url) warn('注意：地址是https，但没有证书 网站无法打开！'); upd(); }));
-        add(item('PHP 版本：支持的版本','已经在模拟器中实现',true,true,function(){}));
+        add(item('已安装 SSL 证书（LocalWP “Trust” / mkcert / Let’s Encrypt）','没有证书，HTTPS 无法工作',S.cert,false,function(v){ S.cert=v; if(!v&&S.url) warn('注意：地址为 https，但没有证书——网站将无法打开！'); upd(); }));
+        add(item('PHP 版本：仍受支持的版本','模拟器中已经正确',true,true,function(){}));
       }
       if(tab==='set'){
-        add(item('设置 → 通用： 地址 <code>https://</code>','网站地址和WordPress的地址',S.url,false,function(v){ S.url=v; warn(v&&!S.cert?'没有证书！ 浏览器表示"您的连接不是私有".':''); upd(); }));
-        add(item('修复混合内容','真正简单的安全或 <code>wp search-replace</code>',S.mixed,!https(),function(){ S.mixed=true; upd(); pane(); },S.mixed?'Tuzatildi ✓':'Tuzatish'));
-        add(item('New User Default Role = Subscriber','已经在模拟器中实现',true,true,function(){}));
+        add(item('Settings → General：地址改为 <code>https://</code>','WordPress Address 和 Site Address',S.url,false,function(v){ S.url=v; warn(v&&!S.cert?'没有证书！浏览器会提示“Your connection is not private”。请先处理“服务器/SSL”部分。':''); upd(); }));
+        add(item('修复混合内容','Really Simple Security 或 <code>wp search-replace</code>',S.mixed,!https(),function(){ S.mixed=true; upd(); pane(); },S.mixed?'已修复 ✓':'改正方法'));
+        add(item('New User Default Role = Subscriber','模拟器中已经正确',true,true,function(){}));
       }
       if(tab==='usr'){
-        add(item('Administrator logini: <b>'+(S.admin?'admin':'aziz_boss')+'</b>',S.admin?'创建新的管理员，然后删除"admin" （移动内容）':'admin帐户被删除，内容已转移至 aziz_boss',!S.admin,!S.admin,function(){ S.admin=false; upd(); pane(); },S.admin?'Almashtirish':'Bajarildi ✓'));
-        add(item('2FA 是管理员和编辑的强制性','需要：启动WP 2FA或Wordfence/Solid',S.tfa,!(S.p.wp2fa||S.p.wf||S.p.solid),function(v){ S.tfa=v; upd(); }));
+        add(item('管理员登录名：<b>'+(S.admin?'admin':'aziz_boss')+'</b>',S.admin?'创建新管理员并删除“admin”（同时转移内容）':'“admin”账户已删除，内容已转给 aziz_boss',!S.admin,!S.admin,function(){ S.admin=false; upd(); pane(); },S.admin?'Almashtirish':'已完成 ✓'));
+        add(item('管理员和编辑必须启用 2FA','需要：启用 WP 2FA 或 Wordfence/Solid',S.tfa,!(S.p.wp2fa||S.p.wf||S.p.solid),function(v){ S.tfa=v; upd(); }));
       }
       if(tab==='plg'){
-        add(item('Slider Revo <b>'+(S.slider==='old'?'1.2 — xavfsizlik yangilanishi bor!':S.slider==='new'?'1.9 (yangilangan)':'— o‘chirilgan')+'</b>','已知漏洞的旧版本',false,S.slider!=='old',function(){ S.slider='new'; upd(); pane(); },S.slider==='old'?'Yangilash':'✓'));
-        if(S.slider==='new') add(item('您是否需要 Revo 滑块？','如果不使用 ，则更好删除',false,false,function(){ S.slider='del'; upd(); pane(); },'O‘chirish'));
-        add(item('Hello Dolly （暂停使用）','删除未使用的插件',false,!S.dolly,function(){ S.dolly=false; upd(); pane(); },S.dolly?'O‘chirish':'✓'));
-        add(item('旧的联系表格 （不活跃，3年没有更新）','O‘chiring',false,!S.oldform,function(){ S.oldform=false; upd(); pane(); },S.oldform?'O‘chirish':'✓'));
+        add(item('Slider Revo <b>'+(S.slider==='old'?'1.2——有安全更新！':S.slider==='new'?'1.9（已更新）':'——已删除')+'</b>','存在已知漏洞的旧版本',false,S.slider!=='old',function(){ S.slider='new'; upd(); pane(); },S.slider==='old'?'Yangilash':'✓'));
+        if(S.slider==='new') add(item('Slider Revo——真的需要吗？','如果不用，删除更好',false,false,function(){ S.slider='del'; upd(); pane(); },'删除'));
+        add(item('Hello Dolly（未启用）','未使用的插件——请删除',false,!S.dolly,function(){ S.dolly=false; upd(); pane(); },S.dolly?'删除':'✓'));
+        add(item('旧的联系表单（未启用，已 3 年未更新）','删除',false,!S.oldform,function(){ S.oldform=false; upd(); pane(); },S.oldform?'删除':'✓'));
         PL.forEach(function(x){ add(item('<b>'+x[1]+'</b>',x[2],S.p[x[0]],false,function(v){ S.p[x[0]]=v; if(!(S.p.wp2fa||S.p.wf||S.p.solid)) S.tfa=false; if(!S.p.updraft) S.backup=false; upd(); })); });
       }
       if(tab==='cfg'){
-        add(item("<code>define( 'DISALLOW_FILE_EDIT', true );</code>",'关闭管理面板中的文件编辑器',S.fileEdit,false,function(v){ S.fileEdit=v; upd(); }));
-        add(item("<code>define( 'WP_DEBUG', "+(S.debug?'true':'false')+" );</code>",'Belgilang = true (ishlab chiqish rejimi). Real saytda false bo‘lsin',S.debug,false,function(v){ S.debug=v; upd(); pane(); }));
-        add(item("<code>define( 'FORCE_SSL_ADMIN', true );</code>",'只有使用 HTTPS 的情况下启用',S.fsa,!https(),function(v){ S.fsa=v; upd(); }));
+        add(item("<code>define( 'DISALLOW_FILE_EDIT', true );</code>",'关闭后台的文件编辑器',S.fileEdit,false,function(v){ S.fileEdit=v; upd(); }));
+        add(item("<code>define( 'WP_DEBUG', "+(S.debug?'true':'false')+" );</code>",'勾选 = true（开发模式）。正式网站上应为 false',S.debug,false,function(v){ S.debug=v; upd(); pane(); }));
+        add(item("<code>define( 'FORCE_SSL_ADMIN', true );</code>",'仅在 HTTPS 可用时开启',S.fsa,!https(),function(v){ S.fsa=v; upd(); }));
       }
       if(tab==='hta'){
         add(item('HTTP → HTTPS 301 重定向','<code>RewriteCond %{HTTPS} off</code> …',S.r301,!https(),function(v){ S.r301=v; upd(); }));
-        add(item('<code>Options -Indexes</code>','不能在文件中显示文件列表',S.idx,false,function(v){ S.idx=v; upd(); }));
-        add(item('上传/ .htaccess： PHP 的运行被禁止','<code>&lt;FilesMatch "\\.(php|phtml)$"&gt; Require all denied</code>',S.upl,false,function(v){ S.upl=v; upd(); }));
-        add(item('<code>xmlrpc.php</code> yopilgan','不支持 Jetpack/移动应用程序',S.xmlrpc,false,function(v){ S.xmlrpc=v; upd(); }));
+        add(item('<code>Options -Indexes</code>','不显示文件夹内的文件列表',S.idx,false,function(v){ S.idx=v; upd(); }));
+        add(item('uploads/.htaccess：禁止执行 PHP','<code>&lt;FilesMatch "\\.(php|phtml)$"&gt; Require all denied</code>',S.upl,false,function(v){ S.upl=v; upd(); }));
+        add(item('<code>xmlrpc.php</code> 已关闭','未使用 Jetpack/移动应用',S.xmlrpc,false,function(v){ S.xmlrpc=v; upd(); }));
       }
       if(tab==='bak'){
-        add(item('UpdraftPlus：每天，远程存储到 Google Drive 上','需要：UpdraftPlus已启动. 备份没有在服务器内！',S.backup,!S.p.updraft,function(v){ S.backup=v; upd(); }));
+        add(item('UpdraftPlus：每天备份到远程位置（Google Drive）','需要：启用 UpdraftPlus。备份不能放在本服务器上！',S.backup,!S.p.updraft,function(v){ S.backup=v; upd(); }));
       }
     }
     var tb=q('.a12-tabs'); TABS.forEach(function(t){ var b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.textContent=t[1]; b.dataset.t=t[0]; b.addEventListener('click',function(){ tab=t[0]; warn(''); tabs(); pane(); }); tb.appendChild(b); });
     function tabs(){ tb.querySelectorAll('button').forEach(function(b){ b.classList.toggle('on',b.dataset.t===tab); }); }
     function conflict(){ return S.p.wf&&S.p.solid; }
     function missions(){
-      return [['网站在HTTPS：证书，https地址，301，修复了混合内容',https()&&S.r301&&S.mixed],
-        ['管理板强制使用 HTTPS （FORCE_SSL_ADMIN）',https()&&S.fsa],
-        ['登录保护： 有限尝试和没有admin日志',limit()&&!S.admin],
-        ['管理员必须使用2FA',tfaOk()],
+      return [['网站使用 HTTPS：证书、https 地址、301、混合内容已修复',https()&&S.r301&&S.mixed],
+        ['后台强制使用 HTTPS（FORCE_SSL_ADMIN）',https()&&S.fsa],
+        ['登录保护：限制尝试次数且没有“admin”账户名',limit()&&!S.admin],
+        ['管理员强制启用 2FA',tfaOk()],
         ['wp-config: DISALLOW_FILE_EDIT = true, WP_DEBUG = false',S.fileEdit&&!S.debug],
-        ['插件：更新/删除易受攻击的插件，移除不需要的插件，无冲突',S.slider!=='old'&&!S.dolly&&!S.oldform&&!conflict()],
-        ['服务器： Options -Indexes，上传时禁止使用 PHP，启用外部备份',S.idx&&S.upl&&S.backup]];
+        ['插件：有漏洞的已更新/删除，多余的已删除，无冲突',S.slider!=='old'&&!S.dolly&&!S.oldform&&!conflict()],
+        ['服务器：Options -Indexes、uploads 中禁止 PHP、已启用异地备份',S.idx&&S.upl&&S.backup]];
     }
     function upd(){
-      var u=q('.a12-url'); u.innerHTML=https()?'<b class="s">● https://</b>andijon-news.local/wp-admin':(S.url&&!S.cert?'<b class="u">✕ Sertifikat xatosi</b> https://andijon-news.local':'<b class="u">Xavfsiz emas</b> http://andijon-news.local/wp-admin');
+      var u=q('.a12-url'); u.innerHTML=https()?'<b class="s">● https://</b>andijon-news.local/wp-admin':(S.url&&!S.cert?'<b class="u">✕ 证书错误</b> https://andijon-news.local':'<b class="u">不安全</b> http://andijon-news.local/wp-admin');
       var M=missions(), ol=q('.a12-ml'), n=0; ol.innerHTML='';
       M.forEach(function(m){ var li=document.createElement('li'); li.className=m[1]?'done':''; li.textContent=m[0]; ol.appendChild(li); if(m[1]) n++; });
       q('.a12-sc').textContent=n+' / 7';
       var C=[https(),S.r301,S.mixed,S.fsa,limit(),!S.admin,tfaOk(),S.fileEdit,!S.debug,S.slider!=='old',!S.dolly&&!S.oldform,S.idx,S.upl,S.xmlrpc||limit(),S.backup], c=C.filter(Boolean).length;
       var pct=Math.round(c/C.length*100)-(conflict()?15:0); if(pct<0) pct=0;
       var g=pct>=90?'A':pct>=75?'B':pct>=60?'C':pct>=40?'D':'F', col={A:'#059669',B:'#65A30D',C:'#CA8A04',D:'#EA580C',F:'#DC2626'}[g];
-      var G=q('.a12-g1'); G.textContent=g; G.style.background=col; q('.a12-pct').textContent=pct+'%'+(conflict()?' (−15: plaginlar ziddiyati)':'');
+      var G=q('.a12-g1'); G.textContent=g; G.style.background=col; q('.a12-pct').textContent=pct+'%'+(conflict()?' （−15：插件冲突）':'');
     }
     q('.a12-atk').addEventListener('click',function(){
       var L=q('.a12-log'); L.innerHTML='';
-      var A=[['在咖啡馆的公共Wi-Fi中获取密码',https()&&S.r301&&S.fsa,'HTTPS + 301 + FORCE_SSL_ADMIN： 流量是加密的','密码在空白文本中消失'],
-        ['Bot: wp-login.php ga 10 000 ta parol',limit()||tfaOk(),limit()?'在第4次打开后IP被封锁':'找到密码但没有2FA代码','没有限制  admin / admin123'],
-        ['通过 XML-RPC 在一次请求中使用数百个密码',S.xmlrpc||limit(),S.xmlrpc?'xmlrpc.php yopiq (403)':'登录保护也限制了XML-RPC','xmlrpc.php ochiq va himoyasiz'],
-        ['Slider Revo 1.2 zaifligi (exploit)',S.slider!=='old','插件已更新或删除',S.p.wf?'Wordfence 部分关闭了 WAF，但漏洞仍然存在':'已通过旧插件访问'],
-        ['uploads/ ga shell.php yuklash va ishga tushirish',S.upl,'在上传时无法执行 PHP （403）','shell.php ishga tushdi — server qo‘lga olindi'],
-        ['已被盗的管理员密码 → 在主题文件编辑器中放置代码',tfaOk()||S.fileEdit,tfaOk()?'2FA： 访问被拒绝':'已删除文件编辑器','functions.php ga zararli kod qo‘shildi'],
-        ['从错误信息中获取服务器路径',!S.debug,'没有 WP_DEBUG false  的错误','页面上有 /var/www/... 的路径和版本'],
-        ['网站故障 恢复至上一天的状态',S.backup,'在15分钟内从外部备份恢复','没有备份 全部手动恢复']];
+      var A=[['在咖啡馆的开放 Wi-Fi 上窃取密码',https()&&S.r301&&S.fsa,'HTTPS + 301 + FORCE_SSL_ADMIN：流量已加密','密码以明文传输'],
+        ['机器人：向 wp-login.php 尝试 10 000 个密码',limit()||tfaOk(),limit()?'第 4 次尝试后 IP 被封禁':'即使猜到密码，也没有 2FA 验证码','没有限制——“admin / admin123”被破解'],
+        ['通过 XML-RPC 一次请求尝试数百个密码',S.xmlrpc||limit(),S.xmlrpc?'xmlrpc.php yopiq (403)':'登录保护同样限制 XML-RPC','xmlrpc.php 开放且无保护'],
+        ['Slider Revo 1.2 zaifligi (exploit)',S.slider!=='old','插件已更新或删除',S.p.wf?'Wordfence WAF 拦下了一部分，但有漏洞的代码仍在网站上':'通过旧插件被入侵'],
+        ['把 shell.php 上传到 uploads/ 并运行',S.upl,'uploads 中不执行 PHP（403）','shell.php 已运行——服务器被控制'],
+        ['盗取的管理员密码 → 在主题文件编辑器中植入代码',tfaOk()||S.fileEdit,tfaOk()?'2FA：登录被阻止':'文件编辑器已禁用','functions.php 中被植入恶意代码'],
+        ['从错误信息中探知服务器路径',!S.debug,'WP_DEBUG false——不显示错误','页面上出现了 /var/www/… 路径和版本号'],
+        ['网站损坏——恢复到昨天的状态',S.backup,'用异地备份 15 分钟内恢复完成','没有备份——一切只能手工重建']];
       var ok=0;
-      A.forEach(function(a,i){ setTimeout(function(){ if(a[1]) ok++; L.innerHTML+='<span class="'+(a[1]?'y':(a[3].indexOf('qisman')>-1?'w':'n'))+'">'+(a[1]?'✓ TO‘SILDI  ':'✕ MUVAFFAQIYATLI HUJUM  ')+'</span>'+a[0]+'\n   → '+(a[1]?a[2]:a[3])+'\n'; L.scrollTop=1e5;
-        if(i===A.length-1) L.innerHTML+='\n'+(ok===A.length?'<span class="y">所有的8次攻击都被阻止了. 堡垒是坚固的！ +80 XP</span>':'<span class="n">'+(A.length-ok)+' 现在，请再次查看相关部分.</span>'); }, 220*i); });
+      A.forEach(function(a,i){ setTimeout(function(){ if(a[1]) ok++; L.innerHTML+='<span class="'+(a[1]?'y':(a[3].indexOf('一部分')>-1?'w':'n'))+'">'+(a[1]?'✓ 已拦截  ':'✕ 攻击成功  ')+'</span>'+a[0]+'\n   → '+(a[1]?a[2]:a[3])+'\n'; L.scrollTop=1e5;
+        if(i===A.length-1) L.innerHTML+='\n'+(ok===A.length?'<span class="y">8 次攻击全部拦截。堡垒固若金汤！+80 XP</span>':'<span class="n">'+(A.length-ok)+' 次攻击得逞。请重新查看相关部分。</span>'); }, 220*i); });
     });
     init(); tabs(); pane(); upd();
   })();
@@ -930,10 +930,10 @@ $ wp search-replace 'http://andijon-news.local' 'https://andijon-news.local' --a
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="预测结果"><script type="application/json">
-  [{"t":"没有证书的 HTTPS 地址","task":"<p>在模拟器中，在不触及服务器/ SSL 区块时，可以在设置中查看地址 <code>https://</code> 让我们来看.</p>","predict":{"q":"Nima bo‘ladi?","o":["在 HTTPS 上启动站点","浏览器显示证书错误 无法打开网站","您可以自行创建证书","什么都不会改变"],"a":1},"result":"地址行显示了 证书错误.","why":"不支持更改地址的加密 需要使用服务器证书. 在实体网站上，你也无法访问管理面板.","more":"Tiklash: <code>wp-config.php</code> ga vaqtincha <code>define('WP_HOME','http://…'); define('WP_SITEURL','http://…');</code> yoki <code>wp option update home 'http://…'</code>."},
-   {"t":"只有2FA，没有尝试限制","task":"<p>启动WP 2FA，并强制使用2FA，但关闭限制登录，Wordfence和Solid.</p>","predict":{"q":"«Bot: wp-login.php» hujumi natijasi?","o":["查找并输入过去的密码","关闭找到密码但没有2FA代码","页面将关闭","机器人绕过2FA"],"a":1},"result":"To‘siladi.","why":"使用2FA，仅仅使用密码是不够的.但是机仍然会消耗服务器资源 因此也需要限制尝试 （层级保护）.","more":"试题3仍然无法完成，因为它要求限制尝试."},
-   {"t":"这两个插件都在一个地方","task":"<p>在插件中，同时启动 Wordfence 和 Solid Security .</p>","predict":{"q":"未来会发生什么变化？","o":["双重保护","不减  对抗罚款","O‘zgarmaydi","网站会自动获得A"],"a":1},"result":"-15分，第6个任务没有完成.","why":"两个防火墙和两个登录限制相互干扰：缓慢，错误的封锁.","more":"Bittasini qoldiring; yengil qo‘shimcha (WP 2FA, UpdraftPlus) — ziddiyat emas."},
-   {"t":"在服务器内备份","task":"<p>想象一下：使用UpdraftPlus备份 <code>wp-content/updraft</code> 服务器的磁盘失败了.</p>","predict":{"q":"Sayt tiklanadimi?","o":["，我们有备份.","没有 备份也在同一磁盘上","自动恢复主机","WordPress.org tiklab beradi"],"a":1},"result":"Yo‘q.","why":"如果备份与原始数据存储在一起，两者都将一起消失. 3-2-1规则： 3个副本， 2种载体， 1个在另一个位置.","more":"在UpdraftPlus中，您可以选择远程存储，例如Google Drive，Dropbox或S3."}]
+  [{"t":"没有证书的 HTTPS 地址","task":"<p>在模拟器中不动“服务器/SSL”部分，直接在设置中把地址改为 <code>https://</code>。</p>","predict":{"q":"会发生什么？","o":["网站开始通过 HTTPS 运行","浏览器显示证书错误——网站打不开","WordPress 会自己生成证书","什么都不会改变"],"a":1},"result":"地址栏中显示“证书错误”。","why":"修改地址并不会启用加密——服务器必须有证书。在正式网站上这样做，你甚至会连后台都进不去。","more":"恢复方法：在 <code>wp-config.php</code> 中临时加入 <code>define('WP_HOME','http://…'); define('WP_SITEURL','http://…');</code>，或执行 <code>wp option update home 'http://…'</code>。"},
+   {"t":"仅启用 2FA，不限制尝试次数","task":"<p>启用 WP 2FA 并强制 2FA，但停用 Limit Login、Wordfence 和 Solid。然后发起攻击。</p>","predict":{"q":"“Bot: wp-login.php”攻击的结果是什么？","o":["攻击得逞——密码被猜中并登录","被拦截——即使猜到密码，也没有 2FA 验证码","网站宕机","机器人绕过 2FA"],"a":1},"result":"被拦截。","why":"启用 2FA 后仅凭密码不够。但机器人仍会消耗服务器资源——因此还需要限制尝试次数（分层防护）。","more":"任务 3 仍然无法完成：它要求的正是限制尝试次数。"},
+   {"t":"两个“全功能”插件","task":"<p>在“插件”部分同时启用 Wordfence 和 Solid Security。</p>","predict":{"q":"评分会如何变化？","o":["提高——双重防护","降低——因冲突被扣分","保持不变","网站自动获得 A"],"a":1},"result":"扣 15 分，任务 6 无法完成。","why":"两个防火墙和两个登录限制器会互相干扰：变慢、误封。","more":"保留一个即可；轻量的补充插件（WP 2FA、UpdraftPlus）不算冲突。"},
+   {"t":"备份放在服务器内","task":"<p>假设：UpdraftPlus 把备份保存在 <code>wp-content/updraft</code> 文件夹中，没有选择远程位置。服务器硬盘损坏了。</p>","predict":{"q":"网站能恢复吗？","o":["能，反正有备份","不能——备份也在那块硬盘上","主机商会自动恢复","WordPress.org 会帮忙恢复"],"a":1},"result":"不。","why":"备份与原始数据放在同一处，两者会一起丢失。“3-2-1”原则：3 份副本、2 种介质、1 份异地。","more":"在 UpdraftPlus 中选择 Google Drive、Dropbox、S3 等远程存储。"}]
   </script></div>
 </section>
 
@@ -956,7 +956,7 @@ $ wp search-replace 'http://andijon-news.local' 'https://andijon-news.local' --a
   <button>Obuna bo‘lish</button>
 </form>
   </script>
-  <script type="application/json" class="talablar">[{"js":"return !Array.from(document.querySelectorAll('[src],[href],[action]')).some(function(e){var v=(e.getAttribute('src')||e.getAttribute('href')||e.getAttribute('action')||'').toLowerCase();return v.indexOf('http:')===0;})","nom":"没有任何 src/href/action 以 http： 开始"},{"sel":"a[href^='https://']","min":3,"nom":"三个链接 https：//"},{"js":"return document.querySelector('img').getAttribute('src').indexOf('https://')===0","nom":"标识通过https：//进行加载"},{"js":"var f=document.querySelector('form');return f.getAttribute('action').indexOf('https://')===0&&f.method==='post'","nom":"形式： https：// 和 POST"}]</script>
+  <script type="application/json" class="talablar">[{"js":"return !Array.from(document.querySelectorAll('[src],[href],[action]')).some(function(e){var v=(e.getAttribute('src')||e.getAttribute('href')||e.getAttribute('action')||'').toLowerCase();return v.indexOf('http:')===0;})","nom":"没有任何 src/href/action 以 http: 开头"},{"sel":"a[href^='https://']","min":3,"nom":"三个链接均为 https://"},{"js":"return document.querySelector('img').getAttribute('src').indexOf('https://')===0","nom":"徽标通过 https:// 加载"},{"js":"var f=document.querySelector('form');return f.getAttribute('action').indexOf('https://')===0&&f.method==='post'","nom":"表单：https:// 和 POST"}]</script>
   <script type="text/plain" class="yechim">
 <header>
   <img src="https://andijon-news.local/wp-content/uploads/logo.png" alt="Andijon Yangiliklari" width="140">
@@ -995,7 +995,7 @@ p.addEventListener('input', function () {
   // ballni hisoblang va k.textContent ga natijani yozing
 });
   </script>
-  <script type="application/json" class="talablar">[{"js":"return document.querySelector('form').method==='post'","nom":"格式为 POST （密码不能在 URL 中显示）"},{"js":"var i=document.getElementById('parol');return i.type==='password'&&i.getAttribute('autocomplete')==='current-password'&&i.required","nom":"Parol: type=password, autocomplete=current-password, required"},{"js":"var i=document.getElementById('login');return i.getAttribute('autocomplete')==='username'&&i.required","nom":"Login: autocomplete=username, required"},{"js":"var p=document.getElementById('parol');p.value='abc';p.dispatchEvent(new window.Event('input'));return document.getElementById('kuch').textContent.indexOf('kuchsiz')>-1","nom":"«abc» → kuchsiz"},{"js":"var p=document.getElementById('parol');p.value='Salom12345';p.dispatchEvent(new window.Event('input'));return document.getElementById('kuch').textContent.indexOf('rtacha')>-1","nom":"«Salom12345» → o‘rtacha"},{"js":"var p=document.getElementById('parol');p.value='T0g#ri-Kalit!2026';p.dispatchEvent(new window.Event('input'));var t=document.getElementById('kuch').textContent;return t.indexOf('kuchli')>-1&&t.indexOf('kuchsiz')<0","nom":"«T0g#ri-Kalit!2026» → kuchli"}]</script>
+  <script type="application/json" class="talablar">[{"js":"return document.querySelector('form').method==='post'","nom":"表单使用 POST 方法（密码不会出现在 URL 中）"},{"js":"var i=document.getElementById('parol');return i.type==='password'&&i.getAttribute('autocomplete')==='current-password'&&i.required","nom":"密码：type=password、autocomplete=current-password、required"},{"js":"var i=document.getElementById('login');return i.getAttribute('autocomplete')==='username'&&i.required","nom":"Login: autocomplete=username, required"},{"js":"var p=document.getElementById('parol');p.value='abc';p.dispatchEvent(new window.Event('input'));return document.getElementById('kuch').textContent.indexOf('kuchsiz')>-1","nom":"“abc” → kuchsiz"},{"js":"var p=document.getElementById('parol');p.value='Salom12345';p.dispatchEvent(new window.Event('input'));return document.getElementById('kuch').textContent.indexOf('rtacha')>-1","nom":"“Salom12345” → o‘rtacha"},{"js":"var p=document.getElementById('parol');p.value='T0g#ri-Kalit!2026';p.dispatchEvent(new window.Event('input'));var t=document.getElementById('kuch').textContent;return t.indexOf('kuchli')>-1&&t.indexOf('kuchsiz')<0","nom":"“T0g#ri-Kalit!2026” → 强"}]</script>
   <script type="text/plain" class="yechim-html">
 <form class="login" action="https://andijon-news.local/wp-login.php" method="post">
   <h3>Andijon Yangiliklari — kirish</h3>
@@ -1073,7 +1073,7 @@ p = input()
 xato = []
 # talablarni tekshirib, xato ro‘yxatiga qo‘shing
   </script>
-  <script type="application/json" class="testlar">[{"in":"admin\nadmin123","out":"Rad: kamida 12 belgi, katta harf yo‘q, maxsus belgi yo‘q, loginni o‘z ichiga oladi"},{"in":"malika\nBahor-Gul-2026","out":"Parol qabul qilindi"},{"in":"aziz\nAziz#2026-kuz","out":"Rad: loginni o‘z ichiga oladi","nom":"login katta harf bilan yashiringan"},{"in":"dilnoza\nkitobqalamdaftar","out":"Rad: katta harf yo‘q, raqam yo‘q, maxsus belgi yo‘q"},{"in":"bek\nQWERTY12345!","out":"Rad: kichik harf yo‘q"}]</script>
+  <script type="application/json" class="testlar">[{"in":"admin\nadmin123","out":"Rad: kamida 12 belgi, katta harf yo‘q, maxsus belgi yo‘q, loginni o‘z ichiga oladi"},{"in":"malika\nBahor-Gul-2026","out":"Parol qabul qilindi"},{"in":"aziz\nAziz#2026-kuz","out":"Rad: loginni o‘z ichiga oladi","nom":"用大写字母伪装的登录名"},{"in":"dilnoza\nkitobqalamdaftar","out":"Rad: katta harf yo‘q, raqam yo‘q, maxsus belgi yo‘q"},{"in":"bek\nQWERTY12345!","out":"Rad: kichik harf yo‘q"}]</script>
   <script type="text/plain" class="yechim">
 login = input()
 p = input()
@@ -1127,7 +1127,7 @@ for _ in range(n):
     t = int(t)
     # mantiqni yozing
     </script>
-    <script type="application/json" class="testlar">[{"in":"6\n1 10.0.0.5 0\n2 10.0.0.5 0\n3 10.0.0.5 0\n4 10.0.0.5 1\n23 10.0.0.5 1\n24 10.0.0.9 0","out":"XATO\nXATO\nXATO\nBLOK\nOK\nXATO","nom":"blok, keyin kirish"},{"in":"5\n1 1.1.1.1 0\n2 1.1.1.1 0\n3 1.1.1.1 1\n4 1.1.1.1 0\n5 1.1.1.1 0","out":"XATO\nXATO\nOK\nXATO\nXATO","nom":"OK hisoblagichni tozalaydi"},{"in":"8\n0 a 0\n0 b 0\n1 a 0\n2 a 0\n5 b 0\n6 b 0\n21 a 0\n22 a 1","out":"XATO\nXATO\nXATO\nXATO\nXATO\nXATO\nBLOK\nOK","nom":"ikki IP alohida, chegara 22"},{"in":"4\n0 x 0\n1 x 0\n2 x 0\n22 x 0","out":"XATO\nXATO\nXATO\nXATO","nom":"blokdan keyin hisob yangidan"}]</script>
+    <script type="application/json" class="testlar">[{"in":"6\n1 10.0.0.5 0\n2 10.0.0.5 0\n3 10.0.0.5 0\n4 10.0.0.5 1\n23 10.0.0.5 1\n24 10.0.0.9 0","out":"XATO\nXATO\nXATO\nBLOK\nOK\nXATO","nom":"先锁定，后登录"},{"in":"5\n1 1.1.1.1 0\n2 1.1.1.1 0\n3 1.1.1.1 1\n4 1.1.1.1 0\n5 1.1.1.1 0","out":"XATO\nXATO\nOK\nXATO\nXATO","nom":"OK 清空计数器"},{"in":"8\n0 a 0\n0 b 0\n1 a 0\n2 a 0\n5 b 0\n6 b 0\n21 a 0\n22 a 1","out":"XATO\nXATO\nXATO\nXATO\nXATO\nXATO\nBLOK\nOK","nom":"两个 IP 分开计数，边界值 22"},{"in":"4\n0 x 0\n1 x 0\n2 x 0\n22 x 0","out":"XATO\nXATO\nXATO\nXATO","nom":"锁定结束后重新计数"}]</script>
     <script type="text/plain" class="yechim">
 n = int(input())
 holat = {}   # ip -> [xatolar_soni, blok_tugash_vaqti]
@@ -1156,11 +1156,11 @@ for _ in range(n):
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"如何转换到 HTTPS？","o":["在服务器上安装 SSL 证书","在 Settings → General 中输入https","启用 FORCE_SSL_ADMIN 在","覆盖所有链接"],"a":0,"e":"没有证书的步骤会导致网站无法打开."},
-   {"q":"HTTP → HTTPS 转向规则在 .htaccess 的哪里写？","o":["# BEGIN WordPress blokidan yuqoriga","# BEGIN WordPress blokining ichiga","wp-config.php ga","在 uploads/.htaccess 中"],"a":0,"e":"现在，WordPress将重写自己的区块."},
-   {"q":"在本地 XAMPP 中，如何创建一个浏览器信任的证书？","o":["mkcert","Duplicator","Yoast SEO","phpMyAdmin"],"a":0,"e":"mkcert 设置一个本地证书中心."},
-   {"q":"在上传文件中禁用 PHP 执行是针对哪种攻击？","o":["Yuklangan veb-shell (shell.php)","XSS izohlarda","CSRF","Trafikni tinglash"],"a":0,"e":"即使使用文件加载漏洞，代码也无法运行."},
-   {"q":"如果被禁的管理员在本地站点上快速登录，该怎么办？","o":["<code>wp plugin deactivate</code> 关闭保护插件","重新设置页面","清除浏览器的缓存","DNS’ni o‘zgartirish"],"a":0,"e":"或者暂时重命名插件文件."}]
+  [{"q":"迁移到 HTTPS 的第一步是什么？","o":["在服务器上安装 SSL 证书","在 Settings → General 中写入 https","启用 FORCE_SSL_ADMIN","替换所有链接"],"a":0,"e":"没有证书时，其余步骤会导致网站无法打开。"},
+   {"q":"HTTP → HTTPS 重定向规则应写在 .htaccess 的什么位置？","o":["在 # BEGIN WordPress 区块之上","在 # BEGIN WordPress 区块内部","wp-config.php ga","写进 uploads/.htaccess"],"a":0,"e":"WordPress 会重写它自己的区块。"},
+   {"q":"在本地 XAMPP 中创建浏览器信任证书的工具是？","o":["mkcert","Duplicator","Yoast SEO","phpMyAdmin"],"a":0,"e":"mkcert 会安装本地证书颁发机构。"},
+   {"q":"禁止在 uploads 文件夹中执行 PHP 是为了防范哪种攻击？","o":["上传的 Web Shell (shell.php)","评论中的 XSS","CSRF","窃听网络流量"],"a":0,"e":"即使文件上传漏洞被利用，代码也不会运行。"},
+   {"q":"在本地网站上被封锁的管理员，可以怎样快速解除？","o":["用 <code>wp plugin deactivate</code> 停用防护插件","重新安装网站","清除浏览器缓存","修改 DNS"],"a":0,"e":"或者暂时重命名插件文件夹。"}]
   </script></div>
 </section>
 
@@ -1183,18 +1183,18 @@ for _ in range(n):
   <p>课程大纲中的自主学习课题：<b>“CMS 安全漏洞与防护机制（SQL injection、XSS）”</b>（6 学时）。</p>
   <p>为你方案中的网站编写一份<b>安全策略文档</b>（2–3 页）并在本地站点上实施：威胁清单（至少 8 项，包括 SQL injection 和 XSS）、每项对应的措施和工具、有依据的插件组合、<code>wp-config.php</code>/<code>.htaccess</code> 的改动、密码与 2FA 策略、备份计划。附上安全插件的扫描报告。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["新闻门户：多编辑，开放评论 SS和暴力是主要的威胁.",
-   "大学教师网站：多部门编辑  2FA 和最低优惠.",
-   "WooCommerce 商店：支付页面，客户账号 HTTPS，WAF，PCI要求的概述.",
-   "餐厅：在线预订表格 CSRF，垃圾邮件，表格验证.",
-   "旅行社：下载简历和文件安全上传文件.",
-   "学校网站：为家长提供封闭页面 登录保护和密码政策.",
-   "医疗诊所：预约表格，个人数据保护，HTTPS，备份.",
-   "信息技术培训中心：学生注册 开放的注册表，标准角色，机器人保护 （CAPTCHA）.",
-   "运动俱乐部：多个插件网站插件审计，更新政策.",
-   "政府信息门户网站：需要高度可靠性  WAF，活动日志，备份.",
-   "个人投资组合：最少的资源轻量级插件集.",
-   "在线课程平台 （带有LMS插件）：多用户粗暴，会话，2FA."]
+  ["新闻门户：编辑众多、评论开放——主要威胁是 XSS 和暴力破解。",
+   "大学学院网站：教研室编辑众多——2FA 与最小权限。",
+   "WooCommerce 商店：支付页面、客户账户——HTTPS、WAF、对 PCI 要求的总体认识。",
+   "餐厅：在线预订表单——CSRF、垃圾信息、表单验证。",
+   "旅行社：简历和文件上传——文件上传安全。",
+   "学校网站：面向家长的私密页面——登录保护与密码策略。",
+   "医疗诊所：预约挂号表单——个人数据保护、HTTPS、备份。",
+   "IT 培训中心：学员自行注册——开放注册、默认角色、机器人防护（CAPTCHA）。",
+   "体育俱乐部：插件众多的网站——插件审计、更新策略。",
+   "政府信息门户：要求高可信度——WAF、操作日志、备份。",
+   "个人作品集：资源极少——一组轻量插件。",
+   "在线课程平台（带 LMS 插件）：用户众多——暴力破解、会话、2FA。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1392,7 +1392,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1406,7 +1406,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1415,7 +1415,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1538,7 +1538,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);
