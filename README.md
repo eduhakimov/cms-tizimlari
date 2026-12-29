@@ -2,7 +2,7 @@
 
 CMS tizimlari – interaktiv darslik
 
-**Ochish:** https://eduhakimov.github.io/cms-tizimlari/
+**Ochish:** https://eduhakimov.uz/cms-tizimlari/
 
 O'rnatish talab qilinmaydi: brauzerda ishlaydi.
 
